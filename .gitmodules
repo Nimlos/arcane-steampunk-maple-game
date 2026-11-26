@@ -1,0 +1,3 @@
+[submodule "tools/pixelaite"]
+	path = tools/pixelaite
+	url = https://github.com/forsmark/pixelaite.git
