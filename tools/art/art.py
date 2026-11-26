@@ -22,6 +22,7 @@ from artkit.images import asset_frames, strip  # noqa: E402
 from artkit.assets import find_assets  # noqa: E402
 from artkit.lint import lint_all  # noqa: E402
 from artkit.lua import ArtError, run_sprite  # noqa: E402
+from artkit.sheets import comparison_sheet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,9 +36,19 @@ def load_asset(path: str) -> Asset:
 
 def cmd_render(ctx: ArtContext, args) -> int:
     asset = load_asset(args.asset)
-    frames = asset_frames(ctx, asset, run_sprite(ctx, asset.script))
-    strip(frames).save(asset.path / "render.png")
+    data = run_sprite(ctx, asset.script)
+    strip(asset_frames(ctx, asset, data)).save(asset.path / "render.png")
+    comparison_sheet(ctx, asset, data).save(asset.path / "preview.png")
     print(f"rendered {asset.path}")
+    return 0
+
+
+def cmd_preview(ctx: ArtContext, args) -> int:
+    asset = load_asset(args.asset)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    comparison_sheet(ctx, asset, run_sprite(ctx, asset.script)).save(out)
+    print(f"wrote {out}")
     return 0
 
 
@@ -64,6 +75,10 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("render")
     p.add_argument("asset")
     p.set_defaults(fn=cmd_render)
+    p = sub.add_parser("preview")
+    p.add_argument("asset")
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_preview)
     p = sub.add_parser("lint")
     p.add_argument("assets", nargs="*")
     p.set_defaults(fn=cmd_lint)
