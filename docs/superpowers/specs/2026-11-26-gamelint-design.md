@@ -167,7 +167,7 @@ Numbers in rules come from `data/balance.yaml`, so tuning a number never changes
 | `MAP-REACH-001` | Every standable position, ladder, rope, and object is reachable from the spawn with every ability enabled. Report each unreachable object, and unreachable surfaces grouped as runs of tiles. |
 | `MAP-REACH-002` | For every class: every position that class can reach can also reach a portal or the spawn again. No traps. |
 | `MAP-REACH-003` | Every required object is reachable by every class with its own abilities. Required objects: the spawn, portals, NPCs, mob spawns, and any `poi` without `optional: true`. |
-| `MAP-REACH-004` | Warning: positions and optional objects that only some classes reach, listed with those classes and the abilities they need. |
+| `MAP-REACH-004` | Warning: positions and optional objects that only some classes reach, listed with the classes that reach them and the classes that do not. |
 | `MAP-PORTAL-001` | Every portal targets a map and portal that exist, and the target portal leads back, unless the portal has `one_way: true`. |
 | `MAP-SPAWN-001` | Every map has exactly one player spawn, on a standable position. |
 | `MAP-MOB-001` | Every mob spawn names an enemy that exists, and the enemy's body fits where it stands. |
@@ -239,6 +239,8 @@ Calls made in this design, open to change:
 - Tuning numbers in `data/balance.yaml`, rule logic in code.
 - Passive enemies still deal contact damage.
 - Portals are two-way unless marked `one_way: true`, for drops into hidden areas.
+- An ASCII map format (`#` solid, `=` platform, `H` ladder, and so on) with a converter to
+  Tiled JSON. Map fixtures and quick test maps are written in ASCII so they stay reviewable.
 
 ## Left to the builder
 
