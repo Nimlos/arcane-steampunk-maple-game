@@ -41,4 +41,17 @@ for f in sys.argv[1:]:
     ast.parse(open(f).read(), f)'
 fi
 
+# The art runner and lint use the main checkout's .venv and pixelaite submodule:
+# a factory worktree has neither.
+MAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PIXELAITE_PX="$MAIN/tools/pixelaite/px/px.lua"
+ART_PY="$MAIN/.venv/bin/python"
+if [ ! -x "$ART_PY" ] || [ ! -f "$PIXELAITE_PX" ]; then
+  echo "art: missing $ART_PY or $PIXELAITE_PX. Set up the main checkout as AGENTS.md says." >&2
+  exit 1
+fi
+echo "== art"
+"$ART_PY" -m unittest discover -q -s tools/art/tests -t tools/art
+"$ART_PY" tools/art/art.py lint
+
 echo "checks passed"
