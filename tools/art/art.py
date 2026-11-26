@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artkit.assets import Asset, AssetError, read_asset  # noqa: E402
+from artkit.concept import render_concept  # noqa: E402
 from artkit.context import ArtContext  # noqa: E402
 from artkit.images import asset_frames, strip  # noqa: E402
 from artkit.assets import find_assets  # noqa: E402
@@ -68,6 +69,12 @@ def cmd_lint(ctx: ArtContext, args) -> int:
     return 0
 
 
+def cmd_concept(ctx: ArtContext, args) -> int:
+    render_concept(ctx, Path(args.concept))
+    print(f"rendered {Path(args.concept).resolve()}")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
@@ -79,6 +86,9 @@ def main(argv: list[str]) -> int:
     p.add_argument("asset")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_preview)
+    p = sub.add_parser("concept")
+    p.add_argument("concept")
+    p.set_defaults(fn=cmd_concept)
     p = sub.add_parser("lint")
     p.add_argument("assets", nargs="*")
     p.set_defaults(fn=cmd_lint)

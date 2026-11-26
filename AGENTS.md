@@ -35,6 +35,7 @@ You need Go 1.27 or later and Python 3.10 or later.
 git submodule update --init                        # tools/pixelaite
 python3 -m venv .venv && .venv/bin/pip install -r tools/art/requirements.txt
 .venv/bin/python -m playwright install chromium    # only for watercolor concept sheets
+(cd tools/pixelaite/paint && npm ci)                # only for watercolor concept sheets
 ```
 
 The validation checks need Go, the `.venv`, and the initialized submodule. Factory
