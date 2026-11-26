@@ -1,0 +1,89 @@
+# Game vision
+
+Working title: *Arcane Steampunk* (placeholder).
+
+Lines marked **Decided** come from the project owner. Lines marked **Proposal** are
+suggestions that still need a decision.
+
+## Pitch
+
+**Decided:** A 2D side-scroller where the player grinds to unlock skills. Players gain
+experience from monsters, earn loot from bosses, and follow quests. The inspiration is
+the classic MapleStory.
+
+The game borrows the genre and its loops. It uses its own world, classes, monsters,
+names, and art.
+
+## World and art direction
+
+**Decided:** A mix of steampunk and arcane. Machines run on steam, but arcane stones and
+runes heat the water instead of fire and coal.
+
+**Proposal:** Use this as a visual rule that ties every asset together:
+
+- Brass, copper, and dark iron for machines and buildings.
+- Glowing runes and crystals (teal, violet) where you would expect a furnace or flame.
+- Steam that carries a faint arcane tint near its source.
+
+## Core loop
+
+**Decided:**
+
+- Defeat monsters to gain experience.
+- Gain levels to unlock skills.
+- Defeat bosses to get loot.
+- Complete quests.
+
+**Open:** How quests fit in: story, side quests, repeatable tasks, or all three.
+
+## Classes
+
+**Decided:** Plan for many different classes.
+
+**Proposal:** Define classes, skills, and skill trees as data, not code. Agents can then
+add a class without changing the engine. Class advancement at set levels fits the genre.
+
+## Equipment
+
+**Decided:** Every piece of gear changes how the character looks. Visible gear keeps
+the long grind interesting.
+
+The design lives in
+[Layered character system](pre-production.md#layered-character-system).
+
+## Platforms
+
+**Decided:** Nintendo Switch is the main target. PC also runs the game.
+
+Facts that affect this:
+
+- Ebitengine supports Nintendo Switch through a closed-source port. You get it only after
+  you sign Nintendo's developer agreement. Apply through the Nintendo Developer Portal.
+- A Switch build is not a plain cross-compile. Go does not support Switch officially, and
+  Ebitengine handles it with a native compile step.
+- Check whether the port covers Switch 2, and which hardware you target.
+
+**Decided:** The game renders at 640x360 and scales up by whole numbers. Characters are
+about 48 px tall.
+
+**Proposal:** Build and test on PC. Design for Switch from day one: gamepad-first input,
+1280x720 handheld and 1920x1080 docked output, and the Switch performance budget.
+
+## Multiplayer
+
+**Decided:** Plan for multiplayer. The kind of multiplayer is not settled.
+
+**Proposal:** Build the game simulation so it can later run on a server:
+
+- Keep game logic separate from rendering and input.
+- Turn player input into commands that the simulation consumes on each tick.
+- In single player, run the simulation in the same process.
+
+This keeps local co-op, small online parties, and a shared online world all possible.
+Online play on Switch also has Nintendo platform rules to check.
+
+## Not decided yet
+
+- Multiplayer kind and size.
+- How many classes ship in the first playable.
+- Quest structure.
