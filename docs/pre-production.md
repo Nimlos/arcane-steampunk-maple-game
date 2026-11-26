@@ -215,16 +215,27 @@ in small, reviewable steps.
 
 ### Game flow rules
 
-**Goal:** A set of deterministic rules that define good game flow, written so a subagent
-can check a spec, a map, or a build against them and report pass or fail.
+**Goal:** Rules that define a working, well-flowing game, written so a subagent can check
+a spec, a map, or a build against them.
 
-- [ ] Research what makes the genre flow well: movement feel, combat rhythm, the
-      experience curve, monster density, travel time, loot pacing, and quest pacing.
-- [ ] Turn each finding into a measurable rule with a number, such as "a jump reaches its
-      peak in 18 to 24 ticks" or "a fresh character reaches level 10 in 20 to 40 minutes."
-- [ ] Decide how each rule is checked: a static check on data files, a simulation run with
-      scripted input, or a golden-image test.
-- [ ] Keep rules that need human taste separate, and mark them as review items.
+**Decided:** The rules fall into three tiers, from fully deterministic to taste:
+
+1. **Gameplay correctness: deterministic checks, like a linter.** Pass or fail, no judgment.
+   Examples:
+   - Every place on a map is reachable with all movement skills unlocked.
+   - Every enemy can take damage and can deal damage.
+2. **Look and motion of enemies, classes, and NPCs: assisted, not deterministic.** A skill
+   generates the art and animation, or helps with it. This builds on the pixelaite loop
+   and spike 1. Comes later.
+3. **Fun: judgment.** Skills that help evaluate it are being looked into. Parked for now.
+
+Tier 1 comes first:
+
+- [ ] Choose where the rules live and how they run (see the approaches discussion).
+- [ ] Write the first rule catalog: movement and reachability, combat, progression,
+      and data references.
+- [ ] Each rule gets an ID, a one-line statement, the data it reads, and a fix hint, so a
+      subagent can act on a failure without asking.
 
 ## 5. Determinism
 
