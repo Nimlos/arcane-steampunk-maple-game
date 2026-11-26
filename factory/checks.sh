@@ -53,7 +53,9 @@ if [ ! -x "$ART_PY" ] || [ ! -f "$PIXELAITE_PX" ]; then
 fi
 echo "== art"
 "$ART_PY" -m unittest discover -q -s tools/art/tests -t tools/art
-"$ART_PY" tools/art/art.py lint
+# The main checkout's runner lints the worktree, so a branch can't weaken the
+# lint it is judged by. The branch's own art tests still run above.
+"$ART_PY" "$MAIN/tools/art/art.py" --root "$PWD" lint
 
 echo "== factory"
 python3 -m unittest discover -q -s factory/tests

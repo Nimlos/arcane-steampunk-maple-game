@@ -8,9 +8,14 @@ Usage:
   art.py concept <concept-dir>              render a watercolor concept sheet
 
 An asset is a folder under assets/ with an asset.json and a sprite.lua.
+
+--root <repo> runs this checkout's runner against another checkout, such as a
+factory worktree. pixelaite's px.lua comes from $PIXELAITE_PX, else from this
+checkout's tools/pixelaite submodule.
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -77,7 +82,7 @@ def cmd_concept(ctx: ArtContext, args) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
+    parser.add_argument("--root", default=str(ROOT), help="the repo whose assets/ to work on (default: this checkout)")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("render")
     p.add_argument("asset")
@@ -93,6 +98,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("assets", nargs="*")
     p.set_defaults(fn=cmd_lint)
     args = parser.parse_args(argv)
+    os.environ.setdefault("PIXELAITE_PX", str(ROOT / "tools/pixelaite/px/px.lua"))
     ctx = ArtContext.from_env(Path(args.root))
     try:
         return args.fn(ctx, args)
