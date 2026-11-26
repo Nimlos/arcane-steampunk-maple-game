@@ -10,6 +10,7 @@
 # checked as soon as it exists, and submodules (tools/pixelaite) and ignored
 # paths (.worktrees/) are skipped.
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 files() {
   git ls-files --cached --others --exclude-standard -- "$@"
@@ -40,5 +41,23 @@ if [ -n "$py" ]; then
 for f in sys.argv[1:]:
     ast.parse(open(f).read(), f)'
 fi
+
+# The art runner and lint use the main checkout's .venv and pixelaite submodule:
+# a factory worktree has neither.
+MAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PIXELAITE_PX="$MAIN/tools/pixelaite/px/px.lua"
+ART_PY="$MAIN/.venv/bin/python"
+if [ ! -x "$ART_PY" ] || [ ! -f "$PIXELAITE_PX" ]; then
+  echo "art: missing $ART_PY or $PIXELAITE_PX. Set up the main checkout as AGENTS.md says." >&2
+  exit 1
+fi
+echo "== art"
+"$ART_PY" -m unittest discover -q -s tools/art/tests -t tools/art
+# The main checkout's runner lints the worktree, so a branch can't weaken the
+# lint it is judged by. The branch's own art tests still run above.
+"$ART_PY" "$MAIN/tools/art/art.py" --root "$PWD" lint
+
+echo "== factory"
+python3 -m unittest discover -q -s factory/tests
 
 echo "checks passed"

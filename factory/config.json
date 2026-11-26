@@ -15,11 +15,18 @@
   },
   "surface_reviewers": {
     "ui": { "ux": "sonnet", "ui": "haiku" },
-    "security": { "security": "opus" }
+    "security": { "security": "opus" },
+    "art": { "art": "opus" }
   },
   "protected_paths": [
     "factory/checks.sh",
-    "factory/config.json"
+    "factory/config.json",
+    "docs/art/style-guide.md",
+    "assets/palette.lua",
+    "assets/skeleton.lua",
+    "assets/kinds.json",
+    "assets/golden/*",
+    "assets/concept/*"
   ],
   "ports": { "base": 5100, "step": 10 },
   "prices_usd_per_mtok": {

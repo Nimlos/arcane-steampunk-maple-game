@@ -8,8 +8,9 @@ Usage:
 
 The gate runs the main checkout's factory/checks.sh inside the job's worktree,
 so a branch can't change the checks it is judged by. It also fails when the
-branch modifies or deletes a file matching config.json `protected_paths`
-(fnmatch patterns, where `*` also matches `/`). Adding new files is fine.
+branch adds, modifies or deletes a file matching config.json `protected_paths`
+(fnmatch patterns, where `*` also matches `/`). Blocking added files stops a job
+from slipping a new golden asset into the art lock.
 """
 
 import fnmatch
@@ -38,17 +39,22 @@ def git(worktree, *args):
     return res.stdout
 
 
+def is_protected(status, path, patterns):
+    """True when a change of any kind (added, modified, deleted, renamed) touches a protected path."""
+    return any(fnmatch.fnmatch(path, pattern) for pattern in patterns)
+
+
 def protected_changes(worktree):
-    """Existing files under protected_paths that the branch modified or deleted."""
+    """Files under protected_paths that the branch added, modified or deleted."""
     diff = git(worktree, "diff", "--name-status", f"origin/{CONFIG['base_branch']}...HEAD")
     hits = []
     for line in diff.splitlines():
         status, *paths = line.split("\t")
-        if status.startswith("A"):
-            continue
-        old = paths[0]  # for renames and copies, the original path
-        if any(fnmatch.fnmatch(old, pattern) for pattern in CONFIG["protected_paths"]):
-            hits.append(f"{status[0]} {old}")
+        # Renames and copies list the original path and the new one: check both.
+        for path in paths:
+            if is_protected(status, path, CONFIG["protected_paths"]):
+                hits.append(f"{status[0]} {path}")
+                break
     return hits
 
 

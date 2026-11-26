@@ -2,6 +2,16 @@
 
 Claude Code loads every skill in this folder for anyone working in this repo.
 
+## Project skills
+
+Written for this project.
+
+| Skill | Use it for |
+|---|---|
+| `art-direction` | Working with the owner on the art lock: the style guide, palette, concept sheets, and golden set; briefing art and filing art issues |
+| `sprite` | Drawing any pixel art asset with pixelaite's loop, checked against the art lock |
+| `factory` | Running the software factory on GitHub issues (`/factory run`) |
+
 ## Ebitengine skills
 
 Copied from the official Ebitengine repo, [`hajimehoshi/ebiten/skills`](https://github.com/hajimehoshi/ebiten/tree/e4c6b0b5804bc74b9b55c4f04aad4193a8a63035/skills),

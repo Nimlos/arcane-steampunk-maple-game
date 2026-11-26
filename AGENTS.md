@@ -18,6 +18,9 @@ specific existing game's names, characters, art, music, or levels.
 
 ## Layout
 
+- `assets/`: the game's art. See [Art](#art).
+- `tools/art/`: the art runner that renders and lints `assets/`.
+- `docs/art/style-guide.md`: the style guide, the index of the art lock.
 - `spikes/`: throwaway builds that each answer one question. Each has a
   `README.md` with how to run it and what it found.
 - `tools/pixelaite`: the pixelaite art tool, as a git submodule.
@@ -30,11 +33,14 @@ You need Go 1.27 or later and Python 3.10 or later.
 
 ```sh
 git submodule update --init                        # tools/pixelaite
-python3 -m venv .venv && .venv/bin/pip install lupa pillow
+python3 -m venv .venv && .venv/bin/pip install -r tools/art/requirements.txt
+.venv/bin/python -m playwright install chromium    # only for watercolor concept sheets
+(cd tools/pixelaite/paint && npm ci)                # only for watercolor concept sheets
 ```
 
-The validation checks need only Go and Python. The submodule and the virtual
-environment are for rebuilding art.
+The validation checks need Go, the `.venv`, and the initialized submodule. Set them up
+once, in the main checkout. In a factory worktree, skip this setup: the checks and the
+art runner use the main checkout's `.venv` and submodule (see the `sprite` skill).
 
 ## Run things
 
@@ -52,6 +58,31 @@ For scripted input, multi-frame runs, and golden images, use the
 `run-ebitengine-app-headless` skill. Write screenshots outside the repo so they
 are never committed.
 
+## Art
+
+Art is drawn as code with pixelaite's `px.lua` and rendered by `tools/art/art.py`. An
+asset is a folder under `assets/` with an `asset.json` (`{"kind": ..., "pole": "good" |
+"evil" | "both"}`), a `sprite.lua`, and its committed `render.png`.
+
+- **The art lock** sets the look of the whole game: `docs/art/style-guide.md`,
+  `assets/palette.lua`, `assets/skeleton.lua`, `assets/kinds.json`, `assets/golden/`,
+  and `assets/concept/`. It changes only through the `/art-direction` skill, with the
+  owner. Factory jobs can't change it.
+- **New art** goes in `assets/sprites/<name>/` (creatures, props, tiles) or
+  `assets/gear/<name>/` (gear). Follow the `sprite` skill.
+- Sprites load the palette with `require("palette")`. Gear loads `require("skeleton")`
+  and draws only its own layers, relative to the anchors.
+
+```sh
+.venv/bin/python tools/art/art.py render assets/gear/goggles    # render.png and preview.png
+.venv/bin/python tools/art/art.py lint                          # every asset; writes nothing
+.venv/bin/python tools/art/art.py preview assets/gear/goggles --out "$TMPDIR/goggles.png"
+.venv/bin/python tools/art/art.py concept assets/concept/good   # watercolor, needs Chromium
+```
+
+`preview.png` is the comparison sheet: the new sprite next to the golden set, or gear
+worn on the golden body. It is gitignored.
+
 ## Validate
 
 ```sh
@@ -59,7 +90,8 @@ bash factory/checks.sh
 ```
 
 For every Go module in the repo, it runs `gofmt -l`, `go vet`, `go build`, and
-`go test`. It also parses every Python file. It never rewrites files. Run it
+`go test`. It also parses every Python file, runs the art runner's tests, and runs the
+art lint. It never rewrites files. Run it
 before you commit.
 
 ## Software factory
