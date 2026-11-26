@@ -44,6 +44,10 @@ def find_assets(assets_root: Path) -> list[Asset | AssetError]:
     concept = assets_root / "concept"
     found = [read_asset(meta.parent) for meta in assets_root.rglob("asset.json")
              if concept not in meta.parents]
+    # A sprite.lua without an asset.json would otherwise escape the lint entirely.
+    found += [AssetError(script.parent, "sprite.lua without an asset.json: add one with its kind and pole")
+              for script in assets_root.rglob("sprite.lua")
+              if concept not in script.parents and not (script.parent / "asset.json").exists()]
     return sorted(found, key=lambda a: a.path)
 
 

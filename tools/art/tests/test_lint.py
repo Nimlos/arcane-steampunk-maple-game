@@ -126,6 +126,30 @@ class LintTest(TempRepoCase):
             gear('s:cel("hat", 1):px(0, 0, "brass")')))
         self.assertEqual(rules(lint_all(ctx)), ["skeleton-empty"])
 
+    def test_lint_path_that_is_not_an_asset_fails(self):
+        ctx = make_repo(self.tmp)
+        (ctx.assets / "sprites/empty").mkdir(parents=True)
+        for path in (ctx.assets / "sprites/empty", ctx.assets / "sprites/nowhere"):
+            p = run_cli(ctx, "lint", str(path))
+            self.assertEqual(p.returncode, 1, p.stdout)
+            self.assertIn("not-an-asset", p.stdout)
+
+    def test_lint_counts_only_linted_assets(self):
+        ctx = make_repo(self.tmp)
+        render(ctx, make_asset(ctx, "sprites/dot", "prop", "good", DOT))
+        render(ctx, make_asset(ctx, "sprites/dot2", "prop", "good", DOT))
+        p = run_cli(ctx, "lint", str(ctx.assets / "sprites/dot"))
+        self.assertEqual(p.returncode, 0, p.stdout)
+        self.assertIn("art lint passed (1 assets)", p.stdout)
+
+    def test_sprite_without_asset_json_is_reported(self):
+        ctx = make_repo(self.tmp)
+        (ctx.assets / "sprites/rat").mkdir(parents=True)
+        (ctx.assets / "sprites/rat/sprite.lua").write_text(DOT)
+        p = run_cli(ctx, "lint")
+        self.assertEqual(p.returncode, 1, p.stdout)
+        self.assertIn("assets/sprites/rat: asset-json", p.stdout)
+
     def test_lint_writes_nothing(self):
         ctx = make_repo(self.tmp)
         a = make_asset(ctx, "sprites/dot", "prop", "good", DOT)

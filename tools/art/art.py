@@ -25,8 +25,7 @@ from artkit.assets import Asset, AssetError, read_asset  # noqa: E402
 from artkit.concept import render_concept  # noqa: E402
 from artkit.context import ArtContext  # noqa: E402
 from artkit.images import asset_frames, strip  # noqa: E402
-from artkit.assets import find_assets  # noqa: E402
-from artkit.lint import lint_all  # noqa: E402
+from artkit.lint import lint_all, select_assets  # noqa: E402
 from artkit.lua import ArtError, run_sprite  # noqa: E402
 from artkit.sheets import comparison_sheet  # noqa: E402
 
@@ -60,8 +59,9 @@ def cmd_preview(ctx: ArtContext, args) -> int:
 
 def cmd_lint(ctx: ArtContext, args) -> int:
     only = [Path(p) for p in args.assets] or None
-    count = len(find_assets(ctx.assets)) if only is None else len(only)
-    if count == 0:
+    assets, missing = select_assets(ctx, only)
+    count = len(assets)
+    if count == 0 and not missing:
         print("no art assets")
         return 0
     findings = lint_all(ctx, only)

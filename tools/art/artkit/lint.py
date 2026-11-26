@@ -111,14 +111,22 @@ def lint_asset(ctx: ArtContext, asset: Asset | AssetError, palette: dict[str, st
     return out
 
 
-def lint_all(ctx: ArtContext, only: list[Path] | None = None) -> list[Finding]:
+def select_assets(ctx: ArtContext, only: list[Path] | None = None) -> tuple[list, list[Path]]:
+    """The assets to lint, and any requested paths that aren't assets."""
     assets = find_assets(ctx.assets)
-    if only is not None:
-        wanted = {p.resolve() for p in only}
-        assets = [a for a in assets if a.path.resolve() in wanted]
+    if only is None:
+        return assets, []
+    by_path = {a.path.resolve(): a for a in assets}
+    wanted = [p.resolve() for p in only]
+    return [by_path[p] for p in wanted if p in by_path], [p for p in wanted if p not in by_path]
+
+
+def lint_all(ctx: ArtContext, only: list[Path] | None = None) -> list[Finding]:
+    assets, missing = select_assets(ctx, only)
+    out = [Finding(p, "not-an-asset", "no asset.json here: give the folder of an asset under assets/")
+           for p in missing]
     if not assets:
-        return []
-    out = []
+        return out
     try:
         palette = load_palette(ctx)
     except ArtError as e:
