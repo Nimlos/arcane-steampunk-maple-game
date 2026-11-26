@@ -117,3 +117,7 @@ def render(ctx: ArtContext, asset: Asset) -> None:
     p = run_cli(ctx, "render", str(asset.path))
     if p.returncode != 0:
         raise AssertionError(f"render failed: {p.stdout}{p.stderr}")
+
+
+def rules(findings) -> list[str]:
+    return sorted(f.rule for f in findings)

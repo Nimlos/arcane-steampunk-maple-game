@@ -39,9 +39,15 @@ def relative(ctx: ArtContext, path: Path) -> str:
         return str(path)
 
 
-def run_sprite(ctx: ArtContext, script: Path) -> dict:
-    """The sprite's export() as Python data: w, h, palette, layers, frames."""
+def run_sprite(ctx: ArtContext, script: Path, seed: int | None = None) -> dict:
+    """The sprite's export() as Python data: w, h, palette, layers, frames.
+
+    With `seed`, Lua's math.random is seeded with it first, so the lint can
+    run a script with two seeds and catch art that depends on randomness.
+    """
     lua = runtime(ctx)
+    if seed is not None:
+        lua.globals().math.randomseed(seed)
     name = relative(ctx, script)
     try:
         sprite = lua.execute(script.read_text())

@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artkit.assets import Asset, AssetError, read_asset  # noqa: E402
 from artkit.context import ArtContext  # noqa: E402
 from artkit.images import asset_frames, strip  # noqa: E402
+from artkit.assets import find_assets  # noqa: E402
+from artkit.lint import lint_all  # noqa: E402
 from artkit.lua import ArtError, run_sprite  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +41,22 @@ def cmd_render(ctx: ArtContext, args) -> int:
     return 0
 
 
+def cmd_lint(ctx: ArtContext, args) -> int:
+    only = [Path(p) for p in args.assets] or None
+    count = len(find_assets(ctx.assets)) if only is None else len(only)
+    if count == 0:
+        print("no art assets")
+        return 0
+    findings = lint_all(ctx, only)
+    for f in findings:
+        print(f.format(ctx))
+    if findings:
+        print(f"art lint failed: {len(findings)} finding(s)")
+        return 1
+    print(f"art lint passed ({count} assets)")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
@@ -46,6 +64,9 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("render")
     p.add_argument("asset")
     p.set_defaults(fn=cmd_render)
+    p = sub.add_parser("lint")
+    p.add_argument("assets", nargs="*")
+    p.set_defaults(fn=cmd_lint)
     args = parser.parse_args(argv)
     ctx = ArtContext.from_env(Path(args.root))
     try:
