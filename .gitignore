@@ -1,2 +1,4 @@
 .venv/
 spikes/*/previews/
+/factory/jobs/
+/.worktrees/
