@@ -41,22 +41,22 @@ so they never end up committed. If a program opens a window, stop only the
 process you started, by its PID; other jobs run programs too, so never kill by
 process name.
 
-Where the look is defined: the master palette, canvas, frames and draw order
-live in each spike's `art/skeleton.lua`; the render size and integer scaling
-are in `docs/vision.md`; scaling, filters and text rules are in the
-`avoiding-blurry-ebitengine-rendering` skill.
+You review screens, menus and the HUD: how the game puts things on screen.
+Sprites, tiles and gear themselves belong to `reviewer-art`, which judges them
+against the art lock.
+
+Where the look is defined: `docs/art/style-guide.md` and `assets/palette.lua`
+for the art; the render size and integer scaling in `docs/vision.md`; scaling,
+filters and text rules in the `avoiding-blurry-ebitengine-rendering` skill.
 
 ## What to look for
 
-- It looks like it belongs in the game: the art uses the skeleton's master
-  palette, and the world follows the art direction in `docs/vision.md` (brass,
-  copper and dark iron; teal and violet rune glow where a flame would be).
-- It uses the existing palette, anchors and layer order. Flag hard-coded colours
-  or absolute pixel positions where the skeleton defines a palette entry or an
-  anchor.
+- Screens, menus and the HUD use colours from `assets/palette.lua`. Flag
+  hard-coded colours.
 - Pixels stay crisp: the 640x360 screen scales by whole numbers, sprites sit on
-  whole-pixel positions, and nothing is filtered or blurred. Layers line up in
-  every frame and nothing clips at the canvas edge.
+  whole-pixel positions, and nothing is filtered or blurred.
+- Layout holds up: alignment, spacing and hierarchy, and nothing clips at the
+  screen edge.
 - Text and UI are readable at 1280x720 handheld and 1920x1080 docked.
 
 If the branch has no visual change, write PASS and say so.

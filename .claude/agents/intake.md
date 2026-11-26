@@ -50,16 +50,25 @@ For ACCEPT, rate:
 - **Risk**: `low` (contained change, easy to verify, nothing sensitive),
   `medium` (several files or behaviours, or shared code), `high` (data,
   money, auth, migrations, concurrency, or anything hard to undo).
-- **Surfaces**: `ui` if a user will see the change on a page or screen,
-  `security` if it touches auth, permissions, user input reaching queries,
-  shells or HTML, secrets, or payments. Both, or `none`.
+- **Surfaces**: any of these, comma-separated, or `none`:
+  - `ui` if a player will see the change on a screen, menu or HUD;
+  - `security` if it touches auth, permissions, user input reaching queries,
+    shells or HTML, secrets, or payments;
+  - `art` if it adds or changes a sprite, tile, creature, prop or piece of gear
+    under `assets/`.
+
+The art lock (`docs/art/style-guide.md`, `assets/palette.lua`,
+`assets/skeleton.lua`, `assets/kinds.json`, `assets/golden/`,
+`assets/concept/`) and concept art are never factory work: the owner changes
+them with the `/art-direction` skill. REJECT an issue that asks to change them,
+and say so.
 
 ## Write intake.md
 
 ```markdown
 DECISION: ACCEPT | NEEDS-INFO | REJECT
 RISK: low | medium | high
-SURFACES: ui, security | ui | security | none
+SURFACES: <any of ui, security, art, comma-separated> | none
 RESCOPED: yes | no
 
 ## Summary

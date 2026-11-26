@@ -55,4 +55,7 @@ echo "== art"
 "$ART_PY" -m unittest discover -q -s tools/art/tests -t tools/art
 "$ART_PY" tools/art/art.py lint
 
+echo "== factory"
+python3 -m unittest discover -q -s factory/tests
+
 echo "checks passed"
