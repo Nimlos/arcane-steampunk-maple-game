@@ -99,3 +99,21 @@ class TempRepoCase(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+ART_PY = Path(__file__).resolve().parents[1] / "art.py"
+
+
+def run_cli(ctx: ArtContext, *args: str):
+    """Run art.py against the temp repo, as a subprocess."""
+    import subprocess
+    import sys
+    env = dict(os.environ, PIXELAITE_PX=str(ctx.px_lua))
+    return subprocess.run([sys.executable, str(ART_PY), "--root", str(ctx.root), *args],
+                          capture_output=True, text=True, env=env)
+
+
+def render(ctx: ArtContext, asset: Asset) -> None:
+    p = run_cli(ctx, "render", str(asset.path))
+    if p.returncode != 0:
+        raise AssertionError(f"render failed: {p.stdout}{p.stderr}")
