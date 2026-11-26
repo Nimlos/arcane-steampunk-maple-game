@@ -3,3 +3,4 @@ spikes/*/previews/
 /factory/jobs/
 /.worktrees/
 /assets/**/preview.png
+__pycache__/

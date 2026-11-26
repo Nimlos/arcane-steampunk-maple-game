@@ -10,6 +10,7 @@
 # checked as soon as it exists, and submodules (tools/pixelaite) and ignored
 # paths (.worktrees/) are skipped.
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 files() {
   git ls-files --cached --others --exclude-standard -- "$@"
