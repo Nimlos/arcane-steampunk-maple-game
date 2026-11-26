@@ -82,7 +82,9 @@ the owner, in order:
 4. Paint a good and an evil concept sheet.
 5. Draw the golden tile, prop, and creature for each pole: the good golem and the evil
    fused monster among them.
-6. Redraw the character in the final palette, and draw one piece of gear from the evil
+6. Decide whether `assets/skeleton.lua` needs layers for boots, gloves, and helmets. It
+   has none today, so gear for those slots can't be drawn.
+7. Redraw the character in the final palette, and draw one piece of gear from the evil
    pole.
 
 This is spike 3 ("style test") from `docs/pre-production.md`. When it's done, update that
