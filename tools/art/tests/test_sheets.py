@@ -44,6 +44,16 @@ class SheetTest(TempRepoCase):
         run_cli(ctx, "render", str(a.path))
         self.assertIn(BODY_RGB, colours(a.path / "preview.png"))
 
+    def test_gear_on_a_body_layer_keeps_the_body(self):
+        # Boots drawn on the body's own layer must stack on it, not replace it.
+        ctx = make_repo(self.tmp)
+        make_asset(ctx, "golden/body", "body", "both", BODY)
+        a = make_asset(ctx, "gear/boots", "gear", "good",
+            'local sk = require("skeleton")\nlocal s = sk.sprite()\n'
+            'sk.each(s, "base", function(c) c:px(0, 0, "brass") end)\nreturn s')
+        run_cli(ctx, "render", str(a.path))
+        self.assertIn(BODY_RGB, colours(a.path / "preview.png"))
+
     def test_prop_sheet_shows_references(self):
         ctx = make_repo(self.tmp)
         make_asset(ctx, "golden/body", "body", "both", BODY)

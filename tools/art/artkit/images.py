@@ -32,17 +32,23 @@ def layer_frames(data: dict) -> dict[str, list[Image.Image]]:
 
 def composite(layer_sets: list[dict[str, list[Image.Image]]], order: list[str] | None,
               n_frames: int, size: tuple[int, int]) -> list[Image.Image]:
-    """Stack layers per frame: in `order` when given, else in insertion order."""
-    layers: dict[str, list[Image.Image]] = {}
+    """Stack layers per frame: in `order` when given, else in insertion order.
+
+    When two sets share a layer name (boots drawn on the body's legs), both are
+    drawn, the earlier set first, so gear lands on the body instead of replacing it.
+    """
+    layers: dict[str, list[list[Image.Image]]] = {}
     for s in layer_sets:
-        layers.update(s)
+        for name, imgs in s.items():
+            layers.setdefault(name, []).append(imgs)
     names = [n for n in order if n in layers] if order is not None else list(layers)
     frames = []
     for i in range(n_frames):
         img = Image.new("RGBA", size)
         for name in names:
-            if i < len(layers[name]):
-                img.alpha_composite(layers[name][i])
+            for imgs in layers[name]:
+                if i < len(imgs):
+                    img.alpha_composite(imgs[i])
         frames.append(img)
     return frames
 
