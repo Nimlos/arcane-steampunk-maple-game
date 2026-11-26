@@ -1,0 +1,25 @@
+# Project skills
+
+Claude Code loads every skill in this folder for anyone working in this repo.
+
+## Ebitengine skills
+
+Copied from the official Ebitengine repo, [`hajimehoshi/ebiten/skills`](https://github.com/hajimehoshi/ebiten/tree/e4c6b0b5804bc74b9b55c4f04aad4193a8a63035/skills),
+at commit `e4c6b0b` (2026-11-25). Apache-2.0, like the rest of Ebitengine.
+
+| Skill | Use it for |
+|---|---|
+| `run-ebitengine-app-headless` | Running the game with no window: scripted input, frame capture, golden images, audio checks |
+| `avoiding-blurry-ebitengine-rendering` | Scaling, filters, and text at 640x360 with integer scaling |
+| `efficient-ebitengine-rendering` | Draw batching, atlases, offscreen passes |
+| `writing-kage-shaders` | Kage shaders, such as rune glow or steam effects |
+
+The text is unchanged except for links. Links that pointed at files elsewhere in the
+Ebitengine repo now point at the same files on GitHub at the pinned commit.
+
+`run-ebitengine-app-headless` needs `exp/vmhost`, which ships in Ebitengine v2.10.6. Its
+driver was written against commit `7de1780bd`. `exp/vmhost` is experimental, so if the
+driver fails to build, compare it with the skill's upstream copy.
+
+To update, copy the four folders from a newer commit, repeat the link rewrite, and
+change the commit above.
