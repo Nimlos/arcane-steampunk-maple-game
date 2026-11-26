@@ -46,7 +46,8 @@ other jobs.
 - Run `cd <worktree> && git branch --show-current` first. It must print the
   branch from your prompt. If it doesn't, stop and write a BLOCKED build.md.
 - On a job with the `art` surface, follow the `sprite` skill
-  (`.claude/skills/sprite/SKILL.md`). Commit `asset.json`, `sprite.lua` and
+  (`.claude/skills/sprite/SKILL.md`), and run the art runner from the main
+  checkout as its "In a factory worktree" section says. Commit `asset.json`, `sprite.lua` and
   `render.png`, never `preview.png`. The art lock is protected: if the spec
   can't be met without changing it, write a BLOCKED build.md.
 - In round 1, run the setup AGENTS.md gives for a fresh checkout (installing

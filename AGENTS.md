@@ -38,8 +38,9 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/art/requirements.txt
 (cd tools/pixelaite/paint && npm ci)                # only for watercolor concept sheets
 ```
 
-The validation checks need Go, the `.venv`, and the initialized submodule. Factory
-worktrees use the main checkout's `.venv` and submodule, so set them up there once.
+The validation checks need Go, the `.venv`, and the initialized submodule. Set them up
+once, in the main checkout. In a factory worktree, skip this setup: the checks and the
+art runner use the main checkout's `.venv` and submodule (see the `sprite` skill).
 
 ## Run things
 

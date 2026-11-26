@@ -9,6 +9,20 @@ You draw one pixel art asset as a Lua script, render it, critique the render aga
 art lock, and repeat. The lock decides the look; your job is to make the asset belong to
 the same world as the golden set.
 
+## Where you run it
+
+The art runner needs a Python with `lupa` and pixelaite's `px.lua`. Only the main
+checkout has them. Below, `<art>` stands for the runner command:
+
+- **In the main checkout** (an `/art-direction` session):
+  `<art>` is `.venv/bin/python tools/art/art.py`.
+- **In a factory worktree** (a builder job): run the main checkout's runner against the
+  worktree. From the worktree, `<art>` is
+  `<main checkout>/.venv/bin/python <main checkout>/tools/art/art.py --root "$PWD"`.
+  This is the same runner the gate lints with. Don't create a `.venv`, initialize the
+  submodule, or install anything in the worktree. Read pixelaite's files from the main
+  checkout: `<main checkout>/tools/pixelaite/CLAUDE.md`.
+
 ## Read the lock first
 
 1. `docs/art/style-guide.md`: the world thread, the condition by mood, light, outline,
@@ -52,7 +66,7 @@ golden asset. Then you write under `assets/golden/`.
 
 ## The loop
 
-1. Render: `.venv/bin/python tools/art/art.py render assets/<group>/<name>`. It writes
+1. Render: `<art> render assets/<group>/<name>`. It writes
    `render.png` and `preview.png`.
 2. Read `preview.png`. It's the comparison sheet: gear worn on the golden body in every
    frame, or the sprite next to the golden assets of the same pole, at 4x and 1x.
@@ -74,7 +88,7 @@ what is still weak.
 
 ## Finish
 
-Run `.venv/bin/python tools/art/art.py lint assets/<group>/<name>`. It must pass: it
+Run `<art> lint assets/<group>/<name>`. It must pass: it
 checks the palette, the canvas size, deterministic renders, that `render.png` matches the
 script, and for gear the skeleton rules. Each finding names the fix.
 

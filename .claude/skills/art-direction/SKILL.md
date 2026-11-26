@@ -40,8 +40,10 @@ world. Factory jobs can't change it; only this skill does, with the owner.
   `render.png` (the painting) and `preview.png` (a critique sheet with a grid and a value
   view). A concept sheet shows the owner the feel of a pole, so paint a scene: the place,
   a creature, and a prop.
-- **The palette:** edit `assets/palette.lua` in named ramps. After a palette change,
-  re-render every golden asset and run `.venv/bin/python tools/art/art.py lint`.
+- **The palette:** edit `assets/palette.lua` in named ramps. A palette change affects
+  every asset, golden and factory-made: re-render all of them, run
+  `.venv/bin/python tools/art/art.py lint`, and fix every finding in the same commit.
+  A lint failure on `main` fails the gate of every factory job.
 - **Sizes:** add kinds to `assets/kinds.json` once the owner has decided them.
 - **The style guide:** keep `docs/art/style-guide.md` the index of everything above.
 

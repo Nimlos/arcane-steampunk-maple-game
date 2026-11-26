@@ -42,18 +42,19 @@ worktree.
 
 ## Look at it
 
-For each asset folder the branch adds or changes (a folder under `assets/` with
-an `asset.json`), write its comparison sheet outside the worktree and read it:
+List every path the branch adds or changes under `assets/`. For each asset
+folder among them, write its comparison sheet outside the worktree with the main
+checkout's runner, and read it:
 
 ```sh
-cd <worktree> && <main checkout>/.venv/bin/python tools/art/art.py preview \
-  assets/<group>/<name> --out "$TMPDIR/<job-id>-art/<name>.png"
+cd <worktree> && <main checkout>/.venv/bin/python <main checkout>/tools/art/art.py \
+  --root "$PWD" preview assets/<group>/<name> --out "$TMPDIR/<job-id>-art/<group>-<name>.png"
 ```
 
-Run it with `PIXELAITE_PX=<main checkout>/tools/pixelaite/px/px.lua` set,
-because a worktree has no initialized submodule. The sheet shows gear worn on
-the golden body in every frame, or a sprite next to the golden assets of its
-pole, at 4x and 1x. Read the asset's `sprite.lua` and `asset.json` too.
+The sheet shows gear worn on the golden body in every frame, or a sprite next
+to the golden assets of its pole, at 4x and 1x. Read the asset's `sprite.lua`
+and `asset.json` too. Changed files under `assets/` that belong to no asset
+folder are a finding.
 
 ## What to look for
 
