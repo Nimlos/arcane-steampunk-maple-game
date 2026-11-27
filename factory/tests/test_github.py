@@ -149,5 +149,52 @@ class GhTest(unittest.TestCase):
         self.assertEqual(argv[-2:], ["--match-head-commit", "abc"])
 
 
+class MutationTest(unittest.TestCase):
+    FIELDS = {
+        "Status": {"id": "F_status", "type": "single_select",
+                   "options": {"Ready": "O_ready", "Merging": "O_merging"}},
+        "Step": {"id": "F_step", "type": "single_select",
+                 "options": {"Reviewing": "O_reviewing"}},
+        "Round": {"id": "F_round", "type": "number", "options": {}},
+    }
+
+    def gh_with_fields(self):
+        g = github.GitHub(CFG)
+        g._project_id = "P_1"
+        return g
+
+    def test_set_step_writes_both_fields_in_one_request(self):
+        g = self.gh_with_fields()
+        with mock.patch.object(g, "project_fields", return_value=self.FIELDS), \
+                mock.patch.object(g, "graphql", return_value={}) as gql:
+            g.set_step("PVTI_1", "Reviewing", 2)
+        self.assertEqual(gql.call_count, 1)
+        q = gql.call_args.args[0]
+        self.assertEqual(q.count("updateProjectV2ItemFieldValue"), 2)
+        self.assertIn('fieldId: "F_step", value: {singleSelectOptionId: "O_reviewing"}', q)
+        self.assertIn('fieldId: "F_round", value: {number: 2}', q)
+        self.assertEqual(q.count('projectId: "P_1"'), 2)
+        self.assertEqual(q.count('itemId: "PVTI_1"'), 2)
+        self.assertIn("m0:", q)
+        self.assertIn("m1:", q)
+
+    def test_set_status_writes_the_option_id(self):
+        g = self.gh_with_fields()
+        with mock.patch.object(g, "project_fields", return_value=self.FIELDS), \
+                mock.patch.object(g, "graphql", return_value={}) as gql:
+            g.set_status("PVTI_1", "Merging")
+        q = gql.call_args.args[0]
+        self.assertEqual(q.count("updateProjectV2ItemFieldValue"), 1)
+        self.assertIn('fieldId: "F_status", value: {singleSelectOptionId: "O_merging"}', q)
+
+    def test_missing_option_raises_without_a_request(self):
+        g = self.gh_with_fields()
+        with mock.patch.object(g, "project_fields", return_value=self.FIELDS), \
+                mock.patch.object(g, "graphql") as gql:
+            with self.assertRaisesRegex(github.GitHubError, "Status option 'Needs human'"):
+                g.set_status("PVTI_1", "Needs human")
+        gql.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
