@@ -32,6 +32,7 @@ class Facts:
     pending_feedback: bool        # a feedback file newer than the last loop start
     devops_verdict: str | None    # verb of the latest devops-<k>.md
     reason_given: bool            # the move came with a reason on stdin
+    pr_number: int | None = None  # the card's PR number, if it has one
 
 
 @dataclass
@@ -143,7 +144,7 @@ def classify(f):
         if f.lock_alive:
             return line("running")
         if f.loop_result == "READY":
-            return line("ready", f"PR #{f.issue}")
+            return line("ready", f"PR #{f.pr_number}" if f.pr_number is not None else "")
         if f.loop_result == "NEEDS-HUMAN":
             return line("needs-human")
         return line("resume")

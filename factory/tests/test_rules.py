@@ -96,8 +96,12 @@ class ClassifyOtherTest(unittest.TestCase):
         self.assertEqual(c().action, "resume")
 
     def test_in_progress_ready_note_names_pr(self):
+        line = rules.classify(facts(status="In progress", loop_result="READY", pr_number=47))
+        self.assertEqual(line.note, "PR #47")
+
+    def test_in_progress_ready_note_is_empty_without_a_pr(self):
         line = rules.classify(facts(status="In progress", loop_result="READY"))
-        self.assertEqual(line.note, "PR #12")
+        self.assertEqual(line.note, "")
 
     def test_merging(self):
         c = lambda **k: rules.classify(facts(status="Merging", **k))
