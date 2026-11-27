@@ -330,9 +330,16 @@ class GitHub:
             raise ValueError(f"kind must be issue or pr, not '{kind}'")
         self.gh(kind, "comment", str(number), "--repo", self.repo, "--body-file", "-", input=body)
 
-    def push(self, worktree: Path, branch: str) -> None:
-        """Push the branch as the factory account, overriding the repo's pinned credential helper."""
+    def _git(self, worktree: Path, *args: str) -> None:
+        """Run git as the factory account, overriding the repo's pinned credential helper."""
         self._run([
-            "git", "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential",
-            "push", "origin", branch,
+            "git", "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential", *args,
         ], cwd=worktree, env=self.git_env())
+
+    def push(self, worktree: Path, branch: str) -> None:
+        """Push the branch as the factory account."""
+        self._git(worktree, "push", "origin", branch)
+
+    def fetch(self, worktree: Path, ref: str = "origin") -> None:
+        """Fetch from the remote as the factory account."""
+        self._git(worktree, "fetch", ref)

@@ -126,6 +126,20 @@ class PushTest(unittest.TestCase):
         self.assertEqual(env["GH_CONFIG_DIR"], str(config.factory_gh_dir(CFG)))
         self.assertNotIn("GH_TOKEN", env)
 
+    def test_fetch_overrides_the_repo_credential_helper(self):
+        done = subprocess.CompletedProcess([], 0, "", "")
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "y"}), \
+                mock.patch("subprocess.run", return_value=done) as m:
+            github.GitHub(CFG).fetch(Path("/wt"))
+        argv = m.call_args.args[0]
+        self.assertEqual(argv, ["git", "-c", "credential.https://github.com.helper=",
+                                "-c", "credential.https://github.com.helper=!gh auth git-credential",
+                                "fetch", "origin"])
+        self.assertEqual(m.call_args.kwargs["cwd"], Path("/wt"))
+        env = m.call_args.kwargs["env"]
+        self.assertEqual(env["GH_CONFIG_DIR"], str(config.factory_gh_dir(CFG)))
+        self.assertNotIn("GH_TOKEN", env)
+
     def test_failed_push_raises_with_stderr(self):
         bad = subprocess.CompletedProcess([], 1, "", "denied")
         with mock.patch("subprocess.run", return_value=bad):
