@@ -1,0 +1,56 @@
+"""Git facts the factory relies on: heads, clean trees, patch ids, changed paths."""
+import fnmatch
+import os
+import subprocess
+from pathlib import Path
+
+
+def git(cwd: Path, *args: str, check: bool = True, env: dict | None = None) -> str:
+    """Run git in cwd and return stdout, stripped. Raises CalledProcessError when check is set."""
+    res = subprocess.run(
+        ["git", *args], cwd=cwd, capture_output=True, text=True, check=check,
+        env={**os.environ, **env} if env else None,
+    )
+    return res.stdout.strip()
+
+
+def head(cwd: Path) -> str:
+    """The full sha of HEAD."""
+    return git(cwd, "rev-parse", "HEAD")
+
+
+def is_clean(cwd: Path) -> bool:
+    """True when the tree has no staged, unstaged, or untracked changes."""
+    return git(cwd, "status", "--porcelain") == ""
+
+
+def patch_id(cwd: Path, base: str, head: str) -> str | None:
+    """The stable patch id of the branch's own change, or None for an empty diff.
+
+    The diff runs from the merge base, so merging the base branch in doesn't change the id.
+    """
+    merge_base = git(cwd, "merge-base", base, head)
+    diff = subprocess.run(
+        ["git", "diff", merge_base, head], cwd=cwd, capture_output=True, text=True, check=True
+    ).stdout
+    if not diff:
+        return None
+    out = subprocess.run(
+        ["git", "patch-id", "--stable"], cwd=cwd, input=diff, capture_output=True, text=True,
+        check=True,
+    ).stdout
+    return out.split()[0] if out.strip() else None
+
+
+def changed_paths(cwd: Path, base: str, head: str) -> list[str]:
+    """Every path the branch touched, both sides of renames and copies."""
+    paths: list[str] = []
+    for line in git(cwd, "diff", "--name-status", f"{base}...{head}").splitlines():
+        _status, *names = line.split("\t")
+        paths.extend(names)
+    return paths
+
+
+def matching(paths: list[str], patterns: list[str]) -> list[str]:
+    """The paths matching any fnmatch pattern, where `*` also matches `/`."""
+    return [p for p in paths if any(fnmatch.fnmatch(p, pat) for pat in patterns)]
