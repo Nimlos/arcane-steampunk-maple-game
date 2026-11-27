@@ -16,6 +16,7 @@ from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
 IGNORED = (".worktrees/", "factory/jobs/")
+NEVER_PICKED_UP = "never picked up; move it to Ready"
 
 
 @dataclass
@@ -228,6 +229,9 @@ def move(gh: GitHub, cfg: dict, issue: int, target: str, reason: str | None) -> 
     reason = (reason or "").strip() or None
     facts = gather(gh, cfg, issue, reason_given=reason is not None, card=card)
     rules.check_move(facts, target)
+    if target == "In progress" and facts.status != "Ready" and read_card(issue) is None:
+        # Only Ready → In progress runs the owner's checks and the pickup.
+        raise rules.Refused(f"refused: #{issue} was {NEVER_PICKED_UP}")
     if facts.status == "Ready" and target == "In progress":
         pickup(gh, cfg, card)
     elif target == "Needs human":
@@ -266,6 +270,9 @@ def queue(gh: GitHub, cfg: dict) -> list[str]:
             lines.append(f"skip  {c.number}  {status}  unknown status")
             continue
         line = rules.classify(gather(gh, cfg, c.number, in_progress=in_progress, card=c))
+        if line and line.action in ("feedback", "hold") and status == "Needs human" \
+                and read_card(c.number) is None:
+            line = rules.QueueLine("refuse", c.number, status, NEVER_PICKED_UP)
         if line:
             lines.append(f"{line.action}  {line.issue}  {line.status}  {line.note}".rstrip())
     return lines

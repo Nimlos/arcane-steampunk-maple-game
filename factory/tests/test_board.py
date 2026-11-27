@@ -325,6 +325,22 @@ class MoveTest(BoardTest):
             board.move(self.fake, CFG, 12, "Needs human", "  ")
         self.assertEqual((self.fake.status_writes, self.fake.comments), ([], []))
 
+    def test_feedback_cannot_start_a_card_that_was_never_picked_up(self):   # Review finding
+        self.fake.issues[12].labels = []
+        board.move(self.fake, CFG, 12, "Needs human", "needs exactly one implementer label")
+        board.feedback(self.fake, 12, "added the label")
+        with self.assertRaisesRegex(rules.Refused, "#12 was never picked up; move it to Ready"):
+            board.move(self.fake, CFG, 12, "In progress", None)
+        self.assertEqual(self.fake.status_writes, [("PVTI_12", "Needs human")])
+        self.assertIsNone(board.read_card(12))
+
+    def test_feedback_restarts_a_picked_up_card(self):
+        board.move(self.fake, CFG, 12, "In progress", None)
+        board.move(self.fake, CFG, 12, "Needs human", "stuck")
+        board.feedback(self.fake, 12, "try the other way")
+        board.move(self.fake, CFG, 12, "In progress", None)
+        self.assertEqual(self.fake.status_writes[-1], ("PVTI_12", "In progress"))
+
     def test_bench_writes_reason_and_comments(self):
         self.fake.issues[12].status = "Needs human"
         board.move(self.fake, CFG, 12, "Backlog", "later")
@@ -348,6 +364,18 @@ class QueueTest(BoardTest):
         for n in (20, 21, 22):
             self.fake.issues[n] = issue_card(number=n, status="In progress")
         self.assertIn("hold  12  Ready  no free slot", board.queue(self.fake, CFG))
+
+    def test_queue_refuses_feedback_for_a_card_never_picked_up(self):   # Review finding
+        self.fake.issues[12].status = "Needs human"
+        board.feedback(self.fake, 12, "added the label")
+        self.assertEqual(board.queue(self.fake, CFG),
+                         ["refuse  12  Needs human  never picked up; move it to Ready"])
+        for n in (20, 21, 22):
+            self.fake.issues[n] = issue_card(number=n, status="In progress")
+        self.assertIn("refuse  12  Needs human  never picked up; move it to Ready",
+                      board.queue(self.fake, CFG))
+        board.pickup(self.fake, CFG, self.fake.issues[12])
+        self.assertIn("hold  12  Needs human  no free slot", board.queue(self.fake, CFG))
 
     def test_cli_queue(self):
         code, out, _ = self.run_main("queue")
