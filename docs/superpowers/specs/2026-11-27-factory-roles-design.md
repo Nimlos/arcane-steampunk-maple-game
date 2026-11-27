@@ -1,6 +1,7 @@
 # Factory roles: PO, PM, implementers, and DevOps on the project board
 
-Status: approved by the owner on 2026-11-27.
+Status: approved by the owner on 2026-11-27, then amended the same day: no owner
+review before merging (see When the owner is involved).
 
 ## Intent
 
@@ -55,8 +56,7 @@ These would make the project a failure even if it technically works:
   version of an issue than the one the owner approved.
 - A card reaches a stage it hasn't earned, for example Merging without a passing
   verification. Every move needs evidence a script checks.
-- The factory merges code that differs from what was reviewed, verified, and,
-  where required, approved by the owner.
+- The factory merges code that differs from what was reviewed and verified.
 - Changing which model runs a role means editing role skills instead of config.
 
 ## Constraints
@@ -111,20 +111,20 @@ holds work, and GitHub records who moved each card.
 ### Whose GitHub identity the factory uses
 
 1. **A separate GitHub account for the factory. Chosen.** The owner stays Nimlos;
-   the factory acts as its own account. The owner can approve the factory's PRs,
-   and scripts can tell the owner's moves from the factory's.
+   the factory acts as its own account, so scripts can tell the owner's moves from
+   the factory's, and the owner can still review a factory PR when one goes to
+   Needs human.
 2. **A GitHub App.** The same separation, with more setup (an app, a private key,
    short-lived tokens). Rejected for now.
-3. **One shared account, approval by instruction only.** Rejected: GitHub doesn't
-   let an author approve their own PR, and nothing would enforce the owner's
-   approval.
+3. **One shared account, approval by instruction only.** Rejected: nothing would
+   enforce that only the owner moves cards to Ready.
 
 ## Trust
 
 Two identities:
 
-- **The owner: Nimlos.** Moves cards to Ready, approves PRs, merges by hand when
-  they want to.
+- **The owner: Nimlos.** Moves cards to Ready, answers Needs human, merges by hand
+  when they want to.
 - **The factory: a separate account** (working name `nimlos-factory`; the owner
   picks the name). It has write access to the repo and the board. Its `gh` login
   lives in its own config directory, `~/.config/gh-factory`.
@@ -161,10 +161,10 @@ What the scripts check:
 | PO | The owner's session (Claude Code or Codex) | Talks with the owner about goals and problems; writes issues with acceptance criteria; splits work so each issue needs one implementer; records "blocked by" dependencies; adds cards to Backlog | Moves cards out of Backlog |
 | Art director | The owner's session | Owns the art lock with the owner; briefs art and adds art issues to Backlog | Moves cards out of Backlog |
 | Game director | The owner's session (later design) | Owns `docs/vision.md` with the owner; adds design issues to Backlog | Moves cards out of Backlog |
-| PM | One interactive Claude Code session | Picks up Ready cards; starts loops and DevOps passes; moves cards between statuses through `factory/bin/board`; decides In review or Merging; tells the owner what needs them | Writes code, specs, reviews, or verifications; touches GitHub directly |
+| PM | One interactive Claude Code session | Picks up Ready cards; starts loops and DevOps passes; moves cards between statuses through `factory/bin/board`; moves finished work to Merging; tells the owner what needs them | Writes code, specs, reviews, or verifications; touches GitHub directly |
 | Implementer | Headless worker, one per round | Builds one issue in one discipline; addresses review and verification findings | Moves Status; pushes |
-| Reviewer | Headless worker | Reads the work against the issue, the conventions, and the discipline's checklist; writes PASS or CHANGES and a risk rating | Edits the work |
-| Verifier | Headless worker | Runs the work: the gate's result, then each acceptance criterion (the game headless, screenshots, art renders); writes PASS or FAIL | Edits the work |
+| Reviewer | Headless worker | Reads the work against the issue, the conventions, and the discipline's checklist; writes PASS, CHANGES, or NEEDS-HUMAN | Edits the work |
+| Verifier | Headless worker | Runs the work: the gate's result, then each acceptance criterion (the game headless, screenshots, art renders); writes PASS, FAIL, or NEEDS-HUMAN | Edits the work |
 | DevOps | Headless worker, only when a merge needs judgment | Resolves conflicts; triages failures; makes releases on request | Moves Status; pushes |
 
 The reviewer and verifier are subskills of their implementer: each implementer
@@ -190,6 +190,10 @@ implement ─► gate ─► review ──CHANGES──► implement ─► gate
   subskill. The reviewer's and verifier's findings go to the implementer's next
   step. The verifier's findings never go to the reviewer.
 - A fix after a failed verification always goes back through review.
+- Any worker can stop the loop with `NEEDS-HUMAN: <why>` when the work needs the
+  owner's judgment: the implementer when it is blocked, the reviewer or verifier
+  when one of the escalation rules applies. This is the only way the owner gets
+  pulled into a card before it merges.
 - The gate runs after every implement step. On FAIL, the implementer gets the log
   and no reviewer runs.
 - A round is one pass of implement → gate → review (→ verify). The loop gets
@@ -209,22 +213,23 @@ The first two implementers:
 - **Coder.** Today's `builder`, reshaped. Its reviewer folds today's code, UI, UX,
   and security lenses into one skill, applying the UI, UX, and security sections
   when the diff touches those surfaces. It also carries today's `approver`
-  escalation rules and ends its file with `RISK: low` or `RISK: high`.
+  escalation rules: when one applies, it writes `NEEDS-HUMAN` instead of PASS.
 - **Artist.** Follows the `sprite` skill. Its reviewer is today's `reviewer-art`,
-  judging against the art lock, with the same risk line. Its verifier renders the
+  judging against the art lock, with the same escalation rule. Its verifier renders the
   asset, runs the art lint, and checks the comparison sheet.
 
-### In review or Merging
+### When the owner is involved
 
-After READY, the PM moves the card:
+The owner decided on 2026-11-27: "I do not want to be a part of the merge unless
+there is specifically wrong with it that an agent marks with needs human
+intervention."
 
-- to **In review** when the reviewer wrote `RISK: high` or the diff touches a
-  review path (`review_paths` in config). `board` refuses Merging for a diff that
-  touches a review path;
-- to **Merging** otherwise.
-
-The PM reads only the reviewer's verdict and risk lines. The reviewer reads the
-full diff, so the long-lived PM session never has to.
+- After READY, the PM moves the card straight to **Merging**. There is no owner
+  review step.
+- The owner is involved only when a worker or a script reports `NEEDS-HUMAN`, and
+  the PM moves the card to **Needs human** with the reason.
+- The reviewer reads the full diff and applies the escalation rules, so the
+  long-lived PM session never has to.
 
 ### DevOps
 
@@ -262,7 +267,8 @@ by" links between the gamelint parts (for example, #3 is blocked by #2).
 
 Changes:
 
-- Add statuses **Merging** and **Needs human**.
+- Rename the status **In review** to **Merging** (a rename keeps the option, so no
+  card loses its value), and add **Needs human**.
 - Add a single-select field **Step** (Implementing, Reviewing, Verifying) and a
   number field **Round**.
 - Give the factory account write access.
@@ -273,31 +279,27 @@ Changes:
 |---|---|---|---|
 | Backlog | Written; not approved to build | High-level roles | It is an issue in this repo |
 | Ready | Approved to build | **Nimlos, by hand** | — |
-| In progress | A loop is running | PM | From Ready: Nimlos made the Ready move, the body is unedited since, no open "blocked by" issue, a free slot. From In review, Merging, or Needs human: a feedback, notes, or recheck file, and a free slot |
-| In review | The PR waits for the owner | PM | `evidence.json` for the PR's current head |
-| Merging | DevOps merges it | PM | `evidence.json` for the current head, no review path touched. From In review: Nimlos approved a commit whose patch id matches the current head's |
+| In progress | A loop is running | PM | From Ready: Nimlos made the Ready move, the body is unedited since, no open "blocked by" issue, a free slot. From Merging or Needs human: a feedback, notes, or recheck file, and a free slot |
+| Merging | DevOps merges it | PM | `evidence.json` for the PR's current head |
 | Needs human | Blocked on the owner | PM | A file saying why |
 | Done | Merged | PM | The PR is merged |
 
 - **Ready is the trust boundary.** It replaces the `factory` label.
-- **The owner's review.** The owner approves the PR on GitHub (the PM then moves it
-  to Merging), merges it themselves (the PM moves it to Done), or gives feedback
-  to the PM (saved as a feedback file; the card goes back to In progress).
+- **Needs human.** The owner reads the reason and then gives feedback to the PM
+  (saved as a feedback file; the card goes back to In progress), merges the PR
+  themselves (the PM moves it to Done), or benches the card (back to Backlog).
 - **Concurrency.** At most `concurrency` cards (3) are In progress at once,
-  counting cards that return from In review, Merging, or Needs human.
+  counting cards that return from Merging or Needs human.
 - **Ordering.** The PM never starts a card with an open "blocked by" issue.
 
 ## Path rules
 
-Config splits today's `protected_paths` in two:
-
-- **`forbidden_paths`**: the art lock, `factory/checks.sh`, and
-  `factory/config.json`. The gate fails any diff that adds, changes, or deletes
-  them, as it does today. Work that needs one of them changed goes to Needs human,
-  for the owner and the art director.
-- **`review_paths`**: paths the factory may change, but only with the owner's
-  review: `factory/`, `.claude/`, `.agents/`, `AGENTS.md`, and `docs/`. The gate
-  reports them; `board` routes the card to In review.
+Without an owner review, nothing stops the factory from merging a change to its
+own rules. So config's **`forbidden_paths`** grows from today's `protected_paths`:
+the art lock, `factory/`, `.claude/`, `.agents/`, and `AGENTS.md`. The gate fails
+any diff that adds, changes, or deletes them. Work that needs one of them changed
+goes to Needs human: the owner changes the factory and the art lock in their own
+sessions, as they do today. `docs/` stays open to the factory.
 
 ## Scripts
 
@@ -337,8 +339,8 @@ factory/jobs/<issue>/                gitignored, one folder per card
   run.lock                           the running loop's process id
   round-<N>/implement.md             the implementer's notes for the round
   round-<N>/checks.md                the gate's result
-  round-<N>/review.md                first line PASS or CHANGES; ends with RISK
-  round-<N>/verify.md                first line PASS or FAIL
+  round-<N>/review.md                first line PASS, CHANGES, or NEEDS-HUMAN
+  round-<N>/verify.md                first line PASS, FAIL, or NEEDS-HUMAN
   evidence.json                      head, base, patch id, and the passing files
   devops-<k>.md                      one per DevOps pass that needed a worker
   feedback-<k>.md                    the owner's feedback
@@ -376,8 +378,7 @@ Backlog.
     "devops":         { "runtime": "claude", "tier": "low",    "effort": "low" },
     "devops-release": { "runtime": "claude", "tier": "medium", "effort": "medium" }
   },
-  "forbidden_paths": ["..."],
-  "review_paths": ["..."]
+  "forbidden_paths": ["..."]
 }
 ```
 
@@ -393,10 +394,11 @@ installed, `run` fails with a clear message instead of falling back silently.
   pipeline until step 3 deletes it.
 - The PM starts every `run` as a background command, so it is notified when the
   run exits and advances that card then.
-- **Reconciliation.** Whenever any card is in Ready, In review, Merging, or In
-  progress without a live lock, the PM runs `factory/bin/board queue` on a timer
-  (every 20 to 30 minutes) and acts on what changed: new Ready cards, owner
-  approvals and merges, PRs to babysit, loops to resume.
+- **Reconciliation.** Whenever any card is in Ready, Merging, or In progress
+  without a live lock, or any card in Needs human has new feedback, the PM runs
+  `factory/bin/board queue` on a timer (every 20 to 30 minutes) and acts on what
+  changed: new Ready cards, PRs to babysit, PRs the owner merged by hand, loops
+  to resume.
 - The owner talks to the PM in the same session: status, feedback, releases.
 - State lives on the board and in the card folders, so a new PM session resumes
   where a dead one stopped.
@@ -426,7 +428,7 @@ Each step gets its own implementation plan.
 
 - Create the factory GitHub account; give it write access to the repo and the
   board; log it in with `GH_CONFIG_DIR=~/.config/gh-factory gh auth login`.
-- Approve the board changes (new statuses and fields).
+- Rename the status In review to Merging and add Needs human on the board.
 - Later: install the Codex CLI, log in with the ChatGPT account, fill in the Codex
   tier names, and switch `coder-review` to Codex.
 
@@ -437,5 +439,5 @@ Each step gets its own implementation plan.
   per-command credential helper) without changing the owner's git setup.
 - How `run` reads cost from each runtime's output.
 - The shape of the queue output and the exact wording of status lines.
-- How `board` reads status-change events, edit times, and PR approvals.
+- How `board` reads status-change events and edit times.
 - Tests for `board`, `run`, and `gate`, in the style of `factory/tests/`.
