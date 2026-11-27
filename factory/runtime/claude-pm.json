@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(factory/bin/*)"],
+    "deny": ["Bash(gh *)", "Bash(git push *)", "Edit", "Write", "NotebookEdit"]
+  }
+}
