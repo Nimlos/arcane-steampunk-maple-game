@@ -34,6 +34,15 @@ def load(path: Path = FACTORY / "config.json") -> dict:
     for key in ("github", "implementers", "forbidden_paths", "tiers", "roles", "ports"):
         if key not in cfg:
             raise ConfigError(f"missing key '{key}'")
+    gh = cfg["github"]
+    for key in ("repo", "owner_login", "factory_gh_config"):
+        if not gh.get(key):
+            raise ConfigError(f"missing key 'github.{key}'")
+    project = gh.get("project") or {}
+    if not project.get("owner"):
+        raise ConfigError("missing key 'github.project.owner'")
+    if not isinstance(project.get("number"), int):
+        raise ConfigError("missing key 'github.project.number'")
     for name, r in cfg["roles"].items():
         where = f"roles.{name}"
         if r.get("runtime") not in cfg["tiers"]:

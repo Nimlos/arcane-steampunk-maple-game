@@ -1,0 +1,153 @@
+import copy
+import json
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import config, github  # noqa: E402
+
+FIXTURES = Path(__file__).parent / "fixtures"
+CFG = config.load()
+
+
+def load_fixture(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text())
+
+
+def pr_with_contexts(contexts):
+    data = load_fixture("card_pr.json")
+    node = data["data"]["repository"]["pullRequests"]["nodes"][0]
+    node["commits"]["nodes"][0]["commit"]["statusCheckRollup"] = {"contexts": {"nodes": contexts}}
+    return data
+
+
+def run(status, conclusion=None):
+    return {"__typename": "CheckRun", "status": status, "conclusion": conclusion}
+
+
+class EnvTest(unittest.TestCase):
+    def test_env_drops_tokens_and_uses_factory_config(self):
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "x", "GH_TOKEN": "y"}):
+            env = github.GitHub(CFG).env()
+            git_env = github.GitHub(CFG).git_env()
+        for e in (env, git_env):
+            self.assertNotIn("GITHUB_TOKEN", e)
+            self.assertNotIn("GH_TOKEN", e)
+            self.assertEqual(e["GH_CONFIG_DIR"], str(Path("~/.config/gh-factory").expanduser()))
+
+
+class ParseIssueTest(unittest.TestCase):
+    def test_reads_card_fields(self):
+        card = github.parse_issue(load_fixture("card_issue.json"), 1)
+        self.assertEqual((card.number, card.state, card.status), (3, "OPEN", "Ready"))
+        self.assertEqual(card.labels, ["enhancement", "gamelint"])
+        self.assertTrue(card.item_id.startswith("PVTI_"))
+        self.assertIsNone(card.step)
+        self.assertIsNone(card.round)
+
+    def test_reads_moves_oldest_first(self):
+        card = github.parse_issue(load_fixture("card_issue.json"), 1)
+        self.assertEqual([m.actor for m in card.moves if m.status == "Ready"], ["Nimlos", "nimlos-factory"])
+        self.assertEqual(card.moves[0].status, "Backlog")
+
+    def test_off_board_has_no_item(self):
+        data = load_fixture("card_issue.json")
+        data["data"]["repository"]["issue"]["projectItems"]["nodes"] = []
+        card = github.parse_issue(data, 1)
+        self.assertIsNone(card.item_id)
+        self.assertIsNone(card.status)
+
+    def test_other_project_is_off_board(self):
+        self.assertIsNone(github.parse_issue(load_fixture("card_issue.json"), 2).item_id)
+
+    def test_lists_only_open_blockers(self):
+        data = load_fixture("card_issue.json")
+        data["data"]["repository"]["issue"]["blockedBy"]["nodes"] = [
+            {"number": 2, "state": "OPEN"}, {"number": 1, "state": "CLOSED"}]
+        self.assertEqual(github.parse_issue(data, 1).blocked_by_open, [2])
+
+    def test_reads_step_and_round(self):
+        data = load_fixture("card_issue.json")
+        item = data["data"]["repository"]["issue"]["projectItems"]["nodes"][0]
+        item["step"] = {"name": "Reviewing"}
+        item["round"] = {"number": 2.0}
+        card = github.parse_issue(data, 1)
+        self.assertEqual((card.step, card.round), ("Reviewing", 2))
+
+    def test_missing_issue_raises(self):
+        with self.assertRaises(github.GitHubError):
+            github.parse_issue({"data": {"repository": {"issue": None}}}, 1)
+
+
+class ParsePrTest(unittest.TestCase):
+    def test_no_checks_is_none(self):
+        pr = github.parse_pr(load_fixture("card_pr.json"))
+        self.assertEqual((pr.number, pr.state, pr.head, pr.checks), (12, "OPEN", "abc123def456", "none"))
+
+    def test_no_pr_is_none(self):
+        self.assertIsNone(github.parse_pr({"data": {"repository": {"pullRequests": {"nodes": []}}}}))
+
+    def test_check_mapping(self):
+        ok = run("COMPLETED", "SUCCESS")
+        cases = [
+            ([], "none"),
+            ([ok, run("COMPLETED", "NEUTRAL"), run("COMPLETED", "SKIPPED")], "pass"),
+            ([ok, run("IN_PROGRESS")], "pending"),
+            ([ok, run("COMPLETED", "FAILURE")], "fail"),
+            ([ok, run("COMPLETED", "TIMED_OUT")], "fail"),
+            ([ok, run("COMPLETED", "CANCELLED")], "fail"),
+            ([ok, {"__typename": "StatusContext", "state": "PENDING"}], "pending"),
+            ([ok, {"__typename": "StatusContext", "state": "EXPECTED"}], "pending"),
+            ([ok, {"__typename": "StatusContext", "state": "ERROR"}], "fail"),
+            ([{"__typename": "StatusContext", "state": "SUCCESS"}], "pass"),
+        ]
+        for contexts, want in cases:
+            with self.subTest(contexts=contexts):
+                self.assertEqual(github.parse_pr(pr_with_contexts(contexts)).checks, want)
+
+
+class PushTest(unittest.TestCase):
+    def test_push_overrides_the_repo_credential_helper(self):
+        done = subprocess.CompletedProcess([], 0, "", "")
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "y"}), \
+                mock.patch("subprocess.run", return_value=done) as m:
+            github.GitHub(CFG).push(Path("/wt"), "factory/3-x")
+        argv = m.call_args.args[0]
+        self.assertEqual(argv[:5], ["git", "-c", "credential.https://github.com.helper=",
+                                    "-c", "credential.https://github.com.helper=!gh auth git-credential"])
+        self.assertEqual(argv[-2:], ["origin", "factory/3-x"])
+        self.assertEqual(m.call_args.kwargs["cwd"], Path("/wt"))
+        env = m.call_args.kwargs["env"]
+        self.assertEqual(env["GH_CONFIG_DIR"], str(config.factory_gh_dir(CFG)))
+        self.assertNotIn("GH_TOKEN", env)
+
+    def test_failed_push_raises_with_stderr(self):
+        bad = subprocess.CompletedProcess([], 1, "", "denied")
+        with mock.patch("subprocess.run", return_value=bad):
+            with self.assertRaisesRegex(github.GitHubError, "denied"):
+                github.GitHub(CFG).push(Path("/wt"), "b")
+
+
+class GhTest(unittest.TestCase):
+    def test_gh_failure_wraps_command_and_stderr(self):
+        bad = subprocess.CompletedProcess([], 1, "", "boom")
+        with mock.patch("subprocess.run", return_value=bad):
+            with self.assertRaisesRegex(github.GitHubError, "gh api user.*boom"):
+                github.GitHub(CFG).gh("api", "user")
+
+    def test_merge_uses_configured_method_and_head(self):
+        ok = subprocess.CompletedProcess([], 0, "", "")
+        with mock.patch("subprocess.run", return_value=ok) as m:
+            github.GitHub(CFG).merge_pr(5, "abc")
+        argv = m.call_args.args[0]
+        self.assertEqual(argv[:5], ["gh", "pr", "merge", "5", f"--{CFG['merge_method']}"])
+        self.assertEqual(argv[-2:], ["--match-head-commit", "abc"])
+
+
+if __name__ == "__main__":
+    unittest.main()

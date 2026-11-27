@@ -49,6 +49,15 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(len(cfg["roles"]), 9)
         self.assertEqual(len(cfg["forbidden_paths"]), 10)
 
+    def test_missing_github_subkey_is_named(self):
+        cfg = config.load()
+        del cfg["github"]["project"]["number"]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "config.json"
+            path.write_text(json.dumps(cfg))
+            with self.assertRaisesRegex(config.ConfigError, "github.project.number"):
+                config.load(path)
+
 
 if __name__ == "__main__":
     unittest.main()
