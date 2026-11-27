@@ -52,6 +52,11 @@ class WorktreeGateTest(unittest.TestCase):
         r = gate.gate_worktree(self.repo, self.out)
         self.assertEqual((r.verdict, r.forbidden), ("FAIL", ["assets/palette.lua"]))
 
+    def test_worktree_gate_fails_on_non_ascii_forbidden_path(self):
+        commit(self.repo, "assets/golden/caf\u00e9.png", "x\n")
+        r = gate.gate_worktree(self.repo, self.out)
+        self.assertEqual((r.verdict, r.forbidden), ("FAIL", ["assets/golden/caf\u00e9.png"]))
+
     def test_worktree_gate_fails_when_the_factory_changes_itself(self):
         commit(self.repo, "factory/bin/board", "x\n")
         self.assertEqual(gate.gate_worktree(self.repo, self.out).forbidden, ["factory/bin/board"])

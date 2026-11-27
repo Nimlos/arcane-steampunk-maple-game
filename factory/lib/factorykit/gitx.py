@@ -44,10 +44,14 @@ def patch_id(cwd: Path, base: str, head: str) -> str | None:
 
 def changed_paths(cwd: Path, base: str, head: str) -> list[str]:
     """Every path the branch touched, both sides of renames and copies."""
+    # -z prints names verbatim: no quoting of non-ASCII, tabs, or newlines.
+    tokens = git(cwd, "diff", "--name-status", "-z", f"{base}...{head}").split("\0")
     paths: list[str] = []
-    for line in git(cwd, "diff", "--name-status", f"{base}...{head}").splitlines():
-        _status, *names = line.split("\t")
-        paths.extend(names)
+    i = 0
+    while i < len(tokens) and tokens[i]:
+        count = 2 if tokens[i][0] in "RC" else 1
+        paths.extend(tokens[i + 1 : i + 1 + count])
+        i += 1 + count
     return paths
 
 

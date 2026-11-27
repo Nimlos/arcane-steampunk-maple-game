@@ -70,6 +70,14 @@ class GitxTest(unittest.TestCase):
         gitx.git(repo, "commit", "-q", "-m", "rename")
         self.assertEqual(sorted(gitx.changed_paths(repo, "origin/main", "HEAD")), ["new.txt", "old.txt"])
 
+    def test_changed_paths_returns_non_ascii_names_unquoted(self):
+        repo = self.repo
+        gitx.git(repo, "checkout", "-q", "-b", "feature")
+        commit(repo, "assets/golden/caf\u00e9.png", "x\n")
+        paths = gitx.changed_paths(repo, "origin/main", "HEAD")
+        self.assertEqual(paths, ["assets/golden/caf\u00e9.png"])
+        self.assertEqual(gitx.matching(paths, ["assets/golden/*"]), paths)
+
     def test_matching_uses_fnmatch_where_star_crosses_slashes(self):
         paths = ["assets/golden/a/b.png", "docs/x.md", "AGENTS.md"]
         self.assertEqual(gitx.matching(paths, ["assets/golden/*", "AGENTS.md"]),
