@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import board, gitx, loop
-from .github import GitHub, PullRequest
+from .github import GitHub, GitHubError, PullRequest
 
 NOTED = ("RECHECK", "FIX-ROUND", "NEEDS-HUMAN")  # the results written as devops-<k>.md
 
@@ -24,7 +24,7 @@ class DevopsDeps:
     head: Callable[[], str]
     patch_id: Callable[[str], str | None]  # a commit's patch id against origin/<base>
     gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
-    push: Callable[[], None]
+    push: Callable[[], bool]  # False when git rejects it: the PR branch has commits we lack
     merge: Callable[[str], None]  # gh pr merge --match-head-commit <head>
 
 
@@ -83,7 +83,8 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
         (card_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
     if pr.head != head:
-        deps.push()
+        if not deps.push():
+            return done("NEEDS-HUMAN: push rejected; the PR branch has commits the worktree lacks")
         pr = deps.pr()
         if pr is None or pr.head != head:
             return done("WAITING: the PR doesn't show the pushed head yet")
@@ -93,6 +94,15 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
         return done("NEEDS-HUMAN: CI failed")
     deps.merge(head)
     return done("MERGED")
+
+
+def _contains(worktree: Path, commit: str) -> bool:
+    """True when the commit is HEAD or one of its ancestors."""
+    try:
+        gitx.git(worktree, "merge-base", "--is-ancestor", commit, "HEAD")
+    except subprocess.CalledProcessError:
+        return False
+    return True
 
 
 def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> DevopsDeps:
@@ -115,13 +125,23 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
             return "conflict"
         return "up-to-date" if gitx.head(worktree) == before else "clean"
 
+    def push() -> bool:
+        try:
+            gh.push(worktree, card.branch)
+        except GitHubError:
+            remote = seen.get("pr")
+            if remote is not None and not _contains(worktree, remote.head):
+                return False  # git rejected it as non-fast-forward
+            raise
+        return True
+
     return DevopsDeps(
         pr=pr,
         sync=sync,
         head=lambda: gitx.head(worktree),
         patch_id=lambda commit: gitx.patch_id(worktree, base, commit),
         gate=lambda out: loop.gate_module().gate_worktree(worktree, out),
-        push=lambda: gh.push(worktree, card.branch),
+        push=push,
         merge=lambda head: gh.merge_pr(seen["pr"].number, head),
     )
 

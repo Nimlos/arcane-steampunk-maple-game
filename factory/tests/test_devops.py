@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from factorykit import board, config, devops, gitx, loop  # noqa: E402
-from factorykit.github import PullRequest  # noqa: E402
+from factorykit.github import GitHubError, PullRequest  # noqa: E402
 from test_board import CFG, issue_card  # noqa: E402
 from test_gitx import commit, make_repo  # noqa: E402
 from test_loop import FactoryGitHub, run  # noqa: E402
@@ -22,14 +23,18 @@ EVIDENCE = {"head": "h1", "base": "b1", "patch_id": "p1", "pr": 7, "round": 2,
 
 
 class Fake:
-    """Fake DevopsDeps: a PR, a sync result, the head after the sync; records every call."""
+    """Fake DevopsDeps: a PR, a sync result, the head after the sync; records every call.
+
+    A push is rejected, as git would, unless the PR head is the local head or its ancestor.
+    """
 
     def __init__(self, state="OPEN", pr_head="h1", checks="none", sync="up-to-date",
-                 head="h1", patch=None, gate="PASS", push_lands=True):
+                 head="h1", patch=None, gate="PASS", push_lands=True, ancestors=None):
         self.state, self.pr_head, self.checks = state, pr_head, checks
         self.sync_result, self.local = sync, head
         self.patches = {"h1": "p1", **(patch or {})}
         self.gate_verdict, self.push_lands = gate, push_lands
+        self.ancestors = {"h2": {"h1"}, **(ancestors or {})}
         self.calls: list[str] = []
         self.gated: list[tuple[str, Path]] = []
         self.pushed: list[str] = []
@@ -55,9 +60,12 @@ class Fake:
         return GateResult(self.gate_verdict, self.local, "b2", self.patches[self.local], [])
 
     def push(self):
+        if self.pr_head != self.local and self.pr_head not in self.ancestors.get(self.local, ()):
+            return False
         self.pushed.append(self.local)
         if self.push_lands:
             self.pr_head = self.local
+        return True
 
     def merge(self, head):
         self.merged.append(head)
@@ -151,20 +159,33 @@ class BabysitTest(unittest.TestCase):
 
     def test_ci_is_read_from_the_pr_after_the_push(self):
         fake = Fake(sync="clean", head="h2", patch={"h2": "p1"})
-        fake.push = lambda: (Fake.push(fake), setattr(fake, "checks", "pending"))
+
+        def push():
+            fake.checks = "pending"
+            return Fake.push(fake)
+
+        fake.push = push
         self.assertEqual(self.babysit(fake), "WAITING: CI running")
         self.assertEqual(fake.merged, [])
 
     def test_merge_uses_the_checked_head(self):
-        # GitHub's PR head is a sync of the verified head made elsewhere: same patch, newer head.
-        fake = Fake(pr_head="h5", sync="clean", head="h2", patch={"h5": "p1", "h2": "p1"})
+        fake = Fake(sync="clean", head="h2", patch={"h2": "p1"})
         self.assertEqual(self.babysit(fake), "MERGED")
-        self.assertEqual(fake.merged, ["h2"])
         self.assertEqual([h for h, _ in fake.gated], ["h2"])
+        self.assertEqual(fake.merged, ["h2"])
+
+    def test_rejected_push_needs_human(self):
+        # GitHub's PR head is a sync of the verified head made elsewhere ("Update branch"):
+        # the same patch id, but a commit the worktree lacks, so git rejects the push.
+        fake = Fake(pr_head="h5", sync="clean", head="h2", patch={"h5": "p1", "h2": "p1"})
+        line = self.babysit(fake)
+        self.assertEqual(line,
+                         "NEEDS-HUMAN: push rejected; the PR branch has commits the worktree lacks")
+        self.assertEqual(self.note(), line)
+        self.assertEqual((fake.pushed, fake.merged), ([], []))
 
     def test_never_merges_while_the_pr_shows_another_head(self):
-        fake = Fake(pr_head="h5", sync="clean", head="h2", patch={"h5": "p1", "h2": "p1"},
-                    push_lands=False)
+        fake = Fake(sync="clean", head="h2", patch={"h2": "p1"}, push_lands=False)
         self.assertEqual(self.babysit(fake), "WAITING: the PR doesn't show the pushed head yet")
         self.assertEqual(fake.merged, [])
 
@@ -207,6 +228,15 @@ class BabysitTest(unittest.TestCase):
         self.assertEqual(self.note(3), line)
 
 
+def _contains(worktree, commit):
+    """True when the commit is HEAD or one of its ancestors."""
+    try:
+        gitx.git(worktree, "merge-base", "--is-ancestor", commit, "HEAD")
+    except subprocess.CalledProcessError:
+        return False
+    return True
+
+
 class DevopsGitHub(FactoryGitHub):
     """FactoryGitHub with the merge run devops makes."""
 
@@ -215,9 +245,15 @@ class DevopsGitHub(FactoryGitHub):
         self.merges: list[tuple[int, str]] = []
 
     def push(self, worktree, branch):
-        """Record the push and show its head on the branch's PR, as GitHub would."""
-        super().push(worktree, branch)
+        """Push as git would: rejected unless the PR head is in the worktree's history.
+
+        A push that lands shows its head on the branch's PR, as GitHub would.
+        """
         pr = self.prs.get(branch)
+        if pr is not None and not _contains(worktree, pr.head):
+            raise GitHubError(f"git push origin {branch} failed: ! [rejected] {branch} -> "
+                              f"{branch} (non-fast-forward)")
+        super().push(worktree, branch)
         if pr is not None:
             pr.head = gitx.head(worktree)
 
@@ -317,6 +353,27 @@ class RunDevopsTest(unittest.TestCase):
         evidence = json.loads((self.folder / "evidence.json").read_text())
         self.assertEqual((evidence["head"], evidence["synced_from"]), (synced, head))
 
+    def test_push_rejected_by_a_pr_synced_elsewhere_needs_human(self):
+        card, worktree, head = self.built_card()
+        self.advance_main("other.txt", "other\n")
+        # GitHub's "Update branch": the PR gets its own sync of the verified head.
+        gitx.git(self.repo, "checkout", "-q", "-b", "github-sync", head)
+        gitx.git(self.repo, "merge", "-q", "--no-edit", "origin/main")
+        self.gh.prs[card.branch].head = gitx.head(self.repo)
+
+        def fake_gate(wt, out):
+            g = gitx.head(wt)
+            return GateResult("PASS", g, gitx.git(wt, "rev-parse", "origin/main"),
+                              gitx.patch_id(wt, "origin/main", g), [])
+
+        with mock.patch.object(loop.gate_module(), "gate_worktree", fake_gate):
+            code, out, err = self.run_main("devops", "12")
+        line = "NEEDS-HUMAN: push rejected; the PR branch has commits the worktree lacks"
+        self.assertEqual((code, out, err), (0, line + "\n", ""))
+        self.assertEqual((self.folder / "devops-1.md").read_text().splitlines()[0], line)
+        self.assertEqual((self.gh.pushes, self.gh.merges), ([], []))
+        self.assertFalse((self.folder / "run.lock").exists())
+
     def test_deps_sync_reports_clean_up_to_date_and_conflict(self):
         card, worktree, head = self.built_card()
         deps = devops.make_deps(self.gh, CFG, card, worktree)
@@ -334,7 +391,7 @@ class RunDevopsTest(unittest.TestCase):
         card, worktree, head = self.built_card()
         deps = devops.make_deps(self.gh, CFG, card, worktree)
         self.assertEqual(deps.pr().number, 30)
-        deps.push()
+        self.assertTrue(deps.push())
         deps.merge(head)
         self.assertEqual(self.gh.pushes, [(worktree, card.branch)])
         self.assertEqual(self.gh.merges, [(30, head)])
