@@ -452,12 +452,22 @@ class RunTest(unittest.TestCase):
         self.assertEqual((code, err), (1, "run: gh pr create failed\n"))
         self.assertFalse((self.folder / "run.lock").exists())
 
-    def test_lock_is_removed_on_an_unexpected_error(self):
+    def test_unexpected_error_is_one_line_after_the_lock_is_removed(self):
         self.pick_up()
-        with mock.patch.object(loop, "run_loop", side_effect=KeyError("x")):
-            with self.assertRaises(KeyError):
-                self.run_main("implement", "12")
-        self.assertFalse((self.folder / "run.lock").exists())
+        lock_seen = []
+
+        def boom(*args, **kwargs):
+            raise KeyError("x")
+
+        def print_line(*args, **kwargs):
+            lock_seen.append((self.folder / "run.lock").exists())
+            return print(*args, **kwargs)
+
+        with mock.patch.object(loop, "run_loop", boom), mock.patch.object(run, "print", print_line,
+                                                                          create=True):
+            code, out, err = self.run_main("implement", "12")
+        self.assertEqual((code, out, err), (1, "", "run: KeyError: 'x'\n"))
+        self.assertEqual(lock_seen, [False])
 
     def test_sigterm_exits_through_finally_blocks(self):
         with self.assertRaises(SystemExit) as stop:

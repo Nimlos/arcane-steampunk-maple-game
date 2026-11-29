@@ -29,7 +29,10 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str], gh: GitHub | None = None, stdout=None, stderr=None) -> int:
-    """Run one command. Refusals and failures print 'run: <message>' and return 1."""
+    """Run one command. Refusals and failures print 'run: <message>' and return 1.
+
+    Any other exception prints 'run: <type>: <message>' and returns 1, without a traceback.
+    """
     stdout, stderr = stdout or sys.stdout, stderr or sys.stderr
     args = _parser().parse_args(argv)
     try:
@@ -45,6 +48,8 @@ def main(argv: list[str], gh: GitHub | None = None, stdout=None, stderr=None) ->
         print(f"run: {e} {(e.stderr or '').strip()}".rstrip(), file=stderr)
     except (loop.Refused, GitHubError, config.ConfigError, OSError) as e:
         print(f"run: {e}", file=stderr)
+    except Exception as e:  # The lock is already released: hold_lock's finally ran.
+        print(f"run: {type(e).__name__}: {e}", file=stderr)
     return 1
 
 
