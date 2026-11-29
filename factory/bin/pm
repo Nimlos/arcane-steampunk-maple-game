@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Start the PM: one Claude Code session that runs the project board."""
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import config  # noqa: E402
+
+if __name__ == "__main__":
+    try:
+        role = config.role(config.load(), "pm")
+    except config.ConfigError as e:
+        sys.exit(f"pm: {e}")
+    if role.runtime != "claude":
+        sys.exit(f"pm: the PM starts only on claude, not '{role.runtime}'")
+    os.chdir(config.REPO)
+    os.execvp("claude", ["claude", "--model", role.model, "--effort", role.effort,
+                         "--settings", "factory/runtime/claude-pm.json", "/pm run"])

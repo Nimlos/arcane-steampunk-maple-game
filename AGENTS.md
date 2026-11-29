@@ -105,3 +105,8 @@ open http://localhost:8000/dashboard.html.
 Each job works in its own git worktree, a full checkout of the repo at
 `.worktrees/<job-id>` (gitignored). A tool run from the repo root that doesn't
 read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
+
+The factory is moving to a new flow, now in pilot: a PM session works from the
+GitHub project board. Start it with `factory/bin/pm`. It needs the factory
+account (see `docs/superpowers/specs/2026-11-27-factory-roles-design.md`). The owner moves cards to
+Ready, and no issue gets the `factory` label any more.
