@@ -220,6 +220,15 @@ class WorkersTest(unittest.TestCase):
         # The keychain holds gh's and git's GitHub tokens.
         self.assertIn("~/Library/Keychains", s["sandbox"]["filesystem"]["denyRead"])
 
+    def test_worker_settings_override_local_gh_env(self):
+        # --settings outranks the main checkout's .claude/settings.local.json, whose env
+        # would otherwise point GH_CONFIG_DIR at the owner's gh config inside the worker.
+        env = json.loads((config.RUNTIME / "claude-worker.json").read_text())["env"]
+        self.assertEqual(env["GH_CONFIG_DIR"], "/nonexistent/factory-worker-gh")
+        self.assertFalse(Path(env["GH_CONFIG_DIR"]).exists())
+        self.assertEqual(env["GITHUB_TOKEN"], "")
+        self.assertEqual(env["GH_TOKEN"], "")
+
     def test_pm_settings_allow_only_the_scripts(self):
         s = json.loads((config.RUNTIME / "claude-pm.json").read_text())
         self.assertEqual(s["permissions"]["allow"], ["Bash(factory/bin/*)"])

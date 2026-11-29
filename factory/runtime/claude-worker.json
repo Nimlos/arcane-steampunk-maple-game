@@ -1,6 +1,9 @@
 {
   "env": {
-    "CLAUDE_CODE_SHELL": "/bin/bash"
+    "CLAUDE_CODE_SHELL": "/bin/bash",
+    "GH_CONFIG_DIR": "/nonexistent/factory-worker-gh",
+    "GITHUB_TOKEN": "",
+    "GH_TOKEN": ""
   },
   "permissions": {
     "allow": ["Read", "Edit", "Write", "Glob", "Grep", "Bash"],
