@@ -1,9 +1,11 @@
 import importlib.machinery
 import importlib.util
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from factorykit import gitx  # noqa: E402
@@ -80,6 +82,31 @@ class WorktreeGateTest(unittest.TestCase):
         r = gate.gate_worktree(self.repo, self.out)
         self.assertEqual(r.verdict, "FAIL")
         self.assertEqual(gate.read_gate(self.out), r)
+
+    def test_worktree_checks_get_no_github_credentials(self):
+        self.stub.write_text(
+            "#!/bin/bash\n"
+            'echo "token=${GITHUB_TOKEN:-unset} gh_token=${GH_TOKEN:-unset}"\n'
+            'echo "config=${GH_CONFIG_DIR:-unset}"\n'
+            'echo "helper=$(git config --get credential.helper)"\n'
+        )
+        gitx.git(self.repo, "config", "credential.helper", "parent-helper")
+        parent = {"GITHUB_TOKEN": "parent-token", "GH_TOKEN": "parent-gh-token",
+                  "GH_CONFIG_DIR": str(self.repo / "parent-gh")}
+        with mock.patch.dict(os.environ, parent):
+            gate.gate_worktree(self.repo, self.out)
+        log = self.out.with_suffix(".log").read_text()
+        self.assertIn("token=unset gh_token=unset", log)
+        self.assertNotIn("parent", log)
+        config_dir = log.split("config=", 1)[1].split("\n", 1)[0]
+        self.assertFalse(Path(config_dir).exists(), config_dir)
+        self.assertIn("helper=\n", log)
+
+    def test_legacy_checks_keep_the_parent_environment(self):
+        self.stub.write_text('#!/bin/bash\necho "token=${GITHUB_TOKEN:-unset}"\n')
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "parent-token"}):
+            code, log, _ = gate.run_checks(self.repo)
+        self.assertEqual((code, log), (0, "token=parent-token\n"))
 
     def test_empty_patch_id_round_trips_as_none(self):
         r = gate.gate_worktree(self.repo, self.out)
