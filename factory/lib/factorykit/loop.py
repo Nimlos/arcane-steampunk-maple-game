@@ -2,7 +2,8 @@
 
 The loop is a script, not a model, so its rules hold whatever model runs a step.
 Each round is a round-<N>/ folder in the card folder. A step whose worker changes
-the branch after the gate, or gives no verdict twice, can't pass the round.
+the branch after the gate, leaves uncommitted changes, or gives no verdict twice,
+can't pass the round.
 """
 import contextlib
 import functools
@@ -22,7 +23,7 @@ from .workers import VERDICTS, WorkerResult
 
 GATE = config.FACTORY / "bin" / "gate"
 STEP = dict(zip(("implement", "review", "verify"), rules.STEPS))
-FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a head change turns a PASS into
+FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a changed tree turns a PASS into
 
 
 class Refused(Exception):
@@ -46,6 +47,7 @@ class Deps:
     gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
     step: Callable[[str, int], None]  # (Step, round) on the board
     head: Callable[[], str]
+    clean: Callable[[], bool]  # no staged, unstaged, or untracked changes
     publish: Callable[[], PullRequest]  # push, then reuse or open the PR
 
 
@@ -169,9 +171,14 @@ class _Attempt:
             out = folder / f"{kind}.md"
             head = self.deps.head()
             if head != g.head:
-                out.write_text(f"{FAILED[kind]}: {role} changed the branch: HEAD was "
-                               f"{g.head[:7]} at the gate and is {head[:7]} now\n\n"
-                               + out.read_text())
+                why = (f"changed the branch: HEAD was {g.head[:7]} at the gate and is "
+                       f"{head[:7]} now")
+            elif not self.deps.clean():
+                why = "left uncommitted changes in the worktree"
+            else:
+                why = None
+            if why:
+                out.write_text(f"{FAILED[kind]}: {role} {why}\n\n" + out.read_text())
                 return None, out
             if r.verdict != "PASS":
                 return None, out
@@ -280,6 +287,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         gate=lambda out: gate_module().gate_worktree(worktree, out),
         step=step,
         head=lambda: gitx.head(worktree),
+        clean=lambda: gitx.is_clean(worktree),
         publish=lambda: publish(gh, card, worktree),
     )
 

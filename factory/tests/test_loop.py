@@ -32,11 +32,13 @@ FAIL = GateResult("FAIL", "h1", "b1", "p1", [])
 class Script:
     """Fake Deps: queued worker lines per kind, queued gate results, recorded calls."""
 
-    def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7):
+    def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7,
+                 cleans=None):
         self.lines = {"implement": list(implement), "review": list(review),
                       "verify": list(verify)}
         self.gates = list(gate)
         self.heads = list(heads) if heads is not None else None
+        self.cleans = list(cleans) if cleans is not None else []
         self.pr = pr
         self.calls: list[tuple[str, str, int, list[str]]] = []
         self.steps: list[tuple[str, int]] = []
@@ -69,12 +71,15 @@ class Script:
             return self.heads.pop(0)
         return self.last_gate.head
 
+    def clean(self):
+        return self.cleans.pop(0) if self.cleans else True
+
     def publish(self):
         self.published += 1
         return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN", "h1", "none")
 
     def deps(self):
-        return loop.Deps(self.work, self.gate, self.step, self.head, self.publish)
+        return loop.Deps(self.work, self.gate, self.step, self.head, self.clean, self.publish)
 
     def kinds(self):
         return [kind for _, kind, _, _ in self.calls]
@@ -225,6 +230,25 @@ class LoopTest(unittest.TestCase):
         self.assertTrue(line.startswith("NEEDS-HUMAN: round-1/verify.md: FAIL: coder-verify "
                                         "changed the branch"), line)
         self.assertEqual(s.published, 0)
+
+    def test_reviewer_that_leaves_uncommitted_edits_fails_the_round(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], review=["PASS", "PASS"],
+                   verify=["PASS"], cleans=[False])
+        self.assertEqual(self.loop(s), "READY #7")
+        self.assertEqual(s.kinds(), ["implement", "review", "implement", "review", "verify"])
+        review = (self.card / "round-1" / "review.md").read_text()
+        self.assertTrue(review.startswith("CHANGES: coder-review left uncommitted changes "
+                                          "in the worktree"), review)
+        self.assertIn(str(self.card / "round-1" / "review.md"), s.inputs("implement", 1))
+
+    def test_verifier_that_leaves_uncommitted_edits_fails_the_round(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"],
+                   cleans=[True, False])
+        line = self.loop(s, rounds=1)
+        self.assertTrue(line.startswith("NEEDS-HUMAN: round-1/verify.md: FAIL: coder-verify "
+                                        "left uncommitted changes"), line)
+        self.assertEqual(s.published, 0)
+        self.assertFalse((self.card / "evidence.json").exists())
 
     def test_recheck_starts_with_review(self):
         s = Script(gate=[PASS], review=["PASS"], verify=["PASS"])
@@ -533,6 +557,14 @@ class RunTest(unittest.TestCase):
         self.assertEqual(rw.call_args.kwargs["timeout"], CFG["worker_timeout_minutes"] * 60)
         deps.step("Reviewing", 2)
         self.assertEqual(self.gh.steps, [("PVTI_12", "Reviewing", 2)])
+
+    def test_deps_clean_sees_uncommitted_edits(self):
+        card = self.pick_up()
+        worktree = loop.ensure_worktree(self.gh, CFG, card)
+        deps = loop.make_deps(self.gh, CFG, card, worktree, "PVTI_12")
+        self.assertTrue(deps.clean())
+        (worktree / "edit.txt").write_text("left behind")
+        self.assertFalse(deps.clean())
 
 
 if __name__ == "__main__":
