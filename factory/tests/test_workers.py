@@ -124,12 +124,16 @@ class WorkersTest(unittest.TestCase):
 
     def test_codex_command(self):
         argv = workers.command(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
-        self.assertEqual(argv[:4], ["codex", "exec", "-m", "gpt-x"])
-        self.assertIn("model_reasoning_effort=high", argv)
-        self.assertEqual(argv[argv.index("--sandbox") + 1], "workspace-write")
-        self.assertEqual(argv[argv.index("-C") + 1], str(self.wt))
-        self.assertEqual(argv[argv.index("--add-dir") + 1], str(self.card))
-        self.assertEqual(argv[-1], "-")
+        self.assertEqual(
+            argv,
+            [
+                "codex", "exec", "-m", "gpt-x",
+                "-c", "model_reasoning_effort=high",
+                "-c", "sandbox_workspace_write.network_access=true",
+                "--sandbox", "workspace-write", "--json",
+                "-C", str(self.wt), "--add-dir", str(self.card), "-",
+            ],
+        )
 
     def test_parse_cost_from_claude_json(self):
         self.assertEqual(
