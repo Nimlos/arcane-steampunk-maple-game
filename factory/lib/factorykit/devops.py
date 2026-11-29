@@ -62,8 +62,9 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
     if pr.head != verified:
         pr_patch = deps.patch_id(pr.head)
         if pr_patch != patch:
+            # Not a RECHECK: the loop reviews the worktree's head, which lacks these commits.
             facts.append(f"The PR head's patch id is {pr_patch}")
-            return done("RECHECK: the PR changed after verification")
+            return done("NEEDS-HUMAN: the PR has commits from outside the factory")
 
     if deps.sync() == "conflict":
         return done(f"NEEDS-HUMAN: merge conflict with {base}")

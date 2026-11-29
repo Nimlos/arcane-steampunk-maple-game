@@ -120,10 +120,11 @@ class BabysitTest(unittest.TestCase):
         self.assertEqual((fake.gated, fake.pushed, fake.merged), ([], [], []))
         self.assertEqual(self.evidence(), EVIDENCE)
 
-    def test_pr_changed_after_verification_rechecks(self):
+    def test_pr_changed_outside_the_factory_needs_human(self):
+        # The loop reviews the worktree's head, so it would never review these commits.
         fake = Fake(pr_head="h5", patch={"h5": "p5"})
         line = self.babysit(fake)
-        self.assertEqual(line, "RECHECK: the PR changed after verification")
+        self.assertEqual(line, "NEEDS-HUMAN: the PR has commits from outside the factory")
         self.assertEqual(self.note(), line)
         self.assertEqual(fake.calls, ["pr"])
         self.assertEqual((fake.pushed, fake.merged), ([], []))
