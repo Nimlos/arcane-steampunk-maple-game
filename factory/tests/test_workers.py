@@ -1,6 +1,7 @@
 import json
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -188,6 +189,18 @@ class WorkersTest(unittest.TestCase):
         self.assertEqual(r.exit_code, 3)
         run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
         self.assertEqual(run["exit_code"], 3)
+
+    def test_run_worker_stops_a_worker_that_runs_too_long(self):
+        out = self.card / "round-1" / "review.md"
+        argv = [sys.executable, "-c", "import sys, time; sys.stdin.read(); time.sleep(30)"]
+        t0 = time.monotonic()
+        with mock.patch.object(workers, "command", return_value=argv):
+            r = workers.run_worker(REVIEWER, "review", self.wt, self.card, {}, [], out, timeout=0.5)
+        self.assertLess(time.monotonic() - t0, 10)
+        self.assertEqual((r.verdict, r.exit_code), (None, -1))
+        run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
+        self.assertEqual((run["exit_code"], run["verdict"]), (-1, None))
+        self.assertIn("timed out after 0.5s", out.with_suffix(".run.log").read_text())
 
     def test_run_worker_runs_in_the_worktree_without_credentials(self):
         code = (

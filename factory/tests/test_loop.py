@@ -1,0 +1,514 @@
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import board, config, gitx, loop  # noqa: E402
+from factorykit.github import GitHubError, PullRequest  # noqa: E402
+from factorykit.workers import WorkerResult  # noqa: E402
+from test_board import CFG, FakeGitHub, issue_card  # noqa: E402
+from test_gitx import make_repo  # noqa: E402
+
+RUN = Path(__file__).resolve().parents[1] / "bin" / "run"
+_loader = importlib.machinery.SourceFileLoader("factory_run", str(RUN))
+run = importlib.util.module_from_spec(importlib.util.spec_from_loader("factory_run", _loader))
+_loader.exec_module(run)
+
+GateResult = loop.gate_module().GateResult
+PASS = GateResult("PASS", "h1", "b1", "p1", [])
+FAIL = GateResult("FAIL", "h1", "b1", "p1", [])
+
+
+class Script:
+    """Fake Deps: queued worker lines per kind, queued gate results, recorded calls."""
+
+    def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7):
+        self.lines = {"implement": list(implement), "review": list(review),
+                      "verify": list(verify)}
+        self.gates = list(gate)
+        self.heads = list(heads) if heads is not None else None
+        self.pr = pr
+        self.calls: list[tuple[str, str, int, list[str]]] = []
+        self.steps: list[tuple[str, int]] = []
+        self.published = 0
+        self.last_gate: GateResult | None = None
+
+    def work(self, role, kind, rnd, inputs, out):
+        self.calls.append((role, kind, rnd, [str(p) for p in inputs]))
+        line = self.lines[kind].pop(0)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.unlink(missing_ok=True)
+        if line is not None:
+            out.write_text(line + "\n\ndetails\n")
+        verdict = line.split()[0].rstrip(":") if line else None
+        return WorkerResult(verdict, line or "", None, 0)
+
+    def gate(self, out):
+        g = self.gates.pop(0)
+        self.last_gate = g
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(f"GATE: {g.verdict}\nHEAD: {g.head}\nBASE: {g.base}\n"
+                       f"PATCH-ID: {g.patch_id or 'none'}\nFORBIDDEN: none\n")
+        return g
+
+    def step(self, name, rnd):
+        self.steps.append((name, rnd))
+
+    def head(self):
+        if self.heads:
+            return self.heads.pop(0)
+        return self.last_gate.head
+
+    def publish(self):
+        self.published += 1
+        return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN", "h1", "none")
+
+    def deps(self):
+        return loop.Deps(self.work, self.gate, self.step, self.head, self.publish)
+
+    def kinds(self):
+        return [kind for _, kind, _, _ in self.calls]
+
+    def inputs(self, kind, nth=0):
+        return [i for _, k, _, i in self.calls if k == kind][nth]
+
+
+class LoopTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.card = Path(tmp.name) / "12"
+        self.card.mkdir()
+        (self.card / "issue.md").write_text("# Issue #12\n")
+
+    def loop(self, s, start="implement", resume=False, rounds=3):
+        return loop.run_loop(self.card, "coder", rounds, s.deps(), start=start, resume=resume)
+
+    def state(self):
+        return json.loads((self.card / "loop.json").read_text())
+
+    def test_pass_first_round_publishes_and_writes_evidence(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        line = self.loop(s)
+        self.assertEqual(line, "READY #7")
+        self.assertEqual(s.published, 1)
+        evidence = json.loads((self.card / "evidence.json").read_text())
+        self.assertEqual(evidence, {
+            "head": "h1", "base": "b1", "patch_id": "p1", "pr": 7, "round": 1,
+            "files": {"checks": "round-1/checks.md", "review": "round-1/review.md",
+                      "verify": "round-1/verify.md"},
+        })
+        state = self.state()
+        self.assertEqual((state["first_round"], state["result"]), (1, "READY #7"))
+        self.assertTrue(state["started"])
+
+    def test_roles_follow_the_implementer(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual([role for role, _, _, _ in s.calls],
+                         ["coder", "coder-review", "coder-verify"])
+
+    def test_steps_are_reported_in_order(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual(s.steps, [("Implementing", 1), ("Reviewing", 1), ("Verifying", 1)])
+
+    def test_verify_failure_goes_back_through_review(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], review=["PASS", "PASS"],
+                   verify=["FAIL: the lever doesn't move", "PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        self.assertEqual(s.kinds(), ["implement", "review", "verify"] * 2)
+        second = s.inputs("implement", 1)
+        self.assertIn(str(self.card / "round-1" / "verify.md"), second)
+        self.assertNotIn(str(self.card / "round-1" / "review.md"), second)
+        evidence = json.loads((self.card / "evidence.json").read_text())
+        self.assertEqual((evidence["round"], evidence["files"]["verify"]), (2, "round-2/verify.md"))
+
+    def test_review_changes_go_to_the_next_implement(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS],
+                   review=["CHANGES: add a test", "PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        self.assertEqual(s.kinds(), ["implement", "review", "implement", "review", "verify"])
+        self.assertIn(str(self.card / "round-1" / "review.md"), s.inputs("implement", 1))
+
+    def test_gate_failure_skips_review(self):
+        s = Script(implement=["DONE", "DONE"], gate=[FAIL, PASS], review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        self.assertEqual(s.kinds(), ["implement", "implement", "review", "verify"])
+        self.assertIn(str(self.card / "round-1" / "checks.md"), s.inputs("implement", 1))
+
+    def test_reviewer_and_verifier_read_the_round_but_not_each_other(self):
+        s = Script(implement=["DONE"] * 3, gate=[PASS] * 3,
+                   review=["PASS", "CHANGES: rename it", "PASS"], verify=["FAIL: crashes", "PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        for _, kind, rnd, inputs in s.calls:
+            names = [Path(i).name for i in inputs]
+            self.assertEqual(names[0], "issue.md")
+            if kind == "review":
+                self.assertNotIn("verify.md", names)  # never the verifier's findings
+                self.assertIn(str(self.card / f"round-{rnd}" / "checks.md"), inputs)
+                self.assertIn(str(self.card / f"round-{rnd}" / "implement.md"), inputs)
+            if kind == "verify":
+                self.assertNotIn("review.md", names)
+                self.assertIn(str(self.card / f"round-{rnd}" / "checks.md"), inputs)
+
+    def test_rounds_run_out(self):
+        s = Script(implement=["DONE"] * 3, gate=[PASS] * 3, review=["CHANGES: still wrong"] * 3)
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: round-3/review.md: CHANGES: still wrong")
+        self.assertEqual(self.state()["result"], line)
+        self.assertEqual(s.published, 0)
+        self.assertFalse((self.card / "evidence.json").exists())
+
+    def test_rounds_run_out_on_the_gate(self):
+        s = Script(implement=["DONE"] * 2, gate=[FAIL] * 2)
+        self.assertEqual(self.loop(s, rounds=2), "NEEDS-HUMAN: round-2/checks.md: GATE: FAIL")
+
+    def test_blocked_implementer_needs_human(self):
+        s = Script(implement=["BLOCKED: the issue asks for two things"])
+        self.assertEqual(self.loop(s), "NEEDS-HUMAN: the issue asks for two things")
+        self.assertEqual(s.kinds(), ["implement"])
+        self.assertEqual(self.state()["result"], "NEEDS-HUMAN: the issue asks for two things")
+
+    def test_reviewer_can_pull_in_the_owner(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["NEEDS-HUMAN: changes the save format"])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: coder-review: changes the save format")
+        self.assertEqual(s.kinds(), ["implement", "review"])
+        self.assertEqual(s.published, 0)
+
+    def test_verifier_can_pull_in_the_owner(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"],
+                   verify=["NEEDS-HUMAN: needs a gamepad"])
+        self.assertEqual(self.loop(s), "NEEDS-HUMAN: coder-verify: needs a gamepad")
+        self.assertEqual(s.published, 0)
+
+    def test_missing_verdict_is_retried_once(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=[None, "PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        self.assertEqual(s.kinds(), ["implement", "review", "review", "verify"])
+        self.assertEqual(s.steps.count(("Reviewing", 1)), 1)
+
+    def test_missing_verdict_twice_needs_human(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=[None, None])
+        self.assertEqual(self.loop(s), "NEEDS-HUMAN: coder-review gave no verdict")
+
+    def test_a_verdict_of_the_wrong_kind_counts_as_missing(self):
+        s = Script(implement=["PASS", "LGTM"])
+        self.assertEqual(self.loop(s), "NEEDS-HUMAN: coder gave no verdict")
+
+    def test_reviewer_that_commits_fails_the_round(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, GateResult("PASS", "h3", "b1", "p3", [])],
+                   review=["PASS", "PASS"], verify=["PASS"], heads=["h2"])
+        self.assertEqual(self.loop(s), "READY #7")
+        self.assertEqual(s.kinds(), ["implement", "review", "implement", "review", "verify"])
+        review = (self.card / "round-1" / "review.md").read_text()
+        self.assertTrue(review.startswith("CHANGES: coder-review changed the branch"))
+        self.assertIn("PASS", review)  # the worker's own text stays below the note
+        self.assertIn(str(self.card / "round-1" / "review.md"), s.inputs("implement", 1))
+        self.assertEqual(json.loads((self.card / "evidence.json").read_text())["head"], "h3")
+
+    def test_verifier_that_commits_fails_the_round(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"],
+                   heads=["h1", "h2"])
+        line = self.loop(s, rounds=1)
+        self.assertTrue(line.startswith("NEEDS-HUMAN: round-1/verify.md: FAIL: coder-verify "
+                                        "changed the branch"), line)
+        self.assertEqual(s.published, 0)
+
+    def test_recheck_starts_with_review(self):
+        s = Script(gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s, start="review"), "READY #7")
+        self.assertEqual(s.kinds(), ["review", "verify"])
+        self.assertEqual(s.steps, [("Reviewing", 1), ("Verifying", 1)])
+
+    def test_recheck_implements_after_a_failed_review(self):
+        s = Script(implement=["DONE"], gate=[PASS, PASS], review=["CHANGES: x", "PASS"],
+                   verify=["PASS"])
+        self.assertEqual(self.loop(s, start="review"), "READY #7")
+        self.assertEqual(s.kinds(), ["review", "implement", "review", "verify"])
+
+    def test_new_attempt_numbers_after_existing_rounds(self):
+        for n in (1, 2, 3):
+            (self.card / f"round-{n}").mkdir()
+        (self.card / "loop.json").write_text(json.dumps(
+            {"started": "2026-11-01T00:00:00+00:00", "first_round": 1, "result": "NEEDS-HUMAN: x"}))
+        (self.card / "evidence.json").write_text("{}")
+        s = Script(implement=["DONE"], gate=[PASS], review=["CHANGES: y"])
+        line = self.loop(s, rounds=1)
+        self.assertEqual(line, "NEEDS-HUMAN: round-4/review.md: CHANGES: y")
+        self.assertEqual(self.state()["first_round"], 4)
+        self.assertEqual(s.steps[0], ("Implementing", 4))
+        self.assertFalse((self.card / "evidence.json").exists())  # it was for an older attempt
+
+    def test_feedback_is_an_input_to_the_first_implement(self):
+        (self.card / "loop.json").write_text(json.dumps(
+            {"started": "2026-11-01T00:00:00+00:00", "first_round": 1, "result": "NEEDS-HUMAN: x"}))
+        (self.card / "round-1").mkdir()
+        old = self.card / "feedback-1.md"
+        old.write_text("old")
+        past = time.mktime((2026, 10, 1, 0, 0, 0, 0, 0, 0))
+        os.utime(old, (past, past))
+        (self.card / "feedback-2.md").write_text("new")
+        (self.card / "feedback-3.md").write_text("newest")
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], review=["CHANGES: z", "PASS"],
+                   verify=["PASS"])
+        self.loop(s)
+        first = s.inputs("implement", 0)
+        self.assertEqual(first, [str(self.card / "issue.md"), str(self.card / "feedback-3.md")])
+        self.assertNotIn(str(self.card / "feedback-3.md"), s.inputs("implement", 1))
+
+    def test_feedback_older_than_the_previous_attempt_is_ignored(self):
+        (self.card / "feedback-1.md").write_text("old")
+        past = time.mktime((2026, 10, 1, 0, 0, 0, 0, 0, 0))
+        os.utime(self.card / "feedback-1.md", (past, past))
+        (self.card / "loop.json").write_text(json.dumps(
+            {"started": "2026-11-01T00:00:00+00:00", "first_round": 1, "result": "READY #7"}))
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual(s.inputs("implement"), [str(self.card / "issue.md")])
+
+    def test_devops_notes_are_an_input_to_the_first_round(self):
+        (self.card / "devops-1.md").write_text("FIX-ROUND: the build fails on main\n")
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertIn(str(self.card / "devops-1.md"), s.inputs("implement"))
+
+    def test_resume_restarts_the_round_at_its_first_missing_file(self):
+        first = Script(implement=["DONE"], gate=[PASS], review=["PASS"])
+        first.lines["verify"] = []
+        with self.assertRaises(IndexError):  # the run dies during verify
+            self.loop(first)
+        self.assertIsNone(self.state()["result"])
+        s = Script(verify=["PASS"], heads=["h1", "h1"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["verify"])
+        self.assertEqual(s.steps, [("Verifying", 1)])
+        self.assertEqual(json.loads((self.card / "evidence.json").read_text())["patch_id"], "p1")
+
+    def test_resume_continues_into_the_next_round(self):
+        first = Script(implement=["DONE"], gate=[PASS], review=["CHANGES: x"])
+        first.lines["implement"].append("DONE")
+        with self.assertRaises(IndexError):  # the run dies during round 2's gate
+            self.loop(first)
+        s = Script(gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["review", "verify"])
+        self.assertEqual(s.steps, [("Reviewing", 2), ("Verifying", 2)])
+
+    def test_resume_keeps_a_recheck_attempt_from_implementing(self):
+        first = Script(gate=[PASS])
+        with self.assertRaises(IndexError):  # the run dies during review
+            self.loop(first, start="review")
+        s = Script(review=["PASS"], verify=["PASS"], heads=["h1", "h1"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["review", "verify"])
+
+    def test_resume_of_a_finished_attempt_returns_its_result(self):
+        self.loop(Script(implement=["BLOCKED: no"]))
+        s = Script()
+        self.assertEqual(self.loop(s, resume=True), "NEEDS-HUMAN: no")
+        self.assertEqual(s.calls, [])
+
+
+class FactoryGitHub(FakeGitHub):
+    """FakeGitHub with the writes run implement makes."""
+
+    def __init__(self, cards=()):
+        super().__init__(cards)
+        self.pushes: list[tuple[Path, str]] = []
+        self.created: list[tuple[str, str, str]] = []
+        self.steps: list[tuple[str, str, int]] = []
+
+    def git_env(self):
+        return {}
+
+    def push(self, worktree, branch):
+        self.pushes.append((worktree, branch))
+
+    def create_pr(self, branch, title, body):
+        self.created.append((branch, title, body))
+        pr = PullRequest(30, "https://example.com/pr/30", "OPEN", "h1", "none")
+        self.prs[branch] = pr
+        return pr
+
+    def set_step(self, item_id, step, rnd):
+        self.steps.append((item_id, step, rnd))
+
+
+class RunTest(unittest.TestCase):
+    """JOBS and REPO point at a temp folder; REPO is a git repo with origin/main."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.repo = make_repo(self.tmp)
+        for name, value in (("JOBS", self.tmp / "jobs"), ("REPO", self.repo)):
+            p = mock.patch.object(config, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        self.gh = FactoryGitHub([issue_card(status="In progress")])
+        self.folder = board.card_dir(12)
+
+    def pick_up(self, title="Add the Step field"):
+        return board.pickup(self.gh, CFG, issue_card(title=title))
+
+    def run_main(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        code = run.main(list(argv), self.gh, stdout=out, stderr=err)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_second_run_refuses_a_live_lock(self):   # Review focus
+        card = self.pick_up()
+        (self.folder / "run.lock").write_text(str(os.getpid()))
+        with mock.patch.object(loop, "run_loop") as run_loop:
+            code, out, err = self.run_main("implement", "12")
+        self.assertEqual(code, 1)
+        self.assertEqual(err, f"run: #12 is already running (pid {os.getpid()})\n")
+        run_loop.assert_not_called()
+        self.assertEqual(self.gh.fetches, [])
+        self.assertFalse(card.worktree.exists())
+        self.assertEqual((self.folder / "run.lock").read_text(), str(os.getpid()))
+
+    def test_refuses_a_card_that_was_never_picked_up(self):
+        code, out, err = self.run_main("implement", "12")
+        self.assertEqual((code, err), (1, "run: #12 was never picked up\n"))
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_a_dead_lock_is_taken_over_and_removed(self):
+        self.pick_up()
+        (self.folder / "run.lock").write_text("999999999")
+        seen = []
+
+        def fake_loop(card_dir, implementer, max_rounds, deps, start, resume):
+            seen.append(((card_dir / "run.lock").read_text(), implementer, max_rounds, start,
+                         resume))
+            return "READY #30"
+
+        with mock.patch.object(loop, "run_loop", fake_loop):
+            code, out, err = self.run_main("implement", "12", "--resume")
+        self.assertEqual((code, out, err), (0, "READY #30\n", ""))
+        self.assertEqual(seen, [(str(os.getpid()), "coder", CFG["max_rounds"], "implement", True)])
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_lock_is_removed_when_the_run_fails(self):
+        self.pick_up()
+        with mock.patch.object(loop, "run_loop", side_effect=GitHubError("gh pr create failed")):
+            code, out, err = self.run_main("implement", "12")
+        self.assertEqual((code, err), (1, "run: gh pr create failed\n"))
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_lock_is_removed_on_an_unexpected_error(self):
+        self.pick_up()
+        with mock.patch.object(loop, "run_loop", side_effect=KeyError("x")):
+            with self.assertRaises(KeyError):
+                self.run_main("implement", "12")
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_refuses_without_one_implementer_label(self):
+        self.pick_up()
+        self.gh.issues[12].labels = []
+        code, out, err = self.run_main("implement", "12")
+        self.assertEqual(code, 1)
+        self.assertIn("implementer", err)
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def start_seen(self):
+        seen = []
+        with mock.patch.object(loop, "run_loop",
+                               lambda *a, start, resume: seen.append(start) or "READY #30"):
+            self.run_main("implement", "12")
+        return seen[0]
+
+    def test_a_recheck_newer_than_the_loop_starts_with_review(self):
+        self.pick_up()
+        (self.folder / "loop.json").write_text("{}")
+        past = time.time() - 60
+        os.utime(self.folder / "loop.json", (past, past))
+        (self.folder / "devops-1.md").write_text("RECHECK: the sync changed the PR's diff\n")
+        self.assertEqual(self.start_seen(), "review")
+
+    def test_an_old_recheck_or_a_fix_round_starts_with_implement(self):
+        self.pick_up()
+        (self.folder / "devops-1.md").write_text("RECHECK: the sync changed the PR's diff\n")
+        past = time.time() - 60
+        os.utime(self.folder / "devops-1.md", (past, past))
+        (self.folder / "loop.json").write_text("{}")
+        self.assertEqual(self.start_seen(), "implement")
+        (self.folder / "devops-2.md").write_text("FIX-ROUND: tests fail on main\n")
+        self.assertEqual(self.start_seen(), "implement")
+
+    def test_worktree_comes_from_card_json_after_a_title_edit(self):   # Review focus
+        card = self.pick_up(title="Old title")
+        self.gh.issues[12].title = "New title"
+        worktree = loop.ensure_worktree(self.gh, CFG, board.read_card(12))
+        self.assertEqual(worktree, card.worktree)
+        self.assertEqual(gitx.git(worktree, "branch", "--show-current"), "factory/12-old-title")
+        self.assertEqual(gitx.head(worktree), gitx.git(self.repo, "rev-parse", "origin/main"))
+        self.assertEqual(self.gh.fetches, [self.repo])
+
+    def test_ensure_worktree_reuses_an_existing_worktree(self):
+        card = self.pick_up()
+        first = loop.ensure_worktree(self.gh, CFG, card)
+        (first / "work.txt").write_text("in progress")
+        again = loop.ensure_worktree(self.gh, CFG, card)
+        self.assertEqual(again, first)
+        self.assertEqual((again / "work.txt").read_text(), "in progress")
+
+    def test_ensure_worktree_reuses_a_branch_whose_worktree_is_gone(self):
+        card = self.pick_up()
+        worktree = loop.ensure_worktree(self.gh, CFG, card)
+        (worktree / "a.txt").write_text("a")
+        gitx.git(worktree, "add", "a.txt")
+        gitx.git(worktree, "commit", "-q", "-m", "a")
+        head = gitx.head(worktree)
+        gitx.git(self.repo, "worktree", "remove", str(worktree))
+        self.assertEqual(gitx.head(loop.ensure_worktree(self.gh, CFG, card)), head)
+
+    def test_publish_reuses_an_open_pr(self):
+        card = self.pick_up()
+        self.gh.prs[card.branch] = PullRequest(21, "u", "OPEN", "h1", "none")
+        pr = loop.publish(self.gh, card, card.worktree)
+        self.assertEqual(pr.number, 21)
+        self.assertEqual(self.gh.pushes, [(card.worktree, card.branch)])
+        self.assertEqual(self.gh.created, [])
+
+    def test_publish_opens_a_pr_when_none_is_open(self):
+        card = self.pick_up(title="Old title")
+        self.gh.prs[card.branch] = PullRequest(21, "u", "CLOSED", "h0", "none")
+        pr = loop.publish(self.gh, card, card.worktree)
+        self.assertEqual(pr.number, 30)
+        self.assertEqual(self.gh.created, [(card.branch, "Old title",
+                                            "Closes #12\n\nBuilt by the factory.")])
+
+    def test_deps_run_workers_with_the_card_header_and_timeout(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        out = self.folder / "round-1" / "implement.md"
+        with mock.patch.object(loop.workers, "run_worker",
+                               return_value=WorkerResult("DONE", "DONE", None, 0)) as rw:
+            deps.work("coder", "implement", 1, [self.folder / "issue.md"], out)
+        role, kind, worktree, card_dir, header, inputs, got_out = rw.call_args.args
+        self.assertEqual((role.name, kind, worktree, card_dir, got_out),
+                         ("coder", "implement", card.worktree, self.folder, out))
+        self.assertEqual(header["Card"], "#12 Add the Step field")
+        self.assertEqual(header["Branch"], card.branch)
+        self.assertEqual(header["Round"], "1")
+        self.assertEqual(header["Port"], str(config.port(CFG, 12)))
+        self.assertEqual(rw.call_args.kwargs["timeout"], CFG["worker_timeout_minutes"] * 60)
+        deps.step("Reviewing", 2)
+        self.assertEqual(self.gh.steps, [("PVTI_12", "Reviewing", 2)])
+
+
+if __name__ == "__main__":
+    unittest.main()

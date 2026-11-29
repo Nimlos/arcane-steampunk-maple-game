@@ -37,6 +37,7 @@
   },
   "implementers": ["coder", "artist"],
   "poll_minutes": 30,
+  "worker_timeout_minutes": 60,
   "tiers": {
     "claude": { "high": "claude-opus-5-5", "medium": "claude-sonnet-5-5", "low": "claude-haiku-5-5" },
     "codex":  { "high": null, "medium": null, "low": null }

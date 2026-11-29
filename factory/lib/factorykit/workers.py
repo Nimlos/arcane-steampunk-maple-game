@@ -5,6 +5,7 @@ factory's scripts push and open PRs.
 """
 import json
 import os
+import signal
 import subprocess
 import time
 from dataclasses import dataclass
@@ -96,6 +97,30 @@ def parse_cost(runtime: str, stdout: str) -> float | None:
     return float(cost) if isinstance(cost, (int, float)) else None
 
 
+def _run(argv: list[str], prompt: str, cwd: Path, env: dict,
+         timeout: float | None) -> tuple[int, str, str]:
+    """(exit code, stdout, stderr). On timeout, kill the worker's whole process group: -1."""
+    proc = subprocess.Popen(
+        argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=cwd, env=env, text=True, start_new_session=True,
+    )
+    try:
+        stdout, stderr = proc.communicate(prompt, timeout=timeout)
+        return proc.returncode, stdout, stderr
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            stdout, stderr = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:  # A child outside the group still holds the pipes.
+            proc.kill()
+            proc.wait()
+            stdout, stderr = "", ""
+        return -1, stdout or "", (stderr or "") + f"\n== timed out after {timeout:g}s\n"
+
+
 def run_worker(
     role: Role,
     kind: str,
@@ -104,32 +129,36 @@ def run_worker(
     header: dict[str, str],
     inputs: list[Path],
     out: Path,
+    timeout: float | None = None,
 ) -> WorkerResult:
-    """Run one worker to the end, log it, and read its verdict from out."""
+    """Run one worker to the end, log it, and read its verdict from out.
+
+    A worker still running after timeout seconds is stopped: exit code -1, no verdict.
+    """
     prompt = build_prompt(role, header, inputs, out, VERDICTS[kind])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)  # The verdict must come from this run.
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     t0 = time.monotonic()
-    res = subprocess.run(
-        command(role, worktree, card_dir), input=prompt, cwd=worktree,
-        env=worker_env(os.environ, card_dir), capture_output=True, text=True,
+    code, stdout, stderr = _run(
+        command(role, worktree, card_dir), prompt, worktree, worker_env(os.environ, card_dir),
+        timeout,
     )
     seconds = round(time.monotonic() - t0, 1)
-    out.with_suffix(".run.log").write_text(
-        f"== stdout\n{res.stdout}\n== stderr\n{res.stderr}"
-    )
+    out.with_suffix(".run.log").write_text(f"== stdout\n{stdout}\n== stderr\n{stderr}")
+    if code == -1:
+        out.unlink(missing_ok=True)  # A stopped worker's file may be half written.
     first_line = ""
     if out.is_file():
         lines = out.read_text().splitlines()
         first_line = lines[0].strip() if lines else ""
     verdict = first_line.split()[0].rstrip(":") if first_line else None
-    cost = parse_cost(role.runtime, res.stdout)
+    cost = parse_cost(role.runtime, stdout)
     run = {
         "role": role.name, "runtime": role.runtime, "model": role.model, "effort": role.effort,
-        "started": started, "seconds": seconds, "exit_code": res.returncode,
+        "started": started, "seconds": seconds, "exit_code": code,
         "cost_usd": cost, "verdict": verdict,
     }
     with open(card_dir / "runs.jsonl", "a") as f:
         f.write(json.dumps(run) + "\n")
-    return WorkerResult(verdict, first_line, cost, res.returncode)
+    return WorkerResult(verdict, first_line, cost, code)

@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Run a card's work as the factory account and print one status line.
+
+  run implement <issue> [--resume]   the implementer loop: READY #<pr> or NEEDS-HUMAN: <why>
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import config, loop  # noqa: E402
+from factorykit.github import GitHub, GitHubError  # noqa: E402
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="run", description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    i = sub.add_parser("implement", help="run the implementer loop on a picked-up card")
+    i.add_argument("issue", type=int)
+    i.add_argument("--resume", action="store_true", help="continue the interrupted attempt")
+    return p
+
+
+def main(argv: list[str], gh: GitHub | None = None, stdout=None, stderr=None) -> int:
+    """Run one command. Refusals and failures print 'run: <message>' and return 1."""
+    stdout, stderr = stdout or sys.stdout, stderr or sys.stderr
+    args = _parser().parse_args(argv)
+    try:
+        if gh is None:
+            gh = GitHub(config.load())
+        if args.cmd == "implement":
+            line = loop.implement(gh, gh.cfg, args.issue, args.resume)
+        print(line, file=stdout)
+        return 0
+    except subprocess.CalledProcessError as e:
+        print(f"run: {e} {(e.stderr or '').strip()}".rstrip(), file=stderr)
+    except (loop.Refused, GitHubError, config.ConfigError, OSError) as e:
+        print(f"run: {e}", file=stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
