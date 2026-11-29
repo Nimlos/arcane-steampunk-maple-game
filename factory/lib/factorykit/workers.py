@@ -97,28 +97,42 @@ def parse_cost(runtime: str, stdout: str) -> float | None:
     return float(cost) if isinstance(cost, (int, float)) else None
 
 
+def _kill_group(proc: subprocess.Popen) -> None:
+    """Kill the worker and every process it started in its session."""
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
 def _run(argv: list[str], prompt: str, cwd: Path, env: dict,
          timeout: float | None) -> tuple[int, str, str]:
-    """(exit code, stdout, stderr). On timeout, kill the worker's whole process group: -1."""
-    proc = subprocess.Popen(
+    """(exit code, stdout, stderr). On timeout, kill the worker's whole process group: -1.
+
+    The worker runs in its own session, so a signal to run doesn't reach it. When run is
+    interrupted (Ctrl-C, or SIGTERM through bin/run's handler), the worker's group is killed
+    too, so no orphan keeps committing in the worktree.
+    """
+    with subprocess.Popen(
         argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         cwd=cwd, env=env, text=True, start_new_session=True,
-    )
-    try:
-        stdout, stderr = proc.communicate(prompt, timeout=timeout)
-        return proc.returncode, stdout, stderr
-    except subprocess.TimeoutExpired:
+    ) as proc:
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        try:
-            stdout, stderr = proc.communicate(timeout=10)
-        except subprocess.TimeoutExpired:  # A child outside the group still holds the pipes.
-            proc.kill()
+            stdout, stderr = proc.communicate(prompt, timeout=timeout)
+            return proc.returncode, stdout, stderr
+        except subprocess.TimeoutExpired:
+            _kill_group(proc)
+            try:
+                stdout, stderr = proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:  # A child outside the group still holds the pipes.
+                proc.kill()
+                proc.wait()
+                stdout, stderr = "", ""
+            return -1, stdout or "", (stderr or "") + f"\n== timed out after {timeout:g}s\n"
+        except BaseException:
+            _kill_group(proc)
             proc.wait()
-            stdout, stderr = "", ""
-        return -1, stdout or "", (stderr or "") + f"\n== timed out after {timeout:g}s\n"
+            raise
 
 
 def run_worker(

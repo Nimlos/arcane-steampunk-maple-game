@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import signal
 import sys
 import tempfile
 import time
@@ -414,6 +415,11 @@ class RunTest(unittest.TestCase):
             with self.assertRaises(KeyError):
                 self.run_main("implement", "12")
         self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_sigterm_exits_through_finally_blocks(self):
+        with self.assertRaises(SystemExit) as stop:
+            run._on_sigterm(signal.SIGTERM, None)
+        self.assertEqual(stop.exception.code, 143)
 
     def test_refuses_without_one_implementer_label(self):
         self.pick_up()

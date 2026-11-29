@@ -4,6 +4,7 @@
   run implement <issue> [--resume]   the implementer loop: READY #<pr> or NEEDS-HUMAN: <why>
 """
 import argparse
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -41,5 +42,11 @@ def main(argv: list[str], gh: GitHub | None = None, stdout=None, stderr=None) ->
     return 1
 
 
+def _on_sigterm(signum, frame):
+    """Exit through SystemExit, so finally blocks kill the worker and remove the lock."""
+    sys.exit(128 + signum)
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, _on_sigterm)
     sys.exit(main(sys.argv[1:]))

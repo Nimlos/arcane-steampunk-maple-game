@@ -1,4 +1,7 @@
 import json
+import os
+import signal
+import subprocess
 import sys
 import tempfile
 import time
@@ -201,6 +204,17 @@ class WorkersTest(unittest.TestCase):
         run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
         self.assertEqual((run["exit_code"], run["verdict"]), (-1, None))
         self.assertIn("timed out after 0.5s", out.with_suffix(".run.log").read_text())
+
+    def test_an_interrupted_run_kills_the_worker_group(self):
+        argv = [sys.executable, "-c", "import sys, time; sys.stdin.read(); time.sleep(30)"]
+        with mock.patch.object(subprocess.Popen, "communicate", side_effect=KeyboardInterrupt), \
+                mock.patch.object(workers.os, "killpg", wraps=os.killpg) as killpg:
+            with self.assertRaises(KeyboardInterrupt):
+                workers._run(argv, "prompt", self.wt, dict(os.environ), None)
+        pid = killpg.call_args.args[0]
+        self.assertEqual(killpg.call_args.args, (pid, signal.SIGKILL))
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)  # gone, and reaped
 
     def test_run_worker_runs_in_the_worktree_without_credentials(self):
         code = (
