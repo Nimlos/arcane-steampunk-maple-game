@@ -239,6 +239,20 @@ class GatherTest(BoardTest):
         self.assertEqual((f.pr_state, f.pr_number), ("OPEN", 7))
         self.assertFalse(f.evidence_current)  # no evidence.json, no worktree
 
+    def test_devops_note_older_than_the_loop_is_ignored(self):
+        d = board.card_dir(12)
+        d.mkdir(parents=True)
+        (d / "devops-1.md").write_text("RECHECK: the sync changed the PR's diff\n")
+        self.assertEqual(board.gather(self.fake, CFG, 12).devops_verdict, "RECHECK")  # no loop yet
+        (d / "loop.json").write_text(json.dumps({"started": "2000-01-01T00:00:00Z", "result": None}))
+        self.assertEqual(board.gather(self.fake, CFG, 12).devops_verdict, "RECHECK")
+        (d / "loop.json").write_text(json.dumps({"started": "2999-01-01T00:00:00Z",
+                                                 "result": "READY #7"}))
+        self.assertIsNone(board.gather(self.fake, CFG, 12).devops_verdict)
+        self.fake.issues[12].status = "Merging"
+        with self.assertRaisesRegex(rules.Refused, "no pending feedback or devops verdict"):
+            board.move(self.fake, CFG, 12, "In progress", None)
+
     def test_loop_result_ready(self):
         d = board.card_dir(12)
         d.mkdir(parents=True)

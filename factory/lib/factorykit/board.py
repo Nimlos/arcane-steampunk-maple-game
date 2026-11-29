@@ -138,14 +138,25 @@ def _evidence_current(gh: GitHub, cfg: dict, issue: int, card: Card | None,
         return False
 
 
-def _pending_feedback(folder: Path, loop: dict) -> bool:
-    newest = _newest(folder, "feedback")
-    if newest is None:
-        return False
+def _newer_than_loop(path: Path, loop: dict) -> bool:
+    """True when the file was written after loop.json's start, or no loop has started."""
     if not loop.get("started"):
         return True
-    written = datetime.fromtimestamp(newest.stat().st_mtime, timezone.utc)
+    written = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
     return written > _time(loop["started"])
+
+
+def _pending_feedback(folder: Path, loop: dict) -> bool:
+    newest = _newest(folder, "feedback")
+    return newest is not None and _newer_than_loop(newest, loop)
+
+
+def _devops_verdict(folder: Path, loop: dict) -> str | None:
+    """The verb of the newest devops-<k>.md, unless a later loop has started since."""
+    newest = _newest(folder, "devops")
+    if newest is None or not _newer_than_loop(newest, loop):
+        return None
+    return _first_word(newest.read_text().split("\n", 1)[0])
 
 
 def gather(gh: GitHub, cfg: dict, issue: int, reason_given: bool = False,
@@ -161,7 +172,6 @@ def gather(gh: GitHub, cfg: dict, issue: int, reason_given: bool = False,
     loop = _read_json(folder / "loop.json") or {}
     saved = read_card(issue)
     pr = gh.pr_for_branch(saved.branch) if saved else None
-    devops = _newest(folder, "devops")
     return rules.Facts(
         issue=issue,
         status=_status(card),
@@ -179,7 +189,7 @@ def gather(gh: GitHub, cfg: dict, issue: int, reason_given: bool = False,
         evidence_current=_evidence_current(gh, cfg, issue, saved, pr),
         pr_state=pr.state if pr else None,
         pending_feedback=_pending_feedback(folder, loop),
-        devops_verdict=_first_word(devops.read_text().split("\n", 1)[0]) if devops else None,
+        devops_verdict=_devops_verdict(folder, loop),
         reason_given=reason_given,
         pr_number=pr.number if pr else None,
     )

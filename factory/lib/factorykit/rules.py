@@ -30,7 +30,7 @@ class Facts:
     evidence_current: bool        # evidence.json patch id equals the PR head's
     pr_state: str | None          # "OPEN" | "MERGED" | "CLOSED" | None
     pending_feedback: bool        # a feedback file newer than the last loop start
-    devops_verdict: str | None    # verb of the latest devops-<k>.md
+    devops_verdict: str | None    # verb of the latest devops-<k>.md, if newer than the loop
     reason_given: bool            # the move came with a reason on stdin
     pr_number: int | None = None  # the card's PR number, if it has one
 
