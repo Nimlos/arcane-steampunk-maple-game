@@ -307,6 +307,15 @@ class RunDevopsTest(unittest.TestCase):
         self.assertEqual((code, err), (1, "run: #12 was never picked up\n"))
         self.assertFalse((self.folder / "run.lock").exists())
 
+    def test_refuses_a_card_that_is_not_merging(self):
+        card, worktree, head = self.built_card()
+        self.gh.issues[12].status = "Backlog"
+        code, out, err = self.run_main("devops", "12")
+        self.assertEqual((code, out, err), (1, "", "run: #12 is Backlog, not Merging\n"))
+        self.assertEqual((self.gh.fetches, self.gh.pushes, self.gh.merges), ([], [], []))
+        self.assertEqual(list(self.folder.glob("devops-*")), [])
+        self.assertFalse((self.folder / "run.lock").exists())
+
     def test_refuses_a_live_lock(self):
         board.pickup(self.gh, CFG, issue_card())
         (self.folder / "run.lock").write_text(str(os.getpid()))

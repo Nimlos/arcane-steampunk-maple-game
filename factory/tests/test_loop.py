@@ -381,6 +381,25 @@ class RunTest(unittest.TestCase):
         self.assertFalse(card.worktree.exists())
         self.assertEqual((self.folder / "run.lock").read_text(), str(os.getpid()))
 
+    def test_refuses_a_card_that_is_not_in_progress(self):
+        card = self.pick_up()
+        self.gh.issues[12].status = "Backlog"
+        with mock.patch.object(loop, "run_loop") as run_loop:
+            code, out, err = self.run_main("implement", "12")
+        self.assertEqual((code, out, err), (1, "", "run: #12 is Backlog, not In progress\n"))
+        run_loop.assert_not_called()
+        self.assertEqual((self.gh.fetches, self.gh.pushes), ([], []))
+        self.assertFalse(card.worktree.exists())
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_publish_refuses_a_card_moved_out_of_in_progress(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        self.gh.issues[12].status = "Needs human"
+        with self.assertRaisesRegex(loop.Refused, "^#12 is Needs human, not In progress$"):
+            deps.publish()
+        self.assertEqual((self.gh.pushes, self.gh.created), ([], []))
+
     def test_refuses_a_card_that_was_never_picked_up(self):
         code, out, err = self.run_main("implement", "12")
         self.assertEqual((code, err), (1, "run: #12 was never picked up\n"))

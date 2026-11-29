@@ -148,12 +148,16 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
 
 
 def run(gh: GitHub, cfg: dict, issue: int) -> str:
-    """run devops: take the card's lock, fetch, run one pass, and return its status line."""
+    """run devops: take the card's lock, fetch, run one pass, and return its status line.
+
+    Refuses a card that isn't Merging.
+    """
     card = board.read_card(issue)
     if card is None:
         raise loop.Refused(f"#{issue} was never picked up")
     folder = board.card_dir(issue)
     with loop.hold_lock(folder, issue):
+        loop.require_status(gh, issue, "Merging")
         if board._read_json(folder / "evidence.json") is None:
             line = f"NEEDS-HUMAN: no evidence for #{issue}; run implement first"
             write_note(folder, board.next_number(folder, "devops"), line)

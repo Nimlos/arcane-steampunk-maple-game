@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import board, config, gitx, rules, workers
-from .github import GitHub, GitHubError, PullRequest
+from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
 
 GATE = config.FACTORY / "bin" / "gate"
@@ -26,7 +26,18 @@ FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a head change tu
 
 
 class Refused(Exception):
-    """run won't start the card: it was never picked up, or another run holds its lock."""
+    """run won't work on the card: not picked up, in the wrong status, or locked by another run."""
+
+
+def require_status(gh: GitHub, issue: int, wanted: str) -> IssueCard:
+    """The issue's card, if it is on the board in the wanted status. Raises Refused."""
+    found = board._issue(gh, issue)
+    status = board._status(found)
+    if status is None:
+        raise Refused(f"#{issue} isn't on the board")
+    if status != wanted:
+        raise Refused(f"#{issue} is {status}, not {wanted}")
+    return found
 
 
 @dataclass
@@ -232,7 +243,8 @@ def ensure_worktree(gh: GitHub, cfg: dict, card: board.Card) -> Path:
 
 
 def publish(gh: GitHub, card: board.Card, worktree: Path) -> PullRequest:
-    """Push the branch, then reuse its open PR or open one."""
+    """Push the branch, then reuse its open PR or open one. Refuses unless still In progress."""
+    require_status(gh, card.issue, "In progress")
     gh.push(worktree, card.branch)
     pr = gh.pr_for_branch(card.branch)
     if pr is not None and pr.state == "OPEN":
@@ -312,9 +324,7 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         raise Refused(f"#{issue} was never picked up")
     folder = board.card_dir(issue)
     with hold_lock(folder, issue):
-        found = board._issue(gh, issue)
-        if not found.item_id:
-            raise Refused(f"#{issue} isn't on the board")
+        found = require_status(gh, issue, "In progress")
         implementer = board._implementer(cfg, found.labels)
         if implementer is None:
             raise Refused(f"#{issue} needs exactly one implementer label (implementer:<name>)")
