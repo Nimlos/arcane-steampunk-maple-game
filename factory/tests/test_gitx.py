@@ -83,6 +83,11 @@ class GitxTest(unittest.TestCase):
         self.assertEqual(gitx.matching(paths, ["assets/golden/*", "AGENTS.md"]),
                          ["assets/golden/a/b.png", "AGENTS.md"])
 
+    def test_matching_ignores_case_like_macos(self):
+        paths = [".Claude/settings.json", "Assets/Golden/a.png", "agents.MD", "docs/x.md"]
+        self.assertEqual(gitx.matching(paths, [".claude/*", "assets/golden/*", "AGENTS.md"]),
+                         [".Claude/settings.json", "Assets/Golden/a.png", "agents.MD"])
+
     def test_is_clean_sees_uncommitted_files(self):
         self.assertTrue(gitx.is_clean(self.repo))
         (self.repo / "dirty.txt").write_text("x")

@@ -56,5 +56,9 @@ def changed_paths(cwd: Path, base: str, head: str) -> list[str]:
 
 
 def matching(paths: list[str], patterns: list[str]) -> list[str]:
-    """The paths matching any fnmatch pattern, where `*` also matches `/`."""
-    return [p for p in paths if any(fnmatch.fnmatch(p, pat) for pat in patterns)]
+    """The paths matching any fnmatch pattern, where `*` also matches `/`, ignoring case.
+
+    macOS file systems ignore case, so .Claude/settings.json is .claude/settings.json.
+    """
+    lowered = [pat.lower() for pat in patterns]
+    return [p for p in paths if any(fnmatch.fnmatchcase(p.lower(), pat) for pat in lowered)]
