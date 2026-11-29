@@ -135,10 +135,11 @@ Who holds the factory's credentials:
   scripts they call) use the factory login. They read issues, write the board,
   push branches, open PRs, and merge.
 - **Workers hold no GitHub credentials.** Implementers, reviewers, verifiers, and
-  DevOps workers run in their runtime's sandbox (Claude Code's sandbox, Codex's
-  `workspace-write` sandbox): they write only to their worktree and card folder,
-  can't read the `gh` config directories, and can't push. They commit locally;
-  the scripts push.
+  DevOps workers run in their runtime's sandbox (Claude Code's sandbox): they
+  write only to their worktree and card folder, can't read the `gh` config
+  directories, and can't push. They commit locally; the scripts push. Codex
+  workers are disabled until their sandbox denies credential reads and limits
+  network: Codex's `workspace-write` sandbox does neither.
 - **The PM session's permission rules** allow `factory/bin/*` and deny direct
   `gh` and `git push`, so the PM changes GitHub only through the scripts.
 

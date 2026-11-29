@@ -126,8 +126,13 @@ class WorkersTest(unittest.TestCase):
             ],
         )
 
-    def test_codex_command(self):
-        argv = workers.command(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
+    def test_codex_workers_are_disabled(self):
+        with self.assertRaisesRegex(ValueError, "^codex workers are disabled until their sandbox "
+                                                "denies credential reads and limits network$"):
+            workers.command(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
+
+    def test_codex_argv(self):
+        argv = workers.codex_argv(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
         self.assertEqual(
             argv,
             [

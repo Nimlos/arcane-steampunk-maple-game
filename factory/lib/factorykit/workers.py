@@ -66,6 +66,17 @@ def worker_env(base: dict, card_dir: Path) -> dict:
     return env
 
 
+def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
+    """The Codex argv. Unused: its sandbox can read gh configs and reach any host."""
+    return [
+        "codex", "exec", "-m", role.model,
+        "-c", f"model_reasoning_effort={role.effort}",
+        "-c", "sandbox_workspace_write.network_access=true",
+        "--sandbox", "workspace-write", "--json",
+        "-C", str(worktree), "--add-dir", str(card_dir), "-",
+    ]
+
+
 def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
     """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin."""
     if role.runtime == "claude":
@@ -76,13 +87,8 @@ def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
             "--add-dir", str(card_dir),
         ]
     if role.runtime == "codex":
-        return [
-            "codex", "exec", "-m", role.model,
-            "-c", f"model_reasoning_effort={role.effort}",
-            "-c", "sandbox_workspace_write.network_access=true",
-            "--sandbox", "workspace-write", "--json",
-            "-C", str(worktree), "--add-dir", str(card_dir), "-",
-        ]
+        raise ValueError("codex workers are disabled until their sandbox denies credential "
+                         "reads and limits network")
     raise ValueError(f"unknown runtime '{role.runtime}'")
 
 
