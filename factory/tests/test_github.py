@@ -41,9 +41,20 @@ class EnvTest(unittest.TestCase):
             self.assertEqual(e["GH_CONFIG_DIR"], str(Path("~/.config/gh-factory").expanduser()))
 
 
+def event(actor, status, at, number=1, owner="Nimlos", automated=False):
+    return {"actor": {"login": actor}, "status": status, "createdAt": at,
+            "wasAutomated": automated, "project": {"number": number, "owner": {"login": owner}}}
+
+
+def with_events(*events):
+    data = load_fixture("card_issue.json")
+    data["data"]["repository"]["issue"]["timelineItems"]["nodes"] = list(events)
+    return data
+
+
 class ParseIssueTest(unittest.TestCase):
     def test_reads_card_fields(self):
-        card = github.parse_issue(load_fixture("card_issue.json"), 1)
+        card = github.parse_issue(load_fixture("card_issue.json"), 1, "Nimlos")
         self.assertEqual((card.number, card.state, card.status), (3, "OPEN", "Ready"))
         self.assertEqual(card.labels, ["enhancement", "gamelint"])
         self.assertTrue(card.item_id.startswith("PVTI_"))
@@ -51,37 +62,68 @@ class ParseIssueTest(unittest.TestCase):
         self.assertIsNone(card.round)
 
     def test_reads_moves_oldest_first(self):
-        card = github.parse_issue(load_fixture("card_issue.json"), 1)
+        card = github.parse_issue(load_fixture("card_issue.json"), 1, "Nimlos")
         self.assertEqual([m.actor for m in card.moves if m.status == "Ready"], ["Nimlos", "nimlos-factory"])
         self.assertEqual(card.moves[0].status, "Backlog")
 
     def test_off_board_has_no_item(self):
         data = load_fixture("card_issue.json")
         data["data"]["repository"]["issue"]["projectItems"]["nodes"] = []
-        card = github.parse_issue(data, 1)
+        card = github.parse_issue(data, 1, "Nimlos")
         self.assertIsNone(card.item_id)
         self.assertIsNone(card.status)
 
     def test_other_project_is_off_board(self):
-        self.assertIsNone(github.parse_issue(load_fixture("card_issue.json"), 2).item_id)
+        self.assertIsNone(github.parse_issue(load_fixture("card_issue.json"), 2, "Nimlos").item_id)
+
+    def test_same_number_under_another_owner_is_off_board(self):
+        data = load_fixture("card_issue.json")
+        item = data["data"]["repository"]["issue"]["projectItems"]["nodes"][0]
+        item["project"]["owner"]["login"] = "someone-else"
+        self.assertIsNone(github.parse_issue(data, 1, "Nimlos").item_id)
+
+    def test_drops_status_changes_on_other_projects(self):
+        data = with_events(
+            event("nimlos-factory", "Ready", "2026-11-27T09:00:00Z"),
+            event("Nimlos", "Ready", "2026-11-27T09:10:00Z", number=2),
+            event("Nimlos", "Ready", "2026-11-27T09:20:00Z", owner="someone-else"),
+            {"actor": {"login": "Nimlos"}, "status": "Ready", "createdAt": "2026-11-27T09:30:00Z",
+             "wasAutomated": False, "project": None},
+        )
+        moves = github.parse_issue(data, 1, "Nimlos").moves
+        self.assertEqual([(m.actor, m.status) for m in moves], [("nimlos-factory", "Ready")])
+
+    def test_drops_automated_status_changes(self):
+        data = with_events(
+            event("Nimlos", "Backlog", "2026-11-27T09:00:00Z"),
+            event("Nimlos", "Ready", "2026-11-27T09:10:00Z", automated=True),
+        )
+        moves = github.parse_issue(data, 1, "Nimlos").moves
+        self.assertEqual([(m.actor, m.status) for m in moves], [("Nimlos", "Backlog")])
+
+    def test_query_selects_each_events_project_and_automation(self):
+        events = github.ISSUE_QUERY.split("timelineItems", 1)[1].split("projectItems", 1)[0]
+        for text in ("wasAutomated", "project { number owner", "login"):
+            self.assertIn(text, events)
+        self.assertIn("project { number owner", github.ISSUE_QUERY.split("projectItems", 1)[1])
 
     def test_lists_only_open_blockers(self):
         data = load_fixture("card_issue.json")
         data["data"]["repository"]["issue"]["blockedBy"]["nodes"] = [
             {"number": 2, "state": "OPEN"}, {"number": 1, "state": "CLOSED"}]
-        self.assertEqual(github.parse_issue(data, 1).blocked_by_open, [2])
+        self.assertEqual(github.parse_issue(data, 1, "Nimlos").blocked_by_open, [2])
 
     def test_reads_step_and_round(self):
         data = load_fixture("card_issue.json")
         item = data["data"]["repository"]["issue"]["projectItems"]["nodes"][0]
         item["step"] = {"name": "Reviewing"}
         item["round"] = {"number": 2.0}
-        card = github.parse_issue(data, 1)
+        card = github.parse_issue(data, 1, "Nimlos")
         self.assertEqual((card.step, card.round), ("Reviewing", 2))
 
     def test_missing_issue_raises(self):
         with self.assertRaises(github.GitHubError):
-            github.parse_issue({"data": {"repository": {"issue": None}}}, 1)
+            github.parse_issue({"data": {"repository": {"issue": None}}}, 1, "Nimlos")
 
 
 class ParsePrTest(unittest.TestCase):

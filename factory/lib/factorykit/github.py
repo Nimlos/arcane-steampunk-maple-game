@@ -17,12 +17,15 @@ query($owner: String!, $name: String!, $number: Int!) {
       labels(first: 50) { nodes { name } }
       blockedBy(first: 50) { nodes { number state } }
       timelineItems(itemTypes: [PROJECT_V2_ITEM_STATUS_CHANGED_EVENT], last: 50) {
-        nodes { ... on ProjectV2ItemStatusChangedEvent { actor { login } status createdAt } }
+        nodes { ... on ProjectV2ItemStatusChangedEvent {
+          actor { login } status createdAt wasAutomated
+          project { number owner { ... on User { login } ... on Organization { login } } }
+        } }
       }
       projectItems(first: 10) {
         nodes {
           id
-          project { number }
+          project { number owner { ... on User { login } ... on Organization { login } } }
           status: fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
           step: fieldValueByName(name: "Step") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
           round: fieldValueByName(name: "Round") { ... on ProjectV2ItemFieldNumberValue { number } }
@@ -120,16 +123,27 @@ class PullRequest:
     checks: str  # none, pending, pass, or fail
 
 
-def parse_issue(data: dict, project_number: int) -> IssueCard:
-    """Build an IssueCard from the issue query's response. Raises GitHubError for a missing issue."""
+def _on_project(node: dict, number: int, owner: str) -> bool:
+    """True when the node's project is the board: the same number and owner login."""
+    project = node.get("project") or {}
+    return project.get("number") == number and (project.get("owner") or {}).get("login") == owner
+
+
+def parse_issue(data: dict, project_number: int, project_owner: str) -> IssueCard:
+    """Build an IssueCard from the issue query's response. Raises GitHubError for a missing issue.
+
+    The item and the status moves are the board's only: other projects' and automated
+    status changes are dropped.
+    """
     issue = ((data.get("data") or {}).get("repository") or {}).get("issue")
     if not issue:
         raise GitHubError("issue not found")
     item = next((n for n in issue["projectItems"]["nodes"]
-                 if n["project"]["number"] == project_number), None)
+                 if n and _on_project(n, project_number, project_owner)), None)
     moves = [
         StatusMove((n.get("actor") or {}).get("login", ""), n["status"], n["createdAt"])
-        for n in issue["timelineItems"]["nodes"] if n
+        for n in issue["timelineItems"]["nodes"]
+        if n and _on_project(n, project_number, project_owner) and n.get("wasAutomated") is False
     ]
     rnd = ((item or {}).get("round") or {}).get("number")
     return IssueCard(
@@ -238,7 +252,7 @@ class GitHub:
     def issue(self, number: int) -> IssueCard:
         """The card for an issue."""
         data = self.graphql(ISSUE_QUERY, owner=self.owner, name=self.name, number=number)
-        return parse_issue(data, self.project_number)
+        return parse_issue(data, self.project_number, self.project_owner)
 
     def _project(self) -> dict:
         data = self.graphql(FIELDS_QUERY, owner=self.project_owner, number=self.project_number)

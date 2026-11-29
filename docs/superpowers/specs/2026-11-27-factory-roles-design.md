@@ -144,8 +144,10 @@ Who holds the factory's credentials:
 
 What the scripts check:
 
-- **Ready.** `board` starts a card only when Nimlos made its latest move to Ready
-  (GitHub's status-change events on the issue name the actor).
+- **Ready.** `board` starts a card only when its latest status change on this
+  board is Nimlos's move to Ready (GitHub's status-change events on the issue
+  name the actor and the project). Other projects' and automated changes don't
+  count.
 - **The approved version.** `board` refuses to start a card whose issue body was
   edited after that Ready move, and moves it to Needs human: "edited after
   approval; move it to Ready again". At pickup it snapshots the body into the

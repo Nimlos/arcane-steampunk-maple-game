@@ -19,8 +19,8 @@ class Facts:
     issue: int
     status: str | None            # None: not on the board
     open: bool
-    ready_by_owner: bool          # the LATEST move to Ready was made by the owner
-    edited_after_ready: bool      # body edited after that latest Ready move
+    ready_by_owner: bool          # the LATEST status change is the owner's move to Ready
+    edited_after_ready: bool      # body edited after that Ready move
     implementer: str | None       # the single implementer:<name> label, else None
     legacy_label: bool
     blocked_by: list[int]         # open blockers

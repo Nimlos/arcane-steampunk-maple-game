@@ -155,8 +155,8 @@ def gather(gh: GitHub, cfg: dict, issue: int, reason_given: bool = False,
         card = _issue(gh, issue)
     if in_progress is None:
         in_progress = sum(_issue(gh, n).status == "In progress" for n in gh.board_issues())
-    readies = [m for m in card.moves if m.status == "Ready"]
-    ready = readies[-1] if readies else None
+    # Only the latest status change counts: any later move voids an older move to Ready.
+    ready = card.moves[-1] if card.moves and card.moves[-1].status == "Ready" else None
     folder = card_dir(issue)
     loop = _read_json(folder / "loop.json") or {}
     saved = read_card(issue)

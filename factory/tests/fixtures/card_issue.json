@@ -32,28 +32,56 @@
                 "login": "github-project-automation"
               },
               "status": "Backlog",
-              "createdAt": "2026-11-26T10:30:08Z"
+              "createdAt": "2026-11-26T10:30:08Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
             },
             {
               "actor": {
                 "login": "Nimlos"
               },
               "status": "Ready",
-              "createdAt": "2026-11-27T09:00:00Z"
+              "createdAt": "2026-11-27T09:00:00Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
             },
             {
               "actor": {
                 "login": "nimlos-factory"
               },
               "status": "In progress",
-              "createdAt": "2026-11-27T09:05:00Z"
+              "createdAt": "2026-11-27T09:05:00Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
             },
             {
               "actor": {
                 "login": "nimlos-factory"
               },
               "status": "Ready",
-              "createdAt": "2026-11-27T09:10:00Z"
+              "createdAt": "2026-11-27T09:10:00Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
             }
           ]
         },
@@ -62,7 +90,10 @@
             {
               "id": "PVTI_lAHOAMOIOc4BtTr_zhMEa9Y",
               "project": {
-                "number": 1
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
               },
               "status": {
                 "name": "Ready"

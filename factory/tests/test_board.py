@@ -174,6 +174,19 @@ class GatherTest(BoardTest):
         ]
         self.assertFalse(board.gather(self.fake, CFG, 12).ready_by_owner)
 
+    def test_a_later_move_by_anyone_voids_an_owner_ready(self):
+        for actor in (OWNER, "nimlos-factory"):
+            with self.subTest(actor=actor):
+                self.fake.issues[12].moves = [
+                    StatusMove(OWNER, "Ready", "2026-11-27T10:00:00Z"),
+                    StatusMove(actor, "Backlog", "2026-11-27T11:00:00Z"),
+                ]
+                self.assertFalse(board.gather(self.fake, CFG, 12).ready_by_owner)
+
+    def test_gather_without_moves_is_not_ready_by_owner(self):
+        self.fake.issues[12].moves = []
+        self.assertFalse(board.gather(self.fake, CFG, 12).ready_by_owner)
+
     def test_gather_owner_ready_move(self):
         f = board.gather(self.fake, CFG, 12)
         self.assertTrue(f.ready_by_owner)
