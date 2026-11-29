@@ -11,6 +11,7 @@
       "Read(~/.config/gh-factory/**)",
       "Read(~/.config/gh-nimlos/**)",
       "Read(~/.config/gh/**)",
+      "Read(//etc/zshenv)",
       "Bash(git push *)",
       "Bash(gh *)"
     ],
@@ -25,7 +26,8 @@
         "~/.config/gh-factory",
         "~/.config/gh-nimlos",
         "~/.config/gh",
-        "~/Library/Keychains"
+        "~/Library/Keychains",
+        "/etc/zshenv"
       ]
     },
     "network": {

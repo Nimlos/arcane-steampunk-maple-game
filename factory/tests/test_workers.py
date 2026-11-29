@@ -217,6 +217,9 @@ class WorkersTest(unittest.TestCase):
         s = json.loads((config.RUNTIME / "claude-worker.json").read_text())
         # /etc/zshenv exports GITHUB_TOKEN into every zsh; bash doesn't read it.
         self.assertEqual(s["env"]["CLAUDE_CODE_SHELL"], "/bin/bash")
+        # ...and the file itself, which zsh or cat could still read.
+        self.assertIn("/etc/zshenv", s["sandbox"]["filesystem"]["denyRead"])
+        self.assertIn("Read(//etc/zshenv)", s["permissions"]["deny"])
         # The keychain holds gh's and git's GitHub tokens.
         self.assertIn("~/Library/Keychains", s["sandbox"]["filesystem"]["denyRead"])
 
