@@ -111,6 +111,14 @@ class ClassifyOtherTest(unittest.TestCase):
         self.assertEqual(c(pr_state="OPEN", lock_alive=True).action, "running")
         self.assertEqual(c(pr_state="OPEN").action, "babysit")
 
+    def test_a_merged_pr_is_done_from_any_status(self):
+        for status in ("Backlog", "Ready", "In progress", "Merging", "Needs human"):
+            with self.subTest(status=status):
+                line = rules.classify(facts(status=status, pr_state="MERGED", lock_alive=True,
+                                            pending_feedback=True))
+                self.assertEqual((line.action, line.status), ("done", status))
+        self.assertIsNone(rules.classify(facts(status="Done", pr_state="MERGED")))
+
     def test_needs_human(self):
         c = lambda **k: rules.classify(facts(status="Needs human", **k))
         self.assertEqual(c(pending_feedback=True).action, "feedback")

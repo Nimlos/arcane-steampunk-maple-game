@@ -117,10 +117,17 @@ def check_move(f, target):
 
 
 def classify(f):
-    """The PM's next action for the card, or None for Backlog, Done, or off the board."""
+    """The PM's next action for the card, or None for Done, off the board, or a plain Backlog.
+
+    A merged PR makes any other card done, whatever else is true of it.
+    """
     def line(action, note=""):
         return QueueLine(action, f.issue, f.status, note)
 
+    if f.status in (None, "Done"):
+        return None
+    if f.pr_state == "MERGED":
+        return line("done")
     if f.status == "Ready":
         if f.legacy_label:
             return line("skip", "labeled factory (legacy pipeline)")
@@ -149,8 +156,6 @@ def classify(f):
             return line("needs-human")
         return line("resume")
     if f.status == "Merging":
-        if f.pr_state == "MERGED":
-            return line("done")
         if f.pr_state == "CLOSED":
             return line("needs-human", "PR closed without merging")
         if f.lock_alive:
