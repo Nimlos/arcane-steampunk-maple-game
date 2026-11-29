@@ -51,6 +51,11 @@ Run `factory/bin/board queue` and act on each line:
 
 Pass a reason to `board move <n> "Needs human"` on stdin.
 
+A `needs-human` line for an In progress card whose loop already finished (for
+example after a crashed or new PM session) has an empty note, and the move is
+refused without a reason. Read `result` from `factory/jobs/<n>/loop.json` and
+pass that line as the reason.
+
 ## When a background run exits
 
 Read its last line and act:

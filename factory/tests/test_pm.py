@@ -21,6 +21,10 @@ class PmTest(unittest.TestCase):
                        "babysit", "done"):
             self.assertIn(f"`{action}`", text)
 
+    def test_pm_skill_says_where_the_loops_reason_is(self):
+        text = (config.SKILLS / "pm" / "SKILL.md").read_text()
+        self.assertIn("loop.json", text)
+
     def test_pm_skill_has_frontmatter(self):
         text = (config.SKILLS / "pm" / "SKILL.md").read_text()
         self.assertTrue(text.startswith("---\nname: pm\ndescription: "))
