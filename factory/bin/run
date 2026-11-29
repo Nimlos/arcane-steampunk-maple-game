@@ -2,6 +2,8 @@
 """Run a card's work as the factory account and print one status line.
 
   run implement <issue> [--resume]   the implementer loop: READY #<pr> or NEEDS-HUMAN: <why>
+  run devops <issue>                 one DevOps pass on a Merging card: MERGED, WAITING: <what>,
+                                     RECHECK: <why>, or NEEDS-HUMAN: <why>
 """
 import argparse
 import signal
@@ -11,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from factorykit import config, loop  # noqa: E402
+from factorykit import config, devops, loop  # noqa: E402
 from factorykit.github import GitHub, GitHubError  # noqa: E402
 
 
@@ -21,6 +23,8 @@ def _parser() -> argparse.ArgumentParser:
     i = sub.add_parser("implement", help="run the implementer loop on a picked-up card")
     i.add_argument("issue", type=int)
     i.add_argument("--resume", action="store_true", help="continue the interrupted attempt")
+    d = sub.add_parser("devops", help="sync, gate, and merge a Merging card's checked head")
+    d.add_argument("issue", type=int)
     return p
 
 
@@ -33,6 +37,8 @@ def main(argv: list[str], gh: GitHub | None = None, stdout=None, stderr=None) ->
             gh = GitHub(config.load())
         if args.cmd == "implement":
             line = loop.implement(gh, gh.cfg, args.issue, args.resume)
+        else:
+            line = devops.run(gh, gh.cfg, args.issue)
         print(line, file=stdout)
         return 0
     except subprocess.CalledProcessError as e:

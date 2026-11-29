@@ -1,0 +1,145 @@
+"""The DevOps pass: sync a Merging card's branch, gate it, and merge only the checked head.
+
+The pass is a script. It merges the head that review and verification passed, or a clean
+sync of it with the same patch id, and nothing else. Anything that needs judgment stops
+the pass with NEEDS-HUMAN.
+"""
+import json
+import subprocess
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+from . import board, gitx, loop
+from .github import GitHub, PullRequest
+
+NOTED = ("RECHECK", "FIX-ROUND", "NEEDS-HUMAN")  # the results written as devops-<k>.md
+
+
+@dataclass
+class DevopsDeps:
+    pr: Callable[[], PullRequest | None]
+    sync: Callable[[], str]  # merge origin/<base> in: "clean", "up-to-date", or "conflict" (aborted)
+    head: Callable[[], str]
+    patch_id: Callable[[str], str | None]  # a commit's patch id against origin/<base>
+    gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
+    push: Callable[[], None]
+    merge: Callable[[str], None]  # gh pr merge --match-head-commit <head>
+
+
+def write_note(card_dir: Path, k: int, line: str, details: Sequence[str] = ()) -> None:
+    """Write devops-<k>.md: the status line first, then the facts behind it."""
+    body = "".join(f"- {d}\n" for d in details)
+    (card_dir / f"devops-{k}.md").write_text(line + "\n" + (f"\n{body}" if body else ""))
+
+
+def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
+    """Run one pass and return its status line.
+
+    MERGED, WAITING: <what>, RECHECK: <why>, or NEEDS-HUMAN: <why>. Every RECHECK and
+    NEEDS-HUMAN is also written as devops-<k>.md. The head that merges is either the
+    evidence head or a sync of it that kept the patch id and passed the gate here.
+    """
+    k = board.next_number(card_dir, "devops")
+    evidence = board._read_json(card_dir / "evidence.json") or {}
+    verified, patch = evidence.get("head"), evidence.get("patch_id")
+    facts = [f"Verified head {str(verified)[:7]}, patch id {patch}"]
+
+    def done(line: str) -> str:
+        if board._first_word(line) in NOTED:
+            write_note(card_dir, k, line, facts)
+        return line
+
+    pr = deps.pr()
+    if pr is None:
+        return done("NEEDS-HUMAN: the branch has no PR")
+    facts.append(f"PR #{pr.number} is {pr.state} at {pr.head[:7]}")
+    if pr.state == "MERGED":
+        return done("MERGED")
+    if pr.state != "OPEN":
+        return done("NEEDS-HUMAN: PR closed without merging")
+    if pr.head != verified:
+        pr_patch = deps.patch_id(pr.head)
+        if pr_patch != patch:
+            facts.append(f"The PR head's patch id is {pr_patch}")
+            return done("RECHECK: the PR changed after verification")
+
+    if deps.sync() == "conflict":
+        return done(f"NEEDS-HUMAN: merge conflict with {base}")
+    head = deps.head()
+    if head != verified:
+        # Gate a head the loop didn't check. evidence.json moves to it only after it passes,
+        # so a head that matches the evidence has always passed a gate.
+        head_patch = deps.patch_id(head)
+        facts.append(f"Synced head {head[:7]}, patch id {head_patch}")
+        if head_patch != patch:
+            return done("RECHECK: the sync changed the PR's diff")
+        checks = card_dir / f"devops-{k}.checks.md"
+        g = deps.gate(checks)
+        if g.verdict != "PASS":
+            return done(f"NEEDS-HUMAN: gate failed after syncing, see {checks.name}")
+        evidence.update(head=head, base=g.base, synced_from=verified)
+        (card_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+
+    if pr.head != head:
+        deps.push()
+        pr = deps.pr()
+        if pr is None or pr.head != head:
+            return done("WAITING: the PR doesn't show the pushed head yet")
+    if pr.checks == "pending":
+        return done("WAITING: CI running")
+    if pr.checks == "fail":
+        return done("NEEDS-HUMAN: CI failed")
+    deps.merge(head)
+    return done("MERGED")
+
+
+def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> DevopsDeps:
+    """The real pass: git in the worktree, the gate, and GitHub as the factory account."""
+    base = f"origin/{cfg['base_branch']}"
+    seen: dict[str, PullRequest | None] = {}
+
+    def pr() -> PullRequest | None:
+        seen["pr"] = gh.pr_for_branch(card.branch)
+        return seen["pr"]
+
+    def sync() -> str:
+        before = gitx.head(worktree)
+        try:
+            gitx.git(worktree, "merge", "--no-edit", base)
+        except subprocess.CalledProcessError:
+            if not gitx.git(worktree, "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False):
+                raise  # git refused to start the merge: not a conflict
+            gitx.git(worktree, "merge", "--abort")
+            return "conflict"
+        return "up-to-date" if gitx.head(worktree) == before else "clean"
+
+    return DevopsDeps(
+        pr=pr,
+        sync=sync,
+        head=lambda: gitx.head(worktree),
+        patch_id=lambda commit: gitx.patch_id(worktree, base, commit),
+        gate=lambda out: loop.gate_module().gate_worktree(worktree, out),
+        push=lambda: gh.push(worktree, card.branch),
+        merge=lambda head: gh.merge_pr(seen["pr"].number, head),
+    )
+
+
+def run(gh: GitHub, cfg: dict, issue: int) -> str:
+    """run devops: take the card's lock, fetch, run one pass, and return its status line."""
+    card = board.read_card(issue)
+    if card is None:
+        raise loop.Refused(f"#{issue} was never picked up")
+    folder = board.card_dir(issue)
+    with loop.hold_lock(folder, issue):
+        if board._read_json(folder / "evidence.json") is None:
+            line = f"NEEDS-HUMAN: no evidence for #{issue}; run implement first"
+            write_note(folder, board.next_number(folder, "devops"), line)
+            return line
+        if card.worktree.is_dir():
+            gh.fetch(card.worktree)
+            worktree = card.worktree
+        else:
+            worktree = loop.ensure_worktree(gh, cfg, card)  # fetches too
+        return babysit(folder, make_deps(gh, cfg, card, worktree), base=cfg["base_branch"])
