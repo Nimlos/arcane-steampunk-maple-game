@@ -118,13 +118,17 @@ def _first_word(line: str) -> str | None:
     return words[0].rstrip(":") if words else None
 
 
+def evidence_ok(evidence) -> bool:
+    """True when evidence.json's data is a dict whose head and patch_id are non-empty strings."""
+    return isinstance(evidence, dict) and all(
+        isinstance(evidence.get(key), str) and evidence[key] for key in ("head", "patch_id"))
+
+
 def _evidence_current(gh: GitHub, cfg: dict, issue: int, card: Card | None,
                       pr: PullRequest | None) -> bool:
     """evidence.json's patch id equals the PR head's, against origin/<base>, after a fetch."""
     evidence = _read_json(card_dir(issue) / "evidence.json")
-    if pr is None or card is None or not evidence or not card.worktree.is_dir():
-        return False
-    if evidence.get("patch_id") is None:
+    if pr is None or card is None or not evidence_ok(evidence) or not card.worktree.is_dir():
         return False
     gh.fetch(card.worktree)
     try:

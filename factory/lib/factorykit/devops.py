@@ -42,9 +42,13 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
     evidence head or a sync of it that kept the patch id and passed the gate here.
     """
     k = board.next_number(card_dir, "devops")
-    evidence = board._read_json(card_dir / "evidence.json") or {}
-    verified, patch = evidence.get("head"), evidence.get("patch_id")
-    facts = [f"Verified head {str(verified)[:7]}, patch id {patch}"]
+    evidence = board._read_json(card_dir / "evidence.json")
+    if not board.evidence_ok(evidence):
+        line = "NEEDS-HUMAN: evidence.json is malformed"
+        write_note(card_dir, k, line)
+        return line
+    verified, patch = evidence["head"], evidence["patch_id"]
+    facts = [f"Verified head {verified[:7]}, patch id {patch}"]
 
     def done(line: str) -> str:
         if board._first_word(line) in NOTED:

@@ -222,6 +222,18 @@ class BabysitTest(unittest.TestCase):
         fake.pr = lambda: None
         self.assertEqual(self.babysit(fake), "NEEDS-HUMAN: the branch has no PR")
 
+    def test_malformed_evidence_needs_human(self):
+        for evidence in ({}, {**EVIDENCE, "patch_id": None}, {**EVIDENCE, "head": ""}, [EVIDENCE]):
+            with self.subTest(evidence=evidence):
+                for note in self.card.glob("devops-*.md"):
+                    note.unlink()
+                (self.card / "evidence.json").write_text(json.dumps(evidence))
+                fake = Fake()
+                line = self.babysit(fake)
+                self.assertEqual(line, "NEEDS-HUMAN: evidence.json is malformed")
+                self.assertEqual(self.note(), line)
+                self.assertEqual((fake.calls, fake.merged), ([], []))
+
     def test_notes_are_numbered_after_existing_files(self):
         (self.card / "devops-1.md").write_text("RECHECK: older\n")
         (self.card / "devops-2.checks.md").write_text("GATE: PASS\n")

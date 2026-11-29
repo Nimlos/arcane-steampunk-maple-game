@@ -289,6 +289,14 @@ class EvidenceTest(BoardTest):
     def test_no_evidence_file_is_not_current(self):
         self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
 
+    def test_malformed_evidence_is_not_current(self):
+        path = board.card_dir(12) / "evidence.json"
+        good = {"head": self.head, "patch_id": self.patch}
+        for evidence in ({}, {**good, "patch_id": None}, {**good, "head": None}, [good]):
+            with self.subTest(evidence=evidence):
+                path.write_text(json.dumps(evidence))
+                self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
+
 
 class MoveTest(BoardTest):
     def test_move_refused_does_not_touch_the_board(self):
