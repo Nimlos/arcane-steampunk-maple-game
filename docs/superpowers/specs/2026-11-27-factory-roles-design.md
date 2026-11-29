@@ -140,8 +140,9 @@ Who holds the factory's credentials:
   directories, and can't push. They commit locally; the scripts push. Codex
   workers are disabled until their sandbox denies credential reads and limits
   network: Codex's `workspace-write` sandbox does neither.
-- **The PM session's permission rules** allow `factory/bin/*` and deny direct
-  `gh` and `git push`, so the PM changes GitHub only through the scripts.
+- **The PM session's permission rules** allow `factory/bin/board` and
+  `factory/bin/run` and deny direct `gh` and `git push`, so the PM changes
+  GitHub only through the scripts.
 
 What the scripts check:
 

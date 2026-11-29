@@ -264,9 +264,8 @@ class WorkersTest(unittest.TestCase):
         self.assertEqual(env["GITHUB_TOKEN"], "")
         self.assertEqual(env["GH_TOKEN"], "")
 
-    def test_pm_settings_allow_only_the_scripts(self):
+    def test_pm_settings_deny_github_and_edits(self):  # test_pm checks the allow rules
         s = json.loads((config.RUNTIME / "claude-pm.json").read_text())
-        self.assertEqual(s["permissions"]["allow"], ["Bash(factory/bin/*)"])
         for rule in ("Bash(gh *)", "Bash(git push *)", "Edit", "Write", "NotebookEdit"):
             self.assertIn(rule, s["permissions"]["deny"])
 

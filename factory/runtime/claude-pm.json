@@ -1,6 +1,9 @@
 {
   "permissions": {
-    "allow": ["Bash(factory/bin/*)"],
+    "allow": [
+      "Bash(factory/bin/board)", "Bash(factory/bin/board *)",
+      "Bash(factory/bin/run)", "Bash(factory/bin/run *)"
+    ],
     "deny": ["Bash(gh *)", "Bash(git push *)", "Edit", "Write", "NotebookEdit"]
   }
 }

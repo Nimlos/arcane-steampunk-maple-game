@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -33,6 +34,13 @@ class PmTest(unittest.TestCase):
         text = (config.RUNTIME / "claude-pm.json").read_text()
         self.assertIn("gh ", text)
         self.assertIn("git push", text)
+
+    def test_pm_settings_allow_only_board_and_run(self):
+        allow = json.loads((config.RUNTIME / "claude-pm.json").read_text())["permissions"]["allow"]
+        self.assertEqual(sorted(allow), [
+            "Bash(factory/bin/board *)", "Bash(factory/bin/board)",
+            "Bash(factory/bin/run *)", "Bash(factory/bin/run)",
+        ])
 
     def test_pm_launches_claude_from_the_repo_root_with_the_roles_model(self):
         role = config.role(config.load(), "pm")
