@@ -20,7 +20,7 @@ The decisions so far live in [`vision.md`](vision.md).
       and unlock skills, hunt bosses for loot, and follow local stories.
 - [x] **Inspiration.** Classic MapleStory's gameplay style. Keep the world, names, and art original.
 - [x] **Genre and camera.** 2D side view with an arcane and steampunk setting.
-- [x] **Core loop.** Fight monsters for experience, gain levels to unlock skills, hunt
+- [x] **Core loop.** Fight monsters for experience, gain levels to learn or improve skills, hunt
       bosses for loot, and complete quests.
 - [x] **Area quests.** Each area's main quest offers an optional lead to the next area
       on completion. Players can explore ahead. See [Quests](vision.md#quests).
@@ -31,8 +31,8 @@ The decisions so far live in [`vision.md`](vision.md).
 - [x] **Target platforms.** Nintendo Switch first, PC for development and play.
 - [ ] **Switch access.** Apply to the Nintendo Developer Portal. The Ebitengine Switch port is
       closed source and needs Nintendo's developer agreement. Check Switch 2 support.
-- [x] **Classes.** The first playable's one class starts with a melee basic attack.
-      Future classes will include ranged options.
+- [x] **Jobs.** The first playable's one job starts with a melee basic attack.
+      Future jobs include ranged options. See [Jobs](vision.md#jobs) for advancement and skills.
 - [x] **Equipment on the character.** Every piece of gear changes how the character looks.
       See [Layered character system](#layered-character-system).
 - [x] **Initial system design order.** Movement and world navigation, then combat,

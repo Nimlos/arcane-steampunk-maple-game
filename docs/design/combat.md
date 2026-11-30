@@ -10,8 +10,8 @@ happen on the same terrain.
 
 ## Basic attacks
 
-**Decided:** The first class starts with a melee basic attack. Its reach matters
-at the crossing because the player must get close enough to strike. Future classes
+**Decided:** The first job starts with a melee basic attack. Its reach matters
+at the crossing because the player must get close enough to strike. Future jobs
 can attack at range. The pursuit rule applies whenever either kind of attack hits.
 
 ## Monster pursuit
@@ -35,7 +35,7 @@ to retreat?
 
 ## Acceptance criteria
 
-- [ ] With the starting class, use the basic attack just beyond melee reach, then
+- [ ] With the starting job, use the basic attack just beyond melee reach, then
       repeat within reach of the same monster. Only the second attack deals damage.
 - [ ] Pass an ordinary monster, then brush against it. Verify that it keeps
       roaming after both encounters. Swing and miss, then land a hit that it

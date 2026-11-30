@@ -31,7 +31,7 @@ strong enough to clear it on their first visit.
 
 **Decided:** One short expedition starts in familiar hunting grounds and leads to a
 crossing where the monsters are tough to fight at the starting level. The player can
-turn back, gain levels until they unlock Heavy Strike, and try the same fight again. They can also
+turn back, reach level 1, choose to learn Heavy Strike, and try the same fight again. They can also
 slip past the monsters on their first visit and discover another hunting ground suited
 to their current level.
 
@@ -54,7 +54,7 @@ runes heat the water instead of fire and coal.
 **Decided:**
 
 - Defeat monsters to gain experience.
-- Gain levels to unlock skills.
+- Gain levels and choose which job skills to learn or improve.
 - Defeat bosses to get loot.
 - Complete quests.
 
@@ -74,17 +74,18 @@ Movement determines which encounters an explorer can slip past. Combat establish
 how those enemies fight, and progression determines what changes on a return visit.
 See the [systems index](design/README.md).
 
-## Classes
+## Jobs
 
-**Decided:** The first playable has one class with a melee basic attack. The
-longer-term roster includes many classes, with ranged attacks among their options.
+**Decided:** A job is the character's starting class or a later specialty. The first
+playable has one starting job with a melee basic attack. Future jobs include ranged options.
 
-**Decided:** A character starts with a class at level 0. At level 10 the player
-chooses a specialty, then chooses another at level 30. Further specialty choices
-come later. Their levels are open.
+**Decided:** A character starts their first job at level 0 and chooses a new job
+at level 10 and again at level 30. Each job has roughly five to seven skills.
+Players choose which skills to unlock and which to raise first. They can reach
+the maximum level of every skill in a job during that job. Later job milestones are open.
 
-**Proposal:** Define classes, skills, and skill trees as data, not code. Agents can then
-add a class without changing the engine.
+**Proposal:** Define jobs, skills, and skill trees as data so agents can add a job
+without changing the engine.
 
 ## Equipment
 
