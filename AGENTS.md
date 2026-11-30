@@ -10,6 +10,8 @@ The project is in pre-production. Read these before you change anything:
 - `docs/vision.md`: what the game is. Lines marked **Decided** are fixed; lines
   marked **Proposal** or **Open** still need the owner's decision.
 - `docs/pre-production.md`: what is being researched and proved, and why.
+- `docs/design/`: one design document per game system. It changes only through the
+  `/game-direction` skill, with the owner.
 - `.claude/skills/README.md`: the Ebitengine skills for rendering, shaders, and
   running the game headless.
 
@@ -21,6 +23,7 @@ specific existing game's names, characters, art, music, or levels.
 - `assets/`: the game's art. See [Art](#art).
 - `tools/art/`: the art runner that renders and lints `assets/`.
 - `docs/art/style-guide.md`: the style guide, the index of the art lock.
+- `docs/design/`: the game's design documents and their index, `README.md`.
 - `spikes/`: throwaway builds that each answer one question. Each has a
   `README.md` with how to run it and what it found.
 - `tools/pixelaite`: the pixelaite art tool, as a git submodule.
