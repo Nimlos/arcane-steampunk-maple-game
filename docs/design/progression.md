@@ -15,8 +15,8 @@ monsters earns experience toward the next character level. In the full game, the
 player chooses a new job at levels 10 and 30. Later milestones are open.
 
 **Decided:** Each character level-up awards 1 skill point and 5 attribute points.
-The player spends skill points to learn or improve job skills and distributes
-attribute points among attributes to raise the character's base damage.
+The player spends skill points to learn or improve job skills and chooses which
+attributes to raise with the five attribute points.
 
 Each job has roughly five to seven skills with multiple skill levels. Players choose
 whether to learn an available skill or raise a skill they already know. A job gives
@@ -32,8 +32,11 @@ to max a job's skills fit within the points available to that job.
 Dexterity, Intelligence, Wisdom, and Charisma. Each job has one primary attribute.
 Of the six attributes, it contributes the most to that job's base damage.
 
-**Open:** Each job's primary attribute, the damage formula, and the effects of the
-other attributes.
+**Decided:** Strength is the starting melee job's primary attribute and raises
+its base damage. Investing in Constitution raises that job's maximum health.
+
+**Open:** The amount of damage or health gained per point, the effects of the
+remaining attributes, and the primary attributes of future jobs.
 
 ## First playable
 
@@ -48,10 +51,11 @@ crossing gives the player a place to try it against a monster they fought before
 - [ ] Start the expedition at level 0 with the basic attack. Defeat monsters on
       familiar ground to reach level 1. Verify that the unspent balances increase
       by 1 skill point and 5 attribute points.
-- [ ] Check that all six attributes are available for allocation. Record base
-      damage, allocate five points to the job's primary attribute, and verify
-      that base damage increases and the skill point is
-      still available.
+- [ ] At level 1, check that all six attributes are available. Record base damage
+      and maximum health before allocating points. Spend five points on Strength
+      and verify that base damage rises. Repeat from the same starting state with
+      five points in Constitution and verify that maximum health rises. In both
+      runs the skill point remains available.
 - [ ] Reach character level 1. Verify that Heavy Strike is available to select
       and becomes usable when the player chooses it.
 - [ ] When an upgrade is available, select a learned skill below its cap. Verify

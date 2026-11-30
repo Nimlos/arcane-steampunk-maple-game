@@ -87,7 +87,8 @@ the maximum level of every skill in a job during that job. Later job milestones 
 **Decided:** Each character level-up grants 1 skill point for job skills and
 5 attribute points to distribute among Strength, Constitution, Dexterity,
 Intelligence, Wisdom, and Charisma. Each job has a primary attribute that
-contributes the most to its base damage.
+contributes the most to its base damage. For the starting melee job, Strength
+raises base damage as its primary attribute, and Constitution raises maximum health.
 
 **Proposal:** Define jobs, skills, and skill trees as data so agents can add a job
 without changing the engine.
