@@ -36,8 +36,14 @@ sweeping melee attack for a group. They can return to the crossing with that ski
 or slip past the monsters on their first visit and discover another hunting ground
 suited to their current level.
 
-During the playtest, observe what the player does when they first reach the crossing.
-Afterward, ask which options they saw and why they chose the one they tried.
+**Decided:** Stage the movement playtest at a frontier pumping station. The maintenance
+yard is familiar hunting ground. An old steam pipe spans a ravine, with a tough
+monster roaming the pipe. Beyond it, smaller creatures gather at a sheltered spring.
+Revisit the choice of the game's starting area after the playtest.
+
+Watch a player attempt the crossing on a gamepad. Ask where they meant to land and
+whether the jump and recovery from a hit felt controllable. Then ask which routes
+they saw and why they pressed on or turned back.
 
 ## World and art direction
 
