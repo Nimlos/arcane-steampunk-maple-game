@@ -16,7 +16,8 @@ If the jump clips an ordinary roaming monster, the player takes
 
 **Decided:** The world consists of connected side-scrolling maps. A recognizable
 exit, such as a portal, signals that using it will take the player out of the
-current map. The world map shows how maps connect. The minimap shows the player's
+current map. To use an exit, tap Up on the gamepad while at the exit.
+The world map shows how maps connect. The minimap shows the player's
 position within the current map and tracks them as they move.
 
 **Open:** The appearance of exits, the world map, and the minimap.
@@ -28,8 +29,11 @@ tap and a long hold produce the same jump arc under the same conditions.
 
 ## Acceptance criteria
 
-- [ ] Identify an exit before using it. Follow it to the adjoining map and verify
-      that the world map shows the connection between the two maps.
+- [ ] Identify an exit before using it. Walk through it, then let a monster knock
+      you into it. In both cases,
+      keep Up released and verify that the current map stays active.
+- [ ] At the exit, tap Up once. Verify that the player reaches the adjoining map
+      and that the world map shows the connection between the two maps.
 - [ ] Move within a map and check that the minimap marker follows the player. Use
       an exit and verify that the minimap shows the arrival position on the new map.
 - [ ] From the same spot on level ground, tap the gamepad jump button on one
