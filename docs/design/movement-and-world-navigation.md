@@ -12,6 +12,15 @@ explorer's current level.
 If the jump clips an ordinary roaming monster, the player takes
 [contact damage](combat.md#contact-damage).
 
+## Map exits and orientation
+
+**Decided:** The world consists of connected side-scrolling maps. A recognizable
+exit, such as a portal, signals that using it will take the player out of the
+current map. The world map shows how maps connect. The minimap shows the player's
+position within the current map and tracks them as they move.
+
+**Open:** The appearance of exits, the world map, and the minimap.
+
 ## Jump controls
 
 **Decided:** Pressing jump on the gamepad gives the explorer a full jump. A quick
@@ -19,6 +28,10 @@ tap and a long hold produce the same jump arc under the same conditions.
 
 ## Acceptance criteria
 
+- [ ] Identify an exit before using it. Follow it to the adjoining map and verify
+      that the world map shows the connection between the two maps.
+- [ ] Move within a map and check that the minimap marker follows the player. Use
+      an exit and verify that the minimap shows the arrival position on the new map.
 - [ ] From the same spot on level ground, tap the gamepad jump button on one
       attempt and hold it until landing on another. Keep the movement stick neutral.
       Verify that both jumps reach the same peak height and spend the same time airborne.
