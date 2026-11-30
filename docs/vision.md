@@ -49,6 +49,13 @@ runes heat the water instead of fire and coal.
 
 **Open:** How quests fit in: story, side quests, repeatable tasks, or all three.
 
+## System design order
+
+**Decided:** Design movement and world navigation first, then combat, then progression.
+Movement determines which encounters an explorer can slip past. Combat establishes
+how those enemies fight, and progression determines what changes on a return visit.
+See the [systems index](design/README.md).
+
 ## Classes
 
 **Decided:** Plan for many different classes.
