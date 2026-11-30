@@ -12,8 +12,16 @@ explorer's current level.
 If the jump clips an ordinary roaming monster, the player takes
 [contact damage](combat.md#contact-damage).
 
+## Jump controls
+
+**Decided:** Pressing jump on the gamepad gives the explorer a full jump. A quick
+tap and a long hold produce the same jump arc under the same conditions.
+
 ## Acceptance criteria
 
+- [ ] From the same spot on level ground, tap the gamepad jump button on one
+      attempt and hold it until landing on another. Keep the movement stick neutral.
+      Verify that both jumps reach the same peak height and spend the same time airborne.
 - [ ] Starting at a level where the enemies on a route are too strong to clear,
       demonstrate both paths in separate runs: retreat to familiar ground, and
       cross the route to reach monsters the same character can handle.
