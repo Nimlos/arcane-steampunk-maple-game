@@ -57,17 +57,12 @@ Turn an idea ("a tarnished steam rat for the sewers") into a brief:
 - how the world thread shows: which machinery, which arcane power, in what condition;
 - for gear, the slot and the skeleton layers it draws.
 
-### File art issues for the factory
+### File art cards for the factory
 
-Turn a brief into a GitHub issue for the factory:
-
-```sh
-gh issue create --label factory --title "Draw <subject>" --body "<the brief>"
-```
-
-The body must say it's an art change (a sprite or a piece of gear under `assets/`), so
-intake rates it with the `art` surface and the art reviewer judges it. Show the owner
-the issue text before you create it.
+Turn a brief into a card and file it with the `file-card` skill, with `implementer:artist`.
+The brief's subject, kind, pole, and golden assets go in the card's Summary; what the render
+must show goes in its Acceptance criteria. The card waits in Backlog until the owner moves it
+to Ready.
 
 ## The first session
 
