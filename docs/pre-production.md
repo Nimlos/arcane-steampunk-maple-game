@@ -18,11 +18,11 @@ The decisions so far live in [`vision.md`](vision.md).
 
 - [x] **One-sentence pitch.** A 2D side-scroller where you grind monsters for experience,
       bosses for loot, and quests to unlock skills.
-- [x] **Inspiration.** The classic MapleStory. Keep the world, names, and art original.
+- [x] **Inspiration.** Classic MapleStory's gameplay style. Keep the world, names, and art original.
 - [x] **Genre and camera.** 2D side view with an arcane and steampunk setting.
 - [~] **Core loop.** Monsters, levels, skills, bosses, and loot are decided. Quest structure is open.
-- [ ] **Player fantasy.** How the player should feel. For example, "a tinkerer-mage who builds
-      their own spells from gears and runes."
+- [x] **Player fantasy.** A [frontier explorer](vision.md#player-fantasy) who can return
+      to familiar hunting grounds to grow stronger before exploring farther.
 - [~] **Single player or multiplayer.** Plan for multiplayer. The kind is open, so build the
       simulation so it can later run on a server.
 - [x] **Target platforms.** Nintendo Switch first, PC for development and play.

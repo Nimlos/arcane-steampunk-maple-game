@@ -8,11 +8,18 @@ suggestions that still need a decision.
 ## Pitch
 
 **Decided:** A 2D side-scroller where the player grinds to unlock skills. Players gain
-experience from monsters, earn loot from bosses, and follow quests. The inspiration is
-the classic MapleStory.
+experience from monsters, earn loot from bosses, and follow quests. Classic MapleStory
+inspires the gameplay style.
 
 The game borrows the genre and its loops. It uses its own world, classes, monsters,
 names, and art.
+
+## Player fantasy
+
+**Decided:** You are a frontier explorer. You venture into unfamiliar places and
+sometimes find enemies you aren't strong enough to handle yet. You can head back to
+familiar ground, fight monsters to gain levels and unlock skills, then return ready
+to push farther into the world.
 
 ## World and art direction
 
