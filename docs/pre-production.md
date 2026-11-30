@@ -16,11 +16,14 @@ Agents build what the spec says, so a vague spec produces a generic game.
 
 The decisions so far live in [`vision.md`](vision.md).
 
-- [x] **One-sentence pitch.** A 2D side-scroller where you grind monsters for experience,
-      bosses for loot, and quests to unlock skills.
+- [x] **One-sentence pitch.** A 2D side-scroller where you fight monsters to gain levels
+      and unlock skills, hunt bosses for loot, and follow local stories.
 - [x] **Inspiration.** Classic MapleStory's gameplay style. Keep the world, names, and art original.
 - [x] **Genre and camera.** 2D side view with an arcane and steampunk setting.
-- [~] **Core loop.** Monsters, levels, skills, bosses, and loot are decided. Quest structure is open.
+- [x] **Core loop.** Fight monsters for experience, gain levels to unlock skills, hunt
+      bosses for loot, and complete quests.
+- [x] **Area quests.** Each area's main quest offers an optional lead to the next area
+      on completion. Players can explore ahead. See [Quests](vision.md#quests).
 - [x] **Player fantasy.** A [frontier explorer](vision.md#player-fantasy) can turn back
       to train or risk crossing a difficult area to find suitable hunting grounds beyond it.
 - [~] **Single player or multiplayer.** Plan for multiplayer. The kind is open, so build the

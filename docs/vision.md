@@ -58,7 +58,14 @@ runes heat the water instead of fire and coal.
 - Defeat bosses to get loot.
 - Complete quests.
 
-**Open:** How quests fit in: story, side quests, repeatable tasks, or all three.
+## Quests
+
+**Decided:** Each area has a main quest that tells a local story. Finishing it offers
+an optional follow-up quest that points to the next area. Players can travel there
+while the local story is unfinished and can follow the lead whenever they like.
+
+**Open:** Whether a larger story connects the areas, whether to include side quests
+or repeatable tasks, and how quests recognize discoveries made before accepting them.
 
 ## System design order
 
@@ -117,4 +124,4 @@ Online play on Switch also has Nintendo platform rules to check.
 
 - Multiplayer kind and size.
 - How many classes ship in the first playable.
-- Quest structure.
+- The open story and quest questions listed under [Quests](#quests).
