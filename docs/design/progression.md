@@ -18,7 +18,8 @@ player chooses a new job at levels 10 and 30. Later milestones are open.
 The player spends skill points to learn or improve job skills and chooses which
 attributes to raise with the five attribute points.
 
-Each job has roughly five to seven skills with multiple skill levels. Players choose
+Each job has roughly five to seven skills with multiple skill levels. The basic
+attack is separate from these skills and has no skill ranks. Players choose
 whether to learn an available skill or raise a skill they already know. A job gives
 enough opportunities to max all its skills within its level span, so the order of
 those choices determines what the player can do along the way.
@@ -40,8 +41,9 @@ remaining attributes, and the primary attributes of future jobs.
 
 ## First playable
 
-**Decided:** At character level 1, the player can choose to learn Heavy Strike, a
-single-target melee hit that deals more damage than the basic attack. The familiar
+**Decided:** At character level 1, the player can spend their first skill point
+to learn one of two job skills. One option is Heavy Strike, a single-target
+melee hit that deals more damage than the basic attack. The familiar
 crossing gives the player a place to try it against a monster they fought before.
 
 **Open:** What other skill choice does the expedition offer at level 1?
@@ -56,8 +58,9 @@ crossing gives the player a place to try it against a monster they fought before
       and verify that base damage rises. Repeat from the same starting state with
       five points in Constitution and verify that maximum health rises. In both
       runs the skill point remains available.
-- [ ] Reach character level 1. Verify that Heavy Strike is available to select
-      and becomes usable when the player chooses it.
+- [ ] At level 1, spend the first skill point on Heavy Strike. Repeat from the same
+      starting state and choose the other skill. In each run, verify that the chosen
+      skill and the basic attack are usable and the other skill is still unlearned.
 - [ ] When an upgrade is available, select a learned skill below its cap. Verify
       that its skill level increases and the set of learned skills stays the same.
 - [ ] Learn Heavy Strike, then revisit the crossing. Against the
