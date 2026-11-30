@@ -31,7 +31,7 @@ strong enough to clear it on their first visit.
 
 **Decided:** One short expedition starts in familiar hunting grounds and leads to a
 crossing where the monsters are tough to fight at the starting level. The player can
-turn back, train until they unlock a skill, and try the same fight again. They can also
+turn back, gain levels until they unlock Heavy Strike, and try the same fight again. They can also
 slip past the monsters on their first visit and discover another hunting ground suited
 to their current level.
 
@@ -79,8 +79,12 @@ See the [systems index](design/README.md).
 **Decided:** The first playable has one class with a melee basic attack. The
 longer-term roster includes many classes, with ranged attacks among their options.
 
+**Decided:** A character starts with a class at level 0. At level 10 the player
+chooses a specialty, then chooses another at level 30. Further specialty choices
+come later. Their levels are open.
+
 **Proposal:** Define classes, skills, and skill trees as data, not code. Agents can then
-add a class without changing the engine. Class advancement at set levels fits the genre.
+add a class without changing the engine.
 
 ## Equipment
 

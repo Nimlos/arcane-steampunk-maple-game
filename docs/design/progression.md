@@ -8,13 +8,24 @@ Fighting monsters earns experience. Gaining levels unlocks skills and gives the
 explorer a reason to revisit a place that was too dangerous on the first trip.
 The combat design supplies the encounter used to judge that change.
 
-## Open question
+## Class advancement
 
-When a player returns to the same fight after training, what difference should
-they notice first?
+**Decided:** The player starts at level 0 with a class. Defeating monsters earns
+experience toward the next level. In the full game, level 10 brings the first
+specialty choice and level 30 brings another. Later milestones are open.
+
+## First playable
+
+**Decided:** The first skill earned by leveling up is Heavy Strike, a single-target
+melee hit that deals more damage than the basic attack. The familiar crossing
+gives the player a place to try it against a monster they fought before.
+
+**Open:** At which level should Heavy Strike unlock in the expedition?
 
 ## Acceptance criteria
 
-- [ ] Encounter a monster the starting character struggles to defeat. Return to
-      familiar hunting grounds, earn enough experience to unlock a skill, and use
-      that skill against the original monster on a return visit.
+- [ ] Start the expedition at level 0 with the basic attack. Defeat monsters on
+      familiar ground and verify that experience earned leads to a level-up.
+- [ ] Train to the Heavy Strike unlock, then revisit the crossing. Against the
+      same kind of monster at the same player level, compare one basic hit with
+      one Heavy Strike and verify that Heavy Strike removes more health.
