@@ -84,6 +84,9 @@ at level 10 and again at level 30. Each job has roughly five to seven skills.
 Players choose which skills to unlock and which to raise first. They can reach
 the maximum level of every skill in a job during that job. Later job milestones are open.
 
+**Decided:** Each character level-up grants 1 skill point for job skills and
+5 attribute points that the player distributes to raise base damage.
+
 **Proposal:** Define jobs, skills, and skill trees as data so agents can add a job
 without changing the engine.
 
