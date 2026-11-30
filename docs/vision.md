@@ -31,9 +31,10 @@ strong enough to clear it on their first visit.
 
 **Decided:** One short expedition starts in familiar hunting grounds and leads to a
 crossing where the monsters are tough to fight at the starting level. The player can
-turn back, reach level 1, choose to learn Heavy Strike, and try the same fight again. They can also
-slip past the monsters on their first visit and discover another hunting ground suited
-to their current level.
+turn back, reach level 1, and choose Heavy Strike for a single tough monster or a
+sweeping melee attack for a group. They can return to the crossing with that skill,
+or slip past the monsters on their first visit and discover another hunting ground
+suited to their current level.
 
 During the playtest, observe what the player does when they first reach the crossing.
 Afterward, ask which options they saw and why they chose the one they tried.

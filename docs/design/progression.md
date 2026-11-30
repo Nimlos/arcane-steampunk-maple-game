@@ -42,11 +42,9 @@ remaining attributes, and the primary attributes of future jobs.
 ## First playable
 
 **Decided:** At character level 1, the player can spend their first skill point
-to learn one of two job skills. One option is Heavy Strike, a single-target
-melee hit that deals more damage than the basic attack. The familiar
-crossing gives the player a place to try it against a monster they fought before.
-
-**Open:** What other skill choice does the expedition offer at level 1?
+to learn one of two job skills. Heavy Strike deals more damage than a basic attack
+to one target. The sweeping melee attack can hit several nearby monsters in one
+swing. Each monster hit by the sweep that survives starts chasing the player.
 
 ## Acceptance criteria
 
@@ -59,10 +57,13 @@ crossing gives the player a place to try it against a monster they fought before
       five points in Constitution and verify that maximum health rises. In both
       runs the skill point remains available.
 - [ ] At level 1, spend the first skill point on Heavy Strike. Repeat from the same
-      starting state and choose the other skill. In each run, verify that the chosen
+      starting state and choose the sweep. In each run, verify that the chosen
       skill and the basic attack are usable and the other skill is still unlearned.
 - [ ] When an upgrade is available, select a learned skill below its cap. Verify
       that its skill level increases and the set of learned skills stays the same.
 - [ ] Learn Heavy Strike, then revisit the crossing. Against the
       same kind of monster at the same player level, compare one basic hit with
       one Heavy Strike and verify that Heavy Strike removes more health.
+- [ ] Find two ordinary roaming monsters close together and use the sweep once.
+      Verify that both take damage and each survivor starts chasing. An untouched
+      monster nearby continues roaming.
