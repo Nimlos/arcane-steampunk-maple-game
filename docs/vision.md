@@ -76,7 +76,7 @@ See the [systems index](design/README.md).
 
 ## Classes
 
-**Decided:** Plan for many different classes.
+**Decided:** The first playable has one class. More classes are planned for later.
 
 **Proposal:** Define classes, skills, and skill trees as data, not code. Agents can then
 add a class without changing the engine. Class advancement at set levels fits the genre.
@@ -123,5 +123,4 @@ Online play on Switch also has Nintendo platform rules to check.
 ## Not decided yet
 
 - Multiplayer kind and size.
-- How many classes ship in the first playable.
 - The open story and quest questions listed under [Quests](#quests).

@@ -31,7 +31,7 @@ The decisions so far live in [`vision.md`](vision.md).
 - [x] **Target platforms.** Nintendo Switch first, PC for development and play.
 - [ ] **Switch access.** Apply to the Nintendo Developer Portal. The Ebitengine Switch port is
       closed source and needs Nintendo's developer agreement. Check Switch 2 support.
-- [ ] **Classes.** Many classes are planned. Decide how many ship in the first playable.
+- [x] **Classes.** One class in the first playable, with more planned for later.
 - [x] **Equipment on the character.** Every piece of gear changes how the character looks.
       See [Layered character system](#layered-character-system).
 - [x] **Initial system design order.** Movement and world navigation, then combat,
