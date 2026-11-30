@@ -8,6 +8,12 @@ The player fights monsters for experience and bosses for loot. Combat builds on
 movement because approaching an enemy, getting past it, and turning back all
 happen on the same terrain.
 
+## Monster pursuit
+
+**Decided:** By default, monsters roam until the player lands an attack on them.
+A surviving monster then chases the player who hit it. Passing close by or
+taking contact damage leaves the monster roaming.
+
 ## Contact damage
 
 **Decided:** Touching an ordinary roaming monster costs the player health. This
@@ -23,6 +29,9 @@ to retreat?
 
 ## Acceptance criteria
 
+- [ ] Pass an ordinary monster, then brush against it. Verify that it keeps
+      roaming after both encounters. Swing and miss, then land a hit that it
+      survives. Verify that it starts chasing only after the attack connects.
 - [ ] Clip a monster mid-jump. With the controls released, observe a small shove
       away from it. Repeat the same jump and steer after contact. Verify that the
       landing position changes in the direction of the input.
