@@ -11,7 +11,8 @@ happen on the same terrain.
 ## Contact damage
 
 **Decided:** Touching an ordinary roaming monster costs the player health. This
-includes clipping the monster during a jump.
+includes clipping the monster during a jump. After a contact hit, the player is
+briefly protected from further contact damage, long enough to land and move clear.
 
 ## Open question
 
@@ -20,5 +21,8 @@ to retreat?
 
 ## Acceptance criteria
 
+- [ ] Clip a roaming monster during a jump and move clear on landing. Health drops
+      once, even if the player brushes another monster during the protection window.
+      After the window ends, touch a monster again and verify that health drops again.
 - [ ] On a dangerous crossing, engage a monster, break away while still alive, and
       use the retreat route established in the navigation design.
