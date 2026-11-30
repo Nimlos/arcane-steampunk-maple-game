@@ -26,8 +26,14 @@ those choices determines what the player can do along the way.
 When setting skill costs and rank caps, check that the total skill points needed
 to max a job's skills fit within the points available to that job.
 
-**Open:** Which attributes contribute to base damage, and how does the job affect
-that calculation?
+## Attributes
+
+**Decided:** Players distribute their attribute points among Strength, Constitution,
+Dexterity, Intelligence, Wisdom, and Charisma. Each job has one primary attribute.
+Of the six attributes, it contributes the most to that job's base damage.
+
+**Open:** Each job's primary attribute, the damage formula, and the effects of the
+other attributes.
 
 ## First playable
 
@@ -42,8 +48,9 @@ crossing gives the player a place to try it against a monster they fought before
 - [ ] Start the expedition at level 0 with the basic attack. Defeat monsters on
       familiar ground to reach level 1. Verify that the unspent balances increase
       by 1 skill point and 5 attribute points.
-- [ ] Record base damage before distributing the attribute points. Allocate the
-      five points and verify that base damage increases and the skill point is
+- [ ] Check that all six attributes are available for allocation. Record base
+      damage, allocate five points to the job's primary attribute, and verify
+      that base damage increases and the skill point is
       still available.
 - [ ] Reach character level 1. Verify that Heavy Strike is available to select
       and becomes usable when the player chooses it.
