@@ -1,6 +1,6 @@
 ---
 name: file-card
-description: Use when putting a new card on the project board for the factory - from /game-direction, /art-direction, or when the owner asks to file an issue, a task, or a card. Runs in the owner's session, as the owner's GitHub account.
+description: Use when putting a new card on the project board for the factory - from /game-direction, /art-direction, or when the owner asks to file an issue, a task, or a card. Runs in the owner's session, in Claude Code or Codex, as the owner's GitHub account.
 ---
 
 # File a card
@@ -17,7 +17,8 @@ Backlog. Only the owner moves it to Ready, and only then does the factory build 
 
 ## The card body
 
-Write the body to a file in the scratchpad, with these parts in order:
+Write the body to a temporary file outside the repo, for example in `$TMPDIR`, with these parts
+in order:
 
 ```markdown
 ## Summary
@@ -37,9 +38,10 @@ What this card doesn't do.
 
 ## File it
 
-`gh` in Claude's shell acts as a work account unless it runs with the owner's config. Each
-Bash call starts a fresh shell, so run this whole block as one Bash call: a `gh` function
-or variable from an earlier call is gone. Put the title in single quotes.
+`gh` in an agent's shell acts as a work account unless it runs with the owner's config. Each
+command you run starts a fresh shell, so run this whole block as one command: a `gh`
+function or variable from an earlier command is gone. Put the title in single quotes. The
+block needs network access: if your sandbox blocks it, ask the owner to approve the command.
 
 ```sh
 gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR=/Users/emil/.config/gh-nimlos gh "$@"; }   # env runs the gh binary, not this function
@@ -73,7 +75,7 @@ optional.
 ## Link a card that waits
 
 The factory doesn't read "blocked by" text in a body. It reads GitHub's own issue
-dependency, so a card that waits needs that link. Run this as one Bash call, after both
+dependency, so a card that waits needs that link. Run this as one command, after both
 cards exist:
 
 ```sh
@@ -96,7 +98,7 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 
 - **Before step 3 succeeds:** fix the cause and run the block again.
 - **After step 3 succeeds:** the issue exists. Tell the owner its URL. Then run steps 4
-  to 6 again in one Bash call that starts with the `gh` function line, step 1, and
+  to 6 again in one command that starts with the `gh` function line, step 1, and
   `URL=<the issue URL>`. Never create a second issue for the same card.
 
 ## After filing
