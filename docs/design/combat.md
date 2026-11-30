@@ -8,6 +8,12 @@ The player fights monsters for experience and bosses for loot. Combat builds on
 movement because approaching an enemy, getting past it, and turning back all
 happen on the same terrain.
 
+## Basic attacks
+
+**Decided:** The first class starts with a melee basic attack. Its reach matters
+at the crossing because the player must get close enough to strike. Future classes
+can attack at range. The pursuit rule applies whenever either kind of attack hits.
+
 ## Monster pursuit
 
 **Decided:** By default, monsters roam until the player lands an attack on them.
@@ -29,6 +35,8 @@ to retreat?
 
 ## Acceptance criteria
 
+- [ ] With the starting class, use the basic attack just beyond melee reach, then
+      repeat within reach of the same monster. Only the second attack deals damage.
 - [ ] Pass an ordinary monster, then brush against it. Verify that it keeps
       roaming after both encounters. Swing and miss, then land a hit that it
       survives. Verify that it starts chasing only after the attack connects.

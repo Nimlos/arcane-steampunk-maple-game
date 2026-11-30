@@ -76,7 +76,8 @@ See the [systems index](design/README.md).
 
 ## Classes
 
-**Decided:** The first playable has one class. More classes are planned for later.
+**Decided:** The first playable has one class with a melee basic attack. The
+longer-term roster includes many classes, with ranged attacks among their options.
 
 **Proposal:** Define classes, skills, and skill trees as data, not code. Agents can then
 add a class without changing the engine. Class advancement at set levels fits the genre.
