@@ -1,0 +1,105 @@
+---
+name: file-card
+description: Use when putting a new card on the project board for the factory - from /game-direction, /art-direction, or when the owner asks to file an issue, a task, or a card. Runs in the owner's session, as the owner's GitHub account.
+---
+
+# File a card
+
+A card is a GitHub issue on the project board (project 1, owned by Nimlos). It starts in
+Backlog. Only the owner moves it to Ready, and only then does the factory build it.
+
+## Before you file
+
+- **One implementer per card.** The implementers are `coder` and `artist`. Work that needs
+  both code and art becomes two cards. Link the one that waits to the one it needs, as
+  in [Link a card that waits](#link-a-card-that-waits).
+- **Show the owner the title and body first.** File only after they say yes.
+
+## The card body
+
+Write the body to a file in the scratchpad, with these parts in order:
+
+```markdown
+## Summary
+Two or three sentences: what to build and why.
+
+## Design
+A link to the design document, or the whole brief. Leave the section out when there is
+neither.
+
+## Acceptance criteria
+- [ ] Something a verifier can check in a build: run the game, look at a render, read a file.
+- [ ] One line per check.
+
+## Out of scope
+What this card doesn't do.
+```
+
+## File it
+
+`gh` in Claude's shell acts as a work account unless it runs with the owner's config. Each
+Bash call starts a fresh shell, so run this whole block as one Bash call: a `gh` function
+or variable from an earlier call is gone. Put the title in single quotes.
+
+```sh
+gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR=/Users/emil/.config/gh-nimlos gh "$@"; }   # env runs the gh binary, not this function
+REPO=Nimlos/arcane-steampunk-maple-game
+LABEL=implementer:coder            # or implementer:artist
+TITLE='<title>'
+BODY=<body file>
+
+# 1. Act as the owner, or stop.
+[ "$(gh api user --jq .login)" = Nimlos ] || { echo "gh is not Nimlos: stop"; exit 1; }
+# 2. Make sure the label exists (factory/bin/board setup creates the same labels).
+gh label list --repo "$REPO" --search "$LABEL" --json name --jq '.[].name' | grep -qx "$LABEL" \
+  || gh label create "$LABEL" --repo "$REPO" || exit 1
+# 3. Create the issue.
+URL=$(gh issue create --repo "$REPO" --title "$TITLE" --body-file "$BODY" --label "$LABEL") || exit 1
+echo "created $URL"
+# 4. Add it to the board.
+ITEM=$(gh project item-add 1 --owner Nimlos --url "$URL" --format json --jq .id) || exit 1
+# 5. Set Status to Backlog.
+PROJECT=$(gh project view 1 --owner Nimlos --format json --jq .id)
+FIELD=$(gh project field-list 1 --owner Nimlos --format json --jq '.fields[] | select(.name=="Status") | .id')
+OPTION=$(gh project field-list 1 --owner Nimlos --format json --jq '.fields[] | select(.name=="Status") | .options[] | select(.name=="Backlog") | .id')
+gh project item-edit --id "$ITEM" --project-id "$PROJECT" --field-id "$FIELD" --single-select-option-id "$OPTION" || exit 1
+# 6. Read it back. Expect: Backlog
+gh project item-list 1 --owner Nimlos --limit 500 --format json --jq ".items[] | select(.content.url==\"$URL\") | .status"
+```
+
+A card with no Status shows as "unknown status" in the PM's queue, so steps 5 and 6 aren't
+optional.
+
+## Link a card that waits
+
+The factory doesn't read "blocked by" text in a body. It reads GitHub's own issue
+dependency, so a card that waits needs that link. Run this as one Bash call, after both
+cards exist:
+
+```sh
+gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR=/Users/emil/.config/gh-nimlos gh "$@"; }
+REPO=Nimlos/arcane-steampunk-maple-game
+WAITS=<number of the card that waits>
+NEEDS=<number of the card it needs>
+
+[ "$(gh api user --jq .login)" = Nimlos ] || { echo "gh is not Nimlos: stop"; exit 1; }
+I=$(gh issue view "$WAITS" --repo "$REPO" --json id --jq .id)
+B=$(gh issue view "$NEEDS" --repo "$REPO" --json id --jq .id)
+gh api graphql -f query='mutation($i:ID!,$b:ID!){addBlockedBy(input:{issueId:$i,blockingIssueId:$b}){clientMutationId}}' \
+  -f i="$I" -f b="$B" || exit 1
+# Read it back. Expect the number in NEEDS among the output.
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){blockedBy(first:50){nodes{number}}}}}' \
+  -F o=Nimlos -F r=arcane-steampunk-maple-game -F n="$WAITS" --jq '.data.repository.issue.blockedBy.nodes[].number'
+```
+
+## If a step fails
+
+- **Before step 3 succeeds:** fix the cause and run the block again.
+- **After step 3 succeeds:** the issue exists. Tell the owner its URL. Then run steps 4
+  to 6 again in one Bash call that starts with the `gh` function line, step 1, and
+  `URL=<the issue URL>`. Never create a second issue for the same card.
+
+## After filing
+
+Tell the owner the issue URL, and that the card waits in Backlog until they move it to
+Ready.
