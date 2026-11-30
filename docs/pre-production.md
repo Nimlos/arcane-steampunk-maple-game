@@ -33,7 +33,8 @@ The decisions so far live in [`vision.md`](vision.md).
       See [Layered character system](#layered-character-system).
 - [x] **Initial system design order.** Movement and world navigation, then combat,
       then progression. See the [systems index](design/README.md).
-- [ ] **Scope for a first playable.** One map, one character, one enemy, one skill?
+- [x] **Scope for a first playable.** One [short expedition](vision.md#first-playable)
+      tests whether players see a reason to turn back and train or risk the crossing.
 - [x] **Exploration anti-goal.** Players should sometimes discover an area before they
       are strong enough to clear it. See the [vision](vision.md#exploration-anti-goal).
 

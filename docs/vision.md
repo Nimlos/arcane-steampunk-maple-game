@@ -27,6 +27,17 @@ it, you might discover a hunting ground that suits your current level.
 **Decided:** The game fails the explorer fantasy if players always reach each area
 strong enough to clear it on their first visit.
 
+## First playable
+
+**Decided:** One short expedition starts in familiar hunting grounds and leads to a
+crossing where the monsters are tough to fight at the starting level. The player can
+turn back, train until they unlock a skill, and try the same fight again. They can also
+slip past the monsters on their first visit and discover another hunting ground suited
+to their current level.
+
+During the playtest, observe what the player does when they first reach the crossing.
+Afterward, ask which options they saw and why they chose the one they tried.
+
 ## World and art direction
 
 **Decided:** A mix of steampunk and arcane. Machines run on steam, but arcane stones and
