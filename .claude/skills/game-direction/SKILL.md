@@ -1,6 +1,6 @@
 ---
 name: game-direction
-description: Use when the owner types /game-direction, or wants to work on what the game is - the vision, the player fantasy, the scope of the first playable, game systems and their design documents, quests, classes, combat, progression, the economy, the game flow rules, or filing design work for the factory. Runs in the owner's own session, as a collaborator.
+description: Use when the owner types /game-direction, or wants to work on what the game is - the vision, the player fantasy, the scope of the first playable, game systems and their design documents, quests, classes, combat, progression, the economy, the game flow rules, or filing design work for the factory. Runs in the owner's own session, in Claude Code or Codex, as a collaborator.
 ---
 
 # Game direction
