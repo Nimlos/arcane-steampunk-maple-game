@@ -4,21 +4,31 @@
 Usage:
   gate <job-id>            write round-N/checks.md; exit 0 on PASS, 1 on FAIL
   gate <job-id> --merge    same, as round-N/merge-checks.md (job merge runs it)
+  gate <worktree-dir> <out-file>
+                           worktree mode: write <out-file> and its .log; exit 0 on PASS, 1 on FAIL
   gate --hook              builder SubagentStop hook: run the checks once, exit 2 on failure
 
 The gate runs the main checkout's factory/checks.sh inside the job's worktree,
-so a branch can't change the checks it is judged by. It also fails when the
-branch adds, modifies or deletes a file matching config.json `protected_paths`
-(fnmatch patterns, where `*` also matches `/`). Blocking added files stops a job
-from slipping a new golden asset into the art lock.
+so a branch can't change the checks it is judged by. In worktree mode the checks
+run worker-written code, so they get no GitHub credentials (workers.worker_env).
+The gate also fails when the branch adds, modifies or deletes a file matching
+config.json `protected_paths` (fnmatch patterns, where `*` also matches `/`).
+Blocking added files stops a job from slipping a new golden asset into the art
+lock.
 """
 
 import fnmatch
 import json
+import os
 import subprocess
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import config, gitx, workers  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 FACTORY = REPO / "factory"
@@ -58,9 +68,11 @@ def protected_changes(worktree):
     return hits
 
 
-def run_checks(worktree):
+def run_checks(worktree, env=None):
+    """(exit code, log, seconds) of checks.sh in the worktree; env None keeps ours."""
     start = time.monotonic()
-    res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True)
+    res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True,
+                         env=env)
     return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
 
 
@@ -94,6 +106,59 @@ def gate(job_id, merge):
     sys.exit(0 if verdict == "PASS" else 1)
 
 
+@dataclass
+class GateResult:
+    verdict: str
+    head: str
+    base: str
+    patch_id: str | None
+    forbidden: list[str]
+
+
+def gate_worktree(worktree, out):
+    """Judge a worktree against origin/<base_branch>; write `out` and `out`'s .log."""
+    worktree, out = Path(worktree), Path(out)
+    cfg = config.load()
+    base_ref = f"origin/{cfg['base_branch']}"
+    head = gitx.head(worktree)
+    base = gitx.git(worktree, "rev-parse", base_ref)
+    pid = gitx.patch_id(worktree, base_ref, head)
+    forbidden = gitx.matching(gitx.changed_paths(worktree, base_ref, head), cfg["forbidden_paths"])
+    clean = gitx.is_clean(worktree)
+    # GH_CONFIG_DIR points at a folder next to out that nobody creates.
+    code, log, seconds = run_checks(worktree, workers.worker_env(os.environ, out.parent))
+    verdict = "PASS" if code == 0 and clean and not forbidden else "FAIL"
+    out.with_suffix(".log").write_text(log)
+    tail = "\n".join(log.rstrip().splitlines()[-TAIL:])
+    summary = [
+        f"checks.sh {'passed' if code == 0 else f'failed with exit {code}'} in {seconds}s",
+        f"Forbidden paths: {'changed: ' + ', '.join(forbidden) if forbidden else 'none changed'}",
+        f"Working tree: {'clean' if clean else 'has uncommitted changes'}",
+        f"Commit {head[:7]}",
+    ]
+    out.write_text(
+        f"GATE: {verdict}\nHEAD: {head}\nBASE: {base}\nPATCH-ID: {pid or 'none'}\n"
+        f"FORBIDDEN: {', '.join(forbidden) or 'none'}\n\n"
+        "## Summary\n" + "\n".join(f"- {s}" for s in summary) + "\n\n"
+        f"## checks.sh\nExit {code} in {seconds}s. Last {TAIL} lines of {out.with_suffix('.log').name}:"
+        f"\n\n```\n{tail}\n```\n"
+    )
+    return GateResult(verdict, head, base, pid, forbidden)
+
+
+def read_gate(path):
+    """Parse the header of a worktree-mode gate file."""
+    fields = {}
+    for line in Path(path).read_text().splitlines()[:5]:
+        key, _, value = line.partition(": ")
+        fields[key] = value
+    none = lambda v: None if v == "none" else v  # noqa: E731
+    return GateResult(
+        fields["GATE"], fields["HEAD"], fields["BASE"], none(fields["PATCH-ID"]),
+        [] if fields["FORBIDDEN"] == "none" else fields["FORBIDDEN"].split(", "),
+    )
+
+
 def hook():
     event = json.load(sys.stdin)
     if event.get("stop_hook_active"):
@@ -115,6 +180,10 @@ def hook():
 def main(argv):
     if argv == ["--hook"]:
         hook()
+    elif len(argv) == 2 and Path(argv[0]).is_dir():
+        result = gate_worktree(argv[0], argv[1])
+        print(f"GATE: {result.verdict} ({result.head[:7]})")
+        sys.exit(0 if result.verdict == "PASS" else 1)
     elif len(argv) == 1 and not argv[0].startswith("-"):
         gate(argv[0], merge=False)
     elif len(argv) == 2 and argv[1] == "--merge":

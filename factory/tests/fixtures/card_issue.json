@@ -1,0 +1,109 @@
+{
+  "data": {
+    "repository": {
+      "issue": {
+        "number": 3,
+        "title": "gamelint 2: Maps: Tiled JSON, the ASCII format, and the converter",
+        "state": "OPEN",
+        "body": "Part of #1. Implements **Task 2** of the [gamelint plan](https://github.com/Nimlos/arcane-steampunk-maple-game/blob/main...",
+        "lastEditedAt": null,
+        "labels": {
+          "nodes": [
+            {
+              "name": "enhancement"
+            },
+            {
+              "name": "gamelint"
+            }
+          ]
+        },
+        "blockedBy": {
+          "nodes": [
+            {
+              "number": 2,
+              "state": "OPEN"
+            }
+          ]
+        },
+        "timelineItems": {
+          "nodes": [
+            {
+              "actor": {
+                "login": "github-project-automation"
+              },
+              "status": "Backlog",
+              "createdAt": "2026-11-26T10:30:08Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
+            },
+            {
+              "actor": {
+                "login": "Nimlos"
+              },
+              "status": "Ready",
+              "createdAt": "2026-11-27T09:00:00Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
+            },
+            {
+              "actor": {
+                "login": "nimlos-factory"
+              },
+              "status": "In progress",
+              "createdAt": "2026-11-27T09:05:00Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
+            },
+            {
+              "actor": {
+                "login": "nimlos-factory"
+              },
+              "status": "Ready",
+              "createdAt": "2026-11-27T09:10:00Z",
+              "wasAutomated": false,
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              }
+            }
+          ]
+        },
+        "projectItems": {
+          "nodes": [
+            {
+              "id": "PVTI_lAHOAMOIOc4BtTr_zhMEa9Y",
+              "project": {
+                "number": 1,
+                "owner": {
+                  "login": "Nimlos"
+                }
+              },
+              "status": {
+                "name": "Ready"
+              },
+              "step": null,
+              "round": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

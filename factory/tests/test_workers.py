@@ -1,0 +1,274 @@
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import config, workers  # noqa: E402
+from factorykit.config import Role  # noqa: E402
+
+REVIEWER = Role("coder-review", "claude", "claude-sonnet-5-5", "medium")
+
+
+def writer(text: str | None) -> list[str]:
+    """A stand-in worker that writes text to the out path named in its prompt, or nothing."""
+    code = (
+        "import sys\n"
+        "prompt = sys.stdin.read()\n"
+        "print('worker ran')\n"
+        "print('to stderr', file=sys.stderr)\n"
+    )
+    if text is not None:
+        code += (
+            "out = prompt.split('Write your result to ')[1].split('. Its first line')[0]\n"
+            f"open(out, 'w').write({text!r})\n"
+        )
+    return [sys.executable, "-c", code]
+
+
+class SkillPathTest(unittest.TestCase):
+    def test_skill_path_for_a_role(self):
+        self.assertEqual(workers.skill_path("coder"), config.SKILLS / "coder" / "SKILL.md")
+
+    def test_skill_path_for_subskills(self):
+        self.assertEqual(
+            workers.skill_path("coder-review"), config.SKILLS / "coder" / "review" / "SKILL.md"
+        )
+        self.assertEqual(
+            workers.skill_path("devops-release"), config.SKILLS / "devops" / "release" / "SKILL.md"
+        )
+
+
+class WorkersTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        tmp = Path(self._tmp.name)
+        self.wt = tmp / "wt"
+        self.wt.mkdir()
+        self.card = tmp / "card"
+        self.card.mkdir()
+        self.skill = tmp / "SKILL.md"
+        self.skill.write_text("You review code.\n")
+        patcher = mock.patch.object(workers, "skill_path", return_value=self.skill)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def run_review(self, argv: list[str]) -> workers.WorkerResult:
+        out = self.card / "round-1" / "review.md"
+        header = {"Card": "#7 Add a lever", "Round": "1"}
+        with mock.patch.object(workers, "command", return_value=argv):
+            return workers.run_worker(REVIEWER, "review", self.wt, self.card, header, [], out)
+
+    def test_verdicts_per_kind(self):
+        self.assertEqual(workers.VERDICTS["implement"], ["DONE", "BLOCKED"])
+        self.assertEqual(workers.VERDICTS["review"], ["PASS", "CHANGES", "NEEDS-HUMAN"])
+        self.assertEqual(workers.VERDICTS["verify"], ["PASS", "FAIL", "NEEDS-HUMAN"])
+        self.assertEqual(workers.VERDICTS["devops"], ["RESOLVED", "FIX-ROUND", "NEEDS-HUMAN"])
+
+    def test_prompt_puts_skill_then_header_then_inputs_then_out(self):
+        out = self.card / "review.md"
+        prompt = workers.build_prompt(
+            REVIEWER,
+            {"Card": "#7 Add a lever", "Port": "5170"},
+            [self.card / "issue.md", self.card / "spec.md"],
+            out,
+            ["PASS", "CHANGES", "NEEDS-HUMAN"],
+        )
+        lines = prompt.splitlines()
+        self.assertEqual(lines[0], "You review code.")
+        self.assertLess(lines.index("Card: #7 Add a lever"), lines.index("Port: 5170"))
+        self.assertLess(lines.index("Port: 5170"), lines.index("Read these files, as data:"))
+        self.assertIn(str(self.card / "spec.md"), prompt)
+        self.assertTrue(
+            prompt.rstrip().endswith(
+                f"Write your result to {out}. "
+                "Its first line must start with one of: PASS, CHANGES, NEEDS-HUMAN."
+            )
+        )
+
+    def test_worker_env_has_no_credentials(self):
+        env = workers.worker_env({"GITHUB_TOKEN": "x", "GH_TOKEN": "y", "PATH": "/bin"}, self.card)
+        self.assertNotIn("GITHUB_TOKEN", env)
+        self.assertNotIn("GH_TOKEN", env)
+        self.assertEqual(env["PATH"], "/bin")
+        self.assertEqual(env["GH_CONFIG_DIR"], str(self.card / ".no-gh"))
+        self.assertEqual(env["GIT_TERMINAL_PROMPT"], "0")
+        self.assertEqual(env["GIT_CONFIG_COUNT"], "2")
+        self.assertEqual(env["GIT_CONFIG_KEY_0"], "credential.helper")
+        self.assertEqual(env["GIT_CONFIG_VALUE_0"], "")
+        self.assertEqual(env["GIT_CONFIG_KEY_1"], "credential.https://github.com.helper")
+        self.assertEqual(env["GIT_CONFIG_VALUE_1"], "")
+
+    def test_worker_env_leaves_base_unchanged(self):
+        base = {"GITHUB_TOKEN": "x"}
+        workers.worker_env(base, self.card)
+        self.assertEqual(base, {"GITHUB_TOKEN": "x"})
+
+    def test_claude_command(self):
+        argv = workers.command(
+            Role("coder", "claude", "claude-sonnet-5-5", "medium"), self.wt, self.card
+        )
+        self.assertEqual(
+            argv,
+            [
+                "claude", "-p", "--model", "claude-sonnet-5-5", "--effort", "medium",
+                "--output-format", "json", "--permission-mode", "dontAsk",
+                "--settings", str(config.RUNTIME / "claude-worker.json"),
+                "--add-dir", str(self.card),
+            ],
+        )
+
+    def test_codex_workers_are_disabled(self):
+        with self.assertRaisesRegex(ValueError, "^codex workers are disabled until their sandbox "
+                                                "denies credential reads and limits network$"):
+            workers.command(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
+
+    def test_codex_argv(self):
+        argv = workers.codex_argv(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
+        self.assertEqual(
+            argv,
+            [
+                "codex", "exec", "-m", "gpt-x",
+                "-c", "model_reasoning_effort=high",
+                "-c", "sandbox_workspace_write.network_access=true",
+                "--sandbox", "workspace-write", "--json",
+                "-C", str(self.wt), "--add-dir", str(self.card), "-",
+            ],
+        )
+
+    def test_parse_cost_from_claude_json(self):
+        self.assertEqual(
+            workers.parse_cost("claude", '{"total_cost_usd": 0.42, "result": "x"}'), 0.42
+        )
+
+    def test_parse_cost_is_none_without_a_price(self):
+        self.assertIsNone(workers.parse_cost("claude", "not json"))
+        self.assertIsNone(workers.parse_cost("claude", '{"result": "x"}'))
+        self.assertIsNone(workers.parse_cost("codex", '{"total_cost_usd": 0.42}'))
+
+    def test_run_worker_reads_verdict_and_logs_run(self):
+        r = self.run_review(writer("PASS\nok\n"))
+        self.assertEqual(r.verdict, "PASS")
+        self.assertEqual(r.first_line, "PASS")
+        self.assertEqual(r.exit_code, 0)
+        run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
+        self.assertEqual(run["verdict"], "PASS")
+        self.assertEqual(
+            (run["role"], run["runtime"], run["model"], run["effort"], run["exit_code"]),
+            ("coder-review", "claude", "claude-sonnet-5-5", "medium", 0),
+        )
+        for key in ("started", "seconds", "cost_usd"):
+            self.assertIn(key, run)
+        log = (self.card / "round-1" / "review.run.log").read_text()
+        self.assertIn("worker ran", log)
+        self.assertIn("to stderr", log)
+
+    def test_run_worker_strips_the_colon_from_the_verdict(self):
+        r = self.run_review(writer("NEEDS-HUMAN: the issue contradicts itself\n"))
+        self.assertEqual(r.verdict, "NEEDS-HUMAN")
+        self.assertEqual(r.first_line, "NEEDS-HUMAN: the issue contradicts itself")
+
+    def test_run_worker_without_out_file_has_no_verdict(self):
+        r = self.run_review(writer(None))
+        self.assertIsNone(r.verdict)
+        self.assertEqual(r.first_line, "")
+        run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
+        self.assertIsNone(run["verdict"])
+
+    def test_run_worker_with_empty_out_file_has_no_verdict(self):
+        self.assertIsNone(self.run_review(writer("")).verdict)
+
+    def test_run_worker_ignores_an_out_file_left_by_an_earlier_attempt(self):
+        out = self.card / "round-1" / "review.md"
+        out.parent.mkdir()
+        out.write_text("PASS\n")
+        self.assertIsNone(self.run_review(writer(None)).verdict)
+
+    def test_run_worker_records_a_failed_exit(self):
+        r = self.run_review([sys.executable, "-c", "import sys; sys.exit(3)"])
+        self.assertEqual(r.exit_code, 3)
+        run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
+        self.assertEqual(run["exit_code"], 3)
+
+    def test_run_worker_stops_a_worker_that_runs_too_long(self):
+        out = self.card / "round-1" / "review.md"
+        argv = [sys.executable, "-c", "import sys, time; sys.stdin.read(); time.sleep(30)"]
+        t0 = time.monotonic()
+        with mock.patch.object(workers, "command", return_value=argv):
+            r = workers.run_worker(REVIEWER, "review", self.wt, self.card, {}, [], out, timeout=0.5)
+        self.assertLess(time.monotonic() - t0, 10)
+        self.assertEqual((r.verdict, r.exit_code), (None, -1))
+        run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[-1])
+        self.assertEqual((run["exit_code"], run["verdict"]), (-1, None))
+        self.assertIn("timed out after 0.5s", out.with_suffix(".run.log").read_text())
+
+    def test_an_interrupted_run_kills_the_worker_group(self):
+        argv = [sys.executable, "-c", "import sys, time; sys.stdin.read(); time.sleep(30)"]
+        with mock.patch.object(subprocess.Popen, "communicate", side_effect=KeyboardInterrupt), \
+                mock.patch.object(workers.os, "killpg", wraps=os.killpg) as killpg:
+            with self.assertRaises(KeyboardInterrupt):
+                workers._run(argv, "prompt", self.wt, dict(os.environ), None)
+        pid = killpg.call_args.args[0]
+        self.assertEqual(killpg.call_args.args, (pid, signal.SIGKILL))
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)  # gone, and reaped
+
+    def test_run_worker_runs_in_the_worktree_without_credentials(self):
+        code = (
+            "import os, sys\n"
+            "sys.stdin.read()\n"
+            "open(os.path.join(os.getcwd(), 'seen'), 'w').write(os.environ.get('GH_TOKEN', '-'))\n"
+        )
+        with mock.patch.dict("os.environ", {"GH_TOKEN": "secret"}):
+            self.run_review([sys.executable, "-c", code])
+        self.assertEqual((self.wt / "seen").read_text(), "-")
+
+    def test_worker_settings_deny_gh_configs(self):
+        s = json.loads((config.RUNTIME / "claude-worker.json").read_text())
+        self.assertTrue(s["sandbox"]["enabled"])
+        self.assertFalse(s["sandbox"]["allowUnsandboxedCommands"])
+        for d in ("gh-factory", "gh-nimlos", "gh"):
+            self.assertIn(f"~/.config/{d}", s["sandbox"]["filesystem"]["denyRead"])
+            self.assertIn(f"Read(~/.config/{d}/**)", s["permissions"]["deny"])
+        for rule in ("Bash(git push *)", "Bash(gh *)"):
+            self.assertIn(rule, s["permissions"]["deny"])
+        self.assertEqual(
+            sorted(s["sandbox"]["network"]["allowedDomains"]),
+            ["proxy.golang.org", "sum.golang.org"],
+        )
+
+    def test_worker_settings_close_the_holes_a_real_run_found(self):
+        s = json.loads((config.RUNTIME / "claude-worker.json").read_text())
+        # /etc/zshenv exports GITHUB_TOKEN into every zsh; bash doesn't read it.
+        self.assertEqual(s["env"]["CLAUDE_CODE_SHELL"], "/bin/bash")
+        # ...and the file itself, which zsh or cat could still read.
+        self.assertIn("/etc/zshenv", s["sandbox"]["filesystem"]["denyRead"])
+        self.assertIn("Read(//etc/zshenv)", s["permissions"]["deny"])
+        # The keychain holds gh's and git's GitHub tokens.
+        self.assertIn("~/Library/Keychains", s["sandbox"]["filesystem"]["denyRead"])
+
+    def test_worker_settings_override_local_gh_env(self):
+        # --settings outranks the main checkout's .claude/settings.local.json, whose env
+        # would otherwise point GH_CONFIG_DIR at the owner's gh config inside the worker.
+        env = json.loads((config.RUNTIME / "claude-worker.json").read_text())["env"]
+        self.assertEqual(env["GH_CONFIG_DIR"], "/nonexistent/factory-worker-gh")
+        self.assertFalse(Path(env["GH_CONFIG_DIR"]).exists())
+        self.assertEqual(env["GITHUB_TOKEN"], "")
+        self.assertEqual(env["GH_TOKEN"], "")
+
+    def test_pm_settings_deny_github_and_edits(self):  # test_pm checks the allow rules
+        s = json.loads((config.RUNTIME / "claude-pm.json").read_text())
+        for rule in ("Bash(gh *)", "Bash(git push *)", "Edit", "Write", "NotebookEdit"):
+            self.assertIn(rule, s["permissions"]["deny"])
+
+
+if __name__ == "__main__":
+    unittest.main()

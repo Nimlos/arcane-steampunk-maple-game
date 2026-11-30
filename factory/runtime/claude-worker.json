@@ -1,0 +1,39 @@
+{
+  "env": {
+    "CLAUDE_CODE_SHELL": "/bin/bash",
+    "GH_CONFIG_DIR": "/nonexistent/factory-worker-gh",
+    "GITHUB_TOKEN": "",
+    "GH_TOKEN": ""
+  },
+  "permissions": {
+    "allow": ["Read", "Edit", "Write", "Glob", "Grep", "Bash"],
+    "deny": [
+      "Read(~/.config/gh-factory/**)",
+      "Read(~/.config/gh-nimlos/**)",
+      "Read(~/.config/gh/**)",
+      "Read(//etc/zshenv)",
+      "Bash(git push *)",
+      "Bash(gh *)"
+    ],
+    "blockWritesOutsideWorkingDirectories": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": [
+        "~/.config/gh-factory",
+        "~/.config/gh-nimlos",
+        "~/.config/gh",
+        "~/Library/Keychains",
+        "/etc/zshenv"
+      ]
+    },
+    "network": {
+      "allowedDomains": ["proxy.golang.org", "sum.golang.org"],
+      "strictAllowlist": true,
+      "allowMachLookup": ["com.apple.trustd*"]
+    }
+  }
+}

@@ -1,0 +1,342 @@
+"""The implementer loop: implement, gate, review, and verify a card until it passes.
+
+The loop is a script, not a model, so its rules hold whatever model runs a step.
+Each round is a round-<N>/ folder in the card folder. A step whose worker changes
+the branch after the gate, leaves uncommitted changes, or gives no verdict twice,
+can't pass the round.
+"""
+import contextlib
+import functools
+import importlib.machinery
+import importlib.util
+import json
+import os
+import sys
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from . import board, config, gitx, rules, workers
+from .github import GitHub, GitHubError, IssueCard, PullRequest
+from .workers import VERDICTS, WorkerResult
+
+GATE = config.FACTORY / "bin" / "gate"
+STEP = dict(zip(("implement", "review", "verify"), rules.STEPS))
+FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a changed tree turns a PASS into
+
+
+class Refused(Exception):
+    """run won't work on the card: not picked up, in the wrong status, or locked by another run."""
+
+
+def require_status(gh: GitHub, issue: int, wanted: str) -> IssueCard:
+    """The issue's card, if it is on the board in the wanted status. Raises Refused."""
+    found = board._issue(gh, issue)
+    status = board._status(found)
+    if status is None:
+        raise Refused(f"#{issue} isn't on the board")
+    if status != wanted:
+        raise Refused(f"#{issue} is {status}, not {wanted}")
+    return found
+
+
+@dataclass
+class Deps:
+    work: Callable[[str, str, int, list[Path], Path], WorkerResult]  # (role, kind, round, inputs, out)
+    gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
+    step: Callable[[str, int], None]  # (Step, round) on the board
+    head: Callable[[], str]
+    clean: Callable[[], bool]  # no staged, unstaged, or untracked changes
+    publish: Callable[[], PullRequest]  # push, then reuse or open the PR
+
+
+@functools.cache
+def gate_module():
+    """factory/bin/gate as a module: gate_worktree, read_gate, and GateResult."""
+    loader = importlib.machinery.SourceFileLoader("factory_gate", str(GATE))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("factory_gate", loader))
+    loader.exec_module(module)
+    return module
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _write_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def _first_line(path: Path) -> str:
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return ""
+    return lines[0].strip() if lines else ""
+
+
+def _reason(line: str) -> str:
+    """The text after a line's verdict word: 'BLOCKED: why' gives 'why'."""
+    parts = line.split(None, 1)
+    return parts[1].strip() if len(parts) > 1 else ""
+
+
+def _highest_round(card_dir: Path) -> int:
+    return max(board._numbered(card_dir, "round", "").keys(), default=0)
+
+
+def _first_inputs(card_dir: Path, since: str | None) -> list[Path]:
+    """The newest feedback, else the newest DevOps notes, written after the previous attempt began."""
+    for prefix in ("feedback", "devops"):
+        newest = board._newest(card_dir, prefix)
+        if newest is None:
+            continue
+        written = datetime.fromtimestamp(newest.stat().st_mtime, timezone.utc)
+        if since is None or written > board._time(since):
+            return [newest]
+    return []
+
+
+def _failing_file(round_dir: Path) -> Path:
+    """The file that failed a finished round: checks.md, review.md, or verify.md."""
+    if _first_line(round_dir / "checks.md") != "GATE: PASS":
+        return round_dir / "checks.md"
+    if board._first_word(_first_line(round_dir / "review.md")) != "PASS":
+        return round_dir / "review.md"
+    return round_dir / "verify.md"
+
+
+class _Attempt:
+    """One attempt's rounds. While replaying, a step whose file holds a verdict isn't rerun."""
+
+    def __init__(self, card_dir: Path, implementer: str, deps: Deps, replay: bool):
+        self.card_dir = card_dir
+        self.implementer = implementer
+        self.deps = deps
+        self.replay = replay
+
+    def role(self, kind: str) -> str:
+        return self.implementer if kind == "implement" else f"{self.implementer}-{kind}"
+
+    def worker(self, kind: str, n: int, inputs: list[Path]) -> WorkerResult | None:
+        """The step's result, with one retry; None when it gave no allowed verdict."""
+        out = self.card_dir / f"round-{n}" / f"{kind}.md"
+        if self.replay:
+            line = _first_line(out)
+            verdict = board._first_word(line)
+            if verdict in VERDICTS[kind]:
+                return WorkerResult(verdict, line, None, 0)
+            self.replay = False
+        self.deps.step(STEP[kind], n)
+        for _ in range(2):
+            result = self.deps.work(self.role(kind), kind, n, inputs, out)
+            if result.verdict in VERDICTS[kind]:
+                return result
+        return None
+
+    def gate(self, n: int):
+        out = self.card_dir / f"round-{n}" / "checks.md"
+        if self.replay:
+            try:
+                return gate_module().read_gate(out)
+            except (OSError, KeyError):
+                pass
+        self.replay = False
+        return self.deps.gate(out)
+
+    def round(self, n: int, carry: list[Path], implement: bool) -> tuple[str | None, Path | None]:
+        """Run round n: (status line, None) when the loop ends, else (None, the failing file)."""
+        folder = self.card_dir / f"round-{n}"
+        issue = self.card_dir / "issue.md"
+        if implement:
+            r = self.worker("implement", n, [issue, *carry])
+            if r is None:
+                return f"NEEDS-HUMAN: {self.role('implement')} gave no verdict", None
+            if r.verdict == "BLOCKED":
+                why = _reason(r.first_line) or f"{self.role('implement')} is blocked"
+                return f"NEEDS-HUMAN: {why}", None
+        g = self.gate(n)
+        if g.verdict != "PASS":
+            return None, folder / "checks.md"
+        own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
+        # The reviewer never reads the verifier's findings, nor the verifier the reviewer's.
+        for kind, other in (("review", "verify.md"), ("verify", "review.md")):
+            role = self.role(kind)
+            r = self.worker(kind, n, [issue, *(p for p in carry if p.name != other), *own])
+            if r is None:
+                return f"NEEDS-HUMAN: {role} gave no verdict", None
+            if r.verdict == "NEEDS-HUMAN":
+                return f"NEEDS-HUMAN: {role}: {_reason(r.first_line) or 'no reason given'}", None
+            out = folder / f"{kind}.md"
+            head = self.deps.head()
+            if head != g.head:
+                why = (f"changed the branch: HEAD was {g.head[:7]} at the gate and is "
+                       f"{head[:7]} now")
+            elif not self.deps.clean():
+                why = "left uncommitted changes in the worktree"
+            else:
+                why = None
+            if why:
+                out.write_text(f"{FAILED[kind]}: {role} {why}\n\n" + out.read_text())
+                return None, out
+            if r.verdict != "PASS":
+                return None, out
+        pr = self.deps.publish()
+        _write_json(self.card_dir / "evidence.json", {
+            "head": g.head, "base": g.base, "patch_id": g.patch_id, "pr": pr.number, "round": n,
+            "files": {name: f"round-{n}/{name}.md" for name in ("checks", "review", "verify")},
+        })
+        return f"READY #{pr.number}", None
+
+
+def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
+             start: str = "implement", resume: bool = False) -> str:
+    """Run one attempt and return its status line: READY #<pr> or NEEDS-HUMAN: <reason>.
+
+    A new attempt gets max_rounds rounds, numbered after the highest existing one. With
+    resume, the unfinished attempt in loop.json continues at its current round's first
+    missing file, with the start and first-round inputs it began with.
+    """
+    path = card_dir / "loop.json"
+    state = board._read_json(path)
+    if resume and state and state.get("first_round"):
+        if state.get("result"):
+            return state["result"]
+        first = state["first_round"]
+        start = state.get("start", start)
+        extra = [card_dir / name for name in state.get("inputs", [])]
+        n = max(first, _highest_round(card_dir))
+        attempt = _Attempt(card_dir, implementer, deps, replay=True)
+    else:
+        first = n = _highest_round(card_dir) + 1
+        extra = _first_inputs(card_dir, (state or {}).get("started"))
+        state = {"started": _now(), "first_round": first, "result": None,
+                 "start": start, "inputs": [p.name for p in extra]}
+        (card_dir / "evidence.json").unlink(missing_ok=True)  # it was for an earlier attempt
+        _write_json(path, state)
+        attempt = _Attempt(card_dir, implementer, deps, replay=False)
+    carry = extra if n == first else [_failing_file(card_dir / f"round-{n - 1}")]
+    while True:
+        line, failing = attempt.round(n, carry, implement=not (n == first and start == "review"))
+        if line:
+            break
+        if n >= first + max_rounds - 1:
+            line = f"NEEDS-HUMAN: round-{n}/{failing.name}: {_first_line(failing)}"
+            break
+        n, carry = n + 1, [failing]
+    state["result"] = line
+    _write_json(path, state)
+    return line
+
+
+def ensure_worktree(gh: GitHub, cfg: dict, card: board.Card) -> Path:
+    """Fetch origin, then reuse the card's worktree or add it on its branch.
+
+    The branch and path come from card.json, never from the issue's current title.
+    """
+    gh.fetch(config.REPO)
+    if card.worktree.is_dir():
+        return card.worktree
+    gitx.git(config.REPO, "worktree", "prune")
+    branch = gitx.git(config.REPO, "rev-parse", "--verify", "--quiet",
+                      f"refs/heads/{card.branch}", check=False)
+    if branch:
+        gitx.git(config.REPO, "worktree", "add", str(card.worktree), card.branch)
+    else:
+        gitx.git(config.REPO, "worktree", "add", "-b", card.branch, str(card.worktree),
+                 f"origin/{cfg['base_branch']}")
+    return card.worktree
+
+
+def publish(gh: GitHub, card: board.Card, worktree: Path) -> PullRequest:
+    """Push the branch, then reuse its open PR or open one. Refuses unless still In progress."""
+    require_status(gh, card.issue, "In progress")
+    gh.push(worktree, card.branch)
+    pr = gh.pr_for_branch(card.branch)
+    if pr is not None and pr.state == "OPEN":
+        return pr
+    return gh.create_pr(card.branch, card.title, f"Closes #{card.issue}\n\nBuilt by the factory.")
+
+
+def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: str) -> Deps:
+    """The real steps: workers in the worktree, the gate, the board, and GitHub."""
+    folder = board.card_dir(card.issue)
+    timeout = cfg["worker_timeout_minutes"] * 60
+
+    def work(role: str, kind: str, n: int, inputs: list[Path], out: Path) -> WorkerResult:
+        header = {
+            "Card": f"#{card.issue} {card.title}",
+            "Branch": card.branch,
+            "Worktree": str(worktree),
+            "Base": f"origin/{cfg['base_branch']}",
+            "Round": str(n),
+            "Port": str(config.port(cfg, card.issue)),
+        }
+        return workers.run_worker(config.role(cfg, role), kind, worktree, folder, header,
+                                  inputs, out, timeout=timeout)
+
+    def step(name: str, n: int) -> None:
+        try:
+            gh.set_step(item_id, name, n)
+        except GitHubError as e:  # The board's Step is a display; the loop goes on.
+            print(f"run: couldn't set #{card.issue}'s Step to {name}: {e}", file=sys.stderr)
+
+    return Deps(
+        work=work,
+        gate=lambda out: gate_module().gate_worktree(worktree, out),
+        step=step,
+        head=lambda: gitx.head(worktree),
+        clean=lambda: gitx.is_clean(worktree),
+        publish=lambda: publish(gh, card, worktree),
+    )
+
+
+def pick_start(folder: Path) -> str:
+    """review when the newest DevOps notes are a RECHECK newer than loop.json, else implement."""
+    newest = board._newest(folder, "devops")
+    if newest is None or not newest.read_text().startswith("RECHECK"):
+        return "implement"
+    state = folder / "loop.json"
+    if state.exists() and newest.stat().st_mtime <= state.stat().st_mtime:
+        return "implement"
+    return "review"
+
+
+@contextlib.contextmanager
+def hold_lock(folder: Path, issue: int):
+    """Hold the card's run.lock for the block. Refuses while a live process holds it."""
+    path = folder / "run.lock"
+    if board.lock_alive(path):
+        raise Refused(f"#{issue} is already running (pid {path.read_text().strip()})")
+    path.unlink(missing_ok=True)  # a dead run's lock
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise Refused(f"#{issue} is already running") from None
+    mine = str(os.getpid())
+    with os.fdopen(fd, "w") as f:
+        f.write(mine)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(OSError):
+            if path.read_text() == mine:
+                path.unlink()
+
+
+def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
+    """run implement: take the lock, set up the worktree, run the loop, return its status line."""
+    card = board.read_card(issue)
+    if card is None:
+        raise Refused(f"#{issue} was never picked up")
+    folder = board.card_dir(issue)
+    with hold_lock(folder, issue):
+        found = require_status(gh, issue, "In progress")
+        implementer = board._implementer(cfg, found.labels)
+        if implementer is None:
+            raise Refused(f"#{issue} needs exactly one implementer label (implementer:<name>)")
+        worktree = ensure_worktree(gh, cfg, card)
+        deps = make_deps(gh, cfg, card, worktree, found.item_id)
+        return run_loop(folder, implementer, cfg["max_rounds"], deps,
+                        start=pick_start(folder), resume=resume)
