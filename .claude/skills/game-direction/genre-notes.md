@@ -104,4 +104,4 @@ grinds monsters for experience, bosses for loot, and quests for progress.
 
 These ideas draw on the MMO, action RPG, and platformer genre notes in
 [Claude Code Game Studios](https://github.com/donchitos/claude-code-game-studios) (MIT
-license), rewritten for this game.
+license, Copyright (c) 2026 Donchitos), rewritten for this game.
