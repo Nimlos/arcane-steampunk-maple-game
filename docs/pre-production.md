@@ -21,8 +21,8 @@ The decisions so far live in [`vision.md`](vision.md).
 - [x] **Inspiration.** Classic MapleStory's gameplay style. Keep the world, names, and art original.
 - [x] **Genre and camera.** 2D side view with an arcane and steampunk setting.
 - [~] **Core loop.** Monsters, levels, skills, bosses, and loot are decided. Quest structure is open.
-- [x] **Player fantasy.** A [frontier explorer](vision.md#player-fantasy) who can return
-      to familiar hunting grounds to grow stronger before exploring farther.
+- [x] **Player fantasy.** A [frontier explorer](vision.md#player-fantasy) can turn back
+      to train or risk crossing a difficult area to find suitable hunting grounds beyond it.
 - [~] **Single player or multiplayer.** Plan for multiplayer. The kind is open, so build the
       simulation so it can later run on a server.
 - [x] **Target platforms.** Nintendo Switch first, PC for development and play.
@@ -32,7 +32,8 @@ The decisions so far live in [`vision.md`](vision.md).
 - [x] **Equipment on the character.** Every piece of gear changes how the character looks.
       See [Layered character system](#layered-character-system).
 - [ ] **Scope for a first playable.** One map, one character, one enemy, one skill?
-- [ ] **Non-goals and anti-goals.** What would make this a failure even if it technically works?
+- [x] **Exploration anti-goal.** Players should sometimes discover an area before they
+      are strong enough to clear it. See the [vision](vision.md#exploration-anti-goal).
 
 Keep the game original. Draw on genres and mechanics freely, but use your own world,
 names, characters, and art rather than copying a specific existing game.

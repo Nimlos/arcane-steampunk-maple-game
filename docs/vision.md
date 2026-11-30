@@ -19,7 +19,13 @@ names, and art.
 **Decided:** You are a frontier explorer. You venture into unfamiliar places and
 sometimes find enemies you aren't strong enough to handle yet. You can head back to
 familiar ground, fight monsters to gain levels and unlock skills, then return ready
-to push farther into the world.
+to push farther into the world. You can also risk crossing a dangerous area. Beyond
+it, you might discover a hunting ground that suits your current level.
+
+## Exploration anti-goal
+
+**Decided:** The game fails the explorer fantasy if players always reach each area
+strong enough to clear it on their first visit.
 
 ## World and art direction
 
