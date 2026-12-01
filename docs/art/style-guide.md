@@ -33,6 +33,13 @@ Every sprite must answer two questions:
 1. Does it carry brass or copper machinery and arcane power?
 2. Does their condition match the mood of the place it belongs to?
 
+## Pixel art
+
+Draw the game world and new world concept scenes in pixel art with pixelaite.
+Review a full scene at the game's native 640×360. In the first valley study,
+broken bands of rock describe the nearest ledge, while distant peaks use broad
+shapes and fewer shades. [Drifting stone valley, draft](../../assets/concept/drifting-stone-valley-pixel/render.png).
+
 ## Frontier landscapes
 
 The frontier is a vast landscape with small pockets of invention. In a wide
