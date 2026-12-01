@@ -52,11 +52,13 @@ and freight through bright blue skies. Dark-purple liquid mana flows through cle
 pipes and supplies lift directly. The hull glides steadily, with a slight tilt of
 the fins to steer. In steam machinery, arcane stones and runes heat the water.
 
-**Proposal:** Use this as a visual rule that ties every asset together:
+**Decided:** Wildlife can be wholly organic. People build machines that borrow
+from nature, whether a whole silhouette or a movement that suits the job.
+The world-art brief lives in the [style guide](art/style-guide.md).
 
-- Brass, copper, and dark iron for machines and buildings.
-- Glowing runes and crystals (teal, violet) where you would expect a furnace or flame.
-- Steam that carries a faint arcane tint near its source.
+**Proposal:** In steam machinery, use brass, copper and dark iron, with glowing
+teal or violet runes and crystals where the water is heated. Steam can carry
+a faint arcane tint near its source.
 
 ## Core loop
 

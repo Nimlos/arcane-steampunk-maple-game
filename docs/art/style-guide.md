@@ -19,19 +19,16 @@ are visible through the curved glass hull. The vessel floats steadily with its
 fins slightly tilted to steer. Inside, clear pipes let a passenger trace the
 dark-purple liquid mana that supplies lift down to a fitting in the floor.
 
-- "Good" and "evil" places describe how a place feels, not how much light it has. A good
-  place can be dark, and an evil place can be bright.
-- Brass and copper machinery and arcane power run through everything in the world. That
-  shared material is what binds the world together.
-- Every creature, prop, and building carries both ingredients. A region's mood shows in
-  their **condition** and in **how they're used**. A well-made steampunk golem powered by
-  arcane energy belongs in a good place. A monster in an evil cave is part creature and
-  part machine.
+Wildlife can be wholly organic. Builders borrow forms and movements from
+wildlife to suit a machine's job. The ferry takes the shape of a whole koi.
+A freight crane can borrow just the folding reach of a heron's neck. Local
+materials give settlements their character. The same kind of invention can
+belong in a timber house or a home cut into rock.
 
-Every sprite must answer two questions:
-
-1. Does it carry brass or copper machinery and arcane power?
-2. Does their condition match the mood of the place it belongs to?
+Healthy mana is a dark-purple liquid in the wild and in machinery. Give it
+weight, a curved surface and a glint of light. A bead can creep up wet stone.
+In a machine, clear glass and exposed metal fittings let the player trace its
+path. Brass and copper are familiar choices among the available metals.
 
 ## Pixel art
 
@@ -50,15 +47,20 @@ it for the player to feel the distance.
 The wilderness itself can look openly magical, even far from any settlement.
 A flock of stones hanging above a ridge is one example.
 
-## Condition by mood
+Give each region a memorable colour drawn from its plants, water or stone.
+Sightlines can change the mood within that palette. A marsh feels open beside
+the quay and close where the reeds rise overhead. Let movement travel through
+a patch of landscape, then pause long enough for a creature's gesture to read.
 
-**Proposal: confirm in the first art direction session.**
+## Danger and corruption
 
-| | Good places | Evil places |
-|---|---|---|
-| Metal | Polished brass, warm copper | Tarnished, green with verdigris, rusted iron |
-| Runes | Clean teal and violet glow, carved with care | Cracked, leaking, a sicker glow (violet pushed toward magenta) |
-| Machines | Built, tended, serving people | Fused with flesh, scavenged, broken |
+A healthy place can be dangerous in full daylight. Show an animal's strength
+in its build and stance. A ram lowering its horns should read at game scale.
+
+Corruption makes forked growths that cross material boundaries and distort
+silhouettes. Use a sharp magenta edge at the actively spreading tips. An old
+scar keeps the fork after the colour fades. Age, tarnish and repairs also
+belong in welcoming places.
 
 ## Light, outline, and shading
 
@@ -67,6 +69,14 @@ A flock of stones hanging above a ridge is one example.
   shading). `shade()` in `assets/skeleton.lua` does this for character parts.
 - Outline with the palette's `outline` colour, and keep a 1 px margin so the outline fits.
 - Critique every sprite against pixelaite's checklist in `tools/pixelaite/CLAUDE.md`.
+
+At a difficult jump, give the surface where boots can land the clearest edge.
+Use broad background shapes and lower contrast behind a creature or a landing.
+
+Draw people with slightly exaggerated proportions at about 48 px tall. A head
+roughly a quarter of that height, readable hands and substantial boots help
+a pose carry the action. The orange marsh landing studies a mechanic at a
+valve beside a heron-inspired crane. [Pixel concept, draft](../../assets/concept/orange-marsh-landing/render.png).
 
 ## Sizes
 
