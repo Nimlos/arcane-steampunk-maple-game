@@ -47,8 +47,10 @@ they saw and why they pressed on or turned back.
 
 ## World and art direction
 
-**Decided:** A mix of steampunk and arcane. Machines run on steam, but arcane stones and
-runes heat the water instead of fire and coal.
+**Decided:** The world's aesthetic is aetherpunk. Koi-shaped ferries carry passengers
+and freight through bright blue skies. Dark-purple liquid mana flows through clear
+pipes and supplies lift directly. The hull glides steadily, with a slight tilt of
+the fins to steer. In steam machinery, arcane stones and runes heat the water.
 
 **Proposal:** Use this as a visual rule that ties every asset together:
 

@@ -13,7 +13,11 @@ change these files: the gate fails any branch that does.
 
 ## The world thread
 
-These rules come from the owner.
+The world's art direction is **aetherpunk**. The first approved reference is an
+ordinary journey aboard a koi-shaped ferry. From the quay, passengers and cargo
+are visible through the curved glass hull. The vessel floats steadily with its
+fins slightly tilted to steer. Inside, clear pipes let a passenger trace the
+dark-purple liquid mana that supplies lift down to a fitting in the floor.
 
 - "Good" and "evil" places describe how a place feels, not how much light it has. A good
   place can be dark, and an evil place can be bright.
@@ -70,6 +74,7 @@ and `art.py render` puts it next to every new sprite on the comparison sheet.
 
 | Asset | Pole | Demonstrates | Status |
 |---|---|---|---|
+| [Koi ferry from the quay](../../assets/concept/sky-fish-passage/render.png) and [passenger cabin](../../assets/concept/sky-fish-interior/render.png) | — | World concept reference for glass construction, exposed pipework, and liquid mana in everyday transport | approved 2026-12-01 |
 | `assets/skeleton.lua` | both | Canvas, frames, draw order, and anchors every gear piece draws against | draft (ported from spike 1) |
 | `assets/golden/body` | both | The player's base body | draft (ported from spike 1) |
 | `assets/golden/hat` | good | Rigid gear on one anchor | draft (ported from spike 1) |
