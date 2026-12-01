@@ -40,6 +40,9 @@ view, the land and sky give the scene its shape. A ferry landing or a cluster of
 workshops can draw the eye across a valley. Leave enough open country around
 it for the player to feel the distance.
 
+The wilderness itself can look openly magical, even far from any settlement.
+A flock of stones hanging above a ridge is one example.
+
 ## Condition by mood
 
 **Proposal: confirm in the first art direction session.**
