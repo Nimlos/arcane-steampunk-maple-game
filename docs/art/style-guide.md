@@ -33,6 +33,13 @@ Every sprite must answer two questions:
 1. Does it carry brass or copper machinery and arcane power?
 2. Does their condition match the mood of the place it belongs to?
 
+## Frontier landscapes
+
+The frontier is a vast landscape with small pockets of invention. In a wide
+view, the land and sky give the scene its shape. A ferry landing or a cluster of
+workshops can draw the eye across a valley. Leave enough open country around
+it for the player to feel the distance.
+
 ## Condition by mood
 
 **Proposal: confirm in the first art direction session.**
