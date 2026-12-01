@@ -46,6 +46,9 @@ world. Factory jobs can't change it; only this skill does, with the owner.
   A lint failure on `main` fails the gate of every factory job.
 - **Sizes:** add kinds to `assets/kinds.json` once the owner has decided them.
 - **The style guide:** keep `docs/art/style-guide.md` the index of everything above.
+- **References:** `docs/art/references.md` lists outside work to study for ideas, such
+  as pixelfx for effects. Read it before you propose anything it covers. A reference
+  never overrides the lock.
 
 ### Brief an asset
 
