@@ -113,7 +113,7 @@ for _,x in ipairs({305,378,454,561,625}) do
   shape({{x-4,252},{x+5,252},{x+4,284},{x+7,289},{x+2,295},{x-5,292}},"deep")
   c:fill(x-3,248,7,33,"leather_d"); c:fill(x-3,249,2,30,"leather_l")
 end
-shape({{289,241},{617,238},{639,234},{639,253},{537,252},{537,256},{366,256},{366,253},{289,253}},"leather_d")
+c:fill(289,241,351,13,"leather_d")
 c:fill(289,241,351,3,"linen_l"); c:fill(289,244,351,6,"leather_l")
 for x=300,639,17 do c:line(x,245,x-1,249,"leather") end
 for _,x in ipairs({312,386,467,568}) do
@@ -204,5 +204,67 @@ for i=0,44 do
 end
 for _,v in ipairs({{-6,310,69},{10,326,52},{25,309,39},{44,337,47},{71,345,56},{580,346,44},{600,329,46},{621,320,63},{637,335,54}}) do
   reeds(v[1],v[2],v[3],"shadow","ochre",4)
+end
+
+-- A towpath crosses the marsh at boot level. Turf and bridge planks meet
+-- flush, so their shared top edge reads as one continuous walking surface.
+local ground_y=326
+local function towpath_bank(x,width)
+  c:fill(x,ground_y,width,360-ground_y,"leather")
+  c:fill(x,ground_y,width,2,"linen_l")
+  c:fill(x,ground_y+2,width,4,"brass_d")
+  c:fill(x,ground_y+6,width,2,"leather_d")
+  for i=0,width-22,27 do
+    local y=ground_y+11+(i%7)
+    c:line(x+i,y,x+i+8,y+1,"leather_l")
+    c:fill(x+i+9,y+2,5,1,"leather_d")
+  end
+end
+towpath_bank(0,125)
+towpath_bank(520,120)
+c:fill(125,ground_y,395,14,"leather_d")
+c:fill(125,ground_y,395,2,"linen_l")
+c:fill(125,ground_y+2,395,5,"leather_l")
+for x=128,518,19 do c:fill(x,ground_y+2,1,5,"leather") end
+for x=133,518,62 do
+  c:fill(x,ground_y+10,7,24,"leather_d")
+  c:fill(x,ground_y+13,2,21,"leather_l")
+  shape({{x+6,ground_y+14},{x+22,ground_y+14},{x+6,ground_y+29}},"leather")
+  c:px(x+3,ground_y+9,"brass")
+end
+
+-- Freight staging decks step up to the quay. Keep their open ends visible,
+-- and put the joints and knee braces below the landing surface.
+local function staging_deck(x,y,width)
+  for _,post in ipairs({x+8,x+width-14}) do
+    c:fill(post,y+7,5,ground_y-y-7,"leather")
+    c:fill(post,y+8,1,ground_y-y-8,"leather_l")
+    shape({{post+5,y+7},{post+12,y+7},{post+5,y+16}},"leather_d")
+  end
+  c:fill(x,y,width,8,"leather_d")
+  c:fill(x,y,width,2,"linen_l")
+  c:fill(x+1,y+2,width-2,3,"leather_l")
+  for seam=x+14,x+width-4,17 do c:fill(seam,y+2,1,3,"leather") end
+end
+staging_deck(128,273,76)
+staging_deck(225,255,48)
+
+-- Use the project character in walking pose as the scale reference.
+local skeleton=require("skeleton")
+local outfit={require("golden.body.sprite"),(require("golden.coat.sprite"))}
+local frame=3
+local feet=skeleton.anchors(frame).feet
+for _,name in ipairs(skeleton.order) do
+  for _,part in ipairs(outfit) do
+    local cel=part.frames[frame].cels[name]
+    if cel then
+      for y=0,cel.h-1 do
+        for x=0,cel.w-1 do
+          local color=cel:get(x,y)
+          if color then c:px(84-feet[1]+x,ground_y-1-feet[2]+y,color) end
+        end
+      end
+    end
+  end
 end
 return s

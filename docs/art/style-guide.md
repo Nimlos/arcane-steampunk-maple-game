@@ -70,8 +70,11 @@ belong in welcoming places.
 - Outline with the palette's `outline` colour, and keep a 1 px margin so the outline fits.
 - Critique every sprite against pixelaite's checklist in `tools/pixelaite/CLAUDE.md`.
 
-At a difficult jump, give the surface where boots can land the clearest edge.
-Use broad background shapes and lower contrast behind a creature or a landing.
+Compose each playable scene so the player can trace the main floor and see
+where each raised platform begins and ends at 640×360. Give walkable tops a
+crisp edge with a darker face beneath. Keep reeds, props, and support braces
+clear of takeoff and landing edges. Use softer contrast on scenery at other
+depths, and check the route with the player sprite standing on the floor.
 
 Draw people with slightly exaggerated proportions at about 48 px tall. A head
 roughly a quarter of that height, readable hands and substantial boots help
