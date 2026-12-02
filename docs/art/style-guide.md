@@ -32,6 +32,11 @@ path. Brass and copper are familiar choices among the available metals.
 
 ## Pixel art
 
+Use a straight side-on, orthographic view throughout the scene, including the
+background. Draw each structure in one elevation. A shelter's posts share a
+baseline and its eaves sit level. Show distance through overlap, scale and
+contrast. Keep roof surfaces and offset rear posts out of view.
+
 Draw the game world and new world concept scenes in pixel art with pixelaite.
 Review a full scene at the game's native 640×360. In the first valley study,
 broken bands of rock describe the nearest ledge, while distant peaks use broad

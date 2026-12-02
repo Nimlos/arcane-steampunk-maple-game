@@ -120,18 +120,24 @@ for _,x in ipairs({312,386,467,568}) do
   shape({{x,254},{x+5,254},{x-7,267},{x-9,267}},"leather")
 end
 
--- Shelter with an open gable and blue panes held by warm timber.
-c:fill(550,191,5,50,"leather"); c:fill(605,183,6,58,"leather_d")
-c:fill(576,182,4,59,"leather"); c:fill(635,180,4,61,"leather_d")
-shape({{533,194},{554,174},{616,164},{639,180},{639,185},{570,198}},"iron_d")
-shape({{538,192},{555,175},{615,166},{598,182}},"air")
-shape({{538,192},{598,182},{636,182},{570,195}},"rune_d")
-shape({{555,176},{567,174},{549,190},{541,191}},"glint")
-shape({{580,173},{586,171},{571,184},{565,187}},"glint")
-for _,p in ipairs({{552,190,568,174},{573,187,589,171},{595,184,611,167},{554,174,573,193}}) do
-  c:line(p[1],p[2],p[3],p[4],"brass_d")
+-- Side elevation of the shelter: one glazed arch above a level timber beam.
+-- Both posts run from the same beam to the same quay edge.
+local eave, quay = 189, 241
+for _,post in ipairs({542,621}) do
+  c:fill(post,eave+4,5,quay-eave-4,"leather")
+  c:fill(post,eave+4,1,quay-eave-4,"leather_l")
 end
-c:line(534,194,572,197,"brass"); c:line(572,197,639,184,"brass_l")
+local arch={{536,eave},{541,183},{549,177},{561,172},{573,169},
+            {589,169},{601,172},{613,177},{621,183},{626,eave}}
+shape(arch,"air")
+c:path(arch,"iron_d")
+for _,bar in ipairs({{551,177},{566,172},{581,170},{596,172},{611,177}}) do
+  c:fill(bar[1],bar[2],1,eave-bar[2],"brass_d")
+end
+c:fill(555,179,1,5,"glint"); c:fill(570,174,2,7,"glint")
+c:fill(600,177,1,4,"glint")
+c:fill(536,eave,91,4,"leather")
+c:fill(536,eave,91,1,"brass")
 
 -- The crane folds at the same two bends as the bird's neck. The outer brass
 -- casting and the glass mana pipe follow separate edges of the arm.
