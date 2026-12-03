@@ -5,7 +5,7 @@ description: Use when designing or revising original aetherpunk enemies, monster
 
 # Enemy design
 
-Turn an enemy name, habitat, or encounter brief into editable pixelaite Lua and a transparent sprite. Read `docs/art/style-guide.md`, `tools/pixelaite/CLAUDE.md`, and any relevant encounter decisions in `docs/vision.md` and `docs/design/combat.md`. Carry through the supplied behavior, scale, and setting. Treat inferred visual details as study choices.
+Turn an enemy name, habitat, or encounter brief into editable pixelaite Lua and a transparent sprite. Read `docs/art/style-guide.md` and any relevant encounter decisions in `docs/vision.md` and `docs/design/combat.md`. Use `tools/pixelaite/CLAUDE.md` for the drawing API. In a factory worktree, read that file from the main checkout. Carry through the supplied behavior, scale, and setting. Treat inferred visual details as study choices.
 
 ## Draw the first pose
 
