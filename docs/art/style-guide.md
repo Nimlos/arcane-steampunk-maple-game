@@ -111,6 +111,7 @@ and `art.py render` puts it next to every new sprite on the comparison sheet.
 |---|---|---|---|
 | [Koi ferry from the quay](../../assets/concept/sky-fish-passage/render.png) and [passenger cabin](../../assets/concept/sky-fish-interior/render.png) | — | World concept reference for glass construction, exposed pipework, and liquid mana in everyday transport | approved 2026-12-01 |
 | [Pumping-station HUD](../../assets/concept/pumping-station-hud/render.png) | — | Dedicated bottom strip, readable meters and gamepad prompts, and an overhead monster health bar | approved 2026-12-03 for the first HUD trial |
+| [Arcane golem](../../assets/concept/arcane-golem-study/render.png) and [scale preview](../../assets/concept/arcane-golem-study/scene.png) | both | Dark red stone, blue-green arcane channels, and a chest crystal in a 55 px patrol pose | approved 2026-12-03 as a visual study |
 | `assets/skeleton.lua` | both | Canvas, frames, draw order, and anchors every gear piece draws against | draft (ported from spike 1) |
 | `assets/golden/body` | both | The player's base body | draft (ported from spike 1) |
 | `assets/golden/hat` | good | Rigid gear on one anchor | draft (ported from spike 1) |
