@@ -11,6 +11,9 @@ Written for this project.
 | `art-direction` | Working with the owner on the art lock: the style guide, palette, concept sheets, and golden set; briefing art and filing art issues |
 | `game-direction` | Working with the owner on what the game is: the vision, the systems and their design documents, scope, and filing design cards |
 | `sprite` | Drawing any pixel art asset with pixelaite's loop, checked against the art lock |
+| `background-generator` | Drawing a layered aetherpunk background from an area name or description |
+| `foreground-generator` | Drawing platforms, houses, and scenery at player depth from an area or object brief |
+| `character-design` | Designing and previewing player characters and NPCs from a role or outfit brief |
 | `factory` | Running the software factory on GitHub issues (`/factory run`) |
 | `file-card` | Putting a new card on the project board in Backlog, shared by `art-direction` and `game-direction` |
 
