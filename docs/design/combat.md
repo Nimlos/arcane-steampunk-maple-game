@@ -28,10 +28,14 @@ distance away from the monster. In the air, the player can still steer where
 they land. After a contact hit, the player is
 briefly protected from further contact damage, long enough to land and move clear.
 
-## Open question
+## Health bars
 
-How can a player recognize that a fight is going badly while there is still time
-to retreat?
+**Decided:** The player can see their own health bar during a fight. When the
+player first hits a monster that survives, a health bar appears above that
+monster and follows it as it moves.
+
+At the pumping station, ask whether the player could read both bars in time to
+decide whether to keep fighting or retreat.
 
 ## Acceptance criteria
 
@@ -46,5 +50,9 @@ to retreat?
 - [ ] Clip a roaming monster during a jump and move clear on landing. Health drops
       once, even if the player brushes another monster during the protection window.
       After the window ends, touch a monster again and verify that health drops again.
+- [ ] Approach a roaming monster and take a contact hit. Verify that the player
+      health bar drops and the monster has no visible bar. Land a hit that the
+      monster survives. Verify that its bar appears overhead with the health
+      remaining after the hit and follows it as it moves.
 - [ ] On a dangerous crossing, engage a monster, break away while still alive, and
       use the retreat route established in the navigation design.
