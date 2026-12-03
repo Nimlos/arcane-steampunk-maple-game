@@ -10,6 +10,7 @@ Written for this project.
 |---|---|
 | `art-direction` | Working with the owner on the art lock: the style guide, palette, concept sheets, and golden set; briefing art and filing art issues |
 | `game-direction` | Working with the owner on what the game is: the vision, the systems and their design documents, scope, and filing design cards |
+| `enemy-design` | Designing and previewing original enemies and monsters from a habitat or encounter brief |
 | `sprite` | Drawing any pixel art asset with pixelaite's loop, checked against the art lock |
 | `background-generator` | Drawing a layered aetherpunk background from an area name or description |
 | `foreground-generator` | Drawing platforms, houses, and scenery at player depth from an area or object brief |
