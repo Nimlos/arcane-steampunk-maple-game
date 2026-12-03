@@ -24,6 +24,7 @@ specific existing game's names, characters, art, music, or levels.
 - `tools/art/`: the art runner that renders and lints `assets/`.
 - `docs/art/style-guide.md`: the style guide, the index of the art lock.
 - `docs/design/`: the game's design documents and their index, `README.md`.
+- `docs/architecture/`: the studio and factory architecture as a Structurizr workspace.
 - `spikes/`: throwaway builds that each answer one question. Each has a
   `README.md` with how to run it and what it found.
 - `tools/pixelaite`: the pixelaite art tool, as a git submodule.
