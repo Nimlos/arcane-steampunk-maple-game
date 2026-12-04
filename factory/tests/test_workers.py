@@ -155,6 +155,18 @@ class WorkersTest(unittest.TestCase):
         self.assertIn(f"Edit(/{common / 'hooks'}/**)", s["permissions"]["deny"])
         self.assertIn(f"Write(/{common / 'config'})", s["permissions"]["deny"])
 
+    def test_settings_deny_writes_to_remote_refs_and_the_base_branch(self):
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        deny = s["sandbox"]["filesystem"]["denyWrite"]
+        _, common = gitx.git_dirs(self.wt)
+        base = config.load()["base_branch"]
+        for name in ("refs/remotes", "refs/tags", "packed-refs", f"refs/heads/{base}"):
+            self.assertIn(str(common / name), deny)
+            self.assertIn(f"Edit(/{common / name})", s["permissions"]["deny"])
+            self.assertIn(f"Write(/{common / name})", s["permissions"]["deny"])
+        self.assertNotIn(str(common / "refs/heads/card-branch"), deny)
+        self.assertNotIn(str(common / "refs/heads"), deny)
+
     def test_generated_settings_keep_the_base_settings(self):
         base = json.loads((config.RUNTIME / "claude-worker.json").read_text())
         s = json.loads(workers.worker_settings(self.card, self.wt).read_text())

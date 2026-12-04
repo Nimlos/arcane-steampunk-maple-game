@@ -663,6 +663,38 @@ class RunTest(unittest.TestCase):
         deps.step("Reviewing", 2)
         self.assertEqual(self.gh.steps, [("PVTI_12", "Reviewing", 2)])
 
+    def test_gate_dep_fetches_before_judging(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        calls = []
+        self.gh.fetch = lambda worktree, ref="origin": calls.append(("fetch", worktree))
+        result = GateResult("PASS", "h", "b", "p", [])
+        fake = mock.Mock(gate_worktree=lambda *a: calls.append(("gate", a[0])) or result)
+        with mock.patch.object(loop, "gate_module", return_value=fake):
+            got = deps.gate(self.folder / "round-1" / "gate.md")
+        self.assertEqual(calls, [("fetch", card.worktree), ("gate", card.worktree)])
+        self.assertIs(got, result)
+
+    def test_gate_dep_fails_the_gate_when_fetch_fails(self):
+        card = self.pick_up()
+        worktree = loop.ensure_worktree(self.gh, CFG, card)
+        deps = loop.make_deps(self.gh, CFG, card, worktree, "PVTI_12")
+
+        def broken(worktree, ref="origin"):
+            raise GitHubError("network")
+
+        self.gh.fetch = broken
+        out = self.folder / "round-1" / "gate.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with mock.patch.object(loop.gate_module(), "gate_worktree") as judge:
+            got = deps.gate(out)
+        judge.assert_not_called()
+        self.assertEqual(got.verdict, "FAIL")
+        self.assertEqual(got.head, gitx.head(worktree))
+        self.assertEqual(out.read_text().splitlines()[0], "GATE: FAIL")
+        self.assertIn("network", out.read_text())
+        self.assertEqual(loop.gate_module().read_gate(out), got)
+
     def test_deps_clean_sees_uncommitted_edits(self):
         card = self.pick_up()
         worktree = loop.ensure_worktree(self.gh, CFG, card)

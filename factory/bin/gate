@@ -176,6 +176,17 @@ def gate_worktree(worktree, out, judge):
     return GateResult(verdict, head, base, pid, forbidden)
 
 
+def fail_gate(worktree, out, reason):
+    """Write a FAIL gate file for `out` without running any check; return its GateResult."""
+    out = Path(out)
+    head = gitx.head(worktree)
+    out.write_text(
+        f"GATE: FAIL\nHEAD: {head}\nBASE: none\nPATCH-ID: none\nFORBIDDEN: none\n\n"
+        f"## Summary\n- {reason}\n- Commit {head[:7]}\n"
+    )
+    return GateResult("FAIL", head, "none", None, [])
+
+
 def read_gate(path):
     """Parse the header of a worktree-mode gate file."""
     fields = {}

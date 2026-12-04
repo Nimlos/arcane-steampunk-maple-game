@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import gitx
+from . import config, gitx
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -97,6 +97,9 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     judge = card_dir / "judge"
     guarded = [common / n for n in gitx.GUARDED_COMMON]
     guarded += [git_dir / n for n in gitx.GUARDED_WORKTREE]
+    # The gate diffs against origin/<base>: workers can't move the remote refs or the base branch.
+    guarded += [common / n for n in ("refs/remotes", "refs/tags", "packed-refs")]
+    guarded.append(common / "refs" / "heads" / config.load()["base_branch"])
     guarded.append(worktree / ".git")  # The pointer file a linked worktree's git follows.
     deny = settings.setdefault("permissions", {}).setdefault("deny", [])
     deny.append(f"Read({_rule_path(judge)}/**)")

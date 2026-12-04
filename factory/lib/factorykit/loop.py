@@ -358,10 +358,17 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         except GitHubError as e:  # The board's Step is a display; the loop goes on.
             print(f"run: couldn't set #{card.issue}'s Step to {name}: {e}", file=sys.stderr)
 
+    def gate(out: Path):
+        # A worker can write the shared .git, so refresh origin/* as the factory account first.
+        try:
+            gh.fetch(worktree)
+        except GitHubError as e:
+            return gate_module().fail_gate(worktree, out, f"fetch before the gate failed: {e}")
+        return gate_module().gate_worktree(worktree, out, board.judge_dir(card.issue))
+
     return Deps(
         work=work,
-        gate=lambda out: gate_module().gate_worktree(
-            worktree, out, board.judge_dir(card.issue)),
+        gate=gate,
         step=step,
         head=lambda: gitx.head(worktree),
         clean=lambda: gitx.is_clean(worktree),
