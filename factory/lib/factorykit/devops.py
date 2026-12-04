@@ -25,7 +25,7 @@ class DevopsDeps:
     patch_id: Callable[[str], str | None]  # a commit's patch id against origin/<base>
     gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
     guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
-    push: Callable[[], bool]  # False when git rejects it: the PR branch has commits we lack
+    push: Callable[[str], bool]  # push this sha; False when git rejects it as non-fast-forward
     merge: Callable[[str], None]  # gh pr merge --match-head-commit <head>
 
 
@@ -92,7 +92,7 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
         (card_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
     if pr.head != head:
-        if not deps.push():
+        if not deps.push(head):
             return done("NEEDS-HUMAN: push rejected; the PR branch has commits the worktree lacks")
         pr = deps.pr()
         if pr is None or pr.head != head:
@@ -134,9 +134,9 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
             return "conflict"
         return "up-to-date" if gitx.head(worktree) == before else "clean"
 
-    def push() -> bool:
+    def push(head: str) -> bool:
         try:
-            gh.push(worktree, card.branch)
+            gh.push(worktree, card.branch, head)
         except GitHubError:
             remote = seen.get("pr")
             if remote is not None and not _contains(worktree, remote.head):

@@ -12,6 +12,7 @@ import importlib.util
 import json
 import os
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,7 +54,7 @@ class Deps:
     step: Callable[[str, int], None]  # (Step, round) on the board
     head: Callable[[], str]
     clean: Callable[[], bool]  # no staged, unstaged, or untracked changes
-    publish: Callable[[], PullRequest]  # push, then reuse or open the PR
+    publish: Callable[[str], PullRequest]  # push the gated head, then reuse or open the PR
     guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
     capture: Callable[[Path], Any]  # (round-<n>/frames) writes capture.md, returns a CaptureResult
 
@@ -260,7 +261,9 @@ class _Attempt:
                 return None, out
             if r.verdict != "PASS":
                 return None, out
-        pr = self.deps.publish()
+        pr = self.deps.publish(g.head)
+        if pr.head != g.head:
+            return "NEEDS-HUMAN: the PR head isn't the gated commit", None
         _write_json(self.card_dir / "evidence.json", {
             "head": g.head, "base": g.base, "patch_id": g.patch_id, "pr": pr.number, "round": n,
             "files": {**{name: f"round-{n}/{name}.md" for name in ("checks", "review", "verify")},
@@ -333,14 +336,29 @@ def ensure_worktree(gh: GitHub, cfg: dict, card: board.Card) -> Path:
     return card.worktree
 
 
-def publish(gh: GitHub, card: board.Card, worktree: Path) -> PullRequest:
-    """Push the branch, then reuse its open PR or open one. Refuses unless still In progress."""
+PR_WAIT = (5, 2.0)  # tries and seconds between them, for GitHub to show a pushed head
+
+
+def publish(gh: GitHub, card: board.Card, worktree: Path, head: str) -> PullRequest:
+    """Push head to the branch, then reuse its open PR or open one. Refuses unless In progress.
+
+    GitHub can show the old head for a moment after a push, so an open PR at another head is
+    asked for again a few times. The PR is returned as GitHub last showed it: the caller
+    checks its head.
+    """
     require_status(gh, card.issue, "In progress")
-    gh.push(worktree, card.branch)
+    gh.push(worktree, card.branch, head)
     pr = gh.pr_for_branch(card.branch)
-    if pr is not None and pr.state == "OPEN":
-        return pr
-    return gh.create_pr(card.branch, card.title, f"Closes #{card.issue}\n\nBuilt by the factory.")
+    if pr is None or pr.state != "OPEN":
+        return gh.create_pr(card.branch, card.title,
+                            f"Closes #{card.issue}\n\nBuilt by the factory.")
+    tries, delay = PR_WAIT
+    for _ in range(tries - 1):
+        if pr.head == head:
+            break
+        time.sleep(delay)
+        pr = gh.pr_for_branch(card.branch) or pr
+    return pr
 
 
 def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: str) -> Deps:
@@ -380,7 +398,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         step=step,
         head=lambda: gitx.head(worktree),
         clean=lambda: gitx.is_clean(worktree),
-        publish=lambda: publish(gh, card, worktree),
+        publish=lambda head: publish(gh, card, worktree, head),
         guard=lambda: guard_changes(folder),
         capture=lambda out: capture_mod.capture(worktree, out, board.judge_dir(card.issue)),
     )

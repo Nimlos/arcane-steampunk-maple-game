@@ -159,11 +159,12 @@ class PushTest(unittest.TestCase):
         done = subprocess.CompletedProcess([], 0, "", "")
         with mock.patch.dict(os.environ, {"GH_TOKEN": "y"}), \
                 mock.patch("subprocess.run", return_value=done) as m:
-            github.GitHub(CFG).push(Path("/wt"), "factory/3-x")
+            github.GitHub(CFG).push(Path("/wt"), "factory/3-x", "abc123")
         argv = m.call_args.args[0]
         self.assertEqual(argv[:9], ["git", *gitx.SAFE, "-c", "credential.https://github.com.helper=",
                                     "-c", "credential.https://github.com.helper=!gh auth git-credential"])
-        self.assertEqual(argv[-2:], ["origin", "factory/3-x"])
+        # The checked sha, never the branch ref: a worker can move the local ref.
+        self.assertEqual(argv[-3:], ["push", "origin", "abc123:refs/heads/factory/3-x"])
         self.assertEqual(m.call_args.kwargs["cwd"], Path("/wt"))
         env = m.call_args.kwargs["env"]
         self.assertEqual(env["GH_CONFIG_DIR"], str(config.factory_gh_dir(CFG)))
@@ -198,7 +199,7 @@ class PushTest(unittest.TestCase):
         bad = subprocess.CompletedProcess([], 1, "", "denied")
         with mock.patch("subprocess.run", return_value=bad):
             with self.assertRaisesRegex(github.GitHubError, "denied"):
-                github.GitHub(CFG).push(Path("/wt"), "b")
+                github.GitHub(CFG).push(Path("/wt"), "b", "abc123")
 
 
 class GhTest(unittest.TestCase):

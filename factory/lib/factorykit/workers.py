@@ -144,6 +144,8 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     # or the owner's git at a config the worker wrote.
     guarded += [common / "worktrees" / "*" / n for n in gitx.GUARDED_WORKTREE]
     guarded.append(worktree / ".git")  # The pointer file a linked worktree's git follows.
+    # The main checkout's HEAD and index: the owner's, never a worker's to move.
+    guarded += [common / "HEAD", common / "index"]
     # Submodule git dirs: the owner's git status in the main checkout reads their config.
     # Factory worktrees never init submodules.
     guarded.append(common / "modules")

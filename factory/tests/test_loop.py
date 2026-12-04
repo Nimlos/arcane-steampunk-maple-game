@@ -33,7 +33,7 @@ class Script:
     """Fake Deps: queued worker lines per kind, queued gate results, recorded calls."""
 
     def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7,
-                 cleans=None, guards=(), captures=()):
+                 cleans=None, guards=(), captures=(), pr_head=None):
         self.lines = {"implement": list(implement), "review": list(review),
                       "verify": list(verify)}
         self.gates = list(gate)
@@ -42,6 +42,8 @@ class Script:
         self.guards = list(guards)
         self.captures = list(captures)
         self.pr = pr
+        self.pr_head = pr_head  # None: the PR shows the pushed head
+        self.pushed: list[str] = []
         self.calls: list[tuple[str, str, int, list[str]]] = []
         self.steps: list[tuple[str, int]] = []
         self.published = 0
@@ -76,9 +78,11 @@ class Script:
     def clean(self):
         return self.cleans.pop(0) if self.cleans else True
 
-    def publish(self):
+    def publish(self, head):
         self.published += 1
-        return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN", "h1", "none")
+        self.pushed.append(head)
+        return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN",
+                           self.pr_head or head, "none")
 
     def guard(self):
         return self.guards.pop(0) if self.guards else []
@@ -131,6 +135,19 @@ class LoopTest(unittest.TestCase):
         state = self.state()
         self.assertEqual((state["first_round"], state["result"]), (1, "READY #7"))
         self.assertTrue(state["started"])
+
+    def test_publish_pushes_the_gated_head(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual(s.pushed, ["h1"])
+
+    def test_a_pr_at_another_head_needs_human_and_writes_no_evidence(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"],
+                   pr_head="h9")
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: the PR head isn't the gated commit")
+        self.assertFalse((self.card / "evidence.json").exists())
+        self.assertEqual(self.state()["result"], line)
 
     def test_capture_failure_fails_the_round_and_feeds_the_implementer(self):
         s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], captures=["FAIL", "PASS"],
@@ -472,15 +489,18 @@ class FactoryGitHub(FakeGitHub):
 
     def __init__(self, cards=()):
         super().__init__(cards)
-        self.pushes: list[tuple[Path, str]] = []
+        self.pushes: list[tuple[Path, str, str]] = []
         self.created: list[tuple[str, str, str]] = []
         self.steps: list[tuple[str, str, int]] = []
 
     def git_env(self):
         return {}
 
-    def push(self, worktree, branch):
-        self.pushes.append((worktree, branch))
+    def push(self, worktree, branch, head):
+        self.pushes.append((worktree, branch, head))
+        pr = self.prs.get(branch)
+        if pr is not None and pr.state == "OPEN":
+            pr.head = head
 
     def create_pr(self, branch, title, body):
         self.created.append((branch, title, body))
@@ -543,7 +563,7 @@ class RunTest(unittest.TestCase):
         deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
         self.gh.issues[12].status = "Needs human"
         with self.assertRaisesRegex(loop.Refused, "^#12 is Needs human, not In progress$"):
-            deps.publish()
+            deps.publish("h1")
         self.assertEqual((self.gh.pushes, self.gh.created), ([], []))
 
     def test_refuses_a_card_that_was_never_picked_up(self):
@@ -659,18 +679,38 @@ class RunTest(unittest.TestCase):
     def test_publish_reuses_an_open_pr(self):
         card = self.pick_up()
         self.gh.prs[card.branch] = PullRequest(21, "u", "OPEN", "h1", "none")
-        pr = loop.publish(self.gh, card, card.worktree)
+        pr = loop.publish(self.gh, card, card.worktree, "h1")
         self.assertEqual(pr.number, 21)
-        self.assertEqual(self.gh.pushes, [(card.worktree, card.branch)])
+        self.assertEqual(self.gh.pushes, [(card.worktree, card.branch, "h1")])
         self.assertEqual(self.gh.created, [])
 
     def test_publish_opens_a_pr_when_none_is_open(self):
         card = self.pick_up(title="Old title")
         self.gh.prs[card.branch] = PullRequest(21, "u", "CLOSED", "h0", "none")
-        pr = loop.publish(self.gh, card, card.worktree)
+        pr = loop.publish(self.gh, card, card.worktree, "h1")
         self.assertEqual(pr.number, 30)
         self.assertEqual(self.gh.created, [(card.branch, "Old title",
                                             "Closes #12\n\nBuilt by the factory.")])
+
+    def test_publish_waits_for_the_pr_to_show_the_pushed_head(self):
+        card = self.pick_up()
+        stale = PullRequest(21, "u", "OPEN", "h0", "none")
+        fresh = PullRequest(21, "u", "OPEN", "h1", "none")
+        answers = [stale, stale, fresh]
+        self.gh.push = lambda worktree, branch, head: None
+        self.gh.pr_for_branch = lambda branch: answers.pop(0)
+        with mock.patch.object(loop.time, "sleep") as sleep:
+            pr = loop.publish(self.gh, card, card.worktree, "h1")
+        self.assertEqual(pr.head, "h1")
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_publish_gives_up_waiting_and_returns_the_pr_as_github_shows_it(self):
+        card = self.pick_up()
+        self.gh.push = lambda worktree, branch, head: None
+        self.gh.prs[card.branch] = PullRequest(21, "u", "OPEN", "h0", "none")
+        with mock.patch.object(loop.time, "sleep"):
+            pr = loop.publish(self.gh, card, card.worktree, "h1")
+        self.assertEqual(pr.head, "h0")
 
     def test_deps_run_workers_with_the_card_header_and_timeout(self):
         card = self.pick_up()

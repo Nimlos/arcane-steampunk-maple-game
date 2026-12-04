@@ -174,6 +174,14 @@ class WorkersTest(unittest.TestCase):
         self.assertNotIn(str(common / "refs/heads/card-branch"), deny)
         self.assertNotIn(str(common / "refs/heads"), deny)
 
+    def test_settings_deny_the_main_checkout_head_and_index(self):
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        _, common = gitx.git_dirs(self.wt)
+        for name in ("HEAD", "index"):
+            self.assertIn(str(common / name), s["sandbox"]["filesystem"]["denyWrite"])
+            for tool in ("Edit", "Write"):
+                self.assertIn(f"{tool}(/{common / name})", s["permissions"]["deny"])
+
     def test_settings_deny_the_submodule_git_dirs(self):
         s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
         _, common = gitx.git_dirs(self.wt)

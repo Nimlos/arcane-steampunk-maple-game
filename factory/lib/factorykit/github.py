@@ -354,9 +354,12 @@ class GitHub:
             "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential", *args,
         ], cwd=worktree, env={**self.git_env(), **gitx.pinned_env(worktree)})
 
-    def push(self, worktree: Path, branch: str) -> None:
-        """Push the branch as the factory account."""
-        self._git(worktree, "push", "origin", branch)
+    def push(self, worktree: Path, branch: str, head: str) -> None:
+        """Push the commit head to the remote branch as the factory account.
+
+        It pushes the checked sha, never the local branch ref, which a worker can move.
+        """
+        self._git(worktree, "push", "origin", f"{head}:refs/heads/{branch}")
 
     def fetch(self, worktree: Path, ref: str = "origin") -> None:
         """Fetch from the remote as the factory account."""
