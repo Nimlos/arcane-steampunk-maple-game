@@ -83,6 +83,20 @@ def guard_changes(card_dir: Path) -> list[str]:
     return sorted(p for p in before.keys() | now.keys() if before.get(p) != now.get(p))
 
 
+def guard_precheck(folder: Path, issue: int) -> None:
+    """Refuse the card when its git guard already tripped. Runs before any git command.
+
+    The baseline is sticky: the loop never rewrites it, so a planted hook stays caught.
+    """
+    if not (folder / "git-guard.json").exists():
+        return
+    changed = guard_changes(folder)
+    if changed:
+        raise Refused(
+            f"#{issue}: git config or hooks changed since the baseline: {', '.join(changed)}. "
+            f"Inspect them, then delete {folder / 'git-guard.json'} once the repo is clean.")
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -371,9 +385,10 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         implementer = board._implementer(cfg, found.labels)
         if implementer is None:
             raise Refused(f"#{issue} needs exactly one implementer label (implementer:<name>)")
+        guard_precheck(folder, issue)
         worktree = ensure_worktree(gh, cfg, card)
-        if not (resume and (folder / "git-guard.json").exists()):
-            guard_baseline(folder, worktree)  # A new attempt, or a resume that has no baseline.
+        if not (folder / "git-guard.json").exists():
+            guard_baseline(folder, worktree)
         deps = make_deps(gh, cfg, card, worktree, found.item_id)
         return run_loop(folder, implementer, cfg["max_rounds"], deps,
                         start=pick_start(folder), resume=resume)

@@ -595,9 +595,61 @@ class RunTest(unittest.TestCase):
         (worktree / "edit.txt").write_text("left behind")
         self.assertFalse(deps.clean())
 
+class GuardImplementTest(unittest.TestCase):
+    """loop.implement and the sticky baseline."""
 
-if __name__ == "__main__":
-    unittest.main()
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.repo = make_repo(self.tmp)
+        for name, value in (("JOBS", self.tmp / "jobs"), ("REPO", self.repo)):
+            p = mock.patch.object(config, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        self.gh = FakeGitHub([issue_card(status="In progress")])
+        self.card = board.pickup(self.gh, CFG, issue_card())
+        self.folder = board.card_dir(12)
+
+    def implement(self, resume=False):
+        with mock.patch.object(loop, "run_loop", return_value="READY #30"):
+            return loop.implement(self.gh, CFG, 12, resume=resume)
+
+    def plant(self):
+        _, common = gitx.git_dirs(self.card.worktree)
+        (common / "hooks" / "pre-push").write_text("#!/bin/sh\n")
+        return str(common / "hooks" / "pre-push")
+
+    def test_the_first_run_writes_the_baseline_after_the_worktree_exists(self):
+        self.assertFalse((self.folder / "git-guard.json").exists())
+        self.implement()
+        self.assertTrue((self.folder / "git-guard.json").exists())
+
+    def test_a_rerun_after_a_trip_is_refused_and_keeps_the_baseline(self):
+        self.implement()
+        planted = self.plant()
+        baseline = (self.folder / "git-guard.json").read_text()
+        for resume in (False, True):
+            with self.assertRaisesRegex(loop.Refused, "git-guard.json") as cm:
+                self.implement(resume=resume)
+            self.assertIn(planted, str(cm.exception))
+            self.assertEqual((self.folder / "git-guard.json").read_text(), baseline)
+
+    def test_the_precheck_runs_before_any_git_command(self):
+        self.implement()
+        fetched = list(self.gh.fetches)
+        self.plant()
+        with mock.patch.object(loop, "ensure_worktree") as ensure:
+            with self.assertRaises(loop.Refused):
+                self.implement()
+        ensure.assert_not_called()
+        self.assertEqual(self.gh.fetches, fetched)
+
+    def test_a_clean_rerun_keeps_the_baseline_file(self):
+        self.implement()
+        baseline = (self.folder / "git-guard.json").read_text()
+        self.implement()
+        self.assertEqual((self.folder / "git-guard.json").read_text(), baseline)
 
 
 class GuardFilesTest(unittest.TestCase):
@@ -630,3 +682,7 @@ class GuardFilesTest(unittest.TestCase):
         loop.guard_baseline(self.card, self.repo)
         with mock.patch.object(gitx, "git", side_effect=AssertionError("ran git")):
             self.assertEqual(loop.guard_changes(self.card), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

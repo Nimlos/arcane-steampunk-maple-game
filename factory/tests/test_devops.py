@@ -328,6 +328,19 @@ class RunDevopsTest(unittest.TestCase):
         self.assertEqual(list(self.folder.glob("devops-*")), [])
         self.assertFalse((self.folder / "run.lock").exists())
 
+    def test_refuses_a_card_whose_git_guard_tripped_before_any_git_command(self):
+        card, worktree, head = self.built_card()
+        loop.guard_baseline(self.folder, worktree)
+        git_dir, common = gitx.git_dirs(worktree)
+        planted = common / "hooks" / "pre-push"
+        planted.write_text("#!/bin/sh\n")
+        code, out, err = self.run_main("devops", "12")
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn(str(planted), err)
+        self.assertIn("git-guard.json", err)
+        self.assertEqual((self.gh.fetches, self.gh.pushes, self.gh.merges), ([], [], []))
+        self.assertFalse((self.folder / "run.lock").exists())
+
     def test_refuses_a_live_lock(self):
         board.pickup(self.gh, CFG, issue_card())
         (self.folder / "run.lock").write_text(str(os.getpid()))

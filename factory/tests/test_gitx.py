@@ -110,11 +110,6 @@ class GitxTest(unittest.TestCase):
             gitx.git(self.repo, "rev-parse", "nope-ref")
         gitx.git(self.repo, "rev-parse", "nope-ref", check=False)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class GuardSnapshotTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -170,6 +165,14 @@ class GuardSnapshotTest(unittest.TestCase):
         secret.write_text("two")  # the file behind the link isn't followed
         self.assertEqual(before, self.snap())
 
+    def test_guard_snapshot_sees_chmod_x_on_an_existing_hook(self):
+        hook = (self.repo / ".git" / "hooks").resolve() / "pre-push"
+        hook.write_text("#!/bin/sh\n")
+        hook.chmod(0o644)
+        before = self.snap()
+        hook.chmod(0o755)
+        self.assertNotEqual(before, self.snap())
+
     def test_guard_snapshot_marks_an_unreadable_folder(self):
         hooks = (self.repo / ".git" / "hooks").resolve()
         before = self.snap()
@@ -180,3 +183,7 @@ class GuardSnapshotTest(unittest.TestCase):
         after = self.snap()
         self.assertNotEqual(before, after)
         self.assertEqual(after[str(hooks)], "unreadable")
+
+
+if __name__ == "__main__":
+    unittest.main()

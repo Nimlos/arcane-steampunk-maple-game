@@ -167,6 +167,7 @@ def run(gh: GitHub, cfg: dict, issue: int) -> str:
             line = f"NEEDS-HUMAN: no evidence for #{issue}; run implement first"
             write_note(folder, board.next_number(folder, "devops"), line)
             return line
+        loop.guard_precheck(folder, issue)
         if card.worktree.is_dir():
             gh.fetch(card.worktree)
             worktree = card.worktree

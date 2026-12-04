@@ -29,15 +29,16 @@ def git_dirs(worktree: Path) -> tuple[Path, Path]:
 
 
 def _hash_file(path: Path) -> str:
-    """The sha256 of a file's bytes; a link is its target text, never the file behind it."""
+    """"<mode>:<sha256>" of a file; a link is its target text, never the file behind it."""
     if path.is_symlink():
         return "symlink:" + os.readlink(path)
     try:
         digest = hashlib.sha256()
         with open(path, "rb") as f:
+            mode = os.fstat(f.fileno()).st_mode
             for block in iter(lambda: f.read(1 << 16), b""):
                 digest.update(block)
-        return digest.hexdigest()
+        return f"{mode:o}:{digest.hexdigest()}"
     except OSError:
         return "unreadable"
 
@@ -50,7 +51,7 @@ def _hash_tree(root: Path, found: dict[str, str]) -> None:
         return
 
     def unreadable(error: OSError) -> None:
-        found[str(error.filename)] = "unreadable"
+        found[str(error.filename or root)] = "unreadable"
 
     for folder, dirs, files in os.walk(root, onerror=unreadable, followlinks=False):
         for name in files + dirs:
