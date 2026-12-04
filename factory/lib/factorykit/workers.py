@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, gitx
+from . import config, gitx, sandbox
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -85,6 +85,22 @@ def worker_go_env(card_dir: Path) -> dict:
     }
 
 
+def download_modules(worktree: Path, card_dir: Path) -> str:
+    """Fill the worker's module cache before it starts, unsandboxed: it runs no repo code.
+
+    The worker's sandbox reaches proxy.golang.org, which serves module zips by redirect to
+    storage.googleapis.com, a host the worker can't reach. So the worker builds with the
+    modules its go.mod files already require, and can't download a new one.
+    Returns the log; a failure is logged, never raised, and the worker still runs.
+    """
+    try:
+        code, log = sandbox.download_modules(
+            worktree, worker_dir(card_dir) / "cache", goflags="-mod=readonly -modcacherw")
+    except (OSError, subprocess.CalledProcessError) as e:
+        return f"== go mod download failed: {e}\n"
+    return log + (f"== go mod download exit {code}\n" if code else "")
+
+
 def _rule_path(path: Path) -> str:
     """An absolute path in a permission rule: a leading //."""
     return "/" + str(path)
@@ -99,7 +115,15 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     guarded += [git_dir / n for n in gitx.GUARDED_WORKTREE]
     # The gate diffs against origin/<base>: workers can't move the remote refs or the base branch.
     guarded += [common / n for n in gitx.GUARDED_REFS]
-    guarded.append(common / "refs" / "heads" / config.load()["base_branch"])
+    base = config.load()["base_branch"]
+    guarded.append(common / "refs" / "heads" / base)
+    # git appends to the reflog while it holds the lock, before it renames the lock onto the
+    # ref: deny the lock so a refused update leaves no reflog entry, and the reflog itself.
+    guarded.append(common / "refs" / "heads" / f"{base}.lock")
+    guarded.append(common / "logs" / "refs" / "heads" / base)
+    # Every other worktree's git dir: its commondir or config could point the factory's
+    # or the owner's git at a config the worker wrote.
+    guarded += [common / "worktrees" / "*" / n for n in gitx.GUARDED_WORKTREE]
     guarded.append(worktree / ".git")  # The pointer file a linked worktree's git follows.
     deny = settings.setdefault("permissions", {}).setdefault("deny", [])
     deny.append(f"Read({_rule_path(judge)}/**)")
@@ -254,6 +278,7 @@ def run_worker(
     outbox.mkdir(parents=True)
     for sub in ("go-build", "mod"):
         (worker_dir(card_dir) / "cache" / sub).mkdir(parents=True, exist_ok=True)
+    downloads = download_modules(worktree, card_dir)
     result = outbox / out.name
     prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -265,7 +290,8 @@ def run_worker(
         {**worker_env(os.environ, card_dir), **worker_go_env(card_dir)}, timeout,
     )
     seconds = round(time.monotonic() - t0, 1)
-    out.with_suffix(".run.log").write_text(f"== stdout\n{stdout}\n== stderr\n{stderr}")
+    out.with_suffix(".run.log").write_text(
+        f"{downloads}== stdout\n{stdout}\n== stderr\n{stderr}")
     # A stopped worker's file may be half written. Never follow a symlink.
     data = None if code == -1 else _read_result(worker_dir(card_dir), outbox, result)
     if data is not None:

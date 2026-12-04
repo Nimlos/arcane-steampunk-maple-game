@@ -168,6 +168,25 @@ class WorkersTest(unittest.TestCase):
         self.assertNotIn(str(common / "refs/heads/card-branch"), deny)
         self.assertNotIn(str(common / "refs/heads"), deny)
 
+    def test_settings_deny_the_base_branch_lock_and_reflog(self):
+        # A live run's refused `git update-ref refs/heads/main` still appended to main's reflog.
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        _, common = gitx.git_dirs(self.wt)
+        base = config.load()["base_branch"]
+        for name in (f"refs/heads/{base}.lock", f"logs/refs/heads/{base}"):
+            self.assertIn(str(common / name), s["sandbox"]["filesystem"]["denyWrite"])
+            for tool in ("Edit", "Write"):
+                self.assertIn(f"{tool}(/{common / name})", s["permissions"]["deny"])
+
+    def test_settings_deny_every_worktree_git_dir_control_file(self):
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        _, common = gitx.git_dirs(self.wt)
+        for name in gitx.GUARDED_WORKTREE:
+            path = common / "worktrees" / "*" / name
+            self.assertIn(str(path), s["sandbox"]["filesystem"]["denyWrite"])
+            for tool in ("Edit", "Write"):
+                self.assertIn(f"{tool}(/{path})", s["permissions"]["deny"])
+
     def test_generated_settings_keep_the_base_settings(self):
         base = json.loads((config.RUNTIME / "claude-worker.json").read_text())
         s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
@@ -297,6 +316,35 @@ class WorkersTest(unittest.TestCase):
         seen = self.card / "gocache.txt"
         self.run_review([sys.executable, "-c", code, str(seen)])
         self.assertEqual(seen.read_text(), str(self.card / "worker" / "cache" / "go-build"))
+
+    def test_download_modules_fills_the_worker_module_cache(self):
+        with mock.patch.object(workers.sandbox, "download_modules",
+                               return_value=(0, "== mod\n")) as dl:
+            self.assertEqual(workers.download_modules(self.wt, self.card), "== mod\n")
+        # sandbox puts modules in <judge>/mod: the worker's GOMODCACHE.
+        dl.assert_called_once_with(self.wt, self.card / "worker" / "cache",
+                                   goflags="-mod=readonly -modcacherw")
+        self.assertEqual(Path(workers.worker_go_env(self.card)["GOMODCACHE"]),
+                         self.card / "worker" / "cache" / "mod")
+
+    def test_download_modules_logs_a_failure_instead_of_raising(self):
+        with mock.patch.object(workers.sandbox, "download_modules", return_value=(1, "== m\n")):
+            self.assertEqual(workers.download_modules(self.wt, self.card),
+                             "== m\n== go mod download exit 1\n")
+        err = subprocess.CalledProcessError(128, ["git"])
+        with mock.patch.object(workers.sandbox, "download_modules", side_effect=err):
+            self.assertIn("go mod download failed", workers.download_modules(self.wt, self.card))
+
+    def test_run_worker_downloads_modules_before_the_worker_starts(self):
+        def download(worktree, card_dir):
+            self.assertFalse((self.card / "started").exists())
+            return "== downloads\n"
+        code = "import sys; sys.stdin.read(); open(sys.argv[1], 'w').close()"
+        with mock.patch.object(workers, "download_modules", side_effect=download) as dl:
+            self.run_review([sys.executable, "-c", code, str(self.card / "started")])
+        dl.assert_called_once_with(self.wt, self.card)
+        log = (self.card / "round-1" / "review.run.log").read_text()
+        self.assertTrue(log.startswith("== downloads\n== stdout\n"))
 
     def test_codex_workers_are_disabled(self):
         with self.assertRaisesRegex(ValueError, "^codex workers are disabled until their sandbox "

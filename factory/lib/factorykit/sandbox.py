@@ -92,13 +92,14 @@ def go_modules(worktree: Path) -> list[Path]:
     return sorted({(worktree / line).parent for line in out.splitlines() if line})
 
 
-def download_modules(worktree: Path, judge: Path) -> tuple[int, str]:
-    """go mod download in each module, unsandboxed (it runs no repo code).
+def download_modules(worktree: Path, judge: Path,
+                     goflags: str = "-mod=readonly") -> tuple[int, str]:
+    """go mod download in each module into judge/mod, unsandboxed (it runs no repo code).
 
     Returns the first non-zero exit code (or 0) and the combined log.
     """
     env = _base_env(os.environ, judge)
-    env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": "-mod=readonly"})
+    env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": goflags})
     code, log = 0, ""
     for module in go_modules(worktree):
         done = subprocess.run(
