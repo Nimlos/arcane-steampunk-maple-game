@@ -38,7 +38,9 @@ write.
    enough.
 5. Any other input: your own `review.md` from the last round (check that each
    finding was fixed), or a `feedback-<k>.md` with the owner's words on the card
-   (the branch should follow them where they differ from the issue).
+   (the branch should follow them where they differ from the issue), or a
+   `devops-<k>.md` whose first line says why DevOps sent the card back, such as
+   `RECHECK: the sync changed the PR's diff`. Review the whole branch as it is now.
 
 ## Checklist
 
@@ -72,7 +74,7 @@ sections only when the diff touches that surface.
 
   ```sh
   cd <Worktree> && go list -deps ./internal/... | grep '^github.com/hajimehoshi/ebiten'
-  cd <Worktree> && grep -rn 'hajimehoshi/ebiten' internal/
+  cd <Worktree> && grep -rn '"github.com/hajimehoshi/ebiten' internal/
   ```
 
   Both must print nothing. Any line is a finding. When `go list` says the pattern
@@ -95,13 +97,14 @@ sections only when the diff touches that surface.
 
 ### UI: when the diff draws anything
 
-- The game renders at 640x360 and scales up by whole numbers, with nearest
-  filtering and whole-pixel positions. Nothing is blurred. See
+You see code, not frames: the verifier judges what the screen shows. Check the
+drawing code:
+
+- `Layout` keeps a 640x360 logical screen, and the final image scales up by a
+  whole number. See
   `.claude/skills/avoiding-blurry-ebitengine-rendering/SKILL.md`.
-- Screens, menus, and the HUD use colors from `assets/palette.lua`. Gray-box
-  placeholders are fine on a card that puts art out of scope.
-- Nothing clips at the screen edge, and text is readable at 1280x720 handheld and
-  1920x1080 docked.
+- Scaled images use nearest filtering, and drawing positions are whole pixels.
+- `Draw` reads logic state and changes none of it.
 - Sprites, tiles, and gear belong to the artist's reviewer, not you.
 
 ### UX: when the diff changes controls, flow, menus, or text the player reads
@@ -125,12 +128,16 @@ sections only when the diff touches that surface.
 ## Escalate
 
 Some changes need the owner even when the code is fine. When the branch does one
-of these, write `NEEDS-HUMAN: <rule>` instead of `PASS`, unless the card approves
-that exact change (see below):
+of these and the card doesn't approve that exact change (see below), write
+`NEEDS-HUMAN: <rule>` when the branch needs the change to meet the card, and
+`CHANGES` asking for its removal when it doesn't. Rules 5, 6, and 7 always
+escalate: a later commit that removes the change leaves it in the branch's
+history.
 
 1. It adds, removes, or changes the version of a dependency: a Go module in
-   `go.mod`, a Python or npm package, copied third-party code, or the
-   `tools/pixelaite` submodule pointer.
+   `go.mod`, a Python or npm package, copied third-party code, the
+   `tools/pixelaite` submodule pointer, or third-party art, fonts, or anything
+   else whose license must be checked.
 2. It settles something `docs/vision.md` marks **Open** or **Proposal**, or
    changes something it marks **Decided**. Read `docs/vision.md` itself. Today
    its Proposals include gamepad-first input, and a simulation kept apart from
@@ -160,13 +167,13 @@ to the next `> ## ` heading. For each change that hits a rule:
 - **It matches a listed decision exactly**: that rule passes. "Add Ebitengine
   v2.10.6" covers `github.com/hajimehoshi/ebiten/v2 v2.10.6` in `go.mod`, and the
   indirect modules `go mod tidy` adds with it.
-- **Anything else** is `NEEDS-HUMAN: <rule>`: a different version of a listed
-  dependency, a dependency the list doesn't name, or a Proposal it doesn't quote.
+- **Anything else** isn't approved: a different version of a listed dependency, a
+  dependency the list doesn't name, or a Proposal it doesn't quote.
 - **The section is missing**: the card approves nothing.
 
-When the branch doesn't need the unapproved change, such as an unused dependency,
-write `CHANGES` and ask for its removal. Escalate when the card can't be met
-without it. Don't escalate to be safe: the owner should get a real decision, not
+An unapproved change is `NEEDS-HUMAN: <rule>` when the card can't be met without
+it, and `CHANGES` asking for its removal when it can, such as an unused
+dependency. Rules 5, 6, and 7 always escalate. Don't escalate to be safe: the owner should get a real decision, not
 a second review.
 
 ## Write review.md
@@ -175,9 +182,11 @@ Write your result file at the path the prompt gives. Its first line is the bare
 verdict, with no Markdown:
 
 - `NEEDS-HUMAN: <rule>: <what in the diff hits it>` when a rule in
-  [Escalate](#escalate) hits and the card doesn't approve it.
+  [Escalate](#escalate) hits, the card doesn't approve the change, and the branch
+  needs it to meet the card, or whenever rule 5, 6, or 7 hits.
 - `CHANGES` when there is any finding: a bug, a criterion gap, a broken game
-  contract, a weakened test, or a clear convention break.
+  contract, a weakened test, a clear convention break, or an unapproved change
+  the branch doesn't need.
 - `PASS` otherwise.
 
 ```markdown

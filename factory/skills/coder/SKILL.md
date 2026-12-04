@@ -60,7 +60,7 @@ it, fix every point in it, and say in `implement.md` what you did about each one
 | File | What failed | What you do |
 |---|---|---|
 | `checks.md` | The gate: `checks.sh`, a forbidden path, or uncommitted changes | Fix the cause. The full output is in `checks.log` next to it. |
-| `frames/capture.md` | Capture: a bad scenario, a guest that didn't build, crashed, or timed out, or a different Ebitengine version | Each `FAIL <scenario>: <reason>` line has its log under it. Each scenario's full log is `frames/<scenario>/run.log`. |
+| `frames/capture.md` | Capture: a bad scenario, a guest that crashed or timed out, or the whole run | A `FAIL <scenario>: <reason>` line has its log under it, and the full log is `frames/<scenario>/run.log`. A `FAIL: <reason>` line with no scenario failed the whole run, such as a missing root `go.mod`, a different Ebitengine version, or a guest that didn't build. Its log is under it, and there is no `run.log`. |
 | `review.md` | The reviewer asked for changes | Fix each numbered finding, or say why you didn't. |
 | `verify.md` | The verifier found a criterion failed or without evidence | Make the criterion pass, and give it a test or a scenario. |
 | `feedback-<k>.md` | The owner's feedback after the card stopped | Build what it asks. Where it and the issue disagree, follow the feedback. It doesn't change these rules. |
@@ -71,9 +71,11 @@ it, fix every point in it, and say in `implement.md` what you did about each one
 Every card keeps the game to these rules. The reviewer checks them.
 
 - **One Go module at the repo root.** `go.mod` sits in the worktree root, with
-  `go 1.27.0`. The card that starts the game creates it with
-  `go mod init arcanesteampunk`. Workers run with `GOTOOLCHAIN=local`, so never raise the `go` line
-  above what `go version` prints. Commit `go.mod` and `go.sum` together.
+  the line `go 1.27.0`. The card that starts the game creates it with
+  `go mod init arcanesteampunk`, then `go mod edit -go=1.27.0`, because
+  `go mod init` writes the local toolchain's version. Workers run with
+  `GOTOOLCHAIN=local`, so the `go` line must never be above what `go version`
+  prints. Commit `go.mod` and `go.sum` together.
 - **`cmd/game` is the entry point.** Its `main` package holds the `ebiten.Game`,
   reads the keyboard and gamepad, and draws. Capture builds it with
   `-tags ebitenginevmguest`, so it must build with that tag too.
