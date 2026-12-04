@@ -1,0 +1,11 @@
+{
+  "criterion": "The square moves right while ArrowRight is held",
+  "screen": [320, 180],
+  "steps": [
+    {"advance": 5},
+    {"snapshot": "start"},
+    {"press": "key:ArrowRight"},
+    {"advance": 30},
+    {"snapshot": "moved"}
+  ]
+}

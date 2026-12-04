@@ -5,6 +5,8 @@ factory's scripts push and open PRs.
 """
 import json
 import os
+import shutil
+import stat
 import signal
 import subprocess
 import time
@@ -12,6 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import config, gitx, sandbox
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -66,6 +69,102 @@ def worker_env(base: dict, card_dir: Path) -> dict:
     return env
 
 
+def worker_dir(card_dir: Path) -> Path:
+    """The worker's private folder: out/ for its result, cache/ for its Go cache."""
+    return card_dir / "worker"
+
+
+def worker_go_env(card_dir: Path) -> dict:
+    """Go settings that point the worker at its own cache, so it can't poison the judge's.
+
+    GOPATH too: go get verifies new modules against sum.golang.org and keeps that
+    checksum database under GOPATH/pkg/sumdb, which must be writable.
+    """
+    cache = worker_dir(card_dir) / "cache"
+    return {
+        "GOCACHE": str(cache / "go-build"),
+        "GOMODCACHE": str(cache / "mod"),
+        "GOPATH": str(cache / "gopath"),
+        "GOFLAGS": "-modcacherw",
+        "GOTOOLCHAIN": "local",
+    }
+
+
+# The trusted module whose downloads seed every worker's cache: factory code from this
+# checkout, never a worktree's copy. It requires Ebitengine.
+SEED_MODULE = config.FACTORY / "capture"
+WORKER_GOFLAGS = "-mod=readonly -modcacherw"
+
+
+def download_modules(worktree: Path, card_dir: Path) -> str:
+    """Fill the worker's module cache before it starts, unsandboxed: it runs no repo code.
+
+    The worker's sandbox reaches proxy.golang.org, which serves module zips by redirect to
+    storage.googleapis.com, a host the worker can't reach. So the worker builds with the
+    modules its go.mod files already require, plus SEED_MODULE's (Ebitengine and its
+    dependencies), which a worker can add with go get. It can't download any other module.
+    Returns the log; a failure is logged, never raised, and the worker still runs.
+    """
+    cache = worker_dir(card_dir) / "cache"
+    log = ""
+    for what, download in (
+        ("seed", lambda: sandbox.download_in([SEED_MODULE], cache, goflags=WORKER_GOFLAGS)),
+        ("worktree", lambda: sandbox.download_modules(worktree, cache, goflags=WORKER_GOFLAGS)),
+    ):
+        try:
+            code, out = download()
+        except (OSError, subprocess.CalledProcessError) as e:
+            log += f"== {what} go mod download failed: {e}\n"
+            continue
+        log += out + (f"== {what} go mod download exit {code}\n" if code else "")
+    return log
+
+
+def _rule_path(path: Path) -> str:
+    """An absolute path in a permission rule: a leading //."""
+    return "/" + str(path)
+
+
+def worker_settings(card_dir: Path, worktree: Path) -> Path:
+    """Write the run's settings: the base worker settings plus denies for the judge cache and git."""
+    settings = json.loads((RUNTIME / "claude-worker.json").read_text())
+    git_dir, common = gitx.git_dirs(worktree)
+    judge = card_dir / "judge"
+    guarded = [common / n for n in gitx.GUARDED_COMMON]
+    guarded += [git_dir / n for n in gitx.GUARDED_WORKTREE]
+    # The gate diffs against origin/<base>: workers can't move the remote refs or the base branch.
+    guarded += [common / n for n in gitx.GUARDED_REFS]
+    base = config.load()["base_branch"]
+    guarded.append(common / "refs" / "heads" / base)
+    # git appends to the reflog while it holds the lock, before it renames the lock onto the
+    # ref: deny the lock so a refused update leaves no reflog entry, and the reflog itself.
+    guarded.append(common / "refs" / "heads" / f"{base}.lock")
+    guarded.append(common / "logs" / "refs" / "heads" / base)
+    # Every other worktree's git dir: its commondir or config could point the factory's
+    # or the owner's git at a config the worker wrote.
+    guarded += [common / "worktrees" / "*" / n for n in gitx.GUARDED_WORKTREE]
+    guarded.append(worktree / ".git")  # The pointer file a linked worktree's git follows.
+    # The main checkout's HEAD and index: the owner's, never a worker's to move.
+    guarded += [common / "HEAD", common / "index"]
+    # Submodule git dirs: the owner's git status in the main checkout reads their config.
+    # Factory worktrees never init submodules.
+    guarded.append(common / "modules")
+    deny = settings.setdefault("permissions", {}).setdefault("deny", [])
+    deny.append(f"Read({_rule_path(judge)}/**)")
+    fs = settings.setdefault("sandbox", {}).setdefault("filesystem", {})
+    fs.setdefault("denyRead", []).append(str(judge))
+    fs.setdefault("denyWrite", [])
+    for path in guarded:
+        fs["denyWrite"].append(str(path))
+        for tool in ("Edit", "Write"):
+            deny.append(f"{tool}({_rule_path(path)})")
+            if path.name in ("hooks", "info", "modules"):
+                deny.append(f"{tool}({_rule_path(path)}/**)")
+    out = card_dir / "worker-settings.json"
+    out.write_text(json.dumps(settings, indent=2) + "\n")
+    return out
+
+
 def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
     """The Codex argv. Unused: its sandbox can read gh configs and reach any host."""
     return [
@@ -78,13 +177,16 @@ def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
 
 
 def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
-    """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin."""
+    """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin.
+
+    Side effect: writes card_dir/worker-settings.json, so card_dir must exist.
+    """
     if role.runtime == "claude":
         return [
             "claude", "-p", "--model", role.model, "--effort", role.effort,
             "--output-format", "json", "--permission-mode", "dontAsk",
-            "--settings", str(RUNTIME / "claude-worker.json"),
-            "--add-dir", str(card_dir),
+            "--settings", str(worker_settings(card_dir, worktree)),
+            "--add-dir", str(worker_dir(card_dir)),
         ]
     if role.runtime == "codex":
         raise ValueError("codex workers are disabled until their sandbox denies credential "
@@ -141,6 +243,46 @@ def _run(argv: list[str], prompt: str, cwd: Path, env: dict,
             raise
 
 
+MAX_RESULT_BYTES = 1024 * 1024
+
+
+def _force_remove(outbox: Path) -> None:
+    """Remove the outbox tree, even folders the worker made unreadable or unwritable."""
+    def fix(func, path, _exc):
+        os.chmod(Path(path).parent, 0o700)
+        os.chmod(path, 0o700)
+        func(path)
+    if outbox.is_symlink():
+        outbox.unlink()
+    elif outbox.exists():
+        for root, dirs, _files in os.walk(outbox):
+            for d in dirs:
+                p = Path(root, d)
+                if not p.is_symlink():
+                    os.chmod(p, 0o700)
+        os.chmod(outbox, 0o700)
+        shutil.rmtree(outbox, onerror=fix)
+
+
+def _read_result(worker: Path, outbox: Path, result: Path) -> bytes | None:
+    """The result's bytes, or None unless it is a small regular file in the real outbox."""
+    for d in (worker, outbox):
+        if d.is_symlink() or not d.is_dir():
+            return None
+    if result.parent.resolve() != outbox.resolve():
+        return None
+    try:
+        fd = os.open(result, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_RESULT_BYTES:
+            return None
+        data = f.read(MAX_RESULT_BYTES + 1)
+    return data if len(data) <= MAX_RESULT_BYTES else None
+
+
 def run_worker(
     role: Role,
     kind: str,
@@ -155,19 +297,32 @@ def run_worker(
 
     A worker still running after timeout seconds is stopped: exit code -1, no verdict.
     """
-    prompt = build_prompt(role, header, inputs, out, VERDICTS[kind])
+    outbox = worker_dir(card_dir) / "out"
+    _force_remove(outbox)  # The result must come from this run.
+    outbox.mkdir(parents=True)
+    cache = worker_dir(card_dir) / "cache"
+    if cache.is_symlink():  # A worker can swap its cache for a link: never write through it.
+        cache.unlink()
+    for sub in ("go-build", "mod", "gopath"):
+        (cache / sub).mkdir(parents=True, exist_ok=True)
+    downloads = download_modules(worktree, card_dir)
+    result = outbox / out.name
+    prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.unlink(missing_ok=True)  # The verdict must come from this run.
+    out.unlink(missing_ok=True)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     t0 = time.monotonic()
     code, stdout, stderr = _run(
-        command(role, worktree, card_dir), prompt, worktree, worker_env(os.environ, card_dir),
-        timeout,
+        command(role, worktree, card_dir), prompt, worktree,
+        {**worker_env(os.environ, card_dir), **worker_go_env(card_dir)}, timeout,
     )
     seconds = round(time.monotonic() - t0, 1)
-    out.with_suffix(".run.log").write_text(f"== stdout\n{stdout}\n== stderr\n{stderr}")
-    if code == -1:
-        out.unlink(missing_ok=True)  # A stopped worker's file may be half written.
+    out.with_suffix(".run.log").write_text(
+        f"{downloads}== stdout\n{stdout}\n== stderr\n{stderr}")
+    # A stopped worker's file may be half written. Never follow a symlink.
+    data = None if code == -1 else _read_result(worker_dir(card_dir), outbox, result)
+    if data is not None:
+        out.write_bytes(data)
     first_line = ""
     if out.is_file():
         lines = out.read_text().splitlines()

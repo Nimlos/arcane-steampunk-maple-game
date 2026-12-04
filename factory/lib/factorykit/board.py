@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, gitx, rules
+from . import config, gitx, rules, sandbox
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -30,6 +30,31 @@ class Card:
 def card_dir(issue: int) -> Path:
     """The card's folder under factory/jobs/."""
     return config.JOBS / str(issue)
+
+
+def judge_dir(issue: int) -> Path:
+    """The card's judge folder: Go caches and scratch space for the gate's sandbox."""
+    return card_dir(issue) / "judge"
+
+
+_JUDGE_NAME = re.compile(r"^(round|devops)-[0-9]+$")
+
+
+def fresh_judge(issue: int, name: str) -> Path:
+    """An empty judge_dir/<name> for one judging run, round-<n> or devops-<k>.
+
+    Every earlier judge folder is removed first, so no cache that branch code wrote is
+    reused by a later run, and disk use stays bounded. The run's gate and capture share it.
+    """
+    if not _JUDGE_NAME.match(name):
+        raise ValueError(f"bad judge folder name '{name}'")
+    root = judge_dir(issue)
+    root.mkdir(parents=True, exist_ok=True)
+    for old in root.iterdir():
+        sandbox.remove_tree(old)
+    folder = root / name
+    folder.mkdir()
+    return folder
 
 
 def slugify(title: str) -> str:
@@ -126,10 +151,19 @@ def evidence_ok(evidence) -> bool:
 
 def _evidence_current(gh: GitHub, cfg: dict, issue: int, card: Card | None,
                       pr: PullRequest | None) -> bool:
-    """evidence.json's patch id equals the PR head's, against origin/<base>, after a fetch."""
+    """evidence.json's patch id equals the PR head's, against origin/<base>, after a fetch.
+
+    A tripped git guard makes it False without any git command: git could follow a planted
+    hook or pointer. Otherwise git runs pinned to the baseline's git dir.
+    """
     evidence = _read_json(card_dir(issue) / "evidence.json")
     if pr is None or card is None or not evidence_ok(evidence) or not card.worktree.is_dir():
         return False
+    guard = card_dir(issue) / "git-guard.json"
+    if guard.exists():
+        if gitx.guard_changes(guard):
+            return False
+        gitx.pin_from_guard(guard)
     gh.fetch(card.worktree)
     try:
         return gitx.patch_id(card.worktree, f"origin/{cfg['base_branch']}", pr.head) \
@@ -197,6 +231,23 @@ def gather(gh: GitHub, cfg: dict, issue: int, reason_given: bool = False,
 
 def _quote(text: str) -> str:
     return "\n".join("> " + line for line in (text.strip() or "(empty)").splitlines())
+
+
+DECISIONS_HEADING = "## Decisions this card makes"
+
+
+def decisions(issue_md: str) -> list[str]:
+    """The bullets under the quoted decisions heading in issue.md, up to the next quoted ## heading."""
+    found, inside = [], False
+    for line in issue_md.splitlines():
+        if not line.startswith(">"):
+            continue
+        text = line[1:].strip()
+        if text.startswith("## "):
+            inside = text == DECISIONS_HEADING
+        elif inside and text[:2] in ("- ", "* ") and text[2:].strip():
+            found.append(text[2:].strip())
+    return found
 
 
 def pickup(gh: GitHub, cfg: dict, issue: IssueCard) -> Card:
@@ -457,6 +508,11 @@ def main(argv: list[str], gh: GitHub | None = None, stdin=None, stdout=None, std
             reason = stdin.read() if args.status in ("Needs human", "Backlog") else None
             move(gh, cfg, args.issue, args.status, reason)
             print(f"#{args.issue} moved to {args.status}", file=stdout)
+            if args.status == "Done":
+                issue_md = card_dir(args.issue) / "issue.md"
+                if issue_md.is_file():
+                    for text in decisions(issue_md.read_text()):
+                        print(f"decision: {text}", file=stdout)
         elif args.cmd == "feedback":
             print(feedback(gh, args.issue, stdin.read()), file=stdout)
         elif args.cmd == "watch":

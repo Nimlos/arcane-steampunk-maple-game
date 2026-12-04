@@ -309,6 +309,23 @@ class EvidenceTest(BoardTest):
         self.assertTrue(board.gather(self.fake, CFG, 12).evidence_current)
         self.assertEqual(self.fake.fetches, [self.wt])
 
+    def test_evidence_after_a_guard_trip_is_not_current_and_nothing_is_fetched(self):
+        from factorykit import loop
+        self.addCleanup(gitx._PINNED.clear)
+        self.write_evidence(self.patch)
+        loop.guard_baseline(board.card_dir(12), self.wt)
+        (self.wt / ".git" / "hooks" / "pre-push").write_text("#!/bin/sh\n")
+        self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
+        self.assertEqual(self.fake.fetches, [])
+
+    def test_evidence_with_an_untripped_guard_pins_the_worktree(self):
+        from factorykit import loop
+        self.addCleanup(gitx._PINNED.clear)
+        self.write_evidence(self.patch)
+        loop.guard_baseline(board.card_dir(12), self.wt)
+        self.assertTrue(board.gather(self.fake, CFG, 12).evidence_current)
+        self.assertIn("GIT_DIR", gitx.pinned_env(self.wt))
+
     def test_evidence_for_another_diff_is_stale(self):
         self.write_evidence("0" * 40)
         self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
@@ -323,6 +340,21 @@ class EvidenceTest(BoardTest):
             with self.subTest(evidence=evidence):
                 path.write_text(json.dumps(evidence))
                 self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
+
+
+class JudgeTest(BoardTest):
+    def test_fresh_judge_is_empty_and_the_only_judge_folder(self):
+        old = board.judge_dir(12) / "round-1"
+        (old / "mod" / "m@v1").mkdir(parents=True)
+        (old / "mod" / "m@v1" / "go.mod").write_text("module m\n")
+        (old / "mod" / "m@v1").chmod(0o555)  # go mod download leaves read-only folders
+        same = board.judge_dir(12) / "round-2"
+        same.mkdir()
+        (same / "planted").write_text("x")
+        fresh = board.fresh_judge(12, "round-2")
+        self.assertEqual(fresh, board.judge_dir(12) / "round-2")
+        self.assertEqual(list(fresh.iterdir()), [])
+        self.assertEqual([p.name for p in board.judge_dir(12).iterdir()], ["round-2"])
 
 
 class MoveTest(BoardTest):
@@ -415,6 +447,43 @@ class QueueTest(BoardTest):
     def test_cli_queue(self):
         code, out, _ = self.run_main("queue")
         self.assertEqual((code, out), (0, "start  12  Ready  implementer:coder\n"))
+
+
+ISSUE_MD = ("# Issue #21: x\n\n## Body\n\n> ## Summary\n> s\n>\n> ## Decisions this card makes\n"
+            "> - Add Ebitengine v2.10.6.\n> * Settles: \"gamepad first\".\n>\n> ## Acceptance criteria\n> - [ ] a\n")
+
+
+class DecisionsTest(BoardTest):
+    def merged_card(self):
+        card = board.pickup(self.fake, CFG, self.fake.issues[12])
+        self.fake.prs[card.branch] = PullRequest(7, "u", "MERGED", "abc", "pass")
+        self.fake.issues[12].status = "Merging"
+
+    def test_decisions_reads_the_section(self):
+        self.assertEqual(board.decisions(ISSUE_MD), ["Add Ebitengine v2.10.6.", 'Settles: "gamepad first".'])
+
+    def test_decisions_without_the_section_is_empty(self):
+        self.assertEqual(board.decisions("# Issue\n\n> ## Summary\n> s\n"), [])
+
+    def test_decisions_survive_pickup_quoting(self):
+        body = "## Summary\ns\n\n## Decisions this card makes\n- Add X 1.0.\n\n## Acceptance criteria\n- [ ] a"
+        self.fake.issues[12].body = body
+        board.pickup(self.fake, CFG, self.fake.issues[12])
+        self.assertEqual(board.decisions((board.card_dir(12) / "issue.md").read_text()), ["Add X 1.0."])
+
+    def test_move_to_done_prints_the_decisions(self):
+        self.merged_card()
+        (board.card_dir(12) / "issue.md").write_text(ISSUE_MD)
+        code, out, _ = self.run_main("move", "12", "Done")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["#12 moved to Done", "decision: Add Ebitengine v2.10.6.",
+                                            'decision: Settles: "gamepad first".'])
+
+    def test_move_to_done_without_issue_md_prints_no_decisions(self):
+        self.merged_card()
+        (board.card_dir(12) / "issue.md").unlink()
+        code, out, _ = self.run_main("move", "12", "Done")
+        self.assertEqual((code, out), (0, "#12 moved to Done\n"))
 
 
 class CliTest(BoardTest):

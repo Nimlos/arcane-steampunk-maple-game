@@ -33,13 +33,17 @@ class Script:
     """Fake Deps: queued worker lines per kind, queued gate results, recorded calls."""
 
     def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7,
-                 cleans=None):
+                 cleans=None, guards=(), captures=(), pr_head=None):
         self.lines = {"implement": list(implement), "review": list(review),
                       "verify": list(verify)}
         self.gates = list(gate)
         self.heads = list(heads) if heads is not None else None
         self.cleans = list(cleans) if cleans is not None else []
+        self.guards = list(guards)
+        self.captures = list(captures)
         self.pr = pr
+        self.pr_head = pr_head  # None: the PR shows the pushed head
+        self.pushed: list[str] = []
         self.calls: list[tuple[str, str, int, list[str]]] = []
         self.steps: list[tuple[str, int]] = []
         self.published = 0
@@ -74,12 +78,27 @@ class Script:
     def clean(self):
         return self.cleans.pop(0) if self.cleans else True
 
-    def publish(self):
+    def publish(self, head):
         self.published += 1
-        return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN", "h1", "none")
+        self.pushed.append(head)
+        return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN",
+                           self.pr_head or head, "none")
+
+    def guard(self):
+        return self.guards.pop(0) if self.guards else []
+
+    def capture(self, out_dir):
+        verdict = self.captures.pop(0) if self.captures else "PASS"
+        if isinstance(verdict, Exception):
+            raise verdict
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "capture.md").write_text(f"CAPTURE: {verdict}\n")
+        return mock.Mock(verdict=verdict)
 
     def deps(self):
-        return loop.Deps(self.work, self.gate, self.step, self.head, self.clean, self.publish)
+        return loop.Deps(work=self.work, gate=self.gate, step=self.step, head=self.head,
+                         clean=self.clean, publish=self.publish, guard=self.guard,
+                         capture=self.capture)
 
     def kinds(self):
         return [kind for _, kind, _, _ in self.calls]
@@ -111,11 +130,102 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(evidence, {
             "head": "h1", "base": "b1", "patch_id": "p1", "pr": 7, "round": 1,
             "files": {"checks": "round-1/checks.md", "review": "round-1/review.md",
-                      "verify": "round-1/verify.md"},
+                      "verify": "round-1/verify.md", "capture": "round-1/frames/capture.md"},
         })
         state = self.state()
         self.assertEqual((state["first_round"], state["result"]), (1, "READY #7"))
         self.assertTrue(state["started"])
+
+    def test_publish_pushes_the_gated_head(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual(s.pushed, ["h1"])
+
+    def test_a_pr_at_another_head_needs_human_and_writes_no_evidence(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"],
+                   pr_head="h9")
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: the PR head isn't the gated commit")
+        self.assertFalse((self.card / "evidence.json").exists())
+        self.assertEqual(self.state()["result"], line)
+
+    def test_capture_failure_fails_the_round_and_feeds_the_implementer(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], captures=["FAIL", "PASS"],
+                   review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual(s.kinds(), ["implement", "implement", "review", "verify"])
+        self.assertTrue(s.inputs("implement", 1)[-1].endswith("round-1/frames/capture.md"))
+        self.assertFalse(any(p.endswith("capture.md") for p in s.inputs("review")))
+        self.assertEqual(s.steps[0], ("Implementing", 1))
+
+    def test_verifier_gets_capture_md_and_reviewer_does_not(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertTrue(any(p.endswith("frames/capture.md") for p in s.inputs("verify")))
+        self.assertFalse(any(p.endswith("capture.md") for p in s.inputs("review")))
+
+    def test_capture_failure_on_the_last_round_names_capture_md(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=["FAIL"])
+        line = self.loop(s, rounds=1)
+        self.assertEqual(line, "NEEDS-HUMAN: round-1/frames/capture.md: CAPTURE: FAIL")
+
+    def test_a_capture_that_raises_fails_the_round(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=[RuntimeError("no host")])
+        line = self.loop(s, rounds=1)
+        self.assertEqual(line, "NEEDS-HUMAN: round-1/frames/capture.md: CAPTURE: FAIL")
+        text = (self.card / "round-1" / "frames" / "capture.md").read_text()
+        self.assertIn("RuntimeError: no host", text)
+        self.assertEqual(s.kinds(), ["implement"])
+
+    def test_capture_runs_again_on_a_replay(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=["FAIL"])
+        self.loop(s, rounds=1)
+        state = self.state()
+        state["result"] = None  # as if the run was interrupted
+        (self.card / "loop.json").write_text(json.dumps(state))
+        s2 = Script(gate=[PASS], captures=["PASS"], review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s2, resume=True, rounds=1), "READY #7")
+
+    def test_guard_change_after_a_worker_stops_the_loop(self):
+        s = Script(implement=["DONE"], guards=[["/repo/.git/hooks/pre-push"]])
+        line = self.loop(s)
+        self.assertEqual(
+            line, "NEEDS-HUMAN: coder changed git config or hooks: /repo/.git/hooks/pre-push")
+        self.assertEqual(s.kinds(), ["implement"])  # no gate ran
+
+    def test_guard_change_after_the_gate_stops_the_loop(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=["PASS"], guards=[[], ["/x"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /x")
+        self.assertEqual(s.kinds(), ["implement"])
+        self.assertEqual(s.captures, ["PASS"])  # capture never ran
+        self.assertEqual(s.published, 0)
+
+    def test_guard_change_after_a_failed_gate_still_stops_the_loop(self):
+        s = Script(implement=["DONE", "DONE"], gate=[FAIL, PASS], guards=[[], ["/x"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /x")
+        self.assertEqual(s.kinds(), ["implement"])
+
+    def test_guard_change_after_capture_stops_the_loop(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], guards=[[], [], ["/y"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: capture changed git config or hooks: /y")
+        self.assertEqual(s.kinds(), ["implement"])
+        self.assertEqual(s.published, 0)
+
+    def test_a_recheck_checks_the_guard_after_its_gate(self):
+        s = Script(gate=[PASS], review=["PASS"], guards=[["/z"]])
+        line = self.loop(s, start="review")
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /z")
+        self.assertEqual(s.kinds(), [])
+
+    def test_guard_change_after_a_reviewer_stops_the_loop(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"],
+                   guards=[[], [], [], ["/a", "/b"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: coder-review changed git config or hooks: /a, /b")
+        self.assertEqual(s.published, 0)
 
     def test_roles_follow_the_implementer(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
@@ -166,6 +276,26 @@ class LoopTest(unittest.TestCase):
             if kind == "verify":
                 self.assertNotIn("review.md", names)
                 self.assertIn(str(self.card / f"round-{rnd}" / "checks.md"), inputs)
+
+    def test_a_failed_gate_reaches_the_implementer_but_not_the_next_reviews(self):
+        s = Script(implement=["DONE", "DONE"], gate=[FAIL, PASS], review=["PASS"],
+                   verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        stale = str(self.card / "round-1" / "checks.md")
+        self.assertIn(stale, s.inputs("implement", 1))
+        self.assertNotIn(stale, s.inputs("review"))
+        self.assertNotIn(stale, s.inputs("verify"))
+        self.assertIn(str(self.card / "round-2" / "checks.md"), s.inputs("verify"))
+
+    def test_a_failed_capture_reaches_the_implementer_but_not_the_next_reviews(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], captures=["FAIL", "PASS"],
+                   review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        stale = str(self.card / "round-1" / "frames" / "capture.md")
+        self.assertIn(stale, s.inputs("implement", 1))
+        self.assertNotIn(stale, s.inputs("review"))
+        self.assertNotIn(stale, s.inputs("verify"))
+        self.assertIn(str(self.card / "round-2" / "frames" / "capture.md"), s.inputs("verify"))
 
     def test_rounds_run_out(self):
         s = Script(implement=["DONE"] * 3, gate=[PASS] * 3, review=["CHANGES: still wrong"] * 3)
@@ -314,7 +444,7 @@ class LoopTest(unittest.TestCase):
         with self.assertRaises(IndexError):  # the run dies during verify
             self.loop(first)
         self.assertIsNone(self.state()["result"])
-        s = Script(verify=["PASS"], heads=["h1", "h1"])
+        s = Script(gate=[PASS], verify=["PASS"], heads=["h1", "h1"])
         self.assertEqual(self.loop(s, resume=True), "READY #7")
         self.assertEqual(s.kinds(), ["verify"])
         self.assertEqual(s.steps, [("Verifying", 1)])
@@ -334,9 +464,38 @@ class LoopTest(unittest.TestCase):
         first = Script(gate=[PASS])
         with self.assertRaises(IndexError):  # the run dies during review
             self.loop(first, start="review")
-        s = Script(review=["PASS"], verify=["PASS"], heads=["h1", "h1"])
+        s = Script(gate=[PASS], review=["PASS"], verify=["PASS"], heads=["h1", "h1"])
         self.assertEqual(self.loop(s, resume=True), "READY #7")
         self.assertEqual(s.kinds(), ["review", "verify"])
+
+    def plant_round_one(self, review="PASS"):
+        """An interrupted attempt: round 1 has implement, checks (PASS, head h1) and review."""
+        first = Script(implement=["DONE"], gate=[PASS], review=[review])
+        with self.assertRaises(IndexError):  # the run dies during verify
+            self.loop(first)
+
+    def test_resume_reruns_a_gate_that_passed_on_disk(self):
+        self.plant_round_one()
+        s = Script(gate=[GateResult("FAIL", "h1", "b1", "p1", [])], implement=["DONE"],
+                   review=[])
+        s.lines["implement"] = ["BLOCKED: stop"]
+        line = self.loop(s, resume=True, rounds=1)
+        self.assertEqual(len(s.gates), 0)  # the gate ran
+        self.assertEqual(s.kinds(), [])  # it failed, so nothing after it ran
+        self.assertTrue(line.startswith("NEEDS-HUMAN: round-1/checks.md"))
+
+    def test_resume_reruns_reviews_when_the_head_moved(self):
+        self.plant_round_one()
+        s = Script(gate=[GateResult("PASS", "h2", "b1", "p2", [])], review=["PASS"],
+                   verify=["PASS"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["review", "verify"])
+
+    def test_resume_keeps_reviews_when_the_head_is_unchanged(self):
+        self.plant_round_one()
+        s = Script(gate=[PASS], verify=["PASS"], heads=["h1", "h1"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["verify"])
 
     def test_resume_of_a_finished_attempt_returns_its_result(self):
         self.loop(Script(implement=["BLOCKED: no"]))
@@ -350,15 +509,18 @@ class FactoryGitHub(FakeGitHub):
 
     def __init__(self, cards=()):
         super().__init__(cards)
-        self.pushes: list[tuple[Path, str]] = []
+        self.pushes: list[tuple[Path, str, str]] = []
         self.created: list[tuple[str, str, str]] = []
         self.steps: list[tuple[str, str, int]] = []
 
     def git_env(self):
         return {}
 
-    def push(self, worktree, branch):
-        self.pushes.append((worktree, branch))
+    def push(self, worktree, branch, head):
+        self.pushes.append((worktree, branch, head))
+        pr = self.prs.get(branch)
+        if pr is not None and pr.state == "OPEN":
+            pr.head = head
 
     def create_pr(self, branch, title, body):
         self.created.append((branch, title, body))
@@ -421,7 +583,7 @@ class RunTest(unittest.TestCase):
         deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
         self.gh.issues[12].status = "Needs human"
         with self.assertRaisesRegex(loop.Refused, "^#12 is Needs human, not In progress$"):
-            deps.publish()
+            deps.publish("h1")
         self.assertEqual((self.gh.pushes, self.gh.created), ([], []))
 
     def test_refuses_a_card_that_was_never_picked_up(self):
@@ -537,18 +699,38 @@ class RunTest(unittest.TestCase):
     def test_publish_reuses_an_open_pr(self):
         card = self.pick_up()
         self.gh.prs[card.branch] = PullRequest(21, "u", "OPEN", "h1", "none")
-        pr = loop.publish(self.gh, card, card.worktree)
+        pr = loop.publish(self.gh, card, card.worktree, "h1")
         self.assertEqual(pr.number, 21)
-        self.assertEqual(self.gh.pushes, [(card.worktree, card.branch)])
+        self.assertEqual(self.gh.pushes, [(card.worktree, card.branch, "h1")])
         self.assertEqual(self.gh.created, [])
 
     def test_publish_opens_a_pr_when_none_is_open(self):
         card = self.pick_up(title="Old title")
         self.gh.prs[card.branch] = PullRequest(21, "u", "CLOSED", "h0", "none")
-        pr = loop.publish(self.gh, card, card.worktree)
+        pr = loop.publish(self.gh, card, card.worktree, "h1")
         self.assertEqual(pr.number, 30)
         self.assertEqual(self.gh.created, [(card.branch, "Old title",
                                             "Closes #12\n\nBuilt by the factory.")])
+
+    def test_publish_waits_for_the_pr_to_show_the_pushed_head(self):
+        card = self.pick_up()
+        stale = PullRequest(21, "u", "OPEN", "h0", "none")
+        fresh = PullRequest(21, "u", "OPEN", "h1", "none")
+        answers = [stale, stale, fresh]
+        self.gh.push = lambda worktree, branch, head: None
+        self.gh.pr_for_branch = lambda branch: answers.pop(0)
+        with mock.patch.object(loop.time, "sleep") as sleep:
+            pr = loop.publish(self.gh, card, card.worktree, "h1")
+        self.assertEqual(pr.head, "h1")
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_publish_gives_up_waiting_and_returns_the_pr_as_github_shows_it(self):
+        card = self.pick_up()
+        self.gh.push = lambda worktree, branch, head: None
+        self.gh.prs[card.branch] = PullRequest(21, "u", "OPEN", "h0", "none")
+        with mock.patch.object(loop.time, "sleep"):
+            pr = loop.publish(self.gh, card, card.worktree, "h1")
+        self.assertEqual(pr.head, "h0")
 
     def test_deps_run_workers_with_the_card_header_and_timeout(self):
         card = self.pick_up()
@@ -568,6 +750,55 @@ class RunTest(unittest.TestCase):
         deps.step("Reviewing", 2)
         self.assertEqual(self.gh.steps, [("PVTI_12", "Reviewing", 2)])
 
+    def test_gate_dep_fetches_before_judging(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        calls = []
+        self.gh.fetch = lambda worktree, ref="origin": calls.append(("fetch", worktree))
+        result = GateResult("PASS", "h", "b", "p", [])
+        fake = mock.Mock(gate_worktree=lambda *a: calls.append(("gate", a[0])) or result)
+        with mock.patch.object(loop, "gate_module", return_value=fake):
+            got = deps.gate(self.folder / "round-1" / "gate.md")
+        self.assertEqual(calls, [("fetch", card.worktree), ("gate", card.worktree)])
+        self.assertIs(got, result)
+
+    def test_each_round_judges_in_a_fresh_folder_shared_with_its_capture(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        self.gh.fetch = lambda worktree, ref="origin": None
+        judges = []
+        fake = mock.Mock(gate_worktree=lambda wt, out, judge: judges.append(judge))
+        old = board.judge_dir(12) / "round-1"
+        old.mkdir(parents=True)
+        (old / "planted").write_text("x")
+        with mock.patch.object(loop, "gate_module", return_value=fake), \
+                mock.patch.object(loop.capture_mod, "capture",
+                                  side_effect=lambda wt, out, judge: judges.append(judge)):
+            deps.gate(self.folder / "round-2" / "checks.md")
+            deps.capture(self.folder / "round-2" / "frames")
+        self.assertEqual(judges, [board.judge_dir(12) / "round-2"] * 2)
+        self.assertFalse(old.exists())  # an older round's caches are gone
+
+    def test_gate_dep_fails_the_gate_when_fetch_fails(self):
+        card = self.pick_up()
+        worktree = loop.ensure_worktree(self.gh, CFG, card)
+        deps = loop.make_deps(self.gh, CFG, card, worktree, "PVTI_12")
+
+        def broken(worktree, ref="origin"):
+            raise GitHubError("network")
+
+        self.gh.fetch = broken
+        out = self.folder / "round-1" / "gate.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with mock.patch.object(loop.gate_module(), "gate_worktree") as judge:
+            got = deps.gate(out)
+        judge.assert_not_called()
+        self.assertEqual(got.verdict, "FAIL")
+        self.assertEqual(got.head, gitx.head(worktree))
+        self.assertEqual(out.read_text().splitlines()[0], "GATE: FAIL")
+        self.assertIn("network", out.read_text())
+        self.assertEqual(loop.gate_module().read_gate(out), got)
+
     def test_deps_clean_sees_uncommitted_edits(self):
         card = self.pick_up()
         worktree = loop.ensure_worktree(self.gh, CFG, card)
@@ -575,6 +806,100 @@ class RunTest(unittest.TestCase):
         self.assertTrue(deps.clean())
         (worktree / "edit.txt").write_text("left behind")
         self.assertFalse(deps.clean())
+
+class GuardImplementTest(unittest.TestCase):
+    """loop.implement and the sticky baseline."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.repo = make_repo(self.tmp)
+        for name, value in (("JOBS", self.tmp / "jobs"), ("REPO", self.repo)):
+            p = mock.patch.object(config, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        self.gh = FakeGitHub([issue_card(status="In progress")])
+        self.card = board.pickup(self.gh, CFG, issue_card())
+        self.folder = board.card_dir(12)
+
+    def implement(self, resume=False):
+        with mock.patch.object(loop, "run_loop", return_value="READY #30"):
+            return loop.implement(self.gh, CFG, 12, resume=resume)
+
+    def plant(self):
+        _, common = gitx.git_dirs(self.card.worktree)
+        (common / "hooks" / "pre-push").write_text("#!/bin/sh\n")
+        return str(common / "hooks" / "pre-push")
+
+    def test_the_first_run_writes_the_baseline_after_the_worktree_exists(self):
+        self.assertFalse((self.folder / "git-guard.json").exists())
+        self.implement()
+        self.assertTrue((self.folder / "git-guard.json").exists())
+
+    def test_a_rerun_after_a_trip_is_refused_and_keeps_the_baseline(self):
+        self.implement()
+        planted = self.plant()
+        baseline = (self.folder / "git-guard.json").read_text()
+        for resume in (False, True):
+            with self.assertRaisesRegex(loop.Refused, "git-guard.json") as cm:
+                self.implement(resume=resume)
+            self.assertIn(planted, str(cm.exception))
+            self.assertEqual((self.folder / "git-guard.json").read_text(), baseline)
+
+    def test_the_precheck_runs_before_any_git_command(self):
+        self.implement()
+        fetched = list(self.gh.fetches)
+        self.plant()
+        with mock.patch.object(loop, "ensure_worktree") as ensure:
+            with self.assertRaises(loop.Refused):
+                self.implement()
+        ensure.assert_not_called()
+        self.assertEqual(self.gh.fetches, fetched)
+
+    def test_implement_pins_the_worktree_git_dir_from_the_baseline(self):
+        self.addCleanup(gitx._PINNED.clear)
+        self.implement()
+        baseline = json.loads((self.folder / "git-guard.json").read_text())
+        self.assertEqual(gitx.pinned_env(self.card.worktree)["GIT_DIR"], baseline["git_dir"])
+
+    def test_a_clean_rerun_keeps_the_baseline_file(self):
+        self.implement()
+        baseline = (self.folder / "git-guard.json").read_text()
+        self.implement()
+        self.assertEqual((self.folder / "git-guard.json").read_text(), baseline)
+
+
+class GuardFilesTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = make_repo(Path(tmp.name))
+        self.card = Path(tmp.name) / "12"
+        self.card.mkdir()
+
+    def test_no_change_since_the_baseline_is_an_empty_list(self):
+        loop.guard_baseline(self.card, self.repo)
+        state = json.loads((self.card / "git-guard.json").read_text())
+        self.assertEqual(set(state), {"git_dir", "common_dir", "worktree", "files"})
+        gitx.git(self.repo, "commit", "-q", "--allow-empty", "-m", "x")
+        self.assertEqual(loop.guard_changes(self.card), [])
+
+    def test_added_changed_and_removed_paths_are_listed_sorted(self):
+        hooks = (self.repo / ".git" / "hooks").resolve()
+        (hooks / "pre-commit").write_text("old")
+        loop.guard_baseline(self.card, self.repo)
+        (hooks / "pre-commit").unlink()
+        (hooks / "pre-push").write_text("#!/bin/sh\n")
+        (self.repo / ".git" / "config").write_text("[core]\n")
+        changed = loop.guard_changes(self.card)
+        self.assertEqual(changed, sorted([str(hooks / "pre-commit"), str(hooks / "pre-push"),
+                                          str((self.repo / ".git" / "config").resolve())]))
+
+    def test_guard_changes_runs_no_git(self):
+        loop.guard_baseline(self.card, self.repo)
+        with mock.patch.object(gitx, "git", side_effect=AssertionError("ran git")):
+            self.assertEqual(loop.guard_changes(self.card), [])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,32 @@
+(version 1)
+(allow default)
+(deny network*)
+(deny mach-lookup
+  (global-name "com.apple.SecurityServer")
+  (global-name "com.apple.securityd"))
+(deny file-read*
+  (subpath (string-append (param "HOME") "/.config"))
+  (subpath (string-append (param "HOME") "/.aws"))
+  (subpath (string-append (param "HOME") "/.claude"))
+  (literal (string-append (param "HOME") "/.claude.json"))
+  (subpath (string-append (param "HOME") "/.gnupg"))
+  (subpath (string-append (param "HOME") "/.docker"))
+  (subpath (string-append (param "HOME") "/.kube"))
+  (literal (string-append (param "HOME") "/.npmrc"))
+  (literal (string-append (param "HOME") "/.pypirc"))
+  (subpath (string-append (param "HOME") "/Library/Application Support"))
+  (subpath (string-append (param "HOME") "/Library/Keychains"))
+  (subpath (string-append (param "HOME") "/.ssh"))
+  (literal (string-append (param "HOME") "/.netrc"))
+  (literal (string-append (param "HOME") "/.git-credentials")))
+(deny file-write*)
+(allow file-write*
+  (subpath (param "WORKTREE"))
+  (subpath (param "JUDGE"))
+  (literal "/dev/null")
+  (regex #"^/dev/(tty|fd/)"))
+; Trusted git follows a linked worktree's .git pointer file: branch code must not rewrite it.
+; Go doesn't re-hash cached modules, so branch code must not edit the module cache either.
+(deny file-write*
+  (subpath (string-append (param "WORKTREE") "/.git"))
+  (subpath (string-append (param "JUDGE") "/mod")))

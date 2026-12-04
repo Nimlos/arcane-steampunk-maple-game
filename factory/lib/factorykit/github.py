@@ -5,7 +5,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import config
+from . import config, gitx
 
 HELPER_KEY = "credential.https://github.com.helper"
 
@@ -212,7 +212,7 @@ class GitHub:
 
     def git_env(self) -> dict:
         """The same environment, for git subprocesses."""
-        return self.env()
+        return {**self.env(), "GIT_NO_REPLACE_OBJECTS": "1"}
 
     def _run(self, argv: list[str], cwd: Path | None = None, input: str | None = None,
              env: dict | None = None) -> str:
@@ -345,14 +345,21 @@ class GitHub:
         self.gh(kind, "comment", str(number), "--repo", self.repo, "--body-file", "-", input=body)
 
     def _git(self, worktree: Path, *args: str) -> None:
-        """Run git as the factory account, overriding the repo's pinned credential helper."""
-        self._run([
-            "git", "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential", *args,
-        ], cwd=worktree, env=self.git_env())
+        """Run git as the factory account, overriding the repo's pinned credential helper.
 
-    def push(self, worktree: Path, branch: str) -> None:
-        """Push the branch as the factory account."""
-        self._git(worktree, "push", "origin", branch)
+        Like every trusted git call, it runs no hook or fsmonitor and uses the pinned git dir.
+        """
+        self._run([
+            "git", *gitx.SAFE,
+            "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential", *args,
+        ], cwd=worktree, env={**self.git_env(), **gitx.pinned_env(worktree)})
+
+    def push(self, worktree: Path, branch: str, head: str) -> None:
+        """Push the commit head to the remote branch as the factory account.
+
+        It pushes the checked sha, never the local branch ref, which a worker can move.
+        """
+        self._git(worktree, "push", "origin", f"{head}:refs/heads/{branch}")
 
     def fetch(self, worktree: Path, ref: str = "origin") -> None:
         """Fetch from the remote as the factory account."""

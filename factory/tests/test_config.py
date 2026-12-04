@@ -44,10 +44,24 @@ class ConfigTest(unittest.TestCase):
     def test_factory_gh_dir_is_expanded(self):
         self.assertEqual(config.factory_gh_dir(config.load()), Path.home() / ".config" / "gh-factory")
 
-    def test_shipped_config_has_nine_roles_and_ten_forbidden_paths(self):
+    def test_shipped_config_has_nine_roles_and_eleven_forbidden_paths(self):
         cfg = config.load()
         self.assertEqual(len(cfg["roles"]), 9)
-        self.assertEqual(len(cfg["forbidden_paths"]), 10)
+        self.assertEqual(len(cfg["forbidden_paths"]), 11)
+
+    def test_checks_timeout_is_minutes_in_seconds_with_a_default(self):
+        self.assertEqual(config.checks_timeout({"checks_timeout_minutes": 20}), 1200.0)
+        self.assertEqual(config.checks_timeout({}), 1200.0)
+        self.assertEqual(config.load()["checks_timeout_minutes"], 20)
+
+    def test_a_bad_checks_timeout_is_refused(self):
+        cfg = config.load()
+        cfg["checks_timeout_minutes"] = 0
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "config.json"
+            path.write_text(json.dumps(cfg))
+            with self.assertRaisesRegex(config.ConfigError, "checks_timeout_minutes"):
+                config.load(path)
 
     def test_missing_github_subkey_is_named(self):
         cfg = config.load()

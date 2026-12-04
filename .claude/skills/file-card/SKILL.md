@@ -28,6 +28,10 @@ Two or three sentences: what to build and why.
 A link to the design document, or the whole brief. Leave the section out when there is
 neither.
 
+## Decisions this card makes
+- Add <dependency> <version>.
+- Settles: "<the docs/vision.md Proposal or Open line, quoted>".
+
 ## Acceptance criteria
 - [ ] Something a verifier can check in a build: run the game, look at a render, read a file.
 - [ ] One line per check.
@@ -35,6 +39,10 @@ neither.
 ## Out of scope
 What this card doesn't do.
 ```
+
+Include the Decisions section when the card adds a dependency or settles an Open or
+Proposal item in `docs/vision.md`; leave it out otherwise. The owner's Ready move approves
+exactly these decisions, and the reviewer escalates anything else.
 
 ## File it
 

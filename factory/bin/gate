@@ -4,13 +4,14 @@
 Usage:
   gate <job-id>            write round-N/checks.md; exit 0 on PASS, 1 on FAIL
   gate <job-id> --merge    same, as round-N/merge-checks.md (job merge runs it)
-  gate <worktree-dir> <out-file>
+  gate <worktree-dir> <out-file> <judge-dir>
                            worktree mode: write <out-file> and its .log; exit 0 on PASS, 1 on FAIL
   gate --hook              builder SubagentStop hook: run the checks once, exit 2 on failure
 
 The gate runs the main checkout's factory/checks.sh inside the job's worktree,
 so a branch can't change the checks it is judged by. In worktree mode the checks
-run worker-written code, so they get no GitHub credentials (workers.worker_env).
+run worker-written code, so they run in a sandbox (sandbox-exec) with no network, no
+GitHub credentials, and Go's caches in <judge-dir>.
 The gate also fails when the branch adds, modifies or deletes a file matching
 config.json `protected_paths` (fnmatch patterns, where `*` also matches `/`).
 Blocking added files stops a job from slipping a new golden asset into the art
@@ -28,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from factorykit import config, gitx, workers  # noqa: E402
+from factorykit import config, gitx, sandbox, workers  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 FACTORY = REPO / "factory"
@@ -43,7 +44,8 @@ def die(msg):
 
 
 def git(worktree, *args):
-    res = subprocess.run(["git", *args], cwd=worktree, capture_output=True, text=True)
+    res = subprocess.run(["git", *gitx.SAFE, *args], cwd=worktree, capture_output=True,
+                         text=True, env=gitx.trusted_env(Path(worktree)))
     if res.returncode != 0:
         die(f"`git {' '.join(args)}` failed: {res.stderr.strip()}")
     return res.stdout
@@ -68,12 +70,19 @@ def protected_changes(worktree):
     return hits
 
 
-def run_checks(worktree, env=None):
-    """(exit code, log, seconds) of checks.sh in the worktree; env None keeps ours."""
+def run_checks(worktree, env=None, sandbox_params=None, timeout=None):
+    """(exit code or None after a timeout, log, seconds) of checks.sh in the worktree.
+
+    env None keeps ours. With sandbox_params, checks.sh runs under the sandbox's "checks"
+    profile. It runs in its own process group, killed when it ends, so a test that starts a
+    background process can't hold the gate.
+    """
+    argv = ["bash", str(CHECKS)]
+    if sandbox_params is not None:
+        argv = sandbox.wrap(argv, "checks", sandbox_params)
     start = time.monotonic()
-    res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True,
-                         env=env)
-    return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
+    code, log, _ = sandbox.run_bounded(argv, worktree, env, timeout)
+    return code, log, int(time.monotonic() - start)
 
 
 def gate(job_id, merge):
@@ -115,9 +124,21 @@ class GateResult:
     forbidden: list[str]
 
 
-def gate_worktree(worktree, out):
-    """Judge a worktree against origin/<base_branch>; write `out` and `out`'s .log."""
-    worktree, out = Path(worktree), Path(out)
+def _download_modules(worktree, judge):
+    """(exit code, log) of the module download; a crash is a failure, not an exception."""
+    try:
+        return sandbox.download_modules(worktree, judge)
+    except (subprocess.CalledProcessError, OSError) as e:
+        return 1, f"module download crashed: {e}\n"
+
+
+def gate_worktree(worktree, out, judge):
+    """Judge a worktree against origin/<base_branch>; write `out` and `out`'s .log.
+
+    checks.sh runs worker-written code, so it only runs inside the sandbox, with Go's
+    caches in `judge`. Without a sandbox the gate fails and runs nothing.
+    """
+    worktree, out, judge = Path(worktree), Path(out), Path(judge).resolve()
     cfg = config.load()
     base_ref = f"origin/{cfg['base_branch']}"
     head = gitx.head(worktree)
@@ -125,15 +146,37 @@ def gate_worktree(worktree, out):
     pid = gitx.patch_id(worktree, base_ref, head)
     forbidden = gitx.matching(gitx.changed_paths(worktree, base_ref, head), cfg["forbidden_paths"])
     clean = gitx.is_clean(worktree)
-    # GH_CONFIG_DIR points at a folder next to out that nobody creates.
-    code, log, seconds = run_checks(worktree, workers.worker_env(os.environ, out.parent))
-    verdict = "PASS" if code == 0 and clean and not forbidden else "FAIL"
+    what, status, left_dirty = "checks.sh", None, False
+    if not sandbox.available():
+        code, log, seconds = 1, "sandbox-exec unavailable: the gate runs no checks without it\n", 0
+        what = "sandbox-exec unavailable, checks.sh not run; checks.sh"
+    else:
+        code, log = _download_modules(worktree, judge)
+        if code:
+            seconds = 0
+            what = "module download"
+            log = f"module download failed (exit {code})\n{log}"
+        else:
+            # worker_env also resets git's credential helpers, so no repo config can offer one.
+            env = workers.worker_env(sandbox.judge_env(os.environ, judge), judge)
+            timeout = config.checks_timeout(cfg)
+            code, log, seconds = run_checks(worktree, env, sandbox.params(worktree, judge),
+                                            timeout)
+            if code is None:
+                code, status = 124, f"timed out after {sandbox.minutes(timeout)}"
+            # A file the checks wrote would otherwise be blamed on the reviewer later.
+            left_dirty = clean and not gitx.is_clean(worktree)
+    verdict = "PASS" if code == 0 and clean and not left_dirty and not forbidden else "FAIL"
+    tree = ("checks.sh left the worktree dirty" if left_dirty
+            else "clean" if clean else "has uncommitted changes")
+    if status is None:
+        status = ("passed" if code == 0 else f"failed with exit {code}") + f" in {seconds}s"
     out.with_suffix(".log").write_text(log)
     tail = "\n".join(log.rstrip().splitlines()[-TAIL:])
     summary = [
-        f"checks.sh {'passed' if code == 0 else f'failed with exit {code}'} in {seconds}s",
+        f"{what} {status}",
         f"Forbidden paths: {'changed: ' + ', '.join(forbidden) if forbidden else 'none changed'}",
-        f"Working tree: {'clean' if clean else 'has uncommitted changes'}",
+        f"Working tree: {tree}",
         f"Commit {head[:7]}",
     ]
     out.write_text(
@@ -144,6 +187,17 @@ def gate_worktree(worktree, out):
         f"\n\n```\n{tail}\n```\n"
     )
     return GateResult(verdict, head, base, pid, forbidden)
+
+
+def fail_gate(worktree, out, reason):
+    """Write a FAIL gate file for `out` without running any check; return its GateResult."""
+    out = Path(out)
+    head = gitx.head(worktree)
+    out.write_text(
+        f"GATE: FAIL\nHEAD: {head}\nBASE: none\nPATCH-ID: none\nFORBIDDEN: none\n\n"
+        f"## Summary\n- {reason}\n- Commit {head[:7]}\n"
+    )
+    return GateResult("FAIL", head, "none", None, [])
 
 
 def read_gate(path):
@@ -180,8 +234,8 @@ def hook():
 def main(argv):
     if argv == ["--hook"]:
         hook()
-    elif len(argv) == 2 and Path(argv[0]).is_dir():
-        result = gate_worktree(argv[0], argv[1])
+    elif len(argv) == 3 and Path(argv[0]).is_dir():
+        result = gate_worktree(argv[0], argv[1], argv[2])
         print(f"GATE: {result.verdict} ({result.head[:7]})")
         sys.exit(0 if result.verdict == "PASS" else 1)
     elif len(argv) == 1 and not argv[0].startswith("-"):

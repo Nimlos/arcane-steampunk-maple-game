@@ -24,7 +24,8 @@ class DevopsDeps:
     head: Callable[[], str]
     patch_id: Callable[[str], str | None]  # a commit's patch id against origin/<base>
     gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
-    push: Callable[[], bool]  # False when git rejects it: the PR branch has commits we lack
+    guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
+    push: Callable[[str], bool]  # push this sha; False when git rejects it as non-fast-forward
     merge: Callable[[str], None]  # gh pr merge --match-head-commit <head>
 
 
@@ -82,13 +83,16 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
             return done("RECHECK: the sync changed the PR's diff")
         checks = card_dir / f"devops-{k}.checks.md"
         g = deps.gate(checks)
+        changed = deps.guard()  # the gate ran branch code: check before git runs again
+        if changed:
+            return done("NEEDS-HUMAN: gate changed git config or hooks: " + ", ".join(changed))
         if g.verdict != "PASS":
             return done(f"NEEDS-HUMAN: gate failed after syncing, see {checks.name}")
         evidence.update(head=head, base=g.base, synced_from=verified)
         (card_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
     if pr.head != head:
-        if not deps.push():
+        if not deps.push(head):
             return done("NEEDS-HUMAN: push rejected; the PR branch has commits the worktree lacks")
         pr = deps.pr()
         if pr is None or pr.head != head:
@@ -130,9 +134,9 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
             return "conflict"
         return "up-to-date" if gitx.head(worktree) == before else "clean"
 
-    def push() -> bool:
+    def push(head: str) -> bool:
         try:
-            gh.push(worktree, card.branch)
+            gh.push(worktree, card.branch, head)
         except GitHubError:
             remote = seen.get("pr")
             if remote is not None and not _contains(worktree, remote.head):
@@ -140,14 +144,22 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
             raise
         return True
 
+    def merge(head: str) -> None:
+        # The owner may have moved the card out of Merging while the pass synced and gated.
+        loop.require_status(gh, card.issue, "Merging")
+        gh.merge_pr(seen["pr"].number, head)
+
     return DevopsDeps(
         pr=pr,
         sync=sync,
         head=lambda: gitx.head(worktree),
         patch_id=lambda commit: gitx.patch_id(worktree, base, commit),
-        gate=lambda out: loop.gate_module().gate_worktree(worktree, out),
+        # devops-<k>.checks.md judges in a fresh judge/devops-<k>.
+        gate=lambda out: loop.gate_module().gate_worktree(
+            worktree, out, board.fresh_judge(card.issue, out.name.split(".")[0])),
+        guard=lambda: loop.guard_changes(board.card_dir(card.issue)),
         push=push,
-        merge=lambda head: gh.merge_pr(seen["pr"].number, head),
+        merge=merge,
     )
 
 
@@ -166,9 +178,14 @@ def run(gh: GitHub, cfg: dict, issue: int) -> str:
             line = f"NEEDS-HUMAN: no evidence for #{issue}; run implement first"
             write_note(folder, board.next_number(folder, "devops"), line)
             return line
+        loop.guard_precheck(folder, issue)
         if card.worktree.is_dir():
+            loop.pin_worktree(folder)
             gh.fetch(card.worktree)
             worktree = card.worktree
         else:
             worktree = loop.ensure_worktree(gh, cfg, card)  # fetches too
+        if not (folder / "git-guard.json").exists():
+            loop.guard_baseline(folder, worktree)
+        loop.pin_worktree(folder)
         return babysit(folder, make_deps(gh, cfg, card, worktree), base=cfg["base_branch"])
