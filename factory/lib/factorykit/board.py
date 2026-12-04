@@ -32,6 +32,11 @@ def card_dir(issue: int) -> Path:
     return config.JOBS / str(issue)
 
 
+def judge_dir(issue: int) -> Path:
+    """The card's judge folder: Go caches and scratch space for the gate's sandbox."""
+    return card_dir(issue) / "judge"
+
+
 def slugify(title: str) -> str:
     """The first four words of the title, lowercased and joined by -, or 'issue'."""
     words = re.findall(r"[a-z0-9]+", title.lower())[:4]

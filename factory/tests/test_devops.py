@@ -356,10 +356,11 @@ class RunDevopsTest(unittest.TestCase):
     def test_clean_sync_is_gated_pushed_and_merged(self):
         card, worktree, head = self.built_card()
         self.advance_main("other.txt", "other\n")
-        gates = []
+        gates, judges = [], []
 
-        def fake_gate(wt, out):
+        def fake_gate(wt, out, judge):
             gates.append((wt, out))
+            judges.append(judge)
             g = gitx.head(wt)
             return GateResult("PASS", g, gitx.git(wt, "rev-parse", "origin/main"),
                               gitx.patch_id(wt, "origin/main", g), [])
@@ -370,6 +371,7 @@ class RunDevopsTest(unittest.TestCase):
         synced = gitx.head(worktree)
         self.assertNotEqual(synced, head)
         self.assertEqual(gates, [(worktree, self.folder / "devops-1.checks.md")])
+        self.assertEqual(judges, [self.folder / "judge"])
         self.assertEqual(self.gh.pushes, [(worktree, card.branch)])
         self.assertEqual(self.gh.merges, [(30, synced)])
         evidence = json.loads((self.folder / "evidence.json").read_text())
@@ -383,7 +385,7 @@ class RunDevopsTest(unittest.TestCase):
         gitx.git(self.repo, "merge", "-q", "--no-edit", "origin/main")
         self.gh.prs[card.branch].head = gitx.head(self.repo)
 
-        def fake_gate(wt, out):
+        def fake_gate(wt, out, judge):
             g = gitx.head(wt)
             return GateResult("PASS", g, gitx.git(wt, "rev-parse", "origin/main"),
                               gitx.patch_id(wt, "origin/main", g), [])

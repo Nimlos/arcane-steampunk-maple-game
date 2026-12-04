@@ -145,7 +145,8 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
         sync=sync,
         head=lambda: gitx.head(worktree),
         patch_id=lambda commit: gitx.patch_id(worktree, base, commit),
-        gate=lambda out: loop.gate_module().gate_worktree(worktree, out),
+        gate=lambda out: loop.gate_module().gate_worktree(
+            worktree, out, board.judge_dir(card.issue)),
         push=push,
         merge=lambda head: gh.merge_pr(seen["pr"].number, head),
     )

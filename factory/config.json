@@ -63,6 +63,7 @@
     "factory/*",
     ".claude/*",
     ".agents/*",
+    ".github/*",
     "AGENTS.md"
   ],
   "prices_usd_per_mtok": {

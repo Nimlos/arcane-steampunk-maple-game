@@ -284,7 +284,8 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
 
     return Deps(
         work=work,
-        gate=lambda out: gate_module().gate_worktree(worktree, out),
+        gate=lambda out: gate_module().gate_worktree(
+            worktree, out, board.judge_dir(card.issue)),
         step=step,
         head=lambda: gitx.head(worktree),
         clean=lambda: gitx.is_clean(worktree),
