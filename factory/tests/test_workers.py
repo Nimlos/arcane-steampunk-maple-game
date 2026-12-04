@@ -11,7 +11,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from factorykit import config, workers  # noqa: E402
+from factorykit import config, gitx, workers  # noqa: E402
+from test_gitx import make_repo  # noqa: E402
 from factorykit.config import Role  # noqa: E402
 
 REVIEWER = Role("coder-review", "claude", "claude-sonnet-5-5", "medium")
@@ -51,8 +52,7 @@ class WorkersTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         tmp = Path(self._tmp.name)
-        self.wt = tmp / "wt"
-        self.wt.mkdir()
+        self.wt = make_repo(tmp)
         self.card = tmp / "card"
         self.card.mkdir()
         self.skill = tmp / "SKILL.md"
@@ -121,10 +121,100 @@ class WorkersTest(unittest.TestCase):
             [
                 "claude", "-p", "--model", "claude-sonnet-5-5", "--effort", "medium",
                 "--output-format", "json", "--permission-mode", "dontAsk",
-                "--settings", str(config.RUNTIME / "claude-worker.json"),
-                "--add-dir", str(self.card),
+                "--settings", str(self.card / "worker-settings.json"),
+                "--add-dir", str(workers.worker_dir(self.card)),
             ],
         )
+
+    def test_command_adds_only_the_worker_folder(self):
+        argv = workers.command(REVIEWER, self.wt, self.card)
+        added = [argv[i + 1] for i, a in enumerate(argv) if a == "--add-dir"]
+        self.assertEqual(added, [str(workers.worker_dir(self.card))])
+
+    def test_settings_deny_the_judge_cache_and_git_config(self):
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        fs = s["sandbox"]["filesystem"]
+        self.assertIn(str(self.card / "judge"), fs["denyRead"])
+        self.assertIn(f"Read(/{self.card / 'judge'}/**)", s["permissions"]["deny"])
+        git_dir, common = gitx.git_dirs(self.wt)
+        for name in gitx.GUARDED_COMMON:
+            self.assertIn(str(common / name), fs["denyWrite"])
+        for name in gitx.GUARDED_WORKTREE:
+            self.assertIn(str(git_dir / name), fs["denyWrite"])
+        self.assertIn(f"Edit(/{common / 'hooks'}/**)", s["permissions"]["deny"])
+        self.assertIn(f"Write(/{common / 'config'})", s["permissions"]["deny"])
+
+    def test_generated_settings_keep_the_base_settings(self):
+        base = json.loads((config.RUNTIME / "claude-worker.json").read_text())
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        self.assertEqual(s["env"], base["env"])
+        self.assertEqual(s["sandbox"]["network"], base["sandbox"]["network"])
+        for rule in base["permissions"]["deny"]:
+            self.assertIn(rule, s["permissions"]["deny"])
+        for path in base["sandbox"]["filesystem"]["denyRead"]:
+            self.assertIn(path, s["sandbox"]["filesystem"]["denyRead"])
+
+    def test_result_is_copied_from_the_outbox(self):
+        r = self.run_review(writer("PASS\nok\n"))
+        self.assertEqual(r.verdict, "PASS")
+        self.assertEqual((self.card / "round-1" / "review.md").read_text(), "PASS\nok\n")
+        self.assertEqual((self.card / "worker" / "out" / "review.md").read_text(), "PASS\nok\n")
+
+    def test_prompt_names_the_outbox_not_the_round_folder(self):
+        code = "import sys; open(sys.argv[1], 'w').write(sys.stdin.read())"
+        seen = self.card / "prompt.txt"
+        self.run_review([sys.executable, "-c", code, str(seen)])
+        prompt = seen.read_text()
+        self.assertIn(str(workers.worker_dir(self.card) / "out" / "review.md"), prompt)
+        self.assertNotIn(str(self.card / "round-1"), prompt)
+
+    def test_symlinked_result_gives_no_verdict(self):
+        secret = self.card / "secret.txt"
+        secret.write_text("PASS\n")
+        code = (
+            "import sys, os\n"
+            "prompt = sys.stdin.read()\n"
+            "out = prompt.split('Write your result to ')[1].split('. Its first line')[0]\n"
+            f"os.symlink({str(secret)!r}, out)\n"
+        )
+        r = self.run_review([sys.executable, "-c", code])
+        self.assertIsNone(r.verdict)
+        self.assertFalse((self.card / "round-1" / "review.md").exists())
+
+    def test_old_outbox_file_is_not_reused(self):
+        outbox = self.card / "worker" / "out"
+        outbox.mkdir(parents=True)
+        (outbox / "review.md").write_text("PASS\n")
+        self.assertIsNone(self.run_review(writer(None)).verdict)
+
+    def test_timed_out_worker_gets_no_copy(self):
+        code = (
+            "import sys, time\n"
+            "prompt = sys.stdin.read()\n"
+            "out = prompt.split('Write your result to ')[1].split('. Its first line')[0]\n"
+            "open(out, 'w').write('PASS\\n')\n"
+            "time.sleep(30)\n"
+        )
+        out = self.card / "round-1" / "review.md"
+        with mock.patch.object(workers, "command", return_value=[sys.executable, "-c", code]):
+            r = workers.run_worker(REVIEWER, "review", self.wt, self.card, {}, [], out, timeout=1)
+        self.assertEqual((r.verdict, r.exit_code), (None, -1))
+        self.assertFalse(out.exists())
+
+    def test_worker_go_env_points_go_at_the_worker_cache(self):
+        env = workers.worker_go_env(self.card)
+        self.assertEqual(env["GOCACHE"], str(self.card / "worker" / "cache" / "go-build"))
+        self.assertEqual(env["GOMODCACHE"], str(self.card / "worker" / "cache" / "mod"))
+        self.assertEqual(env["GOFLAGS"], "-modcacherw")
+        self.assertEqual(env["GOTOOLCHAIN"], "local")
+        # worker_env must not clobber the judge's cache, which the gate layers over it.
+        self.assertNotIn("GOCACHE", workers.worker_env({}, self.card))
+
+    def test_run_worker_gives_the_worker_its_go_cache(self):
+        code = "import os, sys; sys.stdin.read(); open(sys.argv[1], 'w').write(os.environ['GOCACHE'])"
+        seen = self.card / "gocache.txt"
+        self.run_review([sys.executable, "-c", code, str(seen)])
+        self.assertEqual(seen.read_text(), str(self.card / "worker" / "cache" / "go-build"))
 
     def test_codex_workers_are_disabled(self):
         with self.assertRaisesRegex(ValueError, "^codex workers are disabled until their sandbox "

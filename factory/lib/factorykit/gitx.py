@@ -14,6 +14,19 @@ def git(cwd: Path, *args: str, check: bool = True, env: dict | None = None) -> s
     return res.stdout.strip()
 
 
+# Git files a worker must not write: they run code or set git's behaviour.
+# GUARDED_COMMON entries live under the common dir, GUARDED_WORKTREE under the worktree's git dir.
+GUARDED_COMMON = ("config", "config.worktree", "hooks", "info")
+GUARDED_WORKTREE = ("config", "config.worktree", "commondir", "gitdir")
+
+
+def git_dirs(worktree: Path) -> tuple[Path, Path]:
+    """(git dir, common dir) of the worktree, both absolute."""
+    git_dir = Path(git(worktree, "rev-parse", "--absolute-git-dir"))
+    common = Path(git(worktree, "rev-parse", "--git-common-dir"))
+    return git_dir, Path(os.path.abspath(worktree / common))
+
+
 def head(cwd: Path) -> str:
     """The full sha of HEAD."""
     return git(cwd, "rev-parse", "HEAD")

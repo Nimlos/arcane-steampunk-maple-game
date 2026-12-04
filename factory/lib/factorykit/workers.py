@@ -5,6 +5,7 @@ factory's scripts push and open PRs.
 """
 import json
 import os
+import shutil
 import signal
 import subprocess
 import time
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import gitx
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -66,6 +68,50 @@ def worker_env(base: dict, card_dir: Path) -> dict:
     return env
 
 
+def worker_dir(card_dir: Path) -> Path:
+    """The worker's private folder: out/ for its result, cache/ for its Go cache."""
+    return card_dir / "worker"
+
+
+def worker_go_env(card_dir: Path) -> dict:
+    """Go settings that point the worker at its own cache, so it can't poison the judge's."""
+    cache = worker_dir(card_dir) / "cache"
+    return {
+        "GOCACHE": str(cache / "go-build"),
+        "GOMODCACHE": str(cache / "mod"),
+        "GOFLAGS": "-modcacherw",
+        "GOTOOLCHAIN": "local",
+    }
+
+
+def _rule_path(path: Path) -> str:
+    """An absolute path in a permission rule: a leading //."""
+    return "/" + str(path)
+
+
+def worker_settings(card_dir: Path, worktree: Path) -> Path:
+    """Write the run's settings: the base worker settings plus denies for the judge cache and git."""
+    settings = json.loads((RUNTIME / "claude-worker.json").read_text())
+    git_dir, common = gitx.git_dirs(worktree)
+    judge = card_dir / "judge"
+    guarded = [common / n for n in gitx.GUARDED_COMMON]
+    guarded += [git_dir / n for n in gitx.GUARDED_WORKTREE]
+    deny = settings.setdefault("permissions", {}).setdefault("deny", [])
+    deny.append(f"Read({_rule_path(judge)}/**)")
+    fs = settings.setdefault("sandbox", {}).setdefault("filesystem", {})
+    fs.setdefault("denyRead", []).append(str(judge))
+    fs.setdefault("denyWrite", [])
+    for path in guarded:
+        fs["denyWrite"].append(str(path))
+        for tool in ("Edit", "Write"):
+            deny.append(f"{tool}({_rule_path(path)})")
+            if path.name in ("hooks", "info"):
+                deny.append(f"{tool}({_rule_path(path)}/**)")
+    out = card_dir / "worker-settings.json"
+    out.write_text(json.dumps(settings, indent=2) + "\n")
+    return out
+
+
 def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
     """The Codex argv. Unused: its sandbox can read gh configs and reach any host."""
     return [
@@ -83,8 +129,8 @@ def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
         return [
             "claude", "-p", "--model", role.model, "--effort", role.effort,
             "--output-format", "json", "--permission-mode", "dontAsk",
-            "--settings", str(RUNTIME / "claude-worker.json"),
-            "--add-dir", str(card_dir),
+            "--settings", str(worker_settings(card_dir, worktree)),
+            "--add-dir", str(worker_dir(card_dir)),
         ]
     if role.runtime == "codex":
         raise ValueError("codex workers are disabled until their sandbox denies credential "
@@ -155,19 +201,29 @@ def run_worker(
 
     A worker still running after timeout seconds is stopped: exit code -1, no verdict.
     """
-    prompt = build_prompt(role, header, inputs, out, VERDICTS[kind])
+    outbox = worker_dir(card_dir) / "out"
+    if outbox.is_symlink():
+        outbox.unlink()
+    elif outbox.exists():
+        shutil.rmtree(outbox)  # The result must come from this run.
+    outbox.mkdir(parents=True)
+    for sub in ("go-build", "mod"):
+        (worker_dir(card_dir) / "cache" / sub).mkdir(parents=True, exist_ok=True)
+    result = outbox / out.name
+    prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.unlink(missing_ok=True)  # The verdict must come from this run.
+    out.unlink(missing_ok=True)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     t0 = time.monotonic()
     code, stdout, stderr = _run(
-        command(role, worktree, card_dir), prompt, worktree, worker_env(os.environ, card_dir),
-        timeout,
+        command(role, worktree, card_dir), prompt, worktree,
+        {**worker_env(os.environ, card_dir), **worker_go_env(card_dir)}, timeout,
     )
     seconds = round(time.monotonic() - t0, 1)
     out.with_suffix(".run.log").write_text(f"== stdout\n{stdout}\n== stderr\n{stderr}")
-    if code == -1:
-        out.unlink(missing_ok=True)  # A stopped worker's file may be half written.
+    # A stopped worker's file may be half written. Never follow a symlink.
+    if code != -1 and not result.is_symlink() and result.is_file():
+        out.write_bytes(result.read_bytes())
     first_line = ""
     if out.is_file():
         lines = out.read_text().splitlines()
