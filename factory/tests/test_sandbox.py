@@ -1,3 +1,4 @@
+import socket
 import subprocess
 import sys
 import tempfile
@@ -39,10 +40,17 @@ class SandboxTest(unittest.TestCase):
         self.assertEqual(p["WORKTREE"], str(Path("/tmp").resolve()))
 
     def test_judge_env_points_go_at_the_judge_cache(self):
-        env = sandbox.judge_env({"GITHUB_TOKEN": "t", "PATH": "/bin"}, self.judge)
+        base = {"GITHUB_TOKEN": "t", "ANTHROPIC_API_KEY": "k", "AWS_SECRET_ACCESS_KEY": "s",
+                "PATH": "/bin", "LC_ALL": "C", "HOME": "/real"}
+        env = sandbox.judge_env(base, self.judge)
         self.assertEqual(env["GOCACHE"], str(self.judge / "go-build"))
         self.assertEqual((env["GOPROXY"], env["GOFLAGS"], env["GOTOOLCHAIN"]), ("off", "-count=1", "local"))
-        self.assertNotIn("GITHUB_TOKEN", env)
+        for name in ("GITHUB_TOKEN", "ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY"):
+            self.assertNotIn(name, env)
+        self.assertEqual((env["PATH"], env["LC_ALL"]), ("/bin", "C"))
+        self.assertEqual(env["HOME"], str(self.judge / "home"))
+        self.assertEqual((env["GOWORK"], env["GIT_CONFIG_GLOBAL"]), ("off", "/dev/null"))
+        self.assertFalse(Path(env["GH_CONFIG_DIR"]).exists())
         self.assertTrue((self.judge / "tmp").is_dir())
 
     @SKIP
@@ -67,17 +75,41 @@ class SandboxTest(unittest.TestCase):
 
     @SKIP
     def test_sandboxed_command_has_no_network(self):
-        r = self.run_boxed(["python3", "-c",
-                            "import socket; socket.create_connection(('1.1.1.1', 443), 3)"])
+        server = socket.socket()
+        self.addCleanup(server.close)
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        code = ("import socket; socket.create_connection(('127.0.0.1', %d), 3)"
+                % server.getsockname()[1])
+        self.assertEqual(subprocess.run(["python3", "-c", code]).returncode, 0)  # control
+        r = self.run_boxed(["python3", "-c", code])
         self.assertNotEqual(r.returncode, 0)
+        self.assertIn("ermission", r.stderr)
 
     @SKIP
-    def test_sandboxed_command_cannot_read_gh_config(self):
-        hosts = self.home / ".config" / "gh" / "hosts.yml"
-        hosts.parent.mkdir(parents=True)
-        hosts.write_text("secret\n")
-        r = self.run_boxed(["cat", str(hosts)])
-        self.assertNotEqual(r.returncode, 0)
+    def test_sandboxed_command_cannot_read_credential_folders(self):
+        ok = self.home / "ok.txt"
+        ok.write_text("fine\n")
+        self.assertEqual(self.run_boxed(["cat", str(ok)]).returncode, 0)  # control
+        for rel in (".config/gh/hosts.yml", ".aws/credentials", ".claude/x", ".claude.json",
+                    ".npmrc", "Library/Application Support/x"):
+            path = self.home / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("secret\n")
+            r = self.run_boxed(["cat", str(path)])
+            self.assertNotEqual(r.returncode, 0, rel)
+            self.assertNotIn("secret", r.stdout)
+
+    @SKIP
+    def test_sandboxed_command_cannot_reach_the_keychain(self):
+        for profile in ("checks", "guest"):
+            # find-generic-password exits 44 ("not found") even when securityd is refused, so
+            # list-keychains is the check: it fails once the mach lookup is denied.
+            r = self.run_boxed(["security", "list-keychains"], profile)
+            self.assertNotEqual(r.returncode, 0, profile)
+            self.assertNotIn("keychain-db", r.stdout)
+            r = self.run_boxed(["security", "find-generic-password", "-s", "nonexistent"], profile)
+            self.assertIn("SecKeychainSearchCreateFromAttributes", r.stderr, profile)
 
     def test_go_modules_finds_untracked_modules(self):
         repo = make_repo(self.root)

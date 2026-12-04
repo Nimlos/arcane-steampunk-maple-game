@@ -10,7 +10,6 @@ import subprocess
 from pathlib import Path
 
 from .config import RUNTIME
-from .workers import worker_env
 
 PROFILES = RUNTIME / "sandbox"
 
@@ -42,19 +41,42 @@ def wrap(argv: list[str], profile: str, params: dict[str, str]) -> list[str]:
     return out + list(argv)
 
 
+_KEEP = ("PATH", "LANG", "TERM", "USER", "LOGNAME", "TZ")
+
+
+def _base_env(base: dict, judge: Path) -> dict:
+    """Only the allow-listed variables of base, plus a scrubbed git and gh setup.
+
+    HOME is a fresh folder inside judge, so nothing in the real home is found by default.
+    """
+    env = {k: v for k, v in base.items() if k in _KEEP or k.startswith("LC_")}
+    home = judge / "home"
+    for folder in (home, judge / "mod"):
+        folder.mkdir(parents=True, exist_ok=True)
+    env.update({
+        "HOME": str(home),
+        "GH_CONFIG_DIR": str(judge / ".no-gh"),
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOENV": "off",
+        "GOMODCACHE": str(judge / "mod"),
+    })
+    return env
+
+
 def judge_env(base: dict, judge: Path) -> dict:
-    """The scrubbed env with Go's caches and temp folders inside judge, and no module proxy."""
-    env = worker_env(base, judge)
+    """An allow-listed env with Go's caches and temp folders inside judge, and no module proxy."""
+    env = _base_env(base, judge)
     tmp = judge / "tmp"
-    for folder in (judge / "go-build", judge / "mod", tmp):
+    for folder in (judge / "go-build", tmp):
         folder.mkdir(parents=True, exist_ok=True)
     env.update({
         "GOCACHE": str(judge / "go-build"),
-        "GOMODCACHE": str(judge / "mod"),
         "GOPROXY": "off",
         "GOFLAGS": "-count=1",
-        "GOTOOLCHAIN": "local",
-        "GOENV": "off",
         "TMPDIR": str(tmp),
         "GOTMPDIR": str(tmp),
     })
@@ -75,9 +97,8 @@ def download_modules(worktree: Path, judge: Path) -> tuple[int, str]:
 
     Returns the first non-zero exit code (or 0) and the combined log.
     """
-    env = judge_env(os.environ, judge)
-    env.update({"GOPROXY": os.environ.get("GOPROXY", "https://proxy.golang.org,direct"),
-                "GOFLAGS": "-mod=readonly"})
+    env = _base_env(os.environ, judge)
+    env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": "-mod=readonly"})
     code, log = 0, ""
     for module in go_modules(worktree):
         done = subprocess.run(
