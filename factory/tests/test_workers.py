@@ -335,6 +335,17 @@ class WorkersTest(unittest.TestCase):
         # worker_env must not clobber the judge's cache, which the gate layers over it.
         self.assertNotIn("GOCACHE", workers.worker_env({}, self.card))
 
+    def test_run_worker_replaces_a_symlinked_cache_folder_without_writing_through_it(self):
+        outside = self.card.parent / "outside"
+        outside.mkdir()
+        workers.worker_dir(self.card).mkdir(parents=True)
+        (workers.worker_dir(self.card) / "cache").symlink_to(outside)
+        self.run_review(writer("PASS\n"))
+        cache = workers.worker_dir(self.card) / "cache"
+        self.assertFalse(cache.is_symlink())
+        self.assertTrue((cache / "go-build").is_dir())
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_run_worker_gives_the_worker_its_go_cache(self):
         code = "import os, sys; sys.stdin.read(); open(sys.argv[1], 'w').write(os.environ['GOCACHE'])"
         seen = self.card / "gocache.txt"

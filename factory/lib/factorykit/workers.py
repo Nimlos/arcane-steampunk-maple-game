@@ -300,8 +300,11 @@ def run_worker(
     outbox = worker_dir(card_dir) / "out"
     _force_remove(outbox)  # The result must come from this run.
     outbox.mkdir(parents=True)
+    cache = worker_dir(card_dir) / "cache"
+    if cache.is_symlink():  # A worker can swap its cache for a link: never write through it.
+        cache.unlink()
     for sub in ("go-build", "mod", "gopath"):
-        (worker_dir(card_dir) / "cache" / sub).mkdir(parents=True, exist_ok=True)
+        (cache / sub).mkdir(parents=True, exist_ok=True)
     downloads = download_modules(worktree, card_dir)
     result = outbox / out.name
     prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
