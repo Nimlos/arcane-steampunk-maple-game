@@ -6,11 +6,15 @@ import subprocess
 from pathlib import Path
 
 
+# A worker can write refs/replace in the shared .git; the judge's git must not follow them.
+NO_REPLACE = {"GIT_NO_REPLACE_OBJECTS": "1"}
+
+
 def git(cwd: Path, *args: str, check: bool = True, env: dict | None = None) -> str:
     """Run git in cwd and return stdout, stripped. Raises CalledProcessError when check is set."""
     res = subprocess.run(
         ["git", *args], cwd=cwd, capture_output=True, text=True, check=check,
-        env={**os.environ, **env} if env else None,
+        env={**os.environ, **NO_REPLACE, **(env or {})},
     )
     return res.stdout.strip()
 
@@ -18,6 +22,8 @@ def git(cwd: Path, *args: str, check: bool = True, env: dict | None = None) -> s
 # Git files a worker must not write: they run code or set git's behaviour.
 # GUARDED_COMMON entries live under the common dir, GUARDED_WORKTREE under the worktree's git dir.
 GUARDED_COMMON = ("config", "config.worktree", "hooks", "info")
+# Also under the common dir: refs and files that change what the gate's git sees.
+GUARDED_REFS = ("refs/remotes", "refs/tags", "refs/replace", "packed-refs", "shallow")
 GUARDED_WORKTREE = ("config", "config.worktree", "commondir", "gitdir")
 
 
@@ -98,13 +104,14 @@ def patch_id(cwd: Path, base: str, head: str) -> str | None:
     """
     merge_base = git(cwd, "merge-base", base, head)
     diff = subprocess.run(
-        ["git", "diff", merge_base, head], cwd=cwd, capture_output=True, text=True, check=True
+        ["git", "diff", merge_base, head], cwd=cwd, capture_output=True, text=True, check=True,
+        env={**os.environ, **NO_REPLACE},
     ).stdout
     if not diff:
         return None
     out = subprocess.run(
         ["git", "patch-id", "--stable"], cwd=cwd, input=diff, capture_output=True, text=True,
-        check=True,
+        check=True, env={**os.environ, **NO_REPLACE},
     ).stdout
     return out.split()[0] if out.strip() else None
 

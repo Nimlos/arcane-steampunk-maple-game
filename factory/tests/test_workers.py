@@ -160,7 +160,8 @@ class WorkersTest(unittest.TestCase):
         deny = s["sandbox"]["filesystem"]["denyWrite"]
         _, common = gitx.git_dirs(self.wt)
         base = config.load()["base_branch"]
-        for name in ("refs/remotes", "refs/tags", "packed-refs", f"refs/heads/{base}"):
+        for name in ("refs/remotes", "refs/tags", "refs/replace", "packed-refs", "shallow",
+                     f"refs/heads/{base}"):
             self.assertIn(str(common / name), deny)
             self.assertIn(f"Edit(/{common / name})", s["permissions"]["deny"])
             self.assertIn(f"Write(/{common / name})", s["permissions"]["deny"])

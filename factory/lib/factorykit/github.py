@@ -212,7 +212,7 @@ class GitHub:
 
     def git_env(self) -> dict:
         """The same environment, for git subprocesses."""
-        return self.env()
+        return {**self.env(), "GIT_NO_REPLACE_OBJECTS": "1"}
 
     def _run(self, argv: list[str], cwd: Path | None = None, input: str | None = None,
              env: dict | None = None) -> str:

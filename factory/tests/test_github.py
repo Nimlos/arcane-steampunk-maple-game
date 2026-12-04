@@ -39,6 +39,7 @@ class EnvTest(unittest.TestCase):
             self.assertNotIn("GITHUB_TOKEN", e)
             self.assertNotIn("GH_TOKEN", e)
             self.assertEqual(e["GH_CONFIG_DIR"], str(Path("~/.config/gh-factory").expanduser()))
+        self.assertEqual(git_env["GIT_NO_REPLACE_OBJECTS"], "1")
 
 
 def event(actor, status, at, number=1, owner="Nimlos", automated=False):

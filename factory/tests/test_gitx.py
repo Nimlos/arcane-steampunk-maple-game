@@ -48,6 +48,22 @@ class GitxTest(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.repo = make_repo(Path(self._tmp.name))
 
+    def test_git_calls_ignore_replace_refs(self):
+        repo = self.repo
+        base = gitx.head(repo)
+        real = commit(repo, "tools/forbidden.txt", "x\n")
+        gitx.git(repo, "checkout", "-q", "--detach", base)
+        decoy = commit(repo, "other.txt", "y\n")
+        gitx.git(repo, "replace", real, decoy)
+        # Plain git follows the replace ref and sees the decoy's change.
+        plain = subprocess.run(["git", "diff", "--name-only", base, real], cwd=repo,
+                               capture_output=True, text=True).stdout.split()
+        self.assertEqual(plain, ["other.txt"])
+        self.assertEqual(gitx.changed_paths(repo, base, real), ["tools/forbidden.txt"])
+        real_id = gitx.patch_id(repo, base, real)
+        gitx.git(repo, "replace", "-d", real)
+        self.assertEqual(real_id, gitx.patch_id(repo, base, real))
+
     def test_patch_id_ignores_a_clean_merge_of_base(self):
         repo = self.repo
         gitx.git(repo, "checkout", "-q", "-b", "feature")
