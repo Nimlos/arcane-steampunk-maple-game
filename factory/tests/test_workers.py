@@ -215,6 +215,27 @@ class WorkersTest(unittest.TestCase):
         sub.chmod(0)
         self.assertEqual(self.run_review(writer("PASS\n")).verdict, "PASS")
 
+    def test_fifo_result_gives_no_verdict_and_does_not_hang(self):
+        code = (
+            "import sys, os\n"
+            "prompt = sys.stdin.read()\n"
+            "out = prompt.split('Write your result to ')[1].split('. Its first line')[0]\n"
+            "os.mkfifo(out)\n"
+        )
+
+        def hung(*_):
+            raise AssertionError("run_worker hung on a FIFO result")
+
+        old = signal.signal(signal.SIGALRM, hung)
+        signal.alarm(8)
+        try:
+            r = self.run_review([sys.executable, "-c", code])
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
+        self.assertIsNone(r.verdict)
+        self.assertFalse((self.card / "round-1" / "review.md").exists())
+
     def test_oversized_result_gives_no_verdict(self):
         r = self.run_review(sized_writer(1024 * 1024 + 1))
         self.assertIsNone(r.verdict)

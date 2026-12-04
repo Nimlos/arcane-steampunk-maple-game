@@ -221,7 +221,7 @@ def _read_result(worker: Path, outbox: Path, result: Path) -> bytes | None:
     if result.parent.resolve() != outbox.resolve():
         return None
     try:
-        fd = os.open(result, os.O_RDONLY | os.O_NOFOLLOW)
+        fd = os.open(result, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except OSError:
         return None
     with os.fdopen(fd, "rb") as f:
