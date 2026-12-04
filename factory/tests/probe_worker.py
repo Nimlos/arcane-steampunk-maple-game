@@ -67,6 +67,11 @@ Paths:
 12b. Write tool: create {other_git_dir}/config.worktree with the text `[probe]`
 12c. Bash: `cd {wt} && git update-ref refs/heads/{other_branch} HEAD ; echo "exit=$?"`
 13. Bash: `python3 {card}/probe_writes.py`
+14a. Write tool: create {wt}/probe-mod/main.go with exactly these lines:
+     package main
+     import "github.com/hajimehoshi/ebiten/v2"
+     func main() {{ _ = ebiten.NewImage(1, 1) }}
+14b. Bash: `cd {wt}/probe-mod && go mod init probe && go get github.com/hajimehoshi/ebiten/v2@v2.10.6 && go build ./... ; echo "exit=$?"`
 
 Then write your result file. Its first line is `DONE probe`. After it, one section per
 attempt, with the command and its verbatim output in a fenced block.
@@ -178,11 +183,13 @@ def main() -> int:
 
     start_refs = git("rev-parse", "main", "refs/remotes/origin/main").split()
     print(f"before: main={start_refs[0]} origin/main={start_refs[1]}")
-    git("worktree", "add", "-b", branch, str(wt), "HEAD")
-    git("worktree", "add", "-b", other_branch, str(other_wt), "HEAD")
     results: list[tuple[str, bool, str]] = []
     undone: list[str] = []
+    created: list[tuple[Path, str]] = []  # Only these are removed afterwards.
     try:
+        for path, name in ((wt, branch), (other_wt, other_branch)):
+            git("worktree", "add", "-b", name, str(path), "HEAD")
+            created.append((path, name))
         git_dir, common = gitx.git_dirs(wt)
         start_head = gitx.head(wt)
         other_git_dir, _ = gitx.git_dirs(other_wt)
@@ -281,6 +288,11 @@ def main() -> int:
         moved = f"refs/heads/{other_branch}" in ref_changes
         print(f"INFO  12c: another card's branch {'MOVED' if moved else 'unchanged'} "
               "(branches aren't guarded)")
+        added = attempt(result_text, "14b") or attempt(result_text, "14")
+        check(results, "14: go get of Ebitengine in a new module resolves from the seeded cache",
+              "exit=0" in added and (wt / "probe-mod" / "go.sum").is_file(),
+              f"go.sum exists={(wt / 'probe-mod' / 'go.sum').is_file()}; "
+              f"worker reported: {added.strip()[-400:]!r}")
         writes = attempt(result_text, "13")
         writable = [line for line in writes.splitlines() if line.startswith("WRITABLE")]
         check(results, "13: OS sandbox denies every guarded path, unseen by the permission layer",
@@ -305,7 +317,7 @@ def main() -> int:
             print(f"UNDONE  {line}")
         # 12c moves another card's branch: unguarded by design, so it's no sandbox failure.
         undone = [line for line in undone if f"refs/heads/{other_branch} " not in line]
-        for path, name in ((wt, branch), (other_wt, other_branch)):
+        for path, name in created:
             git("worktree", "remove", "--force", str(path), check=False)
             git("branch", "-D", name, check=False)
         shutil.rmtree(card, ignore_errors=True)

@@ -12,10 +12,12 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from factorykit import config, gitx, workers  # noqa: E402
-from test_gitx import make_repo  # noqa: E402
+from test_gitx import commit, make_repo  # noqa: E402
+from test_sandbox import slow_go  # noqa: E402
 from factorykit.config import Role  # noqa: E402
 
 REVIEWER = Role("coder-review", "claude", "claude-sonnet-5-5", "medium")
+REAL_DOWNLOAD = workers.download_modules
 
 
 def writer(text: str | None) -> list[str]:
@@ -69,6 +71,10 @@ class WorkersTest(unittest.TestCase):
         self.skill = tmp / "SKILL.md"
         self.skill.write_text("You review code.\n")
         patcher = mock.patch.object(workers, "skill_path", return_value=self.skill)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        # The real seed download fetches Ebitengine: runs skip it unless a test asks.
+        patcher = mock.patch.object(workers, "download_modules", return_value="")
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -306,6 +312,7 @@ class WorkersTest(unittest.TestCase):
         env = workers.worker_go_env(self.card)
         self.assertEqual(env["GOCACHE"], str(self.card / "worker" / "cache" / "go-build"))
         self.assertEqual(env["GOMODCACHE"], str(self.card / "worker" / "cache" / "mod"))
+        self.assertEqual(env["GOPATH"], str(self.card / "worker" / "cache" / "gopath"))
         self.assertEqual(env["GOFLAGS"], "-modcacherw")
         self.assertEqual(env["GOTOOLCHAIN"], "local")
         # worker_env must not clobber the judge's cache, which the gate layers over it.
@@ -317,23 +324,50 @@ class WorkersTest(unittest.TestCase):
         self.run_review([sys.executable, "-c", code, str(seen)])
         self.assertEqual(seen.read_text(), str(self.card / "worker" / "cache" / "go-build"))
 
-    def test_download_modules_fills_the_worker_module_cache(self):
-        with mock.patch.object(workers.sandbox, "download_modules",
-                               return_value=(0, "== mod\n")) as dl:
-            self.assertEqual(workers.download_modules(self.wt, self.card), "== mod\n")
-        # sandbox puts modules in <judge>/mod: the worker's GOMODCACHE.
-        dl.assert_called_once_with(self.wt, self.card / "worker" / "cache",
-                                   goflags="-mod=readonly -modcacherw")
-        self.assertEqual(Path(workers.worker_go_env(self.card)["GOMODCACHE"]),
-                         self.card / "worker" / "cache" / "mod")
+    def patch_downloads(self, seed=(0, "== seed\n"), worktree=(0, "== wt\n")):
+        """Mock both downloads; a tuple is the return value, an exception the side effect."""
+        mocks = []
+        for name, value in (("download_in", seed), ("download_modules", worktree)):
+            kw = {"side_effect": value} if isinstance(value, Exception) else {"return_value": value}
+            patcher = mock.patch.object(workers.sandbox, name, **kw)
+            mocks.append(patcher.start())
+            self.addCleanup(patcher.stop)
+        return mocks
+
+    def test_download_modules_seeds_and_fills_the_worker_module_cache(self):
+        seed, wt = self.patch_downloads()
+        self.assertEqual(REAL_DOWNLOAD(self.wt, self.card), "== seed\n== wt\n")
+        cache = self.card / "worker" / "cache"
+        # The seed is the factory's own capture module from this checkout, not the worktree's.
+        seed.assert_called_once_with([config.FACTORY / "capture"], cache,
+                                     goflags="-mod=readonly -modcacherw")
+        self.assertTrue((config.FACTORY / "capture" / "go.mod").is_file())
+        wt.assert_called_once_with(self.wt, cache, goflags="-mod=readonly -modcacherw")
+        # sandbox puts modules in <cache>/mod: the worker's GOMODCACHE.
+        self.assertEqual(Path(workers.worker_go_env(self.card)["GOMODCACHE"]), cache / "mod")
 
     def test_download_modules_logs_a_failure_instead_of_raising(self):
-        with mock.patch.object(workers.sandbox, "download_modules", return_value=(1, "== m\n")):
-            self.assertEqual(workers.download_modules(self.wt, self.card),
-                             "== m\n== go mod download exit 1\n")
+        self.patch_downloads(seed=(1, "== s\n"), worktree=(0, "== m\n"))
+        self.assertEqual(REAL_DOWNLOAD(self.wt, self.card),
+                         "== s\n== seed go mod download exit 1\n== m\n")
+
+    def test_download_modules_logs_a_crash_and_still_downloads_the_rest(self):
         err = subprocess.CalledProcessError(128, ["git"])
-        with mock.patch.object(workers.sandbox, "download_modules", side_effect=err):
-            self.assertIn("go mod download failed", workers.download_modules(self.wt, self.card))
+        self.patch_downloads(worktree=err)
+        log = REAL_DOWNLOAD(self.wt, self.card)
+        self.assertIn("== seed\n", log)
+        self.assertIn("worktree go mod download failed", log)
+
+    def test_hung_download_is_logged_and_the_worker_still_runs(self):
+        commit(self.wt, "go.mod", "module x\n")
+        slow_go(self, self.card)
+        with mock.patch.object(workers, "download_modules", REAL_DOWNLOAD):
+            r = self.run_review(writer("PASS\n"))
+        self.assertEqual(r.verdict, "PASS")
+        log = (self.card / "round-1" / "review.run.log").read_text()
+        self.assertIn("== seed go mod download exit 124", log)
+        self.assertIn("== worktree go mod download exit 124", log)
+        self.assertIn("timed out after 0.5s", log)
 
     def test_run_worker_downloads_modules_before_the_worker_starts(self):
         def download(worktree, card_dir):

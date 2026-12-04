@@ -1,15 +1,37 @@
+import os
 import socket
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from factorykit import sandbox  # noqa: E402
 from test_gitx import make_repo  # noqa: E402
+
+def fake_go(test: unittest.TestCase, folder: Path, body: str) -> None:
+    """Put a `go` running body first on PATH for the test. exec, so a kill ends it."""
+    bin_dir = folder / "fake-bin"
+    bin_dir.mkdir()
+    go = bin_dir / "go"
+    go.write_text(f"#!/bin/sh\n{body}\n")
+    go.chmod(0o755)
+    patcher = mock.patch.dict(os.environ, {"PATH": f"{bin_dir}:{os.environ['PATH']}"})
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
+
+def slow_go(test: unittest.TestCase, folder: Path, timeout: float = 0.5) -> None:
+    """A `go` that never finishes, and a download timeout of timeout seconds."""
+    fake_go(test, folder, "exec sleep 30")
+    patcher = mock.patch.object(sandbox, "DOWNLOAD_TIMEOUT", timeout)
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
 
 SKIP = unittest.skipUnless(sandbox.available(), "sandbox-exec can't start here (already sandboxed)")
 
@@ -116,6 +138,45 @@ class SandboxTest(unittest.TestCase):
         (repo / "a").mkdir()
         (repo / "a" / "go.mod").write_text("module a\n")
         self.assertEqual(sandbox.go_modules(repo), [repo / "a"])
+
+
+class DownloadTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name).resolve()
+        self.cache = self.root / "cache"
+        self.mods = [self.root / "a", self.root / "b"]
+        for m in self.mods:
+            m.mkdir()
+
+    def test_download_in_runs_go_mod_download_in_each_module_into_the_cache(self):
+        fake_go(self, self.root, 'echo "$PWD $GOMODCACHE $GOPROXY $GOFLAGS $*"')
+        code, log = sandbox.download_in(self.mods, self.cache, goflags="-x")
+        self.assertEqual(code, 0)
+        for m in self.mods:
+            self.assertIn(f"{m} {self.cache / 'mod'} https://proxy.golang.org -x mod download",
+                          log)
+
+    def test_a_download_that_hangs_is_killed_and_stops_the_rest(self):
+        slow_go(self, self.root)
+        code, log = sandbox.download_in(self.mods, self.cache)
+        self.assertEqual(code, 124)
+        self.assertIn(f"== {self.mods[0]}\n", log)
+        self.assertIn("go mod download timed out after 0.5s", log)
+        self.assertNotIn(str(self.mods[1]), log)
+
+    def test_explicit_timeout_wins(self):
+        fake_go(self, self.root, "exec sleep 30")
+        code, log = sandbox.download_in(self.mods[:1], self.cache, timeout=0.2)
+        self.assertEqual(code, 124)
+        self.assertIn("timed out after 0.2s", log)
+
+    def test_download_modules_downloads_the_worktree_modules(self):
+        with mock.patch.object(sandbox, "go_modules", return_value=self.mods), \
+             mock.patch.object(sandbox, "download_in", return_value=(0, "")) as dl:
+            sandbox.download_modules(self.root, self.cache, goflags="-y", timeout=5)
+        dl.assert_called_once_with(self.mods, self.cache, "-y", 5)
 
 
 if __name__ == "__main__":

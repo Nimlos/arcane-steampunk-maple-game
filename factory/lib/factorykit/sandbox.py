@@ -92,20 +92,42 @@ def go_modules(worktree: Path) -> list[Path]:
     return sorted({(worktree / line).parent for line in out.splitlines() if line})
 
 
-def download_modules(worktree: Path, judge: Path,
-                     goflags: str = "-mod=readonly") -> tuple[int, str]:
-    """go mod download in each module into judge/mod, unsandboxed (it runs no repo code).
+DOWNLOAD_TIMEOUT = 600.0
 
+
+def download_modules(worktree: Path, cache: Path, goflags: str = "-mod=readonly",
+                     timeout: float | None = None) -> tuple[int, str]:
+    """go mod download in each module of worktree into cache/mod, unsandboxed.
+
+    It runs no repo code, but the go.mod files may be worker-written. The gate passes the
+    judge folder as cache; workers pass their own cache folder (workers.download_modules).
     Returns the first non-zero exit code (or 0) and the combined log.
     """
-    env = _base_env(os.environ, judge)
+    return download_in(go_modules(worktree), cache, goflags, timeout)
+
+
+def download_in(modules: list[Path], cache: Path, goflags: str = "-mod=readonly",
+                timeout: float | None = None) -> tuple[int, str]:
+    """go mod download in each of modules into cache/mod, through proxy.golang.org only.
+
+    A download still running after timeout seconds (default DOWNLOAD_TIMEOUT) is killed:
+    exit 124, and no later module is tried. Returns the first non-zero exit code (or 0)
+    and the combined log.
+    """
+    timeout = DOWNLOAD_TIMEOUT if timeout is None else timeout
+    env = _base_env(os.environ, cache)
     env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": goflags})
     code, log = 0, ""
-    for module in go_modules(worktree):
-        done = subprocess.run(
-            ["go", "mod", "download"], cwd=module, env=env, text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        )
+    for module in modules:
+        try:
+            done = subprocess.run(
+                ["go", "mod", "download"], cwd=module, env=env, text=True,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
+            )
+        except subprocess.TimeoutExpired as e:
+            out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else e.stdout
+            log += f"== {module}\n{out or ''}== go mod download timed out after {timeout:g}s\n"
+            return code or 124, log
         log += f"== {module}\n{done.stdout}"
         if done.returncode and not code:
             code = done.returncode

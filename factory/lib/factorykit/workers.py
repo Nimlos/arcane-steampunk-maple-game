@@ -75,14 +75,25 @@ def worker_dir(card_dir: Path) -> Path:
 
 
 def worker_go_env(card_dir: Path) -> dict:
-    """Go settings that point the worker at its own cache, so it can't poison the judge's."""
+    """Go settings that point the worker at its own cache, so it can't poison the judge's.
+
+    GOPATH too: go get verifies new modules against sum.golang.org and keeps that
+    checksum database under GOPATH/pkg/sumdb, which must be writable.
+    """
     cache = worker_dir(card_dir) / "cache"
     return {
         "GOCACHE": str(cache / "go-build"),
         "GOMODCACHE": str(cache / "mod"),
+        "GOPATH": str(cache / "gopath"),
         "GOFLAGS": "-modcacherw",
         "GOTOOLCHAIN": "local",
     }
+
+
+# The trusted module whose downloads seed every worker's cache: factory code from this
+# checkout, never a worktree's copy. It requires Ebitengine.
+SEED_MODULE = config.FACTORY / "capture"
+WORKER_GOFLAGS = "-mod=readonly -modcacherw"
 
 
 def download_modules(worktree: Path, card_dir: Path) -> str:
@@ -90,15 +101,23 @@ def download_modules(worktree: Path, card_dir: Path) -> str:
 
     The worker's sandbox reaches proxy.golang.org, which serves module zips by redirect to
     storage.googleapis.com, a host the worker can't reach. So the worker builds with the
-    modules its go.mod files already require, and can't download a new one.
+    modules its go.mod files already require, plus SEED_MODULE's (Ebitengine and its
+    dependencies), which a worker can add with go get. It can't download any other module.
     Returns the log; a failure is logged, never raised, and the worker still runs.
     """
-    try:
-        code, log = sandbox.download_modules(
-            worktree, worker_dir(card_dir) / "cache", goflags="-mod=readonly -modcacherw")
-    except (OSError, subprocess.CalledProcessError) as e:
-        return f"== go mod download failed: {e}\n"
-    return log + (f"== go mod download exit {code}\n" if code else "")
+    cache = worker_dir(card_dir) / "cache"
+    log = ""
+    for what, download in (
+        ("seed", lambda: sandbox.download_in([SEED_MODULE], cache, goflags=WORKER_GOFLAGS)),
+        ("worktree", lambda: sandbox.download_modules(worktree, cache, goflags=WORKER_GOFLAGS)),
+    ):
+        try:
+            code, out = download()
+        except (OSError, subprocess.CalledProcessError) as e:
+            log += f"== {what} go mod download failed: {e}\n"
+            continue
+        log += out + (f"== {what} go mod download exit {code}\n" if code else "")
+    return log
 
 
 def _rule_path(path: Path) -> str:
@@ -276,7 +295,7 @@ def run_worker(
     outbox = worker_dir(card_dir) / "out"
     _force_remove(outbox)  # The result must come from this run.
     outbox.mkdir(parents=True)
-    for sub in ("go-build", "mod"):
+    for sub in ("go-build", "mod", "gopath"):
         (worker_dir(card_dir) / "cache" / sub).mkdir(parents=True, exist_ok=True)
     downloads = download_modules(worktree, card_dir)
     result = outbox / out.name

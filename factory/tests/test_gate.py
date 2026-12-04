@@ -11,6 +11,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from factorykit import gitx, sandbox  # noqa: E402
 from test_gitx import commit, make_repo  # noqa: E402
+from test_sandbox import slow_go  # noqa: E402
 
 GATE = Path(__file__).resolve().parents[1] / "bin" / "gate"
 loader = importlib.machinery.SourceFileLoader("factory_gate", str(GATE))
@@ -148,6 +149,14 @@ class WorktreeGateTest(unittest.TestCase):
             r = gate.gate_worktree(self.repo, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("boom", self.out.with_suffix(".log").read_text())
+        self.assertIn("module download", self.out.read_text())
+
+    def test_hung_module_download_fails_the_gate(self):
+        commit(self.repo, "go.mod", "module x\n")
+        slow_go(self, Path(self._tmp.name))
+        r = gate.gate_worktree(self.repo, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertIn("timed out after 0.5s", self.out.with_suffix(".log").read_text())
         self.assertIn("module download", self.out.read_text())
 
     def test_crashed_module_download_fails_the_gate(self):
