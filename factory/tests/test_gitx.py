@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import tempfile
@@ -112,3 +113,70 @@ class GitxTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GuardSnapshotTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name)
+        self.repo = make_repo(self.tmp)
+
+    def snap(self, repo=None):
+        repo = repo or self.repo
+        git_dir, common = gitx.git_dirs(repo)
+        return gitx.guard_snapshot(git_dir, common, repo)
+
+    def test_guard_snapshot_sees_a_new_hook(self):
+        before = self.snap()
+        (self.repo / ".git" / "hooks" / "pre-push").write_text("#!/bin/sh\n")
+        self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_is_stable_across_normal_git_use(self):
+        before = self.snap()
+        commit(self.repo, "a.txt", "a\n")
+        gitx.git(self.repo, "checkout", "-q", "-b", "feature")
+        self.assertEqual(before, self.snap())
+
+    def test_guard_snapshot_sees_a_config_change(self):
+        before = self.snap()
+        gitx.git(self.repo, "config", "core.hooksPath", "/elsewhere")
+        self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_covers_a_linked_worktree_config(self):
+        linked = self.tmp / "linked"
+        gitx.git(self.repo, "worktree", "add", "-q", "-b", "wt", str(linked))
+        git_dir, common = gitx.git_dirs(linked)
+        self.assertNotEqual(git_dir, common)
+        before = self.snap(linked)
+        (git_dir / "config.worktree").write_text("[core]\n\tfsmonitor = x\n")
+        self.assertNotEqual(before, self.snap(linked))
+
+    def test_guard_snapshot_covers_the_worktree_pointer_file(self):
+        linked = self.tmp / "linked"
+        gitx.git(self.repo, "worktree", "add", "-q", "-b", "wt", str(linked))
+        git_dir, common = gitx.git_dirs(linked)
+        before = gitx.guard_snapshot(git_dir, common, linked)
+        (linked / ".git").write_text("gitdir: /elsewhere\n")  # git itself no longer works here
+        self.assertNotEqual(before, gitx.guard_snapshot(git_dir, common, linked))
+
+    def test_guard_snapshot_records_a_symlink_by_its_target_text(self):
+        secret = self.tmp / "secret"
+        secret.write_text("one")
+        link = (self.repo / ".git" / "hooks").resolve() / "pre-push"
+        link.symlink_to(secret)
+        before = self.snap()
+        self.assertTrue(before[str(link)].startswith("symlink:"))
+        secret.write_text("two")  # the file behind the link isn't followed
+        self.assertEqual(before, self.snap())
+
+    def test_guard_snapshot_marks_an_unreadable_folder(self):
+        hooks = (self.repo / ".git" / "hooks").resolve()
+        before = self.snap()
+        hooks.chmod(0)
+        self.addCleanup(hooks.chmod, 0o755)
+        if os.access(hooks, os.R_OK):
+            self.skipTest("running as a user that ignores permissions")
+        after = self.snap()
+        self.assertNotEqual(before, after)
+        self.assertEqual(after[str(hooks)], "unreadable")

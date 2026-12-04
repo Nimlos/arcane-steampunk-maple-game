@@ -33,12 +33,13 @@ class Script:
     """Fake Deps: queued worker lines per kind, queued gate results, recorded calls."""
 
     def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7,
-                 cleans=None):
+                 cleans=None, guards=()):
         self.lines = {"implement": list(implement), "review": list(review),
                       "verify": list(verify)}
         self.gates = list(gate)
         self.heads = list(heads) if heads is not None else None
         self.cleans = list(cleans) if cleans is not None else []
+        self.guards = list(guards)
         self.pr = pr
         self.calls: list[tuple[str, str, int, list[str]]] = []
         self.steps: list[tuple[str, int]] = []
@@ -78,8 +79,12 @@ class Script:
         self.published += 1
         return PullRequest(self.pr, f"https://example.com/pr/{self.pr}", "OPEN", "h1", "none")
 
+    def guard(self):
+        return self.guards.pop(0) if self.guards else []
+
     def deps(self):
-        return loop.Deps(self.work, self.gate, self.step, self.head, self.clean, self.publish)
+        return loop.Deps(work=self.work, gate=self.gate, step=self.step, head=self.head,
+                         clean=self.clean, publish=self.publish, guard=self.guard)
 
     def kinds(self):
         return [kind for _, kind, _, _ in self.calls]
@@ -116,6 +121,20 @@ class LoopTest(unittest.TestCase):
         state = self.state()
         self.assertEqual((state["first_round"], state["result"]), (1, "READY #7"))
         self.assertTrue(state["started"])
+
+    def test_guard_change_after_a_worker_stops_the_loop(self):
+        s = Script(implement=["DONE"], guards=[["/repo/.git/hooks/pre-push"]])
+        line = self.loop(s)
+        self.assertEqual(
+            line, "NEEDS-HUMAN: coder changed git config or hooks: /repo/.git/hooks/pre-push")
+        self.assertEqual(s.kinds(), ["implement"])  # no gate ran
+
+    def test_guard_change_after_a_reviewer_stops_the_loop(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"],
+                   guards=[[], ["/a", "/b"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: coder-review changed git config or hooks: /a, /b")
+        self.assertEqual(s.published, 0)
 
     def test_roles_follow_the_implementer(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
@@ -579,3 +598,35 @@ class RunTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GuardFilesTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = make_repo(Path(tmp.name))
+        self.card = Path(tmp.name) / "12"
+        self.card.mkdir()
+
+    def test_no_change_since_the_baseline_is_an_empty_list(self):
+        loop.guard_baseline(self.card, self.repo)
+        state = json.loads((self.card / "git-guard.json").read_text())
+        self.assertEqual(set(state), {"git_dir", "common_dir", "worktree", "files"})
+        gitx.git(self.repo, "commit", "-q", "--allow-empty", "-m", "x")
+        self.assertEqual(loop.guard_changes(self.card), [])
+
+    def test_added_changed_and_removed_paths_are_listed_sorted(self):
+        hooks = (self.repo / ".git" / "hooks").resolve()
+        (hooks / "pre-commit").write_text("old")
+        loop.guard_baseline(self.card, self.repo)
+        (hooks / "pre-commit").unlink()
+        (hooks / "pre-push").write_text("#!/bin/sh\n")
+        (self.repo / ".git" / "config").write_text("[core]\n")
+        changed = loop.guard_changes(self.card)
+        self.assertEqual(changed, sorted([str(hooks / "pre-commit"), str(hooks / "pre-push"),
+                                          str((self.repo / ".git" / "config").resolve())]))
+
+    def test_guard_changes_runs_no_git(self):
+        loop.guard_baseline(self.card, self.repo)
+        with mock.patch.object(gitx, "git", side_effect=AssertionError("ran git")):
+            self.assertEqual(loop.guard_changes(self.card), [])

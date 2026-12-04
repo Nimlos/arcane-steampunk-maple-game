@@ -26,6 +26,10 @@ STEP = dict(zip(("implement", "review", "verify"), rules.STEPS))
 FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a changed tree turns a PASS into
 
 
+class GuardTripped(Exception):
+    """A worker changed git config or hooks. The message is the loop's status line."""
+
+
 class Refused(Exception):
     """run won't work on the card: not picked up, in the wrong status, or locked by another run."""
 
@@ -49,6 +53,7 @@ class Deps:
     head: Callable[[], str]
     clean: Callable[[], bool]  # no staged, unstaged, or untracked changes
     publish: Callable[[], PullRequest]  # push, then reuse or open the PR
+    guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
 
 
 @functools.cache
@@ -58,6 +63,24 @@ def gate_module():
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader("factory_gate", loader))
     loader.exec_module(module)
     return module
+
+
+def guard_baseline(card_dir: Path, worktree: Path) -> None:
+    """Record the guarded git files of the worktree in card_dir/git-guard.json."""
+    git_dir, common = gitx.git_dirs(worktree)
+    _write_json(card_dir / "git-guard.json", {
+        "git_dir": str(git_dir), "common_dir": str(common), "worktree": str(worktree),
+        "files": gitx.guard_snapshot(git_dir, common, worktree),
+    })
+
+
+def guard_changes(card_dir: Path) -> list[str]:
+    """Guarded paths added, changed, or removed since the baseline, sorted. Runs no git."""
+    base = json.loads((card_dir / "git-guard.json").read_text())
+    now = gitx.guard_snapshot(Path(base["git_dir"]), Path(base["common_dir"]),
+                              Path(base["worktree"]))
+    before = base["files"]
+    return sorted(p for p in before.keys() | now.keys() if before.get(p) != now.get(p))
 
 
 def _now() -> str:
@@ -131,6 +154,11 @@ class _Attempt:
         self.deps.step(STEP[kind], n)
         for _ in range(2):
             result = self.deps.work(self.role(kind), kind, n, inputs, out)
+            changed = self.deps.guard()  # Before any git command can run a planted hook.
+            if changed:
+                raise GuardTripped(
+                    f"NEEDS-HUMAN: {self.role(kind)} changed git config or hooks: "
+                    + ", ".join(changed))
             if result.verdict in VERDICTS[kind]:
                 return result
         return None
@@ -218,7 +246,12 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
         attempt = _Attempt(card_dir, implementer, deps, replay=False)
     carry = extra if n == first else [_failing_file(card_dir / f"round-{n - 1}")]
     while True:
-        line, failing = attempt.round(n, carry, implement=not (n == first and start == "review"))
+        try:
+            line, failing = attempt.round(
+                n, carry, implement=not (n == first and start == "review"))
+        except GuardTripped as e:
+            line = str(e)
+            break
         if line:
             break
         if n >= first + max_rounds - 1:
@@ -290,6 +323,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         head=lambda: gitx.head(worktree),
         clean=lambda: gitx.is_clean(worktree),
         publish=lambda: publish(gh, card, worktree),
+        guard=lambda: guard_changes(folder),
     )
 
 
@@ -338,6 +372,8 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         if implementer is None:
             raise Refused(f"#{issue} needs exactly one implementer label (implementer:<name>)")
         worktree = ensure_worktree(gh, cfg, card)
+        if not (resume and (folder / "git-guard.json").exists()):
+            guard_baseline(folder, worktree)  # A new attempt, or a resume that has no baseline.
         deps = make_deps(gh, cfg, card, worktree, found.item_id)
         return run_loop(folder, implementer, cfg["max_rounds"], deps,
                         start=pick_start(folder), resume=resume)

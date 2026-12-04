@@ -1,5 +1,6 @@
 """Git facts the factory relies on: heads, clean trees, patch ids, changed paths."""
 import fnmatch
+import hashlib
 import os
 import subprocess
 from pathlib import Path
@@ -25,6 +26,58 @@ def git_dirs(worktree: Path) -> tuple[Path, Path]:
     git_dir = Path(git(worktree, "rev-parse", "--absolute-git-dir")).resolve()
     common = (worktree / git(worktree, "rev-parse", "--git-common-dir")).resolve()
     return git_dir, common
+
+
+def _hash_file(path: Path) -> str:
+    """The sha256 of a file's bytes; a link is its target text, never the file behind it."""
+    if path.is_symlink():
+        return "symlink:" + os.readlink(path)
+    try:
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for block in iter(lambda: f.read(1 << 16), b""):
+                digest.update(block)
+        return digest.hexdigest()
+    except OSError:
+        return "unreadable"
+
+
+def _hash_tree(root: Path, found: dict[str, str]) -> None:
+    """Add root to found: a file, a link, or every entry under a folder. Follows no link."""
+    if root.is_symlink() or not root.is_dir():
+        if root.is_symlink() or root.exists():
+            found[str(root)] = _hash_file(root)
+        return
+
+    def unreadable(error: OSError) -> None:
+        found[str(error.filename)] = "unreadable"
+
+    for folder, dirs, files in os.walk(root, onerror=unreadable, followlinks=False):
+        for name in files + dirs:
+            path = Path(folder, name)
+            if name in files or path.is_symlink():
+                found[str(path)] = _hash_file(path)
+    if not os.access(root, os.R_OK | os.X_OK):
+        found[str(root)] = "unreadable"
+
+
+def guard_snapshot(git_dir: Path, common_dir: Path, worktree: Path | None = None) -> dict[str, str]:
+    """Absolute path to sha256 hex, for every guarded file that exists. Runs no git.
+
+    Folders are walked without following links. A link is recorded by its target text and a
+    folder that can't be read as "unreadable", so either counts as a change. With worktree,
+    its `.git` pointer file is guarded too (a `.git` folder is covered by the git dirs).
+    """
+    found: dict[str, str] = {}
+    for name in GUARDED_COMMON:
+        _hash_tree(common_dir / name, found)
+    for name in GUARDED_WORKTREE:
+        _hash_tree(git_dir / name, found)
+    if worktree is not None:
+        pointer = worktree / ".git"
+        if pointer.is_symlink() or pointer.is_file():
+            found[str(pointer)] = _hash_file(pointer)
+    return found
 
 
 def head(cwd: Path) -> str:
