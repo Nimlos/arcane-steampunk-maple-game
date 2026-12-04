@@ -140,6 +140,11 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
             raise
         return True
 
+    def merge(head: str) -> None:
+        # The owner may have moved the card out of Merging while the pass synced and gated.
+        loop.require_status(gh, card.issue, "Merging")
+        gh.merge_pr(seen["pr"].number, head)
+
     return DevopsDeps(
         pr=pr,
         sync=sync,
@@ -148,7 +153,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
         gate=lambda out: loop.gate_module().gate_worktree(
             worktree, out, board.judge_dir(card.issue)),
         push=push,
-        merge=lambda head: gh.merge_pr(seen["pr"].number, head),
+        merge=merge,
     )
 
 

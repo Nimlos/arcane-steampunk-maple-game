@@ -433,6 +433,16 @@ class RunDevopsTest(unittest.TestCase):
         self.assertEqual(self.gh.pushes, [(worktree, card.branch)])
         self.assertEqual(self.gh.merges, [(30, head)])
 
+    def test_merge_refuses_when_the_card_left_merging(self):
+        card, worktree, head = self.built_card()
+        deps = devops.make_deps(self.gh, CFG, card, worktree)
+        self.assertEqual(deps.pr().number, 30)
+        self.gh.issues[12].status = "In progress"  # the owner moved it during the pass
+        with self.assertRaises(loop.Refused) as caught:
+            deps.merge(head)
+        self.assertEqual(str(caught.exception), "#12 is In progress, not Merging")
+        self.assertEqual(self.gh.merges, [])
+
 
 if __name__ == "__main__":
     unittest.main()
