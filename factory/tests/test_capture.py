@@ -27,40 +27,37 @@ capture_bin = importlib.util.module_from_spec(_spec)
 _loader.exec_module(capture_bin)
 
 
-class Done:
-    """A finished subprocess.run."""
+class FakeRuns:
+    """Stands in for sandbox.run_bounded, which capture runs every build and host through.
 
-    def __init__(self, returncode=0, stdout=""):
-        self.returncode, self.stdout = returncode, stdout
-
-
-class FakeHost:
-    """Stands in for subprocess.Popen of the capture host.
-
-    It writes `stdout` and `stderr` to the files it is given, creates a PNG for each
-    "snapshot <name>" line in the -out folder, and exits with `code`. With hang, its
-    first wait raises TimeoutExpired.
+    A call without -scenario is a build and returns `build`. A host call creates a PNG for
+    each "snapshot <name>" line of `stdout` in its -out folder and returns (code, stdout,
+    stderr), or (None, ...) as a timeout with hang.
     """
 
-    calls = []
-    code, stdout, stderr, hang, pngs = 0, "", "", False, True
+    def __init__(self):
+        self.calls: list[tuple[list[str], dict]] = []
+        self.build = (0, "", "")
+        self.code, self.stdout, self.stderr, self.hang, self.pngs = 0, "", "", False, True
 
-    def __init__(self, argv, **kw):
-        FakeHost.calls.append((argv, kw))
-        self.pid = 4242
+    def __call__(self, argv, cwd, env=None, timeout=None, merge=True):
+        self.calls.append((list(argv), {"cwd": cwd, "env": env, "timeout": timeout,
+                                        "merge": merge}))
+        if "-scenario" not in argv:
+            return self.build
         out = Path(argv[argv.index("-out") + 1])
         out.mkdir(parents=True, exist_ok=True)
+        if self.hang:
+            return None, self.stdout, self.stderr
         for line in self.stdout.splitlines() if self.pngs else ():
             (out / f"{line.split()[1]}.png").write_bytes(b"png")
-        kw["stdout"].write(self.stdout.encode())
-        kw["stderr"].write(self.stderr.encode())
-        self.waits = 0
+        return self.code, self.stdout, self.stderr
 
-    def wait(self, timeout=None):
-        self.waits += 1
-        if self.hang and self.waits == 1:
-            raise subprocess.TimeoutExpired("host", timeout)
-        return -9 if self.hang else self.code
+    def hosts(self):
+        return [c for c in self.calls if "-scenario" in c[0]]
+
+    def builds(self):
+        return [c for c in self.calls if "-scenario" not in c[0]]
 
 
 class CaptureTest(unittest.TestCase):
@@ -71,9 +68,7 @@ class CaptureTest(unittest.TestCase):
         self.worktree, self.out, self.judge = self.root / "wt", self.root / "out", self.root / "judge"
         self.worktree.mkdir()
         self.judge.mkdir()
-        FakeHost.calls = []
-        FakeHost.code, FakeHost.stdout, FakeHost.stderr = 0, "", ""
-        FakeHost.hang, FakeHost.pngs = False, True
+        self.runs = FakeRuns()
 
     def first_line(self):
         return (self.out / "capture.md").read_text().splitlines()[0]
@@ -87,22 +82,19 @@ class CaptureTest(unittest.TestCase):
         for name in scenarios:
             (self.worktree / "scenarios" / f"{name}.json").write_text(HOLD_RIGHT)
 
-    def patched(self, run=None, download=(0, "ok\n"), available=True):
+    def patched(self, download=(0, "ok\n"), available=True):
         """Patch everything capture starts, so no test needs Go, a sandbox, or a window."""
-        run = run or mock.Mock(return_value=Done())
         patches = [
             mock.patch.object(capture.sandbox, "available", return_value=available),
             mock.patch.object(capture.sandbox, "download_modules", return_value=download),
             mock.patch.object(capture, "host_binary", return_value=Path("/factory/host")),
-            mock.patch.object(capture.subprocess, "run", run),
-            mock.patch.object(capture.subprocess, "Popen", FakeHost),
-            mock.patch.object(capture.os, "killpg"),
+            mock.patch.object(capture.sandbox, "run_bounded", self.runs),
             mock.patch.object(capture, "SOCKET_ROOT", str(self.root)),  # the gate's sandbox denies /tmp
         ]
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
-        return run
+        return self.runs
 
     # ebiten_version
 
@@ -130,10 +122,10 @@ class CaptureTest(unittest.TestCase):
         self.assertIn("no scenarios", (self.out / "capture.md").read_text())
 
     def test_no_scenarios_passes_without_a_sandbox(self):
-        run = self.patched(available=False)
+        runs = self.patched(available=False)
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "PASS")
-        run.assert_not_called()
+        self.assertEqual(runs.calls, [])
 
     def test_scenarios_without_go_mod_fail(self):
         self.add_game()
@@ -172,13 +164,12 @@ class CaptureTest(unittest.TestCase):
 
     def test_without_a_sandbox_scenarios_fail_and_nothing_runs(self):
         self.add_game()
-        run = self.patched(available=False)
+        runs = self.patched(available=False)
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("sandbox-exec unavailable", self.text())
-        run.assert_not_called()
+        self.assertEqual(runs.calls, [])
         capture.sandbox.download_modules.assert_not_called()
-        self.assertEqual(FakeHost.calls, [])
 
     def test_failed_module_download_fails(self):
         self.add_game()
@@ -187,7 +178,7 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("module download failed (exit 1)", self.text())
         self.assertIn("proxy said no", self.text())
-        self.assertEqual(FakeHost.calls, [])
+        self.assertEqual(self.runs.calls, [])
 
     def test_crashed_module_download_fails(self):
         self.add_game()
@@ -199,13 +190,15 @@ class CaptureTest(unittest.TestCase):
 
     def test_guest_builds_sandboxed_with_the_judge_env(self):
         self.add_game()
-        run = self.patched(run=mock.Mock(return_value=Done(1, "a\nundefined: foo\n")))
+        runs = self.patched()
+        runs.build = (1, "a\nundefined: foo\n", "")
         with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "secret"}):
-            r = capture.capture(self.worktree, self.out, self.judge)
+            r = capture.capture(self.worktree, self.out, self.judge, build_timeout=99)
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("building the guest failed (exit 1)", self.text())
         self.assertIn("undefined: foo", self.text())
-        argv, kw = run.call_args.args[0], run.call_args.kwargs
+        [(argv, kw)] = runs.builds()
+        self.assertEqual(kw["timeout"], 99)
         # The build profile can't write the worktree (its .git pointer) or the module cache.
         self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "build.sb")])
         self.assertEqual(argv[-7:], ["go", "build", "-tags", "ebitenginevmguest", "-o",
@@ -213,7 +206,24 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual((kw["cwd"], kw["env"]["GOPROXY"]), (self.worktree, "off"))
         self.assertEqual(kw["env"]["GOCACHE"], str(self.judge / "go-build"))
         self.assertNotIn("GITHUB_TOKEN", kw["env"])
-        self.assertEqual(FakeHost.calls, [])
+        self.assertEqual(runs.hosts(), [])
+
+    def test_a_guest_build_that_hangs_fails_with_its_timeout(self):
+        self.add_game()
+        runs = self.patched()
+        runs.build = (None, "compiling\n", "")
+        r = capture.capture(self.worktree, self.out, self.judge, build_timeout=120)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertIn("building the guest timed out after 2 minutes", self.text())
+        self.assertEqual(runs.hosts(), [])
+
+    def test_the_build_timeout_defaults_to_checks_timeout_minutes(self):
+        self.add_game()
+        runs = self.patched()
+        runs.build = (1, "", "")
+        capture.capture(self.worktree, self.out, self.judge)
+        [(_, kw)] = runs.builds()
+        self.assertEqual(kw["timeout"], capture.config.load()["checks_timeout_minutes"] * 60)
 
     # Running the scenarios
 
@@ -222,16 +232,16 @@ class CaptureTest(unittest.TestCase):
 
     def test_each_scenario_runs_the_host_with_a_sandboxed_guest(self):
         self.add_game(scenarios=("hold-right", "jump"))
-        self.patched()
-        FakeHost.stdout = "snapshot start\nsnapshot moved\n"
+        runs = self.patched()
+        runs.stdout = "snapshot start\nsnapshot moved\n"
         with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "secret"}):
             r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "PASS", self.text())
         frames = self.out / "hold-right"
         self.assertEqual(r.lines[0], f"PASS hold-right: {frames / 'start.png'}, {frames / 'moved.png'}")
         self.assertTrue(r.lines[1].startswith("PASS jump: "))
-        self.assertEqual(len(FakeHost.calls), 2)
-        argv, kw = FakeHost.calls[0]
+        self.assertEqual(len(runs.hosts()), 2)
+        argv, kw = runs.hosts()[0]
         sock = Path(argv[argv.index("-sock") + 1])
         self.assertEqual(argv[:3], ["/factory/host", "-scenario",
                                     str(self.worktree / "scenarios" / "hold-right.json")])
@@ -245,15 +255,14 @@ class CaptureTest(unittest.TestCase):
         self.assertIn(f"JUDGE={self.judge}", guest)
         self.assertIn(f"HOME={Path.home().resolve()}", guest)
         self.assertEqual(guest[-1], str(self.judge / "bin" / "guest"))
-        self.assertTrue(kw["start_new_session"])
+        self.assertFalse(kw["merge"])  # stdout carries the snapshot lines
         self.assertNotIn("GITHUB_TOKEN", kw["env"])
         self.assertIn("snapshot start", (frames / "run.log").read_text())
-        capture.os.killpg.assert_called_with(4242, mock.ANY)
 
     def test_invalid_scenario_fails_with_the_host_reason(self):
         self.add_game()
-        self.patched()
-        FakeHost.code, FakeHost.stderr = 2, 'scenario: step 1: unknown gamepad button "Z"\n'
+        runs = self.patched()
+        runs.code, runs.stderr = 2, 'scenario: step 1: unknown gamepad button "Z"\n'
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
         self.assertEqual(r.lines[0], 'FAIL hold-right: scenario: step 1: unknown gamepad button "Z"')
@@ -261,28 +270,28 @@ class CaptureTest(unittest.TestCase):
 
     def test_failed_run_fails_with_its_last_log_line_and_tail(self):
         self.add_game()
-        self.patched()
-        FakeHost.code, FakeHost.stderr = 1, "guest says hi\npanic: boom\nhost: guest session failed\n"
+        runs = self.patched()
+        runs.code, runs.stderr = 1, "guest says hi\npanic: boom\nhost: guest session failed\n"
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.lines[0], "FAIL hold-right: exit 1: host: guest session failed")
         self.assertIn("    panic: boom", r.lines)
 
     def test_missing_snapshot_png_fails(self):
         self.add_game()
-        self.patched()
-        FakeHost.stdout, FakeHost.pngs = "snapshot start\n", False
+        runs = self.patched()
+        runs.stdout, runs.pngs = "snapshot start\n", False
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("start.png", r.lines[0])
 
-    def test_timeout_kills_the_process_group(self):
+    def test_a_scenario_that_times_out_fails(self):
         self.add_game()
-        self.patched()
-        FakeHost.hang = True
+        runs = self.patched()
+        runs.hang = True
         r = capture.capture(self.worktree, self.out, self.judge, timeout=5)
         self.assertEqual(r.verdict, "FAIL")
         self.assertEqual(r.lines[0], "FAIL hold-right: timed out after 5s")
-        capture.os.killpg.assert_called_with(4242, capture.signal.SIGKILL)
+        self.assertEqual(runs.hosts()[0][1]["timeout"], 5)
 
     def test_symlinked_scenario_fails_without_running(self):
         self.add_game(scenarios=())
@@ -294,7 +303,7 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("FAIL leak: ", r.lines[0])
         self.assertIn("symlink", r.lines[0])
-        self.assertEqual(FakeHost.calls, [])
+        self.assertEqual(self.runs.hosts(), [])
 
     def test_scenario_with_an_unsafe_name_fails_without_running(self):
         self.add_game(scenarios=("bad name",))
@@ -302,31 +311,51 @@ class CaptureTest(unittest.TestCase):
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("name must match", r.lines[0])
-        self.assertEqual(FakeHost.calls, [])
+        self.assertEqual(self.runs.hosts(), [])
 
     def test_host_build_failure_fails(self):
         self.add_game()
         self.patched()
-        capture.host_binary.side_effect = subprocess.CalledProcessError(1, ["go"], output="bad host")
+        capture.host_binary.side_effect = capture.HostBuildError(
+            "building the capture host failed (exit 1)", "bad host")
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
-        self.assertIn("building the capture host failed", self.text())
+        self.assertIn("building the capture host failed (exit 1)", self.text())
+        self.assertIn("bad host", self.text())
 
 
 class HostBinaryTest(unittest.TestCase):
-    def test_builds_the_factory_host_unsandboxed_into_jobs(self):
+    def build(self, result):
+        runs = FakeRuns()
+        runs.build = result
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.object(capture.config, "JOBS", Path(tmp)), \
-                mock.patch.object(capture.subprocess, "run", return_value=Done()) as run, \
+                mock.patch.object(capture.sandbox, "run_bounded", runs), \
                 mock.patch.object(capture.os, "replace") as replace:
-            path = capture.host_binary()
-            self.assertEqual(path, Path(tmp) / ".capture-host" / "host")
-        argv, kw = run.call_args.args[0], run.call_args.kwargs
+            try:
+                return capture.host_binary(timeout=60), runs, replace, Path(tmp)
+            except capture.HostBuildError as e:
+                return e, runs, replace, Path(tmp)
+
+    def test_builds_the_factory_host_unsandboxed_into_jobs(self):
+        path, runs, replace, jobs = self.build((0, "", ""))
+        self.assertEqual(path, jobs / ".capture-host" / "host")
+        [(argv, kw)] = runs.calls
         self.assertEqual(argv[:2], ["go", "build"])
         self.assertNotIn("sandbox-exec", argv)
-        self.assertEqual(kw["cwd"], capture.HOST_SRC)
-        self.assertNotIn("env", kw)
+        self.assertEqual((kw["cwd"], kw["env"], kw["timeout"]), (capture.HOST_SRC, None, 60))
         replace.assert_called_once()
+
+    def test_a_failed_host_build_raises_with_its_log(self):
+        err, _, replace, _ = self.build((2, "syntax error\n", ""))
+        self.assertEqual((str(err), err.log), ("building the capture host failed (exit 2)",
+                                               "syntax error\n"))
+        replace.assert_not_called()
+
+    def test_a_host_build_that_hangs_raises_a_timeout(self):
+        err, _, replace, _ = self.build((None, "", ""))
+        self.assertEqual(str(err), "building the capture host timed out after 1 minute")
+        replace.assert_not_called()
 
 
 class CaptureBinTest(unittest.TestCase):

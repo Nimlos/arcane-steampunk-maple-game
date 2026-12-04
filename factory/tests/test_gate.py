@@ -4,14 +4,15 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from factorykit import gitx, sandbox  # noqa: E402
+from factorykit import config, gitx, sandbox  # noqa: E402
 from test_gitx import commit, make_repo  # noqa: E402
-from test_sandbox import slow_go  # noqa: E402
+from test_sandbox import slow_go, wait_gone  # noqa: E402
 
 GATE = Path(__file__).resolve().parents[1] / "bin" / "gate"
 loader = importlib.machinery.SourceFileLoader("factory_gate", str(GATE))
@@ -187,6 +188,31 @@ class WorktreeGateTest(unittest.TestCase):
         self.assertIn("sandbox-exec unavailable", self.out.read_text())
         self.assertIn("sandbox-exec unavailable", self.out.with_suffix(".log").read_text())
         self.assertFalse((self.repo / "ran").exists())
+
+    def test_checks_that_leave_a_background_child_return_and_leave_nothing(self):
+        pidfile = Path(self._tmp.name) / "child.pid"
+        self.stub.write_text(f"#!/bin/bash\nsleep 300 & echo $! > {pidfile}\necho done\n")
+        start = time.monotonic()
+        r = gate.gate_worktree(self.repo, self.out, self.judge)
+        self.assertLess(time.monotonic() - start, 30)
+        self.assertEqual(r.verdict, "PASS", self.out.read_text())
+        self.assertTrue(wait_gone(int(pidfile.read_text())))
+
+    def test_checks_that_hang_fail_with_a_timeout_and_leave_nothing(self):
+        pidfile = Path(self._tmp.name) / "child.pid"
+        self.stub.write_text(f"#!/bin/bash\nsleep 300 & echo $! > {pidfile}\nsleep 300\n")
+        with mock.patch.object(gate.config, "checks_timeout", return_value=0.5):
+            r = gate.gate_worktree(self.repo, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertIn("checks.sh timed out after", self.out.read_text())
+        self.assertTrue(wait_gone(int(pidfile.read_text())))
+
+    def test_checks_get_the_configured_timeout(self):
+        seen = []
+        with mock.patch.object(gate.sandbox, "run_bounded",
+                               lambda argv, cwd, env, timeout: seen.append(timeout) or (0, "", "")):
+            gate.gate_worktree(self.repo, self.out, self.judge)
+        self.assertEqual(seen, [config.load()["checks_timeout_minutes"] * 60])
 
     def test_empty_patch_id_round_trips_as_none(self):
         r = gate.gate_worktree(self.repo, self.out, self.judge)

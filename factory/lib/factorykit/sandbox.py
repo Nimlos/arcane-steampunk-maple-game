@@ -6,7 +6,9 @@ GOPROXY=off keeps Go from trying.
 """
 import functools
 import os
+import signal
 import subprocess
+import tempfile
 from pathlib import Path
 
 from . import gitx
@@ -40,6 +42,46 @@ def wrap(argv: list[str], profile: str, params: dict[str, str]) -> list[str]:
     for key, value in params.items():
         out += ["-D", f"{key}={value}"]
     return out + list(argv)
+
+
+def minutes(seconds: float) -> str:
+    """seconds as "1 minute" or "20 minutes"."""
+    m = seconds / 60
+    return f"{m:g} minute" + ("" if m == 1 else "s")
+
+
+def kill_group(pid: int) -> None:
+    """SIGKILL every process in the group pid leads; nothing when it is gone."""
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def run_bounded(argv: list[str], cwd: Path, env: dict | None = None,
+                timeout: float | None = None, merge: bool = True) -> tuple[int | None, str, str]:
+    """(exit code, or None after a timeout; stdout; stderr) of argv in a new process group.
+
+    Output goes to temp files, not pipes, so a child that keeps them open can't hang the call.
+    The whole group is killed when argv exits, times out, or the caller is interrupted, so
+    nothing argv started outlives the call. With merge, stderr goes into stdout and the
+    returned stderr is empty. env None inherits ours.
+    """
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out,
+                                stderr=out if merge else err, start_new_session=True)
+        code = None
+        try:
+            code = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            pass
+        finally:
+            kill_group(proc.pid)
+            if code is None:
+                proc.wait()
+        out.seek(0)
+        err.seek(0)
+        return code, out.read().decode(errors="replace"), err.read().decode(errors="replace")
 
 
 _KEEP = ("PATH", "LANG", "TERM", "USER", "LOGNAME", "TZ")
@@ -109,25 +151,19 @@ def download_in(modules: list[Path], cache: Path, goflags: str = "-mod=readonly"
                 timeout: float | None = None) -> tuple[int, str]:
     """go mod download in each of modules into cache/mod, through proxy.golang.org only.
 
-    A download still running after timeout seconds (default DOWNLOAD_TIMEOUT) is killed:
-    exit 124, and no later module is tried. Returns the first non-zero exit code (or 0)
-    and the combined log.
+    A download still running after timeout seconds (default DOWNLOAD_TIMEOUT) is killed with
+    its whole process group: exit 124, and no later module is tried. Returns the first
+    non-zero exit code (or 0) and the combined log.
     """
     timeout = DOWNLOAD_TIMEOUT if timeout is None else timeout
     env = _base_env(os.environ, cache)
     env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": goflags})
     code, log = 0, ""
     for module in modules:
-        try:
-            done = subprocess.run(
-                ["go", "mod", "download"], cwd=module, env=env, text=True,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
-            )
-        except subprocess.TimeoutExpired as e:
-            out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else e.stdout
-            log += f"== {module}\n{out or ''}== go mod download timed out after {timeout:g}s\n"
-            return code or 124, log
-        log += f"== {module}\n{done.stdout}"
-        if done.returncode and not code:
-            code = done.returncode
+        done, out, _ = run_bounded(["go", "mod", "download"], module, env, timeout)
+        log += f"== {module}\n{out}"
+        if done is None:
+            return code or 124, log + f"== go mod download timed out after {timeout:g}s\n"
+        if done and not code:
+            code = done
     return code, log

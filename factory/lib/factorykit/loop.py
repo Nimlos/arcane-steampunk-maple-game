@@ -237,8 +237,10 @@ class _Attempt:
             return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
         # The reviewer never reads the verifier's findings, nor the verifier the reviewer's.
-        # Only the verifier reads the captured frames.
-        for kind, other in (("review", {"verify.md", "capture.md"}), ("verify", {"review.md"})):
+        # Only the verifier reads the captured frames. A carried checks.md or capture.md is
+        # an earlier round's: only the implementer needs it.
+        stale = {"checks.md", "capture.md"}
+        for kind, other in (("review", {"verify.md", *stale}), ("verify", {"review.md", *stale})):
             role = self.role(kind)
             extra = [folder / "frames" / "capture.md"] if kind == "verify" else []
             r = self.worker(kind, n, [issue, *(p for p in carry if p.name not in other),

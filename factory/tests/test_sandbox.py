@@ -1,8 +1,10 @@
 import os
+import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -188,6 +190,74 @@ class SandboxTest(unittest.TestCase):
             self.assertEqual(block(profile), block("checks"), profile)
 
 
+def wait_gone(pid: int, seconds: float = 3.0) -> bool:
+    """True once no process has pid (launchd reaps orphans), polling up to seconds."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+class RunBoundedTest(unittest.TestCase):
+    """run_bounded: its own process group, output in files, a timeout, and a group kill."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name).resolve()
+        self.pidfile = self.root / "child.pid"
+
+    def sleeper(self, then: str) -> list[str]:
+        """sh that starts a background sleeper holding stdout, records its pid, then runs then."""
+        return ["sh", "-c", f"sleep 300 & echo $! > {self.pidfile}; {then}"]
+
+    def child(self) -> int:
+        return int(self.pidfile.read_text())
+
+    def test_a_background_child_holding_stdout_neither_hangs_nor_survives(self):
+        start = time.monotonic()
+        code, out, err = sandbox.run_bounded(self.sleeper("echo done"), self.root, None, 30)
+        self.assertLess(time.monotonic() - start, 10)
+        self.assertEqual((code, out, err), (0, "done\n", ""))
+        self.assertTrue(wait_gone(self.child()))
+
+    def test_a_timeout_kills_the_whole_group(self):
+        code, out, _ = sandbox.run_bounded(self.sleeper("echo started; sleep 300"), self.root,
+                                           None, 0.5)
+        self.assertIsNone(code)
+        # sh may report its killed child before it dies itself: only the start is certain.
+        self.assertTrue(out.startswith("started\n"), out)
+        self.assertTrue(wait_gone(self.child()))
+
+    def test_an_interrupt_kills_the_group_and_propagates(self):
+        def interrupt(signum, frame):
+            raise KeyboardInterrupt
+        old = signal.signal(signal.SIGALRM, interrupt)
+        self.addCleanup(signal.signal, signal.SIGALRM, old)
+        try:
+            signal.setitimer(signal.ITIMER_REAL, 0.5)
+            with self.assertRaises(KeyboardInterrupt):
+                sandbox.run_bounded(self.sleeper("sleep 300"), self.root, None, 30)
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        self.assertTrue(wait_gone(self.child()))
+
+    def test_streams_are_merged_unless_asked_apart(self):
+        argv = ["sh", "-c", "echo out; echo err >&2; exit 3"]
+        self.assertEqual(sandbox.run_bounded(argv, self.root, None, 10), (3, "out\nerr\n", ""))
+        self.assertEqual(sandbox.run_bounded(argv, self.root, None, 10, merge=False),
+                         (3, "out\n", "err\n"))
+
+    def test_minutes_reads_naturally(self):
+        self.assertEqual(sandbox.minutes(60), "1 minute")
+        self.assertEqual(sandbox.minutes(1200), "20 minutes")
+        self.assertEqual(sandbox.minutes(30), "0.5 minutes")
+
+
 class DownloadTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -205,6 +275,13 @@ class DownloadTest(unittest.TestCase):
         for m in self.mods:
             self.assertIn(f"{m} {self.cache / 'mod'} https://proxy.golang.org -x mod download",
                           log)
+
+    def test_a_hung_download_kills_its_whole_group(self):
+        pidfile = self.root / "child.pid"
+        fake_go(self, self.root, f"sleep 300 & echo $! > {pidfile}; exec sleep 300")
+        code, _ = sandbox.download_in(self.mods[:1], self.cache, timeout=0.5)
+        self.assertEqual(code, 124)
+        self.assertTrue(wait_gone(int(pidfile.read_text())))
 
     def test_a_download_that_hangs_is_killed_and_stops_the_rest(self):
         slow_go(self, self.root)

@@ -277,6 +277,26 @@ class LoopTest(unittest.TestCase):
                 self.assertNotIn("review.md", names)
                 self.assertIn(str(self.card / f"round-{rnd}" / "checks.md"), inputs)
 
+    def test_a_failed_gate_reaches_the_implementer_but_not_the_next_reviews(self):
+        s = Script(implement=["DONE", "DONE"], gate=[FAIL, PASS], review=["PASS"],
+                   verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        stale = str(self.card / "round-1" / "checks.md")
+        self.assertIn(stale, s.inputs("implement", 1))
+        self.assertNotIn(stale, s.inputs("review"))
+        self.assertNotIn(stale, s.inputs("verify"))
+        self.assertIn(str(self.card / "round-2" / "checks.md"), s.inputs("verify"))
+
+    def test_a_failed_capture_reaches_the_implementer_but_not_the_next_reviews(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], captures=["FAIL", "PASS"],
+                   review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s), "READY #7")
+        stale = str(self.card / "round-1" / "frames" / "capture.md")
+        self.assertIn(stale, s.inputs("implement", 1))
+        self.assertNotIn(stale, s.inputs("review"))
+        self.assertNotIn(stale, s.inputs("verify"))
+        self.assertIn(str(self.card / "round-2" / "frames" / "capture.md"), s.inputs("verify"))
+
     def test_rounds_run_out(self):
         s = Script(implement=["DONE"] * 3, gate=[PASS] * 3, review=["CHANGES: still wrong"] * 3)
         line = self.loop(s)

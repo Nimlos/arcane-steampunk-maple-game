@@ -70,17 +70,19 @@ def protected_changes(worktree):
     return hits
 
 
-def run_checks(worktree, env=None, sandbox_params=None):
-    """(exit code, log, seconds) of checks.sh in the worktree; env None keeps ours.
+def run_checks(worktree, env=None, sandbox_params=None, timeout=None):
+    """(exit code or None after a timeout, log, seconds) of checks.sh in the worktree.
 
-    With sandbox_params, checks.sh runs under the sandbox's "checks" profile.
+    env None keeps ours. With sandbox_params, checks.sh runs under the sandbox's "checks"
+    profile. It runs in its own process group, killed when it ends, so a test that starts a
+    background process can't hold the gate.
     """
     argv = ["bash", str(CHECKS)]
     if sandbox_params is not None:
         argv = sandbox.wrap(argv, "checks", sandbox_params)
     start = time.monotonic()
-    res = subprocess.run(argv, cwd=worktree, capture_output=True, text=True, env=env)
-    return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
+    code, log, _ = sandbox.run_bounded(argv, worktree, env, timeout)
+    return code, log, int(time.monotonic() - start)
 
 
 def gate(job_id, merge):
@@ -144,7 +146,7 @@ def gate_worktree(worktree, out, judge):
     pid = gitx.patch_id(worktree, base_ref, head)
     forbidden = gitx.matching(gitx.changed_paths(worktree, base_ref, head), cfg["forbidden_paths"])
     clean = gitx.is_clean(worktree)
-    what = "checks.sh"
+    what, status = "checks.sh", None
     if not sandbox.available():
         code, log, seconds = 1, "sandbox-exec unavailable: the gate runs no checks without it\n", 0
         what = "sandbox-exec unavailable, checks.sh not run; checks.sh"
@@ -157,12 +159,18 @@ def gate_worktree(worktree, out, judge):
         else:
             # worker_env also resets git's credential helpers, so no repo config can offer one.
             env = workers.worker_env(sandbox.judge_env(os.environ, judge), judge)
-            code, log, seconds = run_checks(worktree, env, sandbox.params(worktree, judge))
+            timeout = config.checks_timeout(cfg)
+            code, log, seconds = run_checks(worktree, env, sandbox.params(worktree, judge),
+                                            timeout)
+            if code is None:
+                code, status = 124, f"timed out after {sandbox.minutes(timeout)}"
     verdict = "PASS" if code == 0 and clean and not forbidden else "FAIL"
+    if status is None:
+        status = ("passed" if code == 0 else f"failed with exit {code}") + f" in {seconds}s"
     out.with_suffix(".log").write_text(log)
     tail = "\n".join(log.rstrip().splitlines()[-TAIL:])
     summary = [
-        f"{what} {'passed' if code == 0 else f'failed with exit {code}'} in {seconds}s",
+        f"{what} {status}",
         f"Forbidden paths: {'changed: ' + ', '.join(forbidden) if forbidden else 'none changed'}",
         f"Working tree: {'clean' if clean else 'has uncommitted changes'}",
         f"Commit {head[:7]}",
