@@ -333,7 +333,7 @@ class LoopTest(unittest.TestCase):
         with self.assertRaises(IndexError):  # the run dies during verify
             self.loop(first)
         self.assertIsNone(self.state()["result"])
-        s = Script(verify=["PASS"], heads=["h1", "h1"])
+        s = Script(gate=[PASS], verify=["PASS"], heads=["h1", "h1"])
         self.assertEqual(self.loop(s, resume=True), "READY #7")
         self.assertEqual(s.kinds(), ["verify"])
         self.assertEqual(s.steps, [("Verifying", 1)])
@@ -353,9 +353,38 @@ class LoopTest(unittest.TestCase):
         first = Script(gate=[PASS])
         with self.assertRaises(IndexError):  # the run dies during review
             self.loop(first, start="review")
-        s = Script(review=["PASS"], verify=["PASS"], heads=["h1", "h1"])
+        s = Script(gate=[PASS], review=["PASS"], verify=["PASS"], heads=["h1", "h1"])
         self.assertEqual(self.loop(s, resume=True), "READY #7")
         self.assertEqual(s.kinds(), ["review", "verify"])
+
+    def plant_round_one(self, review="PASS"):
+        """An interrupted attempt: round 1 has implement, checks (PASS, head h1) and review."""
+        first = Script(implement=["DONE"], gate=[PASS], review=[review])
+        with self.assertRaises(IndexError):  # the run dies during verify
+            self.loop(first)
+
+    def test_resume_reruns_a_gate_that_passed_on_disk(self):
+        self.plant_round_one()
+        s = Script(gate=[GateResult("FAIL", "h1", "b1", "p1", [])], implement=["DONE"],
+                   review=[])
+        s.lines["implement"] = ["BLOCKED: stop"]
+        line = self.loop(s, resume=True, rounds=1)
+        self.assertEqual(len(s.gates), 0)  # the gate ran
+        self.assertEqual(s.kinds(), [])  # it failed, so nothing after it ran
+        self.assertTrue(line.startswith("NEEDS-HUMAN: round-1/checks.md"))
+
+    def test_resume_reruns_reviews_when_the_head_moved(self):
+        self.plant_round_one()
+        s = Script(gate=[GateResult("PASS", "h2", "b1", "p2", [])], review=["PASS"],
+                   verify=["PASS"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["review", "verify"])
+
+    def test_resume_keeps_reviews_when_the_head_is_unchanged(self):
+        self.plant_round_one()
+        s = Script(gate=[PASS], verify=["PASS"], heads=["h1", "h1"])
+        self.assertEqual(self.loop(s, resume=True), "READY #7")
+        self.assertEqual(s.kinds(), ["verify"])
 
     def test_resume_of_a_finished_attempt_returns_its_result(self):
         self.loop(Script(implement=["BLOCKED: no"]))

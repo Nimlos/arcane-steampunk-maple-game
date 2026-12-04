@@ -178,14 +178,22 @@ class _Attempt:
         return None
 
     def gate(self, n: int):
+        """Run the gate. On a replay its file on disk isn't trusted, so it always reruns.
+
+        Replay of the later steps goes on only while the new head equals the head in the old
+        checks.md; with no readable old head, or a different one, they rerun.
+        """
         out = self.card_dir / f"round-{n}" / "checks.md"
+        old_head = None
         if self.replay:
             try:
-                return gate_module().read_gate(out)
+                old_head = gate_module().read_gate(out).head
             except (OSError, KeyError):
                 pass
-        self.replay = False
-        return self.deps.gate(out)
+        g = self.deps.gate(out)
+        if old_head is None or g.head != old_head:
+            self.replay = False
+        return g
 
     def round(self, n: int, carry: list[Path], implement: bool) -> tuple[str | None, Path | None]:
         """Run round n: (status line, None) when the loop ends, else (None, the failing file)."""
