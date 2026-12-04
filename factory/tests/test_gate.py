@@ -34,6 +34,19 @@ class ProtectedTest(unittest.TestCase):
         self.assertFalse(gate.is_protected("A", "assets/sprites/rat/sprite.lua", ["assets/golden/*"]))
 
 
+class GateGitTest(unittest.TestCase):
+    def test_gate_git_runs_no_fsmonitor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            repo = make_repo(root)
+            marker, script = root / "ran", root / "fsmonitor"
+            script.write_text(f"#!/bin/sh\ntouch {marker}\n")
+            script.chmod(0o755)
+            subprocess.run(["git", "config", "core.fsmonitor", str(script)], cwd=repo, check=True)
+            gate.git(repo, "status", "--porcelain")
+            self.assertFalse(marker.exists())
+
+
 skip_unless_sandbox = unittest.skipUnless(
     sandbox.available(), "sandbox-exec can't start here (already sandboxed)")
 REAL_WRAP = sandbox.wrap  # setUp patches the module's wrap and available

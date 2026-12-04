@@ -25,3 +25,6 @@
   (subpath (param "JUDGE"))
   (literal "/dev/null")
   (regex #"^/dev/(tty|fd/)"))
+; Trusted git follows a linked worktree's .git pointer file: branch code must not rewrite it.
+(deny file-write*
+  (subpath (string-append (param "WORKTREE") "/.git")))

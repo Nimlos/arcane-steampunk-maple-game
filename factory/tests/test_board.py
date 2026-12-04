@@ -309,6 +309,23 @@ class EvidenceTest(BoardTest):
         self.assertTrue(board.gather(self.fake, CFG, 12).evidence_current)
         self.assertEqual(self.fake.fetches, [self.wt])
 
+    def test_evidence_after_a_guard_trip_is_not_current_and_nothing_is_fetched(self):
+        from factorykit import loop
+        self.addCleanup(gitx._PINNED.clear)
+        self.write_evidence(self.patch)
+        loop.guard_baseline(board.card_dir(12), self.wt)
+        (self.wt / ".git" / "hooks" / "pre-push").write_text("#!/bin/sh\n")
+        self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
+        self.assertEqual(self.fake.fetches, [])
+
+    def test_evidence_with_an_untripped_guard_pins_the_worktree(self):
+        from factorykit import loop
+        self.addCleanup(gitx._PINNED.clear)
+        self.write_evidence(self.patch)
+        loop.guard_baseline(board.card_dir(12), self.wt)
+        self.assertTrue(board.gather(self.fake, CFG, 12).evidence_current)
+        self.assertIn("GIT_DIR", gitx.pinned_env(self.wt))
+
     def test_evidence_for_another_diff_is_stale(self):
         self.write_evidence("0" * 40)
         self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)

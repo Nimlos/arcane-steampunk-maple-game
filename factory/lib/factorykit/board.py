@@ -131,10 +131,19 @@ def evidence_ok(evidence) -> bool:
 
 def _evidence_current(gh: GitHub, cfg: dict, issue: int, card: Card | None,
                       pr: PullRequest | None) -> bool:
-    """evidence.json's patch id equals the PR head's, against origin/<base>, after a fetch."""
+    """evidence.json's patch id equals the PR head's, against origin/<base>, after a fetch.
+
+    A tripped git guard makes it False without any git command: git could follow a planted
+    hook or pointer. Otherwise git runs pinned to the baseline's git dir.
+    """
     evidence = _read_json(card_dir(issue) / "evidence.json")
     if pr is None or card is None or not evidence_ok(evidence) or not card.worktree.is_dir():
         return False
+    guard = card_dir(issue) / "git-guard.json"
+    if guard.exists():
+        if gitx.guard_changes(guard):
+            return False
+        gitx.pin_from_guard(guard)
     gh.fetch(card.worktree)
     try:
         return gitx.patch_id(card.worktree, f"origin/{cfg['base_branch']}", pr.head) \

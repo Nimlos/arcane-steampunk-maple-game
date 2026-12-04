@@ -206,7 +206,8 @@ class CaptureTest(unittest.TestCase):
         self.assertIn("building the guest failed (exit 1)", self.text())
         self.assertIn("undefined: foo", self.text())
         argv, kw = run.call_args.args[0], run.call_args.kwargs
-        self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "checks.sb")])
+        # The build profile can't write the worktree (its .git pointer) or the module cache.
+        self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "build.sb")])
         self.assertEqual(argv[-7:], ["go", "build", "-tags", "ebitenginevmguest", "-o",
                                      str(self.judge / "bin" / "guest"), "./cmd/game"])
         self.assertEqual((kw["cwd"], kw["env"]["GOPROXY"]), (self.worktree, "off"))

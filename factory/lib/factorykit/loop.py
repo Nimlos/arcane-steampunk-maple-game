@@ -78,11 +78,12 @@ def guard_baseline(card_dir: Path, worktree: Path) -> None:
 
 def guard_changes(card_dir: Path) -> list[str]:
     """Guarded paths added, changed, or removed since the baseline, sorted. Runs no git."""
-    base = json.loads((card_dir / "git-guard.json").read_text())
-    now = gitx.guard_snapshot(Path(base["git_dir"]), Path(base["common_dir"]),
-                              Path(base["worktree"]))
-    before = base["files"]
-    return sorted(p for p in before.keys() | now.keys() if before.get(p) != now.get(p))
+    return gitx.guard_changes(card_dir / "git-guard.json")
+
+
+def pin_worktree(card_dir: Path) -> None:
+    """Pin the card's worktree to the git dir in its baseline, so trusted git ignores .git."""
+    gitx.pin_from_guard(card_dir / "git-guard.json")
 
 
 def guard_precheck(folder: Path, issue: int) -> None:
@@ -172,14 +173,18 @@ class _Attempt:
         self.deps.step(STEP[kind], n)
         for _ in range(2):
             result = self.deps.work(self.role(kind), kind, n, inputs, out)
-            changed = self.deps.guard()  # Before any git command can run a planted hook.
-            if changed:
-                raise GuardTripped(
-                    f"NEEDS-HUMAN: {self.role(kind)} changed git config or hooks: "
-                    + ", ".join(changed))
+            self.check_guard(self.role(kind))
             if result.verdict in VERDICTS[kind]:
                 return result
         return None
+
+    def check_guard(self, who: str) -> None:
+        """Raise GuardTripped when who changed guarded git files. Runs no git, so it runs
+        before any git command can follow a planted hook or pointer."""
+        changed = self.deps.guard()
+        if changed:
+            raise GuardTripped(f"NEEDS-HUMAN: {who} changed git config or hooks: "
+                               + ", ".join(changed))
 
     def gate(self, n: int):
         """Run the gate. On a replay its file on disk isn't trusted, so it always reruns.
@@ -222,9 +227,12 @@ class _Attempt:
                 why = _reason(r.first_line) or f"{self.role('implement')} is blocked"
                 return f"NEEDS-HUMAN: {why}", None
         g = self.gate(n)
+        self.check_guard("gate")  # the gate ran branch code, if sandboxed
         if g.verdict != "PASS":
             return None, folder / "checks.md"
-        if not self.capture(folder):
+        captured = self.capture(folder)
+        self.check_guard("capture")
+        if not captured:
             return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
         # The reviewer never reads the verifier's findings, nor the verifier the reviewer's.
@@ -426,6 +434,7 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         worktree = ensure_worktree(gh, cfg, card)
         if not (folder / "git-guard.json").exists():
             guard_baseline(folder, worktree)
+        pin_worktree(folder)
         deps = make_deps(gh, cfg, card, worktree, found.item_id)
         return run_loop(folder, implementer, cfg["max_rounds"], deps,
                         start=pick_start(folder), resume=resume)

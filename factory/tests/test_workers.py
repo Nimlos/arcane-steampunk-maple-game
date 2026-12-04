@@ -174,6 +174,15 @@ class WorkersTest(unittest.TestCase):
         self.assertNotIn(str(common / "refs/heads/card-branch"), deny)
         self.assertNotIn(str(common / "refs/heads"), deny)
 
+    def test_settings_deny_the_submodule_git_dirs(self):
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        _, common = gitx.git_dirs(self.wt)
+        modules = common / "modules"
+        self.assertIn(str(modules), s["sandbox"]["filesystem"]["denyWrite"])
+        for tool in ("Edit", "Write"):
+            self.assertIn(f"{tool}(/{modules})", s["permissions"]["deny"])
+            self.assertIn(f"{tool}(/{modules}/**)", s["permissions"]["deny"])
+
     def test_settings_deny_the_base_branch_lock_and_reflog(self):
         # A live run's refused `git update-ref refs/heads/main` still appended to main's reflog.
         s = json.loads(workers.worker_settings(self.card, self.wt).read_text())

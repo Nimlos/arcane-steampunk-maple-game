@@ -29,12 +29,14 @@ class Fake:
     """
 
     def __init__(self, state="OPEN", pr_head="h1", checks="none", sync="up-to-date",
-                 head="h1", patch=None, gate="PASS", push_lands=True, ancestors=None):
+                 head="h1", patch=None, gate="PASS", push_lands=True, ancestors=None,
+                 guards=()):
         self.state, self.pr_head, self.checks = state, pr_head, checks
         self.sync_result, self.local = sync, head
         self.patches = {"h1": "p1", **(patch or {})}
         self.gate_verdict, self.push_lands = gate, push_lands
         self.ancestors = {"h2": {"h1"}, **(ancestors or {})}
+        self.guards = list(guards)
         self.calls: list[str] = []
         self.gated: list[tuple[str, Path]] = []
         self.pushed: list[str] = []
@@ -70,9 +72,13 @@ class Fake:
     def merge(self, head):
         self.merged.append(head)
 
+    def guard(self):
+        return self.guards.pop(0) if self.guards else []
+
     def deps(self):
-        return devops.DevopsDeps(self.pr, self.sync, self.head, self.patch_id, self.gate,
-                                 self.push, self.merge)
+        return devops.DevopsDeps(pr=self.pr, sync=self.sync, head=self.head,
+                                 patch_id=self.patch_id, gate=self.gate, guard=self.guard,
+                                 push=self.push, merge=self.merge)
 
 
 class BabysitTest(unittest.TestCase):
@@ -142,6 +148,14 @@ class BabysitTest(unittest.TestCase):
         self.assertEqual(line, "NEEDS-HUMAN: gate failed after syncing, see devops-1.checks.md")
         self.assertEqual(self.note(), line)
         self.assertTrue((self.card / "devops-1.checks.md").exists())
+        self.assertEqual((fake.pushed, fake.merged), ([], []))
+        self.assertEqual(self.evidence(), EVIDENCE)
+
+    def test_guard_change_after_the_gate_needs_human_before_any_push(self):
+        fake = Fake(sync="clean", head="h2", patch={"h2": "p1"}, guards=[["/repo/.git/config"]])
+        line = self.babysit(fake)
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /repo/.git/config")
+        self.assertEqual(self.note(), line)
         self.assertEqual((fake.pushed, fake.merged), ([], []))
         self.assertEqual(self.evidence(), EVIDENCE)
 
@@ -340,6 +354,14 @@ class RunDevopsTest(unittest.TestCase):
         self.assertIn("git-guard.json", err)
         self.assertEqual((self.gh.fetches, self.gh.pushes, self.gh.merges), ([], [], []))
         self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_a_pass_writes_the_guard_baseline_and_pins_the_worktree(self):
+        self.addCleanup(gitx._PINNED.clear)
+        card, worktree, head = self.built_card()
+        code, out, err = self.run_main("devops", "12")
+        self.assertEqual((code, out), (0, "MERGED\n"), err)
+        baseline = json.loads((self.folder / "git-guard.json").read_text())
+        self.assertEqual(gitx.pinned_env(worktree)["GIT_DIR"], baseline["git_dir"])
 
     def test_refuses_a_live_lock(self):
         board.pickup(self.gh, CFG, issue_card())

@@ -176,9 +176,36 @@ class LoopTest(unittest.TestCase):
             line, "NEEDS-HUMAN: coder changed git config or hooks: /repo/.git/hooks/pre-push")
         self.assertEqual(s.kinds(), ["implement"])  # no gate ran
 
+    def test_guard_change_after_the_gate_stops_the_loop(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=["PASS"], guards=[[], ["/x"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /x")
+        self.assertEqual(s.kinds(), ["implement"])
+        self.assertEqual(s.captures, ["PASS"])  # capture never ran
+        self.assertEqual(s.published, 0)
+
+    def test_guard_change_after_a_failed_gate_still_stops_the_loop(self):
+        s = Script(implement=["DONE", "DONE"], gate=[FAIL, PASS], guards=[[], ["/x"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /x")
+        self.assertEqual(s.kinds(), ["implement"])
+
+    def test_guard_change_after_capture_stops_the_loop(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], guards=[[], [], ["/y"]])
+        line = self.loop(s)
+        self.assertEqual(line, "NEEDS-HUMAN: capture changed git config or hooks: /y")
+        self.assertEqual(s.kinds(), ["implement"])
+        self.assertEqual(s.published, 0)
+
+    def test_a_recheck_checks_the_guard_after_its_gate(self):
+        s = Script(gate=[PASS], review=["PASS"], guards=[["/z"]])
+        line = self.loop(s, start="review")
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /z")
+        self.assertEqual(s.kinds(), [])
+
     def test_guard_change_after_a_reviewer_stops_the_loop(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["PASS"],
-                   guards=[[], ["/a", "/b"]])
+                   guards=[[], [], [], ["/a", "/b"]])
         line = self.loop(s)
         self.assertEqual(line, "NEEDS-HUMAN: coder-review changed git config or hooks: /a, /b")
         self.assertEqual(s.published, 0)
@@ -752,6 +779,12 @@ class GuardImplementTest(unittest.TestCase):
                 self.implement()
         ensure.assert_not_called()
         self.assertEqual(self.gh.fetches, fetched)
+
+    def test_implement_pins_the_worktree_git_dir_from_the_baseline(self):
+        self.addCleanup(gitx._PINNED.clear)
+        self.implement()
+        baseline = json.loads((self.folder / "git-guard.json").read_text())
+        self.assertEqual(gitx.pinned_env(self.card.worktree)["GIT_DIR"], baseline["git_dir"])
 
     def test_a_clean_rerun_keeps_the_baseline_file(self):
         self.implement()

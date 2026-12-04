@@ -116,7 +116,7 @@ def _build_guest(worktree: Path, judge: Path) -> tuple[Path | None, str]:
     guest.parent.mkdir(parents=True, exist_ok=True)
     argv = sandbox.wrap(
         ["go", "build", "-tags", "ebitenginevmguest", "-o", str(guest), "./cmd/game"],
-        "checks", sandbox.params(worktree, judge),
+        "build", sandbox.params(worktree, judge),
     )
     done = subprocess.run(argv, cwd=worktree, env=sandbox.judge_env(os.environ, judge), text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

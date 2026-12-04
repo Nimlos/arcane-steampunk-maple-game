@@ -126,6 +126,71 @@ class GitxTest(unittest.TestCase):
             gitx.git(self.repo, "rev-parse", "nope-ref")
         gitx.git(self.repo, "rev-parse", "nope-ref", check=False)
 
+class TrustedGitTest(unittest.TestCase):
+    """Trusted git runs no hook or fsmonitor, and a pinned worktree ignores its .git pointer."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name).resolve()
+        self.repo = make_repo(self.tmp)
+        self.addCleanup(gitx._PINNED.clear)
+
+    def script(self, name: str) -> tuple[Path, Path]:
+        """An executable that touches a marker file: (script, marker)."""
+        marker = self.tmp / f"{name}.ran"
+        script = self.tmp / name
+        script.write_text(f"#!/bin/sh\ntouch {marker}\n")
+        script.chmod(0o755)
+        return script, marker
+
+    def test_git_ignores_a_configured_fsmonitor(self):
+        script, marker = self.script("fsmonitor")
+        gitx.git(self.repo, "config", "core.fsmonitor", str(script))
+        subprocess.run(["git", "status", "--porcelain"], cwd=self.repo, capture_output=True)
+        self.assertTrue(marker.exists())  # control: plain git runs it
+        marker.unlink()
+        gitx.is_clean(self.repo)
+        gitx.head(self.repo)
+        self.assertFalse(marker.exists())
+
+    def test_git_runs_no_hook(self):
+        hooks = self.tmp / "hooks"
+        hooks.mkdir()
+        script, marker = self.script("pre-commit")
+        (hooks / "pre-commit").symlink_to(script)
+        gitx.git(self.repo, "config", "core.hooksPath", str(hooks))
+        commit(self.repo, "a.txt", "a\n")
+        self.assertFalse(marker.exists())
+
+    def test_patch_id_runs_no_external_diff(self):
+        script, marker = self.script("ext-diff")
+        gitx.git(self.repo, "config", "diff.external", str(script))
+        base = gitx.head(self.repo)
+        head = commit(self.repo, "a.txt", "a\n")
+        self.assertIsNotNone(gitx.patch_id(self.repo, base, head))
+        self.assertFalse(marker.exists())
+
+    def test_a_pinned_worktree_ignores_a_rewritten_pointer(self):
+        linked = self.tmp / "linked"
+        gitx.git(self.repo, "worktree", "add", "-q", "-b", "wt", str(linked))
+        head = gitx.head(linked)
+        git_dir, _ = gitx.git_dirs(linked)
+        # A planted git dir whose config runs code.
+        planted = self.tmp / "planted"
+        subprocess.run(["git", "init", "-q", "--bare", str(planted)], check=True)
+        script, marker = self.script("planted-fsmonitor")
+        (planted / "config").write_text(f"[core]\n\tfsmonitor = {script}\n\tbare = false\n")
+        (linked / ".git").write_text(f"gitdir: {planted}\n")
+        gitx.pin(linked, git_dir)
+        self.assertEqual(gitx.head(linked), head)
+        self.assertTrue(gitx.is_clean(linked))
+        self.assertFalse(marker.exists())
+
+    def test_pinned_env_is_empty_for_an_unpinned_folder(self):
+        self.assertEqual(gitx.pinned_env(self.repo), {})
+
+
 class GuardSnapshotTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -188,6 +253,46 @@ class GuardSnapshotTest(unittest.TestCase):
         before = self.snap()
         hook.chmod(0o755)
         self.assertNotEqual(before, self.snap())
+
+    def module_dir(self, name="tools/pixelaite") -> Path:
+        """A submodule git dir under the common dir, as `git submodule update --init` leaves it."""
+        _, common = gitx.git_dirs(self.repo)
+        module = common / "modules" / name
+        (module / "hooks").mkdir(parents=True)
+        (module / "info").mkdir()
+        (module / "HEAD").write_text("ref: refs/heads/main\n")
+        (module / "config").write_text("[core]\n")
+        return module
+
+    def test_guard_snapshot_covers_submodule_config_and_hooks(self):
+        module = self.module_dir()
+        before = self.snap()
+        self.assertIn(str(module / "config"), before)
+        (module / "config").write_text("[core]\n\tfsmonitor = /tmp/x\n")
+        self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_sees_a_new_submodule_hook_and_config_worktree(self):
+        module = self.module_dir()
+        for planted in (module / "hooks" / "post-checkout", module / "config.worktree",
+                        module / "info" / "attributes"):
+            with self.subTest(planted=planted.name):
+                before = self.snap()
+                planted.write_text("x\n")
+                self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_covers_nested_submodules(self):
+        nested = self.module_dir("a/modules/b")
+        self.module_dir("a")  # a's own git dir holds b under a/modules
+        before = self.snap()
+        (nested / "config").write_text("[core]\n\thooksPath = /x\n")
+        self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_ignores_submodule_objects(self):
+        module = self.module_dir()
+        before = self.snap()
+        (module / "objects").mkdir()
+        (module / "objects" / "ab").write_text("x")
+        self.assertEqual(before, self.snap())
 
     def test_guard_snapshot_marks_an_unreadable_folder(self):
         hooks = (self.repo / ".git" / "hooks").resolve()

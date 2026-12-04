@@ -5,7 +5,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import config
+from . import config, gitx
 
 HELPER_KEY = "credential.https://github.com.helper"
 
@@ -345,10 +345,14 @@ class GitHub:
         self.gh(kind, "comment", str(number), "--repo", self.repo, "--body-file", "-", input=body)
 
     def _git(self, worktree: Path, *args: str) -> None:
-        """Run git as the factory account, overriding the repo's pinned credential helper."""
+        """Run git as the factory account, overriding the repo's pinned credential helper.
+
+        Like every trusted git call, it runs no hook or fsmonitor and uses the pinned git dir.
+        """
         self._run([
-            "git", "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential", *args,
-        ], cwd=worktree, env=self.git_env())
+            "git", *gitx.SAFE,
+            "-c", f"{HELPER_KEY}=", "-c", f"{HELPER_KEY}=!gh auth git-credential", *args,
+        ], cwd=worktree, env={**self.git_env(), **gitx.pinned_env(worktree)})
 
     def push(self, worktree: Path, branch: str) -> None:
         """Push the branch as the factory account."""

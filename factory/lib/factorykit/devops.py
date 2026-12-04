@@ -24,6 +24,7 @@ class DevopsDeps:
     head: Callable[[], str]
     patch_id: Callable[[str], str | None]  # a commit's patch id against origin/<base>
     gate: Callable[[Path], Any]  # writes the out file, returns a GateResult
+    guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
     push: Callable[[], bool]  # False when git rejects it: the PR branch has commits we lack
     merge: Callable[[str], None]  # gh pr merge --match-head-commit <head>
 
@@ -82,6 +83,9 @@ def babysit(card_dir: Path, deps: DevopsDeps, base: str = "main") -> str:
             return done("RECHECK: the sync changed the PR's diff")
         checks = card_dir / f"devops-{k}.checks.md"
         g = deps.gate(checks)
+        changed = deps.guard()  # the gate ran branch code: check before git runs again
+        if changed:
+            return done("NEEDS-HUMAN: gate changed git config or hooks: " + ", ".join(changed))
         if g.verdict != "PASS":
             return done(f"NEEDS-HUMAN: gate failed after syncing, see {checks.name}")
         evidence.update(head=head, base=g.base, synced_from=verified)
@@ -152,6 +156,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
         patch_id=lambda commit: gitx.patch_id(worktree, base, commit),
         gate=lambda out: loop.gate_module().gate_worktree(
             worktree, out, board.judge_dir(card.issue)),
+        guard=lambda: loop.guard_changes(board.card_dir(card.issue)),
         push=push,
         merge=merge,
     )
@@ -174,8 +179,12 @@ def run(gh: GitHub, cfg: dict, issue: int) -> str:
             return line
         loop.guard_precheck(folder, issue)
         if card.worktree.is_dir():
+            loop.pin_worktree(folder)
             gh.fetch(card.worktree)
             worktree = card.worktree
         else:
             worktree = loop.ensure_worktree(gh, cfg, card)  # fetches too
+        if not (folder / "git-guard.json").exists():
+            loop.guard_baseline(folder, worktree)
+        loop.pin_worktree(folder)
         return babysit(folder, make_deps(gh, cfg, card, worktree), base=cfg["base_branch"])

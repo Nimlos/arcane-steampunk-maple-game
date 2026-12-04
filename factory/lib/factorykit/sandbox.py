@@ -9,6 +9,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from . import gitx
 from .config import RUNTIME
 
 PROFILES = RUNTIME / "sandbox"
@@ -85,10 +86,8 @@ def judge_env(base: dict, judge: Path) -> dict:
 
 def go_modules(worktree: Path) -> list[Path]:
     """Folders holding a go.mod, found the way checks.sh finds them."""
-    out = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*go.mod"],
-        cwd=worktree, capture_output=True, text=True, check=True,
-    ).stdout
+    out = gitx.git(worktree, "ls-files", "--cached", "--others", "--exclude-standard", "--",
+                   "*go.mod")
     return sorted({(worktree / line).parent for line in out.splitlines() if line})
 
 

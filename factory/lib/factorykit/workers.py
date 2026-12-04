@@ -144,6 +144,9 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     # or the owner's git at a config the worker wrote.
     guarded += [common / "worktrees" / "*" / n for n in gitx.GUARDED_WORKTREE]
     guarded.append(worktree / ".git")  # The pointer file a linked worktree's git follows.
+    # Submodule git dirs: the owner's git status in the main checkout reads their config.
+    # Factory worktrees never init submodules.
+    guarded.append(common / "modules")
     deny = settings.setdefault("permissions", {}).setdefault("deny", [])
     deny.append(f"Read({_rule_path(judge)}/**)")
     fs = settings.setdefault("sandbox", {}).setdefault("filesystem", {})
@@ -153,7 +156,7 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
         fs["denyWrite"].append(str(path))
         for tool in ("Edit", "Write"):
             deny.append(f"{tool}({_rule_path(path)})")
-            if path.name in ("hooks", "info"):
+            if path.name in ("hooks", "info", "modules"):
                 deny.append(f"{tool}({_rule_path(path)}/**)")
     out = card_dir / "worker-settings.json"
     out.write_text(json.dumps(settings, indent=2) + "\n")

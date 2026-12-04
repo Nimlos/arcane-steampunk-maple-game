@@ -139,6 +139,54 @@ class SandboxTest(unittest.TestCase):
         (repo / "a" / "go.mod").write_text("module a\n")
         self.assertEqual(sandbox.go_modules(repo), [repo / "a"])
 
+    def test_go_modules_runs_no_fsmonitor(self):
+        repo = make_repo(self.root)
+        marker = self.root / "ran"
+        script = self.root / "fsmonitor"
+        script.write_text(f"#!/bin/sh\ntouch {marker}\n")
+        script.chmod(0o755)
+        subprocess.run(["git", "config", "core.fsmonitor", str(script)], cwd=repo, check=True)
+        sandbox.go_modules(repo)
+        self.assertFalse(marker.exists())
+
+    @SKIP
+    def test_checks_cannot_write_the_worktree_git_pointer(self):
+        pointer = self.worktree / ".git"
+        pointer.write_text("gitdir: /real\n")
+        r = self.run_boxed(["sh", "-c", f"echo 'gitdir: /planted' > {pointer}"])
+        self.assertNotEqual(r.returncode, 0)
+        r = self.run_boxed(["rm", "-f", str(pointer)])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(pointer.read_text(), "gitdir: /real\n")
+        r = self.run_boxed(["touch", str(self.worktree / "ok")])  # control
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    @SKIP
+    def test_checks_cannot_create_a_worktree_git_pointer(self):
+        r = self.run_boxed(["sh", "-c", f"echo 'gitdir: /planted' > {self.worktree / '.git'}"])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertFalse((self.worktree / ".git").exists())
+
+    @SKIP
+    def test_build_profile_writes_only_the_judge_build_folders(self):
+        for name in ("go-build", "tmp", "home", "bin"):
+            (self.judge / name).mkdir()
+            r = self.run_boxed(["touch", str(self.judge / name / "x")], "build")
+            self.assertEqual(r.returncode, 0, (name, r.stderr))
+        for path in (self.worktree / "x", self.judge / "x", self.judge / "mod" / "x"):
+            path.parent.mkdir(exist_ok=True)
+            r = self.run_boxed(["touch", str(path)], "build")
+            self.assertNotEqual(r.returncode, 0, path)
+            self.assertFalse(path.exists(), path)
+
+    def test_every_profile_denies_the_same_credential_reads(self):
+        def block(profile):
+            text = (sandbox.PROFILES / f"{profile}.sb").read_text()
+            start = text.index("(deny mach-lookup")
+            return text[start:text.index("(deny file-write*)")]
+        for profile in ("guest", "build"):
+            self.assertEqual(block(profile), block("checks"), profile)
+
 
 class DownloadTest(unittest.TestCase):
     def setUp(self):
