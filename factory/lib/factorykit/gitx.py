@@ -21,10 +21,10 @@ GUARDED_WORKTREE = ("config", "config.worktree", "commondir", "gitdir")
 
 
 def git_dirs(worktree: Path) -> tuple[Path, Path]:
-    """(git dir, common dir) of the worktree, both absolute."""
-    git_dir = Path(git(worktree, "rev-parse", "--absolute-git-dir"))
-    common = Path(git(worktree, "rev-parse", "--git-common-dir"))
-    return git_dir, Path(os.path.abspath(worktree / common))
+    """(git dir, common dir) of the worktree, both absolute and resolved."""
+    git_dir = Path(git(worktree, "rev-parse", "--absolute-git-dir")).resolve()
+    common = (worktree / git(worktree, "rev-parse", "--git-common-dir")).resolve()
+    return git_dir, common
 
 
 def head(cwd: Path) -> str:

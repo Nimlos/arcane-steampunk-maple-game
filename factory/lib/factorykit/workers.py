@@ -6,6 +6,7 @@ factory's scripts push and open PRs.
 import json
 import os
 import shutil
+import stat
 import signal
 import subprocess
 import time
@@ -96,6 +97,7 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     judge = card_dir / "judge"
     guarded = [common / n for n in gitx.GUARDED_COMMON]
     guarded += [git_dir / n for n in gitx.GUARDED_WORKTREE]
+    guarded.append(worktree / ".git")  # The pointer file a linked worktree's git follows.
     deny = settings.setdefault("permissions", {}).setdefault("deny", [])
     deny.append(f"Read({_rule_path(judge)}/**)")
     fs = settings.setdefault("sandbox", {}).setdefault("filesystem", {})
@@ -124,7 +126,10 @@ def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
 
 
 def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
-    """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin."""
+    """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin.
+
+    Side effect: writes card_dir/worker-settings.json, so card_dir must exist.
+    """
     if role.runtime == "claude":
         return [
             "claude", "-p", "--model", role.model, "--effort", role.effort,
@@ -187,6 +192,46 @@ def _run(argv: list[str], prompt: str, cwd: Path, env: dict,
             raise
 
 
+MAX_RESULT_BYTES = 1024 * 1024
+
+
+def _force_remove(outbox: Path) -> None:
+    """Remove the outbox tree, even folders the worker made unreadable or unwritable."""
+    def fix(func, path, _exc):
+        os.chmod(Path(path).parent, 0o700)
+        os.chmod(path, 0o700)
+        func(path)
+    if outbox.is_symlink():
+        outbox.unlink()
+    elif outbox.exists():
+        for root, dirs, _files in os.walk(outbox):
+            for d in dirs:
+                p = Path(root, d)
+                if not p.is_symlink():
+                    os.chmod(p, 0o700)
+        os.chmod(outbox, 0o700)
+        shutil.rmtree(outbox, onerror=fix)
+
+
+def _read_result(worker: Path, outbox: Path, result: Path) -> bytes | None:
+    """The result's bytes, or None unless it is a small regular file in the real outbox."""
+    for d in (worker, outbox):
+        if d.is_symlink() or not d.is_dir():
+            return None
+    if result.parent.resolve() != outbox.resolve():
+        return None
+    try:
+        fd = os.open(result, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_RESULT_BYTES:
+            return None
+        data = f.read(MAX_RESULT_BYTES + 1)
+    return data if len(data) <= MAX_RESULT_BYTES else None
+
+
 def run_worker(
     role: Role,
     kind: str,
@@ -202,10 +247,7 @@ def run_worker(
     A worker still running after timeout seconds is stopped: exit code -1, no verdict.
     """
     outbox = worker_dir(card_dir) / "out"
-    if outbox.is_symlink():
-        outbox.unlink()
-    elif outbox.exists():
-        shutil.rmtree(outbox)  # The result must come from this run.
+    _force_remove(outbox)  # The result must come from this run.
     outbox.mkdir(parents=True)
     for sub in ("go-build", "mod"):
         (worker_dir(card_dir) / "cache" / sub).mkdir(parents=True, exist_ok=True)
@@ -222,8 +264,9 @@ def run_worker(
     seconds = round(time.monotonic() - t0, 1)
     out.with_suffix(".run.log").write_text(f"== stdout\n{stdout}\n== stderr\n{stderr}")
     # A stopped worker's file may be half written. Never follow a symlink.
-    if code != -1 and not result.is_symlink() and result.is_file():
-        out.write_bytes(result.read_bytes())
+    data = None if code == -1 else _read_result(worker_dir(card_dir), outbox, result)
+    if data is not None:
+        out.write_bytes(data)
     first_line = ""
     if out.is_file():
         lines = out.read_text().splitlines()

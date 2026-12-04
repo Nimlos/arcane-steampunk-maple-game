@@ -34,6 +34,17 @@ def writer(text: str | None) -> list[str]:
     return [sys.executable, "-c", code]
 
 
+def sized_writer(size: int) -> list[str]:
+    """A stand-in worker that writes a result of exactly size bytes, starting with PASS."""
+    code = (
+        "import sys\n"
+        "prompt = sys.stdin.read()\n"
+        "out = prompt.split('Write your result to ')[1].split('. Its first line')[0]\n"
+        f"open(out, 'w').write(('PASS\\n' + 'x' * {size})[:{size}])\n"
+    )
+    return [sys.executable, "-c", code]
+
+
 class SkillPathTest(unittest.TestCase):
     def test_skill_path_for_a_role(self):
         self.assertEqual(workers.skill_path("coder"), config.SKILLS / "coder" / "SKILL.md")
@@ -180,6 +191,43 @@ class WorkersTest(unittest.TestCase):
         r = self.run_review([sys.executable, "-c", code])
         self.assertIsNone(r.verdict)
         self.assertFalse((self.card / "round-1" / "review.md").exists())
+
+    def test_swapped_outbox_symlink_gives_no_verdict(self):
+        elsewhere = self.card / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "review.md").write_text("PASS\n")
+        code = (
+            "import sys, os\n"
+            "prompt = sys.stdin.read()\n"
+            "out = prompt.split('Write your result to ')[1].split('. Its first line')[0]\n"
+            "box = os.path.dirname(out)\n"
+            "os.rmdir(box)\n"
+            f"os.symlink({str(elsewhere)!r}, box)\n"
+        )
+        r = self.run_review([sys.executable, "-c", code])
+        self.assertIsNone(r.verdict)
+        self.assertFalse((self.card / "round-1" / "review.md").exists())
+
+    def test_unreadable_outbox_folder_does_not_stop_the_next_run(self):
+        sub = self.card / "worker" / "out" / "sub"
+        sub.mkdir(parents=True)
+        (sub / "x").write_text("x")
+        sub.chmod(0)
+        self.assertEqual(self.run_review(writer("PASS\n")).verdict, "PASS")
+
+    def test_oversized_result_gives_no_verdict(self):
+        r = self.run_review(sized_writer(1024 * 1024 + 1))
+        self.assertIsNone(r.verdict)
+        self.assertFalse((self.card / "round-1" / "review.md").exists())
+
+    def test_result_of_exactly_the_cap_is_copied(self):
+        self.assertEqual(self.run_review(sized_writer(1024 * 1024)).verdict, "PASS")
+
+    def test_settings_deny_writes_to_the_worktree_git_pointer(self):
+        s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
+        self.assertIn(str(self.wt / ".git"), s["sandbox"]["filesystem"]["denyWrite"])
+        for tool in ("Edit", "Write"):
+            self.assertIn(f"{tool}(/{self.wt / '.git'})", s["permissions"]["deny"])
 
     def test_old_outbox_file_is_not_reused(self):
         outbox = self.card / "worker" / "out"

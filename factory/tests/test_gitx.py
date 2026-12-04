@@ -30,6 +30,17 @@ def commit(repo: Path, name: str, text: str) -> str:
     return gitx.head(repo)
 
 
+class GitDirsTest(unittest.TestCase):
+    def test_git_dirs_are_resolved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_repo(Path(tmp))
+            link = Path(tmp) / "link"
+            link.symlink_to(repo)
+            git_dir, common = gitx.git_dirs(link)
+            self.assertEqual(git_dir, (repo / ".git").resolve())
+            self.assertEqual(common, (repo / ".git").resolve())
+
+
 class GitxTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
