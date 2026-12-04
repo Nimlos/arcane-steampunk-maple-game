@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import board, config, gitx, rules, workers
+from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
 
@@ -54,6 +55,7 @@ class Deps:
     clean: Callable[[], bool]  # no staged, unstaged, or untracked changes
     publish: Callable[[], PullRequest]  # push, then reuse or open the PR
     guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
+    capture: Callable[[Path], Any]  # (round-<n>/frames) writes capture.md, returns a CaptureResult
 
 
 @functools.cache
@@ -136,9 +138,11 @@ def _first_inputs(card_dir: Path, since: str | None) -> list[Path]:
 
 
 def _failing_file(round_dir: Path) -> Path:
-    """The file that failed a finished round: checks.md, review.md, or verify.md."""
+    """The file that failed a finished round: checks.md, frames/capture.md, review.md, or verify.md."""
     if _first_line(round_dir / "checks.md") != "GATE: PASS":
         return round_dir / "checks.md"
+    if _first_line(round_dir / "frames" / "capture.md") != "CAPTURE: PASS":
+        return round_dir / "frames" / "capture.md"
     if board._first_word(_first_line(round_dir / "review.md")) != "PASS":
         return round_dir / "review.md"
     return round_dir / "verify.md"
@@ -195,6 +199,17 @@ class _Attempt:
             self.replay = False
         return g
 
+    def capture(self, folder: Path) -> bool:
+        """Run capture into folder/frames. An exception counts as a failed capture."""
+        out_dir = folder / "frames"
+        try:
+            self.deps.capture(out_dir)
+        except Exception as e:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "capture.md").write_text(
+                f"CAPTURE: FAIL\n\ncapture raised {type(e).__name__}: {e}\n")
+        return _first_line(out_dir / "capture.md") == "CAPTURE: PASS"
+
     def round(self, n: int, carry: list[Path], implement: bool) -> tuple[str | None, Path | None]:
         """Run round n: (status line, None) when the loop ends, else (None, the failing file)."""
         folder = self.card_dir / f"round-{n}"
@@ -209,11 +224,16 @@ class _Attempt:
         g = self.gate(n)
         if g.verdict != "PASS":
             return None, folder / "checks.md"
+        if not self.capture(folder):
+            return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
         # The reviewer never reads the verifier's findings, nor the verifier the reviewer's.
-        for kind, other in (("review", "verify.md"), ("verify", "review.md")):
+        # Only the verifier reads the captured frames.
+        for kind, other in (("review", {"verify.md", "capture.md"}), ("verify", {"review.md"})):
             role = self.role(kind)
-            r = self.worker(kind, n, [issue, *(p for p in carry if p.name != other), *own])
+            extra = [folder / "frames" / "capture.md"] if kind == "verify" else []
+            r = self.worker(kind, n, [issue, *(p for p in carry if p.name not in other),
+                                      *own, *extra])
             if r is None:
                 return f"NEEDS-HUMAN: {role} gave no verdict", None
             if r.verdict == "NEEDS-HUMAN":
@@ -235,7 +255,8 @@ class _Attempt:
         pr = self.deps.publish()
         _write_json(self.card_dir / "evidence.json", {
             "head": g.head, "base": g.base, "patch_id": g.patch_id, "pr": pr.number, "round": n,
-            "files": {name: f"round-{n}/{name}.md" for name in ("checks", "review", "verify")},
+            "files": {**{name: f"round-{n}/{name}.md" for name in ("checks", "review", "verify")},
+                      "capture": f"round-{n}/frames/capture.md"},
         })
         return f"READY #{pr.number}", None
 
@@ -277,7 +298,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
         if line:
             break
         if n >= first + max_rounds - 1:
-            line = f"NEEDS-HUMAN: round-{n}/{failing.name}: {_first_line(failing)}"
+            line = f"NEEDS-HUMAN: {failing.relative_to(card_dir)}: {_first_line(failing)}"
             break
         n, carry = n + 1, [failing]
     state["result"] = line
@@ -346,6 +367,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         clean=lambda: gitx.is_clean(worktree),
         publish=lambda: publish(gh, card, worktree),
         guard=lambda: guard_changes(folder),
+        capture=lambda out: capture_mod.capture(worktree, out, board.judge_dir(card.issue)),
     )
 
 

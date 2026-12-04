@@ -33,13 +33,14 @@ class Script:
     """Fake Deps: queued worker lines per kind, queued gate results, recorded calls."""
 
     def __init__(self, implement=(), gate=(), review=(), verify=(), heads=None, pr=7,
-                 cleans=None, guards=()):
+                 cleans=None, guards=(), captures=()):
         self.lines = {"implement": list(implement), "review": list(review),
                       "verify": list(verify)}
         self.gates = list(gate)
         self.heads = list(heads) if heads is not None else None
         self.cleans = list(cleans) if cleans is not None else []
         self.guards = list(guards)
+        self.captures = list(captures)
         self.pr = pr
         self.calls: list[tuple[str, str, int, list[str]]] = []
         self.steps: list[tuple[str, int]] = []
@@ -82,9 +83,18 @@ class Script:
     def guard(self):
         return self.guards.pop(0) if self.guards else []
 
+    def capture(self, out_dir):
+        verdict = self.captures.pop(0) if self.captures else "PASS"
+        if isinstance(verdict, Exception):
+            raise verdict
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "capture.md").write_text(f"CAPTURE: {verdict}\n")
+        return mock.Mock(verdict=verdict)
+
     def deps(self):
         return loop.Deps(work=self.work, gate=self.gate, step=self.step, head=self.head,
-                         clean=self.clean, publish=self.publish, guard=self.guard)
+                         clean=self.clean, publish=self.publish, guard=self.guard,
+                         capture=self.capture)
 
     def kinds(self):
         return [kind for _, kind, _, _ in self.calls]
@@ -116,11 +126,48 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(evidence, {
             "head": "h1", "base": "b1", "patch_id": "p1", "pr": 7, "round": 1,
             "files": {"checks": "round-1/checks.md", "review": "round-1/review.md",
-                      "verify": "round-1/verify.md"},
+                      "verify": "round-1/verify.md", "capture": "round-1/frames/capture.md"},
         })
         state = self.state()
         self.assertEqual((state["first_round"], state["result"]), (1, "READY #7"))
         self.assertTrue(state["started"])
+
+    def test_capture_failure_fails_the_round_and_feeds_the_implementer(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], captures=["FAIL", "PASS"],
+                   review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertEqual(s.kinds(), ["implement", "implement", "review", "verify"])
+        self.assertTrue(s.inputs("implement", 1)[-1].endswith("round-1/frames/capture.md"))
+        self.assertFalse(any(p.endswith("capture.md") for p in s.inputs("review")))
+        self.assertEqual(s.steps[0], ("Implementing", 1))
+
+    def test_verifier_gets_capture_md_and_reviewer_does_not(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertTrue(any(p.endswith("frames/capture.md") for p in s.inputs("verify")))
+        self.assertFalse(any(p.endswith("capture.md") for p in s.inputs("review")))
+
+    def test_capture_failure_on_the_last_round_names_capture_md(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=["FAIL"])
+        line = self.loop(s, rounds=1)
+        self.assertEqual(line, "NEEDS-HUMAN: round-1/frames/capture.md: CAPTURE: FAIL")
+
+    def test_a_capture_that_raises_fails_the_round(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=[RuntimeError("no host")])
+        line = self.loop(s, rounds=1)
+        self.assertEqual(line, "NEEDS-HUMAN: round-1/frames/capture.md: CAPTURE: FAIL")
+        text = (self.card / "round-1" / "frames" / "capture.md").read_text()
+        self.assertIn("RuntimeError: no host", text)
+        self.assertEqual(s.kinds(), ["implement"])
+
+    def test_capture_runs_again_on_a_replay(self):
+        s = Script(implement=["DONE"], gate=[PASS], captures=["FAIL"])
+        self.loop(s, rounds=1)
+        state = self.state()
+        state["result"] = None  # as if the run was interrupted
+        (self.card / "loop.json").write_text(json.dumps(state))
+        s2 = Script(gate=[PASS], captures=["PASS"], review=["PASS"], verify=["PASS"])
+        self.assertEqual(self.loop(s2, resume=True, rounds=1), "READY #7")
 
     def test_guard_change_after_a_worker_stops_the_loop(self):
         s = Script(implement=["DONE"], guards=[["/repo/.git/hooks/pre-push"]])
