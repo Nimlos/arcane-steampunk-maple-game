@@ -1,9 +1,13 @@
 """Capture: replay a branch's committed scenarios against its game and save the frames.
 
 The host (factory/capture) is factory code: it is built from this checkout, unsandboxed, and
-runs with a hidden window. The guest is the branch's cmd/game, built with
--tags ebitenginevmguest under the "checks" profile and run under the "guest" profile, so
-worker-written code never gets the network, credentials, or writes outside the judge folder.
+runs with a hidden window, its own temporary HOME and TMPDIR, and an allow-listed env. The
+guest is the branch's cmd/game, built with -tags ebitenginevmguest under the "build"
+profile and run under the "guest" profile with an env the host is given explicitly, so
+worker-written code never gets the network, credentials, or writes outside its judge/home
+and judge/tmp.
+
+At most MAX_SCENARIOS scenarios run, and all of them share CAPTURE_BUDGET seconds.
 
 capture() writes <out_dir>/capture.md: "CAPTURE: PASS" or "CAPTURE: FAIL", then one line per
 scenario, "PASS <stem>: <png paths>" or "FAIL <stem>: <reason>" with the log tail indented
@@ -14,6 +18,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -25,6 +30,9 @@ TAIL = 40
 # macOS caps a Unix socket path at about 104 bytes, so each socket gets a short folder here.
 SOCKET_ROOT = "/tmp"
 _STEM = re.compile(r"^[A-Za-z0-9_-]+$")
+MAX_SCENARIOS = 16
+CAPTURE_BUDGET = 15 * 60.0  # seconds for all of a capture's scenarios together
+_clock = time.monotonic
 _SNAPSHOT = re.compile(r"^snapshot ([a-z0-9-]+)$")
 
 
@@ -142,8 +150,11 @@ def _build_guest(worktree: Path, judge: Path, timeout: float) -> tuple[Path | No
 
 
 def _scenario(host: Path, guest: Path, scenario: Path, worktree: Path, out_dir: Path,
-              judge: Path, env: dict, timeout: float) -> list[str]:
-    """Run one scenario. Its capture.md line, with the log tail under a FAIL."""
+              judge: Path, env: dict, guest_env: dict, timeout: float) -> list[str]:
+    """Run one scenario. Its capture.md line, with the log tail under a FAIL.
+
+    The host runs with env; it gives the guest exactly guest_env, plus its endpoint.
+    """
     stem = scenario.stem
     if not _STEM.match(stem):
         return [f"FAIL {scenario.name}: the file name must match {_STEM.pattern}"]
@@ -155,8 +166,9 @@ def _scenario(host: Path, guest: Path, scenario: Path, worktree: Path, out_dir: 
     try:
         sock = sock_dir / "g.sock"
         guest_argv = sandbox.wrap([str(guest)], "guest", sandbox.params(worktree, judge, SOCKET=sock))
+        env_flags = [a for k, v in sorted(guest_env.items()) for a in ("-env", f"{k}={v}")]
         argv = [str(host), "-scenario", str(scenario), "-out", str(frames), "-sock", str(sock),
-                "--", *guest_argv]
+                *env_flags, "--", *guest_argv]
         try:
             # The host leads a new process group, which sandbox-exec and the guest join, and
             # the whole group is killed afterwards, so nothing the guest started outlives it.
@@ -204,11 +216,29 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
         return _fail(str(e), e.log)
     except OSError as e:
         return _fail(f"building the capture host failed: {e}")
-    # The guest inherits the host's env: allow-listed, with HOME and TMPDIR inside judge.
-    env = sandbox.judge_env(os.environ, judge)
-    lines = []
-    for scenario in scenarios:
-        lines += _scenario(host, guest, scenario, worktree, out_dir, judge, env, timeout)
+    guest_env = sandbox.guest_env(os.environ, judge)
+    scratch = Path(tempfile.mkdtemp(prefix="capture-host-"))
+    try:
+        env = sandbox.allowed_env(os.environ)
+        for name, var in (("home", "HOME"), ("tmp", "TMPDIR")):
+            (scratch / name).mkdir()
+            env[var] = str(scratch / name)
+        lines = []
+        deadline = _clock() + CAPTURE_BUDGET
+        for i, scenario in enumerate(scenarios):
+            if i >= MAX_SCENARIOS:
+                lines.append(f"FAIL {scenario.stem}: more than {MAX_SCENARIOS} scenarios; "
+                             f"capture runs the first {MAX_SCENARIOS}")
+                continue
+            left = deadline - _clock()
+            if left <= 0:
+                lines.append(f"FAIL {scenario.stem}: the capture's time budget of "
+                             f"{sandbox.minutes(CAPTURE_BUDGET)} ran out")
+                continue
+            lines += _scenario(host, guest, scenario, worktree, out_dir, judge, env, guest_env,
+                               min(timeout, left))
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
     ok = all(not line.startswith("FAIL ") for line in lines)
     return CaptureResult("PASS" if ok else "FAIL", lines)
 

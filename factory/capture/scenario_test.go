@@ -96,6 +96,7 @@ func TestParseScenarioRejects(t *testing.T) {
 		{"short screen", `{"screen":[640],"steps":[{"snapshot":"a"}]}`, "screen"},
 		{"long screen", `{"screen":[640,360,1],"steps":[{"snapshot":"a"}]}`, "screen"},
 		{"unknown stick", scenario(`{"stick":{"stick":"middle","x":0,"y":0}},{"snapshot":"a"}`), "stick"},
+		{"too many snapshots", scenario(manySnapshots(maxSnapshots + 1)), "more than 16 snapshots"},
 		{"stick out of range", scenario(`{"stick":{"stick":"left","x":1.5,"y":0}},{"snapshot":"a"}`), "stick"},
 	}
 	for _, c := range cases {
@@ -111,6 +112,43 @@ func TestParseScenarioRejects(t *testing.T) {
 				t.Errorf("error %q spans several lines; the host prints it as one", err)
 			}
 		})
+	}
+}
+
+// manySnapshots returns n snapshot steps named s1 to sn, comma-separated.
+func manySnapshots(n int) string {
+	steps := make([]string, n)
+	for i := range steps {
+		steps[i] = fmt.Sprintf(`{"snapshot":"s%d"}`, i+1)
+	}
+	return strings.Join(steps, ",")
+}
+
+func TestParseScenarioAcceptsTheMostSnapshots(t *testing.T) {
+	if _, err := ParseScenario([]byte(`{"screen":[640,360],"steps":[` + manySnapshots(maxSnapshots) + `]}`)); err != nil {
+		t.Fatalf("ParseScenario with %d snapshots: %v", maxSnapshots, err)
+	}
+}
+
+func TestGuestEnvIsOnlyTheGivenListAndTheEndpoint(t *testing.T) {
+	t.Setenv("HOST_ONLY_SECRET", "x")
+	got := guestEnv([]string{"HOME=/judge/home", "TMPDIR=/judge/tmp"}, "unix:///s")
+	want := []string{"HOME=/judge/home", "TMPDIR=/judge/tmp", "EBITENGINE_VM_ENDPOINT=unix:///s"}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("guestEnv = %q, want %q", got, want)
+	}
+}
+
+func TestEnvFlagNeedsKeyEqualsValue(t *testing.T) {
+	var e envList
+	if err := e.Set("HOME=/x"); err != nil {
+		t.Fatalf("Set(HOME=/x): %v", err)
+	}
+	if err := e.Set("HOME"); err == nil {
+		t.Error("Set(HOME) = nil error, want one")
+	}
+	if e.String() != "HOME=/x" {
+		t.Errorf("String() = %q", e.String())
 	}
 }
 

@@ -105,12 +105,27 @@ def run_bounded(argv: list[str], cwd: Path, env: dict | None = None,
 _KEEP = ("PATH", "LANG", "TERM", "USER", "LOGNAME", "TZ")
 
 
+def allowed_env(base: dict) -> dict:
+    """Only the allow-listed variables of base: PATH, locale, terminal, user, and time zone."""
+    return {k: v for k, v in base.items() if k in _KEEP or k.startswith("LC_")}
+
+
+def guest_env(base: dict, judge: Path) -> dict:
+    """The game's whole env: allow-listed, with HOME and TMPDIR in judge/home and judge/tmp,
+    the only folders the guest profile lets it write."""
+    env = allowed_env(base)
+    for name in ("home", "tmp"):
+        (judge / name).mkdir(parents=True, exist_ok=True)
+    env.update({"HOME": str(judge / "home"), "TMPDIR": str(judge / "tmp")})
+    return env
+
+
 def _base_env(base: dict, judge: Path) -> dict:
     """Only the allow-listed variables of base, plus a scrubbed git and gh setup.
 
     HOME is a fresh folder inside judge, so nothing in the real home is found by default.
     """
-    env = {k: v for k, v in base.items() if k in _KEEP or k.startswith("LC_")}
+    env = allowed_env(base)
     home = judge / "home"
     for folder in (home, judge / "mod"):
         folder.mkdir(parents=True, exist_ok=True)

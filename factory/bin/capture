@@ -11,6 +11,7 @@ folder and removes it afterwards. Needs a window server: the host opens a hidden
 """
 
 import argparse
+import signal
 import sys
 import tempfile
 from pathlib import Path
@@ -28,13 +29,24 @@ def main(argv):
     args = parser.parse_args(argv)
     tmp = None if args.judge else tempfile.mkdtemp(prefix="capture-judge-")
     try:
-        result = capture.capture(args.worktree, args.out_dir, args.judge or Path(tmp))
+        verdict = capture.capture(args.worktree, args.out_dir, args.judge or Path(tmp)).verdict
+    except Exception as e:  # capture.md must say FAIL, whatever went wrong
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        (args.out_dir / "capture.md").write_text(
+            f"CAPTURE: FAIL\n\ncapture raised {type(e).__name__}: {e}\n")
+        verdict = "FAIL"
     finally:
         if tmp:
             sandbox.remove_tree(Path(tmp), ignore_errors=True)
     print((args.out_dir / "capture.md").read_text().splitlines()[0])
-    return 0 if result.verdict == "PASS" else 1
+    return 0 if verdict == "PASS" else 1
+
+
+def _on_sigterm(signum, frame):
+    """Exit through SystemExit, so finally blocks kill the host's process group."""
+    sys.exit(128 + signum)
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, _on_sigterm)
     sys.exit(main(sys.argv[1:]))

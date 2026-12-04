@@ -146,7 +146,7 @@ def gate_worktree(worktree, out, judge):
     pid = gitx.patch_id(worktree, base_ref, head)
     forbidden = gitx.matching(gitx.changed_paths(worktree, base_ref, head), cfg["forbidden_paths"])
     clean = gitx.is_clean(worktree)
-    what, status = "checks.sh", None
+    what, status, left_dirty = "checks.sh", None, False
     if not sandbox.available():
         code, log, seconds = 1, "sandbox-exec unavailable: the gate runs no checks without it\n", 0
         what = "sandbox-exec unavailable, checks.sh not run; checks.sh"
@@ -164,7 +164,11 @@ def gate_worktree(worktree, out, judge):
                                             timeout)
             if code is None:
                 code, status = 124, f"timed out after {sandbox.minutes(timeout)}"
-    verdict = "PASS" if code == 0 and clean and not forbidden else "FAIL"
+            # A file the checks wrote would otherwise be blamed on the reviewer later.
+            left_dirty = clean and not gitx.is_clean(worktree)
+    verdict = "PASS" if code == 0 and clean and not left_dirty and not forbidden else "FAIL"
+    tree = ("checks.sh left the worktree dirty" if left_dirty
+            else "clean" if clean else "has uncommitted changes")
     if status is None:
         status = ("passed" if code == 0 else f"failed with exit {code}") + f" in {seconds}s"
     out.with_suffix(".log").write_text(log)
@@ -172,7 +176,7 @@ def gate_worktree(worktree, out, judge):
     summary = [
         f"{what} {status}",
         f"Forbidden paths: {'changed: ' + ', '.join(forbidden) if forbidden else 'none changed'}",
-        f"Working tree: {'clean' if clean else 'has uncommitted changes'}",
+        f"Working tree: {tree}",
         f"Commit {head[:7]}",
     ]
     out.write_text(

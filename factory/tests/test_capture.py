@@ -284,6 +284,61 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("start.png", r.lines[0])
 
+    def test_scenarios_beyond_the_cap_fail_without_running(self):
+        names = [f"s{i:02}" for i in range(capture.MAX_SCENARIOS + 2)]
+        self.add_game(scenarios=names)
+        runs = self.patched()
+        runs.stdout = "snapshot a\n"
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertEqual(len(runs.hosts()), capture.MAX_SCENARIOS)
+        for name in names[-2:]:
+            self.assertIn(f"FAIL {name}: more than {capture.MAX_SCENARIOS} scenarios; capture "
+                          f"runs the first {capture.MAX_SCENARIOS}", r.lines)
+
+    def test_scenarios_share_one_time_budget(self):
+        self.add_game(scenarios=("a", "b"))
+        runs = self.patched()
+        runs.stdout = "snapshot a\n"
+        clock = iter([0.0, 0.0, 100.0, 1000.0])  # start, before a, before b, ...
+        with mock.patch.object(capture, "CAPTURE_BUDGET", 150.0), \
+                mock.patch.object(capture, "_clock", lambda: next(clock)):
+            r = capture.capture(self.worktree, self.out, self.judge, timeout=120)
+        self.assertEqual([kw["timeout"] for _, kw in runs.hosts()], [120, 50.0])
+        self.assertTrue(r.lines[1].startswith("PASS b"), r.lines)
+
+    def test_a_scenario_after_the_budget_ran_out_fails_without_running(self):
+        self.add_game(scenarios=("a", "b"))
+        runs = self.patched()
+        runs.stdout = "snapshot a\n"
+        clock = iter([0.0, 0.0, 1000.0])
+        with mock.patch.object(capture, "CAPTURE_BUDGET", 150.0), \
+                mock.patch.object(capture, "_clock", lambda: next(clock)):
+            r = capture.capture(self.worktree, self.out, self.judge, timeout=120)
+        self.assertEqual(len(runs.hosts()), 1)
+        self.assertEqual(r.lines[1],
+                         f"FAIL b: the capture's time budget of {sandbox.minutes(150.0)} ran out")
+
+    def test_the_host_gets_its_own_home_and_the_guest_an_explicit_env(self):
+        self.add_game()
+        runs = self.patched()
+        runs.stdout = "snapshot a\n"
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "secret", "LC_ALL": "C"}):
+            capture.capture(self.worktree, self.out, self.judge)
+        argv, kw = runs.hosts()[0]
+        home, tmp = Path(kw["env"]["HOME"]), Path(kw["env"]["TMPDIR"])
+        for folder in (home, tmp):
+            self.assertFalse(folder.is_relative_to(self.judge), folder)
+            self.assertFalse(folder.exists(), folder)  # removed after the capture
+        self.assertNotIn("GITHUB_TOKEN", kw["env"])
+        guest_env = [argv[i + 1] for i, a in enumerate(argv[:argv.index("--")]) if a == "-env"]
+        self.assertIn(f"HOME={self.judge / 'home'}", guest_env)
+        self.assertIn(f"TMPDIR={self.judge / 'tmp'}", guest_env)
+        self.assertIn("LC_ALL=C", guest_env)
+        self.assertFalse(any(e.startswith(("GITHUB_TOKEN=", "GOCACHE=", "GH_CONFIG_DIR="))
+                             for e in guest_env), guest_env)
+        self.assertTrue((self.judge / "home").is_dir() and (self.judge / "tmp").is_dir())
+
     def test_a_scenario_that_times_out_fails(self):
         self.add_game()
         runs = self.patched()
@@ -382,6 +437,23 @@ class CaptureBinTest(unittest.TestCase):
             self.assertFalse(judge.exists())
             code, out, _ = self.run_bin("PASS", [tmp, str(Path(tmp) / "out2")])
             self.assertEqual((code, out), (0, "CAPTURE: PASS\n"))
+
+    def test_a_capture_that_raises_writes_a_fail_and_exits_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "out"
+            out = io.StringIO()
+            with mock.patch.object(capture_bin.capture, "capture",
+                                   side_effect=RuntimeError("no window server")), \
+                    redirect_stdout(out):
+                code = capture_bin.main([tmp, str(out_dir)])
+            self.assertEqual((code, out.getvalue()), (1, "CAPTURE: FAIL\n"))
+            self.assertIn("capture raised RuntimeError: no window server",
+                          (out_dir / "capture.md").read_text())
+
+    def test_sigterm_exits_through_finally_blocks(self):
+        with self.assertRaises(SystemExit) as stop:
+            capture_bin._on_sigterm(capture_bin.signal.SIGTERM, None)
+        self.assertEqual(stop.exception.code, 143)
 
     def test_keeps_a_given_judge_folder(self):
         with tempfile.TemporaryDirectory() as tmp:

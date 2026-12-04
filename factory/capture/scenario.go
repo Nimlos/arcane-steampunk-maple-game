@@ -19,6 +19,9 @@ const MaxTicks = 3600
 // maxScreenSide caps each side of the screen, so a scenario can't make the host allocate a huge image.
 const maxScreenSide = 4096
 
+// maxSnapshots caps a scenario's snapshot steps, so one scenario can't fill the disk with frames.
+const maxSnapshots = 16
+
 // Scenario is one scripted run of the guest, read from a scenarios/*.json file.
 type Scenario struct {
 	Card      int
@@ -102,6 +105,9 @@ func ParseScenario(data []byte) (Scenario, error) {
 		if step.Snapshot != "" {
 			if snapshots[step.Snapshot] {
 				return Scenario{}, fmt.Errorf("step %d: duplicate snapshot %q", i+1, step.Snapshot)
+			}
+			if len(snapshots) == maxSnapshots {
+				return Scenario{}, fmt.Errorf("step %d: more than %d snapshots", i+1, maxSnapshots)
 			}
 			snapshots[step.Snapshot] = true
 		}

@@ -104,6 +104,13 @@ class WorktreeGateTest(unittest.TestCase):
         (self.repo / "dirty.txt").write_text("x")
         self.assertEqual(gate.gate_worktree(self.repo, self.out, self.judge).verdict, "FAIL")
 
+    def test_checks_that_leave_the_worktree_dirty_fail_the_gate(self):
+        commit(self.repo, "docs/x.md", "x\n")
+        self.stub.write_text(f"#!/bin/bash\necho made > {self.repo.resolve()}/generated.txt\n")
+        r = gate.gate_worktree(self.repo, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertIn("checks.sh left the worktree dirty", self.out.read_text())
+
     def test_worktree_gate_fails_when_checks_fail(self):
         commit(self.repo, "docs/x.md", "x\n")
         self.set_checks(1)

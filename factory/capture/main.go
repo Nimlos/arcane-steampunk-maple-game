@@ -17,10 +17,11 @@
 // The capture host replays one scenario against an Ebitengine app run as a vmhost guest, from a hidden
 // host window, and saves the scenario's snapshots as PNGs:
 //
-//	host -scenario <file.json> -out <dir> -sock <path> -- <guest argv...>
+//	host -scenario <file.json> -out <dir> -sock <path> [-env KEY=VALUE]... -- <guest argv...>
 //
-// The guest argv runs a binary built with -tags ebitenginevmguest. The host adds EBITENGINE_VM_ENDPOINT
-// to its environment, so the guest's RunGame connects to this host instead of opening a window.
+// The guest argv runs a binary built with -tags ebitenginevmguest. Its environment is exactly the -env
+// variables plus EBITENGINE_VM_ENDPOINT, never the host's own, so the guest's RunGame connects to this
+// host instead of opening a window.
 //
 // Exit codes: 0 when every snapshot was written as <dir>/<name>.png, with a line "snapshot <name>" on
 // stdout for each; 2 when the scenario is invalid, with "scenario: <why>" as the first stderr line and
@@ -39,6 +40,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -226,6 +228,26 @@ func (h *host) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return outsideWidth, outsideHeight
 }
 
+// envList collects repeated -env KEY=VALUE flags: the guest's whole environment.
+type envList []string
+
+func (e *envList) String() string { return strings.Join(*e, " ") }
+
+func (e *envList) Set(v string) error {
+	if k, _, ok := strings.Cut(v, "="); !ok || k == "" {
+		return fmt.Errorf("want KEY=VALUE, got %q", v)
+	}
+	*e = append(*e, v)
+	return nil
+}
+
+// guestEnv is the guest's environment: exactly env, then the endpoint the guest connects to.
+func guestEnv(env []string, endpoint string) []string {
+	return append(append([]string{}, env...), "EBITENGINE_VM_ENDPOINT="+endpoint)
+}
+
+const usage = "usage: host -scenario <file.json> -out <dir> -sock <path> [-env KEY=VALUE]... -- <guest argv...>"
+
 func main() {
 	if err := xmain(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -241,12 +263,14 @@ func xmain(args []string) error {
 	scenarioPath := fs.String("scenario", "", "the scenario JSON file to replay")
 	outDir := fs.String("out", "", "the folder to write <snapshot>.png files into")
 	sockPath := fs.String("sock", "", "the Unix socket path to listen on; its folder must exist")
+	var env envList
+	fs.Var(&env, "env", "a KEY=VALUE for the guest's environment; repeat it for each variable")
 	if err := fs.Parse(args); err != nil {
-		return fmt.Errorf("usage: host -scenario <file.json> -out <dir> -sock <path> -- <guest argv...>: %w", err)
+		return fmt.Errorf("%s: %w", usage, err)
 	}
 	guestArgv := fs.Args()
 	if *scenarioPath == "" || *outDir == "" || *sockPath == "" || len(guestArgv) == 0 {
-		return errors.New("usage: host -scenario <file.json> -out <dir> -sock <path> -- <guest argv...>")
+		return errors.New(usage)
 	}
 
 	// Check the scenario before anything else, so an invalid one starts no guest.
@@ -276,7 +300,7 @@ func xmain(args []string) error {
 	}
 
 	cmd := exec.Command(guestArgv[0], guestArgv[1:]...)
-	cmd.Env = append(os.Environ(), "EBITENGINE_VM_ENDPOINT="+endpoint)
+	cmd.Env = guestEnv(env, endpoint)
 	// Stdout carries the host's "snapshot <name>" lines, so the guest's output goes to stderr.
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr

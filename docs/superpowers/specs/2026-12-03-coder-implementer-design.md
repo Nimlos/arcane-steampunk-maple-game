@@ -152,17 +152,24 @@ worktree and writes `<out-dir>/<scenario>/<snapshot>.png` plus `capture.md`, who
 line is `CAPTURE: PASS` or `CAPTURE: FAIL`.
 
 - **Host:** a Go program in `factory/capture/`, adapted from the skill's `_driver`. It
-  is built and run from the main checkout, outside any sandbox, with a hidden window.
-  It reads a scenario, steps the guest, injects input, and saves snapshots. It is
-  factory code, so a branch can't change it.
-- **Guest:** the branch's `cmd/game`, built with `-tags ebitenginevmguest` and run under
-  `sandbox-exec` with a profile that denies network, denies reading the gh config
-  folders and Keychains, allows writes only to the worktree and the card's judge cache
-  (see The Go cache), and allows the one Unix socket the host listens on.
+  is built and run from the main checkout, outside any sandbox, with a hidden window,
+  an allow-listed environment, and its own temporary HOME and TMPDIR. It reads a
+  scenario, steps the guest, injects input, and saves snapshots. It is factory code, so
+  a branch can't change it.
+- **Guest:** the branch's `cmd/game`, built with `-tags ebitenginevmguest` under a build
+  profile that writes only the judge's build cache, temp folders, and output binary. It
+  runs under `sandbox-exec` with a profile that denies network, denies reading the gh
+  config folders and Keychains, allows writes only to its HOME and TMPDIR in the round's
+  judge folder (see The Go cache), and allows the one Unix socket the host listens on.
+  Its environment is exactly the allow-list the host is given, plus the endpoint.
 - **Version check:** capture fails with a clear line when the worktree's Ebitengine
   version differs from the host's.
 - Each scenario gets a tick limit and a wall-clock timeout. A guest that crashes or
   stops responding fails that scenario, with its log in `capture.md`.
+- Caps: at most 16 scenarios, 16 snapshots per scenario, and 15 minutes for all of a
+  capture's scenarios together. Each build, like `checks.sh`, gets
+  `checks_timeout_minutes` (20 by default). A scenario beyond a cap fails with a line
+  that says so. Every build and host runs in its own process group, killed when it ends.
 - No `scenarios/` folder: capture writes `CAPTURE: PASS` with "no scenarios" and the
   loop goes on.
 
@@ -254,10 +261,21 @@ Each card gets two Go build caches, outside the trust files:
 Go caches compiled packages and `go test` results by hashes of their inputs. A worker
 that could write the gate's cache could plant a cached "ok" result or a compiled package
 that doesn't match the source, and the gate would pass it. So the gate and capture never
-share a cache with workers. The judge cache persists across a card's rounds, so only the
-first gate builds Ebitengine from scratch.
+share a cache with workers.
+
+Branch code runs inside the judge's own sandbox too, so the judge cache doesn't persist.
+Each judging run gets a fresh folder: round N's gate and capture share
+`judge/round-<N>`, and a DevOps gate gets `judge/devops-<k>`. Starting one removes every
+older judge folder, so nothing branch code wrote into a build cache reaches a later
+round, and disk use stays bounded. Each round builds Ebitengine from scratch, which the
+owner accepted. Inside a round, branch code can't write the module cache (`judge/mod`):
+Go doesn't re-hash cached modules, so an edited module source would be trusted.
 
 Module downloads go through `proxy.golang.org`, which the worker sandbox already allows.
+The trusted process downloads before each sandboxed run, under a download profile:
+network allowed, credentials denied, and writes only inside the target cache. The
+profile matches real paths, so a symlink planted in a worker-writable cache can't lead
+a write out of it.
 
 ### The first card
 
@@ -312,6 +330,20 @@ Calls made in this design, open to change:
   PM reminds the owner at Done to record settled Proposals in `docs/vision.md`.
 - Model tiers stay as `config.json` sets them: coder and reviewer Sonnet, verifier
   Haiku.
+
+## Known residuals
+
+- Workers can write other `refs/heads/*` and the shared object store
+  (`<common>/objects`), and git doesn't re-hash loose objects. Publish pushes only the
+  gated sha, and DevOps merges only the verified head, so nothing unreviewed reaches
+  main. A later step can give workers a private object directory that reads the main
+  store as an alternate.
+- The gate and capture judge the working tree, including files ignored by a committed
+  `.gitignore`.
+- A guest that calls `setsid` escapes the process-group kill. It stays sandboxed.
+- Workers can't add Go modules beyond the seeded set (Ebitengine v2.10.6 and its
+  dependencies), because `proxy.golang.org` redirects zips to
+  `storage.googleapis.com`. Allowing that domain is the owner's call.
 
 ## Left to the builder
 
