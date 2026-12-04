@@ -392,7 +392,9 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
             gh.fetch(worktree)
         except GitHubError as e:
             return gate_module().fail_gate(worktree, out, f"fetch before the gate failed: {e}")
-        return gate_module().gate_worktree(worktree, out, board.judge_dir(card.issue))
+        # round-<n>/checks.md judges in a fresh judge/round-<n>, which the capture reuses.
+        return gate_module().gate_worktree(worktree, out,
+                                           board.fresh_judge(card.issue, out.parent.name))
 
     return Deps(
         work=work,
@@ -402,7 +404,9 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         clean=lambda: gitx.is_clean(worktree),
         publish=lambda head: publish(gh, card, worktree, head),
         guard=lambda: guard_changes(folder),
-        capture=lambda out: capture_mod.capture(worktree, out, board.judge_dir(card.issue)),
+        # round-<n>/frames captures with the judge/round-<n> its gate just filled.
+        capture=lambda out: capture_mod.capture(
+            worktree, out, board.judge_dir(card.issue) / out.parent.name),
     )
 
 

@@ -20,8 +20,10 @@
   (literal (string-append (param "HOME") "/.netrc"))
   (literal (string-append (param "HOME") "/.git-credentials")))
 (deny file-write*)
+; The running game: its HOME and TMPDIR only, never the judge's caches or binaries.
 (allow file-write*
-  (subpath (param "JUDGE"))
+  (subpath (string-append (param "JUDGE") "/tmp"))
+  (subpath (string-append (param "JUDGE") "/home"))
   (literal "/dev/null")
   (regex #"^/dev/(tty|fd/)"))
 (allow network-outbound (remote unix-socket (path-literal (param "SOCKET"))))

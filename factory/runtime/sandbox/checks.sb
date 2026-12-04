@@ -26,5 +26,7 @@
   (literal "/dev/null")
   (regex #"^/dev/(tty|fd/)"))
 ; Trusted git follows a linked worktree's .git pointer file: branch code must not rewrite it.
+; Go doesn't re-hash cached modules, so branch code must not edit the module cache either.
 (deny file-write*
-  (subpath (string-append (param "WORKTREE") "/.git")))
+  (subpath (string-append (param "WORKTREE") "/.git"))
+  (subpath (string-append (param "JUDGE") "/mod")))

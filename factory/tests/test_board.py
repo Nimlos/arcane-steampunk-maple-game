@@ -342,6 +342,21 @@ class EvidenceTest(BoardTest):
                 self.assertFalse(board.gather(self.fake, CFG, 12).evidence_current)
 
 
+class JudgeTest(BoardTest):
+    def test_fresh_judge_is_empty_and_the_only_judge_folder(self):
+        old = board.judge_dir(12) / "round-1"
+        (old / "mod" / "m@v1").mkdir(parents=True)
+        (old / "mod" / "m@v1" / "go.mod").write_text("module m\n")
+        (old / "mod" / "m@v1").chmod(0o555)  # go mod download leaves read-only folders
+        same = board.judge_dir(12) / "round-2"
+        same.mkdir()
+        (same / "planted").write_text("x")
+        fresh = board.fresh_judge(12, "round-2")
+        self.assertEqual(fresh, board.judge_dir(12) / "round-2")
+        self.assertEqual(list(fresh.iterdir()), [])
+        self.assertEqual([p.name for p in board.judge_dir(12).iterdir()], ["round-2"])
+
+
 class MoveTest(BoardTest):
     def test_move_refused_does_not_touch_the_board(self):
         with self.assertRaises(rules.Refused):

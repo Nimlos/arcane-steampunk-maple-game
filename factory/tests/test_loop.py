@@ -762,6 +762,23 @@ class RunTest(unittest.TestCase):
         self.assertEqual(calls, [("fetch", card.worktree), ("gate", card.worktree)])
         self.assertIs(got, result)
 
+    def test_each_round_judges_in_a_fresh_folder_shared_with_its_capture(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        self.gh.fetch = lambda worktree, ref="origin": None
+        judges = []
+        fake = mock.Mock(gate_worktree=lambda wt, out, judge: judges.append(judge))
+        old = board.judge_dir(12) / "round-1"
+        old.mkdir(parents=True)
+        (old / "planted").write_text("x")
+        with mock.patch.object(loop, "gate_module", return_value=fake), \
+                mock.patch.object(loop.capture_mod, "capture",
+                                  side_effect=lambda wt, out, judge: judges.append(judge)):
+            deps.gate(self.folder / "round-2" / "checks.md")
+            deps.capture(self.folder / "round-2" / "frames")
+        self.assertEqual(judges, [board.judge_dir(12) / "round-2"] * 2)
+        self.assertFalse(old.exists())  # an older round's caches are gone
+
     def test_gate_dep_fails_the_gate_when_fetch_fails(self):
         card = self.pick_up()
         worktree = loop.ensure_worktree(self.gh, CFG, card)

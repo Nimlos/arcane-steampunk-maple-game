@@ -1,11 +1,12 @@
 """macOS sandbox-exec profiles for the judge: the gate's checks and the game under capture.
 
-Profiles match real paths, so every path passed to sandbox-exec is resolved. The sandbox
-has no network: modules are downloaded before it starts (download_modules), and
-GOPROXY=off keeps Go from trying.
+Profiles match real paths, so every path passed to sandbox-exec is resolved. The judge's
+sandboxes have no network: modules are downloaded before they start (download_modules,
+itself sandboxed under the "download" profile), and GOPROXY=off keeps Go from trying.
 """
 import functools
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -42,6 +43,23 @@ def wrap(argv: list[str], profile: str, params: dict[str, str]) -> list[str]:
     for key, value in params.items():
         out += ["-D", f"{key}={value}"]
     return out + list(argv)
+
+
+def remove_tree(folder: Path, ignore_errors: bool = False) -> None:
+    """Remove folder, also the read-only folders go mod download leaves. Follows no link."""
+    folder = Path(folder)
+    if folder.is_symlink() or folder.is_file():
+        folder.unlink()
+        return
+    if not folder.exists():
+        return
+    os.chmod(folder, 0o755)
+    for parent, dirs, _ in os.walk(folder):
+        for d in dirs:
+            path = os.path.join(parent, d)
+            if not os.path.islink(path):
+                os.chmod(path, 0o755)
+    shutil.rmtree(folder, ignore_errors=ignore_errors)
 
 
 def minutes(seconds: float) -> str:
@@ -151,16 +169,31 @@ def download_in(modules: list[Path], cache: Path, goflags: str = "-mod=readonly"
                 timeout: float | None = None) -> tuple[int, str]:
     """go mod download in each of modules into cache/mod, through proxy.golang.org only.
 
+    Each download runs under the "download" profile: network, but writes only inside cache,
+    on real paths, so a symlink planted in a worker-writable cache can't lead a write out.
+    Without sandbox-exec, or with cache or its mod, tmp, or home folder a symlink, nothing
+    runs and the exit code is 1.
+
     A download still running after timeout seconds (default DOWNLOAD_TIMEOUT) is killed with
     its whole process group: exit 124, and no later module is tried. Returns the first
     non-zero exit code (or 0) and the combined log.
     """
     timeout = DOWNLOAD_TIMEOUT if timeout is None else timeout
+    if not available():
+        return 1, "sandbox-exec unavailable: no module download without it\n"
+    linked = [p for p in (cache, cache / "mod", cache / "tmp", cache / "home") if p.is_symlink()]
+    if linked:
+        return 1, f"refusing to download into {linked[0]}: it is a symlink\n"
+    tmp = cache / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
     env = _base_env(os.environ, cache)
-    env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": goflags})
+    env.update({"GOPROXY": "https://proxy.golang.org", "GOFLAGS": goflags,
+                "TMPDIR": str(tmp), "GOTMPDIR": str(tmp)})
+    profile = {"CACHE": str(cache.resolve()), "HOME": str(Path.home().resolve())}
     code, log = 0, ""
     for module in modules:
-        done, out, _ = run_bounded(["go", "mod", "download"], module, env, timeout)
+        argv = wrap(["go", "mod", "download"], "download", profile)
+        done, out, _ = run_bounded(argv, module, env, timeout)
         log += f"== {module}\n{out}"
         if done is None:
             return code or 124, log + f"== go mod download timed out after {timeout:g}s\n"

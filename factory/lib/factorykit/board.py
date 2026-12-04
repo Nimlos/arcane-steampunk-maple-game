@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, gitx, rules
+from . import config, gitx, rules, sandbox
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -35,6 +35,26 @@ def card_dir(issue: int) -> Path:
 def judge_dir(issue: int) -> Path:
     """The card's judge folder: Go caches and scratch space for the gate's sandbox."""
     return card_dir(issue) / "judge"
+
+
+_JUDGE_NAME = re.compile(r"^(round|devops)-[0-9]+$")
+
+
+def fresh_judge(issue: int, name: str) -> Path:
+    """An empty judge_dir/<name> for one judging run, round-<n> or devops-<k>.
+
+    Every earlier judge folder is removed first, so no cache that branch code wrote is
+    reused by a later run, and disk use stays bounded. The run's gate and capture share it.
+    """
+    if not _JUDGE_NAME.match(name):
+        raise ValueError(f"bad judge folder name '{name}'")
+    root = judge_dir(issue)
+    root.mkdir(parents=True, exist_ok=True)
+    for old in root.iterdir():
+        sandbox.remove_tree(old)
+    folder = root / name
+    folder.mkdir()
+    return folder
 
 
 def slugify(title: str) -> str:

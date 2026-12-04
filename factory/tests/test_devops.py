@@ -404,7 +404,7 @@ class RunDevopsTest(unittest.TestCase):
         synced = gitx.head(worktree)
         self.assertNotEqual(synced, head)
         self.assertEqual(gates, [(worktree, self.folder / "devops-1.checks.md")])
-        self.assertEqual(judges, [self.folder / "judge"])
+        self.assertEqual(judges, [self.folder / "judge" / "devops-1"])
         self.assertEqual(self.gh.pushes, [(worktree, card.branch, synced)])
         self.assertEqual(self.gh.merges, [(30, synced)])
         evidence = json.loads((self.folder / "evidence.json").read_text())

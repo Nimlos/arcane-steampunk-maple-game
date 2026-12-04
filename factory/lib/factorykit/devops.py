@@ -154,8 +154,9 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path) -> Devops
         sync=sync,
         head=lambda: gitx.head(worktree),
         patch_id=lambda commit: gitx.patch_id(worktree, base, commit),
+        # devops-<k>.checks.md judges in a fresh judge/devops-<k>.
         gate=lambda out: loop.gate_module().gate_worktree(
-            worktree, out, board.judge_dir(card.issue)),
+            worktree, out, board.fresh_judge(card.issue, out.name.split(".")[0])),
         guard=lambda: loop.guard_changes(board.card_dir(card.issue)),
         push=push,
         merge=merge,

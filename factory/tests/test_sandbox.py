@@ -16,15 +16,21 @@ from factorykit import sandbox  # noqa: E402
 from test_gitx import make_repo  # noqa: E402
 
 def fake_go(test: unittest.TestCase, folder: Path, body: str) -> None:
-    """Put a `go` running body first on PATH for the test. exec, so a kill ends it."""
+    """Put a `go` running body first on PATH for the test. exec, so a kill ends it.
+
+    Downloads then run unsandboxed (wrap passes argv through), so the test also runs inside
+    the gate's sandbox, where sandbox-exec can't start.
+    """
     bin_dir = folder / "fake-bin"
     bin_dir.mkdir()
     go = bin_dir / "go"
     go.write_text(f"#!/bin/sh\n{body}\n")
     go.chmod(0o755)
-    patcher = mock.patch.dict(os.environ, {"PATH": f"{bin_dir}:{os.environ['PATH']}"})
-    patcher.start()
-    test.addCleanup(patcher.stop)
+    for patcher in (mock.patch.dict(os.environ, {"PATH": f"{bin_dir}:{os.environ['PATH']}"}),
+                    mock.patch.object(sandbox, "available", return_value=True),
+                    mock.patch.object(sandbox, "wrap", lambda argv, profile, params: argv)):
+        patcher.start()
+        test.addCleanup(patcher.stop)
 
 
 def slow_go(test: unittest.TestCase, folder: Path, timeout: float = 0.5) -> None:
@@ -91,11 +97,74 @@ class SandboxTest(unittest.TestCase):
         self.assertFalse((other / "x").exists())
 
     @SKIP
-    def test_guest_can_write_judge_but_not_worktree(self):
-        r = self.run_boxed(["touch", str(self.worktree / "a")], "guest")
+    def test_guest_writes_only_judge_tmp_and_home(self):
+        for name in ("tmp", "home"):
+            (self.judge / name).mkdir()
+            r = self.run_boxed(["touch", str(self.judge / name / "x")], "guest")
+            self.assertEqual(r.returncode, 0, (name, r.stderr))
+        for path in (self.worktree / "a", self.judge / "b", self.judge / "mod" / "c",
+                     self.judge / "go-build" / "d", self.judge / "bin" / "e"):
+            path.parent.mkdir(exist_ok=True)
+            r = self.run_boxed(["touch", str(path)], "guest")
+            self.assertNotEqual(r.returncode, 0, path)
+            self.assertFalse(path.exists(), path)
+
+    @SKIP
+    def test_checks_cannot_write_the_judge_module_cache(self):
+        (self.judge / "mod").mkdir()
+        r = self.run_boxed(["touch", str(self.judge / "mod" / "planted")])
         self.assertNotEqual(r.returncode, 0)
-        r = self.run_boxed(["touch", str(self.judge / "b")], "guest")
+        self.assertFalse((self.judge / "mod" / "planted").exists())
+        r = self.run_boxed(["touch", str(self.judge / "go-build-ok")])  # control
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    @SKIP
+    def test_download_profile_writes_only_the_cache(self):
+        cache = self.root / "cache"
+        (cache / "mod").mkdir(parents=True)
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home, CACHE=cache)
+        ok = subprocess.run(sandbox.wrap(["touch", str(cache / "mod" / "x")], "download", p),
+                            capture_output=True, text=True)
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        for path in (self.worktree / "x", self.judge / "x", self.root / "x"):
+            r = subprocess.run(sandbox.wrap(["touch", str(path)], "download", p),
+                               capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0, path)
+            self.assertFalse(path.exists(), path)
+
+    @SKIP
+    def test_download_profile_cannot_write_through_a_planted_symlink(self):
+        cache, outside = self.root / "cache", self.root / "outside"
+        (cache / "mod").mkdir(parents=True)
+        outside.mkdir()
+        (cache / "mod" / "link").symlink_to(outside)
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home, CACHE=cache)
+
+        def write(path):
+            return subprocess.run(sandbox.wrap(["sh", "-c", f"echo x > {path}"], "download", p),
+                                  capture_output=True, text=True)
+        ok = write(cache / "mod" / "ok")  # control
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertNotEqual(write(cache / "mod" / "link" / "f").returncode, 0)
+        self.assertFalse((outside / "f").exists())
+
+    @SKIP
+    def test_download_profile_cannot_read_credentials(self):
+        cache = self.root / "cache"
+        cache.mkdir()
+        secret = self.home / ".config" / "gh" / "hosts.yml"
+        secret.parent.mkdir(parents=True)
+        secret.write_text("secret\n")
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home, CACHE=cache)
+        fine = self.home / "ok.txt"
+        fine.write_text("fine\n")
+        ok = subprocess.run(sandbox.wrap(["cat", str(fine)], "download", p),
+                            capture_output=True, text=True)
+        self.assertEqual((ok.returncode, ok.stdout), (0, "fine\n"), ok.stderr)  # control
+        r = subprocess.run(sandbox.wrap(["cat", str(secret)], "download", p),
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("secret", r.stdout)
 
     @SKIP
     def test_sandboxed_command_has_no_network(self):
@@ -186,8 +255,23 @@ class SandboxTest(unittest.TestCase):
             text = (sandbox.PROFILES / f"{profile}.sb").read_text()
             start = text.index("(deny mach-lookup")
             return text[start:text.index("(deny file-write*)")]
-        for profile in ("guest", "build"):
+        for profile in ("guest", "build", "download"):
             self.assertEqual(block(profile), block("checks"), profile)
+
+    def test_remove_tree_removes_read_only_folders_without_following_links(self):
+        keep = self.root / "keep"
+        keep.mkdir()
+        (keep / "f").write_text("x")
+        tree = self.root / "tree"
+        (tree / "mod" / "m@v1").mkdir(parents=True)
+        (tree / "mod" / "m@v1" / "go.mod").write_text("module m\n")
+        (tree / "mod" / "link").symlink_to(keep)
+        for d in (tree / "mod" / "m@v1", tree / "mod"):
+            d.chmod(0o555)
+        sandbox.remove_tree(tree)
+        self.assertFalse(tree.exists())
+        self.assertTrue((keep / "f").exists())
+        self.assertEqual(oct(keep.stat().st_mode & 0o777), oct(0o755))
 
 
 def wait_gone(pid: int, seconds: float = 3.0) -> bool:
@@ -267,6 +351,47 @@ class DownloadTest(unittest.TestCase):
         self.mods = [self.root / "a", self.root / "b"]
         for m in self.mods:
             m.mkdir()
+
+    def test_download_in_runs_each_download_under_the_download_profile(self):
+        seen = []
+        with mock.patch.object(sandbox, "available", return_value=True), \
+                mock.patch.object(sandbox, "run_bounded",
+                                  lambda argv, cwd, env, timeout: seen.append((argv, env)) or (0, "", "")):
+            code, _ = sandbox.download_in(self.mods[:1], self.cache)
+        self.assertEqual(code, 0)
+        [(argv, env)] = seen
+        self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "download.sb")])
+        self.assertIn(f"CACHE={self.cache.resolve()}", argv)
+        self.assertEqual(argv[-3:], ["go", "mod", "download"])
+        self.assertEqual(env["TMPDIR"], str(self.cache / "tmp"))
+        self.assertTrue((self.cache / "tmp").is_dir())
+
+    def test_download_in_refuses_without_a_sandbox(self):
+        with mock.patch.object(sandbox, "available", return_value=False), \
+                mock.patch.object(sandbox, "run_bounded") as run:
+            code, log = sandbox.download_in(self.mods, self.cache)
+        self.assertEqual(code, 1)
+        self.assertIn("sandbox-exec unavailable", log)
+        run.assert_not_called()
+
+    def test_download_in_refuses_a_symlinked_cache_folder(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        for name in ("", "mod", "tmp", "home"):
+            with self.subTest(folder=name or "cache"):
+                cache = self.root / f"cache-{name or 'root'}"
+                if name:
+                    cache.mkdir()
+                    (cache / name).symlink_to(outside)
+                else:
+                    cache.symlink_to(outside)
+                with mock.patch.object(sandbox, "available", return_value=True), \
+                        mock.patch.object(sandbox, "run_bounded") as run:
+                    code, log = sandbox.download_in(self.mods, cache)
+                self.assertEqual(code, 1)
+                self.assertIn("symlink", log)
+                run.assert_not_called()
+                self.assertEqual(list(outside.iterdir()), [])
 
     def test_download_in_runs_go_mod_download_in_each_module_into_the_cache(self):
         fake_go(self, self.root, 'echo "$PWD $GOMODCACHE $GOPROXY $GOFLAGS $*"')
