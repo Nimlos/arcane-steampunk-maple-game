@@ -1,0 +1,17 @@
+(version 1)
+(allow default)
+(deny network*)
+(deny file-read*
+  (subpath (string-append (param "HOME") "/.config/gh"))
+  (subpath (string-append (param "HOME") "/.config/gh-factory"))
+  (subpath (string-append (param "HOME") "/.config/gh-nimlos"))
+  (subpath (string-append (param "HOME") "/Library/Keychains"))
+  (subpath (string-append (param "HOME") "/.ssh"))
+  (literal (string-append (param "HOME") "/.netrc"))
+  (literal (string-append (param "HOME") "/.git-credentials")))
+(deny file-write*)
+(allow file-write*
+  (subpath (param "JUDGE"))
+  (literal "/dev/null")
+  (regex #"^/dev/(tty|fd/)"))
+(allow network-outbound (remote unix-socket (path-literal (param "SOCKET"))))
