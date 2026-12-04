@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Run a worktree's committed scenarios against its game and save the frames.
+
+Usage:
+  capture <worktree> <out-dir> [--judge DIR]
+
+Writes <out-dir>/capture.md and each scenario's frames under <out-dir>/<scenario>/, prints
+capture.md's first line, and exits 0 on CAPTURE: PASS, 1 on CAPTURE: FAIL. --judge is the
+folder for the judge Go cache and the guest binary; without it, capture uses a temporary
+folder and removes it afterwards. Needs a window server: the host opens a hidden window.
+"""
+
+import argparse
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from factorykit import capture  # noqa: E402
+
+
+def remove(folder):
+    """Remove folder, also the read-only folders that go mod download leaves."""
+    for parent, dirs, _ in os.walk(folder):
+        for d in dirs:
+            path = os.path.join(parent, d)
+            if not os.path.islink(path):
+                os.chmod(path, 0o755)
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="capture", description=__doc__.strip().splitlines()[0])
+    parser.add_argument("worktree", type=Path)
+    parser.add_argument("out_dir", type=Path)
+    parser.add_argument("--judge", type=Path)
+    args = parser.parse_args(argv)
+    tmp = None if args.judge else tempfile.mkdtemp(prefix="capture-judge-")
+    try:
+        result = capture.capture(args.worktree, args.out_dir, args.judge or Path(tmp))
+    finally:
+        if tmp:
+            remove(tmp)
+    print((args.out_dir / "capture.md").read_text().splitlines()[0])
+    return 0 if result.verdict == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
