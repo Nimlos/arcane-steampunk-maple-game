@@ -204,6 +204,23 @@ def _quote(text: str) -> str:
     return "\n".join("> " + line for line in (text.strip() or "(empty)").splitlines())
 
 
+DECISIONS_HEADING = "## Decisions this card makes"
+
+
+def decisions(issue_md: str) -> list[str]:
+    """The bullets under the quoted decisions heading in issue.md, up to the next quoted ## heading."""
+    found, inside = [], False
+    for line in issue_md.splitlines():
+        if not line.startswith(">"):
+            continue
+        text = line[1:].strip()
+        if text.startswith("## "):
+            inside = text == DECISIONS_HEADING
+        elif inside and text[:2] in ("- ", "* ") and text[2:].strip():
+            found.append(text[2:].strip())
+    return found
+
+
 def pickup(gh: GitHub, cfg: dict, issue: IssueCard) -> Card:
     """Write card.json (once: the branch never follows a title edit) and snapshot issue.md."""
     folder = card_dir(issue.number)
@@ -462,6 +479,11 @@ def main(argv: list[str], gh: GitHub | None = None, stdin=None, stdout=None, std
             reason = stdin.read() if args.status in ("Needs human", "Backlog") else None
             move(gh, cfg, args.issue, args.status, reason)
             print(f"#{args.issue} moved to {args.status}", file=stdout)
+            if args.status == "Done":
+                issue_md = card_dir(args.issue) / "issue.md"
+                if issue_md.is_file():
+                    for text in decisions(issue_md.read_text()):
+                        print(f"decision: {text}", file=stdout)
         elif args.cmd == "feedback":
             print(feedback(gh, args.issue, stdin.read()), file=stdout)
         elif args.cmd == "watch":

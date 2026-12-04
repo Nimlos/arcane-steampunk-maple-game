@@ -417,6 +417,43 @@ class QueueTest(BoardTest):
         self.assertEqual((code, out), (0, "start  12  Ready  implementer:coder\n"))
 
 
+ISSUE_MD = ("# Issue #21: x\n\n## Body\n\n> ## Summary\n> s\n>\n> ## Decisions this card makes\n"
+            "> - Add Ebitengine v2.10.6.\n> * Settles: \"gamepad first\".\n>\n> ## Acceptance criteria\n> - [ ] a\n")
+
+
+class DecisionsTest(BoardTest):
+    def merged_card(self):
+        card = board.pickup(self.fake, CFG, self.fake.issues[12])
+        self.fake.prs[card.branch] = PullRequest(7, "u", "MERGED", "abc", "pass")
+        self.fake.issues[12].status = "Merging"
+
+    def test_decisions_reads_the_section(self):
+        self.assertEqual(board.decisions(ISSUE_MD), ["Add Ebitengine v2.10.6.", 'Settles: "gamepad first".'])
+
+    def test_decisions_without_the_section_is_empty(self):
+        self.assertEqual(board.decisions("# Issue\n\n> ## Summary\n> s\n"), [])
+
+    def test_decisions_survive_pickup_quoting(self):
+        body = "## Summary\ns\n\n## Decisions this card makes\n- Add X 1.0.\n\n## Acceptance criteria\n- [ ] a"
+        self.fake.issues[12].body = body
+        board.pickup(self.fake, CFG, self.fake.issues[12])
+        self.assertEqual(board.decisions((board.card_dir(12) / "issue.md").read_text()), ["Add X 1.0."])
+
+    def test_move_to_done_prints_the_decisions(self):
+        self.merged_card()
+        (board.card_dir(12) / "issue.md").write_text(ISSUE_MD)
+        code, out, _ = self.run_main("move", "12", "Done")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["#12 moved to Done", "decision: Add Ebitengine v2.10.6.",
+                                            'decision: Settles: "gamepad first".'])
+
+    def test_move_to_done_without_issue_md_prints_no_decisions(self):
+        self.merged_card()
+        (board.card_dir(12) / "issue.md").unlink()
+        code, out, _ = self.run_main("move", "12", "Done")
+        self.assertEqual((code, out), (0, "#12 moved to Done\n"))
+
+
 class CliTest(BoardTest):
     def test_cli_prints_refusal_without_traceback(self):
         self.fake.issues[99] = issue_card(number=99, item_id=None, status=None)
