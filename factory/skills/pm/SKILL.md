@@ -46,7 +46,7 @@ Run `factory/bin/board queue` and act on each line:
 | `ready` | `board move <n> "Merging"` |
 | `needs-human` | `board move <n> "Needs human"` with the loop's or the queue's reason |
 | `babysit` | `run devops <n>` in the background |
-| `done` | `board move <n> "Done"` |
+| `done` | `board move <n> "Done"`, then pass any `decision:` lines it prints to the owner, as decisions to record as Decided in `docs/vision.md` with `/game-direction` |
 | `running`, `blocked`, `hold`, `wait`, `skip` | nothing |
 
 Pass a reason to `board move <n> "Needs human"` on stdin.
@@ -64,7 +64,7 @@ Read its last line and act:
 |---|---|
 | `READY #<pr>` | the `ready` row |
 | `NEEDS-HUMAN: <reason>` | the `needs-human` row, with that reason |
-| `MERGED` | the `done` row |
+| `MERGED` | the `done` row, including its `decision:` lines |
 | `RECHECK: <why>` or `FIX-ROUND: <why>` | `board move <n> "In progress"`, then `run implement <n>` in the background |
 | `WAITING: <what>` | nothing until the next check |
 | `run: <error>` on stderr and a non-zero exit, with no status line | the `needs-human` row with the error as the reason |

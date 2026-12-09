@@ -13,6 +13,9 @@ TIERS = ("high", "medium", "low")
 EFFORTS = ("low", "medium", "high")
 
 
+CHECKS_TIMEOUT_MINUTES = 20  # when config.json doesn't set checks_timeout_minutes
+
+
 class ConfigError(Exception):
     """The config is missing a key or has a bad value."""
 
@@ -43,6 +46,9 @@ def load(path: Path = FACTORY / "config.json") -> dict:
         raise ConfigError("missing key 'github.project.owner'")
     if not isinstance(project.get("number"), int):
         raise ConfigError("missing key 'github.project.number'")
+    minutes = cfg.get("checks_timeout_minutes", CHECKS_TIMEOUT_MINUTES)
+    if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or minutes <= 0:
+        raise ConfigError("checks_timeout_minutes must be a positive number")
     for name, r in cfg["roles"].items():
         where = f"roles.{name}"
         if r.get("runtime") not in cfg["tiers"]:
@@ -65,6 +71,11 @@ def role(cfg: dict, name: str) -> Role:
             f"role '{name}' needs tiers.{r['runtime']}.{r['tier']}, which has no model"
         )
     return Role(name, r["runtime"], model, r["effort"])
+
+
+def checks_timeout(cfg: dict) -> float:
+    """Seconds that checks.sh, the guest build, and the host build may each take."""
+    return float(cfg.get("checks_timeout_minutes", CHECKS_TIMEOUT_MINUTES)) * 60
 
 
 def port(cfg: dict, issue: int, offset: int = 0) -> int:

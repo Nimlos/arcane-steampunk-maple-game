@@ -29,12 +29,14 @@ class Fake:
     """
 
     def __init__(self, state="OPEN", pr_head="h1", checks="none", sync="up-to-date",
-                 head="h1", patch=None, gate="PASS", push_lands=True, ancestors=None):
+                 head="h1", patch=None, gate="PASS", push_lands=True, ancestors=None,
+                 guards=()):
         self.state, self.pr_head, self.checks = state, pr_head, checks
         self.sync_result, self.local = sync, head
         self.patches = {"h1": "p1", **(patch or {})}
         self.gate_verdict, self.push_lands = gate, push_lands
         self.ancestors = {"h2": {"h1"}, **(ancestors or {})}
+        self.guards = list(guards)
         self.calls: list[str] = []
         self.gated: list[tuple[str, Path]] = []
         self.pushed: list[str] = []
@@ -59,20 +61,24 @@ class Fake:
         out.write_text(f"GATE: {self.gate_verdict}\nHEAD: {self.local}\n")
         return GateResult(self.gate_verdict, self.local, "b2", self.patches[self.local], [])
 
-    def push(self):
-        if self.pr_head != self.local and self.pr_head not in self.ancestors.get(self.local, ()):
+    def push(self, head):
+        if self.pr_head != head and self.pr_head not in self.ancestors.get(head, ()):
             return False
-        self.pushed.append(self.local)
+        self.pushed.append(head)
         if self.push_lands:
-            self.pr_head = self.local
+            self.pr_head = head
         return True
 
     def merge(self, head):
         self.merged.append(head)
 
+    def guard(self):
+        return self.guards.pop(0) if self.guards else []
+
     def deps(self):
-        return devops.DevopsDeps(self.pr, self.sync, self.head, self.patch_id, self.gate,
-                                 self.push, self.merge)
+        return devops.DevopsDeps(pr=self.pr, sync=self.sync, head=self.head,
+                                 patch_id=self.patch_id, gate=self.gate, guard=self.guard,
+                                 push=self.push, merge=self.merge)
 
 
 class BabysitTest(unittest.TestCase):
@@ -145,6 +151,14 @@ class BabysitTest(unittest.TestCase):
         self.assertEqual((fake.pushed, fake.merged), ([], []))
         self.assertEqual(self.evidence(), EVIDENCE)
 
+    def test_guard_change_after_the_gate_needs_human_before_any_push(self):
+        fake = Fake(sync="clean", head="h2", patch={"h2": "p1"}, guards=[["/repo/.git/config"]])
+        line = self.babysit(fake)
+        self.assertEqual(line, "NEEDS-HUMAN: gate changed git config or hooks: /repo/.git/config")
+        self.assertEqual(self.note(), line)
+        self.assertEqual((fake.pushed, fake.merged), ([], []))
+        self.assertEqual(self.evidence(), EVIDENCE)
+
     def test_pending_ci_waits_without_merging(self):
         fake = Fake(checks="pending")
         self.assertEqual(self.babysit(fake), "WAITING: CI running")
@@ -161,9 +175,9 @@ class BabysitTest(unittest.TestCase):
     def test_ci_is_read_from_the_pr_after_the_push(self):
         fake = Fake(sync="clean", head="h2", patch={"h2": "p1"})
 
-        def push():
+        def push(head):
             fake.checks = "pending"
-            return Fake.push(fake)
+            return Fake.push(fake, head)
 
         fake.push = push
         self.assertEqual(self.babysit(fake), "WAITING: CI running")
@@ -257,18 +271,16 @@ class DevopsGitHub(FactoryGitHub):
         super().__init__(cards)
         self.merges: list[tuple[int, str]] = []
 
-    def push(self, worktree, branch):
+    def push(self, worktree, branch, head):
         """Push as git would: rejected unless the PR head is in the worktree's history.
 
         A push that lands shows its head on the branch's PR, as GitHub would.
         """
         pr = self.prs.get(branch)
         if pr is not None and not _contains(worktree, pr.head):
-            raise GitHubError(f"git push origin {branch} failed: ! [rejected] {branch} -> "
-                              f"{branch} (non-fast-forward)")
-        super().push(worktree, branch)
-        if pr is not None:
-            pr.head = gitx.head(worktree)
+            raise GitHubError(f"git push origin {head}:refs/heads/{branch} failed: ! [rejected] "
+                              f"{head} -> {branch} (non-fast-forward)")
+        super().push(worktree, branch, head)
 
     def merge_pr(self, number, head):
         self.merges.append((number, head))
@@ -328,6 +340,27 @@ class RunDevopsTest(unittest.TestCase):
         self.assertEqual(list(self.folder.glob("devops-*")), [])
         self.assertFalse((self.folder / "run.lock").exists())
 
+    def test_refuses_a_card_whose_git_guard_tripped_before_any_git_command(self):
+        card, worktree, head = self.built_card()
+        loop.guard_baseline(self.folder, worktree)
+        git_dir, common = gitx.git_dirs(worktree)
+        planted = common / "hooks" / "pre-push"
+        planted.write_text("#!/bin/sh\n")
+        code, out, err = self.run_main("devops", "12")
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn(str(planted), err)
+        self.assertIn("git-guard.json", err)
+        self.assertEqual((self.gh.fetches, self.gh.pushes, self.gh.merges), ([], [], []))
+        self.assertFalse((self.folder / "run.lock").exists())
+
+    def test_a_pass_writes_the_guard_baseline_and_pins_the_worktree(self):
+        self.addCleanup(gitx._PINNED.clear)
+        card, worktree, head = self.built_card()
+        code, out, err = self.run_main("devops", "12")
+        self.assertEqual((code, out), (0, "MERGED\n"), err)
+        baseline = json.loads((self.folder / "git-guard.json").read_text())
+        self.assertEqual(gitx.pinned_env(worktree)["GIT_DIR"], baseline["git_dir"])
+
     def test_refuses_a_live_lock(self):
         board.pickup(self.gh, CFG, issue_card())
         (self.folder / "run.lock").write_text(str(os.getpid()))
@@ -356,10 +389,11 @@ class RunDevopsTest(unittest.TestCase):
     def test_clean_sync_is_gated_pushed_and_merged(self):
         card, worktree, head = self.built_card()
         self.advance_main("other.txt", "other\n")
-        gates = []
+        gates, judges = [], []
 
-        def fake_gate(wt, out):
+        def fake_gate(wt, out, judge):
             gates.append((wt, out))
+            judges.append(judge)
             g = gitx.head(wt)
             return GateResult("PASS", g, gitx.git(wt, "rev-parse", "origin/main"),
                               gitx.patch_id(wt, "origin/main", g), [])
@@ -370,7 +404,8 @@ class RunDevopsTest(unittest.TestCase):
         synced = gitx.head(worktree)
         self.assertNotEqual(synced, head)
         self.assertEqual(gates, [(worktree, self.folder / "devops-1.checks.md")])
-        self.assertEqual(self.gh.pushes, [(worktree, card.branch)])
+        self.assertEqual(judges, [self.folder / "judge" / "devops-1"])
+        self.assertEqual(self.gh.pushes, [(worktree, card.branch, synced)])
         self.assertEqual(self.gh.merges, [(30, synced)])
         evidence = json.loads((self.folder / "evidence.json").read_text())
         self.assertEqual((evidence["head"], evidence["synced_from"]), (synced, head))
@@ -383,7 +418,7 @@ class RunDevopsTest(unittest.TestCase):
         gitx.git(self.repo, "merge", "-q", "--no-edit", "origin/main")
         self.gh.prs[card.branch].head = gitx.head(self.repo)
 
-        def fake_gate(wt, out):
+        def fake_gate(wt, out, judge):
             g = gitx.head(wt)
             return GateResult("PASS", g, gitx.git(wt, "rev-parse", "origin/main"),
                               gitx.patch_id(wt, "origin/main", g), [])
@@ -413,10 +448,28 @@ class RunDevopsTest(unittest.TestCase):
         card, worktree, head = self.built_card()
         deps = devops.make_deps(self.gh, CFG, card, worktree)
         self.assertEqual(deps.pr().number, 30)
-        self.assertTrue(deps.push())
+        self.assertTrue(deps.push(head))
         deps.merge(head)
-        self.assertEqual(self.gh.pushes, [(worktree, card.branch)])
+        self.assertEqual(self.gh.pushes, [(worktree, card.branch, head)])
         self.assertEqual(self.gh.merges, [(30, head)])
+
+    def test_deps_push_pushes_the_given_head_not_the_moved_branch(self):
+        card, worktree, head = self.built_card()
+        commit(worktree, "unreviewed.txt", "x\n")  # a worker moved the branch after the gate
+        deps = devops.make_deps(self.gh, CFG, card, worktree)
+        deps.pr()
+        self.assertTrue(deps.push(head))
+        self.assertEqual(self.gh.pushes, [(worktree, card.branch, head)])
+
+    def test_merge_refuses_when_the_card_left_merging(self):
+        card, worktree, head = self.built_card()
+        deps = devops.make_deps(self.gh, CFG, card, worktree)
+        self.assertEqual(deps.pr().number, 30)
+        self.gh.issues[12].status = "In progress"  # the owner moved it during the pass
+        with self.assertRaises(loop.Refused) as caught:
+            deps.merge(head)
+        self.assertEqual(str(caught.exception), "#12 is In progress, not Merging")
+        self.assertEqual(self.gh.merges, [])
 
 
 if __name__ == "__main__":

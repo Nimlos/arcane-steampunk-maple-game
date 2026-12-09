@@ -22,9 +22,28 @@ if [ -z "$modules" ]; then
   exit 1
 fi
 
+# The Go files of the module in $1 that git lists, without those of modules nested
+# in it. gofmt never walks a folder, so ignored ones (.worktrees/, factory/jobs/)
+# are never read.
+go_files() {
+  local dir=$1 m
+  local spec=("$dir/*.go")
+  [ "$dir" = . ] && spec=('*.go')
+  for m in $modules; do
+    if [ "$m" != "$dir" ] && { [ "$dir" = . ] || [[ "$m" == "$dir"/* ]]; }; then
+      spec+=(":(exclude)$m/*")
+    fi
+  done
+  files "${spec[@]}"
+}
+
 for dir in $modules; do
   echo "== $dir"
-  unformatted=$(gofmt -l "$dir")
+  unformatted=""
+  gofiles=$(go_files "$dir")
+  if [ -n "$gofiles" ]; then
+    unformatted=$(printf '%s\n' "$gofiles" | tr '\n' '\0' | xargs -0 gofmt -l)
+  fi
   if [ -n "$unformatted" ]; then
     echo "gofmt: these files need formatting:" >&2
     echo "$unformatted" >&2

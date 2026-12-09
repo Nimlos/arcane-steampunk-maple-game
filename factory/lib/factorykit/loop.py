@@ -12,18 +12,24 @@ import importlib.util
 import json
 import os
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
 from . import board, config, gitx, rules, workers
+from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
 
 GATE = config.FACTORY / "bin" / "gate"
 STEP = dict(zip(("implement", "review", "verify"), rules.STEPS))
 FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a changed tree turns a PASS into
+
+
+class GuardTripped(Exception):
+    """A worker changed git config or hooks. The message is the loop's status line."""
 
 
 class Refused(Exception):
@@ -48,7 +54,9 @@ class Deps:
     step: Callable[[str, int], None]  # (Step, round) on the board
     head: Callable[[], str]
     clean: Callable[[], bool]  # no staged, unstaged, or untracked changes
-    publish: Callable[[], PullRequest]  # push, then reuse or open the PR
+    publish: Callable[[str], PullRequest]  # push the gated head, then reuse or open the PR
+    guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
+    capture: Callable[[Path], Any]  # (round-<n>/frames) writes capture.md, returns a CaptureResult
 
 
 @functools.cache
@@ -58,6 +66,39 @@ def gate_module():
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader("factory_gate", loader))
     loader.exec_module(module)
     return module
+
+
+def guard_baseline(card_dir: Path, worktree: Path) -> None:
+    """Record the guarded git files of the worktree in card_dir/git-guard.json."""
+    git_dir, common = gitx.git_dirs(worktree)
+    _write_json(card_dir / "git-guard.json", {
+        "git_dir": str(git_dir), "common_dir": str(common), "worktree": str(worktree),
+        "files": gitx.guard_snapshot(git_dir, common, worktree),
+    })
+
+
+def guard_changes(card_dir: Path) -> list[str]:
+    """Guarded paths added, changed, or removed since the baseline, sorted. Runs no git."""
+    return gitx.guard_changes(card_dir / "git-guard.json")
+
+
+def pin_worktree(card_dir: Path) -> None:
+    """Pin the card's worktree to the git dir in its baseline, so trusted git ignores .git."""
+    gitx.pin_from_guard(card_dir / "git-guard.json")
+
+
+def guard_precheck(folder: Path, issue: int) -> None:
+    """Refuse the card when its git guard already tripped. Runs before any git command.
+
+    The baseline is sticky: the loop never rewrites it, so a planted hook stays caught.
+    """
+    if not (folder / "git-guard.json").exists():
+        return
+    changed = guard_changes(folder)
+    if changed:
+        raise Refused(
+            f"#{issue}: git config or hooks changed since the baseline: {', '.join(changed)}. "
+            f"Inspect them, then delete {folder / 'git-guard.json'} once the repo is clean.")
 
 
 def _now() -> str:
@@ -99,9 +140,11 @@ def _first_inputs(card_dir: Path, since: str | None) -> list[Path]:
 
 
 def _failing_file(round_dir: Path) -> Path:
-    """The file that failed a finished round: checks.md, review.md, or verify.md."""
+    """The file that failed a finished round: checks.md, frames/capture.md, review.md, or verify.md."""
     if _first_line(round_dir / "checks.md") != "GATE: PASS":
         return round_dir / "checks.md"
+    if _first_line(round_dir / "frames" / "capture.md") != "CAPTURE: PASS":
+        return round_dir / "frames" / "capture.md"
     if board._first_word(_first_line(round_dir / "review.md")) != "PASS":
         return round_dir / "review.md"
     return round_dir / "verify.md"
@@ -131,19 +174,47 @@ class _Attempt:
         self.deps.step(STEP[kind], n)
         for _ in range(2):
             result = self.deps.work(self.role(kind), kind, n, inputs, out)
+            self.check_guard(self.role(kind))
             if result.verdict in VERDICTS[kind]:
                 return result
         return None
 
+    def check_guard(self, who: str) -> None:
+        """Raise GuardTripped when who changed guarded git files. Runs no git, so it runs
+        before any git command can follow a planted hook or pointer."""
+        changed = self.deps.guard()
+        if changed:
+            raise GuardTripped(f"NEEDS-HUMAN: {who} changed git config or hooks: "
+                               + ", ".join(changed))
+
     def gate(self, n: int):
+        """Run the gate. On a replay its file on disk isn't trusted, so it always reruns.
+
+        Replay of the later steps goes on only while the new head equals the head in the old
+        checks.md; with no readable old head, or a different one, they rerun.
+        """
         out = self.card_dir / f"round-{n}" / "checks.md"
+        old_head = None
         if self.replay:
             try:
-                return gate_module().read_gate(out)
+                old_head = gate_module().read_gate(out).head
             except (OSError, KeyError):
                 pass
-        self.replay = False
-        return self.deps.gate(out)
+        g = self.deps.gate(out)
+        if old_head is None or g.head != old_head:
+            self.replay = False
+        return g
+
+    def capture(self, folder: Path) -> bool:
+        """Run capture into folder/frames. An exception counts as a failed capture."""
+        out_dir = folder / "frames"
+        try:
+            self.deps.capture(out_dir)
+        except Exception as e:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "capture.md").write_text(
+                f"CAPTURE: FAIL\n\ncapture raised {type(e).__name__}: {e}\n")
+        return _first_line(out_dir / "capture.md") == "CAPTURE: PASS"
 
     def round(self, n: int, carry: list[Path], implement: bool) -> tuple[str | None, Path | None]:
         """Run round n: (status line, None) when the loop ends, else (None, the failing file)."""
@@ -157,13 +228,23 @@ class _Attempt:
                 why = _reason(r.first_line) or f"{self.role('implement')} is blocked"
                 return f"NEEDS-HUMAN: {why}", None
         g = self.gate(n)
+        self.check_guard("gate")  # the gate ran branch code, if sandboxed
         if g.verdict != "PASS":
             return None, folder / "checks.md"
+        captured = self.capture(folder)
+        self.check_guard("capture")
+        if not captured:
+            return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
         # The reviewer never reads the verifier's findings, nor the verifier the reviewer's.
-        for kind, other in (("review", "verify.md"), ("verify", "review.md")):
+        # Only the verifier reads the captured frames. A carried checks.md or capture.md is
+        # an earlier round's: only the implementer needs it.
+        stale = {"checks.md", "capture.md"}
+        for kind, other in (("review", {"verify.md", *stale}), ("verify", {"review.md", *stale})):
             role = self.role(kind)
-            r = self.worker(kind, n, [issue, *(p for p in carry if p.name != other), *own])
+            extra = [folder / "frames" / "capture.md"] if kind == "verify" else []
+            r = self.worker(kind, n, [issue, *(p for p in carry if p.name not in other),
+                                      *own, *extra])
             if r is None:
                 return f"NEEDS-HUMAN: {role} gave no verdict", None
             if r.verdict == "NEEDS-HUMAN":
@@ -182,10 +263,13 @@ class _Attempt:
                 return None, out
             if r.verdict != "PASS":
                 return None, out
-        pr = self.deps.publish()
+        pr = self.deps.publish(g.head)
+        if pr.head != g.head:
+            return "NEEDS-HUMAN: the PR head isn't the gated commit", None
         _write_json(self.card_dir / "evidence.json", {
             "head": g.head, "base": g.base, "patch_id": g.patch_id, "pr": pr.number, "round": n,
-            "files": {name: f"round-{n}/{name}.md" for name in ("checks", "review", "verify")},
+            "files": {**{name: f"round-{n}/{name}.md" for name in ("checks", "review", "verify")},
+                      "capture": f"round-{n}/frames/capture.md"},
         })
         return f"READY #{pr.number}", None
 
@@ -218,11 +302,16 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
         attempt = _Attempt(card_dir, implementer, deps, replay=False)
     carry = extra if n == first else [_failing_file(card_dir / f"round-{n - 1}")]
     while True:
-        line, failing = attempt.round(n, carry, implement=not (n == first and start == "review"))
+        try:
+            line, failing = attempt.round(
+                n, carry, implement=not (n == first and start == "review"))
+        except GuardTripped as e:
+            line = str(e)
+            break
         if line:
             break
         if n >= first + max_rounds - 1:
-            line = f"NEEDS-HUMAN: round-{n}/{failing.name}: {_first_line(failing)}"
+            line = f"NEEDS-HUMAN: {failing.relative_to(card_dir)}: {_first_line(failing)}"
             break
         n, carry = n + 1, [failing]
     state["result"] = line
@@ -249,14 +338,29 @@ def ensure_worktree(gh: GitHub, cfg: dict, card: board.Card) -> Path:
     return card.worktree
 
 
-def publish(gh: GitHub, card: board.Card, worktree: Path) -> PullRequest:
-    """Push the branch, then reuse its open PR or open one. Refuses unless still In progress."""
+PR_WAIT = (5, 2.0)  # tries and seconds between them, for GitHub to show a pushed head
+
+
+def publish(gh: GitHub, card: board.Card, worktree: Path, head: str) -> PullRequest:
+    """Push head to the branch, then reuse its open PR or open one. Refuses unless In progress.
+
+    GitHub can show the old head for a moment after a push, so an open PR at another head is
+    asked for again a few times. The PR is returned as GitHub last showed it: the caller
+    checks its head.
+    """
     require_status(gh, card.issue, "In progress")
-    gh.push(worktree, card.branch)
+    gh.push(worktree, card.branch, head)
     pr = gh.pr_for_branch(card.branch)
-    if pr is not None and pr.state == "OPEN":
-        return pr
-    return gh.create_pr(card.branch, card.title, f"Closes #{card.issue}\n\nBuilt by the factory.")
+    if pr is None or pr.state != "OPEN":
+        return gh.create_pr(card.branch, card.title,
+                            f"Closes #{card.issue}\n\nBuilt by the factory.")
+    tries, delay = PR_WAIT
+    for _ in range(tries - 1):
+        if pr.head == head:
+            break
+        time.sleep(delay)
+        pr = gh.pr_for_branch(card.branch) or pr
+    return pr
 
 
 def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: str) -> Deps:
@@ -282,13 +386,27 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         except GitHubError as e:  # The board's Step is a display; the loop goes on.
             print(f"run: couldn't set #{card.issue}'s Step to {name}: {e}", file=sys.stderr)
 
+    def gate(out: Path):
+        # A worker can write the shared .git, so refresh origin/* as the factory account first.
+        try:
+            gh.fetch(worktree)
+        except GitHubError as e:
+            return gate_module().fail_gate(worktree, out, f"fetch before the gate failed: {e}")
+        # round-<n>/checks.md judges in a fresh judge/round-<n>, which the capture reuses.
+        return gate_module().gate_worktree(worktree, out,
+                                           board.fresh_judge(card.issue, out.parent.name))
+
     return Deps(
         work=work,
-        gate=lambda out: gate_module().gate_worktree(worktree, out),
+        gate=gate,
         step=step,
         head=lambda: gitx.head(worktree),
         clean=lambda: gitx.is_clean(worktree),
-        publish=lambda: publish(gh, card, worktree),
+        publish=lambda head: publish(gh, card, worktree, head),
+        guard=lambda: guard_changes(folder),
+        # round-<n>/frames captures with the judge/round-<n> its gate just filled.
+        capture=lambda out: capture_mod.capture(
+            worktree, out, board.judge_dir(card.issue) / out.parent.name),
     )
 
 
@@ -336,7 +454,11 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         implementer = board._implementer(cfg, found.labels)
         if implementer is None:
             raise Refused(f"#{issue} needs exactly one implementer label (implementer:<name>)")
+        guard_precheck(folder, issue)
         worktree = ensure_worktree(gh, cfg, card)
+        if not (folder / "git-guard.json").exists():
+            guard_baseline(folder, worktree)
+        pin_worktree(folder)
         deps = make_deps(gh, cfg, card, worktree, found.item_id)
         return run_loop(folder, implementer, cfg["max_rounds"], deps,
                         start=pick_start(folder), resume=resume)
