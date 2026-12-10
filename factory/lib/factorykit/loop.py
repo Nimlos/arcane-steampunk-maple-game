@@ -217,7 +217,8 @@ class _Attempt:
         return _first_line(out_dir / "capture.md") == "CAPTURE: PASS"
 
     def round(self, n: int, carry: list[Path], implement: bool) -> tuple[str | None, Path | None]:
-        """Run round n: (status line, None) when the loop ends, else (None, the failing file)."""
+        """Run round n: (status line, the worker's report or None) when the loop ends, else
+        (None, the failing file)."""
         folder = self.card_dir / f"round-{n}"
         issue = self.card_dir / "issue.md"
         if implement:
@@ -226,7 +227,7 @@ class _Attempt:
                 return f"NEEDS-HUMAN: {self.role('implement')} gave no verdict", None
             if r.verdict == "BLOCKED":
                 why = _reason(r.first_line) or f"{self.role('implement')} is blocked"
-                return f"NEEDS-HUMAN: {why}", None
+                return f"NEEDS-HUMAN: {why}", folder / "implement.md"
         g = self.gate(n)
         self.check_guard("gate")  # the gate ran branch code, if sandboxed
         if g.verdict != "PASS":
@@ -242,14 +243,14 @@ class _Attempt:
         stale = {"checks.md", "capture.md"}
         for kind, other in (("review", {"verify.md", *stale}), ("verify", {"review.md", *stale})):
             role = self.role(kind)
+            out = folder / f"{kind}.md"
             extra = [folder / "frames" / "capture.md"] if kind == "verify" else []
             r = self.worker(kind, n, [issue, *(p for p in carry if p.name not in other),
                                       *own, *extra])
             if r is None:
                 return f"NEEDS-HUMAN: {role} gave no verdict", None
             if r.verdict == "NEEDS-HUMAN":
-                return f"NEEDS-HUMAN: {role}: {_reason(r.first_line) or 'no reason given'}", None
-            out = folder / f"{kind}.md"
+                return f"NEEDS-HUMAN: {role}: {_reason(r.first_line) or 'no reason given'}", out
             head = self.deps.head()
             if head != g.head:
                 why = (f"changed the branch: HEAD was {g.head[:7]} at the gate and is "
@@ -280,7 +281,8 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
 
     A new attempt gets max_rounds rounds, numbered after the highest existing one. With
     resume, the unfinished attempt in loop.json continues at its current round's first
-    missing file, with the start and first-round inputs it began with.
+    missing file, with the start and first-round inputs it began with. loop.json's report
+    names the file behind a NEEDS-HUMAN, for the note to the owner (see questions.compose).
     """
     path = card_dir / "loop.json"
     state = board._read_json(path)
@@ -306,7 +308,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
             line, failing = attempt.round(
                 n, carry, implement=not (n == first and start == "review"))
         except GuardTripped as e:
-            line = str(e)
+            line, failing = str(e), None
             break
         if line:
             break
@@ -315,6 +317,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
             break
         n, carry = n + 1, [failing]
     state["result"] = line
+    state["report"] = str(failing.relative_to(card_dir)) if failing else None
     _write_json(path, state)
     return line
 
