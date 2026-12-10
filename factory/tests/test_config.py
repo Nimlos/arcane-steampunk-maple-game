@@ -12,12 +12,12 @@ from factorykit import config  # noqa: E402
 class ConfigTest(unittest.TestCase):
     def test_role_resolves_tier_to_model(self):
         r = config.role(config.load(), "coder")
-        self.assertEqual((r.runtime, r.model, r.effort), ("claude", "claude-sonnet-5-5", "medium"))
+        self.assertEqual((r.runtime, r.model, r.effort), ("claude", "claude-opus-5-5", "medium"))
 
     def test_role_on_runtime_without_model_names_the_gap(self):
         cfg = config.load()
         cfg["roles"]["coder"]["runtime"] = "codex"
-        with self.assertRaisesRegex(config.ConfigError, "tiers.codex.medium"):
+        with self.assertRaisesRegex(config.ConfigError, "tiers.codex.high"):
             config.role(cfg, "coder")
 
     def test_unknown_role_is_refused(self):

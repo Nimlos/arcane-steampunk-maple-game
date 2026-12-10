@@ -45,7 +45,7 @@
   },
   "roles": {
     "pm":             { "runtime": "claude", "tier": "high",   "effort": "high" },
-    "coder":          { "runtime": "claude", "tier": "medium", "effort": "medium" },
+    "coder":          { "runtime": "claude", "tier": "high",   "effort": "medium" },
     "coder-review":   { "runtime": "claude", "tier": "medium", "effort": "medium" },
     "coder-verify":   { "runtime": "claude", "tier": "low",    "effort": "medium" },
     "artist":         { "runtime": "claude", "tier": "high",   "effort": "high" },
