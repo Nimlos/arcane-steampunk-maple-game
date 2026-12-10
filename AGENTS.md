@@ -29,6 +29,7 @@ specific existing game's names, characters, art, music, or levels.
   `README.md` with how to run it and what it found.
 - `tools/pixelaite`: the pixelaite art tool, as a git submodule.
 - `docs/superpowers/`: design specs and implementation plans.
+- `setup/`: guides for setting up a machine, such as a Linux desktop for remote work.
 - `factory/` and `.claude/agents/`: the software factory (see below).
 
 ## Set up a fresh checkout
