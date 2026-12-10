@@ -1,0 +1,9 @@
+{
+  "card": 25,
+  "criterion": "The game renders at 640x360, scales by whole numbers, and shows a gray-box player on flat ground.",
+  "screen": [1280, 720],
+  "steps": [
+    {"advance": 30},
+    {"snapshot": "double"}
+  ]
+}

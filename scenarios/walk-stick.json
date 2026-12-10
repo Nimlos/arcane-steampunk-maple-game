@@ -1,0 +1,19 @@
+{
+  "card": 25,
+  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"snapshot": "start"},
+    {"stick": {"stick": "left", "x": 1, "y": 0}},
+    {"advance": 60},
+    {"stick": {"stick": "left", "x": 0, "y": 0}},
+    {"advance": 1},
+    {"snapshot": "walked-right"},
+    {"stick": {"stick": "left", "x": -1, "y": 0}},
+    {"advance": 120},
+    {"stick": {"stick": "left", "x": 0, "y": 0}},
+    {"advance": 1},
+    {"snapshot": "walked-left"}
+  ]
+}

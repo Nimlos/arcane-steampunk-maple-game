@@ -1,0 +1,27 @@
+{
+  "card": 25,
+  "criterion": "From the same spot, a tapped jump and a held jump reach the same peak and spend the same ticks airborne.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"press": "gamepad:A"},
+    {"advance": 1},
+    {"release": "gamepad:A"},
+    {"advance": 20},
+    {"snapshot": "tap-peak"},
+    {"advance": 19},
+    {"snapshot": "tap-before-landing"},
+    {"advance": 1},
+    {"snapshot": "tap-landed"},
+    {"advance": 30},
+    {"press": "gamepad:A"},
+    {"advance": 21},
+    {"snapshot": "hold-peak"},
+    {"advance": 19},
+    {"snapshot": "hold-before-landing"},
+    {"advance": 1},
+    {"snapshot": "hold-landed"},
+    {"release": "gamepad:A"},
+    {"advance": 1}
+  ]
+}
