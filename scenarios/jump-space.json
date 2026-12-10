@@ -1,0 +1,16 @@
+{
+  "card": 25,
+  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"snapshot": "on-ground"},
+    {"press": "key:Space"},
+    {"advance": 1},
+    {"release": "key:Space"},
+    {"advance": 20},
+    {"snapshot": "jump-peak"},
+    {"advance": 30},
+    {"snapshot": "landed"}
+  ]
+}

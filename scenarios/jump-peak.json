@@ -1,0 +1,16 @@
+{
+  "card": 25,
+  "criterion": "One frame shows the player on the ground, and one frame shows the player at the jump's peak.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"snapshot": "on-ground"},
+    {"press": "gamepad:A"},
+    {"advance": 1},
+    {"release": "gamepad:A"},
+    {"advance": 20},
+    {"snapshot": "jump-peak"},
+    {"advance": 30},
+    {"snapshot": "landed"}
+  ]
+}
