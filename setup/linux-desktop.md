@@ -1,0 +1,318 @@
+# Set up a Linux desktop for remote work
+
+This guide turns a Linux desktop at home into the machine that runs Claude Code, Codex,
+and this repo. You connect to it from a laptop over SSH. All private logins stay on the
+desktop.
+
+| Part | Tool | Runs on |
+|---|---|---|
+| Private network | [Tailscale](https://tailscale.com/docs/install/linux) | Both |
+| Sessions that survive a disconnect | [herdr](https://herdr.dev/docs/quick-start/) | Desktop |
+| Shell and prompt | zsh and [Starship](https://starship.rs/guide/) | Desktop |
+| Terminal | [kitty](https://sw.kovidgoyal.net/kitty/), optional | Laptop |
+| Claude Code extras | [fstack](https://github.com/forsmark/fstack), optional | Desktop |
+
+## Start here (owner)
+
+Do this at the desktop, with its own screen and keyboard.
+
+1. Install `git` and `curl` with your package manager. On Ubuntu or Debian:
+
+   ```sh
+   sudo apt update && sudo apt install git curl
+   ```
+
+2. Install Claude Code, then open a new terminal:
+
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+3. Clone the repo and start Claude:
+
+   ```sh
+   mkdir -p ~/code && cd ~/code
+   git clone https://github.com/Nimlos/arcane-steampunk-maple-game.git
+   cd arcane-steampunk-maple-game
+   claude
+   ```
+
+4. Sign in with your **private** Claude account, and then paste this:
+
+   ```
+   Read setup/linux-desktop.md and set up this machine.
+   ```
+
+Keep a second terminal open. Claude asks you to run the commands that need your password
+or a login there. When Claude finishes, go to [Set up the laptop](#set-up-the-laptop-owner).
+
+## Rules for Claude
+
+You are setting up the desktop that you run on. Work through the steps in order.
+
+- **Keep a progress file.** Write each finished step to `~/desktop-setup-progress.md`. If
+  the file exists, continue from it.
+- **Check before you change.** Each step starts with a check. If it passes, skip the step.
+- **Hand over `sudo` and logins.** You can't type passwords. Give the owner one block to
+  paste into the second terminal, say what it does, and wait. Then run the check yourself.
+- **Read installers before you run them.** Download the script to a new temporary folder,
+  read it, and then run it. Don't pipe a download into a shell.
+- **Use the distribution's packages** when they're new enough. Otherwise, follow the
+  tool's official install page.
+- **Keep secrets out.** Never print, copy, or commit a token or key. This repo is public,
+  so never commit the machine's name, addresses, or anything else personal.
+- **Don't edit the repo.** If a step fails, report the output and ask. Don't change tests or
+  factory files to make a check pass.
+
+## Step 1: Look at the machine
+
+Find out the following, and write it to the progress file:
+
+- Distribution, version, and architecture: `cat /etc/os-release; uname -m`
+- Desktop session: `echo "$XDG_SESSION_TYPE"`
+- Login shell: `getent passwd "$USER"`
+- SELinux: `getenforce`. If the command is missing, SELinux is off.
+- Disk encryption: `lsblk -o NAME,FSTYPE,MOUNTPOINT`. Look for `crypto_LUKS`.
+
+If SELinux says `Enforcing`, Tailscale's SSH server might not work. Tell the owner before
+step 4, and propose OpenSSH over Tailscale instead, with key login only.
+
+If the disk is encrypted, tell the owner that a reboot blocks remote access until someone
+types the disk password at the desktop.
+
+## Step 2: Install the base packages
+
+| Need | Why |
+|---|---|
+| `git`, `curl`, `jq`, `zsh` | General use |
+| `gh` | GitHub login |
+| Go 1.27 or later | The game and the factory |
+| Python 3.10 or later, with `venv` | The art runner and the factory |
+| Xvfb with `xvfb-run` and `xauth` | Runs the game without a window over SSH |
+| X11 and OpenGL libraries | Ebitengine. See [its install page](https://ebitengine.org/en/documents/install.html) |
+| `kitty-terminfo` | Makes kitty display correctly over SSH |
+
+On Ubuntu or Debian, this covers everything except Go and `gh`:
+
+```sh
+sudo apt install git curl jq zsh python3 python3-venv xvfb xauth kitty-terminfo \
+  libx11-6 libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxi6 libxinerama1 \
+  libxrandr2 libxrender1 libxext6
+```
+
+If the machine uses a proprietary graphics driver, leave out the Mesa packages
+(`libglx-mesa0` and `libgl1-mesa-dri`). For the rest, use the official pages for
+[Go](https://go.dev/doc/install) and
+[`gh`](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
+
+**Check:** `go version`, `python3 --version`, `gh --version`, `jq --version`, and
+`command -v zsh xvfb-run` all succeed, with the versions above.
+
+## Step 3: Set up the shell
+
+1. Install [Starship](https://starship.rs/guide/).
+2. Add this line to `~/.zshenv`, so that SSH commands find the tools too:
+
+   ```sh
+   export PATH="$HOME/.local/bin:/usr/local/go/bin:$PATH"
+   ```
+
+3. Add this line to the end of `~/.zshrc`:
+
+   ```sh
+   eval "$(starship init zsh)"
+   ```
+
+4. Ask the owner to make zsh the login shell: `chsh -s "$(command -v zsh)"`
+
+**Check:** `zsh -ic 'command -v claude go starship'` prints three paths.
+
+## Step 4: Set up Tailscale
+
+1. Download `https://tailscale.com/install.sh` and read it. Then ask the owner to run it.
+2. Ask the owner to run this, and to sign in with a **personal** account:
+
+   ```sh
+   sudo tailscale up --ssh --hostname=home-desktop
+   ```
+
+3. Ask the owner to open the [Machines page](https://console.tailscale.com/admin/machines)
+   and choose **Disable Key Expiry** for this machine. Otherwise, the key expires after a
+   few months and locks the owner out.
+
+Tailscale's default policy lets the owner reach their own devices, and asks them to
+confirm in a browser every 12 hours. Keep that policy.
+
+**Check:** `tailscale status` lists this machine as `home-desktop`. The laptop test comes
+later.
+
+## Step 5: Keep the desktop awake
+
+Ask the owner to run this:
+
+```sh
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+```
+
+Suggest that the owner also sets the BIOS to turn the machine on after a power cut.
+
+**Check:** `systemctl is-enabled suspend.target` prints `masked`.
+
+## Step 6: Install Codex and herdr
+
+1. Install Codex from `https://chatgpt.com/codex/install.sh`.
+2. Ask the owner to run `codex` and sign in with their private account.
+3. Install herdr from `https://herdr.dev/install.sh`.
+4. Let herdr resume agent sessions after a restart:
+
+   ```sh
+   herdr integration install claude
+   herdr integration install codex
+   ```
+
+**Check:** `herdr integration status` lists both. Write the path from `command -v herdr`
+to the progress file, because the laptop needs it.
+
+## Step 7: Sign in to GitHub
+
+1. Ask the owner to run this and sign in as `Nimlos`. Choose **HTTPS**:
+
+   ```sh
+   gh auth login --hostname github.com --scopes project
+   ```
+
+2. Set up Git with GitHub's private email address, because the repo is public:
+
+   ```sh
+   gh auth setup-git
+   git config --global user.name Nimlos
+   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+   ```
+
+**Check:** `gh api user --jq .login` prints `Nimlos`.
+
+## Step 8: Set up the repo
+
+From the repo root:
+
+```sh
+git submodule update --init
+python3 -m venv .venv && .venv/bin/pip install -r tools/art/requirements.txt
+umask 022
+bash factory/checks.sh
+```
+
+Skip the watercolor tools in `AGENTS.md` unless the owner asks for them.
+
+**Check:** `checks.sh` gets as far as the `== factory` section, and only the failures in
+[What doesn't work on Linux yet](#what-doesnt-work-on-linux-yet) remain. Then start the game
+without a window:
+
+```sh
+go build -o /tmp/arcane-game ./cmd/game && timeout 15 xvfb-run -a /tmp/arcane-game; echo "exit $?"
+```
+
+Exit code 124 means that the game ran until the time limit, so it works.
+
+## Step 9: Add the Claude Code plugins
+
+Install the plugins that the owner already uses:
+
+```sh
+claude plugin marketplace add anthropics/claude-plugins-official
+claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
+claude plugin install superpowers@claude-plugins-official --scope user
+claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill --scope user
+```
+
+Then ask the owner which fstack plugins they want. Recommend these:
+
+| Plugin | What it does |
+|---|---|
+| `email-guard` | Stops Claude from sending the owner's email address in a request header |
+| `usage-limits` | Tells Claude to write a handoff at 90% of the usage limit |
+| `pocket` | Saves Claude's questions until the owner is back |
+| `image-preview` | Shows images in the terminal. Needs kitty or Ghostty |
+
+```sh
+claude plugin marketplace add forsmark/fstack
+claude plugin install <plugin>@fstack --scope user
+```
+
+Don't run fstack's `install.sh`. It also installs its author's global instructions, which
+tell Claude to merge branches locally without a pull request. This repo's factory uses pull
+requests.
+
+**Check:** `claude plugin list` shows each plugin. They load in the next session.
+
+## Step 10: Report
+
+Tell the owner what works, what failed, and what they still need to do. Include these two
+values for the laptop:
+
+- The Linux username: `id -un`
+- The herdr path from step 6
+
+Show them in the chat only. Then point the owner to the next section.
+
+## Set up the laptop (owner)
+
+Before you start, check that you're allowed to install Tailscale on a work laptop.
+
+1. Install [Tailscale](https://tailscale.com/download) and sign in with the same personal
+   account. In its settings, turn off incoming connections.
+
+2. Add this to `~/.ssh/config`, with your Linux username:
+
+   ```
+   Host home
+     HostName home-desktop
+     User <linux-username>
+   ```
+
+   If the name doesn't resolve, for example because of a work VPN, use the address that
+   `tailscale ip -4` prints on the desktop.
+
+3. Add this to `~/.zshrc`, with the herdr path from step 10:
+
+   ```sh
+   alias home="ssh -t home '<herdr-path>'"
+   ```
+
+4. Optional: install kitty and a font for Starship's icons. On a Mac:
+
+   ```sh
+   brew install --cask kitty font-fira-code-nerd-font
+   ```
+
+### Test the connection
+
+1. Connect the laptop to your phone's hotspot, open a new terminal, and run `home`.
+2. Start `claude`, give it a task, and close the terminal window.
+3. Run `home` again. Claude is still working.
+
+To disconnect without stopping anything, press `Ctrl+B`, then `Q`.
+
+### Copy your Claude files
+
+After the connection works, you can copy these from the old machine with `scp`. Ask Claude
+on the desktop where each one goes:
+
+- Your own skills in `~/.claude/skills/`, and the hooks in `~/.claude/settings.json` that
+  use them.
+- This project's memory in `~/.claude/projects/<project>/memory/`. The folder name comes
+  from the repo's path, so it differs on the desktop.
+
+Don't copy logins, SSH keys, work files, or `.claude/settings.local.json`. Sign in again
+on the desktop instead.
+
+## What doesn't work on Linux yet
+
+- **The factory.** Its gate runs code inside macOS's `sandbox-exec`. Without it, the gate
+  refuses to run. Run `make factory up` on a Mac.
+- **The `file-card` skill.** It contains a Mac path to the GitHub login, so it stops with
+  `gh is not Nimlos`.
+- **The full checks.** `bash factory/checks.sh` exits with 1, because
+  `test_sockets_go_in_a_short_folder` expects a macOS folder. If you skip `umask 022`,
+  `test_remove_tree_removes_read_only_folders_without_following_links` can fail too.
+- **The game's window over SSH.** Use `xvfb-run`, or run the game at the desktop.
