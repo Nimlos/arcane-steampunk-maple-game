@@ -179,11 +179,14 @@ def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
 def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
     """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin.
 
+    Safe mode keeps the owner's hooks, plugins, skills, MCP servers, and memory out of the
+    worker. Its permissions and sandbox come from --settings, which safe mode still reads.
+
     Side effect: writes card_dir/worker-settings.json, so card_dir must exist.
     """
     if role.runtime == "claude":
         return [
-            "claude", "-p", "--model", role.model, "--effort", role.effort,
+            "claude", "-p", "--safe-mode", "--model", role.model, "--effort", role.effort,
             "--output-format", "json", "--permission-mode", "dontAsk",
             "--settings", str(worker_settings(card_dir, worktree)),
             "--add-dir", str(worker_dir(card_dir)),

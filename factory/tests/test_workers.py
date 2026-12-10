@@ -136,12 +136,18 @@ class WorkersTest(unittest.TestCase):
         self.assertEqual(
             argv,
             [
-                "claude", "-p", "--model", "claude-sonnet-5-5", "--effort", "medium",
+                "claude", "-p", "--safe-mode", "--model", "claude-sonnet-5-5",
+                "--effort", "medium",
                 "--output-format", "json", "--permission-mode", "dontAsk",
                 "--settings", str(self.card / "worker-settings.json"),
                 "--add-dir", str(workers.worker_dir(self.card)),
             ],
         )
+
+    def test_claude_command_skips_the_owners_customizations(self):
+        # The owner's hooks, plugins, and MCP servers must not reach a worker.
+        argv = workers.command(REVIEWER, self.wt, self.card)
+        self.assertIn("--safe-mode", argv)
 
     def test_command_adds_only_the_worker_folder(self):
         argv = workers.command(REVIEWER, self.wt, self.card)
