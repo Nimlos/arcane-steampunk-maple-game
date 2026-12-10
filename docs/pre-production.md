@@ -46,6 +46,19 @@ The decisions so far live in [`vision.md`](vision.md).
 Keep the game original. Draw on genres and mechanics freely, but use your own world,
 names, characters, and art rather than copying a specific existing game.
 
+### Next design steps
+
+- [ ] **Combat numbers (next).** How many hits defeat a normal monster and the tough one,
+      and how many hits the player can take. See [Combat](design/combat.md).
+- [ ] **First monsters.** What the tough monster on the pipe and the smaller creatures at
+      the spring are.
+- [ ] **Progression numbers.** The experience needed for level 1, and what each attribute
+      point gives. See [Progression](design/progression.md).
+- [ ] **Exits and maps.** What exits, the world map, and the minimap look like. See
+      [Movement and world navigation](design/movement-and-world-navigation.md).
+- [ ] **Player HUD layout.** Settle the proposal in [Player HUD](design/player-hud.md).
+- [ ] **Gamelint plan.** Update the plan and its cards to match the design.
+
 ## 2. Art pipeline with pixelaite
 
 ### What pixelaite is today
