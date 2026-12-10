@@ -289,8 +289,10 @@ Changes:
 | Done | Merged | PM | The PR is merged |
 
 - **Ready is the trust boundary.** It replaces the `factory` label.
-- **Needs human.** The owner reads the reason and then gives feedback to the PM
-  (saved as a feedback file; the card goes back to In progress), merges the PR
+- **Needs human.** The issue gets a comment with the reason, the worker's questions,
+  and how to answer. The owner gives feedback to the PM (saved as a feedback file; the
+  card goes back to In progress), edits the card and moves it back to Ready when an
+  answer needs a decision on the card, merges the PR
   themselves (the PM moves it to Done), or benches the card (back to Backlog).
 - **Concurrency.** At most `concurrency` cards (3) are In progress at once,
   counting cards that return from Merging or Needs human.

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, gitx, rules, sandbox
+from . import config, gitx, questions, rules, sandbox
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -288,6 +288,26 @@ def _note(gh: GitHub, issue: int, prefix: str, reason: str, comment: str) -> Non
     gh.comment("issue", issue, comment)
 
 
+def _report(issue: int, facts: rules.Facts) -> tuple[str, str]:
+    """The text and card-folder path of the file behind the loop's NEEDS-HUMAN, or ("", "").
+
+    The text goes on a public issue, so only a regular file in the card folder counts.
+    """
+    if facts.status != "In progress" or facts.loop_result != "NEEDS-HUMAN":
+        return "", ""
+    folder = card_dir(issue)
+    name = (_read_json(folder / "loop.json") or {}).get("report")
+    if not name:
+        return "", ""
+    path = folder / name
+    if path.is_symlink() or not path.resolve().is_relative_to(folder.resolve()):
+        return "", ""
+    try:
+        return path.read_text(errors="replace"), name
+    except OSError:
+        return "", ""
+
+
 def move(gh: GitHub, cfg: dict, issue: int, target: str, reason: str | None) -> None:
     """Move the card if the rules allow it, after the move's side effects. Raises Refused."""
     card = _issue(gh, issue)
@@ -300,7 +320,8 @@ def move(gh: GitHub, cfg: dict, issue: int, target: str, reason: str | None) -> 
     if facts.status == "Ready" and target == "In progress":
         pickup(gh, cfg, card)
     elif target == "Needs human":
-        _note(gh, issue, "needs-human", reason, f"The factory needs a human: {reason}")
+        note = questions.compose(issue, reason, facts.status, *_report(issue, facts))
+        _note(gh, issue, "needs-human", note, f"The factory needs a human: {note}")
     elif target == "Backlog":
         _note(gh, issue, "benched", reason, f"Moved back to Backlog: {reason}")
     gh.set_status(card.item_id, target)

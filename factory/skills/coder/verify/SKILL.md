@@ -118,3 +118,26 @@ FAIL
 ## Cleanup
 Every zz_verify_test.go deleted. `git status --porcelain` printed nothing.
 ```
+
+### Questions for the owner
+
+When you write `NEEDS-HUMAN`, add a `## Questions for the owner` section, with one
+question per `UNCHECKABLE` criterion. The owner decides from your questions alone: they
+haven't read the code or your result file. The factory posts the questions on the public
+issue.
+
+- **Ask only what stops the card.** Give each question one decision. Put anything else,
+  such as a choice you can make yourself, in another section of the file.
+- **Use plain words.** Say in one sentence why it matters. Leave out logs, local paths,
+  and the names of these rules.
+- **Give two or three lettered options**, and say what happens with each. Put the one
+  you recommend first.
+
+```markdown
+## Questions for the owner
+1. **Does the jump feel good on a gamepad?** The card asks for it, and no test or frame
+   can show it.
+   - **A (recommended):** Change the criterion to something measurable, such as a jump
+     that lasts half a second.
+   - **B:** Drop the criterion from the card.
+```

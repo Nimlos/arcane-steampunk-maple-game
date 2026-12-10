@@ -225,3 +225,33 @@ The commands you ran and their results. `checks.sh` ends with `checks passed`.
 ## This round
 From round 2 on: each point in the failing file and what you did about it.
 ```
+
+### Questions for the owner
+
+When you write `BLOCKED`, add a `## Questions for the owner` section. The owner decides
+from your questions alone: they haven't read the code or your result file. The factory
+posts the questions on the public issue.
+
+- **Ask only what stops the card.** Give each question one decision. Put anything else,
+  such as a choice you can make yourself, in another section of the file.
+- **Use plain words.** Say in one sentence why it matters. Leave out logs, local paths,
+  and the names of these rules.
+- **Give two or three lettered options**, and say what happens with each. Put the one
+  you recommend first.
+- **Include `## Add to the card` only when an answer approves something that only the
+  card can approve**: a dependency, or a Proposal or Open line in `docs/vision.md`. Write
+  the exact lines for the options you recommend. A bullet that settles a line quotes it.
+
+````markdown
+## Questions for the owner
+1. **Can the game use the library `example.com/yaml` v1.2.0?** The card stores game data
+   as YAML, and Go can't read YAML without a library.
+   - **A (recommended):** Yes. I build the card as written.
+   - **B:** No. I store the data as JSON, which needs no library.
+
+## Add to the card
+```markdown
+## Decisions this card makes
+- Add example.com/yaml v1.2.0.
+```
+````

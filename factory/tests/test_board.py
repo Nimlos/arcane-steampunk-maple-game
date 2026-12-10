@@ -382,10 +382,52 @@ class MoveTest(BoardTest):
 
     def test_needs_human_writes_reason_and_comments(self):
         board.move(self.fake, CFG, 12, "Needs human", "the spec is unclear")
-        self.assertEqual((board.card_dir(12) / "needs-human-1.md").read_text(), "the spec is unclear\n")
+        note = (board.card_dir(12) / "needs-human-1.md").read_text()
+        self.assertEqual(note.splitlines()[0], "the spec is unclear")
         self.assertEqual(self.fake.comments[0][:2], ("issue", 12))
         self.assertIn("the spec is unclear", self.fake.comments[0][2])
         self.assertEqual(self.fake.status_writes, [("PVTI_12", "Needs human")])
+
+    def stopped(self, text, result="NEEDS-HUMAN: needs a YAML module", **loop):
+        """Card 12 In progress, with a finished loop whose report is round-1/implement.md."""
+        self.fake.issues[12].status = "In progress"
+        folder = board.card_dir(12)
+        (folder / "round-1").mkdir(parents=True)
+        (folder / "round-1" / "implement.md").write_text(text)
+        (folder / "loop.json").write_text(json.dumps({
+            "started": "2026-12-10T10:00:00+00:00", "first_round": 1, "result": result,
+            "report": "round-1/implement.md", **loop}))
+
+    def test_needs_human_posts_the_workers_questions(self):
+        self.stopped("BLOCKED: x\n\n## Questions for the owner\n1. **Use YAML?**\n\n## Changes\nNone.\n")
+        board.move(self.fake, CFG, 12, "Needs human", "needs a YAML module")
+        comment = self.fake.comments[0][2]
+        self.assertIn("1. **Use YAML?**", comment)
+        self.assertNotIn("None.", comment)
+        note = (board.card_dir(12) / "needs-human-1.md").read_text()
+        self.assertEqual(note.splitlines()[0], "needs a YAML module")
+        self.assertIn("1. **Use YAML?**", note)
+
+    def test_needs_human_ignores_the_report_of_a_loop_that_passed(self):
+        self.stopped("DONE\n\n## Questions for the owner\n1. **Old?**\n", result="READY #7")
+        self.fake.issues[12].status = "Merging"
+        board.move(self.fake, CFG, 12, "Needs human", "CI failed")
+        self.assertNotIn("Old?", self.fake.comments[0][2])
+
+    def test_needs_human_never_reads_a_report_outside_the_card_folder(self):
+        (self.tmp / "secret.md").write_text("## Questions for the owner\n1. **Secret?**\n")
+        self.stopped("BLOCKED: x\n", report="../../secret.md")
+        board.move(self.fake, CFG, 12, "Needs human", "needs a YAML module")
+        self.assertNotIn("Secret?", self.fake.comments[0][2])
+
+    def test_needs_human_does_not_follow_a_symlinked_report(self):
+        (self.tmp / "secret.md").write_text("## Questions for the owner\n1. **Secret?**\n")
+        self.stopped("BLOCKED: x\n")
+        report = board.card_dir(12) / "round-1" / "implement.md"
+        report.unlink()
+        report.symlink_to(self.tmp / "secret.md")
+        board.move(self.fake, CFG, 12, "Needs human", "needs a YAML module")
+        self.assertNotIn("Secret?", self.fake.comments[0][2])
 
     def test_needs_human_without_reason_is_refused(self):
         with self.assertRaisesRegex(rules.Refused, "no reason"):
@@ -504,7 +546,8 @@ class CliTest(BoardTest):
         code, out, _ = self.run_main("move", "12", "Needs human", stdin="blocked on art\n")
         self.assertEqual(code, 0)
         self.assertEqual(out, "#12 moved to Needs human\n")
-        self.assertEqual((board.card_dir(12) / "needs-human-1.md").read_text(), "blocked on art\n")
+        note = (board.card_dir(12) / "needs-human-1.md").read_text()
+        self.assertEqual(note.splitlines()[0], "blocked on art")
         stdin = io.StringIO("ignored")
         board.main(["move", "12", "Backlog"], self.fake, stdin=stdin,
                    stdout=io.StringIO(), stderr=io.StringIO())

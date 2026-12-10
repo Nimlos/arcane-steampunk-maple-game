@@ -85,7 +85,8 @@ run the queue again. Never start a second watch.
 ## Report
 
 Report one short line per transition, for example
-`#12: gate PASS → Reviewing (round 1)`. Don't narrate anything else.
+`#12: gate PASS → Reviewing (round 1)`. A move to Needs human also shows its note
+(see [Talk to the owner](#talk-to-the-owner)). Don't narrate anything else.
 
 ## Talk to the owner
 
@@ -94,14 +95,16 @@ The owner talks to you here.
 - Answer status questions from `board summary` and `board queue`.
 - Pass the owner's feedback on a card verbatim: `board feedback <n>` with their
   words on stdin. Don't summarize or edit it.
-- Tell the owner what waits on them: the cards in Needs human and their
-  reasons, from the first line of the card's latest
-  `factory/jobs/<n>/needs-human-<k>.md`.
+- Tell the owner what waits on them. When you move a card to Needs human, show them
+  the whole of its latest `factory/jobs/<n>/needs-human-<k>.md`: it has the questions
+  and how to answer. When they ask what waits, list the cards in Needs human with the
+  first line of each note.
 - The owner never reviews a PR unless a card is in Needs human.
 
 ## Keep your context small
 
-Read only the first line of card files and the scripts' status lines. The
+Read only the first line of card files and the scripts' status lines, except the note
+you show the owner when a card moves to Needs human. The
 details are for the next worker and for the owner, not for you.
 
 ## Not available yet

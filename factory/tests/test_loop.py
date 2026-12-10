@@ -168,6 +168,17 @@ class LoopTest(unittest.TestCase):
         s = Script(implement=["DONE"], gate=[PASS], captures=["FAIL"])
         line = self.loop(s, rounds=1)
         self.assertEqual(line, "NEEDS-HUMAN: round-1/frames/capture.md: CAPTURE: FAIL")
+        self.assertEqual(self.state()["report"], "round-1/frames/capture.md")
+
+    def test_a_reviewer_that_needs_the_owner_is_the_report(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["NEEDS-HUMAN: a new dependency"])
+        self.loop(s)
+        self.assertEqual(self.state()["report"], "round-1/review.md")
+
+    def test_a_ready_card_has_no_report(self):
+        s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
+        self.loop(s)
+        self.assertIsNone(self.state()["report"])
 
     def test_a_capture_that_raises_fails_the_round(self):
         s = Script(implement=["DONE"], gate=[PASS], captures=[RuntimeError("no host")])
@@ -314,6 +325,7 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(self.loop(s), "NEEDS-HUMAN: the issue asks for two things")
         self.assertEqual(s.kinds(), ["implement"])
         self.assertEqual(self.state()["result"], "NEEDS-HUMAN: the issue asks for two things")
+        self.assertEqual(self.state()["report"], "round-1/implement.md")
 
     def test_reviewer_can_pull_in_the_owner(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["NEEDS-HUMAN: changes the save format"])
