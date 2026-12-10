@@ -1,0 +1,107 @@
+// Command game runs the game. It turns the keyboard and gamepad into one
+// simulation command per tick and draws the simulation's state.
+package main
+
+import (
+	"image"
+	"image/color"
+	"log"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
+
+	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/view"
+)
+
+// stickDeadZone is how far the stick must tilt before the player walks.
+const stickDeadZone = 0.3
+
+var (
+	backgroundColor = color.Gray{Y: 48}
+	groundColor     = color.Gray{Y: 96}
+	playerColor     = color.Gray{Y: 192}
+)
+
+type game struct {
+	world      *sim.World
+	gamepadIDs []ebiten.GamepadID
+}
+
+func (g *game) Update() error {
+	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
+	g.world.Step(readCommand(g.gamepadIDs))
+	return nil
+}
+
+// readCommand reads the devices. A tilted stick wins over the arrow keys.
+func readCommand(gamepads []ebiten.GamepadID) sim.Command {
+	// A press shorter than a tick shows only as just pressed.
+	c := sim.Command{Jump: ebiten.IsKeyPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeySpace)}
+	for _, id := range gamepads {
+		if ebiten.IsStandardGamepadButtonPressed(id, ebiten.StandardGamepadButtonRightBottom) {
+			c.Jump = true
+		}
+		switch x := ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal); {
+		case x <= -stickDeadZone:
+			c.Move = -1
+		case x >= stickDeadZone:
+			c.Move = 1
+		}
+	}
+	if c.Move == 0 {
+		if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) {
+			c.Move--
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyArrowRight) {
+			c.Move++
+		}
+	}
+	return c
+}
+
+func (g *game) Draw(screen *ebiten.Image) {
+	screen.Fill(backgroundColor)
+	groundY := pixels(sim.GroundY)
+	fillRect(screen, image.Rect(0, groundY, view.Width, view.Height), groundColor)
+
+	p := g.world.Player
+	left, top := pixels(p.X-sim.PlayerWidth/2), pixels(p.Y-sim.PlayerHeight)
+	fillRect(screen, image.Rect(left, top, left+pixels(sim.PlayerWidth), top+pixels(sim.PlayerHeight)), playerColor)
+}
+
+// pixels converts a simulation length to the nearest pixel.
+func pixels(n int) int {
+	return (n + sim.Unit/2) / sim.Unit
+}
+
+func fillRect(dst *ebiten.Image, r image.Rectangle, c color.Color) {
+	dst.SubImage(r).(*ebiten.Image).Fill(c)
+}
+
+func (g *game) Layout(outsideWidth, outsideHeight int) (int, int) {
+	return view.Width, view.Height
+}
+
+// DrawFinalScreen scales the picture by a whole number and centers it on black.
+// Ebitengine's own presentation would also scale by fractions.
+func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Image, _ ebiten.GeoM) {
+	screen.Fill(color.Black)
+	size := screen.Bounds().Size()
+	scale, x, y := view.Fit(size.X, size.Y)
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Scale(float64(scale), float64(scale))
+	op.GeoM.Translate(float64(x), float64(y))
+	screen.DrawImage(offscreen, op)
+}
+
+func main() {
+	ebiten.SetTPS(sim.TicksPerSecond)
+	ebiten.SetWindowTitle("Arcane Steampunk")
+	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
+	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
+	if err := ebiten.RunGame(&game{world: sim.New()}); err != nil {
+		log.Fatal(err)
+	}
+}
