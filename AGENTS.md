@@ -44,8 +44,25 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/art/requirements.txt
 ```
 
 The validation checks need Go, the `.venv`, and the initialized submodule. Set them up
-once, in the main checkout. In a factory worktree, skip this setup: the checks and the
-art runner use the main checkout's `.venv` and submodule (see the `sprite` skill).
+once, in the main checkout. In a worktree, skip this setup: the checks and the art
+runner use the main checkout's `.venv` and submodule (see the `sprite` skill).
+
+## Work in a worktree
+
+Start each new session, in Claude Code or in Codex, in a new worktree on its own
+branch:
+
+```sh
+git fetch origin
+git worktree add .worktrees/<topic> -b <topic> origin/main
+```
+
+Work and commit only in that worktree, and keep the main checkout on `main`. A
+worktree under `.worktrees/` that this session did not create belongs to another
+session or to a factory job: leave it as it is.
+
+Merge each branch into `main` through a pull request on GitHub, never with a local
+merge.
 
 ## Run things
 
@@ -91,7 +108,8 @@ worn on the golden body. It is gitignored.
 ## Validate
 
 ```sh
-bash factory/checks.sh
+bash factory/checks.sh            # in the main checkout
+bash ../../factory/checks.sh      # in a worktree under .worktrees/
 ```
 
 For every Go module in the repo, it runs `gofmt -l`, `go vet`, `go build`, and
