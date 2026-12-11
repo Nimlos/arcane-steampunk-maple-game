@@ -234,6 +234,18 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(root, Path("/tmp").resolve())
         self.assertLess(len(str(root)), 20)
 
+    def test_only_the_host_gets_the_display(self):
+        # Linux's window server needs DISPLAY and XAUTHORITY; the sandboxed guest never sees them.
+        self.add_game()
+        runs = self.patched()
+        runs.stdout = "snapshot start\n"
+        with mock.patch.dict(os.environ, {"DISPLAY": ":99", "XAUTHORITY": "/x/auth"}):
+            capture.capture(self.worktree, self.out, self.judge)
+        argv, kw = runs.hosts()[0]
+        self.assertEqual((kw["env"]["DISPLAY"], kw["env"]["XAUTHORITY"]), (":99", "/x/auth"))
+        guest_env = [argv[i + 1] for i, a in enumerate(argv) if a == "-env"]
+        self.assertFalse([e for e in guest_env if e.startswith(("DISPLAY=", "XAUTHORITY="))])
+
     def test_each_scenario_runs_the_host_with_a_sandboxed_guest(self):
         self.add_game(scenarios=("hold-right", "jump"))
         runs = self.patched()

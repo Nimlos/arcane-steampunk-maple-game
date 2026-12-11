@@ -109,7 +109,7 @@ class SandboxTest(unittest.TestCase):
     @SKIP
     def test_guest_writes_only_judge_tmp_and_home(self):
         for name in ("tmp", "home"):
-            (self.judge / name).mkdir()
+            (self.judge / name).mkdir(exist_ok=True)
             r = self.run_boxed(["touch", str(self.judge / name / "x")], "guest")
             self.assertEqual(r.returncode, 0, (name, r.stderr))
         for path in (self.worktree / "a", self.judge / "b", self.judge / "mod" / "c",
@@ -249,6 +249,15 @@ class SandboxTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
     @SKIP
+    def test_writable_folders_made_after_wrap_are_writable(self):
+        # capture builds the argv before judge_env creates the folders
+        argv = sandbox.wrap(["touch", str(self.judge / "go-build" / "x")], "build",
+                            sandbox.params(self.worktree, self.judge, HOME=self.home))
+        (self.judge / "go-build").mkdir(exist_ok=True)
+        r = subprocess.run(argv, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    @SKIP
     def test_command_starts_in_its_cwd(self):
         p = sandbox.params(self.worktree, self.judge, HOME=self.home)
         r = subprocess.run(sandbox.wrap(["pwd"], "checks", p, cwd=self.worktree), cwd=self.worktree,
@@ -311,7 +320,7 @@ class SandboxTest(unittest.TestCase):
     @SKIP
     def test_build_profile_writes_only_the_judge_build_folders(self):
         for name in ("go-build", "tmp", "home", "bin"):
-            (self.judge / name).mkdir()
+            (self.judge / name).mkdir(exist_ok=True)
             r = self.run_boxed(["touch", str(self.judge / name / "x")], "build")
             self.assertEqual(r.returncode, 0, (name, r.stderr))
         for path in (self.worktree / "x", self.judge / "x", self.judge / "mod" / "x"):

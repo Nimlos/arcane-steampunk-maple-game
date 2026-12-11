@@ -29,6 +29,7 @@ EBITEN = "github.com/hajimehoshi/ebiten/v2"
 TAIL = 40
 # macOS caps a Unix socket path at about 104 bytes, so each socket gets a short folder here.
 SOCKET_ROOT = "/tmp"
+HOST_DISPLAY = ("DISPLAY", "XAUTHORITY")  # the host only, never the guest
 _STEM = re.compile(r"^[A-Za-z0-9_-]+$")
 MAX_SCENARIOS = 16
 CAPTURE_BUDGET = 15 * 60.0  # seconds for all of a capture's scenarios together
@@ -221,6 +222,8 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
     scratch = Path(tempfile.mkdtemp(prefix="capture-host-"))
     try:
         env = sandbox.allowed_env(os.environ)
+        # The host is factory code and opens the window: on Linux it needs the X display.
+        env.update({k: os.environ[k] for k in HOST_DISPLAY if k in os.environ})
         for name, var in (("home", "HOME"), ("tmp", "TMPDIR")):
             (scratch / name).mkdir()
             env[var] = str(scratch / name)

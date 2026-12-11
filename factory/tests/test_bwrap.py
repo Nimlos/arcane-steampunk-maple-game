@@ -1,3 +1,4 @@
+import os
 import re
 import subprocess
 import sys
@@ -105,13 +106,21 @@ class ArgvTest(unittest.TestCase):
         self.assertEqual(a[a.index("--chdir") + 1], str(self.wt / "sub"))
         self.assertIn(["--ro-bind-try", str(self.wt / "sub"), str(self.wt / "sub")], triples(a))
 
-    def test_missing_writable_folders_stay_unbound_and_uncreated(self):
-        (self.judge / "tmp").mkdir()
+    def test_relative_cwd_is_made_absolute(self):
+        (self.wt / "sub").mkdir()
+        old = os.getcwd()
+        os.chdir(self.wt)
+        self.addCleanup(os.chdir, old)
+        a = self.argv("checks", cwd=Path("sub"))
+        self.assertEqual(a[a.index("--chdir") + 1], str(self.wt / "sub"))
+
+    def test_writable_folders_are_created_under_judge_and_cache(self):
         a = self.argv("build")
-        self.assertIn(["--bind", str(self.judge / "tmp"), str(self.judge / "tmp")], triples(a))
-        for name in ("go-build", "home", "bin"):
-            self.assertFalse((self.judge / name).exists(), name)
-            self.assertNotIn(str(self.judge / name), a)
+        for name in ("go-build", "tmp", "home", "bin"):
+            self.assertTrue((self.judge / name).is_dir(), name)
+            self.assertIn(["--bind", str(self.judge / name), str(self.judge / name)], triples(a))
+        self.argv("download")
+        self.assertTrue((self.root / "cache").is_dir())
 
     def test_credentials_are_masked_after_every_bind(self):
         a = self.argv("checks")

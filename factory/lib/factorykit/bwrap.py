@@ -52,6 +52,7 @@ def _refuse(why: str) -> list[str]:
 def argv(cmd: list[str], profile: str, params: dict[str, str], cwd: Path | None = None) -> list[str]:
     """cmd, run under the named profile. params are real paths, as sandbox.params makes them."""
     p = PROFILES[profile]
+    cwd = None if cwd is None else Path(cwd).resolve()  # bwrap can't chdir to a relative path
     out = ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts"]
     if not p.network:
         out.append("--unshare-net")
@@ -80,9 +81,9 @@ def argv(cmd: list[str], profile: str, params: dict[str, str], cwd: Path | None 
             if not path.exists():
                 if not template.startswith(_OURS):
                     return _refuse(f"{path} is missing; refusing to run")
-                if kind == "--bind":
-                    continue  # unbound, so it stays read-only
-                path.mkdir(parents=True, exist_ok=True)  # else a writable parent could plant it
+                # Ours to create. Callers may make them only after wrap, and a missing
+                # protected folder under a writable one could be planted.
+                path.mkdir(parents=True, exist_ok=True)
             out += [kind, str(path), str(path)]
     # Last, so no bind above can uncover a credential.
     home = Path(params["HOME"])
