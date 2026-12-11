@@ -1,6 +1,21 @@
 package sim
 
-import "testing"
+import (
+	"testing"
+
+	"arcanesteampunk/internal/tuning"
+)
+
+// newWorld returns a world tuned by the game's own tuning data, which the
+// scenarios run with.
+func newWorld(t *testing.T) *World {
+	t.Helper()
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return New(tu)
+}
 
 // Scenario timing: a jump peaks on jumpPeakTick, counted from the tick that
 // starts it, and lands on jumpLandTick. scenarios/ use these ticks.
@@ -34,9 +49,9 @@ func jump(t *testing.T, w *World, hold, move int) (peak, peakTick, landTick int)
 
 func TestTappedAndHeldJumpsMatch(t *testing.T) {
 	for _, move := range []int{-1, 0, 1} {
-		tapPeak, tapPeakTick, tapLand := jump(t, New(), 1, move)
+		tapPeak, tapPeakTick, tapLand := jump(t, newWorld(t), 1, move)
 		for _, hold := range []int{2, 10, jumpPeakTick, 30, 300} {
-			peak, peakTick, land := jump(t, New(), hold, move)
+			peak, peakTick, land := jump(t, newWorld(t), hold, move)
 			if peak != tapPeak || peakTick != tapPeakTick || land != tapLand {
 				t.Errorf("move %d: holding %d ticks gives peak %d at tick %d, landing at %d; a tap gives %d, %d, %d",
 					move, hold, peak, peakTick, land, tapPeak, tapPeakTick, tapLand)
@@ -46,14 +61,14 @@ func TestTappedAndHeldJumpsMatch(t *testing.T) {
 }
 
 func TestJumpTiming(t *testing.T) {
-	_, peakTick, landTick := jump(t, New(), 1, 0)
+	_, peakTick, landTick := jump(t, newWorld(t), 1, 0)
 	if peakTick != jumpPeakTick || landTick != jumpLandTick {
 		t.Errorf("peak at tick %d and landing at %d, want %d and %d", peakTick, landTick, jumpPeakTick, jumpLandTick)
 	}
 }
 
 func TestHoldingJumpDoesNotJumpAgain(t *testing.T) {
-	w := New()
+	w := newWorld(t)
 	jump(t, w, 300, 0)
 	for range 60 {
 		w.Step(Command{Jump: true})
@@ -69,7 +84,7 @@ func TestHoldingJumpDoesNotJumpAgain(t *testing.T) {
 }
 
 func TestNoJumpInMidair(t *testing.T) {
-	w := New()
+	w := newWorld(t)
 	landed := 0
 	for tick := 1; landed == 0 && tick <= 300; tick++ {
 		// Press on every other tick until just before landing.
@@ -85,16 +100,16 @@ func TestNoJumpInMidair(t *testing.T) {
 
 func TestPlayerWalksBothWays(t *testing.T) {
 	for _, move := range []int{-1, 1} {
-		w := New()
+		w := newWorld(t)
 		start := w.Player
 		for range 10 {
 			w.Step(Command{Move: move})
 		}
-		if got, want := w.Player.X-start.X, 10*move*WalkSpeed; got != want {
+		if got, want := w.Player.X-start.X, 10*move*w.Body.WalkSpeed; got != want {
 			t.Errorf("move %d: walked %d, want %d", move, got, want)
 		}
 		w.Step(Command{})
-		if got, want := w.Player.X-start.X, 10*move*WalkSpeed; got != want {
+		if got, want := w.Player.X-start.X, 10*move*w.Body.WalkSpeed; got != want {
 			t.Errorf("move %d: at %d after stopping, want %d", move, got, want)
 		}
 		if w.Player.Y != start.Y || !w.Player.Grounded {
@@ -104,13 +119,49 @@ func TestPlayerWalksBothWays(t *testing.T) {
 }
 
 func TestPlayerStaysOnTheGround(t *testing.T) {
-	for move, want := range map[int]int{-1: PlayerWidth / 2, 1: GroundWidth - PlayerWidth/2} {
-		w := New()
+	for move, want := range map[int]int{-1: 0, 1: GroundWidth} {
+		w := newWorld(t)
+		want += -move * w.Body.Width / 2
 		for range 1000 {
 			w.Step(Command{Move: move})
 		}
 		if w.Player.X != want {
 			t.Errorf("move %d: stopped at %d, want %d", move, w.Player.X, want)
 		}
+	}
+}
+
+// TestPlayableUsesTuningFromJSON checks that every value the simulation moves
+// the player with comes from the tuning JSON.
+func TestPlayableUsesTuningFromJSON(t *testing.T) {
+	tu, err := tuning.Parse("custom.json", []byte(`{"player": {
+		"width_px": 10, "height_px": 30, "walk_speed": 300, "jump_speed": 1000, "gravity": 100}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := New(tu)
+	if want := (Body{Width: 10 * Unit, Height: 30 * Unit, WalkSpeed: 300, JumpSpeed: 1000, Gravity: 100}); w.Body != want {
+		t.Fatalf("body is %+v, want %+v", w.Body, want)
+	}
+
+	x := w.Player.X
+	w.Step(Command{Move: 1})
+	if got := w.Player.X - x; got != 300 {
+		t.Errorf("walked %d in a tick, want the tuned 300", got)
+	}
+
+	// A jump of speed 1000 under gravity 100 rises for 10 ticks, then falls for
+	// 10, so it peaks on tick 10 and lands on tick 21.
+	peak, peakTick, landTick := jump(t, New(tu), 1, 0)
+	if peak != 5500 || peakTick != 10 || landTick != 21 {
+		t.Errorf("jump peaks at %d on tick %d and lands on tick %d, want 5500, 10, 21", peak, peakTick, landTick)
+	}
+
+	w = New(tu)
+	for range 1000 {
+		w.Step(Command{Move: -1})
+	}
+	if w.Player.X != 5*Unit {
+		t.Errorf("stopped at %d at the left edge, want half the tuned width, %d", w.Player.X, 5*Unit)
 	}
 }

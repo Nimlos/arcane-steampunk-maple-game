@@ -6,13 +6,19 @@ import (
 	"image"
 	"image/color"
 	"log"
+	"os"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
 	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/view"
 )
+
+// tuningEnv names the environment variable that points the game at a tuning
+// JSON file on disk, read instead of the built-in data/tuning.json.
+const tuningEnv = "ARCANE_TUNING"
 
 // stickDeadZone is how far the stick must tilt before the player walks.
 const stickDeadZone = 0.3
@@ -65,9 +71,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 	groundY := pixels(sim.GroundY)
 	fillRect(screen, image.Rect(0, groundY, view.Width, view.Height), groundColor)
 
-	p := g.world.Player
-	left, top := pixels(p.X-sim.PlayerWidth/2), pixels(p.Y-sim.PlayerHeight)
-	fillRect(screen, image.Rect(left, top, left+pixels(sim.PlayerWidth), top+pixels(sim.PlayerHeight)), playerColor)
+	p, b := g.world.Player, g.world.Body
+	left, top := pixels(p.X-b.Width/2), pixels(p.Y-b.Height)
+	fillRect(screen, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), playerColor)
 }
 
 // pixels converts a simulation length to the nearest pixel.
@@ -96,12 +102,26 @@ func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Imag
 }
 
 func main() {
+	t, err := loadTuning(os.Getenv(tuningEnv))
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	ebiten.SetTPS(sim.TicksPerSecond)
 	ebiten.SetWindowTitle("Arcane Steampunk")
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(&game{world: sim.New()}); err != nil {
+	if err := ebiten.RunGame(&game{world: sim.New(t)}); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// loadTuning reads the tuning file at path, or the built-in one when path is
+// empty.
+func loadTuning(path string) (tuning.Tuning, error) {
+	if path == "" {
+		return tuning.Default()
+	}
+	return tuning.LoadFile(path)
 }
