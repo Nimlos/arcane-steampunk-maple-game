@@ -1,0 +1,136 @@
+// Package tuning loads the box playtest's tuning values from JSON.
+package tuning
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+
+	"arcanesteampunk/data"
+)
+
+// Tuning is every tuning value the playable uses.
+type Tuning struct {
+	Player Player `json:"player"`
+}
+
+// Player tunes the player's body and movement. Speeds are in sub-pixels per
+// tick, where a pixel is 256 sub-pixels.
+type Player struct {
+	WidthPx   int `json:"width_px"`
+	HeightPx  int `json:"height_px"`
+	WalkSpeed int `json:"walk_speed"`
+	JumpSpeed int `json:"jump_speed"`
+	Gravity   int `json:"gravity"`
+}
+
+// Error is a tuning file that could not be read, parsed, or checked.
+type Error struct {
+	// File is the name of the tuning file.
+	File string
+	Err  error
+}
+
+func (e *Error) Error() string { return e.File + ": " + e.Err.Error() }
+
+func (e *Error) Unwrap() error { return e.Err }
+
+// Default loads the tuning built into the game.
+func Default() (Tuning, error) {
+	return Load(data.FS, data.TuningFile)
+}
+
+// Load reads the tuning file name from fsys.
+func Load(fsys fs.FS, name string) (Tuning, error) {
+	b, err := fs.ReadFile(fsys, name)
+	if err != nil {
+		return Tuning{}, &Error{File: name, Err: err}
+	}
+	return Parse(name, b)
+}
+
+// LoadFile reads the tuning file at path on disk.
+func LoadFile(path string) (Tuning, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return Tuning{}, &Error{File: path, Err: err}
+	}
+	return Parse(path, b)
+}
+
+// Parse decodes the tuning in b, read from the file name, and checks it. Every
+// error is an *Error that names the file.
+func Parse(name string, b []byte) (Tuning, error) {
+	var t Tuning
+	if err := decode(b, &t); err != nil {
+		return Tuning{}, &Error{File: name, Err: err}
+	}
+	if err := t.check(); err != nil {
+		return Tuning{}, &Error{File: name, Err: err}
+	}
+	return t, nil
+}
+
+// decode decodes exactly one JSON value with no unknown keys. A syntax or type
+// error says where in the file it is.
+func decode(b []byte, v any) error {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	err := d.Decode(v)
+	if err == nil {
+		if _, extra := d.Token(); extra != io.EOF {
+			return errors.New("unexpected data after the JSON value")
+		}
+		return nil
+	}
+	var syntax *json.SyntaxError
+	var typ *json.UnmarshalTypeError
+	switch {
+	case errors.As(err, &syntax):
+		line, col := position(b, syntax.Offset)
+		return fmt.Errorf("line %d, column %d: %w", line, col, err)
+	case errors.As(err, &typ):
+		line, col := position(b, typ.Offset)
+		return fmt.Errorf("line %d, column %d: %w", line, col, err)
+	case errors.Is(err, io.EOF):
+		return errors.New("empty file")
+	case errors.Is(err, io.ErrUnexpectedEOF):
+		return errors.New("unexpected end of file")
+	}
+	return err
+}
+
+// position returns the 1-based line and column of the byte before offset, the
+// last byte the decoder read.
+func position(b []byte, offset int64) (line, col int) {
+	n := int(min(max(offset, 1), int64(len(b))))
+	before := b[:max(n-1, 0)]
+	line = bytes.Count(before, []byte("\n")) + 1
+	col = n - bytes.LastIndexByte(before, '\n') - 1
+	return line, col
+}
+
+// check reports a value the game can't use. A missing key reads as zero, so it
+// fails here too.
+func (t Tuning) check() error {
+	p := t.Player
+	for _, f := range []struct {
+		key string
+		v   int
+	}{
+		{"player.width_px", p.WidthPx},
+		{"player.height_px", p.HeightPx},
+		{"player.walk_speed", p.WalkSpeed},
+		{"player.jump_speed", p.JumpSpeed},
+		{"player.gravity", p.Gravity},
+	} {
+		if f.v <= 0 {
+			return fmt.Errorf("%s is %d, want a whole number above 0", f.key, f.v)
+		}
+	}
+	return nil
+}
