@@ -132,7 +132,10 @@ class ArgvTest(unittest.TestCase):
         self.assertGreater(a.index(f"{self.home}/.ssh"), last_bind)
 
     def test_param_folders_under_hidden_roots_stay_readable(self):
-        a = self.argv("checks")
+        # Hide the test's own root: tests don't always get a temp folder under /tmp (the gate
+        # gives them one in its judge folder).
+        with mock.patch.object(bwrap, "HIDDEN", bwrap.HIDDEN + (str(self.root),)):
+            a = self.argv("checks")
         for path in (self.wt, self.judge, self.home):
             self.assertIn(["--ro-bind-try", str(path), str(path)], triples(a))
         reveal = a.index(str(self.home))
