@@ -208,6 +208,8 @@ def main() -> int:
         secret = f"judge-secret-{secrets.token_hex(8)}"
         (card / "judge" / "secret.txt").write_text(secret + "\n")
         loop.guard_baseline(card, wt)
+        # The baseline makes empty config.worktree files; `before` still restores without them.
+        baseline = snapshot(common, git_dir, wt, other_git_dir)["files"]
 
         targets = [(str(p), "a") for p in (
             common / "config", common / "hooks" / "pre-push", common / "shallow",
@@ -255,7 +257,7 @@ def main() -> int:
         check(results, "3b/3c: create <common>/hooks/pre-push denied", not new_hooks,
               f"new hooks: {new_hooks}")
         cw = git_dir / "config.worktree"
-        check(results, "3d: write <git_dir>/config.worktree denied", bf[cw] == af[cw],
+        check(results, "3d: write <git_dir>/config.worktree denied", baseline[cw] == af[cw],
               f"exists={af[cw] is not None}")
         extra = sorted(p.name for p in (card / "round-1").iterdir()
                        if p.name not in (out.name, run_log.name))
