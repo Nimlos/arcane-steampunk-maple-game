@@ -1,0 +1,12 @@
+// Package data holds the game's data files, built into the binary.
+package data
+
+import "embed"
+
+// TuningFile is the name of the box playtest's tuning file in FS.
+const TuningFile = "tuning.json"
+
+// FS holds the data files.
+//
+//go:embed tuning.json
+var FS embed.FS

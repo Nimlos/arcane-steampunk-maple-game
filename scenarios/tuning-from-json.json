@@ -1,0 +1,17 @@
+{
+  "card": 2,
+  "criterion": "The playable loads the tuning values it uses from JSON.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"snapshot": "start"},
+    {"press": "key:ArrowRight"},
+    {"advance": 60},
+    {"release": "key:ArrowRight"},
+    {"press": "key:Space"},
+    {"advance": 1},
+    {"release": "key:Space"},
+    {"advance": 19},
+    {"snapshot": "jump-peak"}
+  ]
+}
