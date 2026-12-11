@@ -12,6 +12,9 @@
       "Read(~/.config/gh-nimlos/**)",
       "Read(~/.config/gh/**)",
       "Read(//etc/zshenv)",
+      "Read(~/.local/share/keyrings/**)",
+      "Read(~/.password-store/**)",
+      "Read(//run/user/**)",
       "Bash(git push *)",
       "Bash(gh *)"
     ],
@@ -27,7 +30,10 @@
         "~/.config/gh-nimlos",
         "~/.config/gh",
         "~/Library/Keychains",
-        "/etc/zshenv"
+        "/etc/zshenv",
+        "~/.local/share/keyrings",
+        "~/.password-store",
+        "/run/user"
       ]
     },
     "network": {

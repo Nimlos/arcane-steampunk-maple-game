@@ -542,6 +542,12 @@ class WorkersTest(unittest.TestCase):
         self.assertIn("Read(//etc/zshenv)", s["permissions"]["deny"])
         # The keychain holds gh's and git's GitHub tokens.
         self.assertIn("~/Library/Keychains", s["sandbox"]["filesystem"]["denyRead"])
+        # On Linux, gh keeps its token in the GNOME keyring, reached over the session bus.
+        for path, rule in (("~/.local/share/keyrings", "Read(~/.local/share/keyrings/**)"),
+                           ("~/.password-store", "Read(~/.password-store/**)"),
+                           ("/run/user", "Read(//run/user/**)")):
+            self.assertIn(path, s["sandbox"]["filesystem"]["denyRead"])
+            self.assertIn(rule, s["permissions"]["deny"])
 
     def test_worker_settings_override_local_gh_env(self):
         # --settings outranks the main checkout's .claude/settings.local.json, whose env
