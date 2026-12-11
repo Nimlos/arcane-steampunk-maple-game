@@ -29,6 +29,7 @@ EBITEN = "github.com/hajimehoshi/ebiten/v2"
 TAIL = 40
 # macOS caps a Unix socket path at about 104 bytes, so each socket gets a short folder here.
 SOCKET_ROOT = "/tmp"
+HOST_DISPLAY = ("DISPLAY", "XAUTHORITY")  # the host only, never the guest
 _STEM = re.compile(r"^[A-Za-z0-9_-]+$")
 MAX_SCENARIOS = 16
 CAPTURE_BUDGET = 15 * 60.0  # seconds for all of a capture's scenarios together
@@ -138,7 +139,7 @@ def _build_guest(worktree: Path, judge: Path, timeout: float) -> tuple[Path | No
     guest.parent.mkdir(parents=True, exist_ok=True)
     argv = sandbox.wrap(
         ["go", "build", "-tags", "ebitenginevmguest", "-o", str(guest), "./cmd/game"],
-        "build", sandbox.params(worktree, judge),
+        "build", sandbox.params(worktree, judge), cwd=worktree.resolve(),
     )
     code, log, _ = sandbox.run_bounded(argv, worktree, sandbox.judge_env(os.environ, judge),
                                        timeout)
@@ -165,12 +166,13 @@ def _scenario(host: Path, guest: Path, scenario: Path, worktree: Path, out_dir: 
     sock_dir = Path(tempfile.mkdtemp(prefix="vg", dir=SOCKET_ROOT)).resolve()
     try:
         sock = sock_dir / "g.sock"
-        guest_argv = sandbox.wrap([str(guest)], "guest", sandbox.params(worktree, judge, SOCKET=sock))
+        guest_argv = sandbox.wrap([str(guest)], "guest", sandbox.params(worktree, judge, SOCKET=sock),
+                                  cwd=worktree.resolve())
         env_flags = [a for k, v in sorted(guest_env.items()) for a in ("-env", f"{k}={v}")]
         argv = [str(host), "-scenario", str(scenario), "-out", str(frames), "-sock", str(sock),
                 *env_flags, "--", *guest_argv]
         try:
-            # The host leads a new process group, which sandbox-exec and the guest join, and
+            # The host leads a new process group, which the sandbox and the guest join, and
             # the whole group is killed afterwards, so nothing the guest started outlives it.
             code, stdout, stderr = sandbox.run_bounded(argv, worktree, env, timeout, merge=False)
         except OSError as e:
@@ -206,7 +208,7 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
     if why:
         return _fail(why)
     if not sandbox.available():
-        return _fail("sandbox-exec unavailable: capture runs no game without it")
+        return _fail(f"{sandbox.NAME} unavailable: capture runs no game without it")
     guest, log = _build_guest(worktree, judge, build_timeout)
     if guest is None:
         return _fail(log.splitlines()[0], log)
@@ -220,6 +222,8 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
     scratch = Path(tempfile.mkdtemp(prefix="capture-host-"))
     try:
         env = sandbox.allowed_env(os.environ)
+        # The host is factory code and opens the window: on Linux it needs the X display.
+        env.update({k: os.environ[k] for k in HOST_DISPLAY if k in os.environ})
         for name, var in (("home", "HOME"), ("tmp", "TMPDIR")):
             (scratch / name).mkdir()
             env[var] = str(scratch / name)

@@ -19,7 +19,7 @@ def fake_go(test: unittest.TestCase, folder: Path, body: str) -> None:
     """Put a `go` running body first on PATH for the test. exec, so a kill ends it.
 
     Downloads then run unsandboxed (wrap passes argv through), so the test also runs inside
-    the gate's sandbox, where sandbox-exec can't start.
+    the gate's sandbox, where a nested sandbox may not start.
     """
     bin_dir = folder / "fake-bin"
     bin_dir.mkdir()
@@ -28,7 +28,7 @@ def fake_go(test: unittest.TestCase, folder: Path, body: str) -> None:
     go.chmod(0o755)
     for patcher in (mock.patch.dict(os.environ, {"PATH": f"{bin_dir}:{os.environ['PATH']}"}),
                     mock.patch.object(sandbox, "available", return_value=True),
-                    mock.patch.object(sandbox, "wrap", lambda argv, profile, params: argv)):
+                    mock.patch.object(sandbox, "wrap", lambda argv, profile, params, cwd=None: argv)):
         patcher.start()
         test.addCleanup(patcher.stop)
 
@@ -41,7 +41,7 @@ def slow_go(test: unittest.TestCase, folder: Path, timeout: float = 0.5) -> None
     test.addCleanup(patcher.stop)
 
 
-SKIP = unittest.skipUnless(sandbox.available(), "sandbox-exec can't start here (already sandboxed)")
+SKIP = unittest.skipUnless(sandbox.available(), f"{sandbox.NAME} can't start here (already sandboxed)")
 
 
 class SandboxTest(unittest.TestCase):
@@ -52,18 +52,29 @@ class SandboxTest(unittest.TestCase):
         self.worktree = self.root / "wt"
         self.judge = self.root / "judge"
         self.home = self.root / "home"
-        for d in (self.worktree, self.judge, self.home):
+        for d in (self.worktree, self.judge, self.home, self.root / "vg"):
             d.mkdir()
+        (self.worktree / ".git").write_text("gitdir: /real\n")
 
     def run_boxed(self, argv, profile="checks"):
-        p = sandbox.params(self.worktree, self.judge, HOME=self.home, SOCKET=self.root / "s")
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home, SOCKET=self.root / "vg" / "g.sock",
+                           CACHE=self.root / "cache")
         return subprocess.run(sandbox.wrap(argv, profile, p), capture_output=True, text=True)
 
+    @unittest.skipUnless(sys.platform == "darwin", "sandbox-exec is macOS only")
     def test_wrap_builds_sandbox_exec_argv(self):
         argv = sandbox.wrap(["bash", "x.sh"], "checks", {"WORKTREE": "/w", "JUDGE": "/j"})
         self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "checks.sb")])
         self.assertIn("WORKTREE=/w", argv)
         self.assertEqual(argv[-2:], ["bash", "x.sh"])
+
+    @unittest.skipIf(sys.platform == "darwin", "bwrap is Linux only")
+    def test_wrap_builds_bwrap_argv(self):
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home)
+        with mock.patch.object(tempfile, "tempdir", str(self.root)):  # the filter stays unrun
+            argv = sandbox.wrap(["bash", "x.sh"], "checks", p, cwd=self.worktree)
+        self.assertIn("bwrap", argv)  # behind the shell that hands bwrap the socket filter
+        self.assertEqual(argv[-3:], ["--", "bash", "x.sh"])
 
     def test_params_resolve_symlinks(self):
         p = sandbox.params(Path("/tmp"), Path("/tmp"))
@@ -99,7 +110,7 @@ class SandboxTest(unittest.TestCase):
     @SKIP
     def test_guest_writes_only_judge_tmp_and_home(self):
         for name in ("tmp", "home"):
-            (self.judge / name).mkdir()
+            (self.judge / name).mkdir(exist_ok=True)
             r = self.run_boxed(["touch", str(self.judge / name / "x")], "guest")
             self.assertEqual(r.returncode, 0, (name, r.stderr))
         for path in (self.worktree / "a", self.judge / "b", self.judge / "mod" / "c",
@@ -177,15 +188,18 @@ class SandboxTest(unittest.TestCase):
         self.assertEqual(subprocess.run(["python3", "-c", code]).returncode, 0)  # control
         r = self.run_boxed(["python3", "-c", code])
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("ermission", r.stderr)
+        # macOS denies the connect; Linux gives the sandbox its own empty loopback.
+        self.assertRegex(r.stderr, "ermission" if sys.platform == "darwin" else "refused|unreachable")
 
     @SKIP
     def test_sandboxed_command_cannot_read_credential_folders(self):
         ok = self.home / "ok.txt"
         ok.write_text("fine\n")
         self.assertEqual(self.run_boxed(["cat", str(ok)]).returncode, 0)  # control
+        own = ("Library/Application Support/x",) if sys.platform == "darwin" else (
+            ".local/share/keyrings/login.keyring",)
         for rel in (".config/gh/hosts.yml", ".aws/credentials", ".claude/x", ".claude.json",
-                    ".npmrc", "Library/Application Support/x"):
+                    ".npmrc", *own):
             path = self.home / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("secret\n")
@@ -194,6 +208,7 @@ class SandboxTest(unittest.TestCase):
             self.assertNotIn("secret", r.stdout)
 
     @SKIP
+    @unittest.skipUnless(sys.platform == "darwin", "the Keychain is macOS only")
     def test_sandboxed_command_cannot_reach_the_keychain(self):
         for profile in ("checks", "guest"):
             # find-generic-password exits 44 ("not found") even when securityd is refused, so
@@ -203,6 +218,84 @@ class SandboxTest(unittest.TestCase):
             self.assertNotIn("keychain-db", r.stdout)
             r = self.run_boxed(["security", "find-generic-password", "-s", "nonexistent"], profile)
             self.assertIn("SecKeychainSearchCreateFromAttributes", r.stderr, profile)
+
+    def listen(self, path):
+        srv = socket.socket(socket.AF_UNIX)
+        srv.bind(str(path))
+        srv.listen()
+        self.addCleanup(srv.close)
+
+    def connect(self, path, profile):
+        return self.run_boxed([sys.executable, "-c",
+                               f"import socket; socket.socket(socket.AF_UNIX).connect({str(path)!r})"],
+                              profile)
+
+    @SKIP
+    def test_sandboxed_command_cannot_reach_host_sockets(self):
+        (self.root / "run").mkdir()  # outside the guest's own socket folder, root/vg
+        path = self.root / "run" / "agent.sock"  # stands in for ssh-agent, D-Bus, X11
+        self.listen(path)
+        for profile in ("checks", "build", "guest", "download"):
+            self.assertNotEqual(self.connect(path, profile).returncode, 0, profile)
+
+    @SKIP
+    def test_offline_profiles_cannot_reach_sockets_in_home(self):
+        # IBus keeps a D-Bus in ~/.cache/ibus; snaps keep sockets under /var/snap.
+        (self.home / ".cache").mkdir()
+        path = self.home / ".cache" / "bus.sock"
+        self.listen(path)
+        for profile in ("checks", "build", "guest"):
+            self.assertNotEqual(self.connect(path, profile).returncode, 0, profile)
+
+    @SKIP
+    def test_checks_can_still_make_a_socketpair(self):
+        r = self.run_boxed([sys.executable, "-c", "import socket; socket.socketpair()"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    @SKIP
+    def test_guest_can_reach_its_socket(self):
+        (self.root / "s").mkdir()
+        sock = self.root / "s" / "g.sock"
+        self.listen(sock)
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home, SOCKET=sock)
+        code = f"import socket; socket.socket(socket.AF_UNIX).connect({str(sock)!r})"
+        r = subprocess.run(sandbox.wrap([sys.executable, "-c", code], "guest", p),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    @SKIP
+    def test_writable_folders_made_after_wrap_are_writable(self):
+        # capture builds the argv before judge_env creates the folders
+        argv = sandbox.wrap(["touch", str(self.judge / "go-build" / "x")], "build",
+                            sandbox.params(self.worktree, self.judge, HOME=self.home))
+        (self.judge / "go-build").mkdir(exist_ok=True)
+        r = subprocess.run(argv, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    @SKIP
+    def test_command_starts_in_its_cwd(self):
+        p = sandbox.params(self.worktree, self.judge, HOME=self.home)
+        r = subprocess.run(sandbox.wrap(["pwd"], "checks", p, cwd=self.worktree), cwd=self.worktree,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), str(self.worktree), r.stderr)
+
+    @SKIP
+    def test_timeout_kills_processes_inside_the_sandbox(self):
+        marker = self.judge / "late"
+        argv = sandbox.wrap(["sh", "-c", f"(sleep 2; touch {marker}) & wait"], "checks",
+                            sandbox.params(self.worktree, self.judge, HOME=self.home))
+        code, _, _ = sandbox.run_bounded(argv, self.worktree, None, 0.5)
+        self.assertIsNone(code)
+        time.sleep(3)
+        self.assertFalse(marker.exists())
+
+    @unittest.skipIf(sys.platform == "darwin", "bwrap is Linux only")
+    def test_available_is_false_when_bwrap_cannot_start(self):
+        from factorykit import bwrap
+        bwrap.available.cache_clear()
+        self.addCleanup(bwrap.available.cache_clear)
+        with mock.patch.dict(os.environ, {"PATH": str(self.root)}):
+            self.assertFalse(sandbox.available())
 
     def test_go_modules_finds_untracked_modules(self):
         repo = make_repo(self.root)
@@ -234,6 +327,7 @@ class SandboxTest(unittest.TestCase):
 
     @SKIP
     def test_checks_cannot_create_a_worktree_git_pointer(self):
+        (self.worktree / ".git").unlink()
         r = self.run_boxed(["sh", "-c", f"echo 'gitdir: /planted' > {self.worktree / '.git'}"])
         self.assertNotEqual(r.returncode, 0)
         self.assertFalse((self.worktree / ".git").exists())
@@ -241,7 +335,7 @@ class SandboxTest(unittest.TestCase):
     @SKIP
     def test_build_profile_writes_only_the_judge_build_folders(self):
         for name in ("go-build", "tmp", "home", "bin"):
-            (self.judge / name).mkdir()
+            (self.judge / name).mkdir(exist_ok=True)
             r = self.run_boxed(["touch", str(self.judge / name / "x")], "build")
             self.assertEqual(r.returncode, 0, (name, r.stderr))
         for path in (self.worktree / "x", self.judge / "x", self.judge / "mod" / "x"):
@@ -360,8 +454,13 @@ class DownloadTest(unittest.TestCase):
             code, _ = sandbox.download_in(self.mods[:1], self.cache)
         self.assertEqual(code, 0)
         [(argv, env)] = seen
-        self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "download.sb")])
-        self.assertIn(f"CACHE={self.cache.resolve()}", argv)
+        self.assertEqual(argv[0], sandbox.NAME)
+        if sys.platform == "darwin":
+            self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "download.sb")])
+            self.assertIn(f"CACHE={self.cache.resolve()}", argv)
+        else:
+            self.assertIn(["--bind", str(self.cache.resolve()), str(self.cache.resolve())],
+                          [argv[i:i + 3] for i in range(len(argv))])
         self.assertEqual(argv[-3:], ["go", "mod", "download"])
         self.assertEqual(env["TMPDIR"], str(self.cache / "tmp"))
         self.assertTrue((self.cache / "tmp").is_dir())
@@ -371,7 +470,7 @@ class DownloadTest(unittest.TestCase):
                 mock.patch.object(sandbox, "run_bounded") as run:
             code, log = sandbox.download_in(self.mods, self.cache)
         self.assertEqual(code, 1)
-        self.assertIn("sandbox-exec unavailable", log)
+        self.assertIn(f"{sandbox.NAME} unavailable", log)
         run.assert_not_called()
 
     def test_download_in_refuses_a_symlinked_cache_folder(self):

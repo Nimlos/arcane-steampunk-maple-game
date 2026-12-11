@@ -17,7 +17,8 @@
   (subpath (string-append (param "HOME") "/Library/Keychains"))
   (subpath (string-append (param "HOME") "/.ssh"))
   (literal (string-append (param "HOME") "/.netrc"))
-  (literal (string-append (param "HOME") "/.git-credentials")))
+  (literal (string-append (param "HOME") "/.git-credentials"))
+  (subpath (string-append (param "HOME") "/.codex")))
 (deny file-write*)
 ; go mod download fetches from the network, but writes only inside the cache folder (its
 ; module cache, home, and tmp). Rules match real paths, so a symlink planted in the cache

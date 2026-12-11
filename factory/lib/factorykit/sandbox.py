@@ -1,6 +1,8 @@
-"""macOS sandbox-exec profiles for the judge: the gate's checks and the game under capture.
+"""The judge's sandbox: the gate's checks, the game under capture, and module downloads.
 
-Profiles match real paths, so every path passed to sandbox-exec is resolved. The judge's
+On macOS it is sandbox-exec with the .sb profiles in runtime/sandbox/; elsewhere it is
+bubblewrap, with the same profiles described in bwrap.py. Profiles match real paths, so
+every path passed to the sandbox is resolved. The judge's
 sandboxes have no network: modules are downloaded before they start (download_modules,
 itself sandboxed under the "download" profile), and GOPROXY=off keeps Go from trying.
 """
@@ -9,18 +11,25 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
-from . import gitx
+from . import bwrap, gitx
 from .config import RUNTIME
 
 PROFILES = RUNTIME / "sandbox"
+MACOS = sys.platform == "darwin"
+NAME = "sandbox-exec" if MACOS else "bwrap"
+
+
+def available() -> bool:
+    """True when the sandbox can start here. It may not inside another sandbox."""
+    return _sandbox_exec_available() if MACOS else bwrap.available()
 
 
 @functools.cache
-def available() -> bool:
-    """True when sandbox-exec can start here. It can't inside another sandbox."""
+def _sandbox_exec_available() -> bool:
     try:
         done = subprocess.run(
             ["sandbox-exec", "-p", "(version 1)(allow default)", "/usr/bin/true"],
@@ -37,8 +46,12 @@ def params(worktree: Path, judge: Path, **extra: Path) -> dict[str, str]:
     return {key: str(Path(value).resolve()) for key, value in values.items()}
 
 
-def wrap(argv: list[str], profile: str, params: dict[str, str]) -> list[str]:
-    """argv, run under the named profile."""
+def wrap(argv: list[str], profile: str, params: dict[str, str],
+         cwd: Path | None = None) -> list[str]:
+    """argv, run under the named profile. cwd is the folder argv will run in: bwrap binds
+    it and starts there; sandbox-exec doesn't need it."""
+    if not MACOS:
+        return bwrap.argv(argv, profile, params, cwd)
     out = ["sandbox-exec", "-f", str(PROFILES / f"{profile}.sb")]
     for key, value in params.items():
         out += ["-D", f"{key}={value}"]
@@ -186,7 +199,7 @@ def download_in(modules: list[Path], cache: Path, goflags: str = "-mod=readonly"
 
     Each download runs under the "download" profile: network, but writes only inside cache,
     on real paths, so a symlink planted in a worker-writable cache can't lead a write out.
-    Without sandbox-exec, or with cache or its mod, tmp, or home folder a symlink, nothing
+    Without the sandbox, or with cache or its mod, tmp, or home folder a symlink, nothing
     runs and the exit code is 1.
 
     A download still running after timeout seconds (default DOWNLOAD_TIMEOUT) is killed with
@@ -195,7 +208,7 @@ def download_in(modules: list[Path], cache: Path, goflags: str = "-mod=readonly"
     """
     timeout = DOWNLOAD_TIMEOUT if timeout is None else timeout
     if not available():
-        return 1, "sandbox-exec unavailable: no module download without it\n"
+        return 1, f"{NAME} unavailable: no module download without it\n"
     linked = [p for p in (cache, cache / "mod", cache / "tmp", cache / "home") if p.is_symlink()]
     if linked:
         return 1, f"refusing to download into {linked[0]}: it is a symlink\n"
@@ -207,7 +220,7 @@ def download_in(modules: list[Path], cache: Path, goflags: str = "-mod=readonly"
     profile = {"CACHE": str(cache.resolve()), "HOME": str(Path.home().resolve())}
     code, log = 0, ""
     for module in modules:
-        argv = wrap(["go", "mod", "download"], "download", profile)
+        argv = wrap(["go", "mod", "download"], "download", profile, cwd=module)
         done, out, _ = run_bounded(argv, module, env, timeout)
         log += f"== {module}\n{out}"
         if done is None:

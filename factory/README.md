@@ -13,6 +13,11 @@ The factory builds the cards on the
 The PM builds the card and merges its pull request. If the card needs you, it moves to
 **Needs human**.
 
+The factory runs on macOS and Linux. It runs the code it checks in a sandbox: macOS's
+`sandbox-exec`, or `bubblewrap` on Linux (`sudo apt install bubblewrap socat`). On Linux,
+the capture step needs a window server: start the factory from the desktop, or under
+`xvfb-run`.
+
 ## How the agents interact
 
 The agents never talk to each other directly. The owner approves work on the project

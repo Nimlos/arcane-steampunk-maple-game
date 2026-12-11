@@ -49,7 +49,7 @@ class GateGitTest(unittest.TestCase):
 
 
 skip_unless_sandbox = unittest.skipUnless(
-    sandbox.available(), "sandbox-exec can't start here (already sandboxed)")
+    sandbox.available(), f"{sandbox.NAME} can't start here (already sandboxed)")
 REAL_WRAP = sandbox.wrap  # setUp patches the module's wrap and available
 
 
@@ -57,7 +57,7 @@ class WorktreeGateTest(unittest.TestCase):
     def setUp(self):
         # Most tests don't test the sandbox: pass argv through, so they also run inside it.
         for name, new in (("available", mock.Mock(return_value=True)),
-                          ("wrap", lambda argv, profile, params: argv)):
+                          ("wrap", lambda argv, profile, params, cwd=None: argv)):
             patcher = mock.patch.object(gate.sandbox, name, new)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -192,8 +192,8 @@ class WorktreeGateTest(unittest.TestCase):
         with mock.patch.object(gate.sandbox, "available", return_value=False):
             r = gate.gate_worktree(self.repo, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
-        self.assertIn("sandbox-exec unavailable", self.out.read_text())
-        self.assertIn("sandbox-exec unavailable", self.out.with_suffix(".log").read_text())
+        self.assertIn(f"{sandbox.NAME} unavailable", self.out.read_text())
+        self.assertIn(f"{sandbox.NAME} unavailable", self.out.with_suffix(".log").read_text())
         self.assertFalse((self.repo / "ran").exists())
 
     def test_checks_that_leave_a_background_child_return_and_leave_nothing(self):

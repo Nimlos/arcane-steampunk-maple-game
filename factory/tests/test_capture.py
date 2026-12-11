@@ -66,6 +66,9 @@ class CaptureTest(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name).resolve()
         self.worktree, self.out, self.judge = self.root / "wt", self.root / "out", self.root / "judge"
+        patcher = mock.patch.object(tempfile, "tempdir", str(self.root))  # unrun socket filters
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.worktree.mkdir()
         self.judge.mkdir()
         self.runs = FakeRuns()
@@ -167,7 +170,7 @@ class CaptureTest(unittest.TestCase):
         runs = self.patched(available=False)
         r = capture.capture(self.worktree, self.out, self.judge)
         self.assertEqual(r.verdict, "FAIL")
-        self.assertIn("sandbox-exec unavailable", self.text())
+        self.assertIn(f"{sandbox.NAME} unavailable", self.text())
         self.assertEqual(runs.calls, [])
         capture.sandbox.download_modules.assert_not_called()
 
@@ -200,7 +203,9 @@ class CaptureTest(unittest.TestCase):
         [(argv, kw)] = runs.builds()
         self.assertEqual(kw["timeout"], 99)
         # The build profile can't write the worktree (its .git pointer) or the module cache.
-        self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "build.sb")])
+        self.assertIn(sandbox.NAME, argv)
+        if sys.platform == "darwin":
+            self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "build.sb")])
         self.assertEqual(argv[-7:], ["go", "build", "-tags", "ebitenginevmguest", "-o",
                                      str(self.judge / "bin" / "guest"), "./cmd/game"])
         self.assertEqual((kw["cwd"], kw["env"]["GOPROXY"]), (self.worktree, "off"))
@@ -228,7 +233,21 @@ class CaptureTest(unittest.TestCase):
     # Running the scenarios
 
     def test_sockets_go_in_a_short_folder(self):
-        self.assertEqual(Path(capture.SOCKET_ROOT).resolve(), Path("/private/tmp"))
+        root = Path(capture.SOCKET_ROOT).resolve()
+        self.assertEqual(root, Path("/tmp").resolve())
+        self.assertLess(len(str(root)), 20)
+
+    def test_only_the_host_gets_the_display(self):
+        # Linux's window server needs DISPLAY and XAUTHORITY; the sandboxed guest never sees them.
+        self.add_game()
+        runs = self.patched()
+        runs.stdout = "snapshot start\n"
+        with mock.patch.dict(os.environ, {"DISPLAY": ":99", "XAUTHORITY": "/x/auth"}):
+            capture.capture(self.worktree, self.out, self.judge)
+        argv, kw = runs.hosts()[0]
+        self.assertEqual((kw["env"]["DISPLAY"], kw["env"]["XAUTHORITY"]), (":99", "/x/auth"))
+        guest_env = [argv[i + 1] for i, a in enumerate(argv) if a == "-env"]
+        self.assertFalse([e for e in guest_env if e.startswith(("DISPLAY=", "XAUTHORITY="))])
 
     def test_each_scenario_runs_the_host_with_a_sandboxed_guest(self):
         self.add_game(scenarios=("hold-right", "jump"))
@@ -250,10 +269,15 @@ class CaptureTest(unittest.TestCase):
         self.assertTrue(sock.parent.name.startswith("vg"), sock)
         self.assertFalse(sock.parent.exists())
         guest = argv[argv.index("--") + 1:]
-        self.assertEqual(guest[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "guest.sb")])
-        self.assertIn(f"SOCKET={sock}", guest)
-        self.assertIn(f"JUDGE={self.judge}", guest)
-        self.assertIn(f"HOME={Path.home().resolve()}", guest)
+        self.assertEqual(guest[0], sandbox.NAME)
+        if sys.platform == "darwin":
+            self.assertEqual(guest[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "guest.sb")])
+            self.assertIn(f"SOCKET={sock}", guest)
+            self.assertIn(f"JUDGE={self.judge}", guest)
+            self.assertIn(f"HOME={Path.home().resolve()}", guest)
+        else:
+            self.assertIn(str(sock.parent), guest)
+            self.assertIn(str(self.judge / "tmp"), guest)
         self.assertEqual(guest[-1], str(self.judge / "bin" / "guest"))
         self.assertFalse(kw["merge"])  # stdout carries the snapshot lines
         self.assertNotIn("GITHUB_TOKEN", kw["env"])
@@ -397,7 +421,7 @@ class HostBinaryTest(unittest.TestCase):
         self.assertEqual(path, jobs / ".capture-host" / "host")
         [(argv, kw)] = runs.calls
         self.assertEqual(argv[:2], ["go", "build"])
-        self.assertNotIn("sandbox-exec", argv)
+        self.assertNotIn(sandbox.NAME, argv)
         self.assertEqual((kw["cwd"], kw["env"], kw["timeout"]), (capture.HOST_SRC, None, 60))
         replace.assert_called_once()
 

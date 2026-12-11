@@ -69,8 +69,17 @@ def gate_module():
 
 
 def guard_baseline(card_dir: Path, worktree: Path) -> None:
-    """Record the guarded git files of the worktree in card_dir/git-guard.json."""
+    """Record the guarded git files of the worktree in card_dir/git-guard.json.
+
+    First it makes an empty config.worktree where there is none. Workers' settings deny
+    writes to it, and Claude Code's Linux sandbox enforces a deny by mounting over the path:
+    for a missing file it leaves an empty one behind, which would trip the guard. An empty
+    config.worktree changes nothing for git.
+    """
     git_dir, common = gitx.git_dirs(worktree)
+    for path in {common / "config.worktree", git_dir / "config.worktree"}:
+        if not path.exists() and not path.is_symlink():
+            path.touch()
     _write_json(card_dir / "git-guard.json", {
         "git_dir": str(git_dir), "common_dir": str(common), "worktree": str(worktree),
         "files": gitx.guard_snapshot(git_dir, common, worktree),

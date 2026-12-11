@@ -95,10 +95,13 @@ types the disk password at the desktop.
 On Ubuntu or Debian, this covers everything except Go and `gh`:
 
 ```sh
-sudo apt install git curl jq zsh python3 python3-venv xvfb xauth kitty-terminfo \
-  libx11-6 libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxi6 libxinerama1 \
+sudo apt install git curl jq make zsh python3 python3-venv xvfb xauth kitty-terminfo \
+  bubblewrap socat libx11-6 libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxi6 libxinerama1 \
   libxrandr2 libxrender1 libxext6
 ```
+
+The factory sandboxes the code it checks with `bubblewrap`, and its workers need `socat`
+too.
 
 If the machine uses a proprietary graphics driver, leave out the Mesa packages
 (`libglx-mesa0` and `libgl1-mesa-dri`). For the rest, use the official pages for
@@ -308,11 +311,10 @@ on the desktop instead.
 
 ## What doesn't work on Linux yet
 
-- **The factory.** Its gate runs code inside macOS's `sandbox-exec`. Without it, the gate
-  refuses to run. Run `make factory up` on a Mac.
+- **The factory's screenshots over SSH.** The capture step opens a window for the game.
+  Start the factory from the desktop, or under `xvfb-run`.
 - **The `file-card` skill.** It contains a Mac path to the GitHub login, so it stops with
   `gh is not Nimlos`.
-- **The full checks.** `bash factory/checks.sh` exits with 1, because
-  `test_sockets_go_in_a_short_folder` expects a macOS folder. If you skip `umask 022`,
-  `test_remove_tree_removes_read_only_folders_without_following_links` can fail too.
+- **The full checks without `umask 022`.**
+  `test_remove_tree_removes_read_only_folders_without_following_links` can fail.
 - **The game's window over SSH.** Use `xvfb-run`, or run the game at the desktop.

@@ -890,6 +890,23 @@ class GuardFilesTest(unittest.TestCase):
         self.card = Path(tmp.name) / "12"
         self.card.mkdir()
 
+    def test_sandbox_placeholders_for_missing_config_worktree_are_no_change(self):
+        # Claude Code's Linux sandbox mounts over each denied path. For a missing one it
+        # leaves an empty file behind, which must not trip the guard.
+        wt = self.repo.parent / "wt"
+        gitx.git(self.repo, "worktree", "add", "-q", "-b", "card", str(wt))
+        git_dir, common = gitx.git_dirs(wt)
+        for d in (common, git_dir):
+            (d / "config.worktree").unlink(missing_ok=True)
+        loop.guard_baseline(self.card, wt)
+        for d in (common, git_dir):
+            path = d / "config.worktree"
+            self.assertEqual(path.read_text(), "", path)   # made empty, before the snapshot
+            path.write_text("")                            # the sandbox's placeholder
+        self.assertEqual(loop.guard_changes(self.card), [])
+        (git_dir / "config.worktree").write_text("[core]\n\tfsmonitor = evil\n")
+        self.assertEqual(loop.guard_changes(self.card), [str(git_dir / "config.worktree")])
+
     def test_no_change_since_the_baseline_is_an_empty_list(self):
         loop.guard_baseline(self.card, self.repo)
         state = json.loads((self.card / "git-guard.json").read_text())
