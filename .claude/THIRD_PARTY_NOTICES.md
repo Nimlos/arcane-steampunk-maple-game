@@ -1,0 +1,38 @@
+# Third-party notices
+
+## Claude Code Game Studios specialist agents
+
+The 23 specialist agents in `.claude/agents/` (gameplay-programmer, engine-programmer,
+ai-programmer, network-programmer, tools-programmer, ui-programmer, systems-designer,
+level-designer, economy-designer, technical-artist, sound-designer, writer, world-builder,
+ux-designer, prototyper, performance-analyst, devops-engineer, analytics-engineer,
+security-engineer, qa-tester, accessibility-specialist, live-ops-designer,
+community-manager) are the "Tier 3 — Specialists" of
+[Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), copied
+unchanged from commit `abc0de79d6ceb0b5d7aa693945849b3937afbe6a`.
+
+They refer to folders, agents and skills of that template that this repo does not have.
+
+```text
+MIT License
+
+Copyright (c) 2026 Donchitos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
