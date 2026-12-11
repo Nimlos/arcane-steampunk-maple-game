@@ -63,14 +63,15 @@ def argv(cmd: list[str], profile: str, params: dict[str, str], cwd: Path | None 
         resolver = RESOLV_CONF.resolve().parent
         if Path("/run") in resolver.parents:
             out += ["--ro-bind-try", str(resolver), str(resolver)]
-    home = Path(params["HOME"])
-    for rel in CREDENTIALS:
-        path = home / rel
-        if path.is_dir() and not path.is_symlink():
-            out += ["--tmpfs", str(path)]
-            masks.append(str(path))
-        elif path.exists() or path.is_symlink():
-            out += ["--ro-bind", "/dev/null", str(path)]
+    # The .sb profiles let a sandbox read everything but credentials: keep the folders it
+    # works with readable when they sit under a hidden root (a judge or worktree in /tmp).
+    for key, value in sorted(params.items(), key=lambda kv: len(kv[1])):  # parents first
+        path = Path(value)
+        if key != "SOCKET" and any(path == Path(r) or Path(r) in path.parents for r in HIDDEN):
+            out += ["--ro-bind-try", value, value]
+    if p.socket:
+        folder = str(Path(params["SOCKET"]).parent)
+        out += ["--ro-bind", folder, folder]
     if cwd is not None:
         out += ["--ro-bind-try", str(cwd), str(cwd)]
     for kind, templates in (("--bind", p.writable), ("--ro-bind", p.protected)):
@@ -79,11 +80,19 @@ def argv(cmd: list[str], profile: str, params: dict[str, str], cwd: Path | None 
             if not path.exists():
                 if not template.startswith(_OURS):
                     return _refuse(f"{path} is missing; refusing to run")
-                path.mkdir(parents=True, exist_ok=True)
+                if kind == "--bind":
+                    continue  # unbound, so it stays read-only
+                path.mkdir(parents=True, exist_ok=True)  # else a writable parent could plant it
             out += [kind, str(path), str(path)]
-    if p.socket:
-        folder = str(Path(params["SOCKET"]).parent)
-        out += ["--ro-bind", folder, folder]
+    # Last, so no bind above can uncover a credential.
+    home = Path(params["HOME"])
+    for rel in CREDENTIALS:
+        path = home / rel
+        if path.is_dir() and not path.is_symlink():
+            out += ["--tmpfs", str(path)]
+            masks.append(str(path))
+        elif path.exists() or path.is_symlink():
+            out += ["--ro-bind", "/dev/null", str(path)]
     for mask in masks:
         out += ["--remount-ro", mask]
     if cwd is not None:

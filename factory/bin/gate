@@ -10,7 +10,7 @@ Usage:
 
 The gate runs the main checkout's factory/checks.sh inside the job's worktree,
 so a branch can't change the checks it is judged by. In worktree mode the checks
-run worker-written code, so they run in a sandbox (sandbox-exec) with no network, no
+run worker-written code, so they run in a sandbox (sandbox-exec on macOS, bwrap on Linux) with no network, no
 GitHub credentials, and Go's caches in <judge-dir>.
 The gate also fails when the branch adds, modifies or deletes a file matching
 config.json `protected_paths` (fnmatch patterns, where `*` also matches `/`).
@@ -79,7 +79,7 @@ def run_checks(worktree, env=None, sandbox_params=None, timeout=None):
     """
     argv = ["bash", str(CHECKS)]
     if sandbox_params is not None:
-        argv = sandbox.wrap(argv, "checks", sandbox_params)
+        argv = sandbox.wrap(argv, "checks", sandbox_params, cwd=Path(worktree).resolve())
     start = time.monotonic()
     code, log, _ = sandbox.run_bounded(argv, worktree, env, timeout)
     return code, log, int(time.monotonic() - start)
@@ -148,8 +148,8 @@ def gate_worktree(worktree, out, judge):
     clean = gitx.is_clean(worktree)
     what, status, left_dirty = "checks.sh", None, False
     if not sandbox.available():
-        code, log, seconds = 1, "sandbox-exec unavailable: the gate runs no checks without it\n", 0
-        what = "sandbox-exec unavailable, checks.sh not run; checks.sh"
+        code, log, seconds = 1, f"{sandbox.NAME} unavailable: the gate runs no checks without it\n", 0
+        what = f"{sandbox.NAME} unavailable, checks.sh not run; checks.sh"
     else:
         code, log = _download_modules(worktree, judge)
         if code:

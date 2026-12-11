@@ -105,12 +105,32 @@ class ArgvTest(unittest.TestCase):
         self.assertEqual(a[a.index("--chdir") + 1], str(self.wt / "sub"))
         self.assertIn(["--ro-bind-try", str(self.wt / "sub"), str(self.wt / "sub")], triples(a))
 
-    def test_writable_folders_are_created_under_judge_and_cache(self):
-        self.argv("build")
-        for name in ("go-build", "tmp", "home", "bin"):
-            self.assertTrue((self.judge / name).is_dir(), name)
-        self.argv("download")
-        self.assertTrue((self.root / "cache").is_dir())
+    def test_missing_writable_folders_stay_unbound_and_uncreated(self):
+        (self.judge / "tmp").mkdir()
+        a = self.argv("build")
+        self.assertIn(["--bind", str(self.judge / "tmp"), str(self.judge / "tmp")], triples(a))
+        for name in ("go-build", "home", "bin"):
+            self.assertFalse((self.judge / name).exists(), name)
+            self.assertNotIn(str(self.judge / name), a)
+
+    def test_credentials_are_masked_after_every_bind(self):
+        a = self.argv("checks")
+        last_bind = max(i for i, x in enumerate(a) if x in ("--bind", "--ro-bind-try")
+                        or (x == "--ro-bind" and a[i + 1] != "/dev/null" and a[i + 1] != "/"))
+        self.assertGreater(a.index(f"{self.home}/.ssh"), last_bind)
+
+    def test_param_folders_under_hidden_roots_stay_readable(self):
+        a = self.argv("guest")   # guest writes neither WORKTREE nor JUDGE itself
+        for path in (self.wt, self.judge, self.home):
+            self.assertIn(["--ro-bind-try", str(path), str(path)], triples(a))
+        reveal = a.index(str(self.home))
+        self.assertLess(reveal, a.index(f"{self.home}/.ssh"))  # credentials still masked after
+
+    def test_param_folders_elsewhere_are_not_rebound(self):
+        params = {"WORKTREE": "/srv/wt", "JUDGE": str(self.judge), "HOME": str(self.home),
+                  "SOCKET": str(self.root / "vg0" / "g.sock")}
+        (self.root / "vg0").mkdir()
+        self.assertNotIn("/srv/wt", bwrap.argv(["true"], "guest", params))
 
     def test_credentials_cover_the_macos_list(self):
         text = (sandbox.PROFILES / "checks.sb").read_text()
