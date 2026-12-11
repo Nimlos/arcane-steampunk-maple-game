@@ -10,8 +10,15 @@ else
 	@:
 endif
 
+# The capture step opens a window for the game. On Linux with no display (over SSH),
+# the PM starts under an invisible one from xvfb-run.
 up:
-	@factory/bin/pm
+	@if [ "$$(uname)" = Linux ] && [ -z "$$DISPLAY" ]; then \
+		command -v xvfb-run >/dev/null || { echo "make: no display and no xvfb-run: sudo apt install xvfb xauth" >&2; exit 1; }; \
+		exec xvfb-run -a factory/bin/pm; \
+	else \
+		exec factory/bin/pm; \
+	fi
 
 game:
 	@go run ./cmd/game
