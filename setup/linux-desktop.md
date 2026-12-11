@@ -311,8 +311,6 @@ on the desktop instead.
 
 ## What doesn't work on Linux yet
 
-- **The factory's screenshots over SSH.** The capture step opens a window for the game.
-  Start the factory from the desktop, or under `xvfb-run`.
 - **The `file-card` skill.** It contains a Mac path to the GitHub login, so it stops with
   `gh is not Nimlos`.
 - **The full checks without `umask 022`.**
