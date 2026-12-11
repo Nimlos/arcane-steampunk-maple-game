@@ -35,6 +35,9 @@ class ArgvTest(unittest.TestCase):
             d.mkdir()
         (self.wt / ".git").write_text("gitdir: /real\n")
         (self.home / ".netrc").write_text("secret\n")
+        patcher = mock.patch.object(tempfile, "tempdir", str(self.root))  # unrun socket filters
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def argv(self, profile, cmd=("true",), params_extra=None, cwd=None):
         params = {"WORKTREE": str(self.wt), "JUDGE": str(self.judge), "HOME": str(self.home),
@@ -129,7 +132,7 @@ class ArgvTest(unittest.TestCase):
         self.assertGreater(a.index(f"{self.home}/.ssh"), last_bind)
 
     def test_param_folders_under_hidden_roots_stay_readable(self):
-        a = self.argv("guest")   # guest writes neither WORKTREE nor JUDGE itself
+        a = self.argv("checks")
         for path in (self.wt, self.judge, self.home):
             self.assertIn(["--ro-bind-try", str(path), str(path)], triples(a))
         reveal = a.index(str(self.home))
@@ -139,7 +142,51 @@ class ArgvTest(unittest.TestCase):
         params = {"WORKTREE": "/srv/wt", "JUDGE": str(self.judge), "HOME": str(self.home),
                   "SOCKET": str(self.root / "vg0" / "g.sock")}
         (self.root / "vg0").mkdir()
-        self.assertNotIn("/srv/wt", bwrap.argv(["true"], "guest", params))
+        self.assertNotIn("/srv/wt", bwrap.argv(["true"], "build", params))
+
+    def test_refuses_a_planted_symlink_at_a_writable_folder(self):
+        victim = self.root / "victim"
+        victim.mkdir()
+        for profile, name in (("guest", "home"), ("build", "go-build"), ("checks", "mod")):
+            link = self.judge / name
+            if link.exists() or link.is_symlink():
+                link.unlink() if link.is_symlink() else link.rmdir()
+            link.symlink_to(Path("..") / "victim")          # relative, as branch code would
+            r = subprocess.run(self.argv(profile, ["touch", str(link / "x")]),
+                               capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0, profile)
+            self.assertIn("symlink", r.stderr, profile)
+            self.assertFalse((victim / "x").exists(), profile)
+            link.unlink()
+
+    def test_refuses_a_dangling_symlink_without_crashing(self):
+        (self.judge / "tmp").symlink_to(self.root / "nowhere")
+        a = self.argv("guest")
+        self.assertEqual(a[0], "/bin/sh")
+        self.assertIn("symlink", a[-1])
+
+    def test_guest_sees_only_system_folders_and_its_own(self):
+        a = self.argv("guest")
+        self.assertNotIn(["--ro-bind", "/", "/"], triples(a))
+        self.assertIn(["--ro-bind", "/usr", "/usr"], triples(a))
+        for path in (self.wt, self.judge):
+            self.assertIn(["--ro-bind-try", str(path), str(path)], triples(a))
+        self.assertNotIn(str(self.home), " ".join(a))
+
+    def test_checks_and_build_load_the_socket_filter(self):
+        for profile in ("checks", "build"):
+            a = self.argv(profile)
+            self.assertEqual(a[a.index("--seccomp") + 1], "3", profile)
+            self.assertEqual(a[:2], ["/bin/sh", "-c"], profile)
+        for profile in ("guest", "download"):
+            self.assertNotIn("--seccomp", self.argv(profile), profile)
+
+    def test_socket_filter_is_a_whole_bpf_program(self):
+        prog = bwrap.socket_filter("x86_64")
+        self.assertEqual(len(prog) % 8, 0)
+        self.assertIn(bwrap.socket_filter("aarch64")[:8], (prog[:8],))  # same first load
+        with self.assertRaises(ValueError):
+            bwrap.socket_filter("mips")
 
     def test_credentials_cover_the_macos_list(self):
         text = (sandbox.PROFILES / "checks.sb").read_text()
@@ -147,7 +194,8 @@ class ArgvTest(unittest.TestCase):
         self.assertTrue(mac)
         linux = mac - {p for p in mac if p.startswith("Library/")}
         self.assertEqual(linux - set(bwrap.CREDENTIALS), set())
-        for extra in (".local/share/keyrings", ".password-store", ".pki"):
+        for extra in (".local/share/keyrings", ".password-store", ".pki", ".mozilla", "snap",
+                      ".var/app", ".codex"):
             self.assertIn(extra, bwrap.CREDENTIALS)
 
 

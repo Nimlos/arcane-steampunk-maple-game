@@ -71,8 +71,9 @@ class SandboxTest(unittest.TestCase):
     @unittest.skipIf(sys.platform == "darwin", "bwrap is Linux only")
     def test_wrap_builds_bwrap_argv(self):
         p = sandbox.params(self.worktree, self.judge, HOME=self.home)
-        argv = sandbox.wrap(["bash", "x.sh"], "checks", p, cwd=self.worktree)
-        self.assertEqual(argv[0], "bwrap")
+        with mock.patch.object(tempfile, "tempdir", str(self.root)):  # the filter stays unrun
+            argv = sandbox.wrap(["bash", "x.sh"], "checks", p, cwd=self.worktree)
+        self.assertIn("bwrap", argv)  # behind the shell that hands bwrap the socket filter
         self.assertEqual(argv[-3:], ["--", "bash", "x.sh"])
 
     def test_params_resolve_symlinks(self):
@@ -236,6 +237,20 @@ class SandboxTest(unittest.TestCase):
         self.listen(path)
         for profile in ("checks", "build", "guest", "download"):
             self.assertNotEqual(self.connect(path, profile).returncode, 0, profile)
+
+    @SKIP
+    def test_offline_profiles_cannot_reach_sockets_in_home(self):
+        # IBus keeps a D-Bus in ~/.cache/ibus; snaps keep sockets under /var/snap.
+        (self.home / ".cache").mkdir()
+        path = self.home / ".cache" / "bus.sock"
+        self.listen(path)
+        for profile in ("checks", "build", "guest"):
+            self.assertNotEqual(self.connect(path, profile).returncode, 0, profile)
+
+    @SKIP
+    def test_checks_can_still_make_a_socketpair(self):
+        r = self.run_boxed([sys.executable, "-c", "import socket; socket.socketpair()"])
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     @SKIP
     def test_guest_can_reach_its_socket(self):

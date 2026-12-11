@@ -66,6 +66,9 @@ class CaptureTest(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name).resolve()
         self.worktree, self.out, self.judge = self.root / "wt", self.root / "out", self.root / "judge"
+        patcher = mock.patch.object(tempfile, "tempdir", str(self.root))  # unrun socket filters
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.worktree.mkdir()
         self.judge.mkdir()
         self.runs = FakeRuns()
@@ -200,7 +203,7 @@ class CaptureTest(unittest.TestCase):
         [(argv, kw)] = runs.builds()
         self.assertEqual(kw["timeout"], 99)
         # The build profile can't write the worktree (its .git pointer) or the module cache.
-        self.assertEqual(argv[0], sandbox.NAME)
+        self.assertIn(sandbox.NAME, argv)
         if sys.platform == "darwin":
             self.assertEqual(argv[:3], ["sandbox-exec", "-f", str(sandbox.PROFILES / "build.sb")])
         self.assertEqual(argv[-7:], ["go", "build", "-tags", "ebitenginevmguest", "-o",
