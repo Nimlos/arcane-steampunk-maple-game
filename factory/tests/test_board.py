@@ -604,6 +604,21 @@ class WatchTest(BoardTest):
         self.assertIn("no change", out.getvalue())
 
 
+    def test_watch_with_zero_minutes_waits_until_the_queue_changes(self):
+        clock = [0.0]
+
+        def sleep(s):
+            clock[0] += s
+            if clock[0] >= 3 * 24 * 3600:  # days, far past any poll interval
+                self.fake.issues[12].status = "Backlog"
+
+        out = io.StringIO()
+        code = board.watch(self.fake, CFG, 0, out, sleep=sleep, clock=lambda: clock[0])
+        self.assertEqual(code, 0)
+        self.assertEqual(clock[0], 3 * 24 * 3600)
+        self.assertIn("queue changed", out.getvalue())
+        self.assertNotIn("no change", out.getvalue())
+
 class DoctorTest(BoardTest):
     def test_doctor_all_ok(self):
         with mock.patch("shutil.which", return_value="/bin/x"), \

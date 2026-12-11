@@ -24,7 +24,7 @@ different way and don't work around it.
 factory/bin/board queue                   one line per card: action  issue  status  note
 factory/bin/board move <n> "<status>"     move a card; the reason for Needs human goes on stdin
 factory/bin/board feedback <n>            save the owner's words from stdin, verbatim
-factory/bin/board watch                   exit when the queue changes, or after the poll interval
+factory/bin/board watch [--minutes 0]     exit when the queue changes, or after the poll interval (0: no limit)
 factory/bin/board summary [<n> ...]       issue, status, PR, cost, and time per card
 factory/bin/run implement <n> [--resume]  the implementer loop
 factory/bin/run devops <n>                one DevOps pass on a Merging card
@@ -78,9 +78,12 @@ and give the owner the reason as the line states it.
 
 ## Keep watching
 
-Whenever any card is in Ready, Merging, or In progress without a running loop,
-keep one `factory/bin/board watch` running in the background. When it exits,
-run the queue again. Never start a second watch.
+Keep one `factory/bin/board watch` running in the background at all times, so a
+card the owner moves to Ready is picked up without a new `/pm run`. While any card
+is in Ready, Merging, or In progress without a running loop, run it as is: it also
+exits after the poll interval, to reconcile. Otherwise run
+`factory/bin/board watch --minutes 0`, which waits until the queue changes. When it
+exits, run the queue again. Never start a second watch. The owner stops the factory.
 
 ## Report
 

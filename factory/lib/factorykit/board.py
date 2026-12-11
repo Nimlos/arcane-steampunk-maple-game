@@ -366,11 +366,11 @@ def queue(gh: GitHub, cfg: dict) -> list[str]:
 
 def watch(gh: GitHub, cfg: dict, minutes: float, out, sleep=time.sleep, clock=time.monotonic,
           interval: float = POLL_SECONDS) -> int:
-    """Poll the queue; return 0 when it changes or after the given minutes."""
+    """Poll the queue; return 0 when it changes or after the given minutes (0: no limit)."""
     start = clock()
     before = queue(gh, cfg)
     while True:
-        left = minutes * 60 - (clock() - start)
+        left = minutes * 60 - (clock() - start) if minutes > 0 else interval
         if left <= 0:
             print(f"no change after {minutes:g} minutes", file=out)
             return 0
@@ -505,7 +505,7 @@ def _parser(cfg: dict) -> argparse.ArgumentParser:
     m.add_argument("status")
     f = sub.add_parser("feedback", help="save stdin as the owner's feedback, verbatim")
     f.add_argument("issue", type=int)
-    w = sub.add_parser("watch", help="exit when the queue changes, or after N minutes")
+    w = sub.add_parser("watch", help="exit when the queue changes, or after N minutes (0: no limit)")
     w.add_argument("--minutes", type=float, default=cfg.get("poll_minutes", 30))
     sub.add_parser("doctor", help="check the factory setup; exit 1 on any FAIL")
     sub.add_parser("setup", help="create the Step and Round fields and the implementer labels")
