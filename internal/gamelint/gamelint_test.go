@@ -354,6 +354,33 @@ func TestOutOfRangeSizesAreReported(t *testing.T) {
 		})
 	}
 
+	t.Run("tile count overflows", func(t *testing.T) {
+		// 2^32 by 2^32 tiles multiply to 0, which once matched empty data and
+		// crashed the loader before any report.
+		var doc map[string]any
+		if err := json.Unmarshal([]byte(committed(t, DefaultMap)), &doc); err != nil {
+			t.Fatal(err)
+		}
+		const huge = 4294967296
+		doc["width"], doc["height"], doc["tilewidth"], doc["tileheight"] = huge, huge, 1, 1
+		for _, l := range doc["layers"].([]any) {
+			if l := l.(map[string]any); l["name"] == "terrain" {
+				l["width"], l["height"], l["data"] = huge, huge, []any{}
+			}
+		}
+		b, err := json.Marshal(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := Run(repoFS(t, map[string][]byte{DefaultMap: b}), DefaultFiles, Checks)
+		if r.OK || len(r.Diagnostics) != 1 {
+			t.Fatalf("got %+v, want one diagnostic", r.Diagnostics)
+		}
+		if d := r.Diagnostics[0]; d.Rule != RuleMapLoad || d.File != DefaultMap || !strings.Contains(d.Reason, "0 tiles") {
+			t.Errorf("got %+v, want %s in %s about the tile count", d, RuleMapLoad, DefaultMap)
+		}
+	})
+
 	t.Run("largest map the simulation measures", func(t *testing.T) {
 		// 80 tiles of 104857 pixels is 8388560 pixels, under the limit.
 		r := Run(repoFS(t, map[string][]byte{DefaultMap: hugeTiles(t, "104857")}), DefaultFiles, Checks)

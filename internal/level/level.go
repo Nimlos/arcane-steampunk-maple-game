@@ -316,8 +316,9 @@ func (m *Map) readTerrain(l *tmjLayer) error {
 		return fmt.Errorf("compression is %q; set Tiled's tile layer format to CSV", l.Compression)
 	case l.Width != m.W || l.Height != m.H:
 		return fmt.Errorf("the layer is %dx%d tiles, want the map's %dx%d", l.Width, l.Height, m.W, m.H)
-	case len(l.Data) != m.W*m.H:
-		return fmt.Errorf("the layer has %d tiles, want %d", len(l.Data), m.W*m.H)
+	// Compare without multiplying: m.W*m.H can overflow. m.W is above 0.
+	case len(l.Data)%m.W != 0 || len(l.Data)/m.W != m.H:
+		return fmt.Errorf("the layer has %d tiles, want %dx%d", len(l.Data), m.W, m.H)
 	}
 	m.Solid = make([]bool, len(l.Data))
 	for i, gid := range l.Data {

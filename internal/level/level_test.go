@@ -157,6 +157,14 @@ func TestBadMapsAreErrors(t *testing.T) {
 			l := layer(m, TerrainLayer)
 			l["data"] = l["data"].([]any)[1:]
 		}, "tiles, want"},
+		// 2^32 by 2^32 tiles multiply to 0 in an int, which matched the
+		// empty data and crashed at the spawn.
+		{"tile count overflows", func(m map[string]any) {
+			const huge = 4294967296
+			m["width"], m["height"], m["tilewidth"], m["tileheight"] = huge, huge, 1, 1
+			l := layer(m, TerrainLayer)
+			l["width"], l["height"], l["data"] = huge, huge, []any{}
+		}, "the layer has 0 tiles, want 4294967296x4294967296"},
 		{"unknown type", func(m map[string]any) { object(m, TypeSpawn)["type"] = "player" }, "unknown type"},
 		{"no spawn", func(m map[string]any) {
 			var keep []any
