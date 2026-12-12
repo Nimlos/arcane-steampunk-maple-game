@@ -78,6 +78,75 @@ def _hash_file(path: Path) -> str:
         return "unreadable"
 
 
+# Branch keys that `git worktree add -b x origin/main`, `git branch --track` and
+# `git push -u` write to the shared config. Any session in the repo writes them, so the
+# guard lets a session add or drop them. One that existed at baseline must not change:
+# the owner's `git pull` on main follows branch.main.merge.
+TRACKING_KEYS = ("remote", "merge")
+# Joins a config path and a key in a snapshot. No file path holds a NUL.
+KEY_SEP = "\0"
+
+
+def _config_entries(path: Path) -> list[tuple[str, str | None]] | None:
+    """The (key, value) entries of one config file in file order, or None when git can't read it.
+
+    Runs only `git config --file`, with no repository, no system or global config, and no
+    includes: it reads the file as text and runs nothing the file names.
+    """
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_DIR="/nonexistent", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+    res = subprocess.run(
+        ["git", "config", "--file", os.path.abspath(path), "--no-includes", "--list", "-z"],
+        cwd="/", capture_output=True, env=env,
+    )
+    if res.returncode != 0:
+        return None
+    entries = []
+    for item in res.stdout.split(b"\0")[:-1]:
+        key, sep, value = item.decode("utf-8", "surrogateescape").partition("\n")
+        entries.append((key, value if sep else None))
+    return entries
+
+
+def _hash_config(path: Path) -> dict[str, str]:
+    """The guard's snapshot entries for a shared config file.
+
+    The file's own entry hashes its mode and every config entry except the tracking keys:
+    branch.<name>.remote when the remote is "." or a remote the file defines, and
+    branch.<name>.merge. Each branch's tracking keys get their own entry, keyed
+    "<path>\\0<key>", which guard_changes lets appear or go but never change. A file git
+    can't read, or a link, gets only its _hash_file entry, so any change to it counts.
+    """
+    raw = _hash_file(path)
+    if raw.startswith("symlink:") or raw == "unreadable":
+        return {str(path): raw}
+    entries = _config_entries(path)
+    if entries is None:
+        return {str(path): raw}
+    remotes = {".", *(k[len("remote."):-len(".url")] for k, _ in entries
+                      if k.startswith("remote.") and k.endswith(".url")
+                      and len(k) > len("remote..url"))}
+
+    def tracking(key: str, value: str | None) -> bool:
+        section, _, rest = key.partition(".")
+        branch, _, name = rest.rpartition(".")
+        if section != "branch" or not branch or name not in TRACKING_KEYS or value is None:
+            return False
+        return name == "merge" or value in remotes
+
+    kept, tracked = [], {}
+    for key, value in entries:
+        if tracking(key, value):
+            tracked.setdefault(key, []).append(value)
+        else:
+            kept.append((key, value))
+    digest = hashlib.sha256(json.dumps(kept).encode("utf-8", "surrogateescape")).hexdigest()
+    found = {str(path): f"{raw.partition(':')[0]}:config:{digest}"}
+    for key, values in tracked.items():
+        found[str(path) + KEY_SEP + key] = json.dumps(values)
+    return found
+
+
 def _hash_tree(root: Path, found: dict[str, str]) -> None:
     """Add root to found: a file, a link, or every entry under a folder. Follows no link."""
     if root.is_symlink() or not root.is_dir():
@@ -135,7 +204,10 @@ def _hash_modules(root: Path, found: dict[str, str]) -> None:
 
 
 def guard_snapshot(git_dir: Path, common_dir: Path, worktree: Path | None = None) -> dict[str, str]:
-    """Absolute path to sha256 hex, for every guarded file that exists. Runs no git.
+    """Absolute path to sha256 hex, for every guarded file that exists.
+
+    It runs no git in a repository: only `git config --file` on the shared config, so new
+    branch tracking keys that other sessions write don't trip the guard (see _hash_config).
 
     Folders are walked without following links. A link is recorded by its target text and a
     folder that can't be read as "unreadable", so either counts as a change. With worktree,
@@ -147,6 +219,9 @@ def guard_snapshot(git_dir: Path, common_dir: Path, worktree: Path | None = None
         _hash_tree(common_dir / name, found)
     for name in GUARDED_WORKTREE:
         _hash_tree(git_dir / name, found)
+    config = common_dir / "config"  # after both: in a main checkout git_dir is common_dir
+    if str(config) in found:
+        found.update(_hash_config(config))
     _hash_modules(common_dir / "modules", found)
     if worktree is not None:
         pointer = worktree / ".git"
@@ -158,12 +233,17 @@ def guard_snapshot(git_dir: Path, common_dir: Path, worktree: Path | None = None
 def guard_changes(guard_file: Path) -> list[str]:
     """Guarded paths added, changed, or removed since the baseline in guard_file, sorted.
 
-    guard_file is a card's git-guard.json. Runs no git.
+    guard_file is a card's git-guard.json. Runs no git in a repository (see guard_snapshot).
     """
     base = json.loads(guard_file.read_text())
     now = guard_snapshot(Path(base["git_dir"]), Path(base["common_dir"]), Path(base["worktree"]))
     before = base["files"]
-    return sorted(p for p in before.keys() | now.keys() if before.get(p) != now.get(p))
+    config = str(Path(base["common_dir"]) / "config")
+    if ":config:" not in before.get(config, ":config:") and config in now:
+        now[config] = _hash_file(Path(config))  # a baseline from before _hash_config
+    # A tracking key may appear or go (other sessions add and delete branches), not change.
+    return sorted(p for p in before.keys() | now.keys() if before.get(p) != now.get(p)
+                  and not (KEY_SEP in p and (p not in before or p not in now)))
 
 
 def pin_from_guard(guard_file: Path) -> None:
