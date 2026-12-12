@@ -155,3 +155,39 @@ func TestCrossingFailureIsReported(t *testing.T) {
 		t.Errorf("diagnostic %+v, want %s on the return leg with the last position", d, gamelint.RuleReach)
 	}
 }
+
+// TestJumpTuningFixturesThroughCLI runs gamelint on the tuning fixtures in
+// testdata. The consistent one, a jump speed that is a multiple of gravity,
+// exits 0 with no diagnostic. The inconsistent one exits 1 with one
+// tuning.jump-lands diagnostic that names both fields and a fix for either.
+func TestJumpTuningFixturesThroughCLI(t *testing.T) {
+	const (
+		consistent   = "cmd/gamelint/testdata/jump-consistent.json"
+		inconsistent = "cmd/gamelint/testdata/jump-inconsistent.json"
+	)
+	status, out, errOut := runGamelint(t, "-root", repoRoot, "-tuning", consistent)
+	var r gamelint.Report
+	if err := json.Unmarshal([]byte(out), &r); err != nil || status != 0 || errOut != "" || !r.OK || len(r.Diagnostics) != 0 {
+		t.Errorf("%s: status %d, stderr %q, report %s, want 0, nothing, and an ok report: %v", consistent, status, errOut, out, err)
+	}
+
+	status, out, errOut = runGamelint(t, "-root", repoRoot, "-tuning", inconsistent)
+	if status != 1 || errOut != "" {
+		t.Errorf("%s: status %d, stderr %q, want 1 and nothing", inconsistent, status, errOut)
+	}
+	r = gamelint.Report{}
+	if err := json.Unmarshal([]byte(out), &r); err != nil || r.OK || len(r.Diagnostics) != 1 {
+		t.Fatalf("%s: report %s, want one diagnostic: %v", inconsistent, out, err)
+	}
+	want := gamelint.Diagnostic{
+		Rule:     gamelint.RuleTuningJump,
+		File:     inconsistent,
+		Location: "player.jump_speed, player.gravity",
+		Reason:   "player.jump_speed 1761 is not a multiple of player.gravity 88 (it leaves 1 over), so a jump doesn't land on the tick it reaches the ground",
+		Fix: "Set player.jump_speed to a multiple of player.gravity 88, such as 1760 or 1848, " +
+			"or set player.gravity to a whole number that divides player.jump_speed 1761, such as 3 or 587.",
+	}
+	if got := r.Diagnostics[0]; got != want {
+		t.Errorf("%s: diagnostic is\n%+v\nwant\n%+v", inconsistent, got, want)
+	}
+}
