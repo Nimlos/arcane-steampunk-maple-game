@@ -187,6 +187,19 @@ func (w *World) moveY(dy int) bool {
 	return false
 }
 
+// Stuck reports whether the player's body overlaps solid terrain or a side
+// wall of the map, where it can't move out.
+func (w *World) Stuck() bool {
+	top, bottom := w.rows()
+	left, right := w.cols()
+	for ty := top; ty <= bottom; ty++ {
+		if w.solidRow(ty, left, right) {
+			return true
+		}
+	}
+	return false
+}
+
 // supported reports whether solid terrain is right under the player's feet.
 func (w *World) supported() bool {
 	left, right := w.cols()

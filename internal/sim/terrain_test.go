@@ -195,3 +195,27 @@ func TestExpeditionScenarioTiming(t *testing.T) {
 		t.Error("the player fell off the map")
 	}
 }
+
+// TestStuckWhenTheBodyOverlapsTerrain checks Stuck, which gamelint uses to
+// find a spawn without room for the player's body.
+func TestStuckWhenTheBodyOverlapsTerrain(t *testing.T) {
+	tests := []struct {
+		name string
+		rows []string
+		want bool
+	}{
+		{"open", []string{"....", "....", "....", ".S..", "####"}, false},
+		{"low ceiling", []string{"....", ".#..", "....", ".S..", "####"}, true},
+		{"through the side wall", []string{"....", "....", "....", "S...", "####"}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := gridWorld(t, tt.rows...).Stuck(); got != tt.want {
+				t.Errorf("Stuck is %v, want %v", got, tt.want)
+			}
+		})
+	}
+	if newWorld(t).Stuck() {
+		t.Error("the player is stuck at the expedition's spawn")
+	}
+}
