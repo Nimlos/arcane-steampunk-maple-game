@@ -110,3 +110,48 @@ func TestRepeatedReportsAreByteIdentical(t *testing.T) {
 		t.Errorf("both files broken: report %s, want two diagnostics: %v", out, err)
 	}
 }
+
+// TestCrossingFailureIsReported checks that gamelint exits 1 and reports
+// REACH-001 when the spring's floor sinks below a jump, so the player can't
+// climb back to the pipe and the return leg fails.
+func TestCrossingFailureIsReported(t *testing.T) {
+	var doc map[string]any
+	b, err := os.ReadFile(filepath.Join(repoRoot, gamelint.DefaultMap))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	w := int(doc["width"].(float64))
+	for _, l := range doc["layers"].([]any) {
+		if l := l.(map[string]any); l["name"] == "terrain" {
+			data := l["data"].([]any)
+			// Clear columns 56 to 78 of rows 16 to 20: the support's right
+			// column and three tiles of the spring's floor.
+			for ty := 16; ty <= 20; ty++ {
+				for tx := 56; tx <= 78; tx++ {
+					data[ty*w+tx] = 0
+				}
+			}
+		}
+	}
+	if b, err = json.Marshal(doc); err != nil {
+		t.Fatal(err)
+	}
+	root := copyData(t)
+	write(t, root, gamelint.DefaultMap, b)
+	status, out, errOut := runGamelint(t, "-root", root)
+	if status != 1 || errOut != "" {
+		t.Errorf("status %d, stderr %q, want 1 and nothing", status, errOut)
+	}
+	var r gamelint.Report
+	if err := json.Unmarshal([]byte(out), &r); err != nil || r.OK || len(r.Diagnostics) != 1 {
+		t.Fatalf("report %s, want one diagnostic: %v", out, err)
+	}
+	d := r.Diagnostics[0]
+	if d.Rule != gamelint.RuleReach || d.File != gamelint.DefaultMap ||
+		!strings.HasPrefix(d.Location, "leg spring to yard, tick 1200, feet at (908, ") {
+		t.Errorf("diagnostic %+v, want %s on the return leg with the last position", d, gamelint.RuleReach)
+	}
+}
