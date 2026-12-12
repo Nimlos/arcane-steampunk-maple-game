@@ -32,10 +32,19 @@ type Player struct {
 type Error struct {
 	// File is the name of the tuning file.
 	File string
-	Err  error
+	// Where is the place in the file, such as "line 2, column 5" or
+	// "player.gravity", or "" when the error is about the whole file.
+	Where string
+	// Err is the reason, without the file or the place.
+	Err error
 }
 
-func (e *Error) Error() string { return e.File + ": " + e.Err.Error() }
+func (e *Error) Error() string {
+	if e.Where == "" {
+		return e.File + ": " + e.Err.Error()
+	}
+	return e.File + ": " + e.Where + ": " + e.Err.Error()
+}
 
 func (e *Error) Unwrap() error { return e.Err }
 
@@ -66,14 +75,32 @@ func LoadFile(path string) (Tuning, error) {
 // error is an *Error that names the file.
 func Parse(name string, b []byte) (Tuning, error) {
 	var t Tuning
-	if err := decode(b, &t); err != nil {
-		return Tuning{}, &Error{File: name, Err: err}
+	err := decode(b, &t)
+	if err == nil {
+		err = t.check()
 	}
-	if err := t.check(); err != nil {
-		return Tuning{}, &Error{File: name, Err: err}
+	if err != nil {
+		e := &Error{File: name, Err: err}
+		var l *located
+		if errors.As(err, &l) {
+			e.Where, e.Err = l.where, l.err
+		}
+		return Tuning{}, e
 	}
 	return t, nil
 }
+
+// located is an error at a place in the file.
+type located struct {
+	where string
+	err   error
+}
+
+func (l *located) Error() string { return l.where + ": " + l.err.Error() }
+
+func (l *located) Unwrap() error { return l.err }
+
+func at(where string, err error) error { return &located{where: where, err: err} }
 
 // decode decodes exactly one JSON value with no unknown keys. A syntax or type
 // error says where in the file it is.
@@ -92,10 +119,10 @@ func decode(b []byte, v any) error {
 	switch {
 	case errors.As(err, &syntax):
 		line, col := position(b, syntax.Offset)
-		return fmt.Errorf("line %d, column %d: %w", line, col, err)
+		return at(fmt.Sprintf("line %d, column %d", line, col), err)
 	case errors.As(err, &typ):
 		line, col := position(b, typ.Offset)
-		return fmt.Errorf("line %d, column %d: %w", line, col, err)
+		return at(fmt.Sprintf("line %d, column %d", line, col), err)
 	case errors.Is(err, io.EOF):
 		return errors.New("empty file")
 	case errors.Is(err, io.ErrUnexpectedEOF):
@@ -129,7 +156,7 @@ func (t Tuning) check() error {
 		{"player.gravity", p.Gravity},
 	} {
 		if f.v <= 0 {
-			return fmt.Errorf("%s is %d, want a whole number above 0", f.key, f.v)
+			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))
 		}
 	}
 	return nil
