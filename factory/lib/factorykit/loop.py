@@ -189,8 +189,8 @@ class _Attempt:
         return None
 
     def check_guard(self, who: str) -> None:
-        """Raise GuardTripped when who changed guarded git files. Runs no git, so it runs
-        before any git command can follow a planted hook or pointer."""
+        """Raise GuardTripped when who changed guarded git files. Runs no git in a
+        repository, so it runs before any git command can follow a planted hook or pointer."""
         changed = self.deps.guard()
         if changed:
             raise GuardTripped(f"NEEDS-HUMAN: {who} changed git config or hooks: "

@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -218,6 +219,92 @@ class GuardSnapshotTest(unittest.TestCase):
         before = self.snap()
         gitx.git(self.repo, "config", "core.hooksPath", "/elsewhere")
         self.assertNotEqual(before, self.snap())
+
+    def baseline(self, repo=None) -> Path:
+        """A card's git-guard.json for repo, as the loop writes it."""
+        repo = repo or self.repo
+        git_dir, common = gitx.git_dirs(repo)
+        guard = self.tmp / "git-guard.json"
+        guard.write_text(json.dumps({"git_dir": str(git_dir), "common_dir": str(common),
+                                     "worktree": str(repo), "files": self.snap(repo)}))
+        return guard
+
+    def test_guard_changes_ignore_branch_tracking_from_other_sessions(self):
+        gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
+        guard = self.baseline()
+        for branch in ("topic", "factory/9-x.y"):
+            gitx.git(self.repo, "config", f"branch.{branch}.remote", "origin")
+            gitx.git(self.repo, "config", f"branch.{branch}.merge", "refs/heads/main")
+        gitx.git(self.repo, "config", "branch.local.remote", ".")
+        gitx.git(self.repo, "config", "branch.local.merge", "refs/heads/main")
+        self.assertEqual(gitx.guard_changes(guard), [])
+        gitx.git(self.repo, "config", "--remove-section", "branch.topic")
+        self.assertEqual(gitx.guard_changes(guard), [])
+
+    def test_guard_changes_ignore_another_session_adding_a_worktree(self):
+        gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
+        card = self.tmp / "card"
+        gitx.git(self.repo, "worktree", "add", "-q", "-b", "card", str(card), "origin/main")
+        guard = self.baseline(card)
+        other = self.tmp / "other"
+        gitx.git(self.repo, "worktree", "add", "-q", "-b", "other", str(other), "origin/main")
+        self.assertIn("branch.other.merge",
+                      gitx.git(self.repo, "config", "--list", "--local"))  # git wrote it
+        self.assertEqual(gitx.guard_changes(guard), [])
+
+    def test_guard_changes_see_a_baseline_tracking_key_change(self):
+        gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
+        gitx.git(self.repo, "config", "branch.main.remote", "origin")
+        gitx.git(self.repo, "config", "branch.main.merge", "refs/heads/main")
+        config = str(gitx.git_dirs(self.repo)[1] / "config")
+        for key, value in (("branch.main.merge", "refs/heads/factory/9-x"),
+                           ("branch.main.remote", ".")):
+            with self.subTest(key=key):
+                guard = self.baseline()
+                gitx.git(self.repo, "config", key, value)
+                self.assertEqual(gitx.guard_changes(guard), [config + gitx.KEY_SEP + key])
+        guard = self.baseline()
+        gitx.git(self.repo, "config", "--add", "branch.main.merge", "refs/heads/evil")
+        self.assertEqual(gitx.guard_changes(guard), [config + "\0branch.main.merge"])
+
+    def test_guard_snapshot_sees_other_config_in_a_branch_section(self):
+        gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
+        for key, value in (("branch.topic.remote", "https://evil.invalid/r.git"),
+                           ("branch.topic.pushRemote", "origin"),
+                           ("branch.topic.rebase", "true"),
+                           ("remote.origin.url", "https://evil.invalid/r.git"),
+                           ("remote.other.pushurl", "https://evil.invalid/r.git"),
+                           ("include.path", "/tmp/x"),
+                           ("core.fsmonitor", "/tmp/x")):
+            with self.subTest(key=key):
+                before = self.snap()
+                gitx.git(self.repo, "config", key, value)
+                self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_sees_a_tracking_key_given_no_value(self):
+        before = self.snap()
+        config = (self.repo / ".git" / "config").resolve()
+        config.write_text(config.read_text() + '[branch "x"]\n\tremote\n')
+        self.assertNotEqual(before, self.snap())
+
+    def test_guard_snapshot_sees_a_config_git_cannot_read(self):
+        git_dir, common = gitx.git_dirs(self.repo)
+        before = gitx.guard_snapshot(git_dir, common, self.repo)
+        config = common / "config"
+        config.write_text(config.read_text() + "[broken\n")
+        self.assertNotEqual(before, gitx.guard_snapshot(git_dir, common, self.repo))
+
+    def test_guard_changes_reads_a_baseline_from_before_tracking_was_ignored(self):
+        git_dir, common = gitx.git_dirs(self.repo)
+        snap = self.snap()
+        config = str(common / "config")
+        snap[config] = gitx._hash_file(Path(config))  # the old, raw hash
+        guard = self.tmp / "git-guard.json"
+        guard.write_text(json.dumps({"git_dir": str(git_dir), "common_dir": str(common),
+                                     "worktree": str(self.repo), "files": snap}))
+        self.assertEqual(gitx.guard_changes(guard), [])
+        gitx.git(self.repo, "config", "branch.topic.merge", "refs/heads/main")
+        self.assertEqual(gitx.guard_changes(guard), [config])
 
     def test_guard_snapshot_covers_a_linked_worktree_config(self):
         linked = self.tmp / "linked"
