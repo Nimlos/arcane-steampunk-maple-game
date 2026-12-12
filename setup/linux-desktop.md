@@ -316,3 +316,29 @@ on the desktop instead.
 - **The full checks without `umask 022`.**
   `test_remove_tree_removes_read_only_folders_without_following_links` can fail.
 - **The game's window over SSH.** Use `xvfb-run`, or run the game at the desktop.
+
+### Review art from the laptop
+
+On the laptop, open a local terminal outside the desktop SSH session. Add this
+function to your laptop's `~/.zshrc`. Use the desktop checkout path and the
+SSH host alias configured above. On Linux replace `open` with `xdg-open`.
+
+```sh
+arcane_art() {
+  local page="$HOME/Downloads/arcane-art.html"
+  ssh -T home 'cd ~/github/arcane-steampunk-maple-game && make -s gallery' > "$page.part" &&
+    mv "$page.part" "$page" && open "$page"
+}
+```
+
+Open a new laptop terminal and run `arcane_art`. Run it again after new art
+lands in the desktop checkout. Each export is an offline snapshot. It needs no
+port forwarding, local dependencies or running server. The downloaded file
+contains the artwork, so keep it private.
+
+The desktop needs the normal art setup from AGENTS.md. Run only on a trusted
+checkout because the exporter reads animation timings by executing Pixelaite
+Lua sources. To review another trusted worktree, change the remote `cd` path.
+The gallery shows submitted PNGs. For animated strips, pick a named sequence
+or play all frames at the artist's speed. Pause and step to inspect a pose.
+Save PNG downloads the original strip, including every frame.
