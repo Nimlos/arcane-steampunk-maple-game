@@ -51,9 +51,10 @@ local function limb(x1,y1,x2,y2,r,col)
 end
 local poses={
  {lean=0,drop=0,back=-5,front=6,elbow={6,-27},hand={12,-24},angle=48},
- {lean=-3,drop=2,back=-8,front=8,elbow={-9,-25},hand={-7,-35},angle=225},
- {lean=1,drop=1,back=-9,front=10,elbow={4,-28},hand={10,-36},angle=310},
- {lean=4,drop=2,back=-10,front=13,elbow={10,-25},hand={18,-25},angle=0},
+ {lean=-4,drop=3,back=-8,front=8,elbow={-10,-32},hand={-6,-44},angle=200},
+ {lean=2,drop=1,back=-9,front=12,elbow={5,-30},hand={12,-40},angle=300},
+ {lean=7,drop=3,back=-10,front=16,elbow={12,-27},hand={20,-25},angle=8},
+ {lean=8,drop=4,back=-10,front=16,elbow={15,-27},hand={22,-29},angle=56},
  {lean=2,drop=1,back=-8,front=10,elbow={10,-25},hand={14,-23},angle=40},
  {lean=0,drop=0,back=-5,front=6,elbow={6,-27},hand={12,-24},angle=48},
 }
@@ -146,8 +147,8 @@ local function effects(x,y,index,hit)
  elseif index==4 then
   c:path({{x+32,y-49},{x+40,y-42},{x+45,y-34}},"linen")
   if hit then
-   poly({{-1,-9},{2,-3},{7,-5},{4,0},{8,4},{2,3},{0,8},{-2,3},{-7,5},{-4,0},{-7,-4},{-2,-3}},"brass",x+42,y-25)
-   poly({{0,-6},{1,-1},{5,0},{1,1},{0,5},{-1,1},{-4,0},{-1,-1}},"linen_l",x+42,y-25)
+   poly({{-1,-9},{2,-3},{7,-5},{4,0},{8,4},{2,3},{0,8},{-2,3},{-7,5},{-4,0},{-7,-4},{-2,-3}},"brass",x+44,y-20)
+   poly({{0,-6},{1,-1},{5,0},{1,1},{0,5},{-1,1},{-4,0},{-1,-1}},"linen_l",x+44,y-20)
    c:line(x+49,y-36,x+52,y-39,"brass_l")
    c:line(x+49,y-17,x+52,y-15,"brass")
   end
@@ -168,8 +169,8 @@ text(238,27,"48 PX ADVENTURER - NATIVE 640 X 360", "linen")
 c:line(16,43,623,43,"iron_d")
 text(16,54,"HIT / TARGET IN REACH", "brass_l")
 text(390,54,"ONE SMALL SPARK + 50 MS HIT STOP", "linen")
-local names={"01 IDLE","02 ANTICIPATION","03 SWING","04 CONTACT","05 RECOVERY"}
-local times={"HOLD","100 MS","50 MS","90 MS","160 MS"}
+local names={"01 IDLE","02 ANTICIPATION","03 SWING","04 CONTACT","05 FOLLOW THROUGH"}
+local times={"HOLD","100 MS","40 MS","80 MS","60 MS"}
 for row=1,2 do
  local hit=row==1; local top=hit and 70 or 210; local floor=top+85
  if not hit then
@@ -178,18 +179,18 @@ for row=1,2 do
  end
  for i=1,5 do
   local left=16+(i-1)*124
-  c:fill(left,top,112,99,"pants_d")
-  c:fill(left,top+42,112,43,"iron_d")
-  c:line(left,top+41,left+111,top+41,"iron")
-  local ax=left+30
-  dummy(ax+(hit and 52 or 70),floor,hit and i>=4 and 3 or 0)
-  actor(ax,floor,i); effects(ax,floor,i,hit); ground(left,floor,112)
+  c:fill(left,top,118,99,"pants_d")
+  c:fill(left,top+42,118,43,"iron_d")
+  c:line(left,top+41,left+117,top+41,"iron")
+  local ax=left+36
+  dummy(ax+(hit and 52 or 70),floor,hit and i>=4 and (i==4 and 3 or 5) or 0)
+  actor(ax,floor,i); effects(ax,floor,i,hit); ground(left,floor,118)
   text(left,top+108,names[i],"linen_l")
-  text(left,top+118,(not hit and i==4) and "40 MS / AIR" or times[i],i==4 and "brass_l" or "linen_d")
+  text(left,top+118,(not hit and i==4) and "30 MS / AIR" or times[i],i==4 and "brass_l" or "linen_d")
  end
 end
 c:line(16,340,623,340,"iron_d")
-text(16,349,"VIOLET FIELD COAT / AUBURN HAIR / BRASS GUARD", "linen_d")
+text(16,349,"FULL RECOVERY + READY IN ATTACK.PNG", "linen_d")
 text(422,349,"HIT 400 MS / MISS 350 MS", "brass_l")
 s:duration(1000)
 return s
