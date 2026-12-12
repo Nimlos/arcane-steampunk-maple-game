@@ -35,7 +35,8 @@ The decisions so far live in [`vision.md`](vision.md).
       closed source and needs Nintendo's developer agreement. Check Switch 2 support.
 - [x] **Jobs.** The first playable's one job starts with a melee basic attack.
       Future jobs include ranged options. See [Jobs](vision.md#jobs) for advancement and skills.
-- [x] **Equipment on the character.** Every piece of gear changes how the character looks.
+- [x] **Equipment on the character.** The job sets the outfit and silhouette.
+      Weapons, colours, hair and accessories distinguish [individuals](vision.md#equipment).
       See [Layered character system](#layered-character-system).
 - [x] **Initial system design order.** Movement and world navigation, then combat,
       then progression. See the [systems index](design/README.md).
@@ -116,22 +117,22 @@ with one strong model and a render cap of 3 to 4 renders.
 - [ ] **Commit renders or rebuild them.** Pixelaite does not commit renders. For a game,
       proposed default: commit the packed sheets so the Go build does not need Python,
       and have CI check that a rebuild produces the same bytes.
-- [x] **Layered characters.** Every piece of gear changes how the character looks.
+- [x] **Layered characters.** Layer visible gear and personal details over the job outfit.
       See [Layered character system](#layered-character-system).
 - [ ] **Art budget.** About $0.55 per sprite adds up across hundreds of frames and assets.
       Estimate the asset count for the first playable.
 
 ### Layered character system
 
-**Decided:** Every piece of gear shows on the character. A character is a base body with
-gear layers drawn on top, put together at runtime. This is the largest piece of art work
-in the project, so it gets its own design before any character art.
+**Decided:** The job defines the outfit and silhouette. Combine the base body,
+job outfit and visible layers at runtime. Only equipment that changes the
+character's appearance needs art. See [Equipment](vision.md#equipment).
 
 #### How it fits together
 
 1. **Base body.** One body, split into parts that can sit in front of or behind gear:
    back arm, body, head, and front arm. Skin tone, face, and hair are layers too.
-2. **Animation set.** A fixed list of body animations that every piece of gear must
+2. **Animation set.** A fixed list of body animations that each visible item must
    support. For example: stand, walk, jump, climb (ladder and rope), crouch, attack
    (swing, stab, shoot, cast), take damage, and sit.
 3. **Anchors.** Each body frame defines named points such as `head`, `neck`, `navel`,
@@ -139,8 +140,8 @@ in the project, so it gets its own design before any character art.
    absolute pixels.
 4. **Layer order.** Each frame lists the draw order of body parts and gear slots. A sword
    can sit behind the body in one frame and in front of it in the next.
-5. **Gear slots.** For example: hat, face accessory, top, bottom, shoes, gloves, cape,
-   weapon, and off-hand. Decide whether a one-piece outfit replaces top and bottom.
+5. **Visible slots.** Show the weapon and selected accessories while keeping the
+   job's silhouette recognizable. The accessory list is open.
 
 #### Two kinds of gear
 
@@ -164,14 +165,14 @@ in the project, so it gets its own design before any character art.
 
 - [ ] **Compositing cost.** Drawing ten or more layers per character every frame adds up
       with many players and monsters on screen, especially on Switch. Proposed default:
-      composite each frame once when the equipment changes, cache the result, and draw the
+      composite each frame when the appearance changes, cache the result, and draw the
       cached image.
 - [ ] **Facing direction.** Flip horizontally for left-facing, and accept that asymmetric
       details (a holster on one hip) swap sides. Drawing both directions doubles the art.
 - [ ] **Weapon types and classes.** The weapon type picks the attack animation. Decide the
       weapon types early, because each one adds attack animations to the body.
-- [ ] **Multiplayer.** Other players send only their equipment IDs. Each client builds the
-      character from its own copy of the art.
+- [ ] **Multiplayer.** Which job, appearance and visible equipment data must clients
+      share to draw the same character?
 
 #### Questions to settle first
 
