@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, gitx, sandbox
+from . import artist, config, gitx, sandbox
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -165,17 +165,6 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     return out
 
 
-def codex_argv(role: Role, worktree: Path, card_dir: Path) -> list[str]:
-    """The Codex argv. Unused: its sandbox can read gh configs and reach any host."""
-    return [
-        "codex", "exec", "-m", role.model,
-        "-c", f"model_reasoning_effort={role.effort}",
-        "-c", "sandbox_workspace_write.network_access=true",
-        "--sandbox", "workspace-write", "--json",
-        "-C", str(worktree), "--add-dir", str(card_dir), "-",
-    ]
-
-
 def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
     """The argv that starts the role's runtime, sandboxed, reading the prompt from stdin.
 
@@ -192,8 +181,7 @@ def command(role: Role, worktree: Path, card_dir: Path) -> list[str]:
             "--add-dir", str(worker_dir(card_dir)),
         ]
     if role.runtime == "codex":
-        raise ValueError("codex workers are disabled until their sandbox denies credential "
-                         "reads and limits network")
+        raise ValueError("Codex requires the isolated artist launcher")
     raise ValueError(f"unknown runtime '{role.runtime}'")
 
 
@@ -308,17 +296,21 @@ def run_worker(
         cache.unlink()
     for sub in ("go-build", "mod", "gopath"):
         (cache / sub).mkdir(parents=True, exist_ok=True)
-    downloads = download_modules(worktree, card_dir)
+    downloads = "" if role.runtime == "codex" else download_modules(worktree, card_dir)
     result = outbox / out.name
-    prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     t0 = time.monotonic()
-    code, stdout, stderr = _run(
-        command(role, worktree, card_dir), prompt, worktree,
-        {**worker_env(os.environ, card_dir), **worker_go_env(card_dir)}, timeout,
-    )
+    if role.runtime == "codex":
+        code, stdout, stderr = artist.run(
+            role, kind, worktree, header, inputs, result, timeout, _run)
+    else:
+        prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
+        code, stdout, stderr = _run(
+            command(role, worktree, card_dir), prompt, worktree,
+            {**worker_env(os.environ, card_dir), **worker_go_env(card_dir)}, timeout,
+        )
     seconds = round(time.monotonic() - t0, 1)
     out.with_suffix(".run.log").write_text(
         f"{downloads}== stdout\n{stdout}\n== stderr\n{stderr}")

@@ -121,6 +121,16 @@ class LoopTest(unittest.TestCase):
     def state(self):
         return json.loads((self.card / "loop.json").read_text())
 
+    def test_artist_revises_then_passes_independent_review_and_verify(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS],
+                   review=["CHANGES", "PASS"], verify=["PASS"])
+        self.assertEqual(loop.run_loop(self.card, "artist", 3, s.deps()), "READY #7")
+        self.assertEqual([role for role, *_ in s.calls],
+                         ["artist", "artist-review", "artist", "artist-review", "artist-verify"])
+        self.assertIn(str(self.card / "round-1/review.md"), s.calls[2][3])
+        self.assertNotIn(str(self.card / "round-1/review.md"), s.calls[-1][3])
+        self.assertEqual(s.published, 1)
+
     def test_pass_first_round_publishes_and_writes_evidence(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
         line = self.loop(s)
