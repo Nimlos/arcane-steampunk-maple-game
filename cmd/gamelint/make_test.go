@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -34,16 +35,11 @@ func makeGamelint(t *testing.T, root string) (status int, stdout, stderr string)
 	return status, out.String(), errOut.String()
 }
 
-// jsonReport returns the gamelint report in make's stdout, which starts with
-// the echoed command line.
+// jsonReport parses make's stdout, which must be the gamelint report alone.
 func jsonReport(t *testing.T, out string) gamelint.Report {
 	t.Helper()
-	i := strings.Index(out, "{")
-	if i < 0 {
-		t.Fatalf("make stdout %q holds no JSON report", out)
-	}
 	var r gamelint.Report
-	if err := json.Unmarshal([]byte(out[i:]), &r); err != nil {
+	if err := json.Unmarshal([]byte(out), &r); err != nil {
 		t.Fatalf("make stdout %q: %v", out, err)
 	}
 	return r
@@ -60,6 +56,11 @@ func TestMakeGamelintFailsOnBrokenRuleAndPassesAfterRestore(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs go run through make")
 	}
+	// Only the make subprocess reads the Makefile, so read it here too: that ties
+	// go test's cached result to the file, and a changed Makefile reruns the test.
+	if _, err := os.ReadFile(filepath.Join(repoRoot, "Makefile")); err != nil {
+		t.Fatal(err)
+	}
 
 	status, out, errOut := makeGamelint(t, ".")
 	if status != 0 || !jsonReport(t, out).OK {
@@ -67,7 +68,7 @@ func TestMakeGamelintFailsOnBrokenRuleAndPassesAfterRestore(t *testing.T) {
 	}
 
 	root := copyData(t)
-	clean, err := os.ReadFile(repoRoot + "/" + gamelint.DefaultTuning)
+	clean, err := os.ReadFile(filepath.Join(repoRoot, gamelint.DefaultTuning))
 	if err != nil {
 		t.Fatal(err)
 	}

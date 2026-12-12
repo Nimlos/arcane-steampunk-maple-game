@@ -27,10 +27,11 @@ game:
 
 # `make check` is the full check while coding: every Go test, then gamelint. It
 # stops at the first failure and exits non-zero. `make gamelint` is the focused
-# check: gamelint alone, which prints its JSON report to stdout. Point it at
-# another copy of the data with `make gamelint GAMELINT_ROOT=<dir>`.
+# check: gamelint alone, which prints its JSON report to stdout. The echoed
+# command goes to stderr, so stdout is the report alone. Point it at another copy
+# of the data with `make gamelint GAMELINT_ROOT=<dir>`.
 GAMELINT_ROOT ?= .
-GAMELINT = @echo "go run ./cmd/gamelint -root $(GAMELINT_ROOT)"; \
+GAMELINT = @echo "go run ./cmd/gamelint -root $(GAMELINT_ROOT)" >&2; \
 	go run ./cmd/gamelint -root "$(GAMELINT_ROOT)" || { echo "gamelint: failed; the JSON report above lists each diagnostic" >&2; exit 1; }
 
 check:

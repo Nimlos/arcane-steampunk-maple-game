@@ -21,8 +21,12 @@ Or with make, from the repository root:
 | `make gamelint GAMELINT_ROOT=<dir>` | Gamelint on another copy of the data, such as a temporary broken one. |
 | `make check` | The full check: `go test ./...`, then gamelint. |
 
-Both targets print the JSON report to stdout and exit non-zero when a check fails,
-with a `gamelint: failed` line on stderr.
+`make gamelint` prints the JSON report alone to stdout, and the command it runs to
+stderr. When a check fails it exits non-zero and adds a `gamelint: failed` line to
+stderr, so use it to see the report for broken data. `make check` stops at the first
+failing step: when a Go test fails it exits non-zero in `go test`, with no report
+and no `gamelint: failed` line. The report and that line appear only once the Go
+tests pass.
 
 | Flag | Default | Meaning |
 |---|---|---|
