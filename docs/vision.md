@@ -22,6 +22,11 @@ familiar ground, fight monsters to gain levels and unlock skills, then return re
 to push farther into the world. You can also risk crossing a dangerous area. Beyond
 it, you might discover a hunting ground that suits your current level.
 
+**Decided:** People respect adventurers as heroes because they push the frontier
+forward. They explore dangerous territory and open routes that others can follow.
+
+**Open:** Could some adventurers later become villains?
+
 ## Exploration anti-goal
 
 **Decided:** The game fails the explorer fantasy if players always reach each area

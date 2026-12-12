@@ -26,6 +26,8 @@ The decisions so far live in [`vision.md`](vision.md).
       on completion. Players can explore ahead. See [Quests](vision.md#quests).
 - [x] **Player fantasy.** A [frontier explorer](vision.md#player-fantasy) can turn back
       to train or risk crossing a difficult area to find suitable hunting grounds beyond it.
+- [x] **Adventurers in society.** People respect [adventurers](vision.md#player-fantasy)
+      as heroes for opening new routes across the frontier.
 - [~] **Single player or multiplayer.** Plan for multiplayer. The kind is open, so build the
       simulation so it can later run on a server.
 - [x] **Target platforms.** Nintendo Switch first, PC for development and play.
