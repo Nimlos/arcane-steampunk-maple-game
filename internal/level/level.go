@@ -133,10 +133,43 @@ func (m *Map) MonstersIn(name string) []Monster {
 type Error struct {
 	// File is the name of the map file.
 	File string
-	Err  error
+	// Where is the place in the map, such as `layer "placements", object 7
+	// (spawn)`, or "" when the error is about the whole map.
+	Where string
+	// Err is the reason, without the file or the place.
+	Err error
 }
 
-func (e *Error) Error() string { return e.File + ": " + e.Err.Error() }
+func (e *Error) Error() string {
+	if e.Where == "" {
+		return e.File + ": " + e.Err.Error()
+	}
+	return e.File + ": " + e.Where + ": " + e.Err.Error()
+}
+
+// located is an error at a place in the map.
+type located struct {
+	where string
+	err   error
+}
+
+func (l *located) Error() string { return l.where + ": " + l.err.Error() }
+
+func (l *located) Unwrap() error { return l.err }
+
+func at(where string, err error) error { return &located{where: where, err: err} }
+
+// inLayer places err, which may already have a place, in the layer named name.
+func inLayer(name string, err error) error {
+	where := fmt.Sprintf("layer %q", name)
+	if l, ok := err.(*located); ok {
+		return at(where+", "+l.where, l.err)
+	}
+	return at(where, err)
+}
+
+// objectName names a placement object.
+func objectName(id int, kind string) string { return fmt.Sprintf("object %d (%s)", id, kind) }
 
 func (e *Error) Unwrap() error { return e.Err }
 
@@ -213,7 +246,11 @@ type tmjProperty struct {
 func Parse(name string, b []byte) (*Map, error) {
 	m, err := parse(b)
 	if err != nil {
-		return nil, &Error{File: name, Err: err}
+		e := &Error{File: name, Err: err}
+		if l, ok := err.(*located); ok {
+			e.Where, e.Err = l.where, l.err
+		}
+		return nil, e
 	}
 	m.File = name
 	return m, nil
@@ -261,10 +298,10 @@ func parse(b []byte) (*Map, error) {
 		return nil, fmt.Errorf("no object layer named %q", PlacementsLayer)
 	}
 	if err := m.readTerrain(terrain); err != nil {
-		return nil, fmt.Errorf("layer %q: %w", TerrainLayer, err)
+		return nil, inLayer(TerrainLayer, err)
 	}
 	if err := m.readPlacements(placements); err != nil {
-		return nil, fmt.Errorf("layer %q: %w", PlacementsLayer, err)
+		return nil, inLayer(PlacementsLayer, err)
 	}
 	return m, nil
 }
@@ -279,8 +316,9 @@ func (m *Map) readTerrain(l *tmjLayer) error {
 		return fmt.Errorf("compression is %q; set Tiled's tile layer format to CSV", l.Compression)
 	case l.Width != m.W || l.Height != m.H:
 		return fmt.Errorf("the layer is %dx%d tiles, want the map's %dx%d", l.Width, l.Height, m.W, m.H)
-	case len(l.Data) != m.W*m.H:
-		return fmt.Errorf("the layer has %d tiles, want %d", len(l.Data), m.W*m.H)
+	// Compare without multiplying: m.W*m.H can overflow. m.W is above 0.
+	case len(l.Data)%m.W != 0 || len(l.Data)/m.W != m.H:
+		return fmt.Errorf("the layer has %d tiles, want %dx%d", len(l.Data), m.W, m.H)
 	}
 	m.Solid = make([]bool, len(l.Data))
 	for i, gid := range l.Data {
@@ -299,49 +337,49 @@ func (m *Map) readPlacements(l *tmjLayer) error {
 		if kind == "" {
 			kind = o.Class
 		}
-		where := fmt.Sprintf("object %d (%s)", o.ID, kind)
+		where := objectName(o.ID, kind)
 		props, err := stringProps(o.Properties)
 		if err != nil {
-			return fmt.Errorf("%s: %w", where, err)
+			return at(where, err)
 		}
-		at := Point{X: int(o.X), Y: int(o.Y)}
-		if float64(at.X) != o.X || float64(at.Y) != o.Y || float64(int(o.Width)) != o.Width || float64(int(o.Height)) != o.Height {
-			return fmt.Errorf("%s: is not on whole pixels; turn on Snap to Pixels in Tiled", where)
+		pos := Point{X: int(o.X), Y: int(o.Y)}
+		if float64(pos.X) != o.X || float64(pos.Y) != o.Y || float64(int(o.Width)) != o.Width || float64(int(o.Height)) != o.Height {
+			return at(where, errors.New("is not on whole pixels; turn on Snap to Pixels in Tiled"))
 		}
 		switch kind {
 		case TypeSpawn, TypeMonster:
 			if !o.Point {
-				return fmt.Errorf("%s: is not a point object", where)
+				return at(where, errors.New("is not a point object"))
 			}
-			if !m.bounds().Contains(at) {
-				return fmt.Errorf("%s: at (%d, %d) is outside the map", where, at.X, at.Y)
+			if !m.bounds().Contains(pos) {
+				return at(where, fmt.Errorf("at (%d, %d) is outside the map", pos.X, pos.Y))
 			}
-			if m.solidPixel(at.X, at.Y-1) {
-				return fmt.Errorf("%s: at (%d, %d) is inside solid terrain", where, at.X, at.Y)
+			if m.solidPixel(pos.X, pos.Y-1) {
+				return at(where, fmt.Errorf("at (%d, %d) is inside solid terrain", pos.X, pos.Y))
 			}
 			if kind == TypeSpawn {
 				spawns++
-				m.Spawn = at
+				m.Spawn = pos
 				continue
 			}
 			if props["area"] == "" {
-				return fmt.Errorf("%s: has no \"area\" property", where)
+				return at(where, errors.New(`has no "area" property`))
 			}
-			m.Monsters = append(m.Monsters, Monster{ID: o.ID, At: at, Area: props["area"]})
+			m.Monsters = append(m.Monsters, Monster{ID: o.ID, At: pos, Area: props["area"]})
 		case TypeArea:
-			r := Rect{X: at.X, Y: at.Y, W: int(o.Width), H: int(o.Height)}
+			r := Rect{X: pos.X, Y: pos.Y, W: int(o.Width), H: int(o.Height)}
 			if o.Point || r.W <= 0 || r.H <= 0 {
-				return fmt.Errorf("%s: is not a rectangle", where)
+				return at(where, errors.New("is not a rectangle"))
 			}
 			if o.Name == "" {
-				return fmt.Errorf("%s: has no name", where)
+				return at(where, errors.New("has no name"))
 			}
 			if _, dup := m.Area(o.Name); dup {
-				return fmt.Errorf("%s: a second area is named %q", where, o.Name)
+				return at(where, fmt.Errorf("a second area is named %q", o.Name))
 			}
 			m.Areas = append(m.Areas, Area{Name: o.Name, Rect: r})
 		default:
-			return fmt.Errorf("%s: unknown type; want %s, %s, or %s", where, TypeSpawn, TypeMonster, TypeArea)
+			return at(where, fmt.Errorf("unknown type; want %s, %s, or %s", TypeSpawn, TypeMonster, TypeArea))
 		}
 	}
 	if spawns != 1 {
@@ -357,10 +395,10 @@ func (m *Map) readPlacements(l *tmjLayer) error {
 	for _, mo := range m.Monsters {
 		a, ok := m.Area(mo.Area)
 		if !ok {
-			return fmt.Errorf("object %d (%s): area %q is not on the map", mo.ID, TypeMonster, mo.Area)
+			return at(objectName(mo.ID, TypeMonster), fmt.Errorf("area %q is not on the map", mo.Area))
 		}
 		if !a.Rect.Contains(mo.At) {
-			return fmt.Errorf("object %d (%s): at (%d, %d) is outside its area %q", mo.ID, TypeMonster, mo.At.X, mo.At.Y, mo.Area)
+			return at(objectName(mo.ID, TypeMonster), fmt.Errorf("at (%d, %d) is outside its area %q", mo.At.X, mo.At.Y, mo.Area))
 		}
 	}
 	return nil

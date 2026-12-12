@@ -157,6 +157,14 @@ func TestBadMapsAreErrors(t *testing.T) {
 			l := layer(m, TerrainLayer)
 			l["data"] = l["data"].([]any)[1:]
 		}, "tiles, want"},
+		// 2^32 by 2^32 tiles multiply to 0 in an int, which matched the
+		// empty data and crashed at the spawn.
+		{"tile count overflows", func(m map[string]any) {
+			const huge = 4294967296
+			m["width"], m["height"], m["tilewidth"], m["tileheight"] = huge, huge, 1, 1
+			l := layer(m, TerrainLayer)
+			l["width"], l["height"], l["data"] = huge, huge, []any{}
+		}, "the layer has 0 tiles, want 4294967296x4294967296"},
 		{"unknown type", func(m map[string]any) { object(m, TypeSpawn)["type"] = "player" }, "unknown type"},
 		{"no spawn", func(m map[string]any) {
 			var keep []any
@@ -207,5 +215,35 @@ func TestClassNamesThePlacementType(t *testing.T) {
 	})
 	if err != nil {
 		t.Errorf("a map saved with \"class\" fails: %v", err)
+	}
+}
+
+// TestErrorsSayWhere checks that an error splits into the place in the map
+// and the reason, so a tool can report them apart.
+func TestErrorsSayWhere(t *testing.T) {
+	tests := []struct {
+		name   string
+		edit   func(m map[string]any)
+		where  string
+		reason string
+	}{
+		{"isometric", func(m map[string]any) { m["orientation"] = "isometric" }, "", `orientation is "isometric"`},
+		{"base64", func(m map[string]any) { layer(m, TerrainLayer)["encoding"] = "base64" }, `layer "terrain"`, `encoding is "base64"`},
+		{"spawn in terrain", func(m map[string]any) {
+			o := object(m, TypeSpawn)
+			o["id"], o["y"] = 41, 300
+		}, `layer "placements", object 41 (spawn)`, "at (136, 300) is inside solid terrain"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := edit(t, tt.edit)
+			var le *Error
+			if !errors.As(err, &le) {
+				t.Fatalf("got %v, want an *Error", err)
+			}
+			if le.Where != tt.where || !strings.HasPrefix(le.Err.Error(), tt.reason) {
+				t.Errorf("got where %q, reason %q; want %q, %q", le.Where, le.Err, tt.where, tt.reason)
+			}
+		})
 	}
 }

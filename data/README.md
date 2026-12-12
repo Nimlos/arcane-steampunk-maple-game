@@ -4,6 +4,10 @@ The game builds these files into its binary. Change one, then run the game
 again; `ARCANE_TUNING=data/tuning.json go run ./cmd/game` reads it from disk
 instead, and stops with an error that names the file when the file is invalid.
 
+After you change a file, run `go run ./cmd/gamelint` from the repository root. It
+checks both files without opening a window and writes every problem it finds, with
+where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
+
 ## tuning.json
 
 The box playtest's tuning. Every value is a whole number above zero, and an

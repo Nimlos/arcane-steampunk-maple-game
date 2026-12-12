@@ -1,0 +1,122 @@
+# gamelint
+
+`gamelint` checks the game's data files and writes one JSON report to stdout. It
+opens no window and needs no display or GPU, so agents and CI can run it anywhere Go
+runs. It reads the files with the game's own loaders, `internal/tuning` and
+`internal/level`, so it accepts exactly what the game accepts.
+
+## Run it
+
+From the repository root:
+
+```sh
+go run ./cmd/gamelint
+```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `-root` | `.` | The repository root. The file flags are relative to it. |
+| `-tuning` | `data/tuning.json` | The tuning file. |
+| `-map` | `data/maps/box-expedition.tmj` | The expedition's Tiled map. |
+
+The file flags take slash-separated paths inside `-root`, such as
+`-map maps/draft.tmj`; an absolute path or one with `..` is a usage error.
+
+| Exit status | Meaning |
+|---|---|
+| 0 | Every check passed. |
+| 1 | A check failed or was skipped. The report says which, and why. |
+| 2 | A flag or argument is wrong. A message goes to stderr, and stdout stays empty. |
+
+`go run` prints its own `exit status 1` line to stderr when gamelint exits 1. The
+report is only ever on stdout, so read stdout alone, for example with
+`go run ./cmd/gamelint > "$TMPDIR/lint.json"`.
+
+## The checks
+
+The checks run in this order. A check that needs another is skipped when that one
+failed or was skipped, and the report lists the needed checks under
+`skipped_because`. Every other check still runs, so one run reports every
+independent problem: a broken tuning file and a broken map give two diagnostics.
+
+| Rule | Needs | What it checks |
+|---|---|---|
+| `tuning.load` | | The tuning file loads: valid JSON, no unknown or missing key, every value a whole number above 0. |
+| `map.load` | | The map loads: the rules in `data/README.md`, such as one spawn and the three areas. |
+| `tuning.jump-lands` | `tuning.load` | `player.jump_speed` is a multiple of `player.gravity`, so a jump lands on the tick it reaches the ground. |
+| `map.spawn-room` | `tuning.load`, `map.load` | The map is at most 8388607 pixels a side, the most the simulation can measure; the body is no larger than the map; and the body, standing at the spawn, overlaps no solid tile and neither side wall. |
+
+A loader stops at the first problem in a file, so each `*.load` rule reports at
+most one problem per file. Fix it and run again to see the next.
+
+## The report
+
+The report is indented JSON with a final newline. Its keys always come in the same
+order, `checks` follows the order above, and `diagnostics` follows `checks`, so the
+same files always give the same bytes. `diagnostics` is `[]` when every check
+passes.
+
+Each diagnostic has:
+
+| Key | Meaning |
+|---|---|
+| `rule` | The rule that found the problem. |
+| `file` | The file, as given by the flag, relative to `-root`. |
+| `location` | Where in the file, when known: `line 3, column 22` for bad JSON in the tuning, a key such as `player.gravity`, a place in the map such as `layer "placements", object 4 (spawn)`, or `spawn at (136, 288)`. `""` when the problem is about the whole file. |
+| `reason` | What is wrong. |
+| `fix` | How to fix it. |
+
+A run with a broken value in the tuning and an unknown object class in the map:
+
+```json
+{
+  "ok": false,
+  "checks": [
+    {
+      "rule": "tuning.load",
+      "status": "fail"
+    },
+    {
+      "rule": "map.load",
+      "status": "fail"
+    },
+    {
+      "rule": "tuning.jump-lands",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load"
+      ]
+    },
+    {
+      "rule": "map.spawn-room",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load",
+        "map.load"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "rule": "tuning.load",
+      "file": "data/tuning.json",
+      "location": "player.gravity",
+      "reason": "is 0, want a whole number above 0",
+      "fix": "Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown."
+    },
+    {
+      "rule": "map.load",
+      "file": "data/maps/box-expedition.tmj",
+      "location": "layer \"placements\", object 4 (player)",
+      "reason": "unknown type; want spawn, monster, or area",
+      "fix": "Open the map in Tiled, fix the named layer or object, and save; data/README.md lists the map's rules."
+    }
+  ]
+}
+```
+
+## Add a check
+
+Add a `Check` to `Checks` in `internal/gamelint`: a rule ID, the rules it needs,
+and a function that returns its diagnostics. Put it after the checks it needs, and
+read loaded data from `Inputs` instead of loading a file again.
