@@ -2,7 +2,10 @@
 // commands, so the same commands always give the same state.
 package sim
 
-import "arcanesteampunk/internal/tuning"
+import (
+	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/tuning"
+)
 
 // TicksPerSecond is how many times a second the game steps the simulation.
 const TicksPerSecond = 60
@@ -10,14 +13,6 @@ const TicksPerSecond = 60
 // Unit is one pixel in the simulation's fixed-point lengths. Integers keep the
 // simulation identical on every machine.
 const Unit = 256
-
-// Lengths and positions are in units, speeds in units per tick.
-const (
-	// GroundWidth is the length of the flat ground, which starts at x = 0.
-	GroundWidth = 640 * Unit
-	// GroundY is the top of the ground. Y grows downward.
-	GroundY = 300 * Unit
-)
 
 // Body is the player's size and movement in simulation units, made from the
 // tuning data. A tuning speed in sub-pixels is already in units.
@@ -57,7 +52,7 @@ type Player struct {
 	X, Y int
 	// VY is the vertical speed. Negative is up.
 	VY int
-	// Grounded reports whether the player stands on the ground.
+	// Grounded reports whether the player stands on solid terrain.
 	Grounded bool
 }
 
@@ -66,17 +61,31 @@ type World struct {
 	Player Player
 	// Body is the player's size and movement, from the tuning data.
 	Body Body
+	// Map is the expedition's terrain and placements. Step never changes it.
+	Map *level.Map
+	// Respawns counts the times the player fell off the map and started again.
+	Respawns int
 
 	jumpWasDown bool
 }
 
-// New returns a world tuned by t, with the player standing in the middle of the
-// ground.
-func New(t tuning.Tuning) *World {
-	return &World{
-		Player: Player{X: GroundWidth / 2, Y: GroundY, Grounded: true},
-		Body:   NewBody(t.Player),
-	}
+// New returns a world tuned by t on the map m, with the player standing at the
+// map's spawn.
+func New(t tuning.Tuning, m *level.Map) *World {
+	w := &World{Body: NewBody(t.Player), Map: m}
+	w.spawn()
+	return w
+}
+
+// SpawnPoint is the map's spawn in units.
+func (w *World) SpawnPoint() (x, y int) {
+	return w.Map.Spawn.X * Unit, w.Map.Spawn.Y * Unit
+}
+
+func (w *World) spawn() {
+	x, y := w.SpawnPoint()
+	w.Player = Player{X: x, Y: y}
+	w.Player.Grounded = w.supported()
 }
 
 // Step runs one tick.
@@ -87,11 +96,15 @@ func (w *World) Step(c Command) {
 	p, b := &w.Player, w.Body
 	switch {
 	case c.Move < 0:
-		p.X = max(p.X-b.WalkSpeed, b.Width/2)
+		w.moveX(-b.WalkSpeed)
 	case c.Move > 0:
-		p.X = min(p.X+b.WalkSpeed, GroundWidth-b.Width/2)
+		w.moveX(b.WalkSpeed)
 	}
 
+	if p.Grounded && !w.supported() {
+		// Walked off an edge.
+		p.Grounded = false
+	}
 	if jumpPressed && p.Grounded {
 		p.VY = -b.JumpSpeed
 		p.Grounded = false
@@ -99,11 +112,135 @@ func (w *World) Step(c Command) {
 	if p.Grounded {
 		return
 	}
-	p.Y += p.VY
-	p.VY += b.Gravity
-	if p.Y >= GroundY {
-		p.Y = GroundY
-		p.VY = 0
-		p.Grounded = true
+	hit := w.moveY(p.VY)
+	if !hit && p.VY >= 0 && w.supported() {
+		// Came down exactly onto terrain.
+		p.Grounded, hit = true, true
 	}
+	if hit {
+		p.VY = 0
+	} else {
+		p.VY += b.Gravity
+	}
+	if p.Y-b.Height >= w.Map.PixelH()*Unit {
+		// Fell off the bottom of the map.
+		w.Respawns++
+		w.spawn()
+	}
+}
+
+// maxStep is the longest distance the player moves in one collision check. It
+// is under a tile, so the player never passes through one.
+func (w *World) maxStep() int { return w.tile() / 2 }
+
+func (w *World) tile() int { return w.Map.TileSize * Unit }
+
+// moveX moves the player dx units sideways, stopping at solid terrain or the
+// map's edge.
+func (w *World) moveX(dx int) {
+	p, b, t := &w.Player, w.Body, w.tile()
+	for dx != 0 {
+		d := clamp(dx, w.maxStep())
+		dx -= d
+		p.X += d
+		top, bottom := w.rows()
+		if d > 0 {
+			col := floorDiv(p.X+b.Width/2-1, t)
+			if w.solidColumn(col, top, bottom) {
+				p.X = col*t - b.Width/2
+				return
+			}
+		} else {
+			col := floorDiv(p.X-b.Width/2, t)
+			if w.solidColumn(col, top, bottom) {
+				p.X = (col+1)*t + b.Width/2
+				return
+			}
+		}
+	}
+}
+
+// moveY moves the player dy units up or down, stopping at solid terrain. It
+// reports whether the player hit terrain. Landing on terrain grounds them.
+func (w *World) moveY(dy int) bool {
+	p, b, t := &w.Player, w.Body, w.tile()
+	for dy != 0 {
+		d := clamp(dy, w.maxStep())
+		dy -= d
+		p.Y += d
+		left, right := w.cols()
+		if d > 0 {
+			row := floorDiv(p.Y-1, t)
+			if w.solidRow(row, left, right) {
+				p.Y = row * t
+				p.Grounded = true
+				return true
+			}
+		} else {
+			row := floorDiv(p.Y-b.Height, t)
+			if w.solidRow(row, left, right) {
+				p.Y = (row+1)*t + b.Height
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// supported reports whether solid terrain is right under the player's feet.
+func (w *World) supported() bool {
+	left, right := w.cols()
+	return w.Player.Y%w.tile() == 0 && w.solidRow(w.Player.Y/w.tile(), left, right)
+}
+
+// cols returns the first and last tile columns the player's body covers.
+func (w *World) cols() (left, right int) {
+	p, b, t := w.Player, w.Body, w.tile()
+	return floorDiv(p.X-b.Width/2, t), floorDiv(p.X+b.Width/2-1, t)
+}
+
+// rows returns the first and last tile rows the player's body covers.
+func (w *World) rows() (top, bottom int) {
+	p, b, t := w.Player, w.Body, w.tile()
+	return floorDiv(p.Y-b.Height, t), floorDiv(p.Y-1, t)
+}
+
+// solid reports whether the tile at (tx, ty) blocks the player. The map's
+// sides are walls; above and below it is open air.
+func (w *World) solid(tx, ty int) bool {
+	if tx < 0 || tx >= w.Map.W {
+		return true
+	}
+	return w.Map.SolidAt(tx, ty)
+}
+
+func (w *World) solidColumn(col, top, bottom int) bool {
+	for ty := top; ty <= bottom; ty++ {
+		if w.solid(col, ty) {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *World) solidRow(row, left, right int) bool {
+	for tx := left; tx <= right; tx++ {
+		if w.solid(tx, row) {
+			return true
+		}
+	}
+	return false
+}
+
+func clamp(v, limit int) int {
+	return max(-limit, min(v, limit))
+}
+
+// floorDiv divides a by b > 0, rounding toward minus infinity.
+func floorDiv(a, b int) int {
+	q := a / b
+	if a%b != 0 && a < 0 {
+		q--
+	}
+	return q
 }

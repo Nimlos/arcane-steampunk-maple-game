@@ -3,18 +3,28 @@ package sim
 import (
 	"testing"
 
+	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/tuning"
 )
 
-// newWorld returns a world tuned by the game's own tuning data, which the
-// scenarios run with.
+// newWorld returns a world tuned by the game's own tuning data on the game's own
+// map, which the scenarios run with.
 func newWorld(t *testing.T) *World {
 	t.Helper()
 	tu, err := tuning.Default()
 	if err != nil {
 		t.Fatal(err)
 	}
-	return New(tu)
+	return New(tu, expedition(t))
+}
+
+func expedition(t *testing.T) *level.Map {
+	t.Helper()
+	m, err := level.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
 }
 
 // Scenario timing: a jump peaks on jumpPeakTick, counted from the tick that
@@ -31,9 +41,10 @@ func jump(t *testing.T, w *World, hold, move int) (peak, peakTick, landTick int)
 	if !w.Player.Grounded {
 		t.Fatal("the player must start on the ground")
 	}
+	groundY := w.Player.Y
 	for tick := 1; tick <= 300; tick++ {
 		w.Step(Command{Move: move, Jump: tick <= hold})
-		if h := GroundY - w.Player.Y; h > peak {
+		if h := groundY - w.Player.Y; h > peak {
 			peak, peakTick = h, tick
 		}
 		if w.Player.Grounded {
@@ -118,15 +129,18 @@ func TestPlayerWalksBothWays(t *testing.T) {
 	}
 }
 
-func TestPlayerStaysOnTheGround(t *testing.T) {
-	for move, want := range map[int]int{-1: 0, 1: GroundWidth} {
+// TestTerrainStopsThePlayer walks into the expedition's left wall and into the
+// yard's crates.
+func TestTerrainStopsThePlayer(t *testing.T) {
+	const tile = 16 * Unit
+	for move, wallEdge := range map[int]int{-1: 1 * tile, 1: 22 * tile} {
 		w := newWorld(t)
-		want += -move * w.Body.Width / 2
+		want := wallEdge - move*w.Body.Width/2
 		for range 1000 {
 			w.Step(Command{Move: move})
 		}
-		if w.Player.X != want {
-			t.Errorf("move %d: stopped at %d, want %d", move, w.Player.X, want)
+		if w.Player.X != want || !w.Player.Grounded {
+			t.Errorf("move %d: stopped at %d (grounded %v), want %d on the ground", move, w.Player.X, w.Player.Grounded, want)
 		}
 	}
 }
@@ -139,7 +153,7 @@ func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := New(tu)
+	w := New(tu, expedition(t))
 	if want := (Body{Width: 10 * Unit, Height: 30 * Unit, WalkSpeed: 300, JumpSpeed: 1000, Gravity: 100}); w.Body != want {
 		t.Fatalf("body is %+v, want %+v", w.Body, want)
 	}
@@ -152,16 +166,16 @@ func TestPlayableUsesTuningFromJSON(t *testing.T) {
 
 	// A jump of speed 1000 under gravity 100 rises for 10 ticks, then falls for
 	// 10, so it peaks on tick 10 and lands on tick 21.
-	peak, peakTick, landTick := jump(t, New(tu), 1, 0)
+	peak, peakTick, landTick := jump(t, New(tu, expedition(t)), 1, 0)
 	if peak != 5500 || peakTick != 10 || landTick != 21 {
 		t.Errorf("jump peaks at %d on tick %d and lands on tick %d, want 5500, 10, 21", peak, peakTick, landTick)
 	}
 
-	w = New(tu)
+	w = New(tu, expedition(t))
 	for range 1000 {
 		w.Step(Command{Move: -1})
 	}
-	if w.Player.X != 5*Unit {
-		t.Errorf("stopped at %d at the left edge, want half the tuned width, %d", w.Player.X, 5*Unit)
+	if want := 16*Unit + 5*Unit; w.Player.X != want {
+		t.Errorf("stopped at %d at the left wall, want the wall plus half the tuned width, %d", w.Player.X, want)
 	}
 }
