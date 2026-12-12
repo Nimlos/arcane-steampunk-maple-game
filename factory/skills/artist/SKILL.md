@@ -29,6 +29,10 @@ and owner feedback. Keep the report concise and cite files instead of repeating 
   without arguments. Deliver each source and PNG together with timing notes in
   README.md. Never edit assets/concept or the golden set.
 
+The launcher commits only these files: asset.json, sprite.lua and render.png
+under assets/gear/<name> or assets/sprites/<name>, and <name>.lua, <name>.png and
+README.md under docs/art/studies/<name>/. It drops any other new file, so put
+notes, answers to review findings and timings in README.md or in your report.
 Use simple names with letters, digits, underscores or hyphens. No deletions.
 Write the bare first line DONE followed by paths, commands, visual findings and
 evidence for each criterion. If blocked, start with BLOCKED: reason and include

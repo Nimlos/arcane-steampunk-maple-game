@@ -31,7 +31,9 @@ queue, retries, checks, capture, PR and merge steps as for a coder.
 
 1. Codex draws in a scratch copy. On DONE the launcher commits only
    `asset.json`, `sprite.lua` and `render.png` under `assets/{sprites,gear}/<name>/`,
-   or Lua, PNG and README.md files under `docs/art/studies/<name>/`.
+   or Lua, PNG and README.md files under `docs/art/studies/<name>/`. It drops any
+   other new file and lists it in the report. A change to any other existing file,
+   or a deletion, blocks the round.
 2. After checks and capture pass, a separate Codex art reviewer inspects the
    actual images against the brief, style guide and golden references.
 3. On PASS a fresh Codex technical verifier checks the submitted images and
