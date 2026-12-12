@@ -22,6 +22,11 @@ familiar ground, fight monsters to gain levels and unlock skills, then return re
 to push farther into the world. You can also risk crossing a dangerous area. Beyond
 it, you might discover a hunting ground that suits your current level.
 
+**Decided:** People respect adventurers as heroes because they push the frontier
+forward. They explore dangerous territory and open routes that others can follow.
+
+**Open:** Could some adventurers later become villains?
+
 ## Exploration anti-goal
 
 **Decided:** The game fails the explorer fantasy if players always reach each area
@@ -106,8 +111,12 @@ without changing the engine.
 
 ## Equipment
 
-**Decided:** Every piece of gear changes how the character looks. Visible gear keeps
-the long grind interesting.
+**Decided:** A character's job defines their outfit and silhouette. Advancing to
+a new job changes their look. Two adventurers with the same job should be easy to
+recognize as peers and easy to tell apart by their weapons, colours, hair and
+accessories. Some equipment can affect stats without changing the character's look.
+
+**Open:** Which accessories show on the character and which colours players can change.
 
 The design lives in
 [Layered character system](pre-production.md#layered-character-system).
