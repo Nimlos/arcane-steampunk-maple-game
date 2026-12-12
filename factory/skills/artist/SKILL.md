@@ -16,6 +16,16 @@ files or runner internals. Batch related inspections and render commands.
 Compare the golden references and actual PNGs at 1×. Address carried findings
 and owner feedback. Keep the report concise and cite files instead of repeating notes.
 
+If the workspace already holds this card's deliverables, an earlier round made
+them: a blocked round's report lists them under "Kept by the launcher". Continue
+from them. Redraw only what findings or owner answers ask to change.
+
+Don't open a browser or the gallery. After the gate the factory plays every
+changed study and asset in the offline gallery at 1×, frame by frame with your
+Lua durations, and the verifier judges playback from that. For a brief that asks
+for gallery playback, give each sequence its own tag and durations in Lua and
+list the tags in README.md.
+
 - For an approved asset kind, draw under assets/gear/<name> or assets/sprites/<name>.
   Run <art> render <folder>, inspect render.png and preview.png, fix and repeat.
   Run <art> lint <folder>. Deliver asset.json, sprite.lua and render.png together.
@@ -36,4 +46,6 @@ notes, answers to review findings and timings in README.md or in your report.
 Use simple names with letters, digits, underscores or hyphens. No deletions.
 Write the bare first line DONE followed by paths, commands, visual findings and
 evidence for each criterion. If blocked, start with BLOCKED: reason and include
-## Questions for the owner with the smallest decision needed.
+## Questions for the owner with the smallest decision needed. Block only for a
+decision the owner must make. On BLOCKED the launcher still commits your finished
+deliverables, unreviewed, so the next round needn't draw them again.

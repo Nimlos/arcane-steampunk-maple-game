@@ -1,4 +1,5 @@
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -97,14 +98,122 @@ class ArtistTest(unittest.TestCase):
             self.assertTrue(gitx.is_clean(self.tree))
             self.assertEqual(gitx.head(self.tree), self.head)
 
-    def test_failed_or_blocked_worker_cannot_deliver(self):
+    def test_failed_worker_cannot_deliver(self):
         def draw(root):
             artist.write(root, {"assets/gear/hat/sprite.lua": b"partial"})
 
         self.assertIsNone(self.launch("artist", draw, "DONE", code=1).verdict)
-        self.assertEqual(self.launch("artist", draw, "BLOCKED: decision").verdict, "BLOCKED")
+        self.assertIsNone(self.launch("artist", draw, "", code=0).verdict)  # no verdict
         self.assertTrue(gitx.is_clean(self.tree))
         self.assertEqual(gitx.head(self.tree), self.head)
+
+    def test_blocked_run_keeps_its_valid_art_unverified(self):
+        """#59: the artist finished the art, then a later check blocked it, and the art was lost."""
+        study = "docs/art/studies/rendering/comparison"
+
+        def draw(root):
+            artist.write(root, {study + ".lua": b"lua", study + ".png": b"png",
+                                "docs/art/studies/rendering/README.md": b"notes",
+                                "docs/art/studies/rendering/review.md": b"scratch"})
+
+        r = self.launch("artist", draw, "BLOCKED: playback unverified\n\n## Questions for the owner\n\nq")
+        self.assertEqual(r.verdict, "BLOCKED")
+        head = gitx.head(self.tree)
+        self.assertNotEqual(head, self.head)
+        self.assertEqual(set(gitx.changed_paths(self.tree, self.head, head)),
+                         {study + ".lua", study + ".png", "docs/art/studies/rendering/README.md"})
+        self.assertIn("unverified", gitx.git(self.tree, "log", "-1", "--format=%s"))
+        self.assertTrue(gitx.is_clean(self.tree))
+        report = (self.card / "implement.md").read_text()
+        self.assertTrue(report.startswith("BLOCKED: playback unverified"))
+        self.assertIn("## Questions for the owner", report)
+        self.assertIn("## Kept by the launcher", report)
+        self.assertIn(f"- {study}.png\n", report)
+        self.assertIn("- docs/art/studies/rendering/review.md\n", report)  # dropped, listed
+
+        def resume(root):  # the next round's copy starts from the kept art
+            self.assertEqual((root / (study + ".png")).read_bytes(), b"png")
+            artist.write(root, {study + ".png": b"png2"})
+
+        self.assertEqual(self.launch("artist", resume, "DONE").verdict, "DONE")
+        self.assertEqual((self.tree / (study + ".png")).read_bytes(), b"png2")
+
+    def test_blocked_run_that_touched_the_art_lock_keeps_nothing(self):
+        def draw(root):
+            artist.write(root, {"assets/gear/hat/sprite.lua": b"hat"})
+            (root / "assets/palette.lua").write_text("edit")
+
+        r = self.launch("artist", draw, "BLOCKED: decision")
+        self.assertEqual(r.verdict, "BLOCKED")
+        self.assertEqual(gitx.head(self.tree), self.head)
+        self.assertTrue(gitx.is_clean(self.tree))
+        report = (self.card / "implement.md").read_text()
+        self.assertTrue(report.startswith("BLOCKED: decision"))
+        self.assertIn("Nothing: outside artist scope: assets/palette.lua", report)
+
+    def test_a_failed_commit_leaves_the_worktree_as_it_was(self):
+        def draw(root):
+            artist.write(root, {"assets/gear/hat/sprite.lua": b"hat"})
+
+        real = gitx.git
+
+        def git(cwd, *args, **kw):
+            if args[:1] == ("commit",):
+                raise subprocess.CalledProcessError(1, ["git", *args])
+            return real(cwd, *args, **kw)
+        with mock.patch.object(artist.gitx, "git", git):
+            r = self.launch("artist", draw, "BLOCKED: decision")
+        self.assertEqual(r.verdict, "BLOCKED")
+        self.assertIn("## Kept by the launcher\n\nNothing:", (self.card / "implement.md").read_text())
+        self.assertEqual(gitx.head(self.tree), self.head)
+        self.assertTrue(gitx.is_clean(self.tree))
+
+    def test_a_failed_write_leaves_the_worktree_as_it_was(self):
+        def draw(root):
+            artist.write(root, {"assets/gear/hat/sprite.lua": b"hat",
+                                "assets/gear/hat/render.png": b"png"})
+
+        real = artist.write
+
+        def write(root, data):
+            if root == self.tree:  # the import into the card worktree: half of it, then a full disk
+                name, blob = sorted(data.items())[0]
+                real(root, {name: blob})
+                raise OSError(28, "No space left on device")
+            return real(root, data)
+        with mock.patch.object(artist, "write", write):
+            r = self.launch("artist", draw, "BLOCKED: decision")
+        self.assertEqual(r.verdict, "BLOCKED")
+        self.assertIn("Nothing: [Errno 28]", (self.card / "implement.md").read_text())
+        self.assertEqual(gitx.head(self.tree), self.head)
+        self.assertTrue(gitx.is_clean(self.tree))
+
+    def test_reviewers_never_deliver_whatever_their_verdict(self):
+        def draw(root):
+            artist.write(root, {"assets/gear/hat/sprite.lua": b"hat"})
+
+        for name, verdict in (("artist-review", "BLOCKED: x"), ("artist-verify", "DONE")):
+            self.launch(name, draw, verdict)
+            self.assertEqual(gitx.head(self.tree), self.head)
+
+    def test_tools_get_a_writable_temp_folder_inside_the_workspace(self):
+        """#59: Playwright's mkdtemp in /tmp failed with EROFS inside the Codex sandbox."""
+        seen = {}
+
+        def draw(root):
+            seen["root"] = root
+            self.assertTrue((root / artist.SCRATCH).is_dir())
+            (root / artist.SCRATCH / "playwright-artifacts").mkdir()
+
+        self.assertEqual(self.launch("artist", draw, "DONE").verdict, "DONE")
+        self.assertEqual(gitx.head(self.tree), self.head)  # the temp folder is never imported
+
+    def test_command_points_tmpdir_into_the_workspace(self):
+        role = config.role(config.load(), "artist")
+        with mock.patch.object(artist.shutil, "which", return_value=sys.executable):
+            argv = artist.command(role, self.root / "studio", self.root / "report", self.main)
+        policy = next(a for a in argv if a.startswith("shell_environment_policy.set="))
+        self.assertIn(f'TMPDIR="{self.root / "studio" / artist.SCRATCH}"', policy)
 
     def test_patch_available_without_inlining_it(self):
         path = "docs/art/studies/test/pose"
@@ -117,6 +226,15 @@ class ArtistTest(unittest.TestCase):
         self.assertIn(path + ".png (640x360 px)", text)
         self.assertNotIn(lua.decode(), text)
         self.assertIn(lua.decode(), (self.root / "changes.diff").read_text())
+
+    def test_capture_summary_keeps_gallery_playback_for_the_verifier(self):
+        path = self.card / "capture.md"
+        path.write_text("CAPTURE: PASS\nPASS walk: /x/a.png\n"
+                        "PASS gallery docs/art/studies/s/a.png hit: 7 frames at 1x 640x360\n")
+        self.assertEqual(artist.card_input(path),
+                         "CAPTURE: PASS\nPASS gallery docs/art/studies/s/a.png hit: 7 frames at 1x 640x360")
+        path.write_text("CAPTURE: FAIL\nFAIL gallery x: frame 2 left before its 100 ms\n")
+        self.assertEqual(artist.card_input(path), path.read_text())
 
     def test_gate_summary_keeps_lint_and_full_failure(self):
         path = self.card / "checks.md"

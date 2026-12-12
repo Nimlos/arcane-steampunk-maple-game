@@ -1,5 +1,7 @@
 import unittest
 
+from lupa import lua54
+
 from artkit.assets import AssetError, find_assets
 from artkit.lua import ArtError, load_palette, load_skeleton, run_sprite
 
@@ -19,6 +21,25 @@ class LuaTest(TempRepoCase):
         with self.assertRaises(ArtError) as e:
             run_sprite(ctx, a.script)
         self.assertIn("sprites/bad/sprite.lua", str(e.exception))
+
+    def test_no_native_code_or_bytecode(self):
+        ctx = make_repo(self.tmp)
+        script = self.tmp / "probe.lua"
+        for body, error in (('package.loadlib("x", "*")', "loadlib"),
+                            ('assert(load(string.dump(function() end)))', "binary chunk"),
+                            ('require("no_such_c_module")', "no_such_c_module")):
+            with self.subTest(body=body):
+                script.write_text(body + "\n" + DOT)
+                with self.assertRaisesRegex(ArtError, error):
+                    run_sprite(ctx, script)
+        dump = lua54.LuaRuntime(encoding=None).eval("string.dump(function() return 1 end)")
+        (ctx.assets / "evil.lua").write_bytes(dump)  # a module that is really bytecode
+        script.write_text('require("evil")\n' + DOT)
+        with self.assertRaisesRegex(ArtError, "binary chunk"):
+            run_sprite(ctx, script)
+        script.write_text('assert(load("return math.pi")() > 3)\n'
+                          'assert(load("return x", "c", "t", {x = 2})() == 2)\n' + DOT)
+        run_sprite(ctx, script)  # source chunks still load, with and without an env
 
     def test_find_assets_skips_concept_and_reports_bad_json(self):
         ctx = make_repo(self.tmp)

@@ -49,6 +49,17 @@ def run_sprite(ctx: ArtContext, script: Path, seed: int | None = None) -> dict:
     # The two seed checks can run within one second. Keep clocks and file
     # input out of the drawing API so a render cannot depend on either.
     lua.execute("""
+        -- No native code and no bytecode: loadlib could dlopen any committed file, and a
+        -- binary chunk can corrupt the VM. Only Lua source from assets/ can be required.
+        local load_text, loadfile_text, searchpath = load, loadfile, package.searchpath
+        package.searchers = {package.searchers[1], function(name)
+            local path, err = searchpath(name, package.path)
+            if not path then return "\\n\\t" .. err end
+            return assert(loadfile_text(path, "t")), path
+        end}
+        -- Forward env only when given: an explicit nil env would leave the chunk no globals.
+        load = function(chunk, name, _, ...) return load_text(chunk, name, "t", ...) end
+        package.loadlib = nil
         os, io, python, debug, dofile, loadfile = nil, nil, nil, nil, nil, nil
         package.loaded.os, package.loaded.io, package.loaded.python, package.loaded.debug = nil, nil, nil, nil
         package.path, package.cpath = ASSETS_PATH, ""

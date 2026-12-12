@@ -16,6 +16,9 @@ ROLES = {"artist": "implement", "artist-review": "review", "artist-verify": "ver
 ASSET = re.compile(r"assets/(sprites|gear)/[a-zA-Z0-9_-]+/(asset\.json|sprite\.lua|render\.png)")
 STUDY = re.compile(r"docs/art/studies/[a-zA-Z0-9_-]+/([a-zA-Z0-9_-]+\.(lua|png)|README\.md)")
 ROOTS = ("assets", "docs/art/studies")
+# Codex makes / read-only but the workspace: tools that need a temp folder use this one,
+# inside the workspace. The launcher never imports it (it isn't under ROOTS).
+SCRATCH = ".tmp"
 
 
 def command(role: Role, root: Path, result: Path, main: Path) -> list[str]:
@@ -36,7 +39,8 @@ def command(role: Role, root: Path, result: Path, main: Path) -> list[str]:
         "-c", "permissions.factory_artist.filesystem={" + filesystem + "}",
         "-c", "permissions.factory_artist.network.enabled=false",
         "-c", 'web_search="disabled"', "-c", 'shell_environment_policy.inherit="none"',
-        "-c", 'shell_environment_policy.set={PATH="/usr/bin:/bin",PYTHONDONTWRITEBYTECODE="1"}',
+        "-c", "shell_environment_policy.set={"
+              f'PATH="/usr/bin:/bin",PYTHONDONTWRITEBYTECODE="1",TMPDIR={json.dumps(str(root / SCRATCH))}' + "}",
         "--disable", "apps", "--disable", "hooks", "--disable", "shell_snapshot",
         "--disable", "plugins", "--disable", "memories", "--disable", "multi_agent",
         "--json", "--output-last-message", str(result), "-",
@@ -72,8 +76,9 @@ def write(root: Path, data: dict[str, bytes]) -> None:
         path.write_bytes(blob)
 
 
-def collect(tree: Path, before: dict, after: dict) -> list[str]:
-    """Commit the artist's deliverables to tree; return the new files it dropped, sorted.
+def collect(tree: Path, before: dict, after: dict,
+            message: str = "Update art for the factory card") -> tuple[list[str], list[str]]:
+    """Commit the artist's deliverables to tree: (committed files, dropped new files), sorted.
 
     A new file outside ASSET and STUDY, such as notes, is dropped. A change to a file that
     already existed outside them, such as the art lock, blocks the whole delivery.
@@ -93,10 +98,48 @@ def collect(tree: Path, before: dict, after: dict) -> list[str]:
     if edits:
         if not gitx.is_clean(tree) or files(tree) != before:
             raise ValueError("worktree changed during the art run")
-        write(tree, edits)
-        gitx.git(tree, "add", "--", *edits)
-        gitx.git(tree, "commit", "-m", "Update art for the factory card", "--", *edits)
-    return sorted(dropped)
+        try:
+            write(tree, edits)
+            gitx.git(tree, "add", "--", *edits)
+            gitx.git(tree, "commit", "-m", message, "--", *edits)
+        except (OSError, subprocess.CalledProcessError):
+            # The tree was clean before the write, so this puts back exactly what was there.
+            gitx.git(tree, "reset", "-q", "--hard", "HEAD")
+            gitx.git(tree, "clean", "-fdq", "--", *ROOTS)
+            raise
+    return sorted(edits), sorted(dropped)
+
+
+def _list(heading: str, why: str, names: list[str]) -> str:
+    return f"\n\n## {heading}\n\n{why}\n\n" + "".join(f"- {name}\n" for name in names)
+
+
+def deliver(tree: Path, before: dict, root: Path, verdict: str, text: str) -> str:
+    """Commit the artist's files after DONE or BLOCKED and return the report with notes.
+
+    After BLOCKED the same checks apply, but nothing has been reviewed: the files are kept
+    as unverified work on the card branch, so the next round starts from them instead of
+    drawing them again. A launcher refusal there keeps nothing and leaves the artist's own
+    report in place; after DONE it raises.
+    """
+    blocked = verdict == "BLOCKED"
+    message = ("Keep unverified art from a blocked factory run" if blocked
+               else "Update art for the factory card")
+    try:
+        kept, dropped = collect(tree, before, files(root), message)
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        if not blocked:
+            raise
+        return text.rstrip("\n") + f"\n\n## Kept by the launcher\n\nNothing: {exc}\n"
+    text = text.rstrip("\n")
+    if blocked and kept:
+        text += _list("Kept by the launcher", "The run was blocked, so none of this is reviewed "
+                      "or verified. The files are committed to the card branch so the next "
+                      "round starts from them:", kept)
+    if dropped:
+        text += _list("Dropped by the launcher",
+                      "These files are not deliverables, so they were not committed:", dropped)
+    return text + "\n"
 
 
 def manifest(tree: Path, base: str, root: Path, snapshot: dict[str, bytes]) -> str:
@@ -121,7 +164,9 @@ def card_input(path: Path) -> str:
         return "\n".join(line for line in text.splitlines()
                          if line.startswith(("GATE:", "HEAD:", "art lint passed")))
     if path.name == "capture.md" and text.startswith("CAPTURE: PASS"):
-        return text.splitlines()[0]
+        # Game frame paths are useless in the art workspace; gallery playback is evidence.
+        return "\n".join(line for line in text.splitlines()
+                         if line.startswith(("CAPTURE:", "PASS gallery ")))
     return text
 
 
@@ -136,6 +181,7 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             root = Path(tmp).resolve() / "studio"
             before = files(tree)
             write(root, before)
+            (root / SCRATCH).mkdir()
             for name in ("docs/art/style-guide.md", "docs/vision.md"):
                 write(root, {name: (tree / name).read_bytes()})
             write(root, {"sprite.md": (main / ".claude/skills/sprite/SKILL.md").read_bytes(),
@@ -159,13 +205,9 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             if code == 0 and report.is_file() and report.stat().st_size <= 1024 * 1024:
                 text = report.read_text().replace(str(root) + "/", "")
                 first = text.partition("\n")[0].split()
-                if kind == "implement" and first and first[0].rstrip(":") == "DONE":
-                    dropped = collect(tree, before, files(root))
-                    if dropped:
-                        text = text.rstrip("\n") + (
-                            "\n\n## Dropped by the launcher\n\nThese files are not deliverables, "
-                            "so they were not committed:\n\n"
-                            + "".join(f"- {name}\n" for name in dropped))
+                verdict = first[0].rstrip(":") if first else ""
+                if kind == "implement" and verdict in ("DONE", "BLOCKED"):
+                    text = deliver(tree, before, root, verdict, text)
                 result.write_text(text)
             return code, stdout, stderr
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
