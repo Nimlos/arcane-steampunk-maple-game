@@ -76,7 +76,7 @@ def collect(tree: Path, before: dict, after: dict) -> None:
         raise ValueError("the artist deleted files")
     edits = {}
     for name, blob in after.items():
-        if before.get(name) == blob or name.endswith("/preview.png"):
+        if before.get(name) == blob or (name.startswith("assets/") and name.endswith("/preview.png")):
             continue
         if not (ASSET.fullmatch(name) or STUDY.fullmatch(name)):
             raise ValueError(f"outside artist scope: {name}")

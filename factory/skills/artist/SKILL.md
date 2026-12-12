@@ -18,10 +18,11 @@ carried findings and owner feedback. Choose the output the card requests.
   Run <art> render <folder>, inspect render.png and preview.png, fix and repeat.
   Run <art> lint <folder>. Deliver asset.json, sprite.lua and render.png together.
   The launcher discards preview.png.
-- For an isolated storyboard or study, use docs/art/studies/<name>/ with pixelaite
-  Lua sources, PNGs and README.md. Supply reproducible render instructions and
-  timings where applicable. Use the supplied runner's artkit and pixelaite modules
-  in scratch space as needed. Never edit assets/concept or the golden set.
+- For a study use docs/art/studies/<name>/. Each Lua file returns a Pixelaite
+  sprite. Run <art> study <path>.lua to create <path>.png. Frames are laid out
+  left to right at 1× in layer creation order. Inspect the PNG and run <art> lint
+  without arguments. Deliver each source and PNG together with timing notes in
+  README.md. Never edit assets/concept or the golden set.
 
 Use simple names with letters, digits, underscores or hyphens. No deletions.
 Write the bare first line DONE followed by paths, commands, visual findings and

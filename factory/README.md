@@ -44,6 +44,27 @@ and verification workspaces are discarded. See the ArtistLoop view in
 [Structurizr](../docs/architecture/workspace.dsl). Keep game integration on a
 separate coder card with an issue dependency on the artist card.
 
+### Reproducing a storyboard
+
+Each study PNG has a Lua source with the same base name. For example, from
+the main checkout, render a study and check all art with these commands.
+
+```sh
+.venv/bin/python tools/art/art.py study docs/art/studies/sweep/impact.lua
+.venv/bin/python tools/art/art.py lint
+```
+
+Return a Pixelaite sprite from each source. Frames are composited in layer
+creation order and laid out left to right at native scale. Keep timing notes
+in README.md. Full lint renders each study twice with different random seeds
+and compares RGBA pixels and dimensions against the committed PNG. It fails
+on missing sources, missing images, divergent renders and stale images.
+The same comparison covers pixel concepts with sprite.lua and render.png
+under assets/concept. Watercolour paint.js sheets and auxiliary previews
+stay separate. Asset-specific lint still checks only the requested assets.
+Use the palette and skeleton modules from assets. Drawing scripts should
+never use the clock, file I/O or environment variables.
+
 ## How the agents interact
 
 The agents never talk to each other directly. The owner approves work on the project

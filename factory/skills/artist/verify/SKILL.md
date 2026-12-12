@@ -12,8 +12,9 @@ a passing game capture as proof of the artwork.
 For assets run <art> lint <folder> before rendering. Preserve the submitted PNG
 in scratch space, run <art> render <folder> and compare the pixels and dimensions.
 Inspect the comparison sheet, frame alignment and anchors as applicable. For an
-isolated study reproduce the PNGs from its Lua sources in scratch space, compare
-them with the submission and check the requested framing, poses and timing notes.
+isolated study run <art> lint without arguments before changing anything.
+Preserve the submitted PNGs, run <art> study <path>.lua for each source and
+compare with the submission. Check the requested framing, poses and timing notes.
 View the actual images. Never repair defects during verification.
 
 Start with PASS only when all criteria have evidence, FAIL: reason for a defect

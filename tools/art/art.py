@@ -3,6 +3,7 @@
 
 Usage:
   art.py render <asset-dir>                 write render.png and preview.png
+  art.py study <study.lua>                  render a storyboard or study beside its source
   art.py lint [<asset-dir>...]              check every asset (or the given ones); writes nothing
   art.py preview <asset-dir> --out <file>   write only the comparison sheet, to <file>
   art.py concept <concept-dir>              render a watercolor concept sheet
@@ -27,6 +28,7 @@ from artkit.context import ArtContext  # noqa: E402
 from artkit.images import asset_frames, strip  # noqa: E402
 from artkit.lint import lint_all, select_assets  # noqa: E402
 from artkit.lua import ArtError, run_sprite  # noqa: E402
+from artkit.studies import render_study, study_pairs  # noqa: E402
 from artkit.sheets import comparison_sheet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,11 +59,25 @@ def cmd_preview(ctx: ArtContext, args) -> int:
     return 0
 
 
+def cmd_study(ctx: ArtContext, args) -> int:
+    source = Path(args.source).resolve()
+    if (source.suffix != ".lua" or not source.is_file()
+            or not source.is_relative_to(ctx.root / "docs/art/studies")):
+        raise ArtError("give a .lua file under docs/art/studies/")
+    png = source.with_suffix(".png")
+    if png.is_symlink():
+        raise ArtError(f"refusing to write through {png}")
+    render_study(ctx, source).save(png)
+    print(f"rendered {png}")
+    return 0
+
+
 def cmd_lint(ctx: ArtContext, args) -> int:
     only = [Path(p) for p in args.assets] or None
     assets, missing = select_assets(ctx, only)
     count = len(assets)
-    if count == 0 and not missing:
+    studies = len(study_pairs(ctx)) if only is None else 0
+    if count == 0 and not missing and not studies:
         print("no art assets")
         return 0
     findings = lint_all(ctx, only)
@@ -70,7 +86,8 @@ def cmd_lint(ctx: ArtContext, args) -> int:
     if findings:
         print(f"art lint failed: {len(findings)} finding(s)")
         return 1
-    print(f"art lint passed ({count} assets)")
+    extra = f", {studies} studies" if studies else ""
+    print(f"art lint passed ({count} assets{extra})")
     return 0
 
 
@@ -87,6 +104,9 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("render")
     p.add_argument("asset")
     p.set_defaults(fn=cmd_render)
+    p = sub.add_parser("study")
+    p.add_argument("source")
+    p.set_defaults(fn=cmd_study)
     p = sub.add_parser("preview")
     p.add_argument("asset")
     p.add_argument("--out", required=True)
