@@ -72,6 +72,23 @@ class ArtistTest(unittest.TestCase):
             self.assertTrue(gitx.is_clean(self.tree))
             self.assertEqual(gitx.head(self.tree), head)
 
+    def test_drops_new_files_it_does_not_import_and_says_so(self):
+        study = "docs/art/studies/wave/frame-1.png"
+        notes = "docs/art/studies/wave/review.md"
+        extra = "assets/gear/hat/notes.txt"
+
+        def draw(root):
+            artist.write(root, {study: b"frame", notes: b"notes", extra: b"x"})
+
+        r = self.launch("artist", draw, "DONE\n\nreport")
+        self.assertEqual(r.verdict, "DONE")
+        self.assertEqual(set(gitx.changed_paths(self.tree, self.head, gitx.head(self.tree))),
+                         {study})
+        self.assertTrue(gitx.is_clean(self.tree))
+        report = (self.card / "implement.md").read_text()
+        self.assertIn("## Dropped by the launcher", report)
+        self.assertIn(f"- {extra}\n- {notes}\n", report)
+
     def test_rejects_art_lock_and_symlink_before_import(self):
         for change in (lambda d: (d / "assets/palette.lua").write_text("edit"),
                        lambda d: (d / "assets/gear").symlink_to(self.main),

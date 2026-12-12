@@ -72,15 +72,23 @@ def write(root: Path, data: dict[str, bytes]) -> None:
         path.write_bytes(blob)
 
 
-def collect(tree: Path, before: dict, after: dict) -> None:
+def collect(tree: Path, before: dict, after: dict) -> list[str]:
+    """Commit the artist's deliverables to tree; return the new files it dropped, sorted.
+
+    A new file outside ASSET and STUDY, such as notes, is dropped. A change to a file that
+    already existed outside them, such as the art lock, blocks the whole delivery.
+    """
     if before.keys() - after.keys():
         raise ValueError("the artist deleted files")
-    edits = {}
+    edits, dropped = {}, []
     for name, blob in after.items():
         if before.get(name) == blob or (name.startswith("assets/") and name.endswith("/preview.png")):
             continue
         if not (ASSET.fullmatch(name) or STUDY.fullmatch(name)):
-            raise ValueError(f"outside artist scope: {name}")
+            if name in before:
+                raise ValueError(f"outside artist scope: {name}")
+            dropped.append(name)
+            continue
         edits[name] = blob
     if edits:
         if not gitx.is_clean(tree) or files(tree) != before:
@@ -88,6 +96,7 @@ def collect(tree: Path, before: dict, after: dict) -> None:
         write(tree, edits)
         gitx.git(tree, "add", "--", *edits)
         gitx.git(tree, "commit", "-m", "Update art for the factory card", "--", *edits)
+    return sorted(dropped)
 
 
 def manifest(tree: Path, base: str, root: Path, snapshot: dict[str, bytes]) -> str:
@@ -151,7 +160,12 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 text = report.read_text().replace(str(root) + "/", "")
                 first = text.partition("\n")[0].split()
                 if kind == "implement" and first and first[0].rstrip(":") == "DONE":
-                    collect(tree, before, files(root))
+                    dropped = collect(tree, before, files(root))
+                    if dropped:
+                        text = text.rstrip("\n") + (
+                            "\n\n## Dropped by the launcher\n\nThese files are not deliverables, "
+                            "so they were not committed:\n\n"
+                            + "".join(f"- {name}\n" for name in dropped))
                 result.write_text(text)
             return code, stdout, stderr
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
