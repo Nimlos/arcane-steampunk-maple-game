@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, gitx, questions, rules, sandbox
+from . import codex_usage, config, gitx, questions, rules, sandbox
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -355,7 +355,12 @@ def queue(gh: GitHub, cfg: dict) -> list[str]:
         if status not in rules.STATUSES:
             lines.append(f"skip  {c.number}  {status}  unknown status")
             continue
-        line = rules.classify(gather(gh, cfg, c.number, in_progress=in_progress, card=c))
+        facts = gather(gh, cfg, c.number, in_progress=in_progress, card=c)
+        line = rules.classify(facts)
+        if line and line.action in ("start", "resume", "feedback") and facts.implementer == "artist":
+            reason = codex_usage.waiting(config.JOBS)
+            if reason:
+                line = rules.QueueLine("hold", c.number, status, reason)
         if line and line.action in ("feedback", "hold") and status == "Needs human" \
                 and read_card(c.number) is None:
             line = rules.QueueLine("refuse", c.number, status, NEVER_PICKED_UP)

@@ -72,6 +72,23 @@ class ArtistTest(unittest.TestCase):
             self.assertTrue(gitx.is_clean(self.tree))
             self.assertEqual(gitx.head(self.tree), head)
 
+    def test_drops_new_files_it_does_not_import_and_says_so(self):
+        study = "docs/art/studies/wave/frame-1.png"
+        notes = "docs/art/studies/wave/review.md"
+        extra = "assets/gear/hat/notes.txt"
+
+        def draw(root):
+            artist.write(root, {study: b"frame", notes: b"notes", extra: b"x"})
+
+        r = self.launch("artist", draw, "DONE\n\nreport")
+        self.assertEqual(r.verdict, "DONE")
+        self.assertEqual(set(gitx.changed_paths(self.tree, self.head, gitx.head(self.tree))),
+                         {study})
+        self.assertTrue(gitx.is_clean(self.tree))
+        report = (self.card / "implement.md").read_text()
+        self.assertIn("## Dropped by the launcher", report)
+        self.assertIn(f"- {extra}\n- {notes}\n", report)
+
     def test_rejects_art_lock_and_symlink_before_import(self):
         for change in (lambda d: (d / "assets/palette.lua").write_text("edit"),
                        lambda d: (d / "assets/gear").symlink_to(self.main),
@@ -88,3 +105,22 @@ class ArtistTest(unittest.TestCase):
         self.assertEqual(self.launch("artist", draw, "BLOCKED: decision").verdict, "BLOCKED")
         self.assertTrue(gitx.is_clean(self.tree))
         self.assertEqual(gitx.head(self.tree), self.head)
+
+    def test_patch_available_without_inlining_it(self):
+        path = "docs/art/studies/test/pose"
+        lua = b"unique line in a long script"
+        header = b"\x89PNG\r\n\x1a\n" + bytes(8) + bytes.fromhex("0000028000000168")
+        artist.write(self.tree, {path + ".lua": lua, path + ".png": header})
+        gitx.git(self.tree, "add", "docs")
+        gitx.git(self.tree, "commit", "-m", "study")
+        text = artist.manifest(self.tree, self.head, self.root, artist.files(self.tree))
+        self.assertIn(path + ".png (640x360 px)", text)
+        self.assertNotIn(lua.decode(), text)
+        self.assertIn(lua.decode(), (self.root / "changes.diff").read_text())
+
+    def test_gate_summary_keeps_lint_and_full_failure(self):
+        path = self.card / "checks.md"
+        path.write_text("GATE: PASS\nHEAD: abc\nverbose build\nart lint passed (4 assets)")
+        self.assertEqual(artist.card_input(path), "GATE: PASS\nHEAD: abc\nart lint passed (4 assets)")
+        path.write_text("GATE: FAIL\nfull diagnostics")
+        self.assertEqual(artist.card_input(path), path.read_text())

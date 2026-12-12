@@ -69,6 +69,11 @@ Read its last line and act:
 | `WAITING: <what>` | nothing until the next check |
 | `run: <error>` on stderr and a non-zero exit, with no status line | the `needs-human` row with the error as the reason |
 
+When Codex reports a usage limit, keep the card In progress. Follow the
+queue's hold until it changes to resume. Never restart the card to clear a
+quota wait. For an older artist-review failure, owner feedback of exactly
+`retry review` asks the factory to start with the existing artwork.
+
 The last row has two exceptions. If the error says the card is already running
 or was never picked up, do nothing and tell the owner.
 

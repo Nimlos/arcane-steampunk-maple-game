@@ -1,11 +1,13 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game
+.PHONY: factory up game check gamelint
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "usage: make factory up    start the PM session"
 	@echo "       make game          start the game"
+	@echo "       make check         run the Go tests and gamelint"
+	@echo "       make gamelint      run gamelint alone"
 else
 	@:
 endif
@@ -22,3 +24,19 @@ up:
 
 game:
 	@go run ./cmd/game
+
+# `make check` is the full check while coding: every Go test, then gamelint. It
+# stops at the first failure and exits non-zero. `make gamelint` is the focused
+# check: gamelint alone, which prints its JSON report to stdout. The echoed
+# command goes to stderr, so stdout is the report alone. Point it at another copy
+# of the data with `make gamelint GAMELINT_ROOT=<dir>`.
+GAMELINT_ROOT ?= .
+GAMELINT = @echo "go run ./cmd/gamelint -root $(GAMELINT_ROOT)" >&2; \
+	go run ./cmd/gamelint -root "$(GAMELINT_ROOT)" || { echo "gamelint: failed; the JSON report above lists each diagnostic" >&2; exit 1; }
+
+check:
+	go test ./...
+	$(GAMELINT)
+
+gamelint:
+	$(GAMELINT)

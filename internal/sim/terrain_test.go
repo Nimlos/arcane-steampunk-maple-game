@@ -222,6 +222,38 @@ func TestStuckWhenTheBodyOverlapsTerrain(t *testing.T) {
 	}
 }
 
+// TestOverlapNamesTheBlockingTile checks that Overlap names the first tile,
+// from the top and the left, that the body at the spawn overlaps, and that
+// Bounds gives the body's edges.
+func TestOverlapNamesTheBlockingTile(t *testing.T) {
+	tests := []struct {
+		name   string
+		rows   []string
+		tx, ty int
+		ok     bool
+	}{
+		{"open", []string{"....", "....", "....", ".S..", "####"}, 0, 0, false},
+		{"low ceiling", []string{"....", ".#..", "....", ".S..", "####"}, 1, 1, true},
+		{"two tiles, the higher first", []string{"....", "..#.", "#...", ".S..", "####"}, 2, 1, true},
+		{"left side wall", []string{"....", "....", "....", "S...", "####"}, -1, 1, true},
+		{"right side wall", []string{"....", "....", "....", "...S", "####"}, 4, 1, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tx, ty, ok := gridWorld(t, tt.rows...).Overlap()
+			if tx != tt.tx || ty != tt.ty || ok != tt.ok {
+				t.Errorf("Overlap is (%d, %d, %v), want (%d, %d, %v)", tx, ty, ok, tt.tx, tt.ty, tt.ok)
+			}
+		})
+	}
+	w := newWorld(t)
+	l, top, r, b := w.Bounds()
+	x, y := w.SpawnPoint()
+	if l != x-w.Body.Width/2 || r != x+w.Body.Width/2 || top != y-w.Body.Height || b != y {
+		t.Errorf("Bounds is (%d, %d, %d, %d) for a body at (%d, %d)", l, top, r, b, x, y)
+	}
+}
+
 // edited returns a copy of the expedition map with the tiles in columns
 // left to right of rows top to bottom set to solid.
 func edited(t *testing.T, solid bool, left, right, top, bottom int) *level.Map {

@@ -252,6 +252,25 @@ class GuardSnapshotTest(unittest.TestCase):
                       gitx.git(self.repo, "config", "--list", "--local"))  # git wrote it
         self.assertEqual(gitx.guard_changes(guard), [])
 
+    def test_guard_changes_ignore_push_u_retargeting_another_branch(self):
+        gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
+        gitx.git(self.repo, "config", "branch.topic.remote", "origin")
+        gitx.git(self.repo, "config", "branch.topic.merge", "refs/heads/main")
+        guard = self.baseline()
+        gitx.git(self.repo, "config", "branch.topic.merge", "refs/heads/topic")  # push -u
+        gitx.git(self.repo, "config", "branch.topic.remote", ".")
+        self.assertEqual(gitx.guard_changes(guard), [])
+
+    def test_guard_changes_see_main_tracking_added_or_removed(self):
+        gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
+        config = str(gitx.git_dirs(self.repo)[1] / "config")
+        guard = self.baseline()
+        gitx.git(self.repo, "config", "branch.main.merge", "refs/heads/factory/9-x")
+        self.assertEqual(gitx.guard_changes(guard), [config + "\0branch.main.merge"])
+        guard = self.baseline()
+        gitx.git(self.repo, "config", "--unset", "branch.main.merge")
+        self.assertEqual(gitx.guard_changes(guard), [config + "\0branch.main.merge"])
+
     def test_guard_changes_see_a_baseline_tracking_key_change(self):
         gitx.git(self.repo, "remote", "add", "origin", "https://example.invalid/r.git")
         gitx.git(self.repo, "config", "branch.main.remote", "origin")

@@ -79,10 +79,11 @@ def _hash_file(path: Path) -> str:
 
 
 # Branch keys that `git worktree add -b x origin/main`, `git branch --track` and
-# `git push -u` write to the shared config. Any session in the repo writes them, so the
-# guard lets a session add or drop them. One that existed at baseline must not change:
-# the owner's `git pull` on main follows branch.main.merge.
+# `git push -u` write to the shared config. Any session in the repo adds, changes or drops
+# them for its own branch, so the guard ignores them, except for PROTECTED_BRANCHES: the
+# owner's `git pull` on main follows branch.main.merge.
 TRACKING_KEYS = ("remote", "merge")
+PROTECTED_BRANCHES = ("main",)
 # Joins a config path and a key in a snapshot. No file path holds a NUL.
 KEY_SEP = "\0"
 
@@ -114,7 +115,7 @@ def _hash_config(path: Path) -> dict[str, str]:
     The file's own entry hashes its mode and every config entry except the tracking keys:
     branch.<name>.remote when the remote is "." or a remote the file defines, and
     branch.<name>.merge. Each branch's tracking keys get their own entry, keyed
-    "<path>\\0<key>", which guard_changes lets appear or go but never change. A file git
+    "<path>\\0<key>", which guard_changes checks only for PROTECTED_BRANCHES. A file git
     can't read, or a link, gets only its _hash_file entry, so any change to it counts.
     """
     raw = _hash_file(path)
@@ -241,9 +242,14 @@ def guard_changes(guard_file: Path) -> list[str]:
     config = str(Path(base["common_dir"]) / "config")
     if ":config:" not in before.get(config, ":config:") and config in now:
         now[config] = _hash_file(Path(config))  # a baseline from before _hash_config
-    # A tracking key may appear or go (other sessions add and delete branches), not change.
     return sorted(p for p in before.keys() | now.keys() if before.get(p) != now.get(p)
-                  and not (KEY_SEP in p and (p not in before or p not in now)))
+                  and (KEY_SEP not in p or _tracked_branch(p) in PROTECTED_BRANCHES))
+
+
+def _tracked_branch(entry: str) -> str:
+    """The branch of a "<config>\\0branch.<name>.<key>" snapshot entry."""
+    key = entry.partition(KEY_SEP)[2]
+    return key.partition(".")[2].rpartition(".")[0]
 
 
 def pin_from_guard(guard_file: Path) -> None:

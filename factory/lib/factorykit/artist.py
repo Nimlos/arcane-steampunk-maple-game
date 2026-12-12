@@ -4,6 +4,7 @@ import re
 import shlex
 import shutil
 import stat
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -71,15 +72,23 @@ def write(root: Path, data: dict[str, bytes]) -> None:
         path.write_bytes(blob)
 
 
-def collect(tree: Path, before: dict, after: dict) -> None:
+def collect(tree: Path, before: dict, after: dict) -> list[str]:
+    """Commit the artist's deliverables to tree; return the new files it dropped, sorted.
+
+    A new file outside ASSET and STUDY, such as notes, is dropped. A change to a file that
+    already existed outside them, such as the art lock, blocks the whole delivery.
+    """
     if before.keys() - after.keys():
         raise ValueError("the artist deleted files")
-    edits = {}
+    edits, dropped = {}, []
     for name, blob in after.items():
         if before.get(name) == blob or (name.startswith("assets/") and name.endswith("/preview.png")):
             continue
         if not (ASSET.fullmatch(name) or STUDY.fullmatch(name)):
-            raise ValueError(f"outside artist scope: {name}")
+            if name in before:
+                raise ValueError(f"outside artist scope: {name}")
+            dropped.append(name)
+            continue
         edits[name] = blob
     if edits:
         if not gitx.is_clean(tree) or files(tree) != before:
@@ -87,6 +96,33 @@ def collect(tree: Path, before: dict, after: dict) -> None:
         write(tree, edits)
         gitx.git(tree, "add", "--", *edits)
         gitx.git(tree, "commit", "-m", "Update art for the factory card", "--", *edits)
+    return sorted(dropped)
+
+
+def manifest(tree: Path, base: str, root: Path, snapshot: dict[str, bytes]) -> str:
+    """Expose the patch on demand, with PNG dimensions in the short initial prompt."""
+    paths = gitx.changed_paths(tree, base, "HEAD")
+    patch = gitx.git(tree, "diff", base + "...HEAD", "--", "*.lua", "*.json", "*.md")
+    (root / "changes.diff").write_text(patch)
+    lines = ["Changed files (inspect changes.diff selectively for source details):"]
+    for path in paths:
+        data = snapshot.get(path, b"")
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+            width, height = struct.unpack_from(">II", data, 16)
+            path += f" ({width}x{height} px)"
+        lines.append(path)
+    return "\n".join(lines)
+
+
+def card_input(path: Path) -> str:
+    """Keep passing build logs out of the model context. Preserve all failure details."""
+    text = path.read_text()
+    if path.name == "checks.md" and text.startswith("GATE: PASS"):
+        return "\n".join(line for line in text.splitlines()
+                         if line.startswith(("GATE:", "HEAD:", "art lint passed")))
+    if path.name == "capture.md" and text.startswith("CAPTURE: PASS"):
+        return text.splitlines()[0]
+    return text
 
 
 def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
@@ -113,10 +149,8 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                       "Cite relative paths only. Scratch PNGs and absolute paths expire after this run.",
                       "Card data follows.", json.dumps({k: v for k, v in header.items() if k != "Worktree"})]
             if kind != "implement":
-                prompt.append(gitx.git(tree, "diff", "--stat", header["Base"] + "...HEAD"))
-                prompt.append(gitx.git(tree, "diff", header["Base"] + "...HEAD", "--",
-                                       "*.lua", "*.json", "*.md"))
-            prompt.extend(f"--- {p.name} ---\n{p.read_text()}" for p in inputs)
+                prompt.append(manifest(tree, header["Base"], root, before))
+            prompt.extend(f"--- {p.name} ---\n{card_input(p)}" for p in inputs)
             # The CLI writes the report outside the tools' writable workspace.
             report = root.parent / "report"
             env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
@@ -126,7 +160,12 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 text = report.read_text().replace(str(root) + "/", "")
                 first = text.partition("\n")[0].split()
                 if kind == "implement" and first and first[0].rstrip(":") == "DONE":
-                    collect(tree, before, files(root))
+                    dropped = collect(tree, before, files(root))
+                    if dropped:
+                        text = text.rstrip("\n") + (
+                            "\n\n## Dropped by the launcher\n\nThese files are not deliverables, "
+                            "so they were not committed:\n\n"
+                            + "".join(f"- {name}\n" for name in dropped))
                 result.write_text(text)
             return code, stdout, stderr
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

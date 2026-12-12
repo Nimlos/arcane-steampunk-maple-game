@@ -41,16 +41,16 @@
   "checks_timeout_minutes": 20,
   "tiers": {
     "claude": { "high": "claude-opus-5-5", "medium": "claude-sonnet-5-5", "low": "claude-haiku-5-5" },
-    "codex":  { "high": "gpt-6-astra", "medium": "gpt-6-astra", "low": null }
+    "codex":  { "high": "gpt-6-astra", "medium": "gpt-6.1-terra", "low": "gpt-6-luna" }
   },
   "roles": {
     "pm":             { "runtime": "claude", "tier": "high",   "effort": "high" },
     "coder":          { "runtime": "claude", "tier": "high",   "effort": "medium" },
     "coder-review":   { "runtime": "claude", "tier": "medium", "effort": "medium" },
     "coder-verify":   { "runtime": "claude", "tier": "low",    "effort": "medium" },
-    "artist":         { "runtime": "codex", "tier": "high",   "effort": "high" },
-    "artist-review":  { "runtime": "codex", "tier": "high",   "effort": "high" },
-    "artist-verify":  { "runtime": "codex", "tier": "medium", "effort": "medium" },
+    "artist":         { "runtime": "codex", "tier": "high",   "effort": "medium" },
+    "artist-review":  { "runtime": "codex", "tier": "medium", "effort": "medium" },
+    "artist-verify":  { "runtime": "codex", "tier": "low",    "effort": "low" },
     "devops":         { "runtime": "claude", "tier": "low",    "effort": "low" },
     "devops-release": { "runtime": "claude", "tier": "medium", "effort": "medium" }
   },
