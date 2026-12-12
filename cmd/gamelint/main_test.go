@@ -191,3 +191,48 @@ func TestJumpTuningFixturesThroughCLI(t *testing.T) {
 		t.Errorf("%s: diagnostic is\n%+v\nwant\n%+v", inconsistent, got, want)
 	}
 }
+
+// TestSpawnPlacementThroughCLI covers the spawn placement check through the
+// CLI. On the shipped map the player's body at the spawn is clear, so
+// map.spawn-room passes. The fixture in testdata is the shipped map with one
+// solid tile at head height beside the spawn: gamelint exits 1 with one
+// map.spawn-room diagnostic that names the spawn and the offending tile.
+func TestSpawnPlacementThroughCLI(t *testing.T) {
+	status, out, errOut := runGamelint(t, "-root", repoRoot, "-map", gamelint.DefaultMap)
+	var r gamelint.Report
+	if err := json.Unmarshal([]byte(out), &r); err != nil || status != 0 || errOut != "" || !r.OK {
+		t.Fatalf("shipped map: status %d, stderr %q, report %s, want 0, nothing, and an ok report: %v", status, errOut, out, err)
+	}
+	for _, c := range r.Checks {
+		if c.Rule == gamelint.RuleSpawnHasRoom && c.Status != gamelint.StatusPass {
+			t.Errorf("shipped map: %s is %s, want pass", c.Rule, c.Status)
+		}
+	}
+
+	const obstructed = "cmd/gamelint/testdata/spawn-obstructed.tmj"
+	status, out, errOut = runGamelint(t, "-root", repoRoot, "-map", obstructed)
+	if status != 1 || errOut != "" {
+		t.Errorf("%s: status %d, stderr %q, want 1 and nothing", obstructed, status, errOut)
+	}
+	r = gamelint.Report{}
+	if err := json.Unmarshal([]byte(out), &r); err != nil || r.OK || len(r.Diagnostics) != 1 {
+		t.Fatalf("%s: report %s, want one diagnostic: %v", obstructed, out, err)
+	}
+	want := gamelint.Diagnostic{
+		Rule:     gamelint.RuleSpawnHasRoom,
+		File:     obstructed,
+		Location: "spawn at (136, 288), tile (9, 15)",
+		Reason: "the player's 24x48-pixel body, standing at the spawn at (136, 288), covers (124, 240) to (148, 288) " +
+			"and overlaps the solid tile (9, 15), which covers (144, 240) to (160, 256)",
+		Fix: "In Tiled, clear the terrain at tile (9, 15) or move the spawn to where the 24x48-pixel body above it " +
+			"is clear of tiles and the map's sides, or make the body smaller in data/tuning.json.",
+	}
+	if got := r.Diagnostics[0]; got != want {
+		t.Errorf("%s: diagnostic is\n%+v\nwant\n%+v", obstructed, got, want)
+	}
+	for _, c := range r.Checks {
+		if c.Rule == gamelint.RuleReach && (c.Status != gamelint.StatusSkip || len(c.SkippedBecause) != 1 || c.SkippedBecause[0] != gamelint.RuleSpawnHasRoom) {
+			t.Errorf("%s: %s is %+v, want skipped because of %s", obstructed, c.Rule, c, gamelint.RuleSpawnHasRoom)
+		}
+	}
+}

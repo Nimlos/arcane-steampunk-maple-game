@@ -190,14 +190,38 @@ func (w *World) moveY(dy int) bool {
 // Stuck reports whether the player's body overlaps solid terrain or a side
 // wall of the map, where it can't move out.
 func (w *World) Stuck() bool {
+	_, _, ok := w.Overlap()
+	return ok
+}
+
+// Overlap returns the first tile, row by row from the top and left to right,
+// that the player's body overlaps and that blocks it: a solid tile, or a
+// column outside the map, which is its side wall. ok is false when the body
+// is clear. It uses the same tiles and bounds as the collisions in Step. A
+// body past a side reports the wall's column next to the map, -1 or Map.W.
+func (w *World) Overlap() (tx, ty int, ok bool) {
 	top, bottom := w.rows()
 	left, right := w.cols()
+	// Every column outside the map is wall, so the ones next to it stand
+	// for the rest.
+	left = max(-1, min(left, w.Map.W))
+	right = max(-1, min(right, w.Map.W))
 	for ty := top; ty <= bottom; ty++ {
-		if w.solidRow(ty, left, right) {
-			return true
+		for tx := left; tx <= right; tx++ {
+			if w.solid(tx, ty) {
+				return tx, ty, true
+			}
 		}
 	}
-	return false
+	return 0, 0, false
+}
+
+// Bounds returns the player's body as a rectangle in units: the left and top
+// edges, and the right and bottom edges just past the body. These are the
+// edges the collisions use.
+func (w *World) Bounds() (left, top, right, bottom int) {
+	p, b := w.Player, w.Body
+	return p.X - b.Width/2, p.Y - b.Height, p.X + b.Width/2, p.Y
 }
 
 // supported reports whether solid terrain is right under the player's feet.
