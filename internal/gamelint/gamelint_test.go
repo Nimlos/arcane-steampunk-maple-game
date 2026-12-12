@@ -1,0 +1,295 @@
+package gamelint
+
+import (
+	"bytes"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+	"testing/fstest"
+)
+
+const repoRoot = "../.."
+
+// repoFS returns the committed data files, with edits applied: an edit maps a
+// file to its new contents, or to nil to delete it.
+func repoFS(t *testing.T, edits map[string][]byte) fstest.MapFS {
+	t.Helper()
+	fsys := fstest.MapFS{}
+	for _, f := range []string{DefaultTuning, DefaultMap} {
+		b, err := os.ReadFile(repoRoot + "/" + f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fsys[f] = &fstest.MapFile{Data: b}
+	}
+	for f, b := range edits {
+		if b == nil {
+			delete(fsys, f)
+			continue
+		}
+		fsys[f] = &fstest.MapFile{Data: b}
+	}
+	return fsys
+}
+
+// committed returns a committed data file.
+func committed(t *testing.T, f string) string {
+	t.Helper()
+	b, err := os.ReadFile(repoRoot + "/" + f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// replace returns s with old replaced once, and fails when s lacks old.
+func replace(t *testing.T, s, old, new string) []byte {
+	t.Helper()
+	if !strings.Contains(s, old) {
+		t.Fatalf("the file has no %q", old)
+	}
+	return []byte(strings.Replace(s, old, new, 1))
+}
+
+func statuses(r Report) map[string]string {
+	out := map[string]string{}
+	for _, c := range r.Checks {
+		out[c.Rule] = c.Status
+	}
+	return out
+}
+
+func rules(r Report) []string {
+	var out []string
+	for _, d := range r.Diagnostics {
+		out = append(out, d.Rule)
+	}
+	return out
+}
+
+// TestGamelintUsesExistingLoadersOnCommittedData checks that the committed
+// tuning and map pass every check.
+func TestGamelintUsesExistingLoadersOnCommittedData(t *testing.T) {
+	r := Run(os.DirFS(repoRoot), DefaultFiles, Checks)
+	if !r.OK || len(r.Diagnostics) != 0 {
+		t.Fatalf("the committed data fails: %+v", r.Diagnostics)
+	}
+	for _, c := range r.Checks {
+		if c.Status != StatusPass {
+			t.Errorf("%s is %s, want pass", c.Rule, c.Status)
+		}
+	}
+}
+
+// TestChecksRegisteredInOrder checks the ordered list of checks, and that each
+// check needs only checks before it.
+func TestChecksRegisteredInOrder(t *testing.T) {
+	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom}
+	seen := map[string]bool{}
+	var got []string
+	for _, c := range Checks {
+		for _, n := range c.Needs {
+			if !seen[n] {
+				t.Errorf("%s needs %s, which doesn't run before it", c.Rule, n)
+			}
+		}
+		seen[c.Rule] = true
+		got = append(got, c.Rule)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("checks are %v, want %v", got, want)
+	}
+	r := Run(os.DirFS(repoRoot), DefaultFiles, Checks)
+	for i, c := range r.Checks {
+		if c.Rule != want[i] {
+			t.Errorf("report check %d is %s, want %s", i, c.Rule, want[i])
+		}
+	}
+}
+
+// TestMalformedTuningIsReported checks malformed copies of the tuning file.
+// The map's own check still runs; the checks that need the tuning are skipped.
+func TestMalformedTuningIsReported(t *testing.T) {
+	tu := committed(t, DefaultTuning)
+	tests := []struct {
+		name     string
+		data     []byte
+		location string
+		reason   string
+		fix      string
+	}{
+		{"syntax error", replace(t, tu, `"width_px": 24,`, `"width_px": 24,,`), "line 3, column 20", "invalid character ','", "JSON syntax"},
+		{"wrong type", replace(t, tu, `24`, `"wide"`), "line 3, column 22", "cannot unmarshal string", "type"},
+		{"unknown key", replace(t, tu, `"gravity"`, `"run_speed": 9, "gravity"`), "", `unknown field "run_speed"`, "data/README.md"},
+		{"missing key", replace(t, tu, "\"jump_speed\": 1760,\n    \"gravity\": 88", `"jump_speed": 1760`), "player.gravity", "is 0, want", "data/README.md"},
+		{"empty", []byte{}, "", "empty file", "data/README.md"},
+		{"bad value", replace(t, tu, `"gravity": 88`, `"gravity": -1`), "player.gravity", "is -1, want a whole number above 0", "data/README.md"},
+		{"missing file", nil, "", "file does not exist", "Restore the file"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := Run(repoFS(t, map[string][]byte{DefaultTuning: tt.data}), DefaultFiles, Checks)
+			if r.OK || len(r.Diagnostics) != 1 {
+				t.Fatalf("got %+v, want one diagnostic", r.Diagnostics)
+			}
+			d := r.Diagnostics[0]
+			if d.Rule != RuleTuningLoad || d.File != DefaultTuning || d.Location != tt.location ||
+				!strings.Contains(d.Reason, tt.reason) || !strings.Contains(d.Fix, tt.fix) {
+				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
+					d, RuleTuningLoad, DefaultTuning, tt.location, tt.reason, tt.fix)
+			}
+			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip}
+			if got := statuses(r); !reflect.DeepEqual(got, want) {
+				t.Errorf("statuses are %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+// TestMalformedMapIsReported checks malformed copies of the map. The tuning's
+// own checks still run; the checks that need the map are skipped.
+func TestMalformedMapIsReported(t *testing.T) {
+	m := committed(t, DefaultMap)
+	tests := []struct {
+		name     string
+		data     []byte
+		location string
+		reason   string
+		fix      string
+	}{
+		{"syntax error", replace(t, m, `"infinite": false`, `"infinite": fals`), "", "not a Tiled JSON map", "JSON syntax"},
+		{"truncated", []byte(m[:len(m)/2]), "", "unexpected EOF", "JSON syntax"},
+		{"isometric", replace(t, m, `"orthogonal"`, `"isometric"`), "", `orientation is "isometric"`, "Tiled"},
+		{"no terrain layer", replace(t, m, `"name": "terrain"`, `"name": "ground"`), "", `no tile layer named "terrain"`, "Tiled"},
+		{"unknown class", replace(t, m, `"type": "spawn"`, `"type": "player"`), `layer "placements", object `, "unknown type", "Tiled"},
+		{"missing file", nil, "", "file does not exist", "Restore the file"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := Run(repoFS(t, map[string][]byte{DefaultMap: tt.data}), DefaultFiles, Checks)
+			if r.OK || len(r.Diagnostics) != 1 {
+				t.Fatalf("got %+v, want one diagnostic", r.Diagnostics)
+			}
+			d := r.Diagnostics[0]
+			if d.Rule != RuleMapLoad || d.File != DefaultMap || !strings.HasPrefix(d.Location, tt.location) ||
+				(tt.location == "" && d.Location != "") ||
+				!strings.Contains(d.Reason, tt.reason) || !strings.Contains(d.Fix, tt.fix) {
+				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
+					d, RuleMapLoad, DefaultMap, tt.location, tt.reason, tt.fix)
+			}
+			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip}
+			if got := statuses(r); !reflect.DeepEqual(got, want) {
+				t.Errorf("statuses are %v, want %v", got, want)
+			}
+			for _, c := range r.Checks {
+				if c.Rule == RuleSpawnHasRoom && !reflect.DeepEqual(c.SkippedBecause, []string{RuleMapLoad}) {
+					t.Errorf("%s skipped because %v, want [%s]", c.Rule, c.SkippedBecause, RuleMapLoad)
+				}
+			}
+		})
+	}
+}
+
+// TestSimultaneousErrorsAreAllReported checks that one run reports every
+// independent failure.
+func TestSimultaneousErrorsAreAllReported(t *testing.T) {
+	tu, m := committed(t, DefaultTuning), committed(t, DefaultMap)
+
+	t.Run("both files fail to load", func(t *testing.T) {
+		r := Run(repoFS(t, map[string][]byte{
+			DefaultTuning: replace(t, tu, `"gravity": 88`, `"gravity": 0`),
+			DefaultMap:    replace(t, m, `"infinite": false`, `"infinite": true`),
+		}), DefaultFiles, Checks)
+		if got, want := rules(r), []string{RuleTuningLoad, RuleMapLoad}; !reflect.DeepEqual(got, want) {
+			t.Errorf("diagnostics are %v, want %v", got, want)
+		}
+		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip}
+		if got := statuses(r); !reflect.DeepEqual(got, want) {
+			t.Errorf("statuses are %v, want %v", got, want)
+		}
+	})
+
+	t.Run("both files load and break two rules", func(t *testing.T) {
+		// A jump speed that isn't a multiple of gravity, and a body too wide
+		// for the spawn, which stands 136 pixels from the map's left wall.
+		r := Run(repoFS(t, map[string][]byte{
+			DefaultTuning: replace(t, replace2(t, tu, `"jump_speed": 1760`, `"jump_speed": 1761`), `"width_px": 24`, `"width_px": 400`),
+		}), DefaultFiles, Checks)
+		if got, want := rules(r), []string{RuleTuningJump, RuleSpawnHasRoom}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("diagnostics are %v, want %v: %+v", got, want, r.Diagnostics)
+		}
+		jump, room := r.Diagnostics[0], r.Diagnostics[1]
+		if jump.File != DefaultTuning || jump.Location != "player.jump_speed" || !strings.Contains(jump.Fix, "1760 or 1848") {
+			t.Errorf("jump diagnostic is %+v", jump)
+		}
+		if room.File != DefaultMap || room.Location != "spawn at (136, 288)" || !strings.Contains(room.Reason, "400x48") {
+			t.Errorf("spawn diagnostic is %+v", room)
+		}
+	})
+}
+
+func replace2(t *testing.T, s, old, new string) string {
+	t.Helper()
+	return string(replace(t, s, old, new))
+}
+
+// TestReportIsStableJSON checks that repeated runs write byte-identical
+// reports, and the exact bytes of a failing report.
+func TestReportIsStableJSON(t *testing.T) {
+	tu := committed(t, DefaultTuning)
+	fsys := repoFS(t, map[string][]byte{DefaultTuning: replace(t, tu, `"gravity": 88`, `"gravity": -1`)})
+	var first bytes.Buffer
+	if err := Write(&first, Run(fsys, DefaultFiles, Checks)); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 5; i++ {
+		var again bytes.Buffer
+		if err := Write(&again, Run(fsys, DefaultFiles, Checks)); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(first.Bytes(), again.Bytes()) {
+			t.Fatalf("run %d differs:\n%s\nwant:\n%s", i+2, again.Bytes(), first.Bytes())
+		}
+	}
+	const want = `{
+  "ok": false,
+  "checks": [
+    {
+      "rule": "tuning.load",
+      "status": "fail"
+    },
+    {
+      "rule": "map.load",
+      "status": "pass"
+    },
+    {
+      "rule": "tuning.jump-lands",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load"
+      ]
+    },
+    {
+      "rule": "map.spawn-room",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "rule": "tuning.load",
+      "file": "data/tuning.json",
+      "location": "player.gravity",
+      "reason": "is -1, want a whole number above 0",
+      "fix": "Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown."
+    }
+  ]
+}
+`
+	if first.String() != want {
+		t.Errorf("report is\n%s\nwant\n%s", first.String(), want)
+	}
+}
