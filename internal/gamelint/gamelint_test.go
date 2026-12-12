@@ -226,7 +226,8 @@ func TestSimultaneousErrorsAreAllReported(t *testing.T) {
 		if jump.File != DefaultTuning || jump.Location != JumpLocation || !strings.Contains(jump.Fix, "1760 or 1848") {
 			t.Errorf("jump diagnostic is %+v", jump)
 		}
-		if room.File != DefaultMap || room.Location != "spawn at (136, 288)" || !strings.Contains(room.Reason, "400x48") {
+		if room.File != DefaultMap || room.Location != "spawn at (136, 288), tile (-1, 15)" ||
+			!strings.Contains(room.Reason, "400x48") || !strings.Contains(room.Reason, "the map's left side") {
 			t.Errorf("spawn diagnostic is %+v", room)
 		}
 	})

@@ -314,15 +314,47 @@ func checkSpawnRoom(in *Inputs) []Diagnostic {
 			Fix:      fmt.Sprintf("Make the body smaller than the map in %s, or make the map larger in Tiled.", in.Files.Tuning),
 		}}
 	}
-	if !sim.New(*in.Tuning, m).Stuck() {
+	// The body and the terrain are the simulation's own, so the check finds
+	// exactly the overlaps the game's collisions would.
+	w := sim.New(*in.Tuning, m)
+	tx, ty, stuck := w.Overlap()
+	if !stuck {
 		return nil
+	}
+	l, t, r, b := w.Bounds()
+	body := fmt.Sprintf("the player's %dx%d-pixel body, standing at the spawn at (%d, %d), covers (%s, %s) to (%s, %s)",
+		p.WidthPx, p.HeightPx, s.X, s.Y, pixels(l), pixels(t), pixels(r), pixels(b))
+	ts := m.TileSize
+	tile := fmt.Sprintf("tile (%d, %d)", tx, ty)
+	var reason, fix string
+	switch {
+	case tx < 0 || tx >= m.W:
+		side := "left"
+		if tx >= m.W {
+			side = "right"
+		}
+		reason = fmt.Sprintf("%s and crosses the map's %s side, a wall, at %s, which covers (%d, %d) to (%d, %d)",
+			body, side, tile, tx*ts, ty*ts, (tx+1)*ts, (ty+1)*ts)
+		fix = fmt.Sprintf("Move the spawn in Tiled away from the map's %s side, so the %dx%d-pixel body above it fits inside the map and clear of tiles, or make the body narrower in %s.",
+			side, p.WidthPx, p.HeightPx, in.Files.Tuning)
+	default:
+		reason = fmt.Sprintf("%s and overlaps the solid %s, which covers (%d, %d) to (%d, %d)",
+			body, tile, tx*ts, ty*ts, (tx+1)*ts, (ty+1)*ts)
+		fix = fmt.Sprintf("In Tiled, clear the terrain at %s or move the spawn to where the %dx%d-pixel body above it is clear of tiles and the map's sides, or make the body smaller in %s.",
+			tile, p.WidthPx, p.HeightPx, in.Files.Tuning)
 	}
 	return []Diagnostic{{
 		File:     in.Files.Map,
-		Location: fmt.Sprintf("spawn at (%d, %d)", s.X, s.Y),
-		Reason:   fmt.Sprintf("the player's %dx%d-pixel body, standing at the spawn, overlaps solid terrain or the map's side", p.WidthPx, p.HeightPx),
-		Fix:      fmt.Sprintf("Move the spawn in Tiled to where the %dx%d-pixel body above it is clear of tiles and the map's sides, or make the body smaller in %s.", p.WidthPx, p.HeightPx, in.Files.Tuning),
+		Location: fmt.Sprintf("spawn at (%d, %d), %s", s.X, s.Y, tile),
+		Reason:   reason,
+		Fix:      fix,
 	}}
+}
+
+// pixels writes a length in simulation units as pixels, with a fraction only
+// when it has one, such as 124 or 123.5.
+func pixels(u int) string {
+	return strconv.FormatFloat(float64(u)/sim.Unit, 'f', -1, 64)
 }
 
 // checkReach is REACH-001. It walks the level-0 player, with the tuning as
