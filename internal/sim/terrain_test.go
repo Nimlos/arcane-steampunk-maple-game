@@ -1,6 +1,8 @@
 package sim
 
 import (
+	"errors"
+	"strings"
 	"testing"
 
 	"arcanesteampunk/internal/level"
@@ -217,5 +219,121 @@ func TestStuckWhenTheBodyOverlapsTerrain(t *testing.T) {
 	}
 	if newWorld(t).Stuck() {
 		t.Error("the player is stuck at the expedition's spawn")
+	}
+}
+
+// edited returns a copy of the expedition map with the tiles in columns
+// left to right of rows top to bottom set to solid.
+func edited(t *testing.T, solid bool, left, right, top, bottom int) *level.Map {
+	t.Helper()
+	m := *expedition(t)
+	m.Solid = append([]bool(nil), m.Solid...)
+	for ty := top; ty <= bottom; ty++ {
+		for tx := left; tx <= right; tx++ {
+			m.Solid[ty*m.W+tx] = solid
+		}
+	}
+	return &m
+}
+
+func worldOn(t *testing.T, m *level.Map) *World {
+	t.Helper()
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return New(tu, m)
+}
+
+// TestExpeditionCrossedBothWays drives the level-0 player, with the shipped
+// tuning, from the spawn in the yard across the pipe to the spring and back
+// in one world, and checks each arrival stands on the ground in its area.
+func TestExpeditionCrossedBothWays(t *testing.T) {
+	w := newWorld(t)
+	for _, leg := range ExpeditionLegs {
+		if err := w.Walk(leg, LegTicks); err != nil {
+			t.Fatal(err)
+		}
+		to, _ := w.Map.Area(leg.To)
+		if !w.Player.Grounded || !to.Rect.Contains(w.Player.Feet()) || !w.StandsIn(to) {
+			t.Fatalf("after leg %s the player is %+v, want standing in the %s", leg, w.Player, leg.To)
+		}
+		if w.Respawns != 0 {
+			t.Fatalf("after leg %s the player respawned %d times", leg, w.Respawns)
+		}
+	}
+	if err := newWorld(t).Cross(ExpeditionLegs, LegTicks); err != nil {
+		t.Errorf("Cross: %v", err)
+	}
+}
+
+// TestCrossingReportsABlockedOutwardPath walls off the yard with terrain
+// higher than a jump, so the outward leg never reaches the pipe.
+func TestCrossingReportsABlockedOutwardPath(t *testing.T) {
+	// Column 29 of the yard, from row 12 down to the floor: 96 pixels.
+	w := worldOn(t, edited(t, true, 29, 29, 12, 17))
+	err := w.Cross(ExpeditionLegs, LegTicks)
+	var le *LegError
+	if !errors.As(err, &le) {
+		t.Fatalf("Cross returned %v, want a *LegError", err)
+	}
+	if le.Leg != ExpeditionLegs[0] || le.Tick != LegTicks || !strings.Contains(le.Reason, "never stood in the pipe") {
+		t.Errorf("got %+v, want the outward leg timed out before the pipe", le)
+	}
+	// The walk stops mid-hop, with the player's right side against the wall.
+	if feet := le.Last.Feet(); feet.X != 29*16-12 || feet.Y > 288 {
+		t.Errorf("last position is %+v, want against the wall at x 452", feet)
+	}
+	if !strings.Contains(err.Error(), "leg yard to spring") || !strings.Contains(err.Error(), "feet at (452, ") {
+		t.Errorf("message %q lacks the leg or the last position", err)
+	}
+}
+
+// TestCrossingReportsAFailedReturn lowers the spring's floor three tiles and
+// trims the pipe's right support to column 55, so it stands 80 pixels over
+// the spring, higher than a 72-pixel jump: the outward leg drops into the
+// spring, and the return can't climb back.
+func TestCrossingReportsAFailedReturn(t *testing.T) {
+	w := worldOn(t, edited(t, false, 56, 78, 16, 20))
+	if err := w.Walk(ExpeditionLegs[0], LegTicks); err != nil {
+		t.Fatalf("the outward leg failed: %v", err)
+	}
+	err := w.Walk(ExpeditionLegs[1], LegTicks)
+	var le *LegError
+	if !errors.As(err, &le) {
+		t.Fatalf("Walk returned %v, want a *LegError", err)
+	}
+	if le.Leg != ExpeditionLegs[1] || !strings.Contains(le.Reason, "never stood in the pipe") {
+		t.Errorf("got %+v, want the return leg stopped below the pipe", le)
+	}
+	if feet := le.Last.Feet(); feet.X != 56*16+12 || feet.Y > 336 {
+		t.Errorf("last position is %+v, want against the support at x 908", feet)
+	}
+}
+
+// TestCrossingReportsAFallOffTheMap opens a hole in the yard's floor, so the
+// outward leg falls off the bottom of the map.
+func TestCrossingReportsAFallOffTheMap(t *testing.T) {
+	w := worldOn(t, edited(t, false, 12, 15, 18, 22))
+	err := w.Cross(ExpeditionLegs, LegTicks)
+	var le *LegError
+	if !errors.As(err, &le) {
+		t.Fatalf("Cross returned %v, want a *LegError", err)
+	}
+	if le.Leg != ExpeditionLegs[0] || !strings.Contains(le.Reason, "respawned") {
+		t.Errorf("got %+v, want the outward leg stopped by a fall below the map", le)
+	}
+	if w.Respawns != 1 {
+		t.Errorf("respawns are %d, want 1", w.Respawns)
+	}
+}
+
+// TestCrossingRejectsAStartOutsideTheArea starts the return leg in the yard.
+func TestCrossingRejectsAStartOutsideTheArea(t *testing.T) {
+	w := newWorld(t)
+	err := w.Walk(ExpeditionLegs[1], LegTicks)
+	var le *LegError
+	if !errors.As(err, &le) || le.Tick != 0 || !strings.Contains(le.Reason, "doesn't start standing in the spring") {
+		t.Errorf("Walk returned %v, want a failure at tick 0", err)
 	}
 }
