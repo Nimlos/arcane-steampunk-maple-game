@@ -40,3 +40,10 @@ check:
 
 gamelint:
 	$(GAMELINT)
+
+# A single offline page on stdout for SSH. Worktrees share the checkout's art tools.
+.PHONY: gallery
+gallery:
+	@main="$$(git rev-parse --path-format=absolute --git-common-dir)/.." && \
+	PIXELAITE_PX="$$main/tools/pixelaite/px/px.lua" \
+	"$$main/.venv/bin/python" tools/art/gallery.py
