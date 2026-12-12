@@ -11,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
+	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/view"
@@ -20,6 +21,10 @@ import (
 // JSON file on disk, read instead of the built-in data/tuning.json.
 const tuningEnv = "ARCANE_TUNING"
 
+// mapEnv names the environment variable that points the game at a Tiled map on
+// disk, read instead of the built-in data/maps/box-expedition.tmj.
+const mapEnv = "ARCANE_MAP"
+
 // stickDeadZone is how far the stick must tilt before the player walks.
 const stickDeadZone = 0.3
 
@@ -27,6 +32,8 @@ var (
 	backgroundColor = color.Gray{Y: 48}
 	groundColor     = color.Gray{Y: 96}
 	playerColor     = color.Gray{Y: 192}
+	// monsterColor marks the map's monster placements until monsters exist.
+	monsterColor = color.RGBA{R: 160, G: 72, B: 56, A: 255}
 )
 
 type game struct {
@@ -68,11 +75,29 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 
 func (g *game) Draw(screen *ebiten.Image) {
 	screen.Fill(backgroundColor)
-	groundY := pixels(sim.GroundY)
-	fillRect(screen, image.Rect(0, groundY, view.Width, view.Height), groundColor)
+	w := g.world
+	m, p, b := w.Map, w.Player, w.Body
+	camX, camY := view.Camera(pixels(p.X), pixels(p.Y-b.Height/2), m.PixelW(), m.PixelH())
 
-	p, b := g.world.Player, g.world.Body
-	left, top := pixels(p.X-b.Width/2), pixels(p.Y-b.Height)
+	// Draw only the tiles in the picture.
+	ts := m.TileSize
+	for ty := max(0, camY/ts); ty <= min(m.H-1, (camY+view.Height)/ts); ty++ {
+		for tx := max(0, camX/ts); tx <= min(m.W-1, (camX+view.Width)/ts); tx++ {
+			if m.SolidAt(tx, ty) {
+				x, y := tx*ts-camX, ty*ts-camY
+				fillRect(screen, image.Rect(x, y, x+ts, y+ts), groundColor)
+			}
+		}
+	}
+
+	// A monster placement is a marker standing on the point under its feet.
+	const marker = 12
+	for _, mo := range m.Monsters {
+		x, y := mo.At.X-camX, mo.At.Y-camY
+		fillRect(screen, image.Rect(x-marker/2, y-marker, x+marker/2, y), monsterColor)
+	}
+
+	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
 	fillRect(screen, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), playerColor)
 }
 
@@ -81,7 +106,12 @@ func pixels(n int) int {
 	return (n + sim.Unit/2) / sim.Unit
 }
 
+// fillRect fills the part of r inside dst.
 func fillRect(dst *ebiten.Image, r image.Rectangle, c color.Color) {
+	r = r.Intersect(dst.Bounds())
+	if r.Empty() {
+		return
+	}
 	dst.SubImage(r).(*ebiten.Image).Fill(c)
 }
 
@@ -107,12 +137,17 @@ func main() {
 		log.Fatal(err)
 	}
 
+	m, err := loadMap(os.Getenv(mapEnv))
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	ebiten.SetTPS(sim.TicksPerSecond)
 	ebiten.SetWindowTitle("Arcane Steampunk")
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(&game{world: sim.New(t)}); err != nil {
+	if err := ebiten.RunGame(&game{world: sim.New(t, m)}); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -124,4 +159,13 @@ func loadTuning(path string) (tuning.Tuning, error) {
 		return tuning.Default()
 	}
 	return tuning.LoadFile(path)
+}
+
+// loadMap reads the Tiled map at path, or the built-in expedition when path is
+// empty.
+func loadMap(path string) (*level.Map, error) {
+	if path == "" {
+		return level.Default()
+	}
+	return level.LoadFile(path)
 }

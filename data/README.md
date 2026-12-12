@@ -16,3 +16,27 @@ unknown or missing key is an error. Speeds are in sub-pixels per tick: a pixel i
 | `player.walk_speed` | How far the player walks in one tick. |
 | `player.jump_speed` | The player's upward speed when a jump starts. Keep it a multiple of `gravity` so a jump lands on the tick it reaches the ground. |
 | `player.gravity` | The downward speed an airborne player gains each tick. |
+
+## maps/box-expedition.tmj
+
+The box expedition, authored in [Tiled](https://www.mapeditor.org/) and loaded as
+Tiled JSON. Open it in Tiled, edit, and save; `ARCANE_MAP=data/maps/box-expedition.tmj
+go run ./cmd/game` reads it from disk instead of the built-in copy. Keep the map
+orthogonal and finite, with square tiles, and save tile layers as CSV.
+
+`box-tiles.png` is a placeholder tileset so Tiled can show the terrain. The game
+ignores the tileset: any tile on the terrain layer is solid.
+
+| Layer | Kind | Meaning |
+|---|---|---|
+| `terrain` | Tile layer | Any tile is solid ground. Empty cells are air. The player falls off the bottom of the map and starts again at the spawn. |
+| `placements` | Object layer | The objects below, told apart by their Class. |
+
+| Class | Shape | Meaning |
+|---|---|---|
+| `spawn` | Point | Where the player's feet start. Exactly one. |
+| `area` | Rectangle | A named part of the expedition. The map needs `yard`, `pipe`, and `spring`. |
+| `monster` | Point | Where a monster's feet start. Its string property `area` names the area it belongs to, and the point lies inside that area. |
+
+Placements sit on whole pixels and never inside solid terrain. An unknown class is
+an error, and the game stops with an error that names the file.

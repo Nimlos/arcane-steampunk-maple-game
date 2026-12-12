@@ -20,3 +20,19 @@ func TestPictureScalesByWholeNumbers(t *testing.T) {
 		}
 	}
 }
+
+func TestCameraFollowsAndStopsAtMapEdges(t *testing.T) {
+	tests := []struct{ x, y, mapW, mapH, cx, cy int }{
+		{100, 100, 1280, 368, 0, 0},    // near the top-left corner
+		{640, 300, 1280, 368, 320, 8},  // mid-map, near the bottom
+		{1250, 200, 1280, 368, 640, 8}, // near the right edge
+		{700, 184, 1280, 368, 380, 4},  // inside on both axes
+		{50, 50, 320, 200, -160, -80},  // a map smaller than the picture is centered
+	}
+	for _, tt := range tests {
+		cx, cy := Camera(tt.x, tt.y, tt.mapW, tt.mapH)
+		if cx != tt.cx || cy != tt.cy {
+			t.Errorf("Camera(%d, %d, %d, %d) = %d, %d, want %d, %d", tt.x, tt.y, tt.mapW, tt.mapH, cx, cy, tt.cx, tt.cy)
+		}
+	}
+}

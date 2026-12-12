@@ -6,7 +6,10 @@ import "embed"
 // TuningFile is the name of the box playtest's tuning file in FS.
 const TuningFile = "tuning.json"
 
+// ExpeditionFile is the name of the box expedition's Tiled map in FS.
+const ExpeditionFile = "maps/box-expedition.tmj"
+
 // FS holds the data files.
 //
-//go:embed tuning.json
+//go:embed tuning.json maps/box-expedition.tmj
 var FS embed.FS
