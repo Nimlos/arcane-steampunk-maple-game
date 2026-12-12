@@ -501,6 +501,9 @@ func TestJumpSpeedAndGravityAreChecked(t *testing.T) {
 		{name: "jump below gravity", tuning: set("50", "88"),
 			reason: "player.jump_speed 50 is not a multiple of player.gravity 88 (it leaves 50 over)",
 			fix:    []string{"such as 88,", "such as 50."}},
+		{name: "gravity far above jump", tuning: set("1760", "88000"),
+			reason: "player.jump_speed 1760 is not a multiple of player.gravity 88000 (it leaves 1760 over)",
+			fix:    []string{"player.jump_speed to a multiple of player.gravity 88000, such as 88000,", "player.gravity to a whole number that divides player.jump_speed 1760, such as 1760."}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -550,5 +553,13 @@ func TestJumpHintsStayFastAndInRange(t *testing.T) {
 	}
 	if got := gravityDivisors(math.MaxInt, math.MaxInt-1); !reflect.DeepEqual(got, []int{math.MaxInt}) {
 		t.Errorf("divisors of the largest int near it are %v", got)
+	}
+	// Gravity far above the jump speed: the nearest divisor is the jump speed
+	// itself, however far below gravity it lies.
+	if got := gravityDivisors(1760, 88000); !reflect.DeepEqual(got, []int{1760}) {
+		t.Errorf("divisors of 1760 near 88000 are %v, want [1760]", got)
+	}
+	if got := gravityDivisors(5, 1<<60); !reflect.DeepEqual(got, []int{5}) {
+		t.Errorf("divisors of 5 near 2^60 are %v, want [5]", got)
 	}
 }

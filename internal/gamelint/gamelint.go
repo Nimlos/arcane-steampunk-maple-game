@@ -216,21 +216,13 @@ func checkJump(in *Inputs) []Diagnostic {
 	if j%g == 0 {
 		return nil
 	}
-	var fixes []string
-	if s := examples(jumpMultiples(j, g)); s != "" {
-		fixes = append(fixes, fmt.Sprintf("set player.jump_speed to a multiple of player.gravity %d, such as %s", g, s))
-	}
+	// jumpMultiples always gives at least one value, so the jump-speed clause
+	// always has an example; the gravity clause is added when a divisor is near.
+	fix := fmt.Sprintf("Set player.jump_speed to a multiple of player.gravity %d, such as %s", g, examples(jumpMultiples(j, g)))
 	if s := examples(gravityDivisors(j, g)); s != "" {
-		fixes = append(fixes, fmt.Sprintf("set player.gravity to a whole number that divides player.jump_speed %d, such as %s", j, s))
+		fix += fmt.Sprintf(", or set player.gravity to a whole number that divides player.jump_speed %d, such as %s", j, s)
 	}
-	fix := "Set player.jump_speed to a multiple of player.gravity."
-	if len(fixes) > 0 {
-		fix = strings.ToUpper(fixes[0][:1]) + fixes[0][1:]
-		if len(fixes) > 1 {
-			fix += ", or " + fixes[1]
-		}
-		fix += "."
-	}
+	fix += "."
 	return []Diagnostic{{
 		File:     in.Files.Tuning,
 		Location: JumpLocation,
@@ -241,7 +233,8 @@ func checkJump(in *Inputs) []Diagnostic {
 }
 
 // jumpMultiples returns the multiples of g nearest j, one below and one
-// above, leaving out any that is 0 or doesn't fit in an int.
+// above, leaving out any that is 0 or doesn't fit in an int. It always returns
+// at least one: when the lower multiple is 0, the upper is g, which fits.
 func jumpMultiples(j, g int) []int {
 	var out []int
 	lower := j / g * g
@@ -259,8 +252,12 @@ func jumpMultiples(j, g int) []int {
 const divisorSpan = 1 << 16
 
 // gravityDivisors returns the divisors of j nearest g, one below and one
-// above, looking at most divisorSpan away.
+// above, looking at most divisorSpan away. When g is above j, the nearest
+// divisor is j itself and none lies above, so it returns j without a search.
 func gravityDivisors(j, g int) []int {
+	if g > j {
+		return []int{j}
+	}
 	var out []int
 	for d := g - 1; d >= 1 && g-d <= divisorSpan; d-- {
 		if j%d == 0 {
