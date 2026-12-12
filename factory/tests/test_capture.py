@@ -39,10 +39,18 @@ class FakeRuns:
         self.calls: list[tuple[list[str], dict]] = []
         self.build = (0, "", "")
         self.code, self.stdout, self.stderr, self.hang, self.pngs = 0, "", "", False, True
+        self.gallery = (0, "GALLERY: PASS\nPASS docs/art/studies/s/a.png hit: 2 frames\n")
 
     def __call__(self, argv, cwd, env=None, timeout=None, merge=True):
         self.calls.append((list(argv), {"cwd": cwd, "env": env, "timeout": timeout,
                                         "merge": merge}))
+        if any(str(a).endswith("gallery_check.py") for a in argv):
+            out = Path(argv[argv.index("--out") + 1])
+            code, report = self.gallery
+            if report is not None:
+                (out / "gallery.md").write_text(report)
+            (out / "s-a-hit.png").write_bytes(b"png")
+            return code, "gallery log\n", ""
         if "-scenario" not in argv:
             return self.build
         out = Path(argv[argv.index("-out") + 1])
@@ -55,6 +63,9 @@ class FakeRuns:
 
     def hosts(self):
         return [c for c in self.calls if "-scenario" in c[0]]
+
+    def galleries(self):
+        return [c for c in self.calls if any(str(a).endswith("gallery_check.py") for a in c[0])]
 
     def builds(self):
         return [c for c in self.calls if "-scenario" not in c[0]]
@@ -72,6 +83,11 @@ class CaptureTest(unittest.TestCase):
         self.worktree.mkdir()
         self.judge.mkdir()
         self.runs = FakeRuns()
+        (self.worktree / ".git").mkdir()  # the checks profile protects it, so wrap needs it
+        self.images: list[str] = []  # what the branch changes in the gallery
+        patcher = mock.patch.object(capture, "gallery_images", lambda wt: list(self.images))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def first_line(self):
         return (self.out / "capture.md").read_text().splitlines()[0]
@@ -401,6 +417,220 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(r.verdict, "FAIL")
         self.assertIn("building the capture host failed (exit 1)", self.text())
         self.assertIn("bad host", self.text())
+
+
+    # The offline gallery
+
+    def test_no_changed_gallery_images_runs_no_gallery(self):
+        runs = self.patched()
+        capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(runs.galleries(), [])
+        self.assertFalse((self.out / capture.GALLERY_DIR).exists())
+
+    def test_changed_images_play_sandboxed_in_the_gallery(self):
+        runs = self.patched()
+        self.images = ["docs/art/studies/s/a.png"]
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "PASS")
+        self.assertEqual(self.text(), "CAPTURE: PASS\n"
+                         "PASS gallery docs/art/studies/s/a.png hit: 2 frames\n")
+        [(argv, kw)] = runs.galleries()
+        self.assertEqual(argv[-1], "docs/art/studies/s/a.png")
+        self.assertIn(str(capture.GALLERY_CHECK), argv)
+        self.assertNotEqual(argv[0], str(capture.VENV_PYTHON))  # wrapped in the sandbox
+        env = kw["env"]
+        self.assertEqual(env["TMPDIR"], str(self.judge / "tmp"))  # /tmp is read-only inside
+        self.assertEqual(env["HOME"], str(self.judge / "home"))
+        self.assertIn("PLAYWRIGHT_BROWSERS_PATH", env)
+        self.assertNotIn("DISPLAY", env)
+        self.assertEqual(kw["timeout"], capture.GALLERY_BUDGET)
+        self.assertEqual(sorted(p.name for p in (self.out / capture.GALLERY_DIR).iterdir()),
+                         ["gallery.md", "s-a-hit.png"])
+
+    def test_a_failed_gallery_fails_the_capture(self):
+        runs = self.patched()
+        self.images = ["docs/art/studies/s/a.png"]
+        runs.gallery = (1, "GALLERY: FAIL\nPASS x all frames: ok\n"
+                           "FAIL docs/art/studies/s/a.png hit: frame 2 left before its 100 ms\n")
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertEqual(r.lines, ["FAIL gallery docs/art/studies/s/a.png hit: "
+                                   "frame 2 left before its 100 ms"])
+
+    def test_a_gallery_pass_needs_both_the_exit_code_and_the_report(self):
+        runs = self.patched()
+        self.images = ["docs/art/studies/s/a.png"]
+        for gallery in ((1, "GALLERY: PASS\nPASS a: ok\n"), (0, None), (0, "GALLERY: FAIL\n"),
+                        (0, "PASS a: ok\nGALLERY: PASS\n"), (0, "GALLERY: FAIL\nPASS a: ok\n"),
+                        (0, "GALLERY: PASS\nPASS a: ok\nFAIL b: bad\n")):
+            with self.subTest(gallery=gallery):
+                runs.gallery = gallery
+                r = capture.capture(self.worktree, self.out, self.judge)
+                self.assertEqual(r.verdict, "FAIL")
+                self.assertFalse(any(line.startswith("PASS") for line in r.lines), r.lines)
+
+    def test_a_gallery_that_hangs_fails_with_its_timeout(self):
+        runs = self.patched()
+        self.images = ["docs/art/studies/s/a.png"]
+        runs.gallery = (None, None)
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertTrue(r.lines[0].startswith("FAIL gallery: timed out"), r.lines)
+
+    def test_gallery_output_copies_only_plain_report_files(self):
+        runs = self.patched()
+        self.images = ["docs/art/studies/s/a.png"]
+        secret = self.root / "secret.md"
+        secret.write_text("secret")
+        real = runs.__call__
+
+        def plant(argv, cwd, env=None, timeout=None, merge=True):
+            result = real(argv, cwd, env, timeout, merge)
+            out = Path(argv[argv.index("--out") + 1])
+            (out / "link.md").symlink_to(secret)
+            (out / "page.html").write_text("<p>")
+            (out / "bad name.png").write_bytes(b"x")
+            return result
+        with mock.patch.object(capture.sandbox, "run_bounded", plant):
+            capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(sorted(p.name for p in (self.out / capture.GALLERY_DIR).iterdir()),
+                         ["gallery.md", "s-a-hit.png"])
+
+    def test_gallery_report_lines_are_made_printable(self):
+        runs = self.patched()
+        self.images = ["docs/art/studies/s/a.png"]
+        runs.gallery = (0, "GALLERY: PASS\nPASS a \x1b[31mred: ok\n")
+        capture.capture(self.worktree, self.out, self.judge)
+        self.assertIn("PASS gallery a ?[31mred: ok", self.text())
+
+    def test_a_scenario_named_gallery_keeps_its_own_frames_folder(self):
+        self.add_game(scenarios=("gallery",))
+        runs = self.patched()
+        runs.stdout = "snapshot a\n"
+        self.images = ["docs/art/studies/s/a.png"]
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "PASS", r.lines)
+        self.assertTrue((self.out / "gallery" / "a.png").is_file())
+        self.assertTrue((self.out / capture.GALLERY_DIR / "gallery.md").is_file())
+
+    def test_gallery_without_a_sandbox_fails_and_runs_nothing(self):
+        runs = self.patched(available=False)
+        self.images = ["docs/art/studies/s/a.png"]
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertEqual(runs.calls, [])
+
+    def test_a_failed_game_capture_stays_failed_after_a_passing_gallery(self):
+        self.add_game()
+        runs = self.patched()
+        runs.code, runs.stderr = 1, "boom\n"
+        self.images = ["docs/art/studies/s/a.png"]
+        r = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(r.verdict, "FAIL")
+        self.assertTrue(any(line.startswith("PASS gallery") for line in r.lines))
+
+
+def _main_checkout() -> Path:
+    """The main checkout: a worktree has no .venv or pixelaite of its own."""
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            cwd=capture.config.REPO, capture_output=True, text=True).stdout.strip()
+    return Path(common).parent if common else capture.config.REPO
+
+
+MAIN = _main_checkout()
+STUDY = capture.config.REPO / "docs/art/studies/basic-melee-attack"
+
+
+def _chromium_installed() -> bool:
+    browsers = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", Path.home() / ".cache/ms-playwright"))
+    return any(browsers.glob("chromium*"))
+
+
+@unittest.skipUnless(sys.platform.startswith("linux") and sandbox.available()
+                     and (MAIN / ".venv/bin/python").exists()
+                     and (MAIN / "tools/pixelaite/px/px.lua").exists()
+                     and (STUDY / "attack.png").exists() and _chromium_installed()
+                     and not capture.GALLERY_CHECK.is_relative_to("/tmp"),
+                     "needs bwrap, the main checkout's .venv and pixelaite, Playwright's Chromium, "
+                     "and a checkout outside /tmp, which the sandbox hides")
+class RealGalleryTest(unittest.TestCase):
+    """The gallery check in the real sandbox, where /tmp is read-only as in #59."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        root = Path(self._tmp.name).resolve()
+        self.worktree, self.out, self.judge = root / "wt", root / "out", root / "judge"
+        study = self.worktree / "docs/art/studies/probe"
+        study.mkdir(parents=True)
+        (self.worktree / "assets").mkdir()
+        shutil.copyfile(capture.config.REPO / "assets/palette.lua", self.worktree / "assets/palette.lua")
+        for name in ("attack.lua", "attack.png"):
+            shutil.copyfile(STUDY / name, study / name)
+        for argv in (["init", "-q"], ["add", "-A"],
+                     ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"]):
+            subprocess.run(["git", *argv], cwd=self.worktree, check=True)
+        self.judge.mkdir()
+        for name, value in (("VENV_PYTHON", MAIN / ".venv/bin/python"),
+                            ("PX_LUA", MAIN / "tools/pixelaite/px/px.lua")):
+            patcher = mock.patch.object(capture, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(capture, "gallery_images",
+                                    lambda wt: ["docs/art/studies/probe/attack.png"])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_plays_every_clip_in_chromium_inside_the_sandbox(self):
+        r = capture.capture(self.worktree, self.out, self.judge)
+        gallery = [line for line in r.lines if "gallery" in line]
+        self.assertEqual([line.split(":")[0] for line in gallery], [
+            "PASS gallery docs/art/studies/probe/attack.png all frames",
+            "PASS gallery docs/art/studies/probe/attack.png basic_hit",
+            "PASS gallery docs/art/studies/probe/attack.png basic_miss"], r.lines)
+        self.assertIn("500, 100, 40, 30, 60, 120, 500 ms", gallery[2])
+        self.assertTrue((self.out / capture.GALLERY_DIR / "probe-attack-basic_miss.png").is_file())
+        status = subprocess.run(["git", "status", "--porcelain"], cwd=self.worktree,
+                                capture_output=True, text=True).stdout
+        self.assertEqual(status, "")
+
+    def test_chromium_needs_the_judge_temp_folder(self):
+        """Reproduces #59: with TMPDIR in the read-only /tmp, Chromium can't start."""
+        work = self.judge / "gallery"
+        work.mkdir(parents=True)
+        env = sandbox.judge_env(os.environ, self.judge)
+        env.update(TMPDIR="/tmp", PIXELAITE_PX=str(capture.PX_LUA), PYTHONDONTWRITEBYTECODE="1",
+                   PLAYWRIGHT_BROWSERS_PATH=str(Path.home() / ".cache/ms-playwright"))
+        argv = sandbox.wrap([str(capture.VENV_PYTHON), str(capture.GALLERY_CHECK), "--out",
+                             str(work), "docs/art/studies/probe/attack.png"],
+                            "checks", sandbox.params(self.worktree, self.judge), cwd=self.worktree)
+        code, _, _ = sandbox.run_bounded(argv, self.worktree, env, 120)
+        self.assertEqual(code, 1)
+        self.assertIn("read-only file system", (work / "gallery.md").read_text())
+
+
+class GalleryImagesTest(unittest.TestCase):
+    def test_a_changed_source_counts_for_its_image(self):
+        changed = ["docs/art/studies/a/attack.lua", "assets/gear/hat/sprite.lua",
+                   "docs/art/studies/a/README.md", "docs/art/studies/a/gone.lua",
+                   "assets/palette.lua"]
+        with tempfile.TemporaryDirectory() as tmp:
+            wt = Path(tmp)
+            for path in ("docs/art/studies/a/attack.png", "assets/gear/hat/render.png"):
+                (wt / path).parent.mkdir(parents=True, exist_ok=True)
+                (wt / path).write_bytes(b"png")
+            with mock.patch.object(capture.gitx, "changed_paths", return_value=changed), \
+                    mock.patch.object(capture.config, "load", return_value={"base_branch": "main"}):
+                self.assertEqual(capture.gallery_images(wt),
+                                 ["assets/gear/hat/render.png", "docs/art/studies/a/attack.png"])
+
+    def test_only_changed_studies_and_drawn_assets_count(self):
+        for path, counted in (("docs/art/studies/a/b.png", True), ("assets/gear/hat/render.png", True),
+                              ("assets/sprites/x/render.png", True), ("assets/gear/hat/preview.png", False),
+                              ("assets/concept/c/render.png", False), ("docs/art/studies/a/b.lua", False),
+                              ("docs/art/studies/a/c/d.png", False), ("assets/golden/g/render.png", False)):
+            with self.subTest(path=path):
+                self.assertEqual(bool(capture.GALLERY_IMAGE.fullmatch(path)), counted)
 
 
 class HostBinaryTest(unittest.TestCase):

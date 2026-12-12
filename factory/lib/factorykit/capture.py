@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import config, sandbox
+from . import config, gitx, sandbox
 
 HOST_SRC = config.FACTORY / "capture"
 EBITEN = "github.com/hajimehoshi/ebiten/v2"
@@ -35,6 +35,21 @@ MAX_SCENARIOS = 16
 CAPTURE_BUDGET = 15 * 60.0  # seconds for all of a capture's scenarios together
 _clock = time.monotonic
 _SNAPSHOT = re.compile(r"^snapshot ([a-z0-9-]+)$")
+# Images the offline gallery shows, as the branch changes them: studies and drawn assets.
+GALLERY_IMAGE = re.compile(r"docs/art/studies/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.png"
+                           r"|assets/(sprites|gear)/[A-Za-z0-9_-]+/render\.png")
+# The trusted checkout's runner, interpreter and pixelaite: never the branch's.
+GALLERY_CHECK = config.REPO / "tools/art/gallery_check.py"
+VENV_PYTHON = config.REPO / ".venv/bin/python"
+PX_LUA = config.REPO / "tools/pixelaite/px/px.lua"
+GALLERY_BUDGET = 5 * 60.0  # seconds for the whole gallery check
+_GALLERY_FILE = re.compile(r"[A-Za-z0-9_-]+\.(png|md)")
+# The dot keeps it apart from every scenario's frames folder: _STEM allows no dot.
+GALLERY_DIR = "gallery.out"
+# Where `playwright install chromium` puts browsers for the real HOME; the sandboxed
+# HOME is the judge's, so the path is passed explicitly.
+BROWSERS = Path.home() / ("Library/Caches/ms-playwright" if sandbox.MACOS else ".cache/ms-playwright")
+_GALLERY_MAX_BYTES = 16 * 1024 * 1024
 
 
 @dataclass
@@ -247,9 +262,76 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
     return CaptureResult("PASS" if ok else "FAIL", lines)
 
 
+def gallery_images(worktree: Path) -> list[str]:
+    """The gallery images the branch changes against origin/<base_branch>, sorted.
+
+    A changed source counts for its image too: timing and tags live in the Lua.
+    """
+    base = f"origin/{config.load()['base_branch']}"
+    images = set()
+    for path in gitx.changed_paths(worktree, base, "HEAD"):
+        if path.endswith("/sprite.lua"):
+            path = path[:-len("sprite.lua")] + "render.png"
+        elif path.endswith(".lua"):
+            path = path[:-len(".lua")] + ".png"
+        if GALLERY_IMAGE.fullmatch(path) and (worktree / path).is_file():
+            images.add(path)
+    return sorted(images)
+
+
+def _printable(line: str) -> str:
+    return "".join(c if c.isprintable() else "?" for c in line)[:500]
+
+
+def _gallery(worktree: Path, out_dir: Path, judge: Path, images: list[str],
+             timeout: float) -> list[str]:
+    """Play the branch's changed gallery images in the offline gallery; capture.md lines.
+
+    gallery_check.py runs worker-written Lua and opens worker PNGs in Chromium, so it runs
+    under the "checks" profile: no network, writes only in the worktree and judge, and
+    Chromium's temp files in judge/tmp. Its report and screenshots are copied to
+    out_dir/GALLERY_DIR as plain files.
+    """
+    if not sandbox.available():
+        return [f"FAIL gallery: {sandbox.NAME} unavailable: the gallery check runs nothing without it"]
+    work = judge / "gallery"
+    sandbox.remove_tree(work)
+    work.mkdir(parents=True)
+    env = sandbox.judge_env(os.environ, judge)
+    env.update({
+        "PIXELAITE_PX": str(PX_LUA),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH", str(BROWSERS)),
+    })
+    argv = sandbox.wrap([str(VENV_PYTHON), str(GALLERY_CHECK),
+                         "--out", str(work), *images],
+                        "checks", sandbox.params(worktree, judge), cwd=worktree)
+    code, log, _ = sandbox.run_bounded(argv, worktree, env, timeout)
+    report = work / "gallery.md"
+    text = ""
+    if (report.is_file() and not report.is_symlink()
+            and report.stat().st_size <= _GALLERY_MAX_BYTES):
+        text = report.read_text(errors="replace")
+    kept = out_dir / GALLERY_DIR
+    kept.mkdir()
+    for path in sorted(work.iterdir()):
+        if (_GALLERY_FILE.fullmatch(path.name) and not path.is_symlink() and path.is_file()
+                and path.stat().st_size <= _GALLERY_MAX_BYTES):
+            shutil.copyfile(path, kept / path.name)
+    found = [_printable(line) for line in text.splitlines()[1:]
+             if line.startswith(("PASS ", "FAIL "))][:200]
+    if code is None:
+        return [f"FAIL gallery: timed out after {timeout:g}s", *_tail(log)]
+    failed = [f"FAIL gallery {line[5:]}" for line in found if line.startswith("FAIL ")]
+    if code or not text.startswith("GALLERY: PASS\n") or failed:
+        return failed or [f"FAIL gallery: exit {code}", *_tail(log)]
+    return [f"PASS gallery {line[5:]}" for line in found] or ["FAIL gallery: no clips checked"]
+
+
 def capture(worktree: Path, out_dir: Path, judge: Path, timeout: float = 120.0,
             build_timeout: float | None = None) -> CaptureResult:
-    """Run every scenarios/*.json of worktree into out_dir, and write out_dir/capture.md.
+    """Run every scenarios/*.json of worktree into out_dir, play the branch's changed gallery
+    images (see _gallery), and write out_dir/capture.md.
 
     out_dir starts empty, so frames from an earlier, interrupted run never survive. timeout
     is per scenario; build_timeout is per build, by default config's checks_timeout_minutes.
@@ -259,5 +341,14 @@ def capture(worktree: Path, out_dir: Path, judge: Path, timeout: float = 120.0,
     if build_timeout is None:
         build_timeout = config.checks_timeout(config.load())
     result = _capture(worktree, out_dir, judge, timeout, build_timeout)
+    try:
+        images = gallery_images(worktree)
+    except (subprocess.CalledProcessError, OSError) as e:
+        images, result = [], CaptureResult("FAIL", [*result.lines, f"FAIL gallery: {e}"])
+    if images:
+        lines = _gallery(worktree, out_dir, judge, images, GALLERY_BUDGET)
+        game = [] if result.lines == ["no scenarios"] else result.lines
+        ok = result.verdict == "PASS" and not any(line.startswith("FAIL ") for line in lines)
+        result = CaptureResult("PASS" if ok else "FAIL", [*game, *lines])
     (out_dir / "capture.md").write_text("\n".join([f"CAPTURE: {result.verdict}", *result.lines]) + "\n")
     return result

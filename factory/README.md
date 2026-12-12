@@ -29,19 +29,29 @@ Give an approved implementation card exactly one implementer label,
 criteria. The owner moves the card to Ready. The running PM uses the same
 queue, retries, checks, capture, PR and merge steps as for a coder.
 
-1. Codex draws in a scratch copy. On DONE the launcher commits only
+1. Codex draws in a scratch copy. On DONE, and on BLOCKED, the launcher commits only
    `asset.json`, `sprite.lua` and `render.png` under `assets/{sprites,gear}/<name>/`,
    or Lua, PNG and README.md files under `docs/art/studies/<name>/`. It drops any
    other new file and lists it in the report. A change to any other existing file,
-   or a deletion, blocks the round.
-2. After checks and capture pass, a separate Codex art reviewer inspects the
+   or a deletion, blocks the round. After BLOCKED the files are unreviewed work: the
+   card still goes to Needs human, and the next round continues from them.
+2. After the gate, capture plays every changed study and asset in the offline
+   gallery (`tools/art/gallery_check.py`) in headless Chromium, under the gate's
+   sandbox profile with its temp folder in the judge folder. Each clip must show
+   the submitted pixels at 1× for each frame's Lua duration. The results go to
+   `capture.md` and screenshots to `frames/gallery.out/`. This needs Playwright's
+   Chromium on the PM host.
+3. After checks and capture pass, a separate Codex art reviewer inspects the
    actual images against the brief, style guide and golden references.
-3. On PASS a fresh Codex technical verifier checks the submitted images and
-   cites the gate’s two seeded renders for reproducibility. CHANGES or FAIL goes back to the artist.
+4. On PASS a fresh Codex technical verifier checks the submitted images, the
+   gate’s two seeded renders and the gallery playback lines. CHANGES or FAIL goes back to the artist.
    The owner and Art Director resolve art lock decisions outside this loop.
 
 Codex tools have no network or Git access to the checkout. The launcher
-uses the installed CLI login and a restricted permissions profile. Review
+uses the installed CLI login and a restricted permissions profile. Only the
+workspace is writable, so `TMPDIR` points at its `.tmp` folder. Chromium can't
+run under Codex's network-off seccomp filter, which is why capture, not a Codex
+role, plays the gallery. Review
 and verification workspaces are discarded. See the ArtistLoop view in
 [Structurizr](../docs/architecture/workspace.dsl). Keep game integration on a
 separate coder card with an issue dependency on the artist card.

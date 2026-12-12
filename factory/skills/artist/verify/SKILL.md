@@ -13,7 +13,10 @@ Use checks.md from the current gate for reproducibility. A passing art lint
 already compares two seeded renders and submitted pixels. If that evidence is
 missing, run <art> lint and inspect the result. Use the changed-file dimensions
 for sheet size. Inspect the submitted PNGs, frame geometry and timing notes
-for the remaining criteria. For gear, generate a comparison sheet with
+for the remaining criteria. For gallery playback use the "PASS gallery" lines of
+capture.md: the factory played each line's clip in the offline gallery at 1×, and
+every frame showed the submitted pixels for its Lua duration. Don't launch a
+browser. FAIL when a criterion needs playback of an image that has no such line. For gear, generate a comparison sheet with
 <art> preview <folder> --out comparison.png to check fit. Read only the
 relevant source lines if a criterion requires it. Never repair defects.
 

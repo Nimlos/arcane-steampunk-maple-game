@@ -42,7 +42,8 @@ def entry(ctx: ArtContext, group: str, png: Path) -> dict:
                 ms=durations, tags=tags, image=base64.b64encode(png.read_bytes()).decode())
 
 
-def export(ctx: ArtContext) -> str:
+def items(ctx: ArtContext) -> list[dict]:
+    """Every gallery entry in page order, with its image as base64 PNG."""
     items = []
     for group, folder in (("Studies", "docs/art/studies"), ("Concepts", "assets/concept"),
                           ("Sprites", "assets/sprites"), ("Gear", "assets/gear"),
@@ -52,8 +53,17 @@ def export(ctx: ArtContext) -> str:
                 items.append(entry(ctx, group, png))
     if not items:
         raise ArtError("no gallery images found")
-    payload = json.dumps(items, sort_keys=True).replace("<", "\\u003c")
+    return items
+
+
+def page(entries: list[dict]) -> str:
+    """The standalone gallery page for entries."""
+    payload = json.dumps(entries, sort_keys=True).replace("<", "\\u003c")
     return Path(__file__).with_name("gallery.html").read_text().replace("/*GALLERY*/", payload)
+
+
+def export(ctx: ArtContext) -> str:
+    return page(items(ctx))
 
 
 if __name__ == "__main__":
