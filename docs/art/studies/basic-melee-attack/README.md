@@ -1,4 +1,4 @@
-# Basic melee attack — revision 3
+# Basic melee attack — revision 4
 
 [storyboard.png](storyboard.png) is the 640×360 overview.
 [attack.lua](attack.lua) renders [attack.png](attack.png): fourteen 640×360 frames,
@@ -6,7 +6,7 @@ hit 1–7 then miss 8–14, left to right (8960×360 total). Review at 100%.
 Existing hit.lua/hit.png and miss.lua/miss.png are retained previous-round studies,
 superseded by this combined strip. No deletions.
 
-## Revision and visual review
+## Previous revision and visual review
 
 Owner feedback was only “try again”; no specific correction or full #44 brief
 was supplied. This study proposes a grounded one-handed sword cut.
@@ -72,3 +72,31 @@ Fresh renders match their Lua sources under deterministic whole-workspace lint.
 | Deterministic lint | Whole-workspace lint passes: 4 assets, 8 studies |
 
 Study only. No game integration, production assets, balancing or art-lock edits.
+
+## Round 4 critique before edits
+
+At 1×, overview panel 5 (512–629,70–168) omits recovery; it shows
+follow-through instead. Replace that panel with pose 6 in both outcomes.
+The wind-up blade around (258,201) in the full viewport lights its lower
+edge because the highlight rotates with the weapon. Choose the bright
+edge using the rotated blade normal and the fixed top-left light.
+The carried checks.md failure concerns fetching Git objects, not art lint;
+this disposable art task cannot resolve that launcher-side failure.
+
+## Round 4 result
+
+Rendered storyboard.lua and attack.lua with the supplied runner and inspected
+the overview plus all fourteen action poses as unscaled crops of attack.png.
+The overview now includes the five requested stages: idle, anticipation, swing,
+contact and recovery. Follow-through and ready remain in the full strip.
+Recovery uses pose 6 at 120 ms with the target returned upright. The wind-up
+blade highlight now follows the top-left world light rather than its local edge.
+Shared head, coat, hand and boot geometry remains consistent; the contact spark
+touches the brass housing and the miss leaves visible air. No new visual rule
+violations found in this pass. Timing remains proposed, not playback-validated.
+
+Executed successfully: `<art> study docs/art/studies/basic-melee-attack/storyboard.lua`,
+`<art> study docs/art/studies/basic-melee-attack/attack.lua`, and `<art> lint`,
+where `<art>` is the exact runner supplied for this workspace.
+Final deterministic result: **art lint passed (4 assets, 8 studies)**.
+The external fetch failure remains unverified; no Git operations were performed.

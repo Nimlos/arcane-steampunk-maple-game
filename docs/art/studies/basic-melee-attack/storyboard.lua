@@ -69,9 +69,12 @@ local function sword(x,y,angle)
  blade({{-5,-2},{4,-2},{4,-5},{7,-5},{7,-3},{25,-3},{29,0},{25,3},{7,3},{7,5},{4,5},{4,2},{-5,2}},"outline")
  blade({{-4,-1},{4,-1},{4,1},{-4,1}},"leather")
  blade({{5,-4},{6,-4},{6,4},{5,4}},"brass")
- blade({{7,-2},{24,-2},{27,0},{7,0}},"iron_l")
- blade({{7,1},{26,1},{24,2},{7,2}},"iron")
- local p,q=point(8,-1),point(22,-1); c:line(p[1],p[2],q[1],q[2],"linen_l")
+ -- Select the lit edge in world space; illumination does not rotate with the wrist.
+ local upperLit=ux-uy>=0
+ blade({{7,-2},{24,-2},{27,0},{7,0}},upperLit and "iron_l" or "iron")
+ blade({{7,1},{26,1},{24,2},{7,2}},upperLit and "iron" or "iron_l")
+ local edge=upperLit and -1 or 1
+ local p,q=point(8,edge),point(22,edge); c:line(p[1],p[2],q[1],q[2],"linen_l")
  local p=point(-4,0); c:px(p[1],p[2],"brass_l")
 end
 local function actor(x,y,index)
@@ -169,8 +172,8 @@ text(238,27,"48 PX ADVENTURER - NATIVE 640 X 360", "linen")
 c:line(16,43,623,43,"iron_d")
 text(16,54,"HIT / TARGET IN REACH", "brass_l")
 text(390,54,"ONE SMALL SPARK + 50 MS HIT STOP", "linen")
-local names={"01 IDLE","02 ANTICIPATION","03 SWING","04 CONTACT","05 FOLLOW THROUGH"}
-local times={"HOLD","100 MS","40 MS","80 MS","60 MS"}
+local names={"01 IDLE","02 ANTICIPATION","03 SWING","04 CONTACT","06 RECOVERY"}
+local times={"HOLD","100 MS","40 MS","80 MS","120 MS"}
 for row=1,2 do
  local hit=row==1; local top=hit and 70 or 210; local floor=top+85
  if not hit then
@@ -183,14 +186,15 @@ for row=1,2 do
   c:fill(left,top+42,118,43,"iron_d")
   c:line(left,top+41,left+117,top+41,"iron")
   local ax=left+36
-  dummy(ax+(hit and 52 or 70),floor,hit and i>=4 and (i==4 and 3 or 5) or 0)
-  actor(ax,floor,i); effects(ax,floor,i,hit); ground(left,floor,118)
+  local pose=i==5 and 6 or i
+  dummy(ax+(hit and 52 or 70),floor,hit and pose==4 and 3 or 0)
+  actor(ax,floor,pose); effects(ax,floor,pose,hit); ground(left,floor,118)
   text(left,top+108,names[i],"linen_l")
   text(left,top+118,(not hit and i==4) and "30 MS / AIR" or times[i],i==4 and "brass_l" or "linen_d")
  end
 end
 c:line(16,340,623,340,"iron_d")
-text(16,349,"FULL RECOVERY + READY IN ATTACK.PNG", "linen_d")
+text(16,349,"FOLLOW THROUGH + READY IN ATTACK.PNG", "linen_d")
 text(422,349,"HIT 400 MS / MISS 350 MS", "brass_l")
 s:duration(1000)
 return s

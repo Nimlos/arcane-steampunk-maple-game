@@ -1,6 +1,6 @@
--- Revision 3: seven hit frames then seven miss frames, each 640x360.
+-- Revision 4: seven hit frames then seven miss frames, each 640x360.
 -- Basic melee: 640x360 orthographic storyboard, 48 px violet-coated adventurer.
--- Healthy frontier practice yard. Five key poses; hit above, identical whiff below.
+-- Healthy frontier practice yard. Seven poses per outcome; hit then miss.
 -- All colors use the master palette. Study only: no skeleton or production changes.
 local s = px.sprite{w=640,h=360,palette=require("palette")}
 local c = s:layer("storyboard")
@@ -70,9 +70,12 @@ local function sword(x,y,angle)
  blade({{-5,-2},{4,-2},{4,-5},{7,-5},{7,-3},{25,-3},{29,0},{25,3},{7,3},{7,5},{4,5},{4,2},{-5,2}},"outline")
  blade({{-4,-1},{4,-1},{4,1},{-4,1}},"leather")
  blade({{5,-4},{6,-4},{6,4},{5,4}},"brass")
- blade({{7,-2},{24,-2},{27,0},{7,0}},"iron_l")
- blade({{7,1},{26,1},{24,2},{7,2}},"iron")
- local p,q=point(8,-1),point(22,-1); c:line(p[1],p[2],q[1],q[2],"linen_l")
+ -- Select the lit edge in world space; illumination does not rotate with the wrist.
+ local upperLit=ux-uy>=0
+ blade({{7,-2},{24,-2},{27,0},{7,0}},upperLit and "iron_l" or "iron")
+ blade({{7,1},{26,1},{24,2},{7,2}},upperLit and "iron" or "iron_l")
+ local edge=upperLit and -1 or 1
+ local p,q=point(8,edge),point(22,edge); c:line(p[1],p[2],q[1],q[2],"linen_l")
  local p=point(-4,0); c:px(p[1],p[2],"brass_l")
 end
 local function actor(x,y,index)
