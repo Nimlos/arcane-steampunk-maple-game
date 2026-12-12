@@ -13,6 +13,21 @@ From the repository root:
 go run ./cmd/gamelint
 ```
 
+Or with make, from the repository root:
+
+| Command | What it runs |
+|---|---|
+| `make gamelint` | The focused check: gamelint alone, on the repository's data. |
+| `make gamelint GAMELINT_ROOT=<dir>` | Gamelint on another copy of the data, such as a temporary broken one. |
+| `make check` | The full check: `go test ./...`, then gamelint. |
+
+`make gamelint` prints the JSON report alone to stdout, and the command it runs to
+stderr. When a check fails it exits non-zero and adds a `gamelint: failed` line to
+stderr, so use it to see the report for broken data. `make check` stops at the first
+failing step: when a Go test fails it exits non-zero in `go test`, with no report
+and no `gamelint: failed` line. The report and that line appear only once the Go
+tests pass.
+
 | Flag | Default | Meaning |
 |---|---|---|
 | `-root` | `.` | The repository root. The file flags are relative to it. |
