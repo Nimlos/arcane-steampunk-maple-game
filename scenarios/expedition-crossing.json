@@ -1,0 +1,22 @@
+{
+  "card": 3,
+  "criterion": "The map supplies the terrain and placements needed by the playable expedition.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"snapshot": "yard"},
+    {"press": "key:ArrowRight"},
+    {"advance": 103},
+    {"press": "key:Space"},
+    {"advance": 1},
+    {"release": "key:Space"},
+    {"advance": 94},
+    {"press": "key:Space"},
+    {"advance": 1},
+    {"release": "key:Space"},
+    {"advance": 71},
+    {"snapshot": "on-pipe"},
+    {"advance": 220},
+    {"snapshot": "spring"}
+  ]
+}
