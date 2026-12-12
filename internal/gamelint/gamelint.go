@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
@@ -191,7 +192,7 @@ func loadFix(err error, fix string) string {
 	case errors.As(err, &syntax), errors.Is(err, io.ErrUnexpectedEOF):
 		return "Fix the JSON syntax, such as a missing or extra comma, quote, or bracket."
 	case errors.As(err, &typ):
-		return "Give the value at the location the type the reason asks for."
+		return "Give the field named in the reason the type it asks for."
 	}
 	return fix
 }
@@ -215,11 +216,31 @@ func checkJump(in *Inputs) []Diagnostic {
 // checkSpawnRoom checks that the player's body, standing at the spawn, is
 // clear of the terrain and the map's side walls.
 func checkSpawnRoom(in *Inputs) []Diagnostic {
-	w := sim.New(*in.Tuning, in.Map)
-	if !w.Stuck() {
+	p, m, s := in.Tuning.Player, in.Map, in.Map.Spawn
+	// The simulation counts lengths in units of 1/sim.Unit pixel. Check the
+	// sizes before building the world, so a huge value in either file gives a
+	// diagnostic and not an overflow, a crash, or a walk over every row of
+	// the body. Compare by division, so nothing here overflows either.
+	const limit = math.MaxInt32 / sim.Unit
+	if m.TileSize > limit || m.W > limit/m.TileSize || m.H > limit/m.TileSize {
+		return []Diagnostic{{
+			File:     in.Files.Map,
+			Location: "",
+			Reason:   fmt.Sprintf("the map is %dx%d tiles of %d pixels, larger than the %d pixels a side the simulation can measure", m.W, m.H, m.TileSize, limit),
+			Fix:      fmt.Sprintf("Make the map's tiles and its width and height in tiles smaller in Tiled, so each side is at most %d pixels.", limit),
+		}}
+	}
+	if pw, ph := m.PixelW(), m.PixelH(); p.WidthPx > pw || p.HeightPx > ph {
+		return []Diagnostic{{
+			File:     in.Files.Map,
+			Location: fmt.Sprintf("spawn at (%d, %d)", s.X, s.Y),
+			Reason:   fmt.Sprintf("the player's %dx%d-pixel body is larger than the %dx%d-pixel map", p.WidthPx, p.HeightPx, pw, ph),
+			Fix:      fmt.Sprintf("Make the body smaller than the map in %s, or make the map larger in Tiled.", in.Files.Tuning),
+		}}
+	}
+	if !sim.New(*in.Tuning, m).Stuck() {
 		return nil
 	}
-	p, s := in.Tuning.Player, in.Map.Spawn
 	return []Diagnostic{{
 		File:     in.Files.Map,
 		Location: fmt.Sprintf("spawn at (%d, %d)", s.X, s.Y),

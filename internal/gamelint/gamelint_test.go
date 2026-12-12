@@ -2,6 +2,7 @@ package gamelint
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"reflect"
 	"strings"
@@ -163,6 +164,7 @@ func TestMalformedMapIsReported(t *testing.T) {
 		{"isometric", replace(t, m, `"orthogonal"`, `"isometric"`), "", `orientation is "isometric"`, "Tiled"},
 		{"no terrain layer", replace(t, m, `"name": "terrain"`, `"name": "ground"`), "", `no tile layer named "terrain"`, "Tiled"},
 		{"unknown class", replace(t, m, `"type": "spawn"`, `"type": "player"`), `layer "placements", object `, "unknown type", "Tiled"},
+		{"wrong type", replace(t, m, `"width": 80,`, `"width": "x",`), "", "cannot unmarshal string", "field named in the reason"},
 		{"missing file", nil, "", "file does not exist", "Restore the file"},
 	}
 	for _, tt := range tests {
@@ -292,4 +294,71 @@ func TestReportIsStableJSON(t *testing.T) {
 	if first.String() != want {
 		t.Errorf("report is\n%s\nwant\n%s", first.String(), want)
 	}
+}
+
+// hugeTiles returns the committed map with every terrain tile empty and tiles,
+// in the map and its tileset, size pixels a side.
+func hugeTiles(t *testing.T, size string) []byte {
+	t.Helper()
+	var doc map[string]any
+	if err := json.Unmarshal([]byte(committed(t, DefaultMap)), &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range doc["layers"].([]any) {
+		l := l.(map[string]any)
+		if l["name"] == "terrain" {
+			data := l["data"].([]any)
+			for i := range data {
+				data[i] = 0
+			}
+		}
+	}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := strings.ReplaceAll(string(b), `"tilewidth":16`, `"tilewidth":`+size)
+	return []byte(strings.ReplaceAll(s, `"tileheight":16`, `"tileheight":`+size))
+}
+
+// TestOutOfRangeSizesAreReported checks that a body or a tile too large for
+// the simulation gives a diagnostic, and not a hang, a crash, or a clean
+// report.
+func TestOutOfRangeSizesAreReported(t *testing.T) {
+	tu := committed(t, DefaultTuning)
+	tests := []struct {
+		name   string
+		edits  map[string][]byte
+		reason string
+	}{
+		// Walking every row of this body took longer than a minute.
+		{"body taller than any map", map[string][]byte{DefaultTuning: replace(t, tu, `"height_px": 48`, `"height_px": 1000000000000000`)}, "larger than the 1280x368-pixel map"},
+		// 2^56 pixels times sim.Unit overflows to 0.
+		{"body height overflows", map[string][]byte{DefaultTuning: replace(t, tu, `"height_px": 48`, `"height_px": 72057594037927936`)}, "larger than the 1280x368-pixel map"},
+		{"body wider than the map", map[string][]byte{DefaultTuning: replace(t, tu, `"width_px": 24`, `"width_px": 1281`)}, "1281x48-pixel body is larger"},
+		// 2^56-pixel tiles times sim.Unit overflow to 0, and the simulation
+		// divided by zero.
+		{"tiles overflow", map[string][]byte{DefaultMap: hugeTiles(t, "72057594037927936")}, "larger than the 8388607 pixels a side"},
+		{"map too large", map[string][]byte{DefaultMap: hugeTiles(t, "1000000")}, "the map is 80x23 tiles of 1000000 pixels"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := Run(repoFS(t, tt.edits), DefaultFiles, Checks)
+			if r.OK || len(r.Diagnostics) != 1 {
+				t.Fatalf("got %+v, want one diagnostic", r.Diagnostics)
+			}
+			d := r.Diagnostics[0]
+			if d.Rule != RuleSpawnHasRoom || d.File != DefaultMap || !strings.Contains(d.Reason, tt.reason) || d.Fix == "" {
+				t.Errorf("got %+v, want %s in %s, reason with %q", d, RuleSpawnHasRoom, DefaultMap, tt.reason)
+			}
+		})
+	}
+
+	t.Run("largest map the simulation measures", func(t *testing.T) {
+		// 80 tiles of 104857 pixels is 8388560 pixels, under the limit.
+		r := Run(repoFS(t, map[string][]byte{DefaultMap: hugeTiles(t, "104857")}), DefaultFiles, Checks)
+		if !r.OK {
+			t.Errorf("got %+v, want a clean report", r.Diagnostics)
+		}
+	})
 }

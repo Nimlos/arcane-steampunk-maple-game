@@ -44,7 +44,7 @@ independent problem: a broken tuning file and a broken map give two diagnostics.
 | `tuning.load` | | The tuning file loads: valid JSON, no unknown or missing key, every value a whole number above 0. |
 | `map.load` | | The map loads: the rules in `data/README.md`, such as one spawn and the three areas. |
 | `tuning.jump-lands` | `tuning.load` | `player.jump_speed` is a multiple of `player.gravity`, so a jump lands on the tick it reaches the ground. |
-| `map.spawn-room` | `tuning.load`, `map.load` | The player's body, standing at the spawn, overlaps no solid tile and neither side wall. |
+| `map.spawn-room` | `tuning.load`, `map.load` | The map is at most 8388607 pixels a side, the most the simulation can measure; the body is no larger than the map; and the body, standing at the spawn, overlaps no solid tile and neither side wall. |
 
 A loader stops at the first problem in a file, so each `*.load` rule reports at
 most one problem per file. Fix it and run again to see the next.
