@@ -521,6 +521,17 @@ class DecisionsTest(BoardTest):
         self.assertEqual(out.splitlines(), ["#12 moved to Done", "decision: Add Ebitengine v2.10.6.",
                                             'decision: Settles: "gamepad first".'])
 
+    def test_move_to_done_after_github_moved_it_still_prints_the_decisions(self):
+        self.merged_card()
+        self.fake.issues[12].status = "Done"  # the project's merged-PR workflow ran first
+        (board.card_dir(12) / "issue.md").write_text(ISSUE_MD)
+        code, out, _ = self.run_main("move", "12", "Done")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["#12 is already Done",
+                                            "decision: Add Ebitengine v2.10.6.",
+                                            'decision: Settles: "gamepad first".'])
+        self.assertEqual(self.fake.issues[12].status, "Done")
+
     def test_move_to_done_without_issue_md_prints_no_decisions(self):
         self.merged_card()
         (board.card_dir(12) / "issue.md").unlink()
