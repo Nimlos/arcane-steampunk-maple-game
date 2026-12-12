@@ -1,0 +1,9 @@
+{
+  "player": {
+    "width_px": 24,
+    "height_px": 48,
+    "walk_speed": 512,
+    "jump_speed": 1800,
+    "gravity": 90
+  }
+}

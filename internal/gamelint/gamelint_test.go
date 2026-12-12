@@ -3,6 +3,7 @@ package gamelint
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"os"
 	"reflect"
 	"strings"
@@ -222,7 +223,7 @@ func TestSimultaneousErrorsAreAllReported(t *testing.T) {
 			t.Fatalf("diagnostics are %v, want %v: %+v", got, want, r.Diagnostics)
 		}
 		jump, room := r.Diagnostics[0], r.Diagnostics[1]
-		if jump.File != DefaultTuning || jump.Location != "player.jump_speed" || !strings.Contains(jump.Fix, "1760 or 1848") {
+		if jump.File != DefaultTuning || jump.Location != JumpLocation || !strings.Contains(jump.Fix, "1760 or 1848") {
 			t.Errorf("jump diagnostic is %+v", jump)
 		}
 		if room.File != DefaultMap || room.Location != "spawn at (136, 288)" || !strings.Contains(room.Reason, "400x48") {
@@ -470,4 +471,95 @@ func TestOutOfRangeSizesAreReported(t *testing.T) {
 			t.Errorf("%s is %s, want pass", RuleSpawnHasRoom, st[RuleSpawnHasRoom])
 		}
 	})
+}
+
+// TestJumpSpeedAndGravityAreChecked checks the whole-tick jump rule from
+// data/README.md on loaded tuning: a jump speed that is a multiple of gravity
+// passes, and any other fails with a diagnostic that names both fields and
+// hints at a value for either.
+func TestJumpSpeedAndGravityAreChecked(t *testing.T) {
+	tu := committed(t, DefaultTuning)
+	set := func(jump, gravity string) []byte {
+		return replace(t, string(replace(t, tu, `"jump_speed": 1760`, `"jump_speed": `+jump)), `"gravity": 88`, `"gravity": `+gravity)
+	}
+	tests := []struct {
+		name    string
+		tuning  []byte
+		reason  string
+		fix     []string // each must appear in the fix
+		passing bool
+	}{
+		{name: "committed", tuning: []byte(tu), passing: true},
+		{name: "equal", tuning: set("88", "88"), passing: true},
+		{name: "other multiple", tuning: set("1800", "90"), passing: true},
+		{name: "one over", tuning: set("1761", "88"),
+			reason: "player.jump_speed 1761 is not a multiple of player.gravity 88 (it leaves 1 over)",
+			fix:    []string{"player.jump_speed to a multiple of player.gravity 88, such as 1760 or 1848", "player.gravity to a whole number that divides player.jump_speed 1761, such as 3 or 587"}},
+		{name: "gravity off by one", tuning: set("1760", "87"),
+			reason: "player.jump_speed 1760 is not a multiple of player.gravity 87 (it leaves 20 over)",
+			fix:    []string{"such as 1740 or 1827", "such as 80 or 88"}},
+		{name: "jump below gravity", tuning: set("50", "88"),
+			reason: "player.jump_speed 50 is not a multiple of player.gravity 88 (it leaves 50 over)",
+			fix:    []string{"such as 88,", "such as 50."}},
+		{name: "gravity far above jump", tuning: set("1760", "88000"),
+			reason: "player.jump_speed 1760 is not a multiple of player.gravity 88000 (it leaves 1760 over)",
+			fix:    []string{"player.jump_speed to a multiple of player.gravity 88000, such as 88000,", "player.gravity to a whole number that divides player.jump_speed 1760, such as 1760."}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := Run(repoFS(t, map[string][]byte{DefaultTuning: tt.tuning}), DefaultFiles, Checks)
+			var jump []Diagnostic
+			for _, d := range r.Diagnostics {
+				if d.Rule == RuleTuningJump {
+					jump = append(jump, d)
+				}
+			}
+			if tt.passing {
+				if statuses(r)[RuleTuningJump] != StatusPass || len(jump) != 0 {
+					t.Fatalf("%s is %s with %+v, want pass", RuleTuningJump, statuses(r)[RuleTuningJump], jump)
+				}
+				return
+			}
+			if statuses(r)[RuleTuningJump] != StatusFail || len(jump) != 1 {
+				t.Fatalf("%s is %s with %+v, want one failure", RuleTuningJump, statuses(r)[RuleTuningJump], jump)
+			}
+			d := jump[0]
+			if d.File != DefaultTuning || d.Location != "player.jump_speed, player.gravity" || !strings.HasPrefix(d.Reason, tt.reason) {
+				t.Errorf("diagnostic is %+v", d)
+			}
+			for _, f := range tt.fix {
+				if !strings.Contains(d.Fix, f) {
+					t.Errorf("fix %q lacks %q", d.Fix, f)
+				}
+			}
+		})
+	}
+}
+
+// TestJumpHintsStayFastAndInRange checks the hints at the edges of an int: no
+// multiple overflows or is 0, and a huge gravity doesn't make the search slow.
+func TestJumpHintsStayFastAndInRange(t *testing.T) {
+	if got := jumpMultiples(math.MaxInt, math.MaxInt-1); !reflect.DeepEqual(got, []int{math.MaxInt - 1}) {
+		t.Errorf("multiples near the largest int are %v", got)
+	}
+	if got := jumpMultiples(5, 7); !reflect.DeepEqual(got, []int{7}) {
+		t.Errorf("multiples of 7 near 5 are %v, want [7]", got)
+	}
+	// 2^61-1 is prime, so no divisor lies near the gravity: the search gives
+	// up after divisorSpan steps each way instead of scanning to 1.
+	const prime = 1<<61 - 1
+	if got := gravityDivisors(prime, 1<<60); len(got) != 0 {
+		t.Errorf("divisors near 2^60 of a prime are %v, want none", got)
+	}
+	if got := gravityDivisors(math.MaxInt, math.MaxInt-1); !reflect.DeepEqual(got, []int{math.MaxInt}) {
+		t.Errorf("divisors of the largest int near it are %v", got)
+	}
+	// Gravity far above the jump speed: the nearest divisor is the jump speed
+	// itself, however far below gravity it lies.
+	if got := gravityDivisors(1760, 88000); !reflect.DeepEqual(got, []int{1760}) {
+		t.Errorf("divisors of 1760 near 88000 are %v, want [1760]", got)
+	}
+	if got := gravityDivisors(5, 1<<60); !reflect.DeepEqual(got, []int{5}) {
+		t.Errorf("divisors of 5 near 2^60 are %v, want [5]", got)
+	}
 }
