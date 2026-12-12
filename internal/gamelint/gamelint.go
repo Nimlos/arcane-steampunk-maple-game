@@ -14,6 +14,8 @@ import (
 	"io"
 	"io/fs"
 	"math"
+	"strconv"
+	"strings"
 
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
@@ -200,20 +202,94 @@ func loadFix(err error, fix string) string {
 	return fix
 }
 
-// checkJump checks the rule from data/README.md that a jump lands on the tick
-// it reaches the ground.
+// JumpLocation is the location of a tuning.jump-lands diagnostic: both fields
+// whose relationship it checks.
+const JumpLocation = "player.jump_speed, player.gravity"
+
+// checkJump checks the rule from data/README.md that player.jump_speed is a
+// multiple of player.gravity, so a jump's upward speed falls to zero on a whole
+// tick and the jump lands on the tick it reaches the ground. The diagnostic
+// names both fields and hints at a value for either that fixes it.
 func checkJump(in *Inputs) []Diagnostic {
 	p := in.Tuning.Player
-	if p.JumpSpeed%p.Gravity == 0 {
+	j, g := p.JumpSpeed, p.Gravity
+	if j%g == 0 {
 		return nil
 	}
-	lower, upper := p.JumpSpeed/p.Gravity*p.Gravity, (p.JumpSpeed/p.Gravity+1)*p.Gravity
+	var fixes []string
+	if s := examples(jumpMultiples(j, g)); s != "" {
+		fixes = append(fixes, fmt.Sprintf("set player.jump_speed to a multiple of player.gravity %d, such as %s", g, s))
+	}
+	if s := examples(gravityDivisors(j, g)); s != "" {
+		fixes = append(fixes, fmt.Sprintf("set player.gravity to a whole number that divides player.jump_speed %d, such as %s", j, s))
+	}
+	fix := "Set player.jump_speed to a multiple of player.gravity."
+	if len(fixes) > 0 {
+		fix = strings.ToUpper(fixes[0][:1]) + fixes[0][1:]
+		if len(fixes) > 1 {
+			fix += ", or " + fixes[1]
+		}
+		fix += "."
+	}
 	return []Diagnostic{{
 		File:     in.Files.Tuning,
-		Location: "player.jump_speed",
-		Reason:   fmt.Sprintf("is %d, not a multiple of player.gravity %d, so a jump doesn't land on the tick it reaches the ground", p.JumpSpeed, p.Gravity),
-		Fix:      fmt.Sprintf("Set player.jump_speed to a multiple of player.gravity, such as %d or %d.", lower, upper),
+		Location: JumpLocation,
+		Reason: fmt.Sprintf("player.jump_speed %d is not a multiple of player.gravity %d (it leaves %d over), "+
+			"so a jump doesn't land on the tick it reaches the ground", j, g, j%g),
+		Fix: fix,
 	}}
+}
+
+// jumpMultiples returns the multiples of g nearest j, one below and one
+// above, leaving out any that is 0 or doesn't fit in an int.
+func jumpMultiples(j, g int) []int {
+	var out []int
+	lower := j / g * g
+	if lower > 0 {
+		out = append(out, lower)
+	}
+	if lower <= math.MaxInt-g {
+		out = append(out, lower+g)
+	}
+	return out
+}
+
+// divisorSpan is how far from gravity gravityDivisors looks, so a huge value
+// can't make gamelint slow.
+const divisorSpan = 1 << 16
+
+// gravityDivisors returns the divisors of j nearest g, one below and one
+// above, looking at most divisorSpan away.
+func gravityDivisors(j, g int) []int {
+	var out []int
+	for d := g - 1; d >= 1 && g-d <= divisorSpan; d-- {
+		if j%d == 0 {
+			out = append(out, d)
+			break
+		}
+	}
+	if g < j {
+		hi := j
+		if j-g > divisorSpan {
+			hi = g + divisorSpan
+		}
+		for d := g + 1; d <= hi; d++ {
+			if j%d == 0 {
+				out = append(out, d)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// examples writes vs as "a or b", "a", or "".
+func examples(vs []int) string {
+	var s []string
+	for _, v := range vs {
+		s = append(s, strconv.Itoa(v))
+	}
+	return strings.Join(s, " or ")
 }
 
 // checkSpawnRoom checks that the player's body, standing at the spawn, is
