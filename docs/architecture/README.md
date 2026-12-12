@@ -20,6 +20,7 @@ changes, update the workspace in the same commit.
 | Scripts | The modules inside `factory/bin` and `factory/lib/factorykit` |
 | CardLifecycle | A card from idea to merge |
 | ImplementerLoop | One round of `factory/bin/run implement` |
+| ArtistLoop | Codex artist, visual review and independent render verification |
 | DevOpsPass | One `factory/bin/run devops` pass |
 | Trust | Where each part runs, and which parts can reach a GitHub login |
 

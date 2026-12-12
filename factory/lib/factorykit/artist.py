@@ -1,0 +1,135 @@
+"""Codex art workers draw in disposable copies. Only the launcher touches git."""
+import json
+import re
+import shlex
+import shutil
+import stat
+import subprocess
+import tempfile
+from pathlib import Path
+
+from . import config, gitx
+from .config import Role
+
+ROLES = {"artist": "implement", "artist-review": "review", "artist-verify": "verify"}
+ASSET = re.compile(r"assets/(sprites|gear)/[a-zA-Z0-9_-]+/(asset\.json|sprite\.lua|render\.png)")
+STUDY = re.compile(r"docs/art/studies/[a-zA-Z0-9_-]+/([a-zA-Z0-9_-]+\.(lua|png)|README\.md)")
+ROOTS = ("assets", "docs/art/studies")
+
+
+def command(role: Role, root: Path, result: Path, main: Path) -> list[str]:
+    """Allow system tools, a disposable workspace and the trusted rendering tools."""
+    cli = shutil.which("codex")
+    if not cli:
+        raise FileNotFoundError("install Codex CLI on the PM host and run codex login")
+    binary = Path(cli).resolve(strict=True)
+    reads = [binary, main / ".venv", main / "tools/art", main / "tools/pixelaite/px"]
+    rules = {":minimal": "read", ":workspace_roots": "write",
+             **{str(p): "read" for p in reads}}
+    filesystem = ",".join(f'{json.dumps(k)}="{v}"' for k, v in rules.items())
+    return [
+        str(binary), "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules",
+        "--skip-git-repo-check", "-C", str(root), "-m", role.model,
+        "-c", f'model_reasoning_effort="{role.effort}"',
+        "-c", 'default_permissions="factory_artist"',
+        "-c", "permissions.factory_artist.filesystem={" + filesystem + "}",
+        "-c", "permissions.factory_artist.network.enabled=false",
+        "-c", 'web_search="disabled"', "-c", 'shell_environment_policy.inherit="none"',
+        "-c", 'shell_environment_policy.set={PATH="/usr/bin:/bin",PYTHONDONTWRITEBYTECODE="1"}',
+        "--disable", "apps", "--disable", "hooks", "--disable", "shell_snapshot",
+        "--disable", "plugins", "--disable", "memories", "--disable", "multi_agent",
+        "--json", "--output-last-message", str(result), "-",
+    ]
+
+
+def files(root: Path) -> dict[str, bytes]:
+    """Reject links, devices and oversized outputs before importing any worker bytes."""
+    data = {}
+    total = 0
+    for folder in ROOTS:
+        path = root / folder
+        if path.resolve() != path:
+            raise ValueError(f"linked folder: {folder}")
+        if not path.exists():
+            continue
+        for p in path.rglob("*"):
+            info = p.lstat()
+            if stat.S_ISDIR(info.st_mode):
+                continue
+            total += info.st_size
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or total > 128 * 1024 * 1024):
+                raise ValueError(f"unsafe or oversized art tree at {p.name}")
+            data[p.relative_to(root).as_posix()] = p.read_bytes()
+    return data
+
+
+def write(root: Path, data: dict[str, bytes]) -> None:
+    for name, blob in data.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(blob)
+
+
+def collect(tree: Path, before: dict, after: dict) -> None:
+    if before.keys() - after.keys():
+        raise ValueError("the artist deleted files")
+    edits = {}
+    for name, blob in after.items():
+        if before.get(name) == blob or (name.startswith("assets/") and name.endswith("/preview.png")):
+            continue
+        if not (ASSET.fullmatch(name) or STUDY.fullmatch(name)):
+            raise ValueError(f"outside artist scope: {name}")
+        edits[name] = blob
+    if edits:
+        if not gitx.is_clean(tree) or files(tree) != before:
+            raise ValueError("worktree changed during the art run")
+        write(tree, edits)
+        gitx.git(tree, "add", "--", *edits)
+        gitx.git(tree, "commit", "-m", "Update art for the factory card", "--", *edits)
+
+
+def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
+        result: Path, timeout: float | None, execute) -> tuple[int, str, str]:
+    """Run one role. Only a successful implementation may publish edits to the worktree."""
+    if ROLES.get(role.name) != kind:
+        raise ValueError("Codex is restricted to the three artist roles")
+    main = config.REPO
+    try:
+        with tempfile.TemporaryDirectory(prefix="factory-art-") as tmp:
+            root = Path(tmp).resolve() / "studio"
+            before = files(tree)
+            write(root, before)
+            for name in ("docs/art/style-guide.md", "docs/vision.md"):
+                write(root, {name: (tree / name).read_bytes()})
+            write(root, {"sprite.md": (main / ".claude/skills/sprite/SKILL.md").read_bytes(),
+                         "pixelaite.md": (main / "tools/pixelaite/CLAUDE.md").read_bytes()})
+            runner = shlex.join([str(main / ".venv/bin/python"), str(main / "tools/art/art.py"),
+                                 "--root", str(root)])
+            prompt = [config.SKILLS.joinpath(*role.name.split("-"), "SKILL.md").read_text(),
+                      f"Use this exact <art> command: {runner}",
+                      "Local references: sprite.md, pixelaite.md, docs/art/style-guide.md, docs/vision.md.",
+                      "Return the verdict and report in your final message. No Git or network.",
+                      "Cite relative paths only. Scratch PNGs and absolute paths expire after this run.",
+                      "Card data follows.", json.dumps({k: v for k, v in header.items() if k != "Worktree"})]
+            if kind != "implement":
+                prompt.append(gitx.git(tree, "diff", "--stat", header["Base"] + "...HEAD"))
+                prompt.append(gitx.git(tree, "diff", header["Base"] + "...HEAD", "--",
+                                       "*.lua", "*.json", "*.md"))
+            prompt.extend(f"--- {p.name} ---\n{p.read_text()}" for p in inputs)
+            # The CLI writes the report outside the tools' writable workspace.
+            report = root.parent / "report"
+            env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+            code, stdout, stderr = execute(command(role, root, report, main),
+                                           "\n".join(prompt), root, env, timeout)
+            if code == 0 and report.is_file() and report.stat().st_size <= 1024 * 1024:
+                text = report.read_text().replace(str(root) + "/", "")
+                first = text.partition("\n")[0].split()
+                if kind == "implement" and first and first[0].rstrip(":") == "DONE":
+                    collect(tree, before, files(root))
+                result.write_text(text)
+            return code, stdout, stderr
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        verdict = "BLOCKED" if kind == "implement" else "NEEDS-HUMAN"
+        result.write_text(f"{verdict}: artist launcher: {exc}\n")
+        return 1, "", str(exc)

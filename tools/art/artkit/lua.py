@@ -46,6 +46,13 @@ def run_sprite(ctx: ArtContext, script: Path, seed: int | None = None) -> dict:
     run a script with two seeds and catch art that depends on randomness.
     """
     lua = runtime(ctx)
+    # The two seed checks can run within one second. Keep clocks and file
+    # input out of the drawing API so a render cannot depend on either.
+    lua.execute("""
+        os, io, python, debug, dofile, loadfile = nil, nil, nil, nil, nil, nil
+        package.loaded.os, package.loaded.io, package.loaded.python, package.loaded.debug = nil, nil, nil, nil
+        package.path, package.cpath = ASSETS_PATH, ""
+    """)
     if seed is not None:
         lua.globals().math.randomseed(seed)
     name = relative(ctx, script)

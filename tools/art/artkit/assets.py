@@ -48,6 +48,13 @@ def find_assets(assets_root: Path) -> list[Asset | AssetError]:
     found += [AssetError(script.parent, "sprite.lua without an asset.json: add one with its kind and pole")
               for script in assets_root.rglob("sprite.lua")
               if concept not in script.parents and not (script.parent / "asset.json").exists()]
+    # Generated comparison sheets are local. Production PNGs must be registered.
+    for group in ("sprites", "gear"):
+        for png in (assets_root / group).rglob("*"):
+            if png.suffix.lower() != ".png" or png.name == "preview.png":
+                continue
+            if png.name != "render.png" or not (png.parent / "asset.json").is_file():
+                found.append(AssetError(png, "expected render.png beside asset.json and sprite.lua"))
     return sorted(found, key=lambda a: a.path)
 
 

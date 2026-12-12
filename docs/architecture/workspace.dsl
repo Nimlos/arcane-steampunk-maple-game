@@ -26,7 +26,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
 
         group "Agent runtimes" {
             claudeCode = softwareSystem "Claude Code" "Runs the owner's sessions, the PM session, and headless workers (claude -p) in its sandbox." "External"
-            codex = softwareSystem "Codex CLI" "Can run the owner's sessions. Disabled for workers until its sandbox denies credential reads and limits network." "External,Planned"
+            codex = softwareSystem "Codex CLI" "Runs owner sessions and three independent artist roles with restricted tool access." "External"
         }
 
         pixelaite = softwareSystem "pixelaite" "Art as code: px.lua drawing, rendering, and critique. The tools/pixelaite submodule." "External"
@@ -51,7 +51,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
                     loop = component "Implementer loop" "run implement: implement, gate, review, and verify, up to max_rounds. On PASS, records evidence and opens the PR." "factorykit/loop.py"
                     devops = component "DevOps pass" "run devops: syncs a Merging card's branch, gates it, and merges only the checked head." "factorykit/devops.py"
                     gate = component "Gate" "Runs the main checkout's checks.sh in a worktree, so a branch can't change the checks that judge it. Fails any diff that touches forbidden_paths." "factory/bin/gate"
-                    workerLauncher = component "Worker launcher" "Starts each worker as a sandboxed headless process with the runtime, model, and effort that config names for its role." "factorykit/workers.py"
+                    workerLauncher = component "Worker launcher" "Starts each worker as a sandboxed headless process with the runtime, model, and effort that config names for its role." "factorykit/workers.py and artist.py"
                     ghClient = component "GitHub client" "Issues, board fields, pushes, and pull requests, as the factory account." "factorykit/github.py"
                     gitFacts = component "Git facts" "Heads, clean trees, patch ids, and changed paths." "factorykit/gitx.py"
                     configLoader = component "Config loader" "Loads and validates factory/config.json." "factorykit/config.py"
@@ -61,9 +61,9 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             }
 
             group "Headless workers" {
-                implementer = container "Implementer" "Builds one card in one discipline, coder or artist, and addresses review and verification findings. Commits locally; never pushes or moves Status." "Skill: factory/skills/<coder|artist>" "Agent,Worker,Planned"
-                reviewer = container "Reviewer" "Reads the diff against the issue, the conventions, and the discipline's checklist. Writes PASS, CHANGES, or NEEDS-HUMAN. Never edits the work." "Skill: factory/skills/<discipline>/review" "Agent,Worker,Planned"
-                verifier = container "Verifier" "Runs the work: the game headless, screenshots, and art renders, against each acceptance criterion. Writes PASS, FAIL, or NEEDS-HUMAN." "Skill: factory/skills/<discipline>/verify" "Agent,Worker,Planned"
+                implementer = container "Implementer" "Builds one card in one discipline, coder or artist, and addresses review and verification findings. The launcher commits artist outputs locally. Workers never push or move Status." "Skill: factory/skills/<coder|artist>" "Agent,Worker"
+                reviewer = container "Reviewer" "Reads the diff against the issue, the conventions, and the discipline's checklist. Writes PASS, CHANGES, or NEEDS-HUMAN. Never edits the work." "Skill: factory/skills/<discipline>/review" "Agent,Worker"
+                verifier = container "Verifier" "Runs the work: the game headless, screenshots, and art renders, against each acceptance criterion. Writes PASS, FAIL, or NEEDS-HUMAN." "Skill: factory/skills/<discipline>/verify" "Agent,Worker"
                 devopsWorker = container "DevOps worker" "Runs only when a merge needs judgment: resolves conflicts and triages failures. Drafts release notes on request." "Skill: factory/skills/devops" "Agent,Worker,Planned"
             }
 
@@ -121,13 +121,13 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         scripts -> verifier "Starts after a passing review"
         scripts -> devopsWorker "Starts when a merge needs judgment" "" "Planned"
         scripts -> claudeCode "Starts workers with claude -p"
-        scripts -> codex "Starts workers with codex exec (disabled)" "" "Planned"
+        scripts -> codex "Runs artist, art review and technical art verification in separate Codex sessions"
         legacy -> githubRepo "Builds issues labeled factory"
         legacy -> claudeCode "Runs subagents in"
 
         # Workers
         implementer -> cardFolders "Reads the issue snapshot and findings; writes implement.md"
-        implementer -> worktrees "Edits and commits locally in"
+        implementer -> worktrees "Supplies local changes to"
         implementer -> designDocs "Builds from"
         implementer -> game "Writes code for (coder)"
         implementer -> assets "Draws (artist)"
@@ -179,7 +179,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         workerLauncher -> verifier "Starts"
         workerLauncher -> devopsWorker "Starts" "" "Planned"
         workerLauncher -> claudeCode "claude -p, sandboxed"
-        workerLauncher -> codex "codex exec (disabled)" "" "Planned"
+        workerLauncher -> codex "codex exec in a fresh art workspace with offline tools"
         ghClient -> projectBoard "GraphQL, as the factory account"
         ghClient -> githubRepo "gh and git push, as the factory account"
         configLoader -> config "Reads"
@@ -208,7 +208,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
                     containerInstance assets
                     containerInstance artRunner
                 }
-                deploymentNode "Worker sandbox" "No gh config, no git push, network limited to the Go proxy." "Claude Code, factory/runtime/claude-worker.json" "Sandbox" {
+                deploymentNode "Worker sandbox" "No GitHub credentials. Claude tools can use the Go proxy. Codex tools work offline in disposable copies." "Claude Code and Codex CLI" "Sandbox" {
                     containerInstance implementer
                     containerInstance reviewer
                     containerInstance verifier
@@ -239,7 +239,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         }
 
         container studio "Factory" "The factory alone: the PM, the scripts, the workers, and their state." {
-            include pm scripts implementer reviewer verifier devopsWorker config cardFolders worktrees checks githubRepo projectBoard owner
+            include pm scripts implementer reviewer verifier devopsWorker config cardFolders worktrees checks githubRepo projectBoard owner codex claudeCode artRunner artLock
             autoLayout lr
         }
 
@@ -288,6 +288,23 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             loop -> cardFolders "Writes evidence.json"
             loop -> ghClient "Pushes and opens the PR"
             ghClient -> githubRepo "Closes #<issue>, as the factory account"
+            autoLayout lr
+        }
+
+        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. NEEDS-HUMAN stops the run." {
+            pm -> loop "run implement <issue> after the owner moves the card to Ready"
+            loop -> worktrees "Prepares the card worktree"
+            loop -> workerLauncher "Selects artist from the label"
+            workerLauncher -> codex "Draws, renders and critiques in a disposable copy"
+            workerLauncher -> implementer "Imports only allowed art files on DONE and commits locally"
+            loop -> gate "Checks the new head"
+            gate -> checks "Runs checks including art lint"
+            loop -> workerLauncher "After gate and capture pass, selects artist-review"
+            workerLauncher -> codex "Fresh visual review against the brief and art lock"
+            loop -> workerLauncher "After PASS, selects artist-verify"
+            workerLauncher -> codex "Fresh renders and evidence for each criterion"
+            loop -> cardFolders "Records both verdicts for the gated head"
+            loop -> ghClient "On PASS, pushes and opens the PR"
             autoLayout lr
         }
 

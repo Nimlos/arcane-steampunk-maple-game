@@ -18,6 +18,53 @@ The factory runs on macOS and Linux. It runs the code it checks in a sandbox: ma
 the capture step needs a window server: with no display, as over SSH, `make factory up`
 starts the PM under `xvfb-run`.
 
+## Running an artist card
+
+Use a signed-in Codex CLI on the PM host (tested on Linux with 0.177.1).
+Run `codex login status` as the PM user. Set up the main checkout's art
+dependencies as in AGENTS.md. Models and effort are in `factory/config.json`.
+
+Give an approved implementation card exactly one implementer label,
+`implementer:artist`. Describe the deliverable, its path and measurable acceptance
+criteria. The owner moves the card to Ready. The running PM uses the same
+queue, retries, checks, capture, PR and merge steps as for a coder.
+
+1. Codex draws in a scratch copy. On DONE the launcher commits only
+   `asset.json`, `sprite.lua` and `render.png` under `assets/{sprites,gear}/<name>/`,
+   or Lua, PNG and README.md files under `docs/art/studies/<name>/`.
+2. After checks and capture pass, a separate Codex art reviewer inspects the
+   actual images against the brief, style guide and golden references.
+3. On PASS a fresh Codex technical verifier reproduces the renders and records
+   evidence for each criterion. CHANGES or FAIL goes back to the artist.
+   The owner and Art Director resolve art lock decisions outside this loop.
+
+Codex tools have no network or Git access to the checkout. The launcher
+uses the installed CLI login and a restricted permissions profile. Review
+and verification workspaces are discarded. See the ArtistLoop view in
+[Structurizr](../docs/architecture/workspace.dsl). Keep game integration on a
+separate coder card with an issue dependency on the artist card.
+
+### Reproducing a storyboard
+
+Each study PNG has a Lua source with the same base name. For example, from
+the main checkout, render a study and check all art with these commands.
+
+```sh
+.venv/bin/python tools/art/art.py study docs/art/studies/sweep/impact.lua
+.venv/bin/python tools/art/art.py lint
+```
+
+Return a Pixelaite sprite from each source. Frames are composited in layer
+creation order and laid out left to right at native scale. Keep timing notes
+in README.md. Full lint renders each study twice with different random seeds
+and compares RGBA pixels and dimensions against the committed PNG. It fails
+on missing sources, missing images, divergent renders and stale images.
+The same comparison covers pixel concepts with sprite.lua and render.png
+under assets/concept. Watercolour paint.js sheets and auxiliary previews
+stay separate. Asset-specific lint still checks only the requested assets.
+Use the palette and skeleton modules from assets. Drawing scripts should
+never use the clock, file I/O or environment variables.
+
 ## How the agents interact
 
 The agents never talk to each other directly. The owner approves work on the project
@@ -48,7 +95,7 @@ flowchart TB
     end
 
     subgraph workers["Sandboxed workers"]
-        implementer{{"Implementer<br/>coder now, artist planned"}}
+        implementer{{"Implementer<br/>Claude coder or Codex artist"}}
         reviewer{{"Reviewer"}}
         verifier{{"Verifier"}}
         devopsworker{{"DevOps worker<br/>planned"}}

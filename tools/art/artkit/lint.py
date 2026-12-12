@@ -8,6 +8,7 @@ from PIL import Image
 from artkit.assets import Asset, AssetError, find_assets, load_kinds
 from artkit.context import ArtContext
 from artkit.images import INTERNAL, SKELETON_KINDS, asset_frames, same_pixels, strip
+from artkit.studies import render_study, study_pairs
 from artkit.lua import ArtError, load_palette, load_skeleton, relative, run_sprite
 
 
@@ -92,23 +93,45 @@ def lint_asset(ctx: ArtContext, asset: Asset | AssetError, palette: dict[str, st
             out.append(Finding(asset.path, "palette",
                                f"colours outside assets/palette.lua: {', '.join(off)}: use require(\"palette\")"))
 
-    fresh = strip(frames)
-    if not same_pixels(fresh, strip(asset_frames(ctx, asset, again))):
-        out.append(Finding(asset.path, "deterministic",
-                           "two runs give different pixels: remove math.random and anything time-based"))
-
-    render = asset.path / "render.png"
-    if not render.exists():
-        out.append(Finding(asset.path, "render-missing", "no render.png: run art.py render on the asset"))
-    else:
-        with Image.open(render) as committed:
-            if not same_pixels(fresh, committed):
-                out.append(Finding(asset.path, "render-stale",
-                                   "render.png doesn't match sprite.lua: run art.py render on the asset"))
+    out += check_render(asset.script, asset.path / "render.png", strip(frames),
+                        strip(asset_frames(ctx, asset, again)), "render")
 
     if asset.kind in SKELETON_KINDS:
         out += skeleton_rules(asset, data, skeleton)
     return out
+
+
+def check_render(script: Path, png: Path, fresh: Image.Image, again: Image.Image,
+                 command: str) -> list[Finding]:
+    out = []
+    if not same_pixels(fresh, again):
+        out.append(Finding(script, "deterministic",
+                           "two runs give different pixels: remove math.random and anything time-based"))
+    if not png.is_file():
+        out.append(Finding(png, "render-missing", f"run art.py {command} to generate {png.name}"))
+        return out
+    try:
+        with Image.open(png, formats=["PNG"]) as committed:
+            if committed.is_animated or not same_pixels(fresh, committed):
+                out.append(Finding(png, "render-stale",
+                                   f"{png.name} doesn't match {script.name}: run art.py {command}"))
+    except OSError as e:
+        out.append(Finding(png, "render-invalid", f"cannot read PNG: {e}"))
+    return out
+
+
+def lint_study(ctx: ArtContext, script: Path, png: Path) -> list[Finding]:
+    if not script.is_file():
+        return [Finding(png, "script-missing", f"add {script.name} beside {png.name}")]
+    try:
+        fresh = render_study(ctx, script, seed=1)
+        again = render_study(ctx, script, seed=2)
+    except (ArtError, OSError, ValueError) as e:
+        return [Finding(script, "lua-error", str(e))]
+    command = f"study {relative(ctx, script)}"
+    if ctx.assets in script.parents:
+        command = f"render {relative(ctx, script.parent)}"
+    return check_render(script, png, fresh, again, command)
 
 
 def select_assets(ctx: ArtContext, only: list[Path] | None = None) -> tuple[list, list[Path]]:
@@ -125,6 +148,9 @@ def lint_all(ctx: ArtContext, only: list[Path] | None = None) -> list[Finding]:
     assets, missing = select_assets(ctx, only)
     out = [Finding(p, "not-an-asset", "no asset.json here: give the folder of an asset under assets/")
            for p in missing]
+    if only is None:
+        for script, png in study_pairs(ctx):
+            out += lint_study(ctx, script, png)
     if not assets:
         return out
     try:

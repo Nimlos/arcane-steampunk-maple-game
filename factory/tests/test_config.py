@@ -17,6 +17,7 @@ class ConfigTest(unittest.TestCase):
     def test_role_on_runtime_without_model_names_the_gap(self):
         cfg = config.load()
         cfg["roles"]["coder"]["runtime"] = "codex"
+        cfg["tiers"]["codex"]["high"] = None
         with self.assertRaisesRegex(config.ConfigError, "tiers.codex.high"):
             config.role(cfg, "coder")
 

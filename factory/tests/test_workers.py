@@ -414,23 +414,9 @@ class WorkersTest(unittest.TestCase):
         log = (self.card / "round-1" / "review.run.log").read_text()
         self.assertTrue(log.startswith("== downloads\n== stdout\n"))
 
-    def test_codex_workers_are_disabled(self):
-        with self.assertRaisesRegex(ValueError, "^codex workers are disabled until their sandbox "
-                                                "denies credential reads and limits network$"):
+    def test_codex_cannot_use_the_regular_launcher(self):
+        with self.assertRaisesRegex(ValueError, "isolated artist launcher"):
             workers.command(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
-
-    def test_codex_argv(self):
-        argv = workers.codex_argv(Role("coder", "codex", "gpt-x", "high"), self.wt, self.card)
-        self.assertEqual(
-            argv,
-            [
-                "codex", "exec", "-m", "gpt-x",
-                "-c", "model_reasoning_effort=high",
-                "-c", "sandbox_workspace_write.network_access=true",
-                "--sandbox", "workspace-write", "--json",
-                "-C", str(self.wt), "--add-dir", str(self.card), "-",
-            ],
-        )
 
     def test_parse_cost_from_claude_json(self):
         self.assertEqual(
