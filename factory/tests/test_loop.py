@@ -62,7 +62,7 @@ class Script:
     def gate(self, out):
         g = self.gates.pop(0)
         self.last_gate = g
-        out.parent.mkdir(parents=True, exist_ok=True)
+        # Like the real gate, it makes no folder: the loop must have made round-<n>.
         out.write_text(f"GATE: {g.verdict}\nHEAD: {g.head}\nBASE: {g.base}\n"
                        f"PATCH-ID: {g.patch_id or 'none'}\nFORBIDDEN: none\n")
         return g

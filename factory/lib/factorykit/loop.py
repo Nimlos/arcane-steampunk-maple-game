@@ -238,6 +238,7 @@ class _Attempt:
         """Run round n: (status line, the worker's report or None) when the loop ends, else
         (None, the failing file)."""
         folder = self.card_dir / f"round-{n}"
+        folder.mkdir(parents=True, exist_ok=True)  # a round that starts at review has no worker yet
         issue = self.card_dir / "issue.md"
         if implement:
             r = self.worker("implement", n, [issue, *carry])
