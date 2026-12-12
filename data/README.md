@@ -42,5 +42,9 @@ ignores the tileset: any tile on the terrain layer is solid.
 | `area` | Rectangle | A named part of the expedition. The map needs `yard`, `pipe`, and `spring`. |
 | `monster` | Point | Where a monster's feet start. Its string property `area` names the area it belongs to, and the point lies inside that area. |
 
+A walking player must cross the map both ways: from the spawn in the yard, over
+the pipe, to the ground in the spring, and back, jumping only where terrain stops
+them and never falling off the map. `gamelint`'s `map.reach-001` checks it.
+
 Placements sit on whole pixels and never inside solid terrain. An unknown class is
 an error, and the game stops with an error that names the file.

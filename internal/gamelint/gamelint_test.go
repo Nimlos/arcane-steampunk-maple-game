@@ -86,7 +86,7 @@ func TestGamelintUsesExistingLoadersOnCommittedData(t *testing.T) {
 // TestChecksRegisteredInOrder checks the ordered list of checks, and that each
 // check needs only checks before it.
 func TestChecksRegisteredInOrder(t *testing.T) {
-	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom}
+	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom, RuleReach}
 	seen := map[string]bool{}
 	var got []string
 	for _, c := range Checks {
@@ -140,7 +140,7 @@ func TestMalformedTuningIsReported(t *testing.T) {
 				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
 					d, RuleTuningLoad, DefaultTuning, tt.location, tt.reason, tt.fix)
 			}
-			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip}
+			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip}
 			if got := statuses(r); !reflect.DeepEqual(got, want) {
 				t.Errorf("statuses are %v, want %v", got, want)
 			}
@@ -180,7 +180,7 @@ func TestMalformedMapIsReported(t *testing.T) {
 				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
 					d, RuleMapLoad, DefaultMap, tt.location, tt.reason, tt.fix)
 			}
-			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip}
+			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip}
 			if got := statuses(r); !reflect.DeepEqual(got, want) {
 				t.Errorf("statuses are %v, want %v", got, want)
 			}
@@ -206,7 +206,7 @@ func TestSimultaneousErrorsAreAllReported(t *testing.T) {
 		if got, want := rules(r), []string{RuleTuningLoad, RuleMapLoad}; !reflect.DeepEqual(got, want) {
 			t.Errorf("diagnostics are %v, want %v", got, want)
 		}
-		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip}
+		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip}
 		if got := statuses(r); !reflect.DeepEqual(got, want) {
 			t.Errorf("statuses are %v, want %v", got, want)
 		}
@@ -229,6 +229,76 @@ func TestSimultaneousErrorsAreAllReported(t *testing.T) {
 			t.Errorf("spawn diagnostic is %+v", room)
 		}
 	})
+}
+
+// terrain returns the committed map with the terrain tiles in columns left to
+// right of rows top to bottom made solid or empty.
+func terrain(t *testing.T, solid bool, left, right, top, bottom int) []byte {
+	t.Helper()
+	var doc map[string]any
+	if err := json.Unmarshal([]byte(committed(t, DefaultMap)), &doc); err != nil {
+		t.Fatal(err)
+	}
+	w := int(doc["width"].(float64))
+	gid := 0
+	if solid {
+		gid = 1
+	}
+	for _, l := range doc["layers"].([]any) {
+		if l := l.(map[string]any); l["name"] == "terrain" {
+			data := l["data"].([]any)
+			for ty := top; ty <= bottom; ty++ {
+				for tx := left; tx <= right; tx++ {
+					data[ty*w+tx] = gid
+				}
+			}
+		}
+	}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// TestExpeditionCrossingIsReported checks REACH-001: the shipped expedition
+// passes, and a blocked outward path, a failed return, and a fall off the map
+// each give one diagnostic that names the leg and the last position.
+func TestExpeditionCrossingIsReported(t *testing.T) {
+	if st := statuses(Run(os.DirFS(repoRoot), DefaultFiles, Checks)); st[RuleReach] != StatusPass {
+		t.Fatalf("the shipped expedition: %s is %s, want pass", RuleReach, st[RuleReach])
+	}
+	tests := []struct {
+		name     string
+		edits    map[string][]byte
+		location string
+		reason   string
+	}{
+		// A 96-pixel wall in the yard, higher than a jump.
+		{"blocked outward path", map[string][]byte{DefaultMap: terrain(t, true, 29, 29, 12, 17)},
+			"leg yard to spring, tick 1200, feet at (452, ", "never stood in the pipe"},
+		// The spring sunk three tiles under an 80-pixel support.
+		{"failed return", map[string][]byte{DefaultMap: terrain(t, false, 56, 78, 16, 20)},
+			"leg spring to yard, tick 1200, feet at (908, ", "walking from the spring across the pipe to the yard"},
+		{"fall off the map", map[string][]byte{DefaultMap: terrain(t, false, 12, 15, 18, 22)},
+			"leg yard to spring, tick ", "fell off the bottom of the map and respawned"},
+		// A jump too low to clear the yard's crates.
+		{"jump too low", map[string][]byte{DefaultTuning: replace(t, committed(t, DefaultTuning), `"jump_speed": 1760`, `"jump_speed": 880`)},
+			"leg yard to spring, tick 1200, feet at (340, ", "never stood in the pipe"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := Run(repoFS(t, tt.edits), DefaultFiles, Checks)
+			if got, want := rules(r), []string{RuleReach}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("got %+v, want one %s diagnostic", r.Diagnostics, RuleReach)
+			}
+			d := r.Diagnostics[0]
+			if r.OK || d.File != DefaultMap || !strings.HasPrefix(d.Location, tt.location) ||
+				!strings.Contains(d.Reason, tt.reason) || !strings.Contains(d.Fix, "Tiled") {
+				t.Errorf("got %+v, want %s at %q..., reason with %q", d, DefaultMap, tt.location, tt.reason)
+			}
+		})
+	}
 }
 
 func replace2(t *testing.T, s, old, new string) string {
@@ -277,6 +347,14 @@ func TestReportIsStableJSON(t *testing.T) {
       "status": "skip",
       "skipped_because": [
         "tuning.load"
+      ]
+    },
+    {
+      "rule": "map.reach-001",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load",
+        "map.spawn-room"
       ]
     }
   ],
@@ -382,10 +460,14 @@ func TestOutOfRangeSizesAreReported(t *testing.T) {
 	})
 
 	t.Run("largest map the simulation measures", func(t *testing.T) {
-		// 80 tiles of 104857 pixels is 8388560 pixels, under the limit.
+		// 80 tiles of 104857 pixels is 8388560 pixels, under the limit. The
+		// map has no terrain, so only the crossing fails: the player falls.
 		r := Run(repoFS(t, map[string][]byte{DefaultMap: hugeTiles(t, "104857")}), DefaultFiles, Checks)
-		if !r.OK {
-			t.Errorf("got %+v, want a clean report", r.Diagnostics)
+		if got, want := rules(r), []string{RuleReach}; !reflect.DeepEqual(got, want) {
+			t.Errorf("got %+v, want only %v", r.Diagnostics, want)
+		}
+		if st := statuses(r); st[RuleSpawnHasRoom] != StatusPass {
+			t.Errorf("%s is %s, want pass", RuleSpawnHasRoom, st[RuleSpawnHasRoom])
 		}
 	})
 }

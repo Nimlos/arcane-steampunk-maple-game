@@ -26,6 +26,8 @@ const (
 	RuleTuningJump   = "tuning.jump-lands"
 	RuleMapLoad      = "map.load"
 	RuleSpawnHasRoom = "map.spawn-room"
+	// RuleReach is REACH-001: the expedition can be crossed both ways.
+	RuleReach = "map.reach-001"
 )
 
 // The default files, relative to the repository root.
@@ -92,6 +94,7 @@ var Checks = []Check{
 	{Rule: RuleMapLoad, Run: loadMap},
 	{Rule: RuleTuningJump, Needs: []string{RuleTuningLoad}, Run: checkJump},
 	{Rule: RuleSpawnHasRoom, Needs: []string{RuleTuningLoad, RuleMapLoad}, Run: checkSpawnRoom},
+	{Rule: RuleReach, Needs: []string{RuleTuningLoad, RuleMapLoad, RuleSpawnHasRoom}, Run: checkReach},
 }
 
 // CheckResult is how one check went.
@@ -246,5 +249,28 @@ func checkSpawnRoom(in *Inputs) []Diagnostic {
 		Location: fmt.Sprintf("spawn at (%d, %d)", s.X, s.Y),
 		Reason:   fmt.Sprintf("the player's %dx%d-pixel body, standing at the spawn, overlaps solid terrain or the map's side", p.WidthPx, p.HeightPx),
 		Fix:      fmt.Sprintf("Move the spawn in Tiled to where the %dx%d-pixel body above it is clear of tiles and the map's sides, or make the body smaller in %s.", p.WidthPx, p.HeightPx, in.Files.Tuning),
+	}}
+}
+
+// checkReach is REACH-001. It walks the level-0 player, with the tuning as
+// is, from the spawn in the yard across the pipe to the spring and back in
+// one world, with ordinary commands and at most sim.LegTicks ticks a leg. Each
+// leg must end standing in its area without a respawn or a teleport.
+func checkReach(in *Inputs) []Diagnostic {
+	err := sim.New(*in.Tuning, in.Map).Cross(sim.ExpeditionLegs, sim.LegTicks)
+	var le *sim.LegError
+	if err == nil {
+		return nil
+	} else if !errors.As(err, &le) {
+		return []Diagnostic{{File: in.Files.Map, Reason: err.Error(), Fix: "Report this as a bug in gamelint."}}
+	}
+	feet := le.Last.Feet()
+	return []Diagnostic{{
+		File:     in.Files.Map,
+		Location: fmt.Sprintf("leg %s, tick %d, feet at (%d, %d)", le.Leg, le.Tick, feet.X, feet.Y),
+		Reason:   fmt.Sprintf("walking from the %s across the %s to the %s: %s", le.Leg.From, le.Leg.Via, le.Leg.To, le.Reason),
+		Fix: fmt.Sprintf("Open the map in Tiled and clear the way near (%d, %d): a walking player must reach the %s, "+
+			"climbing no step higher than a jump and falling off no edge of the map, or change the jump in %s.",
+			feet.X, feet.Y, le.Leg.To, in.Files.Tuning),
 	}}
 }

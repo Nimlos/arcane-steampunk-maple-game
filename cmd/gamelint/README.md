@@ -45,6 +45,7 @@ independent problem: a broken tuning file and a broken map give two diagnostics.
 | `map.load` | | The map loads: the rules in `data/README.md`, such as one spawn and the three areas. |
 | `tuning.jump-lands` | `tuning.load` | `player.jump_speed` is a multiple of `player.gravity`, so a jump lands on the tick it reaches the ground. |
 | `map.spawn-room` | `tuning.load`, `map.load` | The map is at most 8388607 pixels a side, the most the simulation can measure; the body is no larger than the map; and the body, standing at the spawn, overlaps no solid tile and neither side wall. |
+| `map.reach-001` | `tuning.load`, `map.load`, `map.spawn-room` | REACH-001: the expedition can be crossed both ways. In one simulated world, the level-0 player walks from the spawn in the yard across the pipe to the spring, then back to the yard. Each leg holds the direction of its goal and taps jump whenever terrain stops the player, for at most 1200 ticks (20 seconds). A leg passes when the player has stood on the ground inside the pipe area and then stands on the ground with their whole body inside the goal area. It fails on a fall off the map, a move larger than walking and falling allow, or running out of ticks. The diagnostic's location names the failed leg, its tick, and the player's last position, such as `leg spring to yard, tick 1200, feet at (908, 276)`. |
 
 A loader stops at the first problem in a file, so each `*.load` rule reports at
 most one problem per file. Fix it and run again to see the next.
@@ -62,7 +63,7 @@ Each diagnostic has:
 |---|---|
 | `rule` | The rule that found the problem. |
 | `file` | The file, as given by the flag, relative to `-root`. |
-| `location` | Where in the file, when known: `line 3, column 22` for bad JSON in the tuning, a key such as `player.gravity`, a place in the map such as `layer "placements", object 4 (spawn)`, or `spawn at (136, 288)`. `""` when the problem is about the whole file. |
+| `location` | Where in the file, when known: `line 3, column 22` for bad JSON in the tuning, a key such as `player.gravity`, a place in the map such as `layer "placements", object 4 (spawn)`, `spawn at (136, 288)`, or a leg of the crossing such as `leg yard to spring, tick 1200, feet at (452, 276)`. `""` when the problem is about the whole file. |
 | `reason` | What is wrong. |
 | `fix` | How to fix it. |
 
@@ -93,6 +94,15 @@ A run with a broken value in the tuning and an unknown object class in the map:
       "skipped_because": [
         "tuning.load",
         "map.load"
+      ]
+    },
+    {
+      "rule": "map.reach-001",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load",
+        "map.load",
+        "map.spawn-room"
       ]
     }
   ],
