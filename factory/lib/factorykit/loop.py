@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import board, config, gitx, rules, workers
+from . import board, codex_usage, config, gitx, rules, workers
 from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
@@ -26,6 +26,10 @@ from .workers import VERDICTS, WorkerResult
 GATE = config.FACTORY / "bin" / "gate"
 STEP = dict(zip(("implement", "review", "verify"), rules.STEPS))
 FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a changed tree turns a PASS into
+
+
+class QuotaPause(Exception):
+    """Leave the current attempt unfinished for the PM to resume."""
 
 
 class GuardTripped(Exception):
@@ -180,10 +184,15 @@ class _Attempt:
             if verdict in VERDICTS[kind]:
                 return WorkerResult(verdict, line, None, 0)
             self.replay = False
+        if self.implementer == "artist" and codex_usage.waiting(self.card_dir.parent):
+            raise QuotaPause
         self.deps.step(STEP[kind], n)
         for _ in range(2):
             result = self.deps.work(self.role(kind), kind, n, inputs, out)
             self.check_guard(self.role(kind))
+            if result.retry_at is not None:
+                codex_usage.pause(self.card_dir.parent, result.retry_at)
+                raise QuotaPause
             if result.verdict in VERDICTS[kind]:
                 return result
         return None
@@ -316,6 +325,8 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
         try:
             line, failing = attempt.round(
                 n, carry, implement=not (n == first and start == "review"))
+        except QuotaPause:
+            return "WAITING: " + codex_usage.waiting(card_dir.parent)
         except GuardTripped as e:
             line, failing = str(e), None
             break
@@ -423,7 +434,15 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
 
 
 def pick_start(folder: Path) -> str:
-    """review when the newest DevOps notes are a RECHECK newer than loop.json, else implement."""
+    """Start at review for a requested review retry or a new DevOps RECHECK."""
+    previous = board._read_json(folder / "loop.json") or {}
+    if previous.get("result") == "NEEDS-HUMAN: artist-review gave no verdict":
+        # Older PM versions treated an exhausted quota as a failed review.
+        inputs = _first_inputs(folder, previous.get("started"))
+        if inputs and inputs[0].name.startswith("feedback-"):
+            request = inputs[0].read_text().strip().lower().rstrip(".!")
+            if request in ("retry review", "resume review", "try again"):
+                return "review"
     newest = board._newest(folder, "devops")
     if newest is None or not newest.read_text().startswith("RECHECK"):
         return "implement"

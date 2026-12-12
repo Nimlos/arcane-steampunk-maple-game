@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import artist, config, gitx, sandbox
+from . import artist, codex_usage, config, gitx, sandbox
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -31,6 +31,7 @@ class WorkerResult:
     first_line: str
     cost_usd: float | None
     exit_code: int
+    retry_at: float | None = None
 
 
 def skill_path(role_name: str) -> Path:
@@ -329,6 +330,13 @@ def run_worker(
         "started": started, "seconds": seconds, "exit_code": code,
         "cost_usd": cost, "verdict": verdict,
     }
+    retry_at = None
+    if role.runtime == "codex":
+        usage, limit = codex_usage.events(stdout)
+        run["usage"] = usage or None
+        if code != 0 and limit:
+            retry_at = codex_usage.retry_at(limit, time.time())
+            run["retry_at"] = retry_at
     with open(card_dir / "runs.jsonl", "a") as f:
         f.write(json.dumps(run) + "\n")
-    return WorkerResult(verdict, first_line, cost, code)
+    return WorkerResult(verdict, first_line, cost, code, retry_at)

@@ -291,7 +291,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             autoLayout lr
         }
 
-        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. NEEDS-HUMAN stops the run." {
+        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. A Codex usage limit pauses the round until the PM resumes it. NEEDS-HUMAN stops the run." {
             pm -> loop "run implement <issue> after the owner moves the card to Ready"
             loop -> worktrees "Prepares the card worktree"
             loop -> workerLauncher "Selects artist from the label"
@@ -302,7 +302,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             loop -> workerLauncher "After gate and capture pass, selects artist-review"
             workerLauncher -> codex "Fresh visual review against the brief and art lock"
             loop -> workerLauncher "After PASS, selects artist-verify"
-            workerLauncher -> codex "Fresh renders and evidence for each criterion"
+            workerLauncher -> codex "Checks the actual images and seeded render evidence against each criterion"
             loop -> cardFolders "Records both verdicts for the gated head"
             loop -> ghClient "On PASS, pushes and opens the PR"
             autoLayout lr

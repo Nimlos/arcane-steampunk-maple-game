@@ -4,6 +4,7 @@ import re
 import shlex
 import shutil
 import stat
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -89,6 +90,32 @@ def collect(tree: Path, before: dict, after: dict) -> None:
         gitx.git(tree, "commit", "-m", "Update art for the factory card", "--", *edits)
 
 
+def manifest(tree: Path, base: str, root: Path, snapshot: dict[str, bytes]) -> str:
+    """Expose the patch on demand, with PNG dimensions in the short initial prompt."""
+    paths = gitx.changed_paths(tree, base, "HEAD")
+    patch = gitx.git(tree, "diff", base + "...HEAD", "--", "*.lua", "*.json", "*.md")
+    (root / "changes.diff").write_text(patch)
+    lines = ["Changed files (inspect changes.diff selectively for source details):"]
+    for path in paths:
+        data = snapshot.get(path, b"")
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+            width, height = struct.unpack_from(">II", data, 16)
+            path += f" ({width}x{height} px)"
+        lines.append(path)
+    return "\n".join(lines)
+
+
+def card_input(path: Path) -> str:
+    """Keep passing build logs out of the model context. Preserve all failure details."""
+    text = path.read_text()
+    if path.name == "checks.md" and text.startswith("GATE: PASS"):
+        return "\n".join(line for line in text.splitlines()
+                         if line.startswith(("GATE:", "HEAD:", "art lint passed")))
+    if path.name == "capture.md" and text.startswith("CAPTURE: PASS"):
+        return text.splitlines()[0]
+    return text
+
+
 def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
         result: Path, timeout: float | None, execute) -> tuple[int, str, str]:
     """Run one role. Only a successful implementation may publish edits to the worktree."""
@@ -113,10 +140,8 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                       "Cite relative paths only. Scratch PNGs and absolute paths expire after this run.",
                       "Card data follows.", json.dumps({k: v for k, v in header.items() if k != "Worktree"})]
             if kind != "implement":
-                prompt.append(gitx.git(tree, "diff", "--stat", header["Base"] + "...HEAD"))
-                prompt.append(gitx.git(tree, "diff", header["Base"] + "...HEAD", "--",
-                                       "*.lua", "*.json", "*.md"))
-            prompt.extend(f"--- {p.name} ---\n{p.read_text()}" for p in inputs)
+                prompt.append(manifest(tree, header["Base"], root, before))
+            prompt.extend(f"--- {p.name} ---\n{card_input(p)}" for p in inputs)
             # The CLI writes the report outside the tools' writable workspace.
             report = root.parent / "report"
             env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}

@@ -34,8 +34,8 @@ queue, retries, checks, capture, PR and merge steps as for a coder.
    or Lua, PNG and README.md files under `docs/art/studies/<name>/`.
 2. After checks and capture pass, a separate Codex art reviewer inspects the
    actual images against the brief, style guide and golden references.
-3. On PASS a fresh Codex technical verifier reproduces the renders and records
-   evidence for each criterion. CHANGES or FAIL goes back to the artist.
+3. On PASS a fresh Codex technical verifier checks the submitted images and
+   cites the gate’s two seeded renders for reproducibility. CHANGES or FAIL goes back to the artist.
    The owner and Art Director resolve art lock decisions outside this loop.
 
 Codex tools have no network or Git access to the checkout. The launcher
@@ -43,6 +43,29 @@ uses the installed CLI login and a restricted permissions profile. Review
 and verification workspaces are discarded. See the ArtistLoop view in
 [Structurizr](../docs/architecture/workspace.dsl). Keep game integration on a
 separate coder card with an issue dependency on the artist card.
+
+### Codex usage and recovery
+
+The drawing worker uses Astra at medium effort. Terra reviews the visuals at
+medium effort. Luna verifies acceptance criteria at low effort. The latter two
+receive file names and image dimensions. They can inspect changes.diff on
+demand. A passing gate already compares two renders and the submitted PNG.
+
+Each card's runs.jsonl records reported input, cached input, output and reasoning
+tokens. Cached tokens are part of input. Missing usage is unknown. These counters
+do not measure the percentage of a subscription window used.
+
+When Codex reports a usage limit, the PM holds artist work until a minute after
+the CLI's local reset time, or for 30 minutes if the message gives no usable
+time. The deadline lives in factory/jobs/codex-retry-at. Coder jobs continue
+under the normal concurrency limit. Interrupted cards stay In progress.
+The PM resumes the unfinished round and checks the branch again. A changed
+head invalidates previous review evidence. If drawing was interrupted before
+DONE, the scratch copy is discarded and that step starts over.
+
+For a card already in Needs human with “artist-review gave no verdict”, give
+the PM the feedback `retry review` to recheck the existing work and restart
+review. Feedback requesting a change still goes to the artist.
 
 ### Reproducing a storyboard
 
