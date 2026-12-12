@@ -1,0 +1,199 @@
+# Studio direction
+
+Owner decisions, 12 December 2026. Use this reference for the full game when older
+drafts differ. The [first playable](vision.md#first-playable) still tests one short
+expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
+keep their existing scope. Examples, working names and provisional levels remain open.
+
+## The adventure
+
+Adventurers are respected explorers. You can become a legend through your deeds.
+Other adventurers matter too. The world has a history before you arrive and its
+people have ambitions of their own. Leave the player's reason for coming open.
+
+The opening train brings you to a prosperous gateway city on the new continent.
+Built to connect settled lands with new expeditions, it is one of several developed
+centres. Learn movement and interaction from the journey and conductor, with
+contextual prompts and no forced fight. Arrive among other players, register with
+the Meridian Commission and learn combat through hunting contracts. Offer optional
+training and weapon practice at the Commission.
+
+Trade routes connect established cities. Farther inland, infrastructure thins to
+isolated outposts and the edge of Commission maps. Other societies may thrive
+beyond them. Later expansions can extend the frontier. The old continent influences
+trade, politics and institutions. Travel there remains a future possibility.
+
+## World and stories
+
+Settlers seek prosperity, knowledge or a fresh start. Lost civilisations left
+ruins and working machines. Some societies preserve ancient knowledge, others
+developed independently. Their relationships with newcomers vary. Include original
+non-human peoples. Start with playable humans. Any future playable ancestry may
+change appearance and dialogue only, with identical gameplay and hitboxes.
+
+Aether occurs in nature and living beings, concentrates into crystals and powers
+both magic and industry. Modern engineers innovate independently and learn from
+ancient technology. Concentrated aether can sustain beautiful ecosystems or cause
+storms, energy surges and mechanical failures. Use local traversal challenges,
+hazards and puzzles without an exposure meter or general resistance requirement.
+Ground enemies in local ecology, aether adaptation, ancient guardians, industrial
+breakdowns, artificial life or unexplained phenomena.
+
+Give regions satisfying local stories. Industry, old mysteries, cultural tensions
+and natural disasters can intersect through recurring people and organisations.
+Leave a single overarching plot optional. Keep layouts shared and stable. Reflect
+quests in dialogue and occasional background changes, such as distant factory
+lights coming on. Events are temporary. Friends at different quest stages can
+still explore together.
+
+Grinding and questing both advance characters. Keep mandatory story gates rare.
+Local main quests can point to the next region without blocking travel. Track
+ordinary quests with markers, maps and progress prompts. Hide some side stories,
+recipes, equipment, titles and locations behind clues. No automatic travel to
+objectives or automatic completion.
+
+## Recognition and discovery
+
+The independent Meridian Commission registers adventurers through regional
+branches and offers contracts and expeditions. Earn promotions through reputation,
+exploration, accomplishments and trials independently of level. Reward prestige
+with assignments, titles and cosmetics. Keep essential progression accessible.
+
+| Rank | Title | Compass badge |
+|---|---|---|
+| I | Wayfarer | Copper |
+| II | Pathfinder | Bronze |
+| III | Trailblazer | Iron |
+| IV | Explorer | Steel |
+| V | Navigator | Silver |
+| VI | Pioneer | Gold |
+| VII | Expedition Master | Platinum |
+| VIII | Horizon Keeper | Aetherium |
+
+Every new character starts fresh with independent ranks, quests, relationships,
+maps, secrets, travel unlocks and regional reputation. Local recognition can unlock
+dialogue, recipes, cosmetics and quests. Defer conflicting faction allegiances.
+
+Discover stations before using the network. Charge modest fares. Some routes
+require a train, ferry, airship or other transport. Show departure countdowns.
+Keep scheduled journeys short, social and unskippable, with room to walk around
+and occasional encounters. Leave the last stretch to most hunting grounds on foot.
+Allow return scrolls to town.
+
+## Characters and jobs
+
+Choose hair style and colour, face, skin tone, body type and starting outfit
+colour. Share animation skeletons where practical. All jobs suit every body type.
+Advancement changes the job silhouette and outfit while preserving personal
+features. Show weapons, selected accessories and colour choices. Town specialists
+offer changes for in-game currency and can have regional styles.
+
+Begin at level 0, classless, and experiment with melee, ranged and magical weapons. At level
+10 choose a permanent job. Working families are Vanguard (warrior), Aethermancer
+(mage), Marksman (archer), Shadowblade (rogue) and Machinist (engineer). Give each
+a social role, institution, headquarters, mentors and traditions. Training implies
+no political allegiance or party restrictions.
+
+Branch at selected advancements. Others deepen mastery. Test levels 30, 70 and
+120 with smaller milestones between. Prove one path first. Let players try each
+available branch's weapons and signature skills in mentor-led trials, preview
+future paths and scaling, then explicitly confirm permanence. Another character
+can take another path.
+
+Start with broad weapon choices within a family. Narrow through proficiency,
+equipment requirements and skill interactions. Earlier skills can remain useful,
+evolve, gain replacements or fade from use. A Berserker might leave Shield Bash
+behind when adopting a two-handed weapon.
+
+## Combat and growth
+
+Keep ordinary hunting relaxed. Elite fights demand attention and hard bosses test
+timing, positioning and teamwork. Support moving basic attacks, jumping attacks
+and skill-specific commitment. Every job needs answers to dangerous mechanics
+through its own defence, such as blocking, evasion or barriers.
+
+Use mana for all jobs and add specialised resources later. Sustain normal hunting
+without constant potions. Combine repeatable core attacks, short cooldowns and
+longer signature cooldowns. Give controllers dedicated jump, attack and defence,
+plus two sets of four active skills via a shoulder modifier. Unlock more than
+eight choices, swap outside combat and keep passives separate.
+
+Spend level-up skill points on unlocks and upgrades, with mutually exclusive
+modifications at milestones. Allocate attributes manually. Strength supports
+physical power, Dexterity precision and agility, Intelligence magic, Vitality
+health and survival, and Luck critical hits and combat effects only. Scale each
+skill individually, including hybrid scaling. No minimum stats to use unlocked
+skills. Preview effects and recommended builds. Offer optional free skill and
+attribute resets at every advancement and after major balance changes affecting
+a build. Otherwise charge in-game currency.
+
+Reward short sessions. Higher levels take more effort, with a high achievable
+cap. Keep hunting, bosses, crafting, rare gear and build refinement worthwhile
+at endgame. Expansions may raise the cap.
+
+## Sharing the world
+
+Keep towns bustling and provide enough hunting grounds to find solitude.
+Share the world with selected instances. Focus on PvE. Arenas remain undecided.
+Start player guilds with membership, emblems, chat, rosters, ranks and permissions.
+Share friends, messaging and blocking across the account. Allow offline presence
+and hiding individual characters.
+
+First hit claims ordinary monster XP and loot for the player or party. Split XP
+equally with a party bonus and currency equally. Randomly assign gear and materials
+to eligible members. Announce rare drops to the party. Show drops in the world
+with distinctive rare cues. Give everyone free proximity pickup from the start,
+with generous range, ownership checks and controller-friendly filters.
+
+Mix scheduled events, dynamic regional incidents, collective triggers and travel
+encounters. Public events reward each eligible contributor personally. Count damage,
+healing, protection and objectives. Require meaningful participation.
+
+Keep field bosses within one hunting ground. Vary respawn windows, announce major
+world bosses and allow special summons or conditions. Include story and instanced
+bosses. Limit valuable instance rewards while letting friends repeat fights.
+
+Death costs a small fraction of current level progress. Never lose levels, items
+or currency. Reduce beginner penalties and waive XP loss in instanced boss fights.
+Respawn in town or use support resurrection with cooldowns or rare earned items.
+Resurrection can reduce or waive loss. Some encounters share limited revive charges.
+
+## Economy and time
+
+Keep inventory and carried money personal. Separate equipment, consumables,
+materials and quest items with independent capacities, generous quest space,
+stacking where appropriate and earned expansions. Town banks share deposits
+across characters. Share achievements and cosmetic unlocks.
+
+Keep gear freely tradable even after use. Support direct exchanges, gifts and
+a town marketplace with search, price history, small sales fees and offline sales.
+Use Common, Uncommon, Rare, Epic and Legendary tiers with variable rolls.
+Named and boss-specific items may change skills. Early enhancements succeed.
+Later failures consume inputs and raise odds up to a cap below certainty.
+Never destroy gear, remove upgrades or guarantee eventual success.
+
+Limit profession specialisations, with independent progression, rare recipes
+and changes for in-game currency. Give traditional crafts aetherpunk identities.
+Link advanced crafts across professions and let crafted gear rival boss drops.
+Everyone can gather, salvage equipment and hunt for materials. Ordinary nodes
+refresh individually. Rare nodes are competitive with nearby party sharing.
+Exceptional resources can come from cooperative events.
+
+Sell the base game once and substantial expansions. No subscription or paid
+advantages, including pickup and resurrection. Cosmetic sales remain open.
+Keep recurring requests sparse, optional and modest, with rewards available
+elsewhere. Avoid streaks and mandatory routines. Defer seasonal celebrations.
+
+## Handoff to system leads
+
+- Reconcile older six-attribute and primary-damage drafts with five attributes
+  and skill scaling. Keep prototype values isolated. Test advancement resets,
+  skill retirement and exclusive modifications before setting point budgets.
+- The earlier shared-frontier draft used personal ordinary loot. Use automatic
+  party distribution above. Resolve eligibility, claim expiry and whether the
+  earlier Need/Greed trial survives for private bosses. Preserve public event rules.
+- Resolve whether marketplace purchases require visiting a listed shop. Set
+  currency trade rules and fees separately.
+- Narrative and design leads should map the gateway, institutions and regional
+  stories together. Art direction retains the current baseline pending the
+  [character study](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/59).
