@@ -70,9 +70,7 @@ def _blocked(f):
 def _requirements(f, target):
     """The unmet requirements for the move, or None if no rule covers it."""
     src = f.status
-    if target == "Done":
-        if src == "Done":
-            return None
+    if target == "Done":  # Done → Done too: GitHub's own workflow moves a merged card first
         return [] if f.pr_state == "MERGED" else ["the PR isn't merged"]
     if src == "Ready" and target == "In progress":
         return _start_failures(f)
@@ -107,7 +105,7 @@ def check_move(f, target):
         raise Refused(f"{head}: {f.status!r} isn't a board status")
     if target not in STATUSES:
         raise Refused(f"{head}: {target!r} isn't a board status")
-    if f.status == target:
+    if f.status == target and target != "Done":
         raise Refused(f"{head}: the card is already {target}")
     missing = _requirements(f, target)
     if missing is None:

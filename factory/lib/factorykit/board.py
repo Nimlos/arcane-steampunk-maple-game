@@ -308,8 +308,11 @@ def _report(issue: int, facts: rules.Facts) -> tuple[str, str]:
         return "", ""
 
 
-def move(gh: GitHub, cfg: dict, issue: int, target: str, reason: str | None) -> None:
-    """Move the card if the rules allow it, after the move's side effects. Raises Refused."""
+def move(gh: GitHub, cfg: dict, issue: int, target: str, reason: str | None) -> bool:
+    """Move the card if the rules allow it, after the move's side effects. Raises Refused.
+
+    False when there was nothing to move: the card's merged PR had already put it in Done.
+    """
     card = _issue(gh, issue)
     reason = (reason or "").strip() or None
     facts = gather(gh, cfg, issue, reason_given=reason is not None, card=card)
@@ -324,7 +327,10 @@ def move(gh: GitHub, cfg: dict, issue: int, target: str, reason: str | None) -> 
         _note(gh, issue, "needs-human", note, f"The factory needs a human: {note}")
     elif target == "Backlog":
         _note(gh, issue, "benched", reason, f"Moved back to Backlog: {reason}")
+    if facts.status == target:
+        return False
     gh.set_status(card.item_id, target)
+    return True
 
 
 def feedback(gh: GitHub, issue: int, text: str) -> Path:
@@ -532,8 +538,9 @@ def main(argv: list[str], gh: GitHub | None = None, stdin=None, stdout=None, std
                 print(line, file=stdout)
         elif args.cmd == "move":
             reason = stdin.read() if args.status in ("Needs human", "Backlog") else None
-            move(gh, cfg, args.issue, args.status, reason)
-            print(f"#{args.issue} moved to {args.status}", file=stdout)
+            moved = move(gh, cfg, args.issue, args.status, reason)
+            print(f"#{args.issue} {'moved to' if moved else 'is already'} {args.status}",
+                  file=stdout)
             if args.status == "Done":
                 issue_md = card_dir(args.issue) / "issue.md"
                 if issue_md.is_file():

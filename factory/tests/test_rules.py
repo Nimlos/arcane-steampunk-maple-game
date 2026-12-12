@@ -178,8 +178,11 @@ class CheckMoveTest(unittest.TestCase):
             rules.check_move(facts(status=status, pr_state="MERGED"), "Done")
         with self.assertRaisesRegex(rules.Refused, "merged"):
             rules.check_move(facts(status="Merging", pr_state="OPEN"), "Done")
-        with self.assertRaises(rules.Refused):
-            rules.check_move(facts(status="Done", pr_state="MERGED"), "Done")
+        rules.check_move(facts(status="Done", pr_state="MERGED"), "Done")  # GitHub moved it
+        with self.assertRaisesRegex(rules.Refused, "merged"):
+            rules.check_move(facts(status="Done", pr_state="CLOSED"), "Done")
+        with self.assertRaisesRegex(rules.Refused, "already"):
+            rules.check_move(facts(status="Merging", reason_given=True), "Merging")
 
     def test_done_is_final(self):
         with self.assertRaises(rules.Refused):
