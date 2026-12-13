@@ -6,7 +6,30 @@ or material cleared for this use. Keep third-party inspiration links in
 [Art references](../references.md). Record the source and permitted use for
 each new image here.
 
-## Meridian Gateway · sunset v1 · awaiting owner review
+## Meridian Gateway · sunset v2 · approved by the owner on 13 December 2026
+
+[Concept 02 — Aether at work](meridian-sunset-v2.png) is the visual target
+for the station. Generated for this project by editing the original concept
+with the image generation tool. Use it as studio reference for original
+Pixelaite work. Select it on the card with the following line.
+
+```text
+Visual target: meridian-sunset-v2
+```
+
+The owner chose this balance of magic and industry. Show what aether does
+in ordinary life. The crystal feeds the carriage through visible pipes,
+the mechanic lifts luggage and a glass koi ferry carries passengers.
+Keep the warm skyline and clear stride against steam. Reserve bright violet
+for the working machinery and the small accent at the traveller’s belt.
+
+Compare with the sunset frame of [#64](../studies/meridian-gateway/arrival.png).
+Keep the 640×360 gameplay view and roughly 48 px hero. The closer framing
+in both concepts exaggerates the figure. Simplify ornament first if it
+competes with the silhouette, foot contact or the visible path of energy.
+This approval covers visual direction only. The production art lock is unchanged.
+
+## Meridian Gateway · sunset v1 · superseded exploration
 
 [Open the original concept](meridian-sunset-v1.png) and compare the middle
 frame of [study #64](../studies/meridian-gateway/arrival.png). Generated
