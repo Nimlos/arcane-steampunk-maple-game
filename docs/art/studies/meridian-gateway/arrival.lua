@@ -64,12 +64,14 @@ local function scene(c,l,n)
  end
  r(23,30,9,253,'outline'); r(25,31,3,251,l.metal)
  r(20,103,15,7,'brass_d'); r(20,103,15,2,l.edge)
- line(189,93,189,167,'iron_d')
- poly({{180,168},{198,168},{204,176},{174,176}},'outline')
- r(180,168,18,2,'brass'); r(178,177,22,3,l.warm)
+ -- Roof-hung station lamp, visibly above and separate from the carriage roof.
+ r(185,93,9,3,'iron_d'); r(186,93,7,1,l.edge)
+ line(189,96,189,109,'outline'); line(190,96,190,109,l.edge)
+ poly({{180,110},{198,110},{204,118},{174,118}},'outline')
+ r(180,110,18,2,'brass'); r(178,119,22,3,l.warm)
+ if n==3 then r(186,119,7,2,'linen_l') end
  if n==3 then
-  poly({{180,181},{198,181},{228,279},{166,279}},'linen_d')
-  poly({{182,181},{196,181},{215,261},{175,261}},'linen_d')
+  poly({{180,122},{198,122},{228,279},{166,279}},'linen_d')
  end
  -- Train carriage at left with exposed mana feed and an open door.
  poly({{0,135},{154,135},{172,145},{179,162},{179,268},{169,278},{0,278}},'outline')

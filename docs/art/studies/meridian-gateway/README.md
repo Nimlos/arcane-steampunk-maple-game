@@ -63,6 +63,34 @@ interior detail. This is a restrained candidate, not final character approval.
 
 ## Reproduction and verification
 
+Round 3 resolves the roof-lamp finding. The shared fixture now hangs from a
+bolted roof mount at (185–193,93–95), with a visible stem down to the shade at
+y110–118 and diffuser at y119–121. The diffuser is above the carriage roof
+(y135), separated by open background, rather than beside the door. Night's
+warm beam starts directly beneath it at y122 and widens to x166–228 at y279.
+The existing upper-left hair, shoulder and leading-boot highlights agree with
+this source; the round 2 mechanic treatment is retained.
+
+Rechecked all three views separately at native 640×360 in colour and greyscale,
+and compared the golden body and coat at 1×. Morning and Sunset retain the
+attention and role cues in the table above. At Night the taller warm pool
+stages the traveller first among the figures; the small diffuser is a secondary
+highlight. The lamp's silhouette and roof attachment now read independently
+of the train. Officer cap/ledger, mechanic apron/open elbow, traveller profile,
+separated hands and planted boot remain legible. The continuous platform lip
+is unchanged. The beam is deliberately a flat palette cluster; its hard edge
+is the main atmospheric trade-off. Morning remains the recommendation.
+
+Round 3 differences from the carried PNG are confined to x174–204,y93–179 in
+Morning and Sunset, and x174–228,y93–277 in Night (inclusive bounds). Pixel
+comparisons confirm unchanged doorway, feet, rail joints, skyline, officer
+and mechanic in every pass. The fixture moves identically in all three views;
+camera and all other scene geometry remain locked. Tags and 1600 ms durations
+are unchanged. Full lint and matching deterministic output were rechecked.
+Gallery playback/checker execution remain assigned to the factory gate:
+`gallery_check.py --help` confirms it launches headless Chromium, which this
+workspace's no-browser/no-gallery instruction excludes.
+
 Round 2 addresses the carried night-focus finding with a local palette map in
 `people`, enabled only when drawing the night mechanic. Skin uses leather ramp
 tones, sleeves use iron/iron_d, and the apron shifts down the leather ramp.
