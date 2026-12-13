@@ -1,4 +1,4 @@
-# Visual targets
+# Concept art and visual targets
 
 These are local references for deterministic Pixelaite work. Keep concept
 images separate from production assets and the art lock. Use studio originals
@@ -7,6 +7,8 @@ or material cleared for this use. Keep third-party inspiration links in
 each new image here.
 
 ## Meridian Gateway · sunset v2 · approved by the owner on 13 December 2026
+
+![Meridian Gateway at sunset with the arriving traveller, a flying koi ferry and levitating luggage](meridian-sunset-v2.png)
 
 [Concept 02 — Aether at work](meridian-sunset-v2.png) is the visual target
 for the station. Generated for this project by editing the original concept
