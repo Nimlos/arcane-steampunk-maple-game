@@ -1,0 +1,95 @@
+# Arrival at the Meridian Gateway
+
+Candidate visual target, not a production asset or final traveller identity.
+[arrival.lua](arrival.lua) produces [arrival.png](arrival.png), a 1920×360 strip
+containing three 640×360 static views. No labels are drawn inside the artwork.
+
+| Tag | Frame / strip x | Duration |
+|---|---|---|
+| Morning | 1 / 0–639 | 1600 ms |
+| Sunset | 2 / 640–1279 | 1600 ms |
+| Night | 3 / 1280–1919 | 1600 ms |
+
+Each tag contains one held frame. Select tags separately at 1× in the factory
+gallery; there is no animation or runtime lighting. All three views reuse
+`scene` and `people`. Camera, architecture, clothes, poses and props stay fixed;
+palette substitutions, illuminated windows, lamp beam and shadow lengths vary.
+
+## Visual review
+
+Inspected each view separately at native 640×360, then each in greyscale.
+Compared the golden body and coat PNGs and the orange-marsh landing reference
+at 1×. Kept their one-pixel outline, directional clusters and sparse brass trim.
+The approved study exception uses longer limbs and a smaller head, with a
+single eye pixel. The Beginner occupies y234–281 inclusive: exactly 48 px.
+The shared skeleton and art lock are untouched. Equipment follows the vision's
+job-silhouette principle: expedition cloth, officer uniform, mechanic apron.
+
+| Light | First attention at 1× | Lost / competing edges | Correction and final reading |
+|---|---|---|---|
+| Morning | Dark train doorway, then the traveller's light chest and stride | Large doorway competes with the small player; far mountain merges into the haze | Quiet backdrop around x184–222 preserves profile and both hands; softer short contact shadows keep the boots distinct. Door remains a strong secondary mass. |
+| Sunset | Traveller against warm concourse, with amber roof and platform edges | Brass rails approach the platform lip's value | Rail is confined to x385–501 at y257; route stays continuous at y282. Shadows extend farther right. The low aether fitting remains a small cool accent. |
+| Night | Overhead lamp pool and highlighted traveller | Initial train purple and repeated windows competed; dark trouser interiors recede | Subdued train trim, grouped warm windows, and hair/shoulder/lead-boot highlights restore hierarchy. Window groups remain a secondary attraction. |
+
+Role and contact checks, also visible without colour:
+
+- Beginner near the left third: bare head, right-facing nose at x214,
+  shoulder-lifted cape, two empty hands at x194 and x216, open stride.
+  Door ends at x179, clear of the legs. Lead sole x210–221 rests at y281;
+  trailing toe x188–190 touches y281 while the heel lifts.
+- Officer at x321–342: left-facing peaked cap, compact upright torso, straight
+  hem at y267 and ledger held against the right ribs. No competing rail behind
+  the ledger. Posture and cap survive greyscale.
+- Mechanic at x542–579: rolled sleeve, wide leather apron, braced legs and
+  arm bent down at the elbow then back up to the valve. Background remains
+  visible inside the bend. Wheel centre (579,248) is clear of the head ending
+  at x563. Sleeve and apron separate in greyscale.
+- Route: uninterrupted two-pixel lip at y282–283, dark face below. Rivets,
+  seams, grille panels and wear remain beneath the lip. Rear viaduct and brass
+  rail have visibly separate baselines. No steam or particles cross figures.
+
+First-pass fixes: trailing toe gained its contact pixel at (189,281); night
+train highlights were reduced; skyline windows were grouped; roof gussets,
+carriage panel seams and a transit seal added controlled industrial detail.
+All three views were re-rendered and checked after these edits. Warm night
+window colours were then corrected and the final night colour/greyscale views
+rechecked. No random generation, gradients, antialiasing or dithering.
+
+Recommend **Morning** as the general visual target: clearest route, roles and
+distance, with Sunset as the atmospheric companion. Main trade-off: the master
+palette gives morning an ivory/steel cast and keeps distance graphic rather
+than richly naturalistic. Night provides stronger staging but loses cloth
+interior detail. This is a restrained candidate, not final character approval.
+
+## Reproduction and verification
+
+In this disposable workspace, `<art>` means the exact launcher-supplied Python
+art command with its workspace `--root`. Executed:
+
+```text
+<art> study docs/art/studies/meridian-gateway/arrival.lua
+<art> lint
+```
+
+From a normal game checkout, equivalent reproduction is:
+
+```sh
+.venv/bin/python tools/art/art.py study docs/art/studies/meridian-gateway/arrival.lua
+.venv/bin/python tools/art/art.py lint
+```
+
+Result: **art lint passed (4 assets, 9 studies)**, including deterministic render
+and PNG matching checks. Pixel checks confirm 1920×360 output, one continuous
+lip colour across all 640 pixels in every frame, and outline-coloured lead sole
+and rear toe directly above the lip. Shared drawing functions preserve door,
+feet, railing joints and skyline coordinates; native-size views were compared.
+
+Gallery playback and `gallery_check.py` verification are **deferred to the
+factory gate**, per the instruction not to open a browser or gallery in this
+workspace. The checker help was inspected, but no browser check was executed.
+The factory should play Morning, Sunset and Night separately at 1×. These
+checks are not claimed as passed here.
+
+Local `docs/studio-direction.md` and issue #59/#63 materials were not supplied.
+This proposal follows the supplied card and local style/vision references,
+using the expressly provisional traveller; it does not select a final identity.
