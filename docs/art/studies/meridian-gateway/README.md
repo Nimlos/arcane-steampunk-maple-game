@@ -29,7 +29,7 @@ job-silhouette principle: expedition cloth, officer uniform, mechanic apron.
 |---|---|---|---|
 | Morning | Dark train doorway, then the traveller's light chest and stride | Large doorway competes with the small player; far mountain merges into the haze | Quiet backdrop around x184–222 preserves profile and both hands; softer short contact shadows keep the boots distinct. Door remains a strong secondary mass. |
 | Sunset | Traveller against warm concourse, with amber roof and platform edges | Brass rails approach the platform lip's value | Rail is confined to x385–501 at y257; route stays continuous at y282. Shadows extend farther right. The low aether fitting remains a small cool accent. |
-| Night | Overhead lamp pool and highlighted traveller | Initial train purple and repeated windows competed; dark trouser interiors recede | Subdued train trim, grouped warm windows, and hair/shoulder/lead-boot highlights restore hierarchy. Window groups remain a secondary attraction. |
+| Night | Overhead lamp pool and highlighted traveller | Mechanic's daylight skin and sleeves competed in round 1; dark trouser interiors recede | Round 2 dims the mechanic's skin, sleeves, apron and hair with master-palette ambient colours. Traveller retains the strongest figure highlights; mechanic's rolled sleeve, broad apron and bent elbow remain readable in colour and greyscale. Window groups remain a secondary attraction. |
 
 Role and contact checks, also visible without colour:
 
@@ -62,6 +62,22 @@ than richly naturalistic. Night provides stronger staging but loses cloth
 interior detail. This is a restrained candidate, not final character approval.
 
 ## Reproduction and verification
+
+Round 2 addresses the carried night-focus finding with a local palette map in
+`people`, enabled only when drawing the night mechanic. Skin uses leather ramp
+tones, sleeves use iron/iron_d, and the apron shifts down the leather ramp.
+Outline and geometry remain unchanged. Compared final Morning, Sunset and Night
+separately at native 640×360 in colour and greyscale, alongside the golden body
+and coat at 1×. The traveller's right profile, separated empty hands and planted
+lead boot remain clear; officer cap/ledger and mechanic elbow/apron identify the
+other roles. The subdued apron loses some interior detail at night, while the
+sleeve still separates from it. Morning remains the recommended general target.
+
+Pixel difference against the carried PNG is confined to Night x548–578,
+y238–265 inclusive. Morning and Sunset are byte-identical in decoded pixels;
+doorway, feet, railing joints, skyline and silhouette outlines are unchanged.
+All three views retain a continuous two-pixel platform lip. Re-render and full
+lint passed again in round 2 (4 assets, 9 studies).
 
 In this disposable workspace, `<art>` means the exact launcher-supplied Python
 art command with its workspace `--root`. Executed:

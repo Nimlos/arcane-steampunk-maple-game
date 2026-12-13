@@ -132,9 +132,10 @@ local function scene(c,l,n)
  r(193,280,27+len,2,shadow); r(325,280,16+len,2,shadow); r(548,280,20+len,2,shadow)
 end
 local function people(c,n)
- local function r(x,y,w,h,k) c:fill(x,y,w,h,k) end
- local function p(t,k) c:poly(t,k) end
- local function ln(x,y,a,b,k) c:line(x,y,a,b,k) end
+ local tint = {}
+ local function r(x,y,w,h,k) c:fill(x,y,w,h,tint[k] or k) end
+ local function p(t,k) c:poly(t,tint[k] or k) end
+ local function ln(x,y,a,b,k) c:line(x,y,a,b,tint[k] or k) end
  -- Beginner: hair y234, soles y281 = 48 px. Right profile, two empty hands.
  p({{202,257},{209,258},{204,270},{196,278},{192,276},{198,267}},'outline')
  p({{202,259},{206,260},{201,269},{195,275},{194,274}},'pants_d')
@@ -172,6 +173,11 @@ local function people(c,n)
  ln(339,249,342,257,'coat'); r(338,258,4,3,'skin_d')
  r(323,251,3,10,'outline'); r(323,260,3,3,'skin_d')
  -- Mechanic: tilted trunk, rolled sleeves, wide apron, open elbow.
+ -- Outside the night lamp pool: retain material clusters in subdued ambient light.
+ if n==3 then
+  tint = {skin='leather_l',skin_d='leather',linen='iron',linen_d='iron_d',
+          leather='leather_d',leather_l='leather',leather_d='hair_d',hair_l='hair'}
+ end
  p({{549,260},{557,262},{552,275},{550,280},{544,280},{547,272}},'outline')
  p({{554,263},{561,261},{564,275},{568,278},{567,281},{560,281},{558,272}},'outline')
  ln(550,266,548,275,'pants'); ln(559,267,562,275,'pants')
