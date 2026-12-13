@@ -24,3 +24,8 @@ Start with PASS only when all criteria have evidence, FAIL: reason for a defect
 or missing deliverable, or NEEDS-HUMAN: reason when verification requires owner
 judgment or unavailable tools. Under ## Criteria give one concise evidence line per
 criterion with the file and observation or check. Put open questions under ## Questions for the owner.
+
+When a visual target is attached, apply the measurable criteria in the card
+at the requested game resolution. A concept may use a different camera or
+resolution. Never derive new pixel requirements from it. Leave aesthetic
+judgment to the independent art review.

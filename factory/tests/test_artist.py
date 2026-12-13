@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -44,6 +46,12 @@ class ArtistTest(unittest.TestCase):
             self.assertNotIn("GH_TOKEN", env)
             self.assertNotIn(str(self.tree), " ".join(argv))
             self.assertFalse((root / ".git").exists())
+            if "--image" in argv:
+                image = Path(argv[argv.index("--image") + 1])
+                self.assertEqual(image.parent, root)
+                self.assertIn(f"Attached visual target: {image.name}", prompt)
+            else:
+                self.assertNotIn("Attached visual target:", prompt)
             draw(root)
             Path(argv[argv.index("--output-last-message") + 1]).write_text(verdict)
             return code, "", ""
@@ -54,6 +62,38 @@ class ArtistTest(unittest.TestCase):
                 mock.patch.dict(os.environ, {"GH_TOKEN": "private"}):
             return workers.run_worker(role, kind, self.tree, self.card, {"Base": "origin/main"},
                                       [self.issue], self.card / f"{kind}.md")
+
+    def test_visual_target_reaches_all_roles_and_review_requires_evidence(self):
+        library = self.main / "docs/art/targets"
+        library.mkdir(parents=True)
+        data = b"\x89PNG\r\n\x1a\nfixture"
+        (library / "station.png").write_bytes(data)
+        (library / "approved.json").write_text(json.dumps({"station": hashlib.sha256(data).hexdigest()}))
+        self.issue.write_text("Make a hat\n> Visual target: station")
+
+        def inspect(root):
+            self.assertEqual((root / "station.png").read_bytes(), data)
+            (root / "station.png").write_bytes(b"discard")
+
+        self.assertEqual(self.launch("artist", inspect, "DONE").verdict, "DONE")
+        self.assertEqual(self.launch("artist-review", inspect, "PASS").verdict, "NEEDS-HUMAN")
+        evidence = "PASS\n## Visual comparison\nstation.png retains the blue rim on the hat."
+        self.assertEqual(self.launch("artist-review", inspect, evidence).verdict, "PASS")
+        self.assertEqual(self.launch("artist-verify", inspect, "PASS").verdict, "PASS")
+        self.assertEqual((library / "station.png").read_bytes(), data)
+        self.assertEqual(gitx.head(self.tree), self.head)
+
+    def test_invalid_visual_target_stops_before_execution(self):
+        library = self.main / "docs/art/targets"
+        library.mkdir(parents=True)
+        (library / "approved.json").write_text('{"changed":"old","linked":"old"}')
+        (library / "changed.png").write_bytes(b"changed")
+        (library / "linked.png").symlink_to(self.issue)
+        for slug in ("../escape", "", "draft", "changed", "linked", "a\n> Visual target: b"):
+            with self.subTest(slug=slug):
+                self.issue.write_text(f"Make a hat\n> Visual target: {slug}")
+                result = self.launch("artist", lambda _: self.fail("unexpected launch"), "DONE")
+                self.assertEqual(result.verdict, "BLOCKED")
 
     def test_only_accepted_files_commit_and_reviewers_are_isolated(self):
         path = "assets/gear/hat/sprite.lua"
