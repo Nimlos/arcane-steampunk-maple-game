@@ -17,3 +17,17 @@ the card asks for. Leave changes to the art lock to the owner and Art Director.
 Start with PASS, CHANGES: reason or NEEDS-HUMAN: reason. Under ## Findings cite
 files, frames and pixel locations, the observed effect and a concrete correction
 for each defect. Use ## Questions for the owner for unresolved direction.
+
+For an attached target, include a section headed exactly
+`## Visual comparison` with its exact PNG filename and concrete observations.
+Inspect the image independently alongside the candidate at 1×. Compare the
+features specified in the brief, including proportions and gesture, material
+separation, depth, lighting and atmosphere where relevant. Identify one
+specific improvement or regression against the earlier study when available.
+Name where the intended effect survives simplification or is lost. For
+example, can you distinguish brass from cloth without relying on colour?
+Return CHANGES with an actionable correction when a required cue is absent,
+even if the gate passed. Judge what the approved brief asks to translate,
+allowing for differences in resolution. Use NEEDS-HUMAN for an actual conflict
+with the art lock. Apply these checks to studies using their rendered frames
+directly. Only asset folders support preview sheets.

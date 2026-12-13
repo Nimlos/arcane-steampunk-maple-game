@@ -18,3 +18,13 @@ In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and r
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.
 - **Without an issue:** Start from the owner's brief and the relevant project context. Do the same domain work in the conversation or agreed project documents. Create a card only when the owner wants the work tracked. In Arcane Steampunk, use $file-card for a new card.
+
+## Before a new style or scene study
+
+Agree on an original visual concept with the owner before commissioning the
+deterministic translation. Follow docs/art/targets/README.md. Keep an unapproved
+concept in Backlog. After approval, include the plain line `Visual target: slug`
+and describe the cues to preserve, what may change at gameplay scale, which
+previous study to compare, and the agreed scope of any experimental departure.
+The factory cannot see external URLs. Check the target is registered on main
+before handoff. Existing maintenance and technical cards can proceed as usual.

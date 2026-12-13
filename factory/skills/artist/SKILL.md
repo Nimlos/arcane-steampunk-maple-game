@@ -49,3 +49,11 @@ evidence for each criterion. If blocked, start with BLOCKED: reason and include
 ## Questions for the owner with the smallest decision needed. Block only for a
 decision the owner must make. On BLOCKED the launcher still commits your finished
 deliverables, unreviewed, so the next round needn't draw them again.
+
+When a visual target is attached, inspect it before drawing. Identify the
+two or three cues the card asks you to preserve. After rendering, compare
+against the image at gameplay scale and revise visible gaps. Describe where
+each cue survived, where detail was simplified and how this differs from
+the previous study when available. Draw original Lua from scratch. Never
+embed, trace or resample the concept into a deliverable. A URL alone is
+inaccessible. Flag a required missing target before doing expensive work.

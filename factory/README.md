@@ -29,6 +29,15 @@ Give an approved implementation card exactly one implementer label,
 criteria. The owner moves the card to Ready. The running PM uses the same
 queue, retries, checks, capture, PR and merge steps as for a coder.
 
+For new style and scene studies, follow the [concept approval workflow](../docs/art/targets/README.md).
+A plain `Visual target: slug` line selects one approved PNG on the PM host.
+The launcher checks the digest and attaches a fresh disposable copy to each
+Codex art role. Unapproved, missing or changed selections stop before execution.
+The review report must include the target filename and observations under
+`## Visual comparison`. The launcher checks for that evidence, while the
+reviewer judges artistic quality. Cards without a selection keep their existing
+workflow. External links alone cannot deliver images to offline workers.
+
 1. Codex draws in a scratch copy. On DONE, and on BLOCKED, the launcher commits only
    `asset.json`, `sprite.lua` and `render.png` under `assets/{sprites,gear}/<name>/`,
    or Lua, PNG and README.md files under `docs/art/studies/<name>/`. It drops any

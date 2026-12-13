@@ -1,5 +1,7 @@
 # Art references
 
+For offline concept images, approval and artist handoff, see [Visual targets](targets/README.md).
+
 Outside work the art director studies for ideas. A reference is inspiration, not part
 of the art lock: nothing here overrides `docs/art/style-guide.md`, `assets/palette.lua`,
 or the golden set. Keep the game original. Borrow methods and techniques, never a
