@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scene Compositor"
+  short_description: "Assemble side-scrolling scenes from existing pixel art"
+  default_prompt: "Use $scene-compositor to assemble a scene from existing assets and check it at gameplay scale."

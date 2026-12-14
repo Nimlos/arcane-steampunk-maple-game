@@ -1,0 +1,44 @@
+---
+name: scene-compositor
+description: Assemble or adjust a side-scrolling scene from existing pixel art. Use for placing assets, depth, camera parallax, atmosphere, occlusion and offline scene review against approved concepts.
+---
+
+# Scene compositor
+
+Work in the project's isolated worktree. Read the brief, the style guide,
+and the relevant map or study notes. Find reusable PNG layers under
+`docs/art/studies`, `assets/sprites`, `assets/gear`, `assets/golden` and
+`docs/art/scenes`. Check their dimensions, transparent padding and ground
+anchors. Preserve the art lock and the source drawings.
+
+Use [the scene format](../../../docs/art/scenes/README.md) and
+`docs/art/scenes/meridian-gateway/scene.json` as a working example.
+Edit a scene definition instead of embedding coordinates in the renderer.
+Match the supplied map's camera, route and floor. For a study, state any
+provisional framing. Establish a common ground line, then place layers
+from far to near. Align a sprite by subtracting its scaled local anchor
+from the desired world coordinate. Use one static frame per image.
+
+Judge size, contrast, occlusion and camera movement together. For example,
+the distant Meridian ferry crosses behind a pillar at 65% scale and 78%
+opacity. Pick values for the actual scene. Check the floor against a 48 px
+traveller, keep landings legible, and inspect both sides of any camera pan.
+A layout preview cannot establish collision or reachability.
+
+From the worktree root, substitute the desired scene path below.
+
+```sh
+main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+"$main/.venv/bin/python" tools/art/scene.py docs/art/scenes/meridian-gateway/scene.json --html /tmp/scene.html --png /tmp/scene.png
+```
+
+Open the PNG and review the offline page at 1×. Compare with the registered
+target, toggle overlapping layers and check parallax at the camera extremes.
+When revising an existing layout, keep a before frame for comparison.
+Re-render any saved layout to verify the changes. Share a portable HTML
+preview, findings and any missing assets. For a remote Mac give the actual
+SCP path. The gallery discovers saved scenes via `make -s gallery`.
+
+If a layer is missing, identify its size, anchor and purpose for the owner.
+Use the background or foreground generator for drawing work when requested.
+Keep temporary guides explicit and surface gaps before production handoff.

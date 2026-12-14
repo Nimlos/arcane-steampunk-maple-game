@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "Meridian Gateway · Platform at sunset",
+  "target": "meridian-sunset-v2",
+  "width": 336,
+  "height": 189,
+  "layers": [
+    {
+      "id": "Sunset and platform guide",
+      "image": "docs/art/scenes/meridian-gateway/sunset.png",
+      "x": 0, "y": 0, "parallax": 0
+    },
+    {
+      "id": "Aether koi",
+      "image": "docs/art/studies/aether-koi/koi.png",
+      "x": 107, "y": 28, "scale": 65, "opacity": 78, "parallax": 35
+    },
+    {
+      "id": "Station canopy",
+      "image": "docs/art/studies/meridian-canopy/canopy.png",
+      "x": 0, "y": 0
+    },
+    {
+      "id": "Carriage",
+      "image": "docs/art/studies/aether-train/carriage.png",
+      "x": -102, "y": 0,
+      "shadows": [[0, 148, 169, 2, "#694060aa"]]
+    },
+    {
+      "id": "Floating luggage",
+      "image": "docs/art/studies/aether-luggage/trunk.png",
+      "x": 208, "y": 92,
+      "shadows": [[18, 56, 27, 2, "#683c7999"], [22, 56, 19, 1, "#83448bff"]]
+    }
+  ]
+}

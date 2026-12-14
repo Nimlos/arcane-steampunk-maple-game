@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Temporary sunset backdrop</title>
+<canvas width="336" height="189"></canvas>
+<a download="sunset.png">Save backdrop</a>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function sky(){
+  const gradient=ctx.createLinearGradient(0,0,0,148);
+  for(const [k,v] of [[0,'#df849f'],[.4,'#ffb48e'],[.61,'#ffcb94'],[1,'#91749a']])gradient.addColorStop(k,v);
+  rect(0,0,336,148,gradient);
+  const haze=ctx.createRadialGradient(80,56,4,80,56,125);
+  haze.addColorStop(0,'#ffd966a8');haze.addColorStop(1,'#ff8b6700');
+  rect(0,0,336,148,haze);
+  for(let i=-7;i<=7;i++){const r=Math.floor(Math.sqrt(54-i*i));rect(80-r,56+i,2*r+1,1,'#fff6bc')}
+  for(const [x,y,w] of [[52,60,44],[83,59,15],[3,80,62],[75,74,40],[103,73,25],[156,26,28],[183,25,11],[228,68,34],[247,67,21],[181,84,38],[197,83,14]]){
+    rect(x,y,w,1,'#ffdeb1aa');
+  }
+  for(const [base,amp,tone,phase] of [[91,15,'#cb889e',24],[105,11,'#aa7799',5],[124,8,'#84628a',87]]){
+    for(let x=0;x<336;x++){
+      const u=x+phase,y=Math.floor(base+amp*(.58*Math.sin(u/32)+.32*Math.sin(u/11)+.09*Math.sin(u/3)+.04*Math.sin(u*2)));
+      rect(x,y,1,148-y,tone);
+    }
+  }
+  rect(0,148,336,41,'#382b44');rect(0,148,336,10,'#b67c81');
+  rect(0,148,336,2,'#faca91');rect(0,158,336,2,'#694456');
+  rect(0,161,336,1,'#e6a054');rect(0,163,336,3,'#201e37');
+}
+sky();
+document.querySelector('a').href=canvas.toDataURL();
+</script>

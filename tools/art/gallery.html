@@ -114,6 +114,17 @@ el('bar').oninput=e=>{playing=false;frame=+e.target.value;draw()};
 el('speed').onchange=draw;el('clip').onchange=range;
 el('zoom').onchange=fit;
 new ResizeObserver(fit).observe(stage);
+const scenes=/*SCENES*/;
+if(scenes.length){
+  const heading=document.createElement('h2');
+  heading.textContent='Scenes';el('list').append(heading);
+  for(const scene of scenes){
+    const link=document.createElement('a');
+    link.textContent=scene.title+' ↗';link.style.display='block';
+    link.href=URL.createObjectURL(new Blob([scene.html],{type:'text/html;charset=utf-8'}));
+    link.target='_blank';link.rel='noopener';el('list').append(link);
+  }
+}
 let group='';
 el('count').textContent=items.length+' images';
 for(const item of items){
