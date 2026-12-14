@@ -32,8 +32,53 @@ class UsageTest(unittest.TestCase):
                 "output_tokens": 17094, "reasoning_output_tokens": 3842}
         stdout = json.dumps({"type": "turn.completed", "usage": data})
         tool = json.dumps({"type": "item.completed", "item": {"text": ERROR}})
-        self.assertEqual(codex_usage.events(tool + "\n" + stdout), (data, ""))
-        self.assertEqual(codex_usage.events(ERROR), ({}, LIMIT))
+        self.assertEqual(codex_usage.events(tool + "\n" + stdout), ({**data, "uncached_input_tokens": 38289}, "", 0))
+        self.assertEqual(codex_usage.events(ERROR), ({}, LIMIT, 0))
+
+    def test_render_iterations_count_visible_successes_once(self):
+        item = {"type": "command_execution", "command": "python art.py --root /tmp/a study a.lua",
+                "aggregated_output": "rendered a.png\nrendered b.png\n"}
+        stdout = "\n".join(json.dumps({"type": event, "item": payload}) for event, payload in [
+            ("item.started", item), ("item.completed", item),
+            ("item.completed", {**item, "command": "python art.py lint"}),
+            ("item.completed", {**item, "aggregated_output": "art: invalid"}),
+            ("item.completed", {**item, "type": "agent_message"}),
+        ])
+        self.assertEqual(codex_usage.events(stdout + "\n" + ERROR), ({}, LIMIT, 2))
+
+    def test_missing_or_invalid_cache_is_unknown(self):
+        for cached in (None, -1, 11, True):
+            stdout = json.dumps({"type": "turn.completed", "usage": {
+                "input_tokens": 10, "cached_input_tokens": cached}})
+            self.assertNotIn("uncached_input_tokens", codex_usage.events(stdout)[0])
+
+    def test_direct_study_records_worker_metrics(self):
+        import runpy
+        script = Path(__file__).resolve().parents[1] / "bin/artist-study"
+        (self.jobs / ".git").touch()
+        folder = self.jobs / "direct"
+        folder.mkdir()
+        def execute(role, kind, tree, header, inputs, result, timeout, runner):
+            self.assertEqual(inputs[0].read_text(), "storyboard")
+            result.write_text("DONE: study")
+            return 0, json.dumps({"type": "turn.completed", "usage": {
+                "input_tokens": 40, "cached_input_tokens": 25, "output_tokens": 7,
+                "reasoning_output_tokens": 2}}), ""
+
+        with mock.patch.object(workers.artist, "run", side_effect=execute), \
+                mock.patch("tempfile.mkdtemp", return_value=str(folder)), \
+                mock.patch.object(config, "FACTORY", self.jobs), \
+                mock.patch("builtins.print"), \
+                mock.patch.object(sys, "argv", [str(script), str(self.jobs), str(self.card / "issue.md")]):
+            self.assertEqual(runpy.run_path(str(script))["main"](), 0)
+        run = json.loads((folder / "runs.jsonl").read_text())
+        history = json.loads((self.jobs / "study-runs.jsonl").read_text())
+        self.assertEqual(history, {**run, "study_worktree": self.jobs.name})
+        self.assertEqual(run["usage"]["uncached_input_tokens"], 15)
+        self.assertEqual(run["render_iterations"], 0)
+        self.assertEqual(run["effort"], "high")
+        self.assertTrue(run["model"])
+        self.assertGreaterEqual(run["seconds"], 0)
 
     def test_reset_time_and_fallback(self):
         now = datetime(2026, 12, 12, 13, 51).timestamp()

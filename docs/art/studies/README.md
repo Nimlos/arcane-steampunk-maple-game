@@ -15,12 +15,13 @@ They remain experiments outside the art lock. Open each study for source and ren
    output paths and what to preserve. Include a line like
    `Visual target: meridian-sunset-v2` using an ID from
    [the approved registry](../targets/approved.json).
-3. For a single exploratory pass, use the isolated Codex artist runner
-   (`factory/lib/factorykit/artist.py`) with the brief as input. Run only
-   implementation. Keep results outside factory/jobs. For high effort, use
-   `dataclasses.replace(config.role(config.load(), "artist"), effort="high")`
-   in the calling Python session. This is a per-run override. Leave factory
-   defaults, job state and the board untouched.
+3. From the main checkout, run
+   `factory/bin/artist-study .worktrees/<study> /path/to/issue.md`.
+   This launches one isolated implementation at high effort. Use
+   `--effort medium` to compare with the factory default. The runner can
+   commit accepted files in the chosen worktree, including unverified work
+   from a blocked artist. It leaves board and PM state alone. Compare the [metrics](../../../factory/README.md)
+   in `factory/study-runs.jsonl` after each run.
 4. Ask for deterministic Pixelaite Lua, a rendered PNG and a short README in
    one study folder. Use the [shared helpers](../../../assets/arcane/README.md).
    Save the first complete drawing early. Keep each successful pass before
