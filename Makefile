@@ -1,6 +1,6 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game check gamelint
+.PHONY: factory up game check gamelint macos
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
@@ -8,6 +8,7 @@ ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "       make game          start the game"
 	@echo "       make check         run the Go tests and gamelint"
 	@echo "       make gamelint      run gamelint alone"
+	@echo "       make macos         build origin/main for macOS (docs/macos-build.md)"
 else
 	@:
 endif
@@ -24,6 +25,11 @@ up:
 
 game:
 	@go run ./cmd/game
+
+# Builds the latest origin/main for macOS, arm64 and amd64, outside the checkout.
+# Pass flags with `make macos MACBUILD_FLAGS="-arch arm64 -out <dir>"`.
+macos:
+	@go run ./cmd/macbuild $(MACBUILD_FLAGS)
 
 # `make check` is the full check while coding: every Go test, then gamelint. It
 # stops at the first failure and exits non-zero. `make gamelint` is the focused
