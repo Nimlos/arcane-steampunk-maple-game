@@ -150,10 +150,49 @@ local heavy={
  {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,31,41,'flat'}},
  {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,31,41,'flat'}},
 }
+-- Sweep. Gather at the back shoulder, open the hand and carry the
+-- low aether crescent across the foreground. The rear toe stays planted.
+local sweep={
+ {{1,0,0,22,28,17,34},{30,26,34,29},{37,26,41,26},{35,52,37,41,'flat'},{28,52,31,41,'flat'}},
+ {{2,-1,-1,22,27,17,33},{26,25,30,20},{37,24,41,21},{36,51,39,42,'air'},{28,52,31,42,'flat'}},
+ {{3,-2,-1,23,26,16,31},{23,23,23,16},{37,23,43,20},{39,50,42,42,'reach'},{28,52,32,44,'flat'}},
+ {{4,-2,-1,24,26,16,30},{22,20,16,15},{37,22,44,19},{42,52,44,44,'heel'},{28,52,34,45,'flat'}},
+ {{5,-1,0,25,27,15,32},{22,23,15,23},{37,23,44,21},{42,52,44,44,'flat'},{28,52,35,45,'flat'}},
+ {{6,2,1,26,29,14,34},{26,26,23,33},{37,24,41,24},{42,52,45,44,'flat'},{28,51,35,44,'toe1'}},
+ {{6,5,2,27,31,13,35},{35,28,41,33},{33,26,28,29},{42,52,45,44,'flat'},{28,49,35,42,'push'}},
+ {{5,7,2,25,30,11,35},{44,26,51,29},{32,26,25,27},{42,52,44,43,'flat'},{28,49,35,42,'push'}},
+ {{4,7,1,23,27,9,32},{46,22,54,22},{31,25,24,26},{42,52,44,43,'flat'},{28,49,35,41,'push'}},
+ {{3,6,0,22,23,8,28},{44,19,51,15},{31,25,24,25},{42,52,44,42,'flat'},{28,49,34,41,'push'}},
+ {{2,5,-1,21,21,9,24},{42,18,47,12},{31,25,25,25},{42,52,43,42,'flat'},{28,50,33,41,'toe2'}},
+ {{2,3,-2,21,22,10,23},{41,20,45,15},{33,26,30,29},{42,52,42,41,'flat'},{28,51,32,41,'toe1'}},
+ {{2,2,0,23,27,13,28},{34,25,40,22},{35,26,36,29},{40,50,41,41,'reach'},{28,52,32,43,'flat'}},
+ {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,31,41,'flat'}},
+ {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,31,41,'flat'}},
+}
+-- Alternative sweep. Collect the light between both hands, then brace
+-- the front palm against the release while the cape lifts behind it.
+local pulse={
+ sweep[1],
+ {{2,-1,-1,22,27,17,33},{29,26,35,22},{39,25,40,20},{36,51,39,42,'air'},{28,52,31,42,'flat'}},
+ {{3,-2,-1,23,26,16,31},{27,26,34,21},{38,25,41,20},{39,50,42,42,'reach'},{28,52,32,44,'flat'}},
+ {{5,-2,-1,24,27,16,30},{26,26,33,20},{37,24,40,19},{42,52,44,44,'heel'},{28,52,34,45,'flat'}},
+ {{6,-1,0,26,29,16,32},{26,26,33,20},{37,25,40,19},{42,52,44,44,'flat'},{28,52,35,45,'flat'}},
+ {{6,1,1,27,31,15,35},{30,26,37,20},{36,26,41,21},{42,52,45,44,'flat'},{28,51,35,44,'toe1'}},
+ {{5,5,2,26,32,13,37},{38,24,45,21},{33,26,29,28},{42,52,45,44,'flat'},{28,49,35,42,'push'}},
+ {{4,7,2,24,30,10,36},{44,22,52,22},{32,25,25,26},{42,52,44,43,'flat'},{28,49,35,42,'push'}},
+ {{4,6,1,22,26,8,31},{43,22,51,22},{31,24,24,24},{42,52,44,43,'flat'},{28,49,35,41,'push'}},
+ {{5,5,0,22,22,7,26},{42,22,50,21},{31,24,23,23},{42,52,44,43,'flat'},{28,50,34,42,'toe2'}},
+ {{4,4,-1,22,20,8,22},{41,23,49,22},{31,25,24,25},{42,52,43,43,'flat'},{28,51,33,42,'toe1'}},
+ {{3,3,-2,21,21,10,23},{39,24,46,22},{33,26,29,28},{42,52,42,42,'flat'},{28,51,32,41,'toe1'}},
+ sweep[13],sweep[14],sweep[15],
+}
 local function draw(frame,walk,k,run,air,hit,guard)
+ local casting=hit and hit==pulse[k+1]
+ local sweeping=casting or (hit and hit==sweep[k+1])
  local power=hit and hit==heavy[k+1]
  -- Transfer weight onto the front toe, then settle back over both boots.
  local shift=power and ({0,-1,-2,-2,-1,1,3,4,4,4,3,2,1})[k+1] or 0
+ if sweeping then shift=({0,-1,-1,-2,-2,0,2,3,3,3,2,1})[k+1] end
  local flinch=hit and hit==hurt[k+1]
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
@@ -200,10 +239,29 @@ local function draw(frame,walk,k,run,air,hit,guard)
    line(cloth,sx,sy,ex,ey)
    p('ink',ex-1,ey-1,hx-1,hy-2,hx+2,hy,hx+1,hy+2,ex,ey+2)
    line('shade',ex,ey,hx,hy)
+   if near and casting and k>=1 and k<=11 then
+    -- Cup the charge, open the thumb, then soften the wrist on release.
+    local shape
+    if k<=4 then
+     shape={'...ii','..ili','.iasi','igsi.','.ii..'}
+    elseif k>=7 and k<=9 then
+     shape={'.ii..','.ili.','issi.','.iasi','igsi.','.ii..'}
+    else
+     shape={'..ii.','..ili','.iasi','igsi.','.ii..'}
+    end
+    c:grid(hx-1,hy-#shape+2,shape,
+     {i='ink',l='milk',s='sand',a='skin_l',g='brass_l'})
+    return
+   end
    r('ink',hx-1,hy-1,4,4)
    r('sand',hx,hy,2,2)
    d('brass_l',hx-1,hy)
-   if near and power and k>=2 and k<=11 then
+   if near and sweeping and k>=1 and k<=11 then
+    local vx,vy=hx-ex,hy-ey
+    local ux,uy=round(vx/3),round(vy/3)
+    line('skin_l',hx,hy,hx+ux,hy+uy)
+    line('sun',hx+1,hy,hx+ux+1,hy+uy-1)
+   elseif near and power and k>=2 and k<=11 then
     r('ink',hx-1,hy-2,5,5)
     r('sand',hx,hy-1,3,3)
     line('sun',hx,hy-1,hx+2,hy-1)
@@ -347,7 +405,7 @@ local function draw(frame,walk,k,run,air,hit,guard)
  p('ink',32+lean,14+b,35+lean,14+b,35+lean,17+b,37+lean,19+b,36+round(lean/2),23+b,35,27+b,36,31+b,
    30,30+b,29,25+b,30,18+b)
  r('skin_d',33+lean,15+b,2,3)
- local recoil=(flinch or power) and lean or 0
+ local recoil=(flinch or power or sweeping) and lean or 0
  p('sand',32+recoil,18+b,35+recoil,18+b,36+recoil,20+b,34,27+b,31,26+b)
  line('milk',35+lean,19+b,35+round(lean/2),22+b)
  p('indigo',30+lean,18+b,32+lean,18+b,33,26+b,30,31+b,28,33+b,30,25+b)
@@ -505,4 +563,19 @@ end
 draw(123,false,0)
 s:duration(123,timing[16])
 s:tag('HeavyStrike',108,123)
+local sweepMs={50,50,50,50,33,34,33,50,50,50,50,50,50,50,50,50}
+for i,pose in ipairs(sweep) do
+ draw(123+i,true,(i-1)%12,true,nil,pose)
+ s:duration(123+i,sweepMs[i])
+end
+draw(139,false,0)
+s:duration(139,sweepMs[16])
+s:tag('Sweep',124,139)
+for i,pose in ipairs(pulse) do
+ draw(139+i,true,(i-1)%12,true,nil,pose)
+ s:duration(139+i,sweepMs[i])
+end
+draw(155,false,0)
+s:duration(155,sweepMs[16])
+s:tag('PalmWave',140,155)
 return s
