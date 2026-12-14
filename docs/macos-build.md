@@ -2,7 +2,8 @@
 
 The Linux desktop builds the game for the Mac. One command builds the latest `main`
 revision for Apple silicon (`arm64`) and Intel (`amd64`) Macs, checks each binary, and
-publishes the build in a folder outside the source checkout. The remote launcher runs
+publishes the build in a folder outside the source checkout. The remote launcher,
+[`arcane_play`](../setup/linux-desktop.md#play-the-latest-main-on-the-laptop), runs
 this command and uses the folder it prints.
 
 ## Build
