@@ -25,11 +25,18 @@ health and damage in hit points (HP).
 | `player.protection_ticks` | How many ticks a contact hit protects the player from every monster's touch. A hit on tick T protects until tick T + this; a monster still touching then hits again. |
 | `player.knockback_speed` | How far a contact hit shoves the player sideways, away from the monster's center, on each tick of the shove, in sub-pixels. The shove adds to the player's walk, keeps their vertical speed, and stops at walls and the map's sides. |
 | `player.knockback_ticks` | How many ticks the shove lasts. The shove's length is `knockback_speed` times this. |
+| `attack.reach_px` | How far the melee attack's box reaches past the front of the player's body, in pixels. The box starts at the player's center and is as tall as their body. |
+| `attack.impact_ticks` | The tick of a swing, counted from the tick it starts, on which it hits or misses. |
+| `attack.hit_recovery_ticks` | The tick of a swing that hit, counted the same way, on which the next swing can start. More than `impact_ticks`. |
+| `attack.miss_recovery_ticks` | The same for a swing that missed. More than `impact_ticks`. |
+| `attack.damage` | How many HP a hit takes from the monster. |
 | `monsters.<kind>.width_px`, `monsters.<kind>.height_px` | A monster kind's box, in pixels. The kinds are `ordinary` and `tough`. |
 | `monsters.<kind>.walk_speed` | How far a monster of the kind walks in one tick. |
 | `monsters.<kind>.turn_pause_ticks` | How many ticks it stands at each end of its patrol before it walks back. |
 | `monsters.<kind>.respawn_ticks` | How many ticks a removed monster stays away before it comes back at its marker. |
 | `monsters.<kind>.contact_damage` | How many HP its touch costs the player. |
+| `monsters.<kind>.hp` | A monster's full health, in HP. With `attack.damage`, it sets how many hits defeat the kind. |
+| `monsters.<kind>.chase_speed` | How far a monster of the kind walks in one tick while it chases the player who hit it. |
 
 A monster roams back and forth along the ground under its marker. It turns at
 a wall, at a ledge, and at its area's edge, so it never falls or leaves its area.
@@ -40,6 +47,26 @@ unprotected player: it costs its kind's `contact_damage`, shoves the player for
 at once, only the first in the map's order hits. A hit that takes the last of the
 player's health sends them back to the spawn with full health and no shove. The
 touch never changes the monster's patrol.
+
+J on the keyboard, or the left face button on a gamepad, swings the player's
+melee attack toward the way of their last horizontal input. A tap swings once,
+and a held button swings again on the first tick the next swing can start. The
+player keeps walking, jumping, and steering through a swing. On its impact tick
+the swing hits the closest monster whose box overlaps the attack box by more
+than a shared edge, with no solid terrain between them; the lower marker ID
+breaks a tie. A swing hits one monster at most, once.
+
+A monster that survives a hit chases the player from the next tick, at its
+kind's `chase_speed`, without leaving its patrol. It roams again, keeping its
+health, when the player's feet leave its area or the player goes back to the
+spawn. A hit that takes the last of its health defeats it: it is gone, and
+touches no one, until its kind's `respawn_ticks` are up, then comes back at its
+marker with full health and roams. A defeat on the swing's impact tick comes
+before the monster's touch on that tick. Going back to the spawn cancels a
+swing under way.
+
+The balance is provisional: three hits defeat an ordinary monster and eight a
+tough one.
 
 ## maps/box-expedition.tmj
 
