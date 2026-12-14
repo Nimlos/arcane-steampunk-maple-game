@@ -25,7 +25,7 @@ factory/bin/board queue                   one line per card: action  issue  stat
 factory/bin/board move <n> "<status>"     move a card; the reason for Needs human goes on stdin
 factory/bin/board feedback <n>            save the owner's words from stdin, verbatim
 factory/bin/board watch [--minutes 0]     exit when the queue changes, or after the poll interval (0: no limit)
-factory/bin/board summary [<n> ...]       issue, status, PR, cost, and time per card
+factory/bin/board summary [<n> ...]       capacity pauses, then issue, status, PR, cost, and time per card
 factory/bin/run implement <n> [--resume]  the implementer loop
 factory/bin/run devops <n>                one DevOps pass on a Merging card
 ```
@@ -66,13 +66,17 @@ Read its last line and act:
 | `NEEDS-HUMAN: <reason>` | the `needs-human` row, with that reason |
 | `MERGED` | the `done` row, including its `decision:` lines |
 | `RECHECK: <why>` or `FIX-ROUND: <why>` | `board move <n> "In progress"`, then `run implement <n>` in the background |
-| `WAITING: <what>` | nothing until the next check |
+| `WAITING: <what>` | nothing: the queue resumes the card when the wait ends |
 | `run: <error>` on stderr and a non-zero exit, with no status line | the `needs-human` row with the error as the reason |
 
-When Codex reports a usage limit, keep the card In progress. Follow the
-queue's hold until it changes to resume. Never restart the card to clear a
-quota wait. For an older artist-review failure, owner feedback of exactly
-`retry review` asks the factory to start with the existing artwork.
+`WAITING` from `run implement` means a usage or rate limit stopped the worker
+(for example `WAITING: Claude usage limit until 2026-12-14 20:12 CET`). Keep the
+card In progress, don't move it to Needs human, and don't tell GitHub. The queue
+holds every card that uses that provider and turns the hold into `resume` when
+the pause ends. Never restart a card to clear a wait. When the owner asks why
+work stopped, `board summary` shows each pause, its cards and the time left. For
+an older artist-review failure, owner feedback of exactly `retry review` asks
+the factory to start with the existing artwork.
 
 The last row has two exceptions. If the error says the card is already running
 or was never picked up, do nothing and tell the owner.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run a card's work as the factory account and print one status line.
 
-  run implement <issue> [--resume]   the implementer loop: READY #<pr> or NEEDS-HUMAN: <why>
+  run implement <issue> [--resume]   the implementer loop: READY #<pr>, NEEDS-HUMAN: <why>, or
+                                     WAITING: <provider> <limit> until <time> (see capacity.py)
   run devops <issue>                 one DevOps pass on a Merging card: MERGED, WAITING: <what>,
                                      RECHECK: <why>, or NEEDS-HUMAN: <why>
 """

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import artist, codex_usage, config, gitx, sandbox
+from . import artist, capacity, codex_usage, config, gitx, sandbox
 from .config import RUNTIME, SKILLS, Role
 
 VERDICTS: dict[str, list[str]] = {
@@ -31,7 +31,8 @@ class WorkerResult:
     first_line: str
     cost_usd: float | None
     exit_code: int
-    retry_at: float | None = None
+    limit: capacity.Limit | None = None  # stopped for capacity: wait, don't count it
+    api_error: capacity.ApiError | None = None  # the API refused it: the owner must act
 
 
 def skill_path(role_name: str) -> Path:
@@ -330,14 +331,23 @@ def run_worker(
         "started": started, "seconds": seconds, "exit_code": code,
         "cost_usd": cost, "verdict": verdict,
     }
-    retry_at = None
+    limit = api_error = None
+    now = time.time()
     if role.runtime == "codex":
-        usage, limit, renders = codex_usage.events(stdout)
+        usage, message, renders = codex_usage.events(stdout)
         run["render_iterations"] = renders
         run["usage"] = usage or None
-        if code != 0 and limit:
-            retry_at = codex_usage.retry_at(limit, time.time())
-            run["retry_at"] = retry_at
+        if code != 0 and message:
+            limit = capacity.Limit("codex", capacity.kind_of(message) or "usage", message,
+                                   capacity.parse_reset(message, now))
+    elif verdict not in VERDICTS[kind]:
+        found = capacity.detect_claude(stdout, now)
+        if isinstance(found, capacity.Limit):
+            limit = found
+        elif isinstance(found, capacity.ApiError):
+            api_error = found
+    if limit or api_error:
+        run["limit" if limit else "api_error"] = capacity.as_dict(limit or api_error)
     with open(card_dir / "runs.jsonl", "a") as f:
         f.write(json.dumps(run) + "\n")
-    return WorkerResult(verdict, first_line, cost, code, retry_at)
+    return WorkerResult(verdict, first_line, cost, code, limit, api_error)
