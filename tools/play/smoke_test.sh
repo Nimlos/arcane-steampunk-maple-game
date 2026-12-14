@@ -108,4 +108,4 @@ if [ $failures -gt 0 ]; then
 	exit 1
 fi
 echo "smoke test passed"
-echo "Now connect a gamepad, run arcane_play, and check that the stick and A move the player."
+echo "Now connect a gamepad, run arcane_play, and check that the left stick moves the player and A jumps."
