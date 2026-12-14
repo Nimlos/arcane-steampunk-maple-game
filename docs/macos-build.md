@@ -15,8 +15,10 @@ make macos                       # or: go run ./cmd/macbuild
 
 The command does this, in order, and stops at the first step that fails:
 
-1. **Fetch.** `git fetch origin main` updates `origin/main`. The checkout's own branch,
-   working files, and uncommitted changes are never built.
+1. **Fetch.** `git fetch origin main` updates `origin/main`, on every run. The
+   checkout's own branch, working files, and uncommitted changes are never built, and
+   there is no option to build any other revision, so a successful run is always of the
+   latest `main`.
 2. **Resolve the revision.** It resolves `origin/main` to one full commit hash.
 3. **Export.** It writes that commit's files, with `git archive`, into a staging folder
    in the output folder.
@@ -39,9 +41,6 @@ The game's data is embedded in the binary, so each binary is the whole game.
 |---|---|---|
 | `-out` | `~/.cache/arcanesteampunk/macos` | Output folder. It must be outside the checkout. |
 | `-arch` | `arm64,amd64` | The architectures to build, separated by commas. |
-| `-remote`, `-branch` | `origin`, `main` | What to fetch and build. |
-| `-ref` | `<remote>/<branch>` | Build this revision instead, such as a commit hash. |
-| `-fetch` | `true` | Use `-fetch=false` to build what is already fetched. |
 | `-repo` | `.` | A path inside the source checkout. |
 
 With `make`, pass flags as `make macos MACBUILD_FLAGS="-arch arm64"`.
@@ -86,7 +85,7 @@ when it runs in a worktree, and writes nothing there.
 | Exit code | `0` | `1` |
 | stdout | The published folder, `<out>/<revision>`, alone | Nothing |
 | stderr | Progress, then `macbuild: ok darwin/<arch> …` per binary | `macbuild: FAILED at <step> (revision <hash>): <cause>`, with the compiler output for a build failure |
-| `status.json` | `"ok": true`, the revision and folder | `"ok": false`, the revision it tried, and the error |
+| `status.json` | `"ok": true`, the revision and folder | `"ok": false`, the revision it tried, if any, and the error (but see below) |
 | `latest` | Points at the new build | Unchanged |
 
 A failed run never publishes. It removes its staging folder, leaves every earlier build
@@ -96,8 +95,19 @@ the folder on stdout. When the exit code isn't `0`, it reports the error, and do
 treat `latest` as a fresh build. `latest` is still the last good build, and its
 `build.json` says which revision that is.
 
+`status.json` is written only once the output folder has passed its checks. A run that
+stops before then writes nothing at all, so `status.json` still holds the run before it:
+
+- `-out` is not an absolute path (the command makes a relative one absolute itself),
+- the checkout can't be found, for example a `-repo` outside any git repo, or
+- the output folder is inside the checkout.
+
+Every later failure, including an unknown `-arch`, a failed fetch, and a failed build,
+writes `"ok": false`. So the exit code, not `status.json`, is the reliable signal.
+
 A rebuild of a revision that already has a folder replaces that folder after the new
-build passes its checks.
+build passes its checks. If that final move fails, the earlier folder is put back, so
+`latest` never points at nothing.
 
 ## Reproduce the checks
 
@@ -112,12 +122,15 @@ go test ./internal/macbuild -v
 |---|---|
 | `TestBuildsDarwinArm64AndAmd64AndVerifiesArchitecture` | Both architectures build, pass the Mach-O check, fail it for the other architecture, record the Go version, and build the same bytes twice |
 | `TestBuildsOneSelectedArchitecture` | `-arch amd64` builds only that binary |
-| `TestRejectsUnknownArchitecture`, `TestVerifyRejectsAFileThatIsNotMachO` | Bad input is refused |
+| `TestRejectsUnknownArchitecture` | `-arch 386` is refused, `status.json` turns to `"ok": false`, and `latest` stays |
+| `TestRejectsARelativeOutputFolder`, `TestVerifyRejectsAFileThatIsNotMachO` | Bad input is refused |
+| `TestWritesNoStatusWhenTheCheckoutIsNotFound` | A run outside any repo writes nothing to the output folder |
 | `TestRecordsTheFetchedMainRevision` | The build uses the fetched `origin/main`, not the checkout's `HEAD` or its uncommitted edits, and `build.json`, `latest`, and `status.json` name it |
 | `TestRefusesAnOutputFolderInsideTheCheckout`, `TestRefusesAnOutputFolderInsideTheMainCheckoutOfAWorktree` | Output never lands in the source |
 | `TestFailedBuildReportsClearlyAndKeepsTheLastGoodBuild` | A broken commit fails with its step, revision, and compiler error, and `latest` stays on the last good build |
 | `TestFailedFetchReportsClearly` | A failed fetch fails without publishing |
 | `TestReplacesAnEarlierBuildOfTheSameRevision` | A rebuild leaves no stale files |
+| `TestFailedPublishRestoresTheEarlierBuild` | A rebuild whose final move fails puts the earlier build back under `latest` |
 
 To check a real build by hand:
 
