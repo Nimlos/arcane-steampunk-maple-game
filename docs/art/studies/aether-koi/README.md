@@ -53,8 +53,8 @@ sweeps remain readable at 65%;
 fine rays and individual passenger features merge at that scale. The
 approved cabin remains denser and the fin contours coarser than the target.
 Native pixel rounding makes the one-pixel lift discrete. Motes are deliberately
-faint; they are secondary to the silhouette. Host gallery playback remains
-the final motion review.
+faint; they are secondary to the silhouette. Gallery playback and offline scene controls passed review.
+The crossing takes 48 seconds. Set Crossing ms to zero to inspect a stationary loop.
 
 ## Verification
 
@@ -76,4 +76,4 @@ lint
   Loop-seam change is 260 pixels, within the ordinary unshifted transition
   range of 174–509; larger whole-frame differences occur only on lift steps.
 
-Only this Lua, its regenerated PNG and this README are deliverables.
+The first frame matches the approved still pixel for pixel. The scene at zero milliseconds matches the previously approved station PNG byte for byte.

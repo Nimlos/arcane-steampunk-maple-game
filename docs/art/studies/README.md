@@ -3,7 +3,7 @@
 These two owner-approved studies explore [Meridian Sunset v2](../targets/README.md).
 They remain experiments outside the art lock. Open each study for source and rendering notes.
 
-[![Aether koi, second pass](aether-koi/koi.png)](aether-koi/)
+[Aether koi ferry · animated study](aether-koi/) · [Open the scene instructions](../scenes/README.md)
 
 [![Aether train carriage](aether-train/carriage.png)](aether-train/)
 

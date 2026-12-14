@@ -90,7 +90,7 @@ return s
     def test_timeline_validation(self):
         self.animate()
         self.assertEqual(self.pack()["clips"]["box"], dict(start=1, ms=[80, 120], width=1))
-        for animation in ({"tag": "absent"}, {"offsetMs": -1}, {"speed": 0}, {"fps": 16}):
+        for animation in ({"tag": "absent"}, {"offsetMs": -1}, {"speed": 0}, {"fps": 16}, {"travelMs": -1}):
             self.layers[1]["animation"] = animation
             with self.assertRaises(ValueError):
                 self.pack()
@@ -130,4 +130,29 @@ return s
             tab.locator("#offsetMs").fill("32")
             saved = json.loads(unquote(tab.locator("#json").get_attribute("href").split(",", 1)[1]))
             self.assertEqual(saved["layers"][1]["animation"], dict(tag="Blink", speed=75, offsetMs=32))
+            browser.close()
+
+    @unittest.skipUnless(_chromium(), "needs Playwright and its Chromium")
+    def test_crossing_uses_scaled_width_and_independent_scene_time(self):
+        from playwright.sync_api import sync_playwright
+        self.animate()
+        self.layers[1].update(scale=200, x=1, animation=dict(tag="Blink", travelMs=600, speed=50))
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            tab = browser.new_page(offline=True)
+            tab.set_content(scene.page(self.pack()))
+            tab.wait_for_selector("#png[href]", state="attached")
+            def visible(time):
+                return tab.evaluate('''t=>{
+                    seek(t);
+                    return [0,1,2,3].filter(x=>ctx.getImageData(x,0,1,1).data[2]===0);
+                }''', time)
+            self.assertEqual(visible(0), [1, 2])
+            self.assertEqual(visible(200), [3])
+            self.assertEqual(visible(300), [])
+            self.assertEqual(visible(400), [0])
+            self.assertEqual(visible(600), visible(0))
+            tab.locator("#pick").select_option("box")
+            tab.locator("#travelMs").fill("0")
+            self.assertEqual(visible(300), [1, 2])
             browser.close()

@@ -47,9 +47,10 @@ def data_url(blob):
 
 
 def clip(ctx, name, animation, cache):
-    check(isinstance(animation, dict) and set(animation) <= {"tag", "offsetMs", "speed"},
+    check(isinstance(animation, dict) and set(animation) <= {"tag", "offsetMs", "speed", "travelMs"},
           f"Invalid animation for {name}")
     number(animation.get("offsetMs", 0), 0, 3600000, "offsetMs")
+    number(animation.get("travelMs", 0), 0, 3600000, "travelMs")
     number(animation.get("speed", 100), 1, 400, "speed")
     if name not in cache:
         path = ctx.root / name
