@@ -352,17 +352,31 @@ game runs locally, so it reads a gamepad connected to the Mac directly. The Mac 
 only `ssh` and the `home` host from [Set up the laptop](#set-up-the-laptop-owner): no Go,
 no checkout, and no port forwarding.
 
-Install it once, in a local terminal on the laptop:
+Install it in a local terminal on the laptop. The command reads the launcher from the
+desktop's freshly fetched `origin/main`, not from the checkout's working tree, and writes
+it to a `.part` file that replaces the installed launcher only when the download
+succeeds:
 
 ```sh
-mkdir -p ~/.local/bin
-ssh -T home 'cat github/arcane-steampunk-maple-game/tools/play/arcane_play' > ~/.local/bin/arcane_play &&
-  chmod +x ~/.local/bin/arcane_play
+mkdir -p ~/.local/bin &&
+  ssh -T home 'cd github/arcane-steampunk-maple-game && git fetch -q origin main &&
+    git show origin/main:tools/play/arcane_play' > ~/.local/bin/arcane_play.part &&
+  chmod +x ~/.local/bin/arcane_play.part &&
+  mv ~/.local/bin/arcane_play.part ~/.local/bin/arcane_play
+```
+
+Run that same command again to update the launcher after it changes in `main`. A failed
+update leaves the installed launcher as it was. If the desktop checkout is somewhere
+else, such as `~/code/arcane-steampunk-maple-game`, change the `cd` path here and set
+`ARCANE_PLAY_REPO` (below).
+
+Only once, put `~/.local/bin` on the PATH:
+
+```sh
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
 
-Open a new terminal and run `arcane_play`. Run the install again to update the launcher
-after it changes in `main`.
+Open a new terminal and run `arcane_play`.
 
 | Command | What it does |
 |---|---|
@@ -394,12 +408,15 @@ message names its revision. To play that older revision anyway, run `arcane_play
 **Smoke test.** On the Mac, after the install:
 
 ```sh
-ssh -T home 'cat github/arcane-steampunk-maple-game/tools/play/smoke_test.sh' > "$TMPDIR/smoke_test.sh" &&
+ssh -T home 'cd github/arcane-steampunk-maple-game && git fetch -q origin main &&
+    git show origin/main:tools/play/smoke_test.sh' > "$TMPDIR/smoke_test.sh.part" &&
+  mv "$TMPDIR/smoke_test.sh.part" "$TMPDIR/smoke_test.sh" &&
   sh "$TMPDIR/smoke_test.sh"
 ```
 
 It builds the latest `main` once and checks that the binary is native to the Mac
-(`lipo`) and signed (`codesign`), that a repeat run downloads nothing, that a run that
+(with `lipo` from Apple's Command Line Tools when they are installed, otherwise with
+`file`, which every Mac has) and signed (`codesign`), that a repeat run downloads nothing, that a run that
 can't reach the desktop starts nothing and keeps the installed copy, and that the game
 starts and stays up for 5 seconds. It opens the game's window briefly. Then connect a
 gamepad, run `arcane_play`, and check that the left stick moves the player and A jumps.
