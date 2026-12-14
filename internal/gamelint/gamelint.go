@@ -314,6 +314,20 @@ func checkSpawnRoom(in *Inputs) []Diagnostic {
 			Fix:      fmt.Sprintf("Make the body smaller than the map in %s, or make the map larger in Tiled.", in.Files.Tuning),
 		}}
 	}
+	// sim.New also builds every monster, so its body must fit the map too.
+	for _, k := range []struct {
+		name string
+		m    tuning.Monster
+	}{{"ordinary", in.Tuning.Monsters.Ordinary}, {"tough", in.Tuning.Monsters.Tough}} {
+		if pw, ph := m.PixelW(), m.PixelH(); k.m.WidthPx > pw || k.m.HeightPx > ph {
+			return []Diagnostic{{
+				File:     in.Files.Map,
+				Location: "monster markers",
+				Reason:   fmt.Sprintf("the %s monster's %dx%d-pixel body is larger than the %dx%d-pixel map", k.name, k.m.WidthPx, k.m.HeightPx, pw, ph),
+				Fix:      fmt.Sprintf("Make monsters.%s.width_px and height_px smaller than the map in %s, or make the map larger in Tiled.", k.name, in.Files.Tuning),
+			}}
+		}
+	}
 	// The body and the terrain are the simulation's own, so the check finds
 	// exactly the overlaps the game's collisions would.
 	w := sim.New(*in.Tuning, m)

@@ -79,7 +79,8 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"trailing data", `{"player": {` + valid + `}, ` + monsters + `} {}`, "unexpected data"},
 		{"missing monsters", `{"player": {` + valid + `}}`, "monsters.ordinary.width_px: is 0"},
 		{"unknown monster kind", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"tough"`, `"boss"`, 1) + `}`, `unknown field "boss"`},
-		{"missing monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"respawn_ticks": 15`, `"respawn": 15`, 1) + `}`, `unknown field "respawn"`},
+		{"renamed monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"respawn_ticks": 15`, `"respawn": 15`, 1) + `}`, `unknown field "respawn"`},
+		{"missing monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "respawn_ticks": 15`, ``, 1) + `}`, "monsters.tough.respawn_ticks: is 0"},
 		{"zero monster value", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"turn_pause_ticks": 14`, `"turn_pause_ticks": 0`, 1) + `}`, "monsters.tough.turn_pause_ticks: is 0"},
 	}
 	for _, tt := range tests {

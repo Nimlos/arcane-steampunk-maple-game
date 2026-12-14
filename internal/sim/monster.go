@@ -128,7 +128,12 @@ func (w *World) patrol(mk level.Monster, b MonsterBody) (minX, maxX, y int) {
 		return x, x, y
 	}
 	floor := y / t
-	top, bottom := floorDiv(y-b.Height, t), floorDiv(y-1, t)
+	// Rows above the map are open air, so row -1 stands for all of them, as in
+	// Overlap. Comparing before subtracting keeps a huge body from wrapping.
+	top, bottom := -1, floorDiv(y-1, t)
+	if b.Height <= y {
+		top = max(top, floorDiv(y-b.Height, t))
+	}
 	// A column outside the map is wall, so neither loop below runs past it.
 	walkable := func(col int) bool {
 		return w.solid(col, floor) && !w.solidColumn(col, top, bottom)
