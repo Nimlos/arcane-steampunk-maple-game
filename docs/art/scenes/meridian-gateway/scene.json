@@ -18,7 +18,8 @@
     {
       "id": "Aether koi",
       "image": "docs/art/studies/aether-koi/koi.png",
-      "x": 107, "y": 28, "scale": 65, "opacity": 78, "parallax": 35
+      "x": 107, "y": 28, "scale": 65, "opacity": 78, "parallax": 35,
+      "animation": {"tag": "Koi", "travelMs": 48000}
     },
     {
       "id": "Platform and railings",

@@ -48,6 +48,7 @@ legend{color:#e2af6a}.frame{justify-items:safe center}
 <label>Opacity % <input id="opacity" type="number" min="0" max="100"></label>
 <label>Parallax % <input id="parallax" type="number" min="0" max="400"></label>
 <label id="speedLabel" hidden>Speed % <input id="speed" type="number" min="1" max="400"></label>
+<label id="travelLabel" hidden>Crossing ms (0 holds position) <input id="travelMs" type="number" min="0" max="3600000"></label>
 <label id="offsetLabel" hidden>Offset ms <input id="offsetMs" type="number" min="0" max="3600000"></label>
 </div></fieldset>
 <p>Save layout keeps placement, order and timing. Visibility and camera movement only affect the preview and PNG. Reset restores the original layout.</p>
@@ -69,11 +70,22 @@ function frameAt(clip,animation,time=ms){
   return clip.start;
 }
 
+// Include the full scaled width so the trailing edge clears before re-entry.
+function screenX(layer,clip,time){
+  const origin=layer.x-Math.round(+el('camera').value*(layer.parallax??100)/100);
+  const period=layer.animation?.travelMs;
+  if(!period)return origin;
+  const width=Math.max(1,Math.round(clip.width*((layer.scale??100)/100)));
+  const distance=canvas.width+width;
+  const shift=Math.floor((time%period)*distance/period);
+  return ((origin+width+shift)%distance+distance)%distance-width;
+}
+
 function timing(){
   span=1;
   for(const layer of scene.layers){
     const clip=clips.get(layer.id);
-    if(clip)span=Math.max(span,Math.ceil(clip.duration*100/(layer.animation.speed??100)));
+    if(clip)span=Math.max(span,layer.animation.travelMs??0,Math.ceil(clip.duration*100/(layer.animation.speed??100)));
   }
   el('transport').hidden=!clips.size;
 }
@@ -114,7 +126,8 @@ function draw(previous){
   el('elapsed').value=(ms/1000).toFixed(3)+' s';
   if(typeof previous==='number' && !scene.layers.some(layer=>{
     const clip=clips.get(layer.id);
-    return clip && frameAt(clip,layer.animation,previous)!==frameAt(clip,layer.animation);
+    return clip && (frameAt(clip,layer.animation,previous)!==frameAt(clip,layer.animation)
+      || screenX(layer,clip,previous)!==screenX(layer,clip,ms));
   }))return;
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.imageSmoothingEnabled=false;
@@ -122,14 +135,14 @@ function draw(previous){
   for(const layer of scene.layers){
     if(hidden.has(layer.id))continue;
     const image=images.get(layer.image),k=(layer.scale??100)/100;
-    const x=layer.x-Math.round(+el('camera').value*(layer.parallax??100)/100);
+    const clip=clips.get(layer.id);
+    const x=screenX(layer,clip,ms);
     const y=layer.y,dim=n=>Math.max(1,Math.round(n*k));
     ctx.globalAlpha=(layer.opacity??100)/100;
     for(const [dx,dy,w,h,color] of layer.shadows??[]){
       ctx.fillStyle=color;
       ctx.fillRect(x+Math.round(dx*k),y+Math.round(dy*k),dim(w),dim(h));
     }
-    const clip=clips.get(layer.id);
     const w=clip?clip.width:image.naturalWidth,h=image.naturalHeight;
     const frame=clip?frameAt(clip,layer.animation):0;
     ctx.drawImage(image,frame*w,0,w,h,x,y,dim(w),dim(h));
@@ -150,7 +163,8 @@ function controls(){
   }
   el('pick').value=selected.id;
   for(const key of fields)el(key).value=selected[key]??100;
-  el('speedLabel').hidden=el('offsetLabel').hidden=!selected.animation;
+  el('speedLabel').hidden=el('offsetLabel').hidden=el('travelLabel').hidden=!selected.animation;
+  el('travelMs').value=selected.animation?.travelMs??0;
   el('speed').value=selected.animation?.speed??100;
   el('offsetMs').value=selected.animation?.offsetMs??0;
   const i=scene.layers.indexOf(selected);
@@ -187,13 +201,13 @@ async function start(){
   el('png').onclick=pause;
   el('rewind').onclick=()=>seek(0);
   el('time').oninput=()=>seek(Number(el('time').value));
-  for(const key of [...fields,'speed','offsetMs']){
+  for(const key of [...fields,'speed','offsetMs','travelMs']){
     const owner=()=>fields.includes(key)?selected:selected.animation;
     const field=el(key);
     field.oninput=()=>{
       if(field.value!=='' && field.validity.valid){pause();owner()[key]=+field.value;timing();draw()}
     };
-    field.onblur=()=>{field.value=owner()[key]??(key==='offsetMs'?0:100)};
+    field.onblur=()=>{field.value=owner()[key]??(key==='offsetMs'||key==='travelMs'?0:100)};
   }
   el('camera').oninput=draw;el('reset').onclick=reset;
   reset();

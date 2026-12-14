@@ -57,6 +57,13 @@ nonnegative integer up to 3,600,000 ms (default zero) in clip time.
 Each layer samples `(sceneMs × speed / 100 + offsetMs) modulo clipDuration`.
 Camera and visibility do not reset phase.
 
+For a rightward crossing, set `travelMs` in the animation object. Zero
+(the default) holds the X position. A positive integer up to 3,600,000
+sets the time for a complete pass, including the scaled sprite width.
+Horizontal movement uses scene time independently of clip speed and
+offset. The sprite re-enters from the left after it fully exits right.
+The editor's **Crossing ms** field saves this setting.
+
 The scene opens paused at zero. Play runs all clips. Scrubbing pauses
 playback. The slider follows successive windows as long as the slowest
 loop. Start returns to zero without undoing edits. Choose an animated
@@ -78,7 +85,8 @@ the reviewed second assembly.
 The carriage extends off the left edge, the trunk is grounded at local y56,
 and the airborne koi recedes behind the pillar. Select Aether koi and set
 scale and opacity to 100, X to 128 and Y to 40 for the earlier framing.
-Reset restores the reviewed version.
+Reset restores the reviewed framing. The ferry travels right over 48 seconds
+at 65% scale. Set Crossing ms to zero to inspect the swim cycle in place.
 
 The sunset, hills and flat platform are a temporary fixed guide. Open
 [backdrop.html](meridian-gateway/backdrop.html) and save its canvas to
