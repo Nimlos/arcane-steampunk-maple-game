@@ -8,6 +8,10 @@ from pathlib import Path
 
 from PIL import Image
 
+from artkit.context import ArtContext
+from artkit.lua import ArtError
+from artkit.timeline import timeline
+
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = Path(__file__).with_name("scene.html")
@@ -42,6 +46,27 @@ def data_url(blob):
     return "data:image/png;base64," + base64.b64encode(blob).decode("ascii")
 
 
+def clip(ctx, name, animation, cache):
+    check(isinstance(animation, dict) and set(animation) <= {"tag", "offsetMs", "speed"},
+          f"Invalid animation for {name}")
+    number(animation.get("offsetMs", 0), 0, 3600000, "offsetMs")
+    number(animation.get("speed", 100), 1, 400, "speed")
+    if name not in cache:
+        path = ctx.root / name
+        source = path.with_suffix(".lua")
+        if path.name == "render.png" and name.startswith("assets/"):
+            source = path.with_name("sprite.lua")
+        with Image.open(path, formats=["PNG"]) as image:
+            cache[name] = timeline(ctx, source, path, *image.size)
+    width, durations, tags = cache[name]
+    start, end = 0, len(durations)
+    if "tag" in animation:
+        matches = [t for t in tags if t["name"] == animation["tag"]]
+        check(len(matches) == 1, f"Missing or ambiguous tag in {name}")
+        start, end = matches[0]["from"] - 1, matches[0]["to"]
+    return dict(width=width, start=start, ms=durations[start:end])
+
+
 def pack(root, path):
     scene = json.loads(local(root, path).read_text(encoding="utf-8"))
     check(isinstance(scene, dict) and set(scene) <= {
@@ -53,9 +78,11 @@ def pack(root, path):
     layers = scene.get("layers")
     check(isinstance(layers, list) and 1 <= len(layers) <= 128, "Expected 1..128 layers")
     images, ids = {}, set()
+    ctx = ArtContext.from_env(root)
+    clips, cache = {}, {}
     for layer in layers:
         check(isinstance(layer, dict) and set(layer) <= {
-            "id", "image", "x", "y", "opacity", "scale", "parallax", "shadows"},
+            "id", "image", "x", "y", "opacity", "scale", "parallax", "shadows", "animation"},
             "Unknown layer fields")
         key = layer.get("id")
         check(isinstance(key, str) and key.strip() and key not in ids, f"Bad or repeated id {key}")
@@ -65,6 +92,8 @@ def pack(root, path):
               and ".." not in Path(name).parts, f"Invalid layer path in {key}")
         if name not in images:
             images[name] = data_url(png(root, name))
+        if "animation" in layer:
+            clips[key] = clip(ctx, name, layer["animation"], cache)
         for axis in ("x", "y"):
             number(layer.get(axis), -65536, 65536, key + " " + axis)
         for field, low, high in (("scale", 1, 400), ("opacity", 0, 100), ("parallax", 0, 400)):
@@ -85,7 +114,7 @@ def pack(root, path):
         blob = png(root, f"docs/art/targets/{target}.png")
         check(hashlib.sha256(blob).hexdigest() == registry.get(target), "Unapproved target")
         reference = data_url(blob)
-    return dict(scene=scene, images=images, reference=reference)
+    return dict(scene=scene, images=images, reference=reference, clips=clips)
 
 
 def page(bundle):
@@ -93,13 +122,15 @@ def page(bundle):
     return TEMPLATE.read_text(encoding="utf-8").replace("/*SCENE*/", payload)
 
 
-def render(html, output):
+def render(html, output, time_ms=0):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         tab = browser.new_page(offline=True)
         tab.set_content(html)
         tab.wait_for_selector("#png[href]", state="attached")
+        if time_ms:
+            tab.evaluate("ms => seek(ms)", time_ms)
         output.write_bytes(base64.b64decode(tab.locator("#png").get_attribute("href").split(",")[1]))
         browser.close()
 
@@ -109,16 +140,19 @@ def main():
     parser.add_argument("scene", type=Path)
     parser.add_argument("--html", type=Path)
     parser.add_argument("--png", type=Path)
+    parser.add_argument("--time-ms", type=int, default=0, help="PNG sample time in milliseconds")
     args = parser.parse_args()
+    if args.time_ms < 0 or (args.time_ms and not args.png):
+        parser.error("--time-ms needs --png and a nonnegative sample time")
     try:
         html = page(pack(ROOT, args.scene.absolute()))
         if args.html:
             args.html.write_text(html, encoding="utf-8")
         if args.png:
-            render(html, args.png)
+            render(html, args.png, args.time_ms)
         if not (args.html or args.png):
             print(html)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, ArtError) as exc:
         parser.error(str(exc))
 
 

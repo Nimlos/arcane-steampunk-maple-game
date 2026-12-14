@@ -71,3 +71,63 @@ class SceneTest(TempRepoCase):
             r, g, b, a = image.getpixel((0, 1))
             self.assertLessEqual(abs(r - b), 1)
             self.assertEqual((r + b, g, a), (255, 0, 255))
+
+    def animate(self):
+        path = self.path.parent / "box.png"
+        strip = Image.new("RGBA", (3, 1))
+        strip.putdata([(0, 0, 0, 255), (255, 0, 0, 255), (0, 255, 0, 255)])
+        strip.save(path)
+        path.with_suffix(".lua").write_text("""
+local s=px.sprite{w=1,h=1,palette={{"a","#000000"},{"b","#ff0000"},{"c","#00ff00"}}}
+for i,k in ipairs({"a","b","c"}) do s:cel("body",i):px(0,0,k) end
+s:duration(2,80)
+s:duration(3,120)
+s:tag("Blink",2,3)
+return s
+""")
+        self.layers[1]["animation"] = {"tag": "Blink"}
+
+    def test_timeline_validation(self):
+        self.animate()
+        self.assertEqual(self.pack()["clips"]["box"], dict(start=1, ms=[80, 120], width=1))
+        for animation in ({"tag": "absent"}, {"offsetMs": -1}, {"speed": 0}, {"fps": 16}):
+            self.layers[1]["animation"] = animation
+            with self.assertRaises(ValueError):
+                self.pack()
+
+    @unittest.skipUnless(_chromium(), "needs Playwright and its Chromium")
+    def test_independent_clocks_scrub_and_export(self):
+        from playwright.sync_api import sync_playwright
+        from urllib.parse import unquote
+        self.animate()
+        self.layers.append(dict(self.layers[1], id="second", x=1,
+                                animation=dict(tag="Blink", offsetMs=80, speed=50)))
+        html = scene.page(self.pack())
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            tab = browser.new_page(offline=True)
+            tab.set_content(html)
+            tab.wait_for_selector("#png[href]", state="attached")
+            def red(ms):
+                return tab.evaluate("""ms=>{
+                  seek(ms);
+                  return [0,1].map(x=>ctx.getImageData(x,0,1,1).data[0]);
+                }""", ms)
+            self.assertEqual(red(0), [255, 0])
+            self.assertEqual(red(79), [255, 0])
+            self.assertEqual(red(80), [0, 0])
+            self.assertEqual(red(240), [255, 255])
+            self.assertEqual(red(400), red(0))
+            tab.locator("#play").click()
+            tab.wait_for_function("ms>0")
+            tab.locator("#rewind").click()
+            tab.locator("#play").click()
+            tab.locator("#time").fill("80")
+            self.assertEqual(tab.locator("#play").text_content(), "Play")
+            self.assertEqual(tab.locator("#elapsed").text_content(), "0.080 s")
+            tab.locator("#pick").select_option("box")
+            tab.locator("#speed").fill("75")
+            tab.locator("#offsetMs").fill("32")
+            saved = json.loads(unquote(tab.locator("#json").get_attribute("href").split(",", 1)[1]))
+            self.assertEqual(saved["layers"][1]["animation"], dict(tag="Blink", speed=75, offsetMs=32))
+            browser.close()

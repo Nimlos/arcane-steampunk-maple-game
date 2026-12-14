@@ -17,7 +17,9 @@ Edit a scene definition instead of embedding coordinates in the renderer.
 Match the supplied map's camera, route and floor. For a study, state any
 provisional framing. Establish a common ground line, then place layers
 from far to near. Align a sprite by subtracting its scaled local anchor
-from the desired world coordinate. Use one static frame per image.
+from the desired world coordinate. For an animated strip, set the animation tag and confirm its frames and
+durations in the gallery. Check the starting pose, extremes and loop seam.
+Preserve static placement when the animation moves only part of a sprite.
 
 Judge size, contrast, occlusion and camera movement together. For example,
 the distant Meridian ferry crosses behind a pillar at 65% scale and 78%
@@ -29,6 +31,7 @@ From the worktree root, substitute the desired scene path below.
 
 ```sh
 main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
 "$main/.venv/bin/python" tools/art/scene.py docs/art/scenes/meridian-gateway/scene.json --html /tmp/scene.html --png /tmp/scene.png
 ```
 

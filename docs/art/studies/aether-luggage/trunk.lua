@@ -1,4 +1,5 @@
--- Meridian luggage: original static 64x64 side elevation; ground anchor y56.
+-- Meridian luggage: hovering 64x64 side elevation; ground anchor y56.
+local motion = require('arcane.motion')
 local curves = require('arcane.curves')
 local lighting = require('arcane.lighting')
 local materials = require('arcane.materials')
@@ -16,13 +17,13 @@ local extra = {
  {'trace','#b36cc798'},{'trace_l','#db95f2c0'},
 }
 for _,v in ipairs(extra) do palette[#palette+1]=v end
+-- Translucent bands brighten in steps while the body lifts.
+for i=1,8 do
+ palette[#palette+1]={'rim'..i,string.format('#e9baff%02x',192+7*i)}
+ palette[#palette+1]={'halo'..i,string.format('#bd6aff%02x',6*i)}
+end
 local s = px.sprite{w=64,h=64,palette=palette}
-s:tag('Trunk',1,1); s:duration(1,1000)
-local light = s:cel('spill',1)
-light:ellipse(32,54,18,3,'mist0',true)
-light:ellipse(32,54,13,2,'mist1',true)
-light:ellipse(32,54,7,1,'mist2',true)
-lighting.glow(light,{{49,30}},{{3,'mist0'},{2,'mist1'}})
+s:cel('spill',1) -- behind the leather and brass
 local c = s:cel('trunk',1)
 local function r(x,y,w,h,k) c:fill(x,y,w,h,k) end
 local function l(x,y,a,b,k) c:line(x,y,a,b,k) end
@@ -69,17 +70,44 @@ c:ellipse(48,30,2,4,'gold0',true)
 c:ellipse(48,30,1,3,'violet0',true)
 l(48,28,48,31,'violet3'); c:px(49,29,'violet4')
 c:px(47,32,'violet2'); c:px(46,31,'violet1')
--- Fine unequal ellipses, interrupted reflections and suspended diamond.
-local t = s:cel('levitation',1)
-local function arc(a,b,d,e,k) t:path(curves.cubic(a,b,d,e,32),k,false) end
-arc({23,42},{26,40},{40,40},{43,42},'trace')
-arc({23,42},{26,44},{39,44},{43,42},'trace_l')
-arc({18,48},{19,45},{44,45},{47,48},'trace')
-arc({18,48},{23,50},{42,50},{47,48},'trace_l')
-t:line(23,48,26,48,'violet3'); t:line(39,49,42,49,'violet3')
-t:path({{32,46},{34,49},{32,52},{30,49},{32,46}},'violet3',false)
-t:px(32,48,'violet4'); t:px(32,49,'violet4')
-t:path({{33,39},{34,41},{33,43},{32,41},{33,39}},'trace_l',false)
-t:px(24,39,'trace'); t:px(39,38,'trace_l')
-t:px(45,44,'violet2'); t:px(21,46,'trace_l'); t:px(37,44,'trace')
+-- Keep the floor contact stationary. The upper ring follows the socket,
+-- while the lower ring spreads outward as the trunk settles.
+local function hover(frame,phase)
+ local dy = -motion.bob(phase,2)
+ local power = math.floor(8*motion.pulse(phase)+0.5)
+ local glow = s:cel('spill',frame):clear()
+ glow:ellipse(32,54,18,3,'mist0',true)
+ glow:ellipse(32,54,13,2,'mist1',true)
+ glow:ellipse(32,54,7,1,'mist2',true)
+ lighting.glow(glow,{{49,30+dy}},{{3,'mist0'},{2,'mist1'}})
+ local body = s:cel('trunk',frame):shift(0,dy)
+ local rings = s:cel('levitation',frame)
+ local rim = power>0 and 'rim'..power or 'trace_l'
+ if power>0 then
+  glow:ellipse(32,48,15+power/4,4,'halo'..power,true)
+  glow:ellipse(33,42+dy,10,3,'halo'..power,true)
+ end
+ if power>=4 then
+  body:line(48,28+dy,48,31+dy,'violet4')
+  body:px(21,35+dy,'violet3'); body:px(40,35+dy,'violet3')
+ end
+ rings:clear()
+ local function band(a,b,d,e,k) rings:path(curves.cubic(a,b,d,e,32),k,false) end
+ local h = 42+dy
+ band({23,h},{26,h-2},{40,h-2},{43,h},'trace')
+ band({23,h},{26,h+2},{39,h+2},{43,h},rim)
+ local w = math.floor(power/3)
+ band({18-w,48},{19-w,45},{44+w,45},{47+w,48},'trace')
+ band({18-w,48},{23-w,50},{42+w,50},{47+w,48},rim)
+ local spark = math.floor(3*math.sin(2*math.pi*phase)+0.5)
+ rings:line(23+spark,48,26+spark,48,'violet3')
+ rings:line(39-spark,49,42-spark,49,'violet3')
+ rings:path({{32,46},{34,49},{32,52},{30,49},{32,46}},power>=5 and 'violet4' or 'violet3',false)
+ rings:px(32,48,'violet4'); rings:px(32,49,'violet4')
+ rings:path({{33,h-3},{34,h-1},{33,h+1},{32,h-1},{33,h-3}},rim,false)
+ rings:px(24,39+dy,'trace'); rings:px(39,38+dy,rim)
+ rings:px(45,44,'violet2'); rings:px(21,46,rim); rings:px(37,44,'trace')
+end
+hover(1,0)
+motion.loop(s,'Trunk',32,80,hover)
 return s
