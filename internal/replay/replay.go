@@ -1,0 +1,159 @@
+// Package replay turns a capture scenario, a scenarios/<name>.json file, into
+// the simulation commands the game builds from the same inputs, one per tick.
+// Tests and checks replay a scenario through the simulation with it, so a
+// route the capture shows is the route they check.
+//
+// It maps inputs the way cmd/game reads the devices: the arrow keys and the
+// left stick walk, Space and the gamepad's A button jump, J and the gamepad's
+// X button (its left face button) attack, and K removes the nearest monster
+// on the tick after it goes down. Other inputs change no command.
+package replay
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"strings"
+
+	"arcanesteampunk/internal/sim"
+)
+
+// stickDeadZone is how far the stick must tilt before the player walks, as in
+// cmd/game.
+const stickDeadZone = 0.3
+
+// Script is a scenario's inputs as commands.
+type Script struct {
+	// Card and Criterion are the scenario's card and acceptance criterion.
+	Card      int
+	Criterion string
+	// Commands has one command per tick the scenario advances, in order.
+	Commands []sim.Command
+	// Snapshots maps each snapshot's name to how many ticks ran before it:
+	// the world after stepping Commands[:n] is the one the snapshot draws.
+	Snapshots map[string]int
+}
+
+type scenario struct {
+	Card      int               `json:"card"`
+	Criterion string            `json:"criterion"`
+	Screen    [2]int            `json:"screen"`
+	Steps     []json.RawMessage `json:"steps"`
+}
+
+type step struct {
+	Advance  *int    `json:"advance"`
+	Press    *string `json:"press"`
+	Release  *string `json:"release"`
+	Snapshot *string `json:"snapshot"`
+	Stick    *struct {
+		Stick string  `json:"stick"`
+		X     float64 `json:"x"`
+		Y     float64 `json:"y"`
+	} `json:"stick"`
+}
+
+// Load reads and parses the scenario file name in fsys.
+func Load(fsys fs.FS, name string) (Script, error) {
+	b, err := fs.ReadFile(fsys, name)
+	if err != nil {
+		return Script{}, err
+	}
+	s, err := Parse(b)
+	if err != nil {
+		return Script{}, fmt.Errorf("%s: %w", name, err)
+	}
+	return s, nil
+}
+
+// Parse parses a scenario and converts its steps to commands.
+func Parse(b []byte) (Script, error) {
+	var sc scenario
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&sc); err != nil {
+		return Script{}, err
+	}
+	s := Script{Card: sc.Card, Criterion: sc.Criterion, Snapshots: map[string]int{}}
+	held := map[string]bool{}
+	removeFresh := false
+	var stickX float64
+	for i, raw := range sc.Steps {
+		var st step
+		sd := json.NewDecoder(bytes.NewReader(raw))
+		sd.DisallowUnknownFields()
+		if err := sd.Decode(&st); err != nil {
+			return Script{}, fmt.Errorf("step %d: %w", i+1, err)
+		}
+		switch {
+		case st.Advance != nil:
+			if *st.Advance < 1 {
+				return Script{}, fmt.Errorf("step %d: advance %d, want at least 1", i+1, *st.Advance)
+			}
+			for range *st.Advance {
+				s.Commands = append(s.Commands, command(held, stickX, removeFresh))
+				removeFresh = false
+			}
+		case st.Press != nil:
+			in := normalize(*st.Press)
+			if !held[in] && in == "key:k" {
+				removeFresh = true
+			}
+			held[in] = true
+		case st.Release != nil:
+			in := normalize(*st.Release)
+			delete(held, in)
+			if in == "key:k" {
+				removeFresh = false
+			}
+		case st.Stick != nil:
+			if st.Stick.Stick == "left" {
+				stickX = st.Stick.X
+			}
+		case st.Snapshot != nil:
+			if _, dup := s.Snapshots[*st.Snapshot]; dup {
+				return Script{}, fmt.Errorf("step %d: snapshot %q twice", i+1, *st.Snapshot)
+			}
+			s.Snapshots[*st.Snapshot] = len(s.Commands)
+		default:
+			return Script{}, fmt.Errorf("step %d: %w", i+1, errors.New("no known key"))
+		}
+	}
+	return s, nil
+}
+
+// normalize lowercases a key's name, which scenarios match without case.
+// Gamepad buttons keep theirs.
+func normalize(in string) string {
+	if strings.HasPrefix(in, "key:") {
+		return strings.ToLower(in)
+	}
+	return in
+}
+
+// command builds one tick's command from the held inputs, as cmd/game does:
+// a tilted stick wins over the arrow keys.
+func command(held map[string]bool, stickX float64, removeFresh bool) sim.Command {
+	c := sim.Command{
+		Jump:          held["key:space"] || held["gamepad:A"],
+		Attack:        held["key:j"] || held["gamepad:X"],
+		RemoveNearest: removeFresh,
+	}
+	switch {
+	case stickX <= -stickDeadZone:
+		c.Move = -1
+	case stickX >= stickDeadZone:
+		c.Move = 1
+	}
+	if c.Move == 0 {
+		if held["key:arrowleft"] {
+			c.Move--
+		}
+		if held["key:arrowright"] {
+			c.Move++
+		}
+	}
+	return c
+}
