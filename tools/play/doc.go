@@ -5,5 +5,6 @@
 //
 // The Go tests here run the script against a fake desktop: an ssh that runs the
 // remote command in a temporary home folder, and a go that stands in for
-// cmd/macbuild. See setup/linux-desktop.md, "Play from the laptop".
+// cmd/macbuild. See setup/linux-desktop.md, "Play the latest main on the
+// laptop".
 package play

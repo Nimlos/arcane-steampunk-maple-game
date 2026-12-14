@@ -1,6 +1,6 @@
 #!/bin/sh
 # The Mac smoke test for arcane_play. Run it on the Mac, after you install
-# arcane_play (setup/linux-desktop.md, "Play from the laptop"):
+# arcane_play (setup/linux-desktop.md, "Play the latest main on the laptop"):
 #
 #   sh smoke_test.sh
 #
@@ -38,10 +38,17 @@ fi
 sum=$(shasum -a 256 "$bin" | cut -d' ' -f1)
 
 # 2. The binary is native to this Mac and signed.
-if [ "$(lipo -archs "$bin" 2>/dev/null)" = "$want" ]; then
+# lipo comes with Apple's Command Line Tools; file is part of every macOS.
+if command -v lipo >/dev/null 2>&1 && lipo -archs /usr/bin/true >/dev/null 2>&1; then
+	archs=$(lipo -archs "$bin" 2>/dev/null)
+	lipo -info "$bin" >"$log" 2>&1
+else
+	file -b "$bin" >"$log" 2>&1
+	archs=$(sed -n 's/^Mach-O 64-bit executable \([a-z0-9_]*\)$/\1/p' "$log")
+fi
+if [ "$archs" = "$want" ]; then
 	pass "the binary is $want"
 else
-	lipo -info "$bin" >"$log" 2>&1
 	flunk "the binary is not $want"
 fi
 if codesign -v "$bin" >"$log" 2>&1; then
