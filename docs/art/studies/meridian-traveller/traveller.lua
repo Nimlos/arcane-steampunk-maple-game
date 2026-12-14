@@ -1,4 +1,4 @@
--- Three arrival outfits, one traveller. Frames are alternatives, not a walk cycle.
+-- Four arrival outfits, one traveller. Frames are alternatives, not a walk cycle.
 local palette=require('palette')
 for _,v in ipairs({
  {'ink','#21182f'},{'boot','#43263a'},{'hide','#874039'},{'red','#c35b39'},
@@ -8,7 +8,9 @@ for _,v in ipairs({
  {'sea','#235260'},{'aqua','#499592'},{'fog','#a2d8be'}
 }) do palette[#palette+1]=v end
 local s=px.sprite{w=64,h=64,palette=palette}
-for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing'}) do
+for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing','First crossing'}) do
+ local beginner=i==4
+ local mantle=i==1 or beginner
  local c=s:cel('cloth behind',i)
  s:duration(i,3000)
  s:tag(name,i,i)
@@ -21,13 +23,20 @@ for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing'}) do
  local function d(k,x,y)c:px(x,y,k)end
  local function line(k,x,y,u,v)c:line(x,y,u,v,k)end
  -- Wind pulls the fabric away from the narrow shoulder line.
- if i==1 then
+ if mantle then
   p('indigo',32,17,23,21,15,24,10,24,5,29,12,28,8,33,18,31,26,26)
   p('iris',31,17,22,22,12,25,7,28,15,26,10,32,20,29,26,24)
   p('blue',28,20,19,24,12,25,9,27,17,25)
-  line('brass_l',10,24,15,24);line('sun',16,23,30,17)
-  line('brass',11,32,18,30);line('sun',19,30,24,27)
-  p('brass_l',16,27,20,25,17,28,14,29)
+  if beginner then
+   -- Plain wool with a turned hem. Save the gold insignia for advancement.
+   line('brass_l',10,24,15,24);line('sail',16,23,30,17)
+   line('blue',11,31,18,29);line('lilac',18,29,21,28)
+   line('indigo',15,27,19,26)
+  else
+   line('brass_l',10,24,15,24);line('sun',16,23,30,17)
+   line('brass',11,32,18,30);line('sun',19,30,24,27)
+   p('brass_l',16,27,20,25,17,28,14,29)
+  end
  elseif i==2 then
   p('hide',32,17,24,15,18,16,12,14,17,18,25,18,30,20)
   line('red',14,15,19,17);line('copper',19,16,24,15)
@@ -69,7 +78,7 @@ for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing'}) do
  line('leather',31,18,35,25)
  r('ink',29,26,7,2);r('hide',30,26,5,1);d('sun',34,26)
  c=s:cel('head',i)
- if i==1 then
+ if mantle then
   p('hair_d',32,11,28,9,23,12,26,12,22,15,28,13,27,15)
   line('red',24,12,28,10);line('copper',26,10,28,9)
   r('sun',30,11,1,2)
@@ -94,7 +103,13 @@ for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing'}) do
   line('aqua',31,9,35,8);line('brass',31,10,37,10)
  end
  c=s:cel('collar and arm',i)
- if i==3 then
+ if beginner then
+  -- A folded linen collar echoing Glasswing, kept below the jaw.
+  p('ink',28,16,33,17,36,16,36,19,32,19,27,21,29,18)
+  p('shade',29,17,34,18,35,17,34,19,28,20)
+  line('milk',29,17,33,18);line('linen_l',28,19,32,18)
+  d('sail',35,17)
+ elseif i==3 then
   p('ink',26,14,33,17,36,17,37,20,33,19,26,22,28,18)
   p('shade',27,15,33,17,35,18,30,20,27,21,29,18)
   p('milk',27,15,32,17,34,18,28,20,30,18)
@@ -105,6 +120,7 @@ for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing'}) do
   line(i==1 and 'iris' or 'red',31,18,36,16)
  end
  r('brass',33,18,2,2);d('sun',33,18)
+ if beginner then d('lilac',34,18) end
  p('ink',31,19,33,20,33,25,39,30,38,32,36,31,30,26)
  line('linen_l',31,20,31,25);line('shade',32,21,32,25)
  line('sand',32,26,36,29);line('brass',35,29,36,28)
