@@ -1,0 +1,121 @@
+{
+  "card": 76,
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 3
+    },
+    {
+      "snapshot": "miss-wind-up"
+    },
+    {
+      "advance": 5
+    },
+    {
+      "snapshot": "miss-impact"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "snapshot": "miss-recovery"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "miss-recovered"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 24
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "hit-impact"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "snapshot": "hit-recovery"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "hit-recovered"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 9
+    },
+    {
+      "snapshot": "second-hit"
+    },
+    {
+      "advance": 24
+    },
+    {
+      "snapshot": "kill-impact"
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "snapshot": "kill-recovery"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "kill-recovered"
+    }
+  ]
+}

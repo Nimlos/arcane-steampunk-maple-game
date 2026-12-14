@@ -1,0 +1,176 @@
+{
+  "card": 76,
+  "criterion": "Replay fixed inputs and save frames outside the repo for approach, jump apex, miss, hit and defeat. Check 640\u00d7360, 1280\u00d7720 and letterboxing at 1000\u00d7600. On a gamepad at handheld size, identify the landing during the jump and read both health bars while deciding whether to retreat.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 60
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "miss"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 24
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "hit"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 33
+    },
+    {
+      "snapshot": "defeat"
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 16
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 87
+    },
+    {
+      "snapshot": "approach"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 19
+    },
+    {
+      "snapshot": "jump-apex"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "pipe-hit"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": -1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "retreat"
+    }
+  ]
+}
