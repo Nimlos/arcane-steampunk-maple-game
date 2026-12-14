@@ -573,6 +573,15 @@ func TestPipeScenarioFrames(t *testing.T) {
 	shots := first
 	const tough = 3
 
+	// The spawn frame, at each size, stands in for card 25's render check:
+	// the gray-box player at rest on the ground, with the player bar showing.
+	s := shots["spawn"]
+	if s.Tick != 30 || !s.World.Player.Grounded {
+		t.Errorf("spawn: tick %d grounded %v, want the player on the ground at tick 30", s.Tick, s.World.Player.Grounded)
+	}
+	checkBars(t, "spawn", s)
+	checkPlayerBar(t, "spawn", s, s.World.Body.MaxHP)
+
 	checkCue(t, "miss", shots["miss"], MissCue, false)
 	checkBars(t, "miss", shots["miss"])
 	checkCue(t, "hit", shots["hit"], HitCue, false)
@@ -580,7 +589,7 @@ func TestPipeScenarioFrames(t *testing.T) {
 	checkCue(t, "defeat", shots["defeat"], HitCue, true)
 	checkBars(t, "defeat", shots["defeat"])
 
-	s := shots["approach"]
+	s = shots["approach"]
 	if !s.World.Player.Grounded || Pixels(s.World.Player.X) != 516 {
 		t.Errorf("approach: player at x %d grounded %v, want at the foot of the pipe's step, x 516", Pixels(s.World.Player.X), s.World.Player.Grounded)
 	}

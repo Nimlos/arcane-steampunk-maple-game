@@ -1,0 +1,137 @@
+{
+  "card": 25,
+  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "start"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "arrows-right"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 120
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "arrows-left"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 60
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "stick-right"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": -1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 120
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "stick-left"
+    },
+    {
+      "snapshot": "pad-on-ground"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "pad-jump-peak"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "pad-landed"
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "space-jump-peak"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "space-landed"
+    }
+  ]
+}
