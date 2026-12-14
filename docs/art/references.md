@@ -1,5 +1,7 @@
 # Art references
 
+See [Scene layouts](scenes/README.md) to compose existing layers and review depth.
+
 For offline concept images, approval and artist handoff, see [Visual targets](targets/README.md).
 See [Direct art studies](studies/README.md) for the approved koi, carriage and artist workflow.
 

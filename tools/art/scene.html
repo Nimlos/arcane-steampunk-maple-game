@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 4vw 55px;max-width:1512px;background:#161422;color:#fff4db;font:15px/1.5 system-ui}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{color:#e2af6a;font-weight:650;letter-spacing:.17em;font-size:11px}
+h1{font:clamp(30px,4vw,48px) Georgia;margin:5px 0 0}
+button,a{color:inherit;text-decoration:none;background:#242033;border:1px solid #534459;border-radius:6px;padding:8px 13px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover,a:hover{color:#ffdc99;background:#432f3c;border-color:#c9955a}
+nav{gap:6px}main{display:grid;gap:16px;margin:20px 0 15px}
+main.pair{grid-template-columns:repeat(auto-fit,minmax(min(445px,100%),1fr))}
+figure{margin:0;min-width:0}figcaption,p{color:#c6bdd1}figcaption{margin-top:7px;font-size:13px}
+.frame{display:grid;place-items:safe center;min-height:189px;background:#100e18;overflow:auto}
+canvas,#concept{width:100%;display:block}canvas{image-rendering:pixelated}
+.native canvas{width:auto}
+label{cursor:pointer;white-space:nowrap}input{accent-color:#e2ae74;vertical-align:middle}
+.controls{border-block:1px solid #443549;padding:13px 0}
+[hidden]{display:none!important}p{max-width:85ch}
+:root{color-scheme:dark}input[type=number]{width:6em}input,select{font:inherit;padding:5px}
+fieldset{border:1px solid #534459;border-radius:6px;margin:12px 0;padding:12px}
+legend{color:#e2af6a}.frame{justify-items:safe center}
+</style>
+<header><div><small>ARCANE &nbsp; / &nbsp; SCENE REVIEW</small><h1></h1></div>
+<nav><button id="compare" aria-pressed="false">Compare</button><button id="native" aria-pressed="false">1×</button>
+<a id="png" download="scene.png">Save PNG</a><a id="json" download="scene.json">Save layout</a></nav></header>
+<main><figure><div class="frame"><canvas aria-label="Scene preview"></canvas></div><figcaption id="size"></figcaption></figure>
+<figure id="reference" hidden><img id="concept" alt="Approved concept"><figcaption id="target"></figcaption></figure></main>
+<div class="row controls"><nav id="layers" aria-label="Visible layers"></nav>
+<label>Camera X <input type="range" min="-64" max="64" value="0" id="camera"> <output id="offset"></output></label>
+<button id="reset">Reset</button></div>
+<fieldset><legend>Placement · back to front</legend><div class="row">
+<select id="pick" aria-label="Layer to edit"></select>
+<nav><button id="back">Move back</button><button id="front">Move forward</button></nav>
+<label>X <input id="x" type="number" min="-65536" max="65536"></label>
+<label>Y <input id="y" type="number" min="-65536" max="65536"></label>
+<label>Scale % <input id="scale" type="number" min="1" max="400"></label>
+<label>Opacity % <input id="opacity" type="number" min="0" max="100"></label>
+<label>Parallax % <input id="parallax" type="number" min="0" max="400"></label>
+</div></fieldset>
+<p>Save layout keeps layer order and placement. Visibility and camera movement only affect the preview and PNG. Reset restores the original layout.</p>
+<script>
+const bundle=/*SCENE*/;
+const el=id=>document.getElementById(id);
+const main=document.querySelector('main'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const images=new Map(),hidden=new Set(),fields=['x','y','scale','opacity','parallax'];
+let scene,selected;
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=false;
+  el('offset').value=el('camera').value;
+  for(const layer of scene.layers){
+    if(hidden.has(layer.id))continue;
+    const image=images.get(layer.image),k=(layer.scale??100)/100;
+    const x=layer.x-Math.round(+el('camera').value*(layer.parallax??100)/100);
+    const y=layer.y,dim=n=>Math.max(1,Math.round(n*k));
+    ctx.globalAlpha=(layer.opacity??100)/100;
+    for(const [dx,dy,w,h,color] of layer.shadows??[]){
+      ctx.fillStyle=color;
+      ctx.fillRect(x+Math.round(dx*k),y+Math.round(dy*k),dim(w),dim(h));
+    }
+    ctx.drawImage(image,x,y,dim(image.naturalWidth),dim(image.naturalHeight));
+  }
+  ctx.globalAlpha=1;
+  el('png').href=canvas.toDataURL();
+  el('json').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(scene,null,2)+'\n');
+}
+function controls(){
+  el('layers').replaceChildren();el('pick').replaceChildren();
+  for(const layer of scene.layers){
+    const label=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';box.checked=!hidden.has(layer.id);
+    box.onchange=()=>{if(box.checked)hidden.delete(layer.id);else hidden.add(layer.id);draw()};
+    label.append(box,' '+layer.id);el('layers').append(label);
+    el('pick').add(new Option(layer.id,layer.id));
+  }
+  el('pick').value=selected.id;
+  for(const key of fields)el(key).value=selected[key]??100;
+  const i=scene.layers.indexOf(selected);
+  el('back').disabled=i===0;el('front').disabled=i===scene.layers.length-1;
+}
+function move(step){
+  const i=scene.layers.indexOf(selected);
+  scene.layers.splice(i,1);scene.layers.splice(i+step,0,selected);
+  controls();draw();
+}
+function reset(){
+  scene=structuredClone(bundle.scene);selected=scene.layers[0];hidden.clear();
+  el('camera').value=0;controls();draw();
+}
+async function start(){
+  const {title,width,height,target}=bundle.scene;
+  canvas.width=width;canvas.height=height;
+  document.title=document.querySelector('h1').textContent=title;
+  el('size').textContent=width+' × '+height+' px';
+  el('compare').hidden=!bundle.reference;
+  if(bundle.reference){el('concept').src=bundle.reference;el('target').textContent=target}
+  await Promise.all(Object.entries(bundle.images).map(async ([name,url])=>{
+    const img=new Image();img.src=url;await img.decode();images.set(name,img);
+  }));
+  el('compare').onclick=()=>{
+    el('reference').hidden=!el('reference').hidden;
+    el('compare').setAttribute('aria-pressed',main.classList.toggle('pair'));
+  };
+  el('native').onclick=()=>el('native').setAttribute('aria-pressed',main.classList.toggle('native'));
+  el('pick').onchange=()=>{selected=scene.layers[el('pick').selectedIndex];controls()};
+  el('front').onclick=()=>move(1);el('back').onclick=()=>move(-1);
+  for(const key of fields){
+    const field=el(key);
+    field.oninput=()=>{
+      if(field.value!=='' && field.validity.valid){selected[key]=+field.value;draw()}
+    };
+    field.onblur=()=>{field.value=selected[key]??100};
+  }
+  el('camera').oninput=draw;el('reset').onclick=reset;
+  reset();
+}
+start().catch(e=>{el('size').textContent='Preview failed · '+e.message;throw e});
+</script></html>

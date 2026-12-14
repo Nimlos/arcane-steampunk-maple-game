@@ -6,6 +6,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import scene
+
 from artkit.context import ArtContext
 from artkit.lua import ArtError, run_sprite
 
@@ -56,14 +58,25 @@ def items(ctx: ArtContext) -> list[dict]:
     return items
 
 
-def page(entries: list[dict]) -> str:
+def page(entries: list[dict], scenes=()) -> str:
     """The standalone gallery page for entries."""
     payload = json.dumps(entries, sort_keys=True).replace("<", "\\u003c")
-    return Path(__file__).with_name("gallery.html").read_text().replace("/*GALLERY*/", payload)
+    template = Path(__file__).with_name("gallery.html").read_text()
+    links = json.dumps(scenes, sort_keys=True).replace("<", "\\u003c")
+    # Insert both payloads without treating user-supplied names as placeholders.
+    left, right = template.split("/*SCENES*/")
+    return left.replace("/*GALLERY*/", payload) + links + right
 
 
 def export(ctx: ArtContext) -> str:
-    return page(items(ctx))
+    scenes = []
+    for path in sorted((ctx.root / "docs/art/scenes").glob("*/scene.json")):
+        try:
+            bundle = scene.pack(ctx.root, path)
+        except (ValueError, OSError) as exc:
+            raise ArtError(f"{path}: {exc}") from exc
+        scenes.append({"title": bundle["scene"]["title"], "html": scene.page(bundle)})
+    return page(items(ctx), scenes)
 
 
 if __name__ == "__main__":
