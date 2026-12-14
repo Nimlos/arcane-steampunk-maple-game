@@ -1,0 +1,34 @@
+# First arrival
+
+Three outfit alternatives for one right-facing traveller. Each tagged pose is
+a 64×64 frame with a 48 px figure, feet at local y55 and ground at y56.
+The pose is a stride held for inspection. No job assignment, combat pose or
+production gear anchors have been decided.
+
+| Tag | Test at 1× |
+| --- | --- |
+| Sunset mantle | Can the gold hem and ponytail stay distinct against the train? |
+| Viaduct courier | Does the cap, short scarf and offset satchel read as an adventurer or station staff? |
+| Glasswing | Do the pale collar and low split tails leave both boots clear? |
+
+From the worktree root with the usual art environment, render with
+`tools/art/art.py study docs/art/studies/meridian-traveller/traveller.lua`
+using the project Python. To review in Meridian, append a layer to a copy of
+the scene definition with the following fields. Change the tag for each
+outfit and keep the position fixed. The layer belongs in front of the train.
+
+```json
+{
+  "id": "Traveller",
+  "image": "docs/art/studies/meridian-traveller/traveller.png",
+  "x": 72, "y": 92,
+  "animation": {"tag": "Sunset mantle"},
+  "shadows": [[18,56,29,2,"#40283e9e"]]
+}
+```
+
+The drawing uses the station traveller as reference. Earlier character studies
+used simpler faces and blockier clothing. This test separates the raised
+collar from the jaw, the hand from the belt and each outer contour from
+the legs. Assess the compact face and the waylight against the moving scene
+before locking any costume. A static silhouette cannot verify attack clearance.
