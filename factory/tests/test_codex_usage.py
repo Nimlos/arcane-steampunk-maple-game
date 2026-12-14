@@ -9,7 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from factorykit import board, codex_usage, config, loop, workers  # noqa: E402
+from factorykit import board, capacity, codex_usage, config, loop, workers  # noqa: E402
 from test_board import CFG, FakeGitHub, issue_card  # noqa: E402
 from test_loop import PASS, Script  # noqa: E402
 
@@ -81,21 +81,24 @@ class UsageTest(unittest.TestCase):
         self.assertGreaterEqual(run["seconds"], 0)
 
     def test_reset_time_and_fallback(self):
+        """Codex prints the host's wall clock, without a zone."""
         now = datetime(2026, 12, 12, 13, 51).timestamp()
-        self.assertEqual(codex_usage.retry_at(LIMIT, now),
-                         datetime(2026, 12, 12, 15, 21).timestamp())
-        self.assertEqual(codex_usage.retry_at("try again at 00:15", now),
-                         datetime(2026, 12, 13, 0, 16).timestamp())
-        self.assertEqual(codex_usage.retry_at("no reset yet", now), now + 1800)
+        self.assertEqual(capacity.parse_reset(LIMIT, now),
+                         datetime(2026, 12, 12, 15, 20).timestamp())
+        self.assertEqual(capacity.parse_reset("try again at 00:15", now),
+                         datetime(2026, 12, 13, 0, 15).timestamp())
+        limit = capacity.Limit("codex", "usage", "no reset yet", None)
+        self.assertEqual(capacity.wait_until(limit, 0, now), now + 1800)
 
     def test_queue_holds_artist_only_and_wakes_on_expiry(self):
         gh = FakeGitHub([issue_card(1), issue_card(2, labels=["implementer:artist"]),
                          issue_card(3, labels=["implementer:artist"], status="In progress")])
         with mock.patch.object(config, "JOBS", self.jobs):
-            codex_usage.pause(self.jobs, time.time() + 60)
+            capacity.record(self.jobs, capacity.Limit("codex", "usage", LIMIT, time.time() + 60),
+                            50, time.time())
             lines = board.queue(gh, CFG)
             self.assertEqual([line.split()[0] for line in lines], ["start", "hold", "hold"])
-            with mock.patch("time.time", return_value=time.time() + 100):
+            with mock.patch("time.time", return_value=time.time() + 60 + capacity.BUFFER + 1):
                 lines = board.queue(gh, CFG)
                 self.assertEqual([line.split()[0] for line in lines], ["start", "start", "resume"])
 
@@ -118,9 +121,11 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(attempts, ["implement", "review", "verify"])
         self.assertEqual(first.published, 0)
         self.assertIsNone(json.loads((self.card / "loop.json").read_text())["result"])
-        self.assertIn("retry_at", json.loads((self.card / "runs.jsonl").read_text()))
+        self.assertEqual(json.loads((self.card / "runs.jsonl").read_text())["limit"]["provider"],
+                         "codex")
         second = Script(gate=[PASS], verify=["PASS"])
-        with mock.patch("time.time", return_value=codex_usage.deadline(self.jobs) + 1):
+        until = capacity.paused(self.jobs, "codex", time.time())["until"]
+        with mock.patch("time.time", return_value=until + 1):
             status = loop.run_loop(self.card, "artist", 3, second.deps(), resume=True)
         self.assertEqual(status, "READY #7")
         self.assertEqual(second.kinds(), ["verify"])

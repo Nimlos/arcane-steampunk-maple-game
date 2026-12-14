@@ -87,17 +87,90 @@ the same row with the worktree name and appends it to the local, gitignored
   Hidden output and custom scripts can hide renders. Repeated renders count
   even if the image is unchanged. This field is for comparison only.
 
-When Codex reports a usage limit, the PM holds artist work until a minute after
-the CLI's local reset time, or for 30 minutes if the message gives no usable
-time. The deadline lives in factory/jobs/codex-retry-at. Coder jobs continue
-under the normal concurrency limit. Interrupted cards stay In progress.
-The PM resumes the unfinished round and checks the branch again. A changed
-head invalidates previous review evidence. If drawing was interrupted before
-DONE, the scratch copy is discarded and that step starts over.
+A Codex usage limit pauses artist work like any other provider's limit: see
+[Usage and rate limits](#usage-and-rate-limits). If drawing was interrupted
+before DONE, the scratch copy is discarded and that step starts over.
 
 For a card already in Needs human with “artist-review gave no verdict”, give
 the PM the feedback `retry review` to recheck the existing work and restart
 review. Feedback requesting a change still goes to the artist.
+
+## Usage and rate limits
+
+A worker that stops because its provider is out of capacity hasn't failed, and
+its card doesn't go to Needs human. `factory/lib/factorykit/capacity.py` reads
+why it stopped from the CLI's own result fields (Claude's `api_error_status`,
+`api_error_type`, `api_error` and `result`; Codex's `turn.failed` and `error`
+events), never from the model's words. For Claude:
+
+| What stopped it | Kind | Waits until |
+|---|---|---|
+| `usage_limit_reached`, or "You've hit your … limit" | usage | the reset it names, plus 2 minutes; else 30 minutes, doubling to 2 hours |
+| 429, `rate_limit_error`, or "Too Many Requests" | rate | the reset it names, plus 2 minutes; else 5 minutes, doubling to 1 hour |
+| 529, `overloaded_error`, a 5xx, a 408, or a timeout or connection error | unavailable | as rate |
+| 400, 401, 403, 404, 413, or an authentication, permission or billing error | none | goes to Needs human at once, with the API's message |
+| any other API error | none | the step's usual second try, then "gave no verdict" |
+
+Codex's error events carry only a message. "hit your usage limit" is a usage
+limit; 429, "Too Many Requests" or "rate limit" is a rate limit; "overloaded",
+"service unavailable", "internal server error", a gateway timeout or a status
+5xx is unavailable. Any other Codex error gets the step's usual second try, then
+"gave no verdict".
+
+A reset such as `resets 8:10pm (Europe/Copenhagen)` is read in the zone it
+names, and a clock without a zone in the host's. A clock already past is
+tomorrow's, so a reset at 1am read at 11pm waits overnight. A weekly limit's
+`resets Dec 18, 5pm`, Codex's `try again at Dec 19th, 2026 3:14 PM`, or
+`resets Thursday 9am` waits for that day. A message
+whose reset can't be read, such as one with an unknown zone or one more than 8
+days ahead, gets the backoff.
+
+When a worker hits a limit:
+
+1. The loop records a pause for that provider (`claude` or `codex`) in
+   `factory/jobs/capacity.json`, under a lock. Workers of several cards that
+   hit the same limit join one pause, with every card listed in it.
+2. The run stops with `WAITING: Claude usage limit until 2026-12-14 20:12 CET`.
+   The card stays In progress. `loop.json` keeps its attempt unfinished and
+   records the wait under `waiting`. The worktree, the branch, the round's
+   files and the owner's feedback stay as they are.
+3. `board queue` turns `start`, `resume` and `feedback` into `hold` for every
+   card whose implementer, reviewer or verifier uses the paused provider. A card
+   whose roles all use another provider goes on. A worker that would start
+   during the pause stops before it runs.
+4. When the pause ends, the hold becomes `resume`, `board watch` sees the
+   change, and the PM runs `run implement <n> --resume`. The step that hit the
+   limit runs again, in the same round. Steps that already gave a verdict aren't
+   rerun, unless the gate's head changed. A reviewer or verifier that changed
+   the branch before its limit fails the round with CHANGES or FAIL, as it
+   would after a verdict, so its change can't pass through the wait.
+
+A wait spends nothing. The interrupted step gets both of its tries again, and
+the round still counts as one of `max_rounds`. A worker that gives a verdict
+ends its provider's ended pause and resets its backoff. The pause survives a
+restart of the PM or the machine, because it lives in files. `run.lock` lets
+only one loop run a card. A resume that comes before the pause ends returns
+`WAITING` again without running the gate or any worker.
+
+Where to see it:
+
+- `board summary` starts with one line per pause, with the reason, the cards,
+  the reset time and the time left. Each waiting card's line ends with its own
+  wait.
+- `board queue` shows `hold` with the pause's end. The note never shows the time
+  left, so the queue changes only when the pause starts or ends.
+- The dashboard shows a banner per pause, with the time left.
+- GitHub gets nothing. Waiting moves no card, writes no comment and changes no
+  label.
+
+Waiting only delays work. Every gate, review and verification still runs on
+the resumed work, and nothing is approved for it.
+
+The PM session runs on Claude too. When the Claude account is out of capacity
+the PM can't act, so the PM itself also waits for the reset. Its background
+`board watch` keeps running, and the files record the jobs' state. If the PM
+session has ended by then, start it again with `factory/bin/pm` and run
+`/pm run`.
 
 ### Reproducing a storyboard
 
