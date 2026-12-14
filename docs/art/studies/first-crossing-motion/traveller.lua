@@ -106,7 +106,7 @@ local lift={
 -- Basic attack. Each row gives chest/cloth, near and far arms, then legs.
 -- Feet share the floor anchor throughout the short step and return.
 local strike={
- {{1,0,0,22,28,17,34},{30,26,34,29},{37,26,41,26},{35,52,37,41,'flat'},{28,52,29,41,'flat'}},
+ {{1,0,0,22,28,17,34},{30,26,34,29},{37,26,41,26},{35,52,37,41,'flat'},{28,52,31,41,'flat'}},
  {{3,-1,-1,22,27,17,33},{26,25,32,25},{37,24,41,21},{36,51,39,42,'air'},{28,52,30,42,'flat'}},
  {{4,-2,-1,23,27,16,32},{23,24,30,23},{37,23,42,19},{39,50,41,42,'reach'},{28,52,31,43,'flat'}},
  {{3,2,1,24,29,16,34},{33,24,41,21},{37,25,40,22},{42,52,42,42,'heel'},{28,51,32,42,'toe1'}},
@@ -115,23 +115,45 @@ local strike={
  {{3,5,-1,21,23,10,28},{43,22,50,21},{32,26,27,28},{42,52,43,42,'flat'},{28,50,32,41,'toe2'}},
  {{3,4,-1,23,24,11,26},{39,24,45,21},{33,26,30,29},{42,52,43,42,'flat'},{28,51,31,41,'toe1'}},
  {{2,2,0,23,27,13,28},{34,25,40,22},{35,26,36,29},{40,50,41,41,'reach'},{28,52,30,41,'flat'}},
- {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,29,41,'flat'}},
- {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,28,41,'flat'}},
+ {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,31,41,'flat'}},
+ {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,31,41,'flat'}},
 }
 -- Contact from the right. Pull the shoulders back before the hips give way.
 -- Same pose format as strike, with horizontal displacement left to the host.
 local hurt={
- {{1,-2,0,22,28,18,35},{33,26,38,23},{38,25,42,23},{35,52,36,41,'flat'},{28,52,29,41,'flat'}},
- {{0,-5,2,21,28,19,36},{31,25,36,18},{35,23,41,20},{37,51,38,41,'air'},{28,52,29,41,'flat'}},
+ {{1,-2,0,22,28,18,35},{33,26,38,23},{38,25,42,23},{35,52,36,41,'flat'},{28,52,31,41,'flat'}},
+ {{0,-5,2,21,28,19,36},{31,25,36,18},{35,23,41,20},{37,51,38,41,'air'},{28,52,31,41,'flat'}},
  {{-1,-6,2,20,26,17,36},{29,24,33,17},{35,23,42,19},{39,49,39,39,'reach'},{28,52,30,41,'flat'}},
  {{1,-5,1,20,24,14,34},{29,25,34,19},{36,24,43,22},{40,50,40,40,'reach'},{27,52,30,42,'flat'}},
  {{4,-2,-1,22,24,12,30},{30,26,37,23},{37,25,43,25},{40,52,41,43,'heel'},{26,52,31,43,'flat'}},
  {{5,1,-2,24,25,12,29},{32,26,38,24},{38,25,43,27},{40,52,42,43,'flat'},{26,52,32,44,'flat'}},
  {{3,2,-1,24,28,13,31},{33,26,39,25},{38,25,42,28},{40,52,41,42,'flat'},{26,52,31,42,'flat'}},
  {{2,1,0,23,29,15,34},{32,26,38,27},{37,26,41,29},{38,50,40,41,'reach'},{27,52,30,41,'flat'}},
- {{1,0,1,22,29,17,36},{31,26,35,30},{36,26,39,31},{35,52,37,41,'flat'},{28,52,29,41,'flat'}},
+ {{1,0,1,22,29,17,36},{31,26,35,30},{36,26,39,31},{35,52,37,41,'flat'},{28,52,31,41,'flat'}},
+}
+-- Heavy Strike. The charged fist dips below the belt, then rises past the face.
+-- Near and far hands counterbalance. The cloth catches up after contact.
+local heavy={
+ {{1,0,0,22,28,17,34},{30,26,34,29},{37,26,41,26},{35,52,37,41,'flat'},{28,52,31,41,'flat'}},
+ {{2,-1,-1,22,27,17,33},{26,25,32,28},{37,24,41,21},{36,51,39,42,'air'},{28,52,31,42,'flat'}},
+ {{5,-3,-1,24,28,16,32},{22,25,28,28},{36,22,43,19},{39,50,42,42,'reach'},{28,52,32,44,'flat'}},
+ {{8,-3,-2,26,29,14,32},{21,25,26,28},{36,21,44,17},{42,52,44,44,'heel'},{28,52,34,45,'flat'}},
+ {{10,0,-2,28,31,13,34},{24,25,29,28},{37,21,45,17},{42,52,45,45,'flat'},{28,52,36,46,'flat'}},
+ {{8,5,0,29,33,13,37},{34,27,41,28},{36,25,39,26},{42,52,46,44,'flat'},{28,51,36,44,'toe1'}},
+ {{3,8,2,26,34,12,39},{44,26,50,20},{34,26,27,29},{42,52,45,42,'flat'},{28,49,35,41,'push'}},
+ {{-1,8,3,22,31,13,41},{46,20,49,11},{32,26,25,30},{42,52,42,40,'flat'},{27,47,36,38,'trail'}},
+ {{-4,6,3,18,27,15,39},{45,14,47,7},{30,26,23,29},{42,49,40,37,'push'},{25,44,36,36,'trail'}},
+ {{-4,4,2,17,24,14,35},{43,14,44,7},{29,26,22,27},{42,49,40,37,'push'},{25,43,36,36,'trail'}},
+ {{-2,2,0,18,21,10,30},{42,15,43,8},{30,26,23,26},{42,51,40,39,'toe1'},{26,46,35,38,'trail'}},
+ {{2,3,-2,21,21,8,24},{42,20,45,13},{32,26,26,27},{42,52,42,41,'flat'},{28,49,34,40,'push'}},
+ {{4,3,-1,24,24,10,24},{36,25,41,20},{35,26,34,28},{40,50,42,42,'reach'},{28,52,32,43,'flat'}},
+ {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,31,41,'flat'}},
+ {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,31,41,'flat'}},
 }
 local function draw(frame,walk,k,run,air,hit,guard)
+ local power=hit and hit==heavy[k+1]
+ -- Transfer weight onto the front toe, then settle back over both boots.
+ local shift=power and ({0,-1,-2,-2,-1,1,3,4,4,4,3,2,1})[k+1] or 0
  local flinch=hit and hit==hurt[k+1]
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
@@ -154,8 +176,8 @@ local function draw(frame,walk,k,run,air,hit,guard)
 
  local function arm(near)
   local q=near and k or (k+6)%12
-  local hx=walk and handx[q+1] or (near and 34 or 36)
-  local ex=walk and elbowx[q+1] or (near and 31 or 35)
+  local hx=walk and handx[q+1] or (near and 35 or 36)
+  local ex=walk and elbowx[q+1] or (near and 32 or 35)
   local hy=31+b
   local ey=26+b
   local sx=near and 31 or 35
@@ -181,7 +203,13 @@ local function draw(frame,walk,k,run,air,hit,guard)
    r('ink',hx-1,hy-1,4,4)
    r('sand',hx,hy,2,2)
    d('brass_l',hx-1,hy)
-   if hit and not flinch and near and k>=3 and k<=6 then
+   if near and power and k>=2 and k<=11 then
+    r('ink',hx-1,hy-2,5,5)
+    r('sand',hx,hy-1,3,3)
+    line('sun',hx,hy-1,hx+2,hy-1)
+    d('shade',hx+2,hy+1)
+    d('brass_l',hx-1,hy+1)
+   elseif near and hit and hit==strike[k+1] and k>=3 and k<=6 then
     r('ink',hx,hy-3,3,6)
     r('sand',hx+1,hy-2,1,4)
     d('sun',hx+1,hy-2)
@@ -195,6 +223,12 @@ local function draw(frame,walk,k,run,air,hit,guard)
   line(near and 'sand' or 'skin_d',ex,ey+1,hx,hy)
   line(near and 'brass' or 'brass_d',hx-1,hy-1,hx,hy-2)
   d(near and 'skin_l' or 'skin_d',hx,hy+1)
+  if near and not walk then
+   -- Match the hand volume on the last recovery pose.
+   r('ink',hx-1,hy-1,4,4)
+   r('sand',hx,hy,2,2)
+   d('brass_l',hx-1,hy)
+  end
  end
  layer('far arm'); arm(false)
  layer('mantle')
@@ -260,9 +294,9 @@ local function draw(frame,walk,k,run,air,hit,guard)
   elseif air then g=(near and front or back)[air]
   elseif walk then g=(run and stride or gait)[(k+(near and 0 or 6))%12+1]
   elseif near then g={35,52,35,41,'flat'}
-  else g={28,52,27,40,'flat'} end
+  else g={28,52,31,40,'flat'} end
   local ax,ay,kx,ky,roll=table.unpack(g)
-  local hx=near and 33 or 31
+  local hx=(near and 33 or 31)+shift
   local hy=29+b
   p('ink',hx-2,hy-1,hx+2,hy,kx+2,ky,ax+1,ay+1,ax-2,ay+1,kx-2,ky)
   p(near and 'pants' or 'pants_d',hx-1,hy,hx+1,hy,kx+1,ky,kx-1,ky)
@@ -307,16 +341,19 @@ local function draw(frame,walk,k,run,air,hit,guard)
  layer('far leg'); leg(false)
  layer('near leg'); leg(true)
  layer('torso')
- -- Approved torso and belt, translated only by the body's one-pixel compression.
+ -- Translate the belt with the hips while keeping the shoulders on their keys.
+ dx=shift
+ lean=lean-shift
  p('ink',32+lean,14+b,35+lean,14+b,35+lean,17+b,37+lean,19+b,36+round(lean/2),23+b,35,27+b,36,31+b,
    30,30+b,29,25+b,30,18+b)
  r('skin_d',33+lean,15+b,2,3)
- local recoil=flinch and lean or 0
+ local recoil=(flinch or power) and lean or 0
  p('sand',32+recoil,18+b,35+recoil,18+b,36+recoil,20+b,34,27+b,31,26+b)
  line('milk',35+lean,19+b,35+round(lean/2),22+b)
  p('indigo',30+lean,18+b,32+lean,18+b,33,26+b,30,31+b,28,33+b,30,25+b)
  line('leather',31+lean,18+b,35,25+b)
  r('ink',29,26+b,7,2);r('hide',30,26+b,5,1);d('sun',34,26+b)
+ lean=lean+shift
  dx=flinch and k<5 and lean or (run and lean+1 or 0)
  layer('head')
  p('hair_d',32,11+b,28,9+b,23,12+b+hairlag,26,12+b+hairlag,
@@ -340,8 +377,7 @@ local function draw(frame,walk,k,run,air,hit,guard)
   d('ink',36,12+b)
   d('shade',35,14+b)
  end
- dx=0
- if not walk then layer('near arm'); arm(true) end
+ dx=shift
  layer('bag and vial')
  -- Keep the approved five-pixel satchel and three-pixel vial frame.
  local bagy=walk and motion.bob(phase-1/12,1) or 0
@@ -353,10 +389,11 @@ local function draw(frame,walk,k,run,air,hit,guard)
  r('purple',32,vy,1,3)
  d(motion.pulse(phase)>0.65 and 'ice' or 'lilac',32,vy+1)
  d('lilac',33,vy+2);d('sun',32,vy+3)
- -- The swinging arm passes outside the belt gear. Idle rests behind it.
- if walk then layer('swinging arm'); arm(true) end
+ dx=0
+ -- Keep the near arm outside the belt gear through the return to idle.
+ layer('near arm'); arm(true)
  dx=lean
- layer(walk and 'walking collar' or 'collar')
+ layer('collar')
  p('ink',28,16+b,33,17+b,36,16+b,36,19+b,32,19+b,27,21+b,29,18+b)
  p('shade',29,17+b,34,18+b,35,17+b,34,19+b,28,20+b)
  line('milk',29,17+b,33,18+b);line('linen_l',28,19+b,32,18+b)
@@ -460,4 +497,12 @@ s:tag('Land',63,67)
 s:tag('BasicAttack',68,79)
 s:tag('Impact',80,84)
 s:tag('Hurt',85,94)
+local timing={50,50,66,67,34,33,50,50,34,33,33,50,50,66,67,67}
+for i,pose in ipairs(heavy) do
+ draw(107+i,true,(i-1)%12,true,nil,pose)
+ s:duration(107+i,timing[i])
+end
+draw(123,false,0)
+s:duration(123,timing[16])
+s:tag('HeavyStrike',108,123)
 return s
