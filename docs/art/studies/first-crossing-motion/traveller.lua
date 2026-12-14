@@ -28,20 +28,43 @@ local weight={0,1,0,0,-1,-1}
 local handx={26,27,29,32,36,39,40,39,37,34,30,27}
 local elbowx={29,29,30,31,33,35,36,35,34,33,31,30}
 
-local function draw(frame,walk,k)
+-- Run. Four contacts followed by two flight poses per step.
+-- The support ankle recedes six pixels per frame before the rear toe releases.
+local stride={
+ {40,52,39,41,'flat'}, {34,52,39,42,'flat'},
+ {28,51,35,41,'toe1'}, {22,49,30,40,'push'},
+ -- Let the knee drive forward before the ankle passes under the hip.
+ -- The trailing toe points down, then levels out for the landing.
+ {18,46,25,37,'trail'}, {19,43,29,39,'hang'},
+ {22,42,33,41,'hang'}, {26,44,37,42,'hang'},
+ {31,46,41,39,'trail'}, {37,46,43,36,'skim'},
+ {43,46,43,35,'air'}, {44,49,41,38,'reach'},
+}
+-- Elbow and fist. The hand stays high on the forward drive.
+local pump={
+ {25,24,29,31},{26,25,30,32},{29,27,35,31},
+ {33,28,40,27},{37,27,43,22},{40,26,44,19},
+ {41,25,44,18},{40,26,44,19},{37,27,43,23},
+ {33,28,40,28},{29,27,35,31},{26,25,30,32},
+}
+local bounce={1,3,2,0,-2,-1}
+
+local function draw(frame,walk,k,run)
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
+ if run then b=bounce[k%6+1] end
  local hairlag=walk and motion.bob(phase-2/12,1) or motion.bob(phase-3/24,1)
+ local dx=0
  local c
  local function layer(name)c=s:cel(name,frame)end
  local function p(col,...)
   local xy={...}; local pts={}
-  for j=1,#xy,2 do pts[#pts+1]={xy[j],xy[j+1]} end
+  for j=1,#xy,2 do pts[#pts+1]={xy[j]+dx,xy[j+1]} end
   c:poly(pts,col)
  end
- local function r(col,x,y,w,h)c:fill(x,y,w,h,col)end
- local function d(col,x,y)c:px(x,y,col)end
- local function line(col,x,y,u,v)c:line(x,y,u,v,col)end
+ local function r(col,x,y,w,h)c:fill(x+dx,y,w,h,col)end
+ local function d(col,x,y)c:px(x+dx,y,col)end
+ local function line(col,x,y,u,v)c:line(x+dx,y,u+dx,v,col)end
 
  local function arm(near)
   local q=near and k or (k+6)%12
@@ -50,7 +73,21 @@ local function draw(frame,walk,k)
   local hy=31+b
   local ey=26+b
   local sx=near and 31 or 35
-  -- Sleeve and bent forearm are separate tapered polygons, never shifted bitmaps.
+  if run then
+   ex,ey,hx,hy=table.unpack(pump[q+1])
+   sx=sx+3
+   local sy=20+b
+   ey,hy=ey+b,hy+b
+   local cloth=near and 'linen_l' or 'linen_d'
+   p('ink',sx-2,sy,sx+1,sy,ex+2,ey,ex,ey+2,ex-2,ey)
+   line(cloth,sx,sy,ex,ey)
+   p('ink',ex-1,ey-1,hx-1,hy-2,hx+2,hy,hx+1,hy+2,ex,ey+2)
+   line('shade',ex,ey,hx,hy)
+   r('ink',hx-1,hy-1,4,4)
+   r('sand',hx,hy,2,2)
+   d('brass_l',hx-1,hy)
+   return
+  end
   p('ink',sx-1,20+b,sx+2,20+b,ex+1,ey,ex,ey+2,ex-2,ey,sx-1,22+b)
   line(near and 'linen_l' or 'linen_d',sx,21+b,ex-1,ey)
   line('shade',sx+1,22+b,ex,ey)
@@ -62,7 +99,24 @@ local function draw(frame,walk,k)
  layer('far arm'); arm(false)
  layer('mantle')
  -- Idle folds hang closer to the body; walking opens the same plain wool mantle.
- if walk then
+ if run then
+  -- The trailing edge catches up three frames after the shoulder.
+  local u=21+bounce[(k-1)%6+1]
+  local m=24+bounce[(k-2)%6+1]
+  local y=29+bounce[(k-3)%6+1]+motion.bob(phase,2)
+  local x=10+motion.bob(phase-0.25,2)
+  p('indigo',35,17+b,28,u-2,19,m-3,x+4,y-5,x-2,y-2,
+    x+5,y-2,x,y+2,19,m+5,28,u+6,32,23+b)
+  p('iris',34,17+b,28,u-1,19,m-2,x+4,y-4,x+1,y-3,
+    x+8,y-3,x+3,y,19,m+3,28,u+4)
+  line('sail',33,17+b,28,u-2)
+  line('sail',28,u-2,19,m-3)
+  line('brass_l',19,m-3,x+4,y-5)
+  line('blue',28,u,19,m)
+  line('blue',19,m,x+2,y-3)
+  line('blue',x+3,y,19,m+3)
+  line('lilac',19,m+3,22,m+2)
+ elseif walk then
   -- The shoulder pulls first. Each fold carries that pull farther down
   -- the cloth, with a slower unfurl and return over the full stride.
   local upper=weight[(k-1)%6+1]
@@ -100,7 +154,7 @@ local function draw(frame,walk,k)
 
  local function leg(near)
   local g
-  if walk then g=gait[(k+(near and 0 or 6))%12+1]
+  if walk then g=(run and stride or gait)[(k+(near and 0 or 6))%12+1]
   elseif near then g={35,52,35,41,'flat'}
   else g={28,52,27,40,'flat'} end
   local ax,ay,kx,ky,roll=table.unpack(g)
@@ -122,6 +176,12 @@ local function draw(frame,walk,k)
   line(near and 'brass' or 'leather',strapx-1,strapy,strapx,strapy)
   local heel=ay+3
   local toe=ay+3
+  if roll=='hang' then
+   p('ink',ax-2,ay,ax+1,ay,ax+2,ay+6,ax,ay+6,ax-2,ay+2)
+   line(near and 'hide' or 'boot',ax-1,ay+1,ax+1,ay+5)
+   line(near and 'leather_l' or 'leather_d',ax,ay+3,ax+1,ay+4)
+   return
+  end
   if roll=='heel' then toe=53
   elseif roll=='toe1' then toe=55
   elseif roll=='toe2' then toe=55; heel=ay+2
@@ -144,14 +204,16 @@ local function draw(frame,walk,k)
  layer('near leg'); leg(true)
  layer('torso')
  -- Approved torso and belt, translated only by the body's one-pixel compression.
- p('ink',32,14+b,35,14+b,35,17+b,37,19+b,36,23+b,35,27+b,36,31+b,
+ local lean=run and 3 or 0
+ p('ink',32+lean,14+b,35+lean,14+b,35+lean,17+b,37+lean,19+b,36+round(lean/2),23+b,35,27+b,36,31+b,
    30,30+b,29,25+b,30,18+b)
- r('skin_d',33,15+b,2,3)
+ r('skin_d',33+lean,15+b,2,3)
  p('sand',32,18+b,35,18+b,36,20+b,34,27+b,31,26+b)
- line('milk',35,19+b,35,22+b)
- p('indigo',30,18+b,32,18+b,33,26+b,30,31+b,28,33+b,30,25+b)
- line('leather',31,18+b,35,25+b)
+ line('milk',35+lean,19+b,35+round(lean/2),22+b)
+ p('indigo',30+lean,18+b,32+lean,18+b,33,26+b,30,31+b,28,33+b,30,25+b)
+ line('leather',31+lean,18+b,35,25+b)
  r('ink',29,26+b,7,2);r('hide',30,26+b,5,1);d('sun',34,26+b)
+ dx=run and 4 or 0
  layer('head')
  p('hair_d',32,11+b,28,9+b,23,12+b+hairlag,26,12+b+hairlag,
    22,15+b+hairlag,28,13+b,27,15+b)
@@ -159,10 +221,11 @@ local function draw(frame,walk,k)
  line('copper',26,10+b,28,9+b)
  r('sun',30,11+b,1,2)
  -- Verbatim approved eight-pixel profile, including the shortened nose.
- c:grid(31,8+b,{
+ c:grid(31+dx,8+b,{
   '..hrrh..', '.hcrrrh.', 'hrrhhrrh', 'hrhdslh.',
   'hhssseh.', '.hgdsss.', '..hgdsh.', '..hddh..'
  },{h='ink',r='hair',c='copper',d='skin_d',g='hair_d',s='skin',l='skin_l',e='outline'})
+ dx=0
  if not walk then layer('near arm'); arm(true) end
  layer('bag and vial')
  -- Keep the approved five-pixel satchel and three-pixel vial frame.
@@ -177,6 +240,7 @@ local function draw(frame,walk,k)
  d('lilac',33,vy+2);d('sun',32,vy+3)
  -- The swinging arm passes outside the belt gear. Idle rests behind it.
  if walk then layer('swinging arm'); arm(true) end
+ dx=run and 3 or 0
  layer(walk and 'walking collar' or 'collar')
  p('ink',28,16+b,33,17+b,36,16+b,36,19+b,32,19+b,27,21+b,29,18+b)
  p('shade',29,17+b,34,18+b,35,17+b,34,19+b,28,20+b)
@@ -187,6 +251,8 @@ end
 
 for k=0,23 do draw(k+1,false,k); s:duration(k+1,100) end
 for k=0,11 do draw(k+25,true,k); s:duration(k+25,70) end
+for k=0,11 do draw(k+37,true,k,true); s:duration(k+37,50) end
 s:tag('Idle',1,24)
 s:tag('Walk',25,36)
+s:tag('Run',37,48)
 return s
