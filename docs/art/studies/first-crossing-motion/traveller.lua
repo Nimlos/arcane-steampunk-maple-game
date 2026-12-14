@@ -3,6 +3,7 @@
 -- Original joint drawings; head, torso, collar and palette from approved pose 4.
 local palette=require('palette')
 for _,v in ipairs({
+ {'blood','#a40f30'},{'ruby','#ed3040'},{'wine','#560e2c'},
  {'ink','#21182f'},{'boot','#43263a'},{'hide','#874039'},{'red','#c35b39'},
  {'copper','#f39248'},{'sun','#ffdd8a'},{'milk','#fff1ce'},{'shade','#a76c63'},
  {'sand','#e8af83'},{'sail','#fcd598'},{'indigo','#292052'},{'iris','#433197'},
@@ -117,7 +118,21 @@ local strike={
  {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,29,41,'flat'}},
  {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,28,41,'flat'}},
 }
-local function draw(frame,walk,k,run,air,hit)
+-- Contact from the right. Pull the shoulders back before the hips give way.
+-- Same pose format as strike, with horizontal displacement left to the host.
+local hurt={
+ {{1,-2,0,22,28,18,35},{33,26,38,23},{38,25,42,23},{35,52,36,41,'flat'},{28,52,29,41,'flat'}},
+ {{0,-5,2,21,28,19,36},{31,25,36,18},{35,23,41,20},{37,51,38,41,'air'},{28,52,29,41,'flat'}},
+ {{-1,-6,2,20,26,17,36},{29,24,33,17},{35,23,42,19},{39,49,39,39,'reach'},{28,52,30,41,'flat'}},
+ {{1,-5,1,20,24,14,34},{29,25,34,19},{36,24,43,22},{40,50,40,40,'reach'},{27,52,30,42,'flat'}},
+ {{4,-2,-1,22,24,12,30},{30,26,37,23},{37,25,43,25},{40,52,41,43,'heel'},{26,52,31,43,'flat'}},
+ {{5,1,-2,24,25,12,29},{32,26,38,24},{38,25,43,27},{40,52,42,43,'flat'},{26,52,32,44,'flat'}},
+ {{3,2,-1,24,28,13,31},{33,26,39,25},{38,25,42,28},{40,52,41,42,'flat'},{26,52,31,42,'flat'}},
+ {{2,1,0,23,29,15,34},{32,26,38,27},{37,26,41,29},{38,50,40,41,'reach'},{27,52,30,41,'flat'}},
+ {{1,0,1,22,29,17,36},{31,26,35,30},{36,26,39,31},{35,52,37,41,'flat'},{28,52,29,41,'flat'}},
+}
+local function draw(frame,walk,k,run,air,hit,guard)
+ local flinch=hit and hit==hurt[k+1]
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
  if run then b=bounce[k%6+1] end
@@ -166,7 +181,7 @@ local function draw(frame,walk,k,run,air,hit)
    r('ink',hx-1,hy-1,4,4)
    r('sand',hx,hy,2,2)
    d('brass_l',hx-1,hy)
-   if hit and near and k>=3 and k<=6 then
+   if hit and not flinch and near and k>=3 and k<=6 then
     r('ink',hx,hy-3,3,6)
     r('sand',hx+1,hy-2,1,4)
     d('sun',hx+1,hy-2)
@@ -296,12 +311,13 @@ local function draw(frame,walk,k,run,air,hit)
  p('ink',32+lean,14+b,35+lean,14+b,35+lean,17+b,37+lean,19+b,36+round(lean/2),23+b,35,27+b,36,31+b,
    30,30+b,29,25+b,30,18+b)
  r('skin_d',33+lean,15+b,2,3)
- p('sand',32,18+b,35,18+b,36,20+b,34,27+b,31,26+b)
+ local recoil=flinch and lean or 0
+ p('sand',32+recoil,18+b,35+recoil,18+b,36+recoil,20+b,34,27+b,31,26+b)
  line('milk',35+lean,19+b,35+round(lean/2),22+b)
  p('indigo',30+lean,18+b,32+lean,18+b,33,26+b,30,31+b,28,33+b,30,25+b)
  line('leather',31+lean,18+b,35,25+b)
  r('ink',29,26+b,7,2);r('hide',30,26+b,5,1);d('sun',34,26+b)
- dx=run and lean+1 or 0
+ dx=flinch and k<5 and lean or (run and lean+1 or 0)
  layer('head')
  p('hair_d',32,11+b,28,9+b,23,12+b+hairlag,26,12+b+hairlag,
    22,15+b+hairlag,28,13+b,27,15+b)
@@ -313,6 +329,17 @@ local function draw(frame,walk,k,run,air,hit)
   '..hrrh..', '.hcrrrh.', 'hrrhhrrh', 'hrhdslh.',
   'hhssseh.', '.hgdsss.', '..hgdsh.', '..hddh..'
  },{h='ink',r='hair',c='copper',d='skin_d',g='hair_d',s='skin',l='skin_l',e='outline'})
+ -- Keep the eight-pixel profile. Pinch the eye, then lower the brow.
+ if flinch and k<5 then
+  -- Keep the approved jaw, mouth and neck. Only close the eyelid.
+  d('ink',35,12+b)
+ elseif flinch or guard then
+  d('ink',34,11+b)
+  d('ink',35,11+b)
+  d('milk',35,12+b)
+  d('ink',36,12+b)
+  d('shade',35,14+b)
+ end
  dx=0
  if not walk then layer('near arm'); arm(true) end
  layer('bag and vial')
@@ -385,6 +412,44 @@ for i=1,5 do
  end
  s:duration(79+i,attackMs[i+4])
 end
+local hurtMs={33,34,50,50,33,50,50,67,66,67}
+for i,pose in ipairs(hurt) do
+ draw(84+i,true,i-1,true,nil,pose)
+ s:duration(84+i,hurtMs[i])
+end
+draw(94,false,0,nil,nil,nil,true)
+s:duration(94,hurtMs[10])
+-- The guard is cosmetic. In game the simulation owns the protection clock.
+for i=1,5 do
+ draw(94+i,false,i,nil,nil,nil,true)
+ s:duration(94+i,100)
+end
+-- Local contact at (36,26). Leave this overlay at the hit point during shove.
+-- Initial velocity in pixels per 50 ms, lifetime in frames.
+local spray={
+ {-3,-4,7},{-2,-2,7},{-3,-1,5},{-1,-3,6},{1,-4,7},
+ {2,-3,8},{3,-1,6},{1,-1,5},{-2,1,6},{-1,2,6},{2,1,5},
+}
+for i=1,8 do
+ local c=s:cel('contact spray',99+i)
+ local t=i-0.5
+ for j,drop in ipairs(spray) do
+  local vx,vy,life=table.unpack(drop)
+  if i<=life then
+   local x=36+round(vx*t)
+   local y=26+round(vy*t+0.38*t*t)
+   local trail=i<=3 and 0.8 or 0.35
+   local u=x-round(vx*trail)
+   local v=y-round((vy+0.76*t)*trail)
+   c:line(u,v,x,y,'blood')
+   if i<life and j%2==1 then c:px(x,y+1,'wine') end
+   if i<life then c:px(x,y,'ruby') end
+  end
+ end
+ s:duration(99+i,50)
+end
+s:tag('Guard',95,99)
+s:tag('Splatter',100,107)
 s:tag('Idle',1,24)
 s:tag('Walk',25,36)
 s:tag('Run',37,48)
@@ -394,4 +459,5 @@ s:tag('Fall',58,62)
 s:tag('Land',63,67)
 s:tag('BasicAttack',68,79)
 s:tag('Impact',80,84)
+s:tag('Hurt',85,94)
 return s

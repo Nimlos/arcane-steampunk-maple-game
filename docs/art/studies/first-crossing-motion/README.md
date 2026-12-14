@@ -2,8 +2,8 @@
 
 Direct animation of frame **4**, **First crossing**, in
 `docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
-Only `traveller.lua`, `traveller.png` and this README are delivered here.
-The PNG is one transparent **5376×64** horizontal strip of **84 64×64** frames.
+The companion `moth.lua` and `moth.png` are a separate enemy study.
+The traveller PNG is one transparent **6848×64** horizontal strip of **107 64×64** frames.
 Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
 occupied foot row. No scenery, weapon or added equipment.
 
@@ -22,10 +22,42 @@ Ranges are one-based and inclusive. Idle, Walk and Run loop. Play StartJump, Jum
 | Land | 63–67 | 50, 50, 67, 83, 300 ms | 550 ms | Feet planted |
 | BasicAttack | 68–79 | 33, 33, 50, 34, 50, 33, 34, 33, 50, 50, 50, 50 ms | 500 ms | Stationary |
 | Impact | 80–84 | 50, 33, 34, 33, 50 ms | 200 ms | Overlay |
+| Hurt | 85–94 | 33, 34, 50, 50, 33, 50, 50, 67, 66, 67 ms | 500 ms | Host applies shove |
+| Guard | 95–99 | 100 ms | 500 ms | Idle expression study |
+| Splatter | 100–107 | 50 ms | 400 ms | Optional contact overlay |
 
 Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
 18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
-The Lua supplies all frame durations and all nine tags for offline gallery playback.
+The Lua supplies all frame durations and all twelve tags for offline gallery playback.
+
+## Contact reaction study 3
+
+The left-facing lantern moth is provisional wildlife for this scene. In
+`moth.png`, play Hover (1–8, 67 ms each) in a loop. The thorax is at (32,32).
+On palm contact play Recoil (9–16, 350 ms total) once. The eye closes and
+the wings fold before the moth regains height. The first five poses match
+the traveller's Impact timing. Its pursuit path and remaining health are
+illustrative. This is a flying stand-in for reviewing a chest-height hit.
+
+Play Hurt once when the traveller takes contact damage from the right.
+She pulls her shoulders back, lifts her front boot and catches her weight.
+The scene applies ordinary contact damage (10 of 100 HP) and moves her
+back 1.5 px per tick for 12 ticks, matching the current no-input simulation
+on level ground. The last 300 ms show recovery in place. The clip does
+not define a movement lock or the duration of contact protection.
+
+The eye squeezes shut for 200 ms before the traveller scowls through
+recovery. Guard shows that expression on idle poses for the remaining
+500 ms. For moving play, apply the expression to the active pose.
+The traveller stays fully opaque for all 60 ticks of contact protection.
+The wince keeps the original mouth and jaw aligned over the collar.
+
+Splatter plays once at the original contact position. Align its (36,26)
+with the point of contact and keep it independent of the traveller's
+knockback and opacity. The preview's Blood control hides this layer.
+
+The offline scene repeats a scripted exchange. The player health bar stays
+visible and the moth's appears on the first hit. No combat code changes.
 
 ## Basic attack study 1
 
