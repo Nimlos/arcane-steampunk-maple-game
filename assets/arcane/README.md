@@ -37,3 +37,26 @@ Keep the palette, anchors and study-specific material choices in their
 existing files. Introduce new shared helpers through a code change with
 tests in `tools/art/tests/`. Render with two seeds and compare to the
 reference PNG before adopting a helper in an existing sprite.
+
+## Brass and weathered enamel
+
+The [train carriage](../../docs/art/studies/aether-train/carriage.lua) uses
+`arcane.materials` for repeating details. Pass colour names from the sprite's
+palette. Keep artwork-specific geometry, wear placement and highlights in
+the drawing. The brass ramp has six entries from deepest shadow to glint.
+
+```lua
+local materials = require("arcane.materials")
+local brass = {"gold0","gold1","gold2","gold3","gold4","gold5"}
+-- With the carriage palette and a cel named c:
+materials.molding(c, 0, 46, 173, brass)
+materials.rivet(c, 18, 103, brass, true)
+materials.scuff(c, 5, 21, 6, "plum4", "plum3")
+materials.enamel_patch(c, 3, 25, 4, "plum3", "plum1")
+```
+
+Moulding is six pixels high. Its reflections stay inside the supplied width.
+A rivet is 2×2 with either a bright or muted top-left corner. Scuffs use a
+thin reflection and shorter echo. Enamel chips need at least three pixels
+of width. Cluster them on the lit roll of a surface and leave the underside
+quiet so the object still looks curved at 1×.

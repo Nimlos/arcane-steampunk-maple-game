@@ -53,3 +53,29 @@ s:cel("metal",1):px(5,4,"solid")
             self.render("curves.cubic({},{},{},{},0)")
         with self.assertRaisesRegex(ArtError, "radii"):
             self.render('lighting.glow(c,{{1,1}},{{1,"inner"},{3,"outer"}})')
+
+    def test_brass_trim_stops_at_width_and_rivet_has_a_glint(self):
+        image = self.render("""
+local m = require("arcane.materials")
+local ramp = {"outer","outer","inner","inner","inner","solid"}
+m.molding(c,1,1,8,ramp)
+m.rivet(c,2,7,ramp,true)
+""")
+        self.assertEqual(image.getpixel((4, 1))[3], 255)
+        self.assertEqual(image.getpixel((8, 6))[3], 32)
+        self.assertEqual(image.getpixel((2, 7))[3], 255)
+        self.assertEqual(image.getpixel((3, 8))[3], 32)
+        self.assertIsNone(image.crop((9, 0, 12, 10)).getbbox())
+
+    def test_enamel_uses_offset_lower_marks(self):
+        image = self.render("""
+local m = require("arcane.materials")
+m.scuff(c,1,0,4,"solid","inner")
+m.enamel_patch(c,4,4,3,"solid","outer")
+""")
+        self.assertEqual(image.getpixel((2, 2))[3], 0)
+        self.assertEqual(image.getpixel((3, 2))[3], 128)
+        self.assertEqual(image.getpixel((5, 5))[3], 255)
+        self.assertEqual(image.getpixel((6, 6))[3], 32)
+        with self.assertRaisesRegex(ArtError, "at least three"):
+            self.render('require("arcane.materials").enamel_patch(c,0,0,2,"solid","outer")')

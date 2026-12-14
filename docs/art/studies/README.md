@@ -1,0 +1,56 @@
+# Direct art studies
+
+These two owner-approved studies explore [Meridian Sunset v2](../targets/README.md).
+They remain experiments outside the art lock. Open each study for source and rendering notes.
+
+[![Aether koi, second pass](aether-koi/koi.png)](aether-koi/)
+
+[![Aether train carriage](aether-train/carriage.png)](aether-train/)
+
+## Working directly with the artist
+
+1. Pick one object and one visual question with the owner. Start a fresh branch
+   and worktree from origin/main. Leave existing factory worktrees alone.
+2. Write a temporary `issue.md` with the desired silhouette, scale, lighting,
+   output paths and what to preserve. Include a line like
+   `Visual target: meridian-sunset-v2` using an ID from
+   [the approved registry](../targets/approved.json).
+3. For a single exploratory pass, use the isolated Codex artist runner
+   (`factory/lib/factorykit/artist.py`) with the brief as input. Run only
+   implementation. Keep results outside factory/jobs. For high effort, use
+   `dataclasses.replace(config.role(config.load(), "artist"), effort="high")`
+   in the calling Python session. This is a per-run override. Leave factory
+   defaults, job state and the board untouched.
+4. Ask for deterministic Pixelaite Lua, a rendered PNG and a short README in
+   one study folder. Use the [shared helpers](../../../assets/arcane/README.md).
+   Save the first complete drawing early. Keep each successful pass before
+   starting another so an interrupted run cannot lose the previous version.
+5. Run `make -s gallery > /tmp/study.html` in the study worktree and open the resulting HTML
+   locally. Over SSH, copy the worktree gallery to the viewing machine.
+   Review the silhouette at 1× on light and dark backgrounds, then inspect
+   edges at 2× or 4×. Compare with the target and the previous pass. Ask the
+   owner which specific change to keep before expanding the scene.
+
+## Preserving an approved pass
+
+Extract reusable techniques only after approval. Keep unique details in the
+drawing. From the worktree root, verify the refactor against the approved PNG.
+For the carriage, run the following before and after editing as indicated.
+
+```sh
+main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
+study=docs/art/studies/aether-train/carriage
+approved=$(mktemp)
+cp "$study.png" "$approved"
+# Edit the Lua, then render and compare.
+"$main/.venv/bin/python" tools/art/art.py study "$study.lua"
+cmp "$approved" "$study.png"
+bash ../../factory/checks.sh
+```
+
+Preserve source, PNG and notes together through a PR. For production work,
+link the merged study and target in the card and identify what must remain
+unchanged. The owner moves the card to Ready. The normal factory pipeline
+starts with implementation and performs its own review and verification.
+Coordinate any unmerged branch with the PM first.
