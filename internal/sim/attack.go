@@ -141,11 +141,15 @@ func (w *World) AttackBox(dir int) (left, top, right, bottom int) {
 // SwingTarget returns the index in Monsters of the monster a swing facing dir
 // would hit from where the player stands now: of the present monsters whose
 // body overlaps the attack box with a positive area and that no solid
-// terrain hides, the one whose near side is closest to the player's center,
-// the lowest marker ID breaking a tie. ok is false when there is none.
+// terrain hides, the closest one ahead. A monster whose center is ahead of
+// the player's center, or on it, beats one whose center is behind, which
+// only reaches into the box. Then the monster whose near side is closest
+// ahead of the player's center wins, a near side on or behind the center
+// counting as on it. The lowest marker ID breaks a tie. ok is false when
+// there is none.
 func (w *World) SwingTarget(dir int) (i int, ok bool) {
 	al, at, ar, ab := w.AttackBox(dir)
-	best, bestID := 0, 0
+	best, bestID, bestBehind := 0, 0, false
 	for j := range w.Monsters {
 		m := &w.Monsters[j]
 		if m.Removed {
@@ -155,12 +159,17 @@ func (w *World) SwingTarget(dir int) (i int, ok bool) {
 		if !overlaps(al, at, ar, ab, ml, mt, mr, mb) || w.hidden(dir, m) {
 			continue
 		}
+		behind := (m.X-w.Player.X)*dir < 0
 		d := ml - al
 		if dir < 0 {
 			d = ar - mr
 		}
-		if !ok || d < best || d == best && m.Marker.ID < bestID {
-			i, best, bestID, ok = j, d, m.Marker.ID, true
+		d = max(d, 0)
+		better := !ok ||
+			bestBehind && !behind ||
+			behind == bestBehind && (d < best || d == best && m.Marker.ID < bestID)
+		if better {
+			i, best, bestID, bestBehind, ok = j, d, m.Marker.ID, behind, true
 		}
 	}
 	return i, ok

@@ -293,6 +293,44 @@ func TestSwingHitsOneTargetOnce(t *testing.T) {
 			t.Errorf("swing %+v hit a removed monster", s)
 		}
 	})
+	// Two monsters overlap the player: a tough one centered 15 pixels behind
+	// them, reaching into the box, and an ordinary one centered 12 pixels
+	// ahead. The one ahead is hit, facing either way, whichever has the
+	// lower marker ID.
+	for _, dir := range []int{-1, 1} {
+		for _, lowBehind := range []bool{false, true} {
+			t.Run(fmt.Sprintf("overlapping/%s/low ID behind %v", dirName(dir), lowBehind), func(t *testing.T) {
+				w := arena(t)
+				w.Player.X = px(320)
+				w.Step(Command{Move: dir})
+				behind := addMonster(t, w, level.KindTough, w.Player.X-dir*px(15))
+				ahead := addMonster(t, w, level.KindOrdinary, w.Player.X+dir*px(12))
+				w.Monsters[behind].Marker.ID, w.Monsters[ahead].Marker.ID = 7, 3
+				if lowBehind {
+					w.Monsters[behind].Marker.ID, w.Monsters[ahead].Marker.ID = 3, 7
+				}
+				al, at, ar, ab := w.AttackBox(dir)
+				for _, k := range []int{behind, ahead} {
+					ml, mt, mr, mb := w.Monsters[k].Bounds()
+					if !overlaps(al, at, ar, ab, ml, mt, mr, mb) {
+						t.Fatalf("monster %d is out of the attack box, so the test proves nothing", k)
+					}
+				}
+				if j, ok := w.SwingTarget(dir); !ok || j != ahead {
+					t.Fatalf("SwingTarget picked %d (ok %v), want the monster ahead %d", j, ok, ahead)
+				}
+				for tick := 1; tick <= 1+w.Attack.Impact; tick++ {
+					w.Step(Command{Attack: tick == 1})
+				}
+				if s := w.Player.Swing; !s.Hit || s.Target != ahead {
+					t.Errorf("swing %+v, want a hit on the monster ahead %d", s, ahead)
+				}
+				if m := w.Monsters[behind]; m.HP != m.Body.MaxHP {
+					t.Error("the monster mostly behind the player was hit")
+				}
+			})
+		}
+	}
 }
 
 // TestSwingPace holds and taps the attack button. A swing starting on tick T
