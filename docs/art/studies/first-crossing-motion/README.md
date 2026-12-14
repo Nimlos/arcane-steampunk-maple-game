@@ -29,33 +29,36 @@ is a local coordinate, not root movement. Rightward host movement cancels the
 
 | Walk phase | Near ankle x | Near action | Far action |
 | --- | --- | --- | --- |
-| 1 | 40 | Heel contact, y55 | Toe leaves floor |
-| 2 | 37 | Flat support, down | Folded recovery |
-| 3 | 34 | Flat support, passing | Raised passing foot |
+| 1 | 40 | Heel contact, y55 | Last toe contact |
+| 2 | 37 | Flat support, down | Heel lifts, toe trails |
+| 3 | 34 | Flat support, passing | Low passing foot |
 | 4 | 31 | Flat support, rise | Forward extension |
 | 5 | 28 | Heel rises, toe planted | Foot approaches ground |
 | 6 | 25 | Toe support, heel raised | Heel leads into contact |
-| 7 | 22 | Toe leaves floor | Heel contact, y55 |
-| 8 | 24 | Folded recovery | Flat support, down |
-| 9 | 28 | Raised passing foot | Flat support, passing |
+| 7 | 22 | Last toe contact | Heel contact, y55 |
+| 8 | 24 | Heel lifts, toe trails | Flat support, down |
+| 9 | 28 | Low passing foot | Flat support, passing |
 | 10 | 33 | Forward extension | Flat support, rise |
 | 11 | 37 | Foot approaches ground | Heel rises, toe planted |
 | 12 | 40 | Heel leads into contact | Toe support, heel raised |
 
-Near support occupies strip frames 25–30; far support occupies 31–36.
-Near heel contacts at x38–39 in phase 1. After host translation, flat support
+Near support occupies strip frames 25–31. Far support occupies 31–36 and 25.
+Near heel contacts at x38 in phase 1. After host translation, flat support
 stays at world-relative x38–44 in phases 2–4, then contracts toward the fixed
-toe at x44 during phases 5–6. Far support repeats this 18 px farther forward.
-The lifted foot remains above y55. There is no airborne-body phase.
+toe at x44 during phases 5–7. Far support repeats this 18 px farther forward.
+Both boots touch at each heel strike. The swinging toe clears the floor by one pixel during passing. There is no airborne-body phase.
 
 Knees, shins, heels, sleeves and forearms are rebuilt as tapered polygons in
 each pose. No image warping or whole-character shifting is used. The far leg
 has darker trousers and boots; arm swing opposes its corresponding leg.
-Body compression is one pixel in walk phases 2–3 and 8–9. The root stays fixed.
+The torso drops one pixel in phases 2 and 8 and rises one pixel in phases 5–6 and 11–12. The root stays fixed.
+The walking arm swings in front of the satchel and vial, under the collar.
 Idle uses an offset far knee and relaxed arms; both boot drawings remain
 pixel-identical in all 24 frames. Breathing compresses the upper body by one
 pixel. The hem and ponytail bob independently of the chest, one frame apart. The cape tip drifts two pixels either side of its rest position.
-Walking cloth and ponytail lag by one and two walk frames respectively.
+While walking, the upper fold follows the shoulder by one frame, the middle
+by two and the hem by three. The tip opens and settles once per full stride.
+The ponytail follows its own two-frame delay.
 The vial pulses only its central highlight, preserving its tiny silhouette.
 
 ## Visual review

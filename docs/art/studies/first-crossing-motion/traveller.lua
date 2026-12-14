@@ -17,21 +17,20 @@ local function round(x) return math.floor(x+0.5) end
 -- Phase 6..11: lift, folded recovery, passing, extension, approach, heel lead.
 -- x/y ankle; knee x/y; boot roll. The far leg is six frames out of phase.
 local gait={
- {40,52,36,40,'heel'}, {37,52,36,42,'flat'},
- {34,52,34,42,'flat'}, {31,52,32,41,'flat'},
- {28,51,30,40,'toe1'}, {25,50,28,40,'toe2'},
- {22,49,27,40,'lift'}, {24,46,29,39,'lift'},
- {28,44,33,38,'air'}, {33,45,36,38,'air'},
- {37,48,37,39,'air'}, {40,50,37,40,'air'},
+ {40,52,36,40,'heel'}, {37,52,37,41,'flat'},
+ {34,52,36,41,'flat'}, {31,52,34,41,'flat'},
+ {28,51,32,40,'toe1'}, {25,50,30,40,'toe2'},
+ {22,49,29,40,'push'}, {24,48,32,40,'trail'},
+ {29,48,36,40,'trail'}, {35,49,39,39,'skim'},
+ {40,50,39,39,'reach'}, {42,51,38,40,'reach'},
 }
-local weight={0,1,1,0,0,0}
+local weight={0,1,0,0,-1,-1}
 local handx={26,27,29,32,36,39,40,39,37,34,30,27}
 local elbowx={29,29,30,31,33,35,36,35,34,33,31,30}
 
 local function draw(frame,walk,k)
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
- local lag=walk and motion.bob(phase-1/12,1) or motion.bob(phase-2/24,1)
  local hairlag=walk and motion.bob(phase-2/12,1) or motion.bob(phase-3/24,1)
  local c
  local function layer(name)c=s:cel(name,frame)end
@@ -63,18 +62,41 @@ local function draw(frame,walk,k)
  layer('far arm'); arm(false)
  layer('mantle')
  -- Idle folds hang closer to the body; walking opens the same plain wool mantle.
- local tip=walk and 10 or (19+motion.bob(phase-0.18,2))
- local hem=walk and 32+lag or 35+lag
- p('indigo',32,17+b,25,21+b,tip+5,25+b,tip+1,26+b,tip-2,hem-3,
-   tip+4,hem-5,tip,hem+1,tip+10,hem-2,27,26+b)
- p('iris',31,17+b,24,22+b,tip+3,27+b,tip,hem-2,tip+7,hem-5,
-   tip+2,hem,tip+11,hem-4,27,24+b)
- line('blue',28,20+b,tip+5,26+b)
- line('sail',tip+5,25+b,30,17+b)
- line('brass_l',tip+1,26+b,tip+4,25+b)
- line('blue',tip+2,hem,tip+9,hem-3)
- line('lilac',tip+9,hem-3,tip+11,hem-4)
- line('indigo',tip+7,hem-6,tip+11,hem-7)
+ if walk then
+  -- The shoulder pulls first. Each fold carries that pull farther down
+  -- the cloth, with a slower unfurl and return over the full stride.
+  local upper=weight[(k-1)%6+1]
+  local mid=weight[(k-2)%6+1]
+  local trail=weight[(k-3)%6+1]
+  local drift=({0,1,2,2,2,1,0,-1,-2,-2,-2,-1})[k+1]
+  local x=14+drift
+  local y=34+trail+({-1,-1,0,1,2,2,1,1,0,-1,-2,-2})[k+1]
+  local fold=27+mid+round(drift/2)
+  p('indigo',32,17+b,26,20+upper,21,fold-3,x+1,y-7,x-3,y-3,
+    x+3,y-4,x,y+1,21,fold+5,26,27+upper,30,24+b)
+  p('iris',31,17+b,26,21+upper,21,fold-2,x+2,y-7,x-1,y-4,
+    x+5,y-6,x+2,y-1,21,fold+3,26,25+upper)
+  line('sail',30,17+b,25,21+upper)
+  line('sail',25,21+upper,21,fold-3)
+  line('brass_l',21,fold-3,x+1,y-7)
+  line('blue',27,21+upper,22,fold-1)
+  line('blue',22,fold-1,x,y-4)
+  line('blue',x+2,y-1,21,fold+3)
+  line('lilac',21,fold+3,23,fold+1)
+ else
+  local tip=19+motion.bob(phase-0.18,2)
+  local hem=35+motion.bob(phase-2/24,1)
+  p('indigo',32,17+b,25,21+b,tip+5,25+b,tip+1,26+b,tip-2,hem-3,
+    tip+4,hem-5,tip,hem+1,tip+10,hem-2,27,26+b)
+  p('iris',31,17+b,24,22+b,tip+3,27+b,tip,hem-2,tip+7,hem-5,
+    tip+2,hem,tip+11,hem-4,27,24+b)
+  line('blue',28,20+b,tip+5,26+b)
+  line('sail',tip+5,25+b,30,17+b)
+  line('brass_l',tip+1,26+b,tip+4,25+b)
+  line('blue',tip+2,hem,tip+9,hem-3)
+  line('lilac',tip+9,hem-3,tip+11,hem-4)
+  line('indigo',tip+7,hem-6,tip+11,hem-7)
+ end
 
  local function leg(near)
   local g
@@ -100,10 +122,20 @@ local function draw(frame,walk,k)
   line(near and 'brass' or 'leather',strapx-1,strapy,strapx,strapy)
   local heel=ay+3
   local toe=ay+3
-  if roll=='heel' then toe=54
+  if roll=='heel' then toe=53
   elseif roll=='toe1' then toe=55
   elseif roll=='toe2' then toe=55; heel=ay+2
-  elseif roll=='lift' then toe=ay+4 end
+  elseif roll=='push' then heel=ay+1; toe=55
+  elseif roll=='trail' then heel=ay+1; toe=ay+6
+  elseif roll=='skim' then heel=ay+2; toe=ay+5
+  elseif roll=='reach' then toe=ay+1 end
+  if roll=='push' or roll=='trail' or roll=='skim' then
+   -- Keep the toe low as the heel peels away from the floor.
+   p('ink',ax-2,ay,ax+1,ay,ax+4,toe-2,ax+4,toe,ax+3,toe,ax-2,heel)
+   line(near and 'hide' or 'boot',ax,ay+1,ax+3,toe-1)
+   line(near and 'leather_l' or 'leather_d',ax+2,toe-3,ax+3,toe-2)
+   return
+  end
   p('ink',ax-2,ay,ax,ay,ax+1,toe-2,ax+3,toe-1,ax+4,toe,ax+1,toe,ax-2,heel)
   line(near and 'hide' or 'boot',ax-1,ay+1,ax+1,toe-1)
   line(near and 'leather_l' or 'leather_d',ax+1,toe-1,ax+2,toe-1)
@@ -131,16 +163,10 @@ local function draw(frame,walk,k)
   '..hrrh..', '.hcrrrh.', 'hrrhhrrh', 'hrhdslh.',
   'hhssseh.', '.hgdsss.', '..hgdsh.', '..hddh..'
  },{h='ink',r='hair',c='copper',d='skin_d',g='hair_d',s='skin',l='skin_l',e='outline'})
- layer('near arm'); arm(true)
- layer('collar')
- p('ink',28,16+b,33,17+b,36,16+b,36,19+b,32,19+b,27,21+b,29,18+b)
- p('shade',29,17+b,34,18+b,35,17+b,34,19+b,28,20+b)
- line('milk',29,17+b,33,18+b);line('linen_l',28,19+b,32,18+b)
- d('sail',35,17+b)
- r('brass',33,18+b,2,2);d('sun',33,18+b);d('lilac',34,18+b)
+ if not walk then layer('near arm'); arm(true) end
  layer('bag and vial')
  -- Keep the approved five-pixel satchel and three-pixel vial frame.
- local bagy=walk and lag or 0
+ local bagy=walk and motion.bob(phase-1/12,1) or 0
  line('leather_l',30,24+b,28,28+b+bagy)
  r('ink',27,27+b+bagy,5,5);r('leather',28,28+b+bagy,3,3)
  line('leather_l',27,28+b+bagy,30,28+b+bagy);d('sun',29,29+b+bagy)
@@ -149,6 +175,14 @@ local function draw(frame,walk,k)
  r('purple',32,vy,1,3)
  d(motion.pulse(phase)>0.65 and 'ice' or 'lilac',32,vy+1)
  d('lilac',33,vy+2);d('sun',32,vy+3)
+ -- The swinging arm passes outside the belt gear. Idle rests behind it.
+ if walk then layer('swinging arm'); arm(true) end
+ layer(walk and 'walking collar' or 'collar')
+ p('ink',28,16+b,33,17+b,36,16+b,36,19+b,32,19+b,27,21+b,29,18+b)
+ p('shade',29,17+b,34,18+b,35,17+b,34,19+b,28,20+b)
+ line('milk',29,17+b,33,18+b);line('linen_l',28,19+b,32,18+b)
+ d('sail',35,17+b)
+ r('brass',33,18+b,2,2);d('sun',33,18+b);d('lilac',34,18+b)
 end
 
 for k=0,23 do draw(k+1,false,k); s:duration(k+1,100) end
