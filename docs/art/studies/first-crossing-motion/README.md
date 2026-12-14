@@ -3,7 +3,7 @@
 Direct animation of frame **4**, **First crossing**, in
 `docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
 Only `traveller.lua`, `traveller.png` and this README are delivered here.
-The PNG is one transparent **4288×64** horizontal strip of **67 64×64** frames.
+The PNG is one transparent **5376×64** horizontal strip of **84 64×64** frames.
 Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
 occupied foot row. No scenery, weapon or added equipment.
 
@@ -20,10 +20,27 @@ Ranges are one-based and inclusive. Idle, Walk and Run loop. Play StartJump, Jum
 | Jump | 52–57 | 50, 50, 50, 67, 66, 67 ms | 350 ms | Rise |
 | Fall | 58–62 | 67, 66, 67, 67, 66 ms | 333 ms | Descend |
 | Land | 63–67 | 50, 50, 67, 83, 300 ms | 550 ms | Feet planted |
+| BasicAttack | 68–79 | 33, 33, 50, 34, 50, 33, 34, 33, 50, 50, 50, 50 ms | 500 ms | Stationary |
+| Impact | 80–84 | 50, 33, 34, 33, 50 ms | 200 ms | Overlay |
 
 Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
 18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
-The Lua supplies all frame durations and all seven tags for offline gallery playback.
+The Lua supplies all frame durations and all nine tags for offline gallery playback.
+
+## Basic attack study 1
+
+The traveller steps into a short palm strike. The rear toe stays planted
+while the front boot steps forward. The cape follows the shoulder through
+the strike and settles as the traveller returns to the first idle pose.
+
+For a hit, overlay Impact at the same origin as BasicAttack during poses
+5–9. The first spark is at local (55,22), 150 ms after the action starts.
+For a miss, play BasicAttack alone. The preview uses a floating practice
+target and adds a 450 ms pause between repetitions for review.
+
+This is a stationary visual proposal. The unarmed gesture, contact time
+and reach are open for review. The study leaves gameplay timing, damage,
+collision checks and equipment unchanged.
 
 ## Approved airborne study (revision 2)
 

@@ -102,13 +102,29 @@ local lift={
  {2,2,-3,18,16,12,15},{6,3,-2,23,20,12,18},
  {4,2,1,26,28,13,28},{1,1,2,24,30,17,36},
 }
-local function draw(frame,walk,k,run,air)
+-- Basic attack. Each row gives chest/cloth, near and far arms, then legs.
+-- Feet share the floor anchor throughout the short step and return.
+local strike={
+ {{1,0,0,22,28,17,34},{30,26,34,29},{37,26,41,26},{35,52,37,41,'flat'},{28,52,29,41,'flat'}},
+ {{3,-1,-1,22,27,17,33},{26,25,32,25},{37,24,41,21},{36,51,39,42,'air'},{28,52,30,42,'flat'}},
+ {{4,-2,-1,23,27,16,32},{23,24,30,23},{37,23,42,19},{39,50,41,42,'reach'},{28,52,31,43,'flat'}},
+ {{3,2,1,24,29,16,34},{33,24,41,21},{37,25,40,22},{42,52,42,42,'heel'},{28,51,32,42,'toe1'}},
+ {{2,6,1,22,28,13,35},{44,21,52,20},{32,26,27,28},{42,52,43,42,'flat'},{28,49,32,40,'push'}},
+ {{2,6,0,21,25,10,32},{44,21,52,20},{32,26,26,28},{42,52,43,42,'flat'},{28,49,32,40,'push'}},
+ {{3,5,-1,21,23,10,28},{43,22,50,21},{32,26,27,28},{42,52,43,42,'flat'},{28,50,32,41,'toe2'}},
+ {{3,4,-1,23,24,11,26},{39,24,45,21},{33,26,30,29},{42,52,43,42,'flat'},{28,51,31,41,'toe1'}},
+ {{2,2,0,23,27,13,28},{34,25,40,22},{35,26,36,29},{40,50,41,41,'reach'},{28,52,30,41,'flat'}},
+ {{1,1,1,22,28,15,32},{31,26,37,26},{36,26,39,29},{37,51,39,41,'air'},{28,52,29,41,'flat'}},
+ {{0,0,0,22,28,17,35},{31,26,35,30},{36,26,37,31},{35,52,36,41,'flat'},{28,52,28,41,'flat'}},
+}
+local function draw(frame,walk,k,run,air,hit)
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
  if run then b=bounce[k%6+1] end
  local hairlag=walk and motion.bob(phase-2/12,1) or motion.bob(phase-3/24,1)
  local lean=run and 3 or 0
  if air then b,lean,hairlag=table.unpack(lift[air]) end
+ if hit then b,lean,hairlag=table.unpack(hit[1]) end
  local dx=0
  local c
  local function layer(name)c=s:cel(name,frame)end
@@ -131,10 +147,11 @@ local function draw(frame,walk,k,run,air)
   if run then
    ex,ey,hx,hy=table.unpack(pump[q+1])
    if air then ex,ey,hx,hy=table.unpack((near and lead or rear)[air]) end
+   if hit then ex,ey,hx,hy=table.unpack(hit[near and 2 or 3]) end
    sx=sx+lean
    local sy=20+b
    ey,hy=ey+b,hy+b
-   if air then
+   if air or hit then
     -- Keep horizontal arms connected through the sleeve and cuff.
     for offset=-1,1 do
      line('ink',sx,sy+offset,ex,ey+offset)
@@ -149,6 +166,11 @@ local function draw(frame,walk,k,run,air)
    r('ink',hx-1,hy-1,4,4)
    r('sand',hx,hy,2,2)
    d('brass_l',hx-1,hy)
+   if hit and near and k>=3 and k<=6 then
+    r('ink',hx,hy-3,3,6)
+    r('sand',hx+1,hy-2,1,4)
+    d('sun',hx+1,hy-2)
+   end
    return
   end
   p('ink',sx-1,20+b,sx+2,20+b,ex+1,ey,ex,ey+2,ex-2,ey,sx-1,22+b)
@@ -168,6 +190,7 @@ local function draw(frame,walk,k,run,air)
   local m=24+bounce[(k-2)%6+1]
   local y=29+bounce[(k-3)%6+1]+motion.bob(phase,2)
   local x=10+motion.bob(phase-0.25,2)
+  if hit then u,m,x,y=table.unpack(hit[1],4) end
   if air then u,m,x,y=table.unpack(lift[air],4) end
   p('indigo',32+lean,17+b,28,u-2,19,m-3,x+4,y-5,x-2,y-2,
     x+5,y-2,x,y+2,19,m+5,28,u+6,32,23+b)
@@ -218,7 +241,8 @@ local function draw(frame,walk,k,run,air)
 
  local function leg(near)
   local g
-  if air then g=(near and front or back)[air]
+  if hit then g=hit[near and 4 or 5]
+  elseif air then g=(near and front or back)[air]
   elseif walk then g=(run and stride or gait)[(k+(near and 0 or 6))%12+1]
   elseif near then g={35,52,35,41,'flat'}
   else g={28,52,27,40,'flat'} end
@@ -330,6 +354,37 @@ for i=1,15 do
 end
 draw(67,false,0)
 s:duration(67,duration[16])
+-- The impact is a separate overlay. Never show it for a miss.
+local attackMs={33,33,50,34,50,33,34,33,50,50,50,50}
+for i,pose in ipairs(strike) do
+ draw(67+i,true,i-1,true,nil,pose)
+ s:duration(67+i,attackMs[i])
+end
+draw(79,false,0)
+s:duration(79,attackMs[12])
+for i=1,5 do
+ local fx=s:cel('aether contact',79+i)
+ local x,y=55,22
+ local function ray(color,a,b,u,v) fx:line(x+a,y+b,x+u,y+v,color) end
+ if i==1 then
+  fx:poly({{55,14},{56,20},{62,22},{56,23},{54,30},{53,23},{46,22},{53,21}},'lilac')
+  ray('milk',-5,0,5,0);ray('milk',0,-4,0,4)
+  fx:fill(54,21,3,3,'ice')
+ elseif i==2 then
+  ray('purple',-5,-10,1,-3);ray('purple',1,3,-4,10)
+  ray('ice',-2,-7,2,-2);ray('ice',2,-2,2,2);ray('ice',2,2,-2,7)
+  ray('sun',-1,-1,5,-6);ray('sun',-1,1,5,5)
+  ray('milk',-4,0,6,0)
+ else
+  local h=i-3
+  ray('lilac',-4-h,-10-h,-2-h,-8-2*h)
+  ray('lilac',-4-h,10+h,-2-h,8+2*h)
+  ray('sun',4+h,-6-h,6,-8-h)
+  ray('sun',4+h,5+h,6,7+h)
+  if i==3 then ray('ice',3,-3,4,0);ray('ice',4,0,3,3) end
+ end
+ s:duration(79+i,attackMs[i+4])
+end
 s:tag('Idle',1,24)
 s:tag('Walk',25,36)
 s:tag('Run',37,48)
@@ -337,4 +392,6 @@ s:tag('StartJump',49,51)
 s:tag('Jump',52,57)
 s:tag('Fall',58,62)
 s:tag('Land',63,67)
+s:tag('BasicAttack',68,79)
+s:tag('Impact',80,84)
 return s
