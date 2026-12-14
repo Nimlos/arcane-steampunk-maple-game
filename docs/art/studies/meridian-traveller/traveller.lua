@@ -84,7 +84,7 @@ for i,name in ipairs({'Sunset mantle','Viaduct courier','Glasswing'}) do
   'hrrhhrrh',
   'hrhdslh.',
   'hhssseh.',
-  '.hgdsssl',
+  '.hgdsss.',
   '..hgdsh.',
   '..hddh..'
  },{h='ink',r=i==3 and 'indigo' or 'hair',c=i==3 and 'blue' or 'copper',
