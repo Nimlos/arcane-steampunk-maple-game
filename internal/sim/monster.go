@@ -18,6 +18,8 @@ type MonsterBody struct {
 	TurnPause int
 	// RespawnDelay is how many ticks a removed monster stays away.
 	RespawnDelay int
+	// ContactDamage is how many hit points its touch costs the player.
+	ContactDamage int
 }
 
 // NewMonsterBody converts a monster kind's tuning to simulation units.
@@ -28,6 +30,8 @@ func NewMonsterBody(m tuning.Monster) MonsterBody {
 		WalkSpeed:    m.WalkSpeed,
 		TurnPause:    m.TurnPauseTicks,
 		RespawnDelay: m.RespawnTicks,
+
+		ContactDamage: m.ContactDamage,
 	}
 }
 
