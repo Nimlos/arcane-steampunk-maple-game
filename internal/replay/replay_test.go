@@ -75,6 +75,10 @@ func TestEveryScenarioParses(t *testing.T) {
 	if err != nil || len(names) == 0 {
 		t.Fatalf("no scenarios: %v", err)
 	}
+	// Capture replays only the first 16 scenarios and fails the rest.
+	if len(names) > 16 {
+		t.Errorf("%d scenarios; capture runs at most 16", len(names))
+	}
 	for _, n := range names {
 		if _, err := Load(root, "scenarios/"+filepath.Base(n)); err != nil {
 			t.Error(err)
