@@ -3,7 +3,7 @@
 Direct animation of frame **4**, **First crossing**, in
 `docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
 Only `traveller.lua`, `traveller.png` and this README are delivered here.
-The PNG is one transparent **2304×64** horizontal strip of **36 64×64** frames.
+The PNG is one transparent **3072×64** horizontal strip of **48 64×64** frames.
 Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
 occupied foot row. No scenery, weapon or added equipment.
 
@@ -15,12 +15,27 @@ Ranges are one-based and inclusive. Each tag loops independently.
 | --- | --- | --- | --- | --- |
 | Idle | 1–24 | 100 ms | 2400 ms | None |
 | Walk | 25–36 | 70 ms | 840 ms | +3 px/frame; +36 px/stride |
+| Run | 37–48 | 50 ms | 600 ms | +6 px/frame, +72 px/stride |
 
 Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
 18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
-The Lua supplies all frame durations and both tags for offline gallery playback.
+The Lua supplies all frame durations and all three tags for offline gallery playback.
 
-## Contacts and geometry
+## Run study
+
+At 120 px/s the preview advances six pixels every 50 ms. The near boot lands
+on pose 1 and the far boot on pose 7. Each landing starts a six-pose step.
+With forward movement applied, the sole covers x38–44 for the first two
+poses and rolls onto x44 for the next two. Both feet clear the ground for
+the last two poses. The next landing repeats the pattern 36 pixels ahead.
+
+The shoulders lean three pixels ahead of the hips and the head leads by four.
+Both fists use the same skin and cuff colours. The sleeves carry the depth shading.
+The rear knee leads the recovery while the boot hangs toe-down, then swings
+under the hip before extending for contact. The near fist crosses in front of the
+belt tools. The cape opens behind the shoulder with a delayed wave at the hem.
+
+## Walk contacts and geometry
 
 The following walk phases are relative to the Walk tag. The near leg uses
 this order; the far leg uses the same drawings six phases later. The ankle x
