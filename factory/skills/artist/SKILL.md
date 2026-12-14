@@ -13,6 +13,8 @@ Read the relevant style guide sections and the Equipment section of docs/vision.
 Use sprite.md for the critique loop. Look up individual API names in pixelaite.md
 as needed. Use the supplied commands directly. Avoid dumping whole manuals, Lua
 files or runner internals. Batch related inspections and render commands.
+For curved shapes and local light, see assets/arcane/README.md. Reuse the
+shared Lua modules where they fit. Leave the library unchanged in artist jobs.
 Compare the golden references and actual PNGs at 1×. Address carried findings
 and owner feedback. Keep the report concise and cite files instead of repeating notes.
 
