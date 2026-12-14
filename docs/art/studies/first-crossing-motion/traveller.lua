@@ -49,11 +49,66 @@ local pump={
 }
 local bounce={1,3,2,0,-2,-1}
 
-local function draw(frame,walk,k,run)
+-- Air poses are local to the player. The simulation owns the trajectory.
+-- Near/far ankle, knee and toe roll use the same format as the run.
+local front={
+ {35,52,38,41,'flat'}, {35,52,42,43,'flat'}, {35,52,40,42,'flat'},
+ {37,50,40,40,'skim'}, {38,45,42,36,'trail'},
+ {39,42,43,33,'trail'}, {39,41,43,32,'trail'},
+ {39,41,43,32,'trail'}, {38,42,43,33,'trail'},
+ {38,43,43,34,'trail'}, {38,45,42,35,'trail'},
+ {38,47,41,37,'skim'}, {37,49,39,39,'skim'},
+ {35,51,37,40,'air'},
+ {35,52,39,42,'flat'}, {35,52,42,43,'flat'},
+ {35,52,40,42,'flat'}, {35,52,37,41,'flat'},
+}
+local back={
+ {28,52,30,41,'flat'}, {28,52,34,43,'flat'}, {28,51,33,42,'toe1'},
+ {26,49,31,40,'push'}, {24,47,29,39,'trail'},
+ {21,44,28,37,'trail'}, {20,42,29,37,'hang'},
+ {21,41,31,38,'hang'}, {22,41,32,39,'hang'},
+ {23,41,33,39,'hang'}, {24,42,33,39,'hang'},
+ {25,44,33,40,'trail'}, {26,46,32,40,'trail'},
+ {27,48,31,40,'trail'},
+ {28,50,32,41,'toe2'}, {28,52,34,44,'flat'},
+ {28,52,32,43,'flat'}, {28,52,30,41,'flat'},
+}
+-- Elbow and fist offsets, relative to the moving chest.
+local lead={
+ {32,26,34,32},{29,26,29,32},{34,27,40,29},
+ {38,26,44,22},{40,24,44,17},{41,21,44,14},
+ {41,19,44,12},{42,19,46,13},{42,20,47,15},
+ {42,21,48,18},{42,22,49,21},{41,23,48,24},
+ {40,24,46,27},{39,25,44,29},
+ {38,25,43,30},{37,26,43,29},{36,26,41,31},{33,26,37,32},
+}
+local rear={
+ {35,26,38,31},{33,26,32,32},{31,26,29,32},
+ {30,26,27,32},{29,26,23,30},{28,24,21,26},
+ {28,22,20,23},{28,21,20,22},{28,21,20,23},
+ {29,24,24,30},{29,25,23,30},{28,25,22,29},
+ {28,25,21,28},{28,25,21,27},
+ {28,25,21,26},{28,25,22,27},{29,26,25,30},{32,26,34,31},
+}
+-- Chest dip, lean, ponytail, upper fold, middle fold, hem x/y.
+local lift={
+ {2,1,-1,22,28,17,34},{6,3,-2,25,29,15,34},{3,3,0,25,31,16,36},
+ {0,2,1,22,28,17,35},{-1,3,2,23,30,19,38},
+ {-1,3,3,23,31,20,39},{0,3,3,23,30,19,39},
+ {0,2,2,22,28,16,37},{0,2,1,21,26,14,34},
+ {0,2,0,20,23,12,30},{0,1,-1,19,21,11,26},
+ {0,1,-2,18,19,10,22},{0,1,-3,17,17,10,19},
+ {0,1,-3,17,16,11,16},
+ {2,2,-3,18,16,12,15},{6,3,-2,23,20,12,18},
+ {4,2,1,26,28,13,28},{1,1,2,24,30,17,36},
+}
+local function draw(frame,walk,k,run,air)
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
  if run then b=bounce[k%6+1] end
  local hairlag=walk and motion.bob(phase-2/12,1) or motion.bob(phase-3/24,1)
+ local lean=run and 3 or 0
+ if air then b,lean,hairlag=table.unpack(lift[air]) end
  local dx=0
  local c
  local function layer(name)c=s:cel(name,frame)end
@@ -75,9 +130,17 @@ local function draw(frame,walk,k,run)
   local sx=near and 31 or 35
   if run then
    ex,ey,hx,hy=table.unpack(pump[q+1])
-   sx=sx+3
+   if air then ex,ey,hx,hy=table.unpack((near and lead or rear)[air]) end
+   sx=sx+lean
    local sy=20+b
    ey,hy=ey+b,hy+b
+   if air then
+    -- Keep horizontal arms connected through the sleeve and cuff.
+    for offset=-1,1 do
+     line('ink',sx,sy+offset,ex,ey+offset)
+     line('ink',ex,ey+offset,hx,hy+offset)
+    end
+   end
    local cloth=near and 'linen_l' or 'linen_d'
    p('ink',sx-2,sy,sx+1,sy,ex+2,ey,ex,ey+2,ex-2,ey)
    line(cloth,sx,sy,ex,ey)
@@ -105,11 +168,12 @@ local function draw(frame,walk,k,run)
   local m=24+bounce[(k-2)%6+1]
   local y=29+bounce[(k-3)%6+1]+motion.bob(phase,2)
   local x=10+motion.bob(phase-0.25,2)
-  p('indigo',35,17+b,28,u-2,19,m-3,x+4,y-5,x-2,y-2,
+  if air then u,m,x,y=table.unpack(lift[air],4) end
+  p('indigo',32+lean,17+b,28,u-2,19,m-3,x+4,y-5,x-2,y-2,
     x+5,y-2,x,y+2,19,m+5,28,u+6,32,23+b)
-  p('iris',34,17+b,28,u-1,19,m-2,x+4,y-4,x+1,y-3,
+  p('iris',31+lean,17+b,28,u-1,19,m-2,x+4,y-4,x+1,y-3,
     x+8,y-3,x+3,y,19,m+3,28,u+4)
-  line('sail',33,17+b,28,u-2)
+  line('sail',30+lean,17+b,28,u-2)
   line('sail',28,u-2,19,m-3)
   line('brass_l',19,m-3,x+4,y-5)
   line('blue',28,u,19,m)
@@ -154,7 +218,8 @@ local function draw(frame,walk,k,run)
 
  local function leg(near)
   local g
-  if walk then g=(run and stride or gait)[(k+(near and 0 or 6))%12+1]
+  if air then g=(near and front or back)[air]
+  elseif walk then g=(run and stride or gait)[(k+(near and 0 or 6))%12+1]
   elseif near then g={35,52,35,41,'flat'}
   else g={28,52,27,40,'flat'} end
   local ax,ay,kx,ky,roll=table.unpack(g)
@@ -204,7 +269,6 @@ local function draw(frame,walk,k,run)
  layer('near leg'); leg(true)
  layer('torso')
  -- Approved torso and belt, translated only by the body's one-pixel compression.
- local lean=run and 3 or 0
  p('ink',32+lean,14+b,35+lean,14+b,35+lean,17+b,37+lean,19+b,36+round(lean/2),23+b,35,27+b,36,31+b,
    30,30+b,29,25+b,30,18+b)
  r('skin_d',33+lean,15+b,2,3)
@@ -213,7 +277,7 @@ local function draw(frame,walk,k,run)
  p('indigo',30+lean,18+b,32+lean,18+b,33,26+b,30,31+b,28,33+b,30,25+b)
  line('leather',31+lean,18+b,35,25+b)
  r('ink',29,26+b,7,2);r('hide',30,26+b,5,1);d('sun',34,26+b)
- dx=run and 4 or 0
+ dx=run and lean+1 or 0
  layer('head')
  p('hair_d',32,11+b,28,9+b,23,12+b+hairlag,26,12+b+hairlag,
    22,15+b+hairlag,28,13+b,27,15+b)
@@ -240,7 +304,7 @@ local function draw(frame,walk,k,run)
  d('lilac',33,vy+2);d('sun',32,vy+3)
  -- The swinging arm passes outside the belt gear. Idle rests behind it.
  if walk then layer('swinging arm'); arm(true) end
- dx=run and 3 or 0
+ dx=lean
  layer(walk and 'walking collar' or 'collar')
  p('ink',28,16+b,33,17+b,36,16+b,36,19+b,32,19+b,27,21+b,29,18+b)
  p('shade',29,17+b,34,18+b,35,17+b,34,19+b,28,20+b)
@@ -252,7 +316,25 @@ end
 for k=0,23 do draw(k+1,false,k); s:duration(k+1,100) end
 for k=0,11 do draw(k+25,true,k); s:duration(k+25,70) end
 for k=0,11 do draw(k+37,true,k,true); s:duration(k+37,50) end
+-- Grounded anticipation. Keep its timing independent of the simulated arc.
+local prepare={33,50,34}
+for i=1,3 do
+ draw(48+i,true,i-1,true,i)
+ s:duration(48+i,prepare[i])
+end
+-- Six rising poses, five descending, then contact, compression and recovery.
+local duration={50,50,50,67,66,67,67,66,67,67,66,50,50,67,83,300}
+for i=1,15 do
+ draw(51+i,true,(i-1)%12,true,i+3)
+ s:duration(51+i,duration[i])
+end
+draw(67,false,0)
+s:duration(67,duration[16])
 s:tag('Idle',1,24)
 s:tag('Walk',25,36)
 s:tag('Run',37,48)
+s:tag('StartJump',49,51)
+s:tag('Jump',52,57)
+s:tag('Fall',58,62)
+s:tag('Land',63,67)
 return s

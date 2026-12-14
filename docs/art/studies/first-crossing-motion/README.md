@@ -3,23 +3,77 @@
 Direct animation of frame **4**, **First crossing**, in
 `docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
 Only `traveller.lua`, `traveller.png` and this README are delivered here.
-The PNG is one transparent **3072×64** horizontal strip of **48 64×64** frames.
+The PNG is one transparent **4288×64** horizontal strip of **67 64×64** frames.
 Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
 occupied foot row. No scenery, weapon or added equipment.
 
 ## Playback
 
-Ranges are one-based and inclusive. Each tag loops independently.
+Ranges are one-based and inclusive. Idle, Walk and Run loop. Play StartJump, Jump, Fall and Land in sequence once.
 
-| Tag | Strip frames | Duration per frame | Loop | Host displacement |
+| Tag | Strip frames | Duration per frame | Duration | Host displacement |
 | --- | --- | --- | --- | --- |
 | Idle | 1–24 | 100 ms | 2400 ms | None |
 | Walk | 25–36 | 70 ms | 840 ms | +3 px/frame; +36 px/stride |
 | Run | 37–48 | 50 ms | 600 ms | +6 px/frame, +72 px/stride |
+| StartJump | 49–51 | 33, 50, 34 ms | 117 ms | Feet planted |
+| Jump | 52–57 | 50, 50, 50, 67, 66, 67 ms | 350 ms | Rise |
+| Fall | 58–62 | 67, 66, 67, 67, 66 ms | 333 ms | Descend |
+| Land | 63–67 | 50, 50, 67, 83, 300 ms | 550 ms | Feet planted |
 
 Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
 18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
-The Lua supplies all frame durations and all three tags for offline gallery playback.
+The Lua supplies all frame durations and all seven tags for offline gallery playback.
+
+## Approved airborne study (revision 2)
+
+StartJump lowers the hips and draws the arms back before the legs extend.
+The front boot stays planted as the rear heel lifts. The preview shows idle
+for 183 ms before these three poses so the full transition is visible.
+The 117 ms anticipation is a visual timing study. The simulation still starts
+a jump on the input tick.
+
+After push-off, the preview uses the level-ground trajectory from `data/tuning.json` and
+`internal/sim/sim.go`. At 60 ticks per second, apply the initial upward velocity
+of 1760 units per tick before gravity reduces it by 88 each tick. There are
+256 units per pixel. The peak is about 72 pixels at ticks 20–21. Floor contact
+returns at tick 41. Horizontal travel is either zero or 82 pixels at full speed.
+The preview stops forward input on contact. It uses the same poses in both cases.
+
+The cape trails low on ascent and lifts behind the shoulders during descent.
+The leading boot holds its ground as the knees bend. The final pose matches
+the first idle frame. Its 300 ms hold separates preview repetitions. These
+timings describe a single flat-ground jump. Platform collisions and interrupted
+landings would need game-driven transitions.
+
+## Technical director handoff
+
+Use revision 2 as the standard jump for both standing and moving starts.
+The following integration plan is a proposal. This study adds no runtime code.
+
+| Simulation event | Suggested playback |
+| --- | --- |
+| Jump accepted | Keep movement on the input tick. Try compressing StartJump into the first rising ticks. Skip poses if the feet appear to stick or the character snaps upward. |
+| Rising (`VY < 0`) | Play Jump. Use pose 57 as the crest when upward speed approaches zero. |
+| Descent begins | Enter Fall as vertical velocity turns positive. A ledge departure goes directly to Fall. Hold pose 62 on a long drop. |
+| Ground contact | Enter Land on the first airborne-to-grounded tick, even on a higher platform. Let movement or another jump interrupt recovery. Omit the preview's 300 ms hold. |
+
+Check grounding before interpreting velocity. A ceiling hit can also set
+`VY` to zero. Frames 57–58 already cover the apex transition.
+
+### Future horizontal variation
+
+If playtests show a need for more contrast, compare an upright vertical
+jump with a longer, flatter silhouette for fast horizontal travel. Lead
+with the torso, extend the front leg and let the rear boot and cape trail.
+Select a variant from actual horizontal displacement at takeoff and the
+initial upward speed. Keep that choice through the arc so a nearly zero
+vertical speed at the apex cannot switch the pose set. Keep the same foot
+anchor and collision geometry. Thresholds and extra poses remain open.
+
+Review a standing jump, a moving jump, a ledge drop, a low ceiling and
+landings on higher and lower platforms. Check input response, boot contact
+and the transition back to running at native scale.
 
 ## Run study
 
@@ -76,13 +130,13 @@ by two and the hem by three. The tip opens and settles once per full stride.
 The ponytail follows its own two-frame delay.
 The vial pulses only its central highlight, preserving its tiny silhouette.
 
-## Visual review
+## Original idle and walk review
 
 Inspected the attached `meridian-sunset-v2.png`, the approved four-pose PNG,
 and golden body/coat PNGs at 1×. The approved fourth pose takes precedence over
-the draft golden body's broader head and boots. All final frames and the
+the draft golden body's broader head and boots. The original idle and walk frames and the
 Walk 12→1 boundary were inspected at 1×; enlarged contact poses supplemented
-that review. Host playback and in-scene checks remain with the factory.
+that review. The offline preview also shows the character in Meridian Gateway.
 
 - **Profile and proportions:** the approved eight-row grid at local x31–38,
   y8–15 is reused verbatim, including its tiny shortened nose. Every frame's
@@ -122,7 +176,7 @@ supplied by the launcher:
 ```
 
 Rendered twice; final lint passed **4 assets, 17 studies**. Read-only checks
-confirmed frame/tag counts and durations, all 36 approved head grids, fixed
+confirmed frame/tag counts and durations, the original 36 idle and walk head grids, fixed
 idle boots, transparent margins, and no pixels on or below y56. Ground sole
 pixels were inspected numerically with the +3 px/frame host translation;
 flat support stays fixed and rolls onto the same toe. Offline Chromium playback and frame stepping passed at the study speed.
