@@ -1,0 +1,110 @@
+# First Crossing motion
+
+Direct animation of frame **4**, **First crossing**, in
+`docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
+Only `traveller.lua`, `traveller.png` and this README are delivered here.
+The PNG is one transparent **2304×64** horizontal strip of **36 64×64** frames.
+Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
+occupied foot row. No scenery, weapon or added equipment.
+
+## Playback
+
+Ranges are one-based and inclusive. Each tag loops independently.
+
+| Tag | Strip frames | Duration per frame | Loop | Host displacement |
+| --- | --- | --- | --- | --- |
+| Idle | 1–24 | 100 ms | 2400 ms | None |
+| Walk | 25–36 | 70 ms | 840 ms | +3 px/frame; +36 px/stride |
+
+Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
+18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
+The Lua supplies all frame durations and both tags for offline gallery playback.
+
+## Contacts and geometry
+
+The following walk phases are relative to the Walk tag. The near leg uses
+this order; the far leg uses the same drawings six phases later. The ankle x
+is a local coordinate, not root movement. Rightward host movement cancels the
+3 px backward change through each six-frame stance.
+
+| Walk phase | Near ankle x | Near action | Far action |
+| --- | --- | --- | --- |
+| 1 | 40 | Heel contact, y55 | Toe leaves floor |
+| 2 | 37 | Flat support, down | Folded recovery |
+| 3 | 34 | Flat support, passing | Raised passing foot |
+| 4 | 31 | Flat support, rise | Forward extension |
+| 5 | 28 | Heel rises, toe planted | Foot approaches ground |
+| 6 | 25 | Toe support, heel raised | Heel leads into contact |
+| 7 | 22 | Toe leaves floor | Heel contact, y55 |
+| 8 | 24 | Folded recovery | Flat support, down |
+| 9 | 28 | Raised passing foot | Flat support, passing |
+| 10 | 33 | Forward extension | Flat support, rise |
+| 11 | 37 | Foot approaches ground | Heel rises, toe planted |
+| 12 | 40 | Heel leads into contact | Toe support, heel raised |
+
+Near support occupies strip frames 25–30; far support occupies 31–36.
+Near heel contacts at x38–39 in phase 1. After host translation, flat support
+stays at world-relative x38–44 in phases 2–4, then contracts toward the fixed
+toe at x44 during phases 5–6. Far support repeats this 18 px farther forward.
+The lifted foot remains above y55. There is no airborne-body phase.
+
+Knees, shins, heels, sleeves and forearms are rebuilt as tapered polygons in
+each pose. No image warping or whole-character shifting is used. The far leg
+has darker trousers and boots; arm swing opposes its corresponding leg.
+Body compression is one pixel in walk phases 2–3 and 8–9. The root stays fixed.
+Idle uses an offset far knee and relaxed arms; both boot drawings remain
+pixel-identical in all 24 frames. Breathing compresses the upper body by one
+pixel. Cloth follows two idle frames later and the ponytail three frames later.
+Walking cloth and ponytail lag by one and two walk frames respectively.
+The vial pulses only its central highlight, preserving its tiny silhouette.
+
+## Visual review
+
+Inspected the attached `meridian-sunset-v2.png`, the approved four-pose PNG,
+and golden body/coat PNGs at 1×. The approved fourth pose takes precedence over
+the draft golden body's broader head and boots. All final frames and the
+Walk 12→1 boundary were inspected at 1×; enlarged contact poses supplemented
+that review. Host playback and in-scene checks remain with the factory.
+
+- **Profile and proportions:** the approved eight-row grid at local x31–38,
+  y8–15 is reused verbatim, including its tiny shortened nose. Every frame's
+  head grid was checked against pose 4, allowing only the intentional 0/1 px
+  vertical body offset. Crown y8–9 and foot y55 retain the lean 47–48 px height.
+  Chestnut ponytail, slim boots and narrow shoulders survive at gameplay scale.
+- **Clothes:** the same indigo/iris mantle, ivory folded collar, violet stitch
+  and brass pin remain. Idle folds the wind-swept cloth closer to the body;
+  walking opens it behind the shoulder. The original torso, belt, collar and
+  bag geometry are reused. The scene's richer textile detail stays simplified
+  into the approved broad colour clusters; no insignia or armour is introduced.
+- **Light and accessories:** warm upper-left hair/collar/brass highlights and
+  the tiny purple vial preserve the scene's warm light with violet accents.
+  The five-pixel shoulder bag and three-pixel vial frame retain their approved
+  size. No scene lighting, external glow cloud or environmental object is baked in.
+
+First render critique: the idle knees around (28,41)/(35,41) read too evenly
+aligned, and the final toe-off heel around (23,53) looked too flat. The second
+render offsets the far idle knee to (27,40) and raises the final support heel
+one more pixel while keeping its toe at y55. Compared with the previous study,
+this replaces a single held stride with a planted idle and articulated cycle;
+the face and costume remain the same design.
+
+Limitations: one-pixel breathing/cloth steps are intentionally held across
+several idle frames. Near/far legs overlap briefly in passing poses. The floor
+contact check assumes the specified host translation and flat ground; slopes,
+turns, acceleration and transitions between tags are outside this study.
+
+## Verification
+
+Run from the workspace root; `<art>` means the exact factory runner command
+supplied by the launcher:
+
+```text
+<art> study docs/art/studies/first-crossing-motion/traveller.lua
+<art> lint
+```
+
+Rendered twice; final lint passed **4 assets, 17 studies**. Read-only checks
+confirmed frame/tag counts and durations, all 36 approved head grids, fixed
+idle boots, transparent margins, and no pixels on or below y56. Ground sole
+pixels were inspected numerically with the +3 px/frame host translation;
+flat support stays fixed and rolls onto the same toe. No playback was claimed.
