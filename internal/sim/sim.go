@@ -24,6 +24,14 @@ type Body struct {
 	JumpSpeed int
 	// Gravity is the downward speed an airborne player gains each tick.
 	Gravity int
+	// MaxHP is the player's full health in hit points.
+	MaxHP int
+	// Protection is how many ticks a contact hit protects the player from
+	// every monster's touch.
+	Protection int
+	// KnockbackSpeed is how far a contact hit shoves the player sideways on
+	// each tick of the shove, and KnockbackTicks how many ticks it lasts.
+	KnockbackSpeed, KnockbackTicks int
 }
 
 // NewBody converts the player's tuning to simulation units.
@@ -34,6 +42,11 @@ func NewBody(p tuning.Player) Body {
 		WalkSpeed: p.WalkSpeed,
 		JumpSpeed: p.JumpSpeed,
 		Gravity:   p.Gravity,
+
+		MaxHP:          p.MaxHP,
+		Protection:     p.ProtectionTicks,
+		KnockbackSpeed: p.KnockbackSpeed,
+		KnockbackTicks: p.KnockbackTicks,
 	}
 }
 
@@ -58,6 +71,17 @@ type Player struct {
 	VY int
 	// Grounded reports whether the player stands on solid terrain.
 	Grounded bool
+	// HP is the player's health in hit points, from Body.MaxHP down. It
+	// never reaches 0: a hit that would take the last of it defeats the
+	// player instead, as Defeats says.
+	HP int
+	// Protected counts the ticks the player is still protected from contact
+	// hits. A hit sets it to Body.Protection; each Step first counts it down,
+	// and the player can be hit again on the Step that brings it to 0.
+	Protected int
+	// Knockback counts the ticks the player is still being shoved, and
+	// KnockbackDir is the shove's direction: -1 is left, 1 is right.
+	Knockback, KnockbackDir int
 }
 
 // World is the whole simulation state.
@@ -71,6 +95,14 @@ type World struct {
 	Respawns int
 	// Monsters are the map's monsters, one per marker in the map's order.
 	Monsters []Monster
+	// Hits counts the contact hits the player has taken.
+	Hits int
+	// HitBy is the index in Monsters of the monster that hit the player on
+	// the last Step, or -1 when none did.
+	HitBy int
+	// Defeats counts the times a contact hit took the last of the player's
+	// health and sent them back to the spawn with full health.
+	Defeats int
 
 	jumpWasDown bool
 }
@@ -78,7 +110,8 @@ type World struct {
 // New returns a world tuned by t on the map m, with the player standing at the
 // map's spawn and a monster at each of the map's monster markers.
 func New(t tuning.Tuning, m *level.Map) *World {
-	w := &World{Body: NewBody(t.Player), Map: m}
+	w := &World{Body: NewBody(t.Player), Map: m, HitBy: -1}
+	w.Player.HP = w.Body.MaxHP
 	w.spawn()
 	w.Monsters = w.newMonsters(t.Monsters)
 	return w
@@ -89,15 +122,26 @@ func (w *World) SpawnPoint() (x, y int) {
 	return w.Map.Spawn.X * Unit, w.Map.Spawn.Y * Unit
 }
 
+// spawn puts the player at the spawn, standing still and with no shove. They
+// keep their health and protection.
 func (w *World) spawn() {
 	x, y := w.SpawnPoint()
-	w.Player = Player{X: x, Y: y}
+	w.Player = Player{X: x, Y: y, HP: w.Player.HP, Protected: w.Player.Protected}
 	w.Player.Grounded = w.supported()
 }
 
-// Step runs one tick: the player moves, then the monsters, then a monster is
-// removed if c asks for it.
+// HP returns the player's current and maximum health in hit points.
+func (w *World) HP() (current, maximum int) {
+	return w.Player.HP, w.Body.MaxHP
+}
+
+// Step runs one tick: the player's protection counts down, the player moves,
+// then the monsters, then a monster is removed if c asks for it, and last a
+// monster touching the player hits them.
 func (w *World) Step(c Command) {
+	if w.Player.Protected > 0 {
+		w.Player.Protected--
+	}
 	w.stepPlayer(c)
 	w.stepMonsters()
 	if c.RemoveNearest {
@@ -105,6 +149,7 @@ func (w *World) Step(c Command) {
 			w.RemoveMonster(i)
 		}
 	}
+	w.contact()
 }
 
 func (w *World) stepPlayer(c Command) {
@@ -112,11 +157,20 @@ func (w *World) stepPlayer(c Command) {
 	w.jumpWasDown = c.Jump
 
 	p, b := &w.Player, w.Body
+	dx := 0
 	switch {
 	case c.Move < 0:
-		w.moveX(-b.WalkSpeed)
+		dx = -b.WalkSpeed
 	case c.Move > 0:
-		w.moveX(b.WalkSpeed)
+		dx = b.WalkSpeed
+	}
+	if p.Knockback > 0 {
+		// The shove adds to the walk, so the player can steer against it.
+		dx += p.KnockbackDir * b.KnockbackSpeed
+		p.Knockback--
+	}
+	if dx != 0 {
+		w.moveX(dx)
 	}
 
 	if p.Grounded && !w.supported() {

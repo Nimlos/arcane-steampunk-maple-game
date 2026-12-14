@@ -12,7 +12,8 @@ where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
 
 The box playtest's tuning. Every value is a whole number above zero, and an
 unknown or missing key is an error. Speeds are in sub-pixels per tick: a pixel is
-256 sub-pixels, and the game runs 60 ticks a second.
+256 sub-pixels, and the game runs 60 ticks a second. Times are in ticks, and
+health and damage in hit points (HP).
 
 | Key | Meaning |
 |---|---|
@@ -20,13 +21,25 @@ unknown or missing key is an error. Speeds are in sub-pixels per tick: a pixel i
 | `player.walk_speed` | How far the player walks in one tick. |
 | `player.jump_speed` | The player's upward speed when a jump starts. Keep it a multiple of `gravity` so a jump lands on the tick it reaches the ground. |
 | `player.gravity` | The downward speed an airborne player gains each tick. |
+| `player.max_hp` | The player's full health, in HP. The player starts with it. |
+| `player.protection_ticks` | How many ticks a contact hit protects the player from every monster's touch. A hit on tick T protects until tick T + this; a monster still touching then hits again. |
+| `player.knockback_speed` | How far a contact hit shoves the player sideways, away from the monster's center, on each tick of the shove, in sub-pixels. The shove adds to the player's walk, keeps their vertical speed, and stops at walls and the map's sides. |
+| `player.knockback_ticks` | How many ticks the shove lasts. The shove's length is `knockback_speed` times this. |
 | `monsters.<kind>.width_px`, `monsters.<kind>.height_px` | A monster kind's box, in pixels. The kinds are `ordinary` and `tough`. |
 | `monsters.<kind>.walk_speed` | How far a monster of the kind walks in one tick. |
 | `monsters.<kind>.turn_pause_ticks` | How many ticks it stands at each end of its patrol before it walks back. |
 | `monsters.<kind>.respawn_ticks` | How many ticks a removed monster stays away before it comes back at its marker. |
+| `monsters.<kind>.contact_damage` | How many HP its touch costs the player. |
 
 A monster roams back and forth along the ground under its marker. It turns at
 a wall, at a ledge, and at its area's edge, so it never falls or leaves its area.
+
+A monster whose box overlaps the player's, by more than a shared edge, hits an
+unprotected player: it costs its kind's `contact_damage`, shoves the player for
+`knockback_ticks`, and protects them for `protection_ticks`. When several overlap
+at once, only the first in the map's order hits. A hit that takes the last of the
+player's health sends them back to the spawn with full health and no shove. The
+touch never changes the monster's patrol.
 
 ## maps/box-expedition.tmj
 
@@ -51,7 +64,8 @@ ignores the tileset: any tile on the terrain layer is solid.
 
 A walking player must cross the map both ways: from the spawn in the yard, over
 the pipe, to the ground in the spring, and back, jumping only where terrain stops
-them and never falling off the map. `gamelint`'s `map.reach-001` checks it.
+them, never falling off the map, and never losing all their health to the
+monsters they walk into. `gamelint`'s `map.reach-001` checks it.
 
 Placements sit on whole pixels and never inside solid terrain. An unknown class is
 an error, and the game stops with an error that names the file.

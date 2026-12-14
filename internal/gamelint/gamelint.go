@@ -373,8 +373,10 @@ func pixels(u int) string {
 
 // checkReach is REACH-001. It walks the level-0 player, with the tuning as
 // is, from the spawn in the yard across the pipe to the spring and back in
-// one world, with ordinary commands and at most sim.LegTicks ticks a leg. Each
-// leg must end standing in its area without a respawn or a teleport.
+// one world, with ordinary commands and at most sim.LegTicks ticks a leg. The
+// monsters roam and their touches hit and shove the player. Each leg must end
+// standing in its area without a respawn, a defeat, or a teleport: a move
+// farther than a walk, a shove, and falling allow.
 func checkReach(in *Inputs) []Diagnostic {
 	err := sim.New(*in.Tuning, in.Map).Cross(sim.ExpeditionLegs, sim.LegTicks)
 	var le *sim.LegError
@@ -384,12 +386,18 @@ func checkReach(in *Inputs) []Diagnostic {
 		return []Diagnostic{{File: in.Files.Map, Reason: err.Error(), Fix: "Report this as a bug in gamelint."}}
 	}
 	feet := le.Last.Feet()
+	fix := fmt.Sprintf("Open the map in Tiled and clear the way near (%d, %d): a walking player must reach the %s, "+
+		"climbing no step higher than a jump and falling off no edge of the map, or change the jump in %s.",
+		feet.X, feet.Y, le.Leg.To, in.Files.Tuning)
+	if le.Defeated {
+		fix = fmt.Sprintf("A walking player must survive the monsters' touches on the way: in %s, lower "+
+			"monsters.<kind>.contact_damage or raise player.max_hp or player.protection_ticks, or move the monsters "+
+			"near (%d, %d) in Tiled.", in.Files.Tuning, feet.X, feet.Y)
+	}
 	return []Diagnostic{{
 		File:     in.Files.Map,
 		Location: fmt.Sprintf("leg %s, tick %d, feet at (%d, %d)", le.Leg, le.Tick, feet.X, feet.Y),
 		Reason:   fmt.Sprintf("walking from the %s across the %s to the %s: %s", le.Leg.From, le.Leg.Via, le.Leg.To, le.Reason),
-		Fix: fmt.Sprintf("Open the map in Tiled and clear the way near (%d, %d): a walking player must reach the %s, "+
-			"climbing no step higher than a jump and falling off no edge of the map, or change the jump in %s.",
-			feet.X, feet.Y, le.Leg.To, in.Files.Tuning),
+		Fix:      fix,
 	}}
 }

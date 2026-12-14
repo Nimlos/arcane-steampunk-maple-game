@@ -148,19 +148,21 @@ func TestTerrainStopsThePlayer(t *testing.T) {
 // customMonsters is the "monsters" key of the custom tuning files the tests
 // parse: values unlike the committed ones, so a test sees where each comes from.
 const customMonsters = `"monsters": {
-	"ordinary": {"width_px": 10, "height_px": 8, "walk_speed": 100, "turn_pause_ticks": 5, "respawn_ticks": 50},
-	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70}}`
+	"ordinary": {"width_px": 10, "height_px": 8, "walk_speed": 100, "turn_pause_ticks": 5, "respawn_ticks": 50, "contact_damage": 3},
+	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70, "contact_damage": 4}}`
 
 // TestPlayableUsesTuningFromJSON checks that every value the simulation moves
 // the player with comes from the tuning JSON.
 func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	tu, err := tuning.Parse("custom.json", []byte(`{"player": {
-		"width_px": 10, "height_px": 30, "walk_speed": 300, "jump_speed": 1000, "gravity": 100}, `+customMonsters+`}`))
+		"width_px": 10, "height_px": 30, "walk_speed": 300, "jump_speed": 1000, "gravity": 100,
+		"max_hp": 40, "protection_ticks": 9, "knockback_speed": 200, "knockback_ticks": 6}, `+customMonsters+`}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	w := New(tu, expedition(t))
-	if want := (Body{Width: 10 * Unit, Height: 30 * Unit, WalkSpeed: 300, JumpSpeed: 1000, Gravity: 100}); w.Body != want {
+	if want := (Body{Width: 10 * Unit, Height: 30 * Unit, WalkSpeed: 300, JumpSpeed: 1000, Gravity: 100,
+		MaxHP: 40, Protection: 9, KnockbackSpeed: 200, KnockbackTicks: 6}); w.Body != want {
 		t.Fatalf("body is %+v, want %+v", w.Body, want)
 	}
 

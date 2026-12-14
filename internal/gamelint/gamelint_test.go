@@ -275,18 +275,23 @@ func TestExpeditionCrossingIsReported(t *testing.T) {
 		edits    map[string][]byte
 		location string
 		reason   string
+		// fix is a part of the fix, "Tiled" when empty.
+		fix string
 	}{
 		// A 96-pixel wall in the yard, higher than a jump.
 		{"blocked outward path", map[string][]byte{DefaultMap: terrain(t, true, 29, 29, 12, 17)},
-			"leg yard to spring, tick 1200, feet at (452, ", "never stood in the pipe"},
+			"leg yard to spring, tick 1200, feet at (452, ", "never stood in the pipe", ""},
 		// The spring sunk three tiles under an 80-pixel support.
 		{"failed return", map[string][]byte{DefaultMap: terrain(t, false, 56, 78, 16, 20)},
-			"leg spring to yard, tick 1200, feet at (908, ", "walking from the spring across the pipe to the yard"},
+			"leg spring to yard, tick 1200, feet at (908, ", "walking from the spring across the pipe to the yard", ""},
 		{"fall off the map", map[string][]byte{DefaultMap: terrain(t, false, 12, 15, 18, 22)},
-			"leg yard to spring, tick ", "fell off the bottom of the map and respawned"},
+			"leg yard to spring, tick ", "fell off the bottom of the map and respawned", ""},
 		// A jump too low to clear the yard's crates.
 		{"jump too low", map[string][]byte{DefaultTuning: replace(t, committed(t, DefaultTuning), `"jump_speed": 1760`, `"jump_speed": 880`)},
-			"leg yard to spring, tick 1200, feet at (340, ", "never stood in the pipe"},
+			"leg yard to spring, tick 1200, feet at (340, ", "never stood in the pipe", ""},
+		// Ordinary monsters that take all the player's health in one touch.
+		{"defeat", map[string][]byte{DefaultTuning: replace(t, committed(t, DefaultTuning), `"contact_damage": 10`, `"contact_damage": 100`)},
+			"leg yard to spring, tick ", "lost all their health to monsters", "monsters.<kind>.contact_damage"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -295,8 +300,12 @@ func TestExpeditionCrossingIsReported(t *testing.T) {
 				t.Fatalf("got %+v, want one %s diagnostic", r.Diagnostics, RuleReach)
 			}
 			d := r.Diagnostics[0]
+			fix := "Tiled"
+			if tt.fix != "" {
+				fix = tt.fix
+			}
 			if r.OK || d.File != DefaultMap || !strings.HasPrefix(d.Location, tt.location) ||
-				!strings.Contains(d.Reason, tt.reason) || !strings.Contains(d.Fix, "Tiled") {
+				!strings.Contains(d.Reason, tt.reason) || !strings.Contains(d.Fix, fix) {
 				t.Errorf("got %+v, want %s at %q..., reason with %q", d, DefaultMap, tt.location, tt.reason)
 			}
 		})

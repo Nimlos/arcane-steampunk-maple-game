@@ -34,6 +34,9 @@ type LegError struct {
 	Last Player
 	// Reason says what went wrong.
 	Reason string
+	// Defeated reports that the walk failed because monsters took all the
+	// player's health.
+	Defeated bool
 }
 
 func (e *LegError) Error() string {
@@ -71,8 +74,9 @@ func (w *World) Cross(legs []Leg, ticks int) error {
 // holds the direction of leg.To and taps jump when terrain stops the player.
 // The leg passes when the player, within ticks ticks, stands in leg.To after
 // standing in leg.Via, as StandsIn says. The player must start
-// standing in leg.From, and must never fall off the map or move farther in a
-// tick than walking and their speed allow. A failure is a *LegError.
+// standing in leg.From, and must never fall off the map, lose all their
+// health, or move farther in a tick than walking, a contact hit's shove, and
+// their speed allow. A failure is a *LegError.
 func (w *World) Walk(leg Leg, ticks int) error {
 	fail := func(tick int, last Player, format string, args ...any) error {
 		return &LegError{Leg: leg, Tick: tick, Last: last, Reason: fmt.Sprintf(format, args...)}
@@ -95,7 +99,7 @@ func (w *World) Walk(leg Leg, ticks int) error {
 		move = -1
 	}
 	onVia, jump := false, false
-	respawns := w.Respawns
+	respawns, defeats := w.Respawns, w.Defeats
 	for tick := 1; tick <= ticks; tick++ {
 		last := w.Player
 		w.Step(Command{Move: move, Jump: jump})
@@ -103,8 +107,13 @@ func (w *World) Walk(leg Leg, ticks int) error {
 		if w.Respawns != respawns {
 			return fail(tick, last, "the player fell off the bottom of the map and respawned")
 		}
-		if dx, dy := abs(p.X-last.X), abs(p.Y-last.Y); dx > w.Body.WalkSpeed || dy > max(abs(last.VY), w.Body.JumpSpeed) {
-			return fail(tick, last, "the player moved (%d, %d) units in one tick, more than walking and falling allow", p.X-last.X, p.Y-last.Y)
+		if w.Defeats != defeats {
+			err := fail(tick, last, "the player lost all their health to monsters and went back to the spawn")
+			err.(*LegError).Defeated = true
+			return err
+		}
+		if !w.Explained(last, p) {
+			return fail(tick, last, "the player moved (%d, %d) units in one tick, more than walking, a shove, and falling allow", p.X-last.X, p.Y-last.Y)
 		}
 		jump = !jump && p.Grounded && p.X == last.X
 		if w.StandsIn(via) {
@@ -121,3 +130,15 @@ func (w *World) Walk(leg Leg, ticks int) error {
 }
 
 func abs(v int) int { return max(v, -v) }
+
+// Explained reports whether one Step can take the player from the state last
+// to the state now by walking, a contact hit's shove, and their vertical
+// speed. Sideways, a Step moves at most a walk, plus a shove while one is
+// still going in last. Any farther move is a teleport, such as a respawn.
+func (w *World) Explained(last, now Player) bool {
+	maxDX := w.Body.WalkSpeed
+	if last.Knockback > 0 {
+		maxDX += w.Body.KnockbackSpeed
+	}
+	return abs(now.X-last.X) <= maxDX && abs(now.Y-last.Y) <= max(abs(last.VY), w.Body.JumpSpeed)
+}
