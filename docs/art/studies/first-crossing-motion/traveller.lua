@@ -31,8 +31,8 @@ local elbowx={29,29,30,31,33,35,36,35,34,33,31,30}
 local function draw(frame,walk,k)
  local phase=motion.phase(k+1,walk and 12 or 24)
  local b=walk and weight[k%6+1] or (motion.pulse(phase)>0.65 and 1 or 0)
- local lag=walk and motion.bob(phase-1/12,1) or (motion.pulse(phase-2/24)>0.65 and 1 or 0)
- local hairlag=walk and motion.bob(phase-2/12,1) or (motion.pulse(phase-3/24)>0.7 and 1 or 0)
+ local lag=walk and motion.bob(phase-1/12,1) or motion.bob(phase-2/24,1)
+ local hairlag=walk and motion.bob(phase-2/12,1) or motion.bob(phase-3/24,1)
  local c
  local function layer(name)c=s:cel(name,frame)end
  local function p(col,...)
@@ -63,7 +63,7 @@ local function draw(frame,walk,k)
  layer('far arm'); arm(false)
  layer('mantle')
  -- Idle folds hang closer to the body; walking opens the same plain wool mantle.
- local tip=walk and 10 or 19
+ local tip=walk and 10 or (19+motion.bob(phase-0.18,2))
  local hem=walk and 32+lag or 35+lag
  p('indigo',32,17+b,25,21+b,tip+5,25+b,tip+1,26+b,tip-2,hem-3,
    tip+4,hem-5,tip,hem+1,tip+10,hem-2,27,26+b)

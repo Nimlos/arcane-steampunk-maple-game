@@ -54,7 +54,7 @@ has darker trousers and boots; arm swing opposes its corresponding leg.
 Body compression is one pixel in walk phases 2–3 and 8–9. The root stays fixed.
 Idle uses an offset far knee and relaxed arms; both boot drawings remain
 pixel-identical in all 24 frames. Breathing compresses the upper body by one
-pixel. Cloth follows two idle frames later and the ponytail three frames later.
+pixel. The hem and ponytail bob independently of the chest, one frame apart. The cape tip drifts two pixels either side of its rest position.
 Walking cloth and ponytail lag by one and two walk frames respectively.
 The vial pulses only its central highlight, preserving its tiny silhouette.
 
@@ -107,4 +107,4 @@ Rendered twice; final lint passed **4 assets, 17 studies**. Read-only checks
 confirmed frame/tag counts and durations, all 36 approved head grids, fixed
 idle boots, transparent margins, and no pixels on or below y56. Ground sole
 pixels were inspected numerically with the +3 px/frame host translation;
-flat support stays fixed and rolls onto the same toe. No playback was claimed.
+flat support stays fixed and rolls onto the same toe. Offline Chromium playback and frame stepping passed at the study speed.
