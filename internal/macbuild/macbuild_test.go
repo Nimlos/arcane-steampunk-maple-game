@@ -204,6 +204,9 @@ func TestWritesNoStatusWhenTheCheckoutIsNotFound(t *testing.T) {
 		t.Skip("git not found")
 	}
 	notRepo := t.TempDir()
+	// The temp folder can sit inside another repository, such as the one the
+	// tests run from. Stop git looking above notRepo so it finds no checkout.
+	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(notRepo))
 	out := filepath.Join(t.TempDir(), "macos")
 	_, err := Run(context.Background(), Config{Repo: notRepo, Out: out})
 	var se *StepError
