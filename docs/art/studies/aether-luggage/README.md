@@ -1,8 +1,13 @@
 # Floating luggage · Meridian Gateway
 
-[Source](trunk.lua) · [Native transparent PNG](trunk.png)
+[Source](trunk.lua) · [Transparent frame strip](trunk.png)
 
-Static 64×64 study. Tag **Trunk**, frame 1, **1000 ms** hold. Ground anchor
+The **Trunk** tag loops through 32 frames of 64×64 at 80 ms each.
+The 2.56 s loop opens on the approved still. The leather, roll, socket
+and upper ring travel up and down two pixels. The lower ring spreads
+as the trunk settles. The floor spill and contact shadow stay fixed.
+
+Frame 1 anchors follow. Ground anchor
 y56; trunk body x15–48, y20–38; strapped roll y14–19; right socket (48,30).
 Levitation rings sit around y42 and y48, the suspended diamond ends at y52,
 and the translucent spill centres on (32,54). A 48px traveller on this ground
@@ -24,5 +29,6 @@ this uses fewer wear clusters and thinner fittings for the smaller scale.
 
 Rendered with `art.py study docs/art/studies/aether-luggage/trunk.lua` and
 checked with `art.py lint`, using the supplied runner and workspace root.
-Host handles offline gallery playback. This is a static material study,
-without a bobbing animation or production collision data.
+In the Meridian Gateway scene, press Play to review the hover. Scrub to
+640 ms for the high pose and 1920 ms for the low pose. The animation
+does not define collision.

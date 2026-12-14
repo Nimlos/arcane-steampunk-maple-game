@@ -79,3 +79,22 @@ m.enamel_patch(c,4,4,3,"solid","outer")
         self.assertEqual(image.getpixel((6, 6))[3], 32)
         with self.assertRaisesRegex(ArtError, "at least three"):
             self.render('require("arcane.materials").enamel_patch(c,0,0,2,"solid","outer")')
+
+    def test_motion_copies_the_starting_pose_and_wraps(self):
+        image = self.render("""
+local m = require("arcane.motion")
+assert(m.ease(-1)==0 and m.ease(1.1)==1 and m.ease(.5)==.5)
+assert(m.phase(1,4)==0 and m.phase(5,4)==0 and m.phase(2,4,-.5)==.75)
+assert(m.bob(.25,2)==2 and m.bob(.75,2)==-2 and m.bob(1,2)==0)
+local x,y,alpha = m.particle(.5,0,10,8,-10,2)
+assert(x==4 and y==5 and alpha==1)
+local _,_,endAlpha = m.particle(1,0,10,8,-10,2)
+assert(endAlpha==0)
+c:px(2,4,"solid")
+m.loop(s,"Hover",4,80,function(i,t)
+  s:cel("light",i):shift(0,m.bob(t,2))
+end)
+""")
+        self.assertEqual(image.size, (48, 10))
+        for i, y in enumerate((4, 6, 4, 2)):
+            self.assertEqual(image.getpixel((12*i+2, y))[3], 255)

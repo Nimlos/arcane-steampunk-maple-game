@@ -40,6 +40,7 @@
       "id": "Floating luggage",
       "image": "docs/art/studies/aether-luggage/trunk.png",
       "x": 208, "y": 92,
+      "animation": {"tag": "Trunk"},
       "shadows": [[18, 56, 27, 2, "#683c7999"], [22, 56, 19, 1, "#83448bff"]]
     }
   ]

@@ -1,6 +1,6 @@
 # Scene layouts
 
-A layout places static PNG layers in an offline study. The same renderer
+A layout places static PNG layers and animated Pixelaite strips in an offline study. The same renderer
 powers the gallery preview and headless PNG export. It does not import art
 into the game or change collision. Start from [Meridian Gateway](meridian-gateway/scene.json).
 
@@ -8,6 +8,7 @@ From a worktree root, run
 
 ```sh
 main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
 "$main/.venv/bin/python" tools/art/scene.py docs/art/scenes/meridian-gateway/scene.json --html /tmp/scene.html --png /tmp/scene.png
 ```
 
@@ -27,11 +28,12 @@ its SHA-256 before embedding the reference. References never enter the frame.
 | Layer field | Meaning |
 |---|---|
 | id | Unique label |
-| image | Repository-relative static PNG in docs/art/scenes, docs/art/studies, assets/sprites, assets/gear or assets/golden. A strip is treated as one image. |
+| image | Repository-relative PNG in docs/art/scenes, docs/art/studies, assets/sprites, assets/gear or assets/golden. Without animation a strip is treated as one image. |
 | x, y | Integer top-left pixel coordinates including transparent padding, −65536 to 65536. The canvas clips out-of-bounds pixels. |
 | scale | Optional integer percent from 1 to 400, default 100. Nearest-neighbour sampling with rounded dimensions. |
 | opacity | Optional integer percent from 0 to 100, default 100. |
 | parallax | Optional integer percent from 0 to 400, default 100. X shifts by the rounded product of camera X and this fraction. Zero stays fixed. |
+| animation | Optional object selecting a Pixelaite timeline. See below. |
 | shadows | Optional contact rectangles [local x, local y, width, height, "#rrggbbaa"] drawn just behind the image with its transform. |
 
 **Save layout** downloads editable JSON. To adopt a change, inspect the
@@ -40,6 +42,27 @@ toggles and the camera slider are inspection controls. **Save PNG** captures
 the current view including those controls' effects. Headless export uses
 camera zero and all layers visible. Use the same Chromium build for byte
 comparisons. Different browser engines may round or encode pixels differently.
+
+## Animation
+
+Add `"animation": {"tag": "Trunk", "speed": 100, "offsetMs": 0}` to a
+layer to play its horizontal strip. An empty object plays all frames.
+The packer reads durations and inclusive tag bounds from the paired Lua
+source, validates the strip dimensions and embeds the timing in the page.
+Use trusted checkouts as for the gallery. No Lua runtime is needed to view
+the finished page.
+
+Speed is an integer percent from 1 to 400 (default 100). Offset is a
+nonnegative integer up to 3,600,000 ms (default zero) in clip time.
+Each layer samples `(sceneMs × speed / 100 + offsetMs) modulo clipDuration`.
+Camera and visibility do not reset phase.
+
+The scene opens paused at zero. Play runs all clips. Scrubbing pauses
+playback. The slider follows successive windows as long as the slowest
+loop. Start returns to zero without undoing edits. Choose an animated
+layer to adjust its timing. Save PNG pauses on the visible frame.
+For a repeatable sample add `--time-ms 640` to the PNG command above.
+Without this option export samples time zero.
 
 ## Meridian Gateway
 

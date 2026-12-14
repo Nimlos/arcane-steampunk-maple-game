@@ -9,7 +9,8 @@ from PIL import Image
 import scene
 
 from artkit.context import ArtContext
-from artkit.lua import ArtError, run_sprite
+from artkit.lua import ArtError
+from artkit.timeline import timeline
 
 
 
@@ -25,19 +26,7 @@ def entry(ctx: ArtContext, group: str, png: Path) -> dict:
         source = png.with_name("sprite.lua")
     durations, tags = [], []
     if source.is_file():
-        if source.resolve() != source:
-            raise ArtError(f"linked source: {source}")
-        sprite = run_sprite(ctx, source, seed=1)
-        durations = [f["duration"] for f in sprite["frames"]]
-        tags = sprite["tags"]
-        if (width, height) != (sprite["w"] * len(durations), sprite["h"]):
-            raise ArtError(f"{png}: strip dimensions disagree with {source}")
-        if any(not isinstance(ms, int) or ms <= 0 for ms in durations):
-            raise ArtError(f"{source}: expected positive frame durations in ms")
-        for tag in tags:
-            if not 1 <= tag["from"] <= tag["to"] <= len(durations):
-                raise ArtError(f"{source}: invalid frame range for {tag['name']}")
-        width = sprite["w"]
+        width, durations, tags = timeline(ctx, source, png, width, height)
     elif group == "Studies":
         raise ArtError(f"{png}: missing {source.name}")
     return dict(group=group, path=png.relative_to(ctx.root).as_posix(), w=width, h=height,

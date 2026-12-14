@@ -60,3 +60,19 @@ A rivet is 2×2 with either a bright or muted top-left corner. Scuffs use a
 thin reflection and shorter echo. Enamel chips need at least three pixels
 of width. Cluster them on the lit roll of a surface and leave the underside
 quiet so the object still looks curved at 1×.
+
+## Motion
+
+`require("arcane.motion")` uses turns, with one turn per cycle. Draw the
+first pose, then call `motion.loop(sprite, tag, frameCount, frameMs, draw)`.
+The callback receives the frame number and phase for frames 2 through N.
+Each starts as a fresh copy of the first frame. Shift moving cels with
+integer offsets and keep floor contacts separate. The first pose is not
+repeated at the end. See the [hovering trunk](../../docs/art/studies/aether-luggage/trunk.lua).
+
+- `phase(frame, count, offset)` converts a one-based frame to a wrapping fraction.
+- `ease(t)` smooths a clamped 0–1 ramp. `pulse(t)` rises and falls once per turn.
+- `bob(t, amplitude)` gives a smooth, integer-rounded oscillation about zero.
+- `particle(t, x, y, dx, dy, sway)` returns rounded position and a fade envelope
+  for a single lifetime. Use a fixed phase offset per particle and map the
+  envelope to palette bands. A zero envelope should draw nothing.

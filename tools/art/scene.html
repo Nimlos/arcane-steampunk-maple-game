@@ -22,12 +22,20 @@ label{cursor:pointer;white-space:nowrap}input{accent-color:#e2ae74;vertical-alig
 :root{color-scheme:dark}input[type=number]{width:6em}input,select{font:inherit;padding:5px}
 fieldset{border:1px solid #534459;border-radius:6px;margin:12px 0;padding:12px}
 legend{color:#e2af6a}.frame{justify-items:safe center}
+#transport{padding:10px 0;gap:12px}
+#time{flex:1;min-width:120px}
+#elapsed{font-variant-numeric:tabular-nums;min-width:7em}
 </style>
 <header><div><small>ARCANE &nbsp; / &nbsp; SCENE REVIEW</small><h1></h1></div>
 <nav><button id="compare" aria-pressed="false">Compare</button><button id="native" aria-pressed="false">1×</button>
 <a id="png" download="scene.png">Save PNG</a><a id="json" download="scene.json">Save layout</a></nav></header>
 <main><figure><div class="frame"><canvas aria-label="Scene preview"></canvas></div><figcaption id="size"></figcaption></figure>
 <figure id="reference" hidden><img id="concept" alt="Approved concept"><figcaption id="target"></figcaption></figure></main>
+<div class="row" id="transport" hidden>
+<button id="play">Play</button><button id="rewind">Start</button>
+<input id="time" type="range" min="0" value="0" aria-label="Scene time in milliseconds">
+<output id="elapsed" for="time"></output>
+</div>
 <div class="row controls"><nav id="layers" aria-label="Visible layers"></nav>
 <label>Camera X <input type="range" min="-64" max="64" value="0" id="camera"> <output id="offset"></output></label>
 <button id="reset">Reset</button></div>
@@ -39,15 +47,75 @@ legend{color:#e2af6a}.frame{justify-items:safe center}
 <label>Scale % <input id="scale" type="number" min="1" max="400"></label>
 <label>Opacity % <input id="opacity" type="number" min="0" max="100"></label>
 <label>Parallax % <input id="parallax" type="number" min="0" max="400"></label>
+<label id="speedLabel" hidden>Speed % <input id="speed" type="number" min="1" max="400"></label>
+<label id="offsetLabel" hidden>Offset ms <input id="offsetMs" type="number" min="0" max="3600000"></label>
 </div></fieldset>
-<p>Save layout keeps layer order and placement. Visibility and camera movement only affect the preview and PNG. Reset restores the original layout.</p>
+<p>Save layout keeps placement, order and timing. Visibility and camera movement only affect the preview and PNG. Reset restores the original layout.</p>
 <script>
 const bundle=/*SCENE*/;
 const el=id=>document.getElementById(id);
 const main=document.querySelector('main'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const images=new Map(),hidden=new Set(),fields=['x','y','scale','opacity','parallax'];
-let scene,selected;
-function draw(){
+let scene,selected,ms=0,request=null,span=1;
+const clips=new Map(Object.entries(bundle.clips));
+for(const clip of clips.values())clip.duration=clip.ms.reduce((sum,n)=>sum+n,0);
+
+function frameAt(clip,animation,time=ms){
+  let t=(time*(animation.speed??100)/100+(animation.offsetMs??0))%clip.duration;
+  for(let i=0;i<clip.ms.length;i++){
+    if(t<clip.ms[i])return clip.start+i;
+    t-=clip.ms[i];
+  }
+  return clip.start;
+}
+
+function timing(){
+  span=1;
+  for(const layer of scene.layers){
+    const clip=clips.get(layer.id);
+    if(clip)span=Math.max(span,Math.ceil(clip.duration*100/(layer.animation.speed??100)));
+  }
+  el('transport').hidden=!clips.size;
+}
+
+function pause(){
+  if(request===null)return;
+  cancelAnimationFrame(request);
+  request=null;
+  el('play').textContent='Play';
+  el('png').href=canvas.toDataURL();
+}
+
+function seek(time){
+  pause();
+  ms=Math.floor(time);
+  draw();
+}
+
+function play(){
+  if(request!==null){pause();return}
+  const origin=performance.now()-ms;
+  el('play').textContent='Pause';
+  function tick(now){
+    const previous=ms;
+    ms=Math.max(ms,Math.floor(now-origin));
+    draw(previous);
+    request=requestAnimationFrame(tick);
+  }
+  request=requestAnimationFrame(tick);
+}
+
+function draw(previous){
+  // Keep the seek bar in the current time window without restarting shorter clips.
+  const windowStart=Math.floor(Math.max(0,ms-1)/span)*span;
+  el('time').min=windowStart;
+  el('time').max=windowStart+span;
+  el('time').value=ms;
+  el('elapsed').value=(ms/1000).toFixed(3)+' s';
+  if(typeof previous==='number' && !scene.layers.some(layer=>{
+    const clip=clips.get(layer.id);
+    return clip && frameAt(clip,layer.animation,previous)!==frameAt(clip,layer.animation);
+  }))return;
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.imageSmoothingEnabled=false;
   el('offset').value=el('camera').value;
@@ -61,9 +129,13 @@ function draw(){
       ctx.fillStyle=color;
       ctx.fillRect(x+Math.round(dx*k),y+Math.round(dy*k),dim(w),dim(h));
     }
-    ctx.drawImage(image,x,y,dim(image.naturalWidth),dim(image.naturalHeight));
+    const clip=clips.get(layer.id);
+    const w=clip?clip.width:image.naturalWidth,h=image.naturalHeight;
+    const frame=clip?frameAt(clip,layer.animation):0;
+    ctx.drawImage(image,frame*w,0,w,h,x,y,dim(w),dim(h));
   }
   ctx.globalAlpha=1;
+  if(request!==null)return;
   el('png').href=canvas.toDataURL();
   el('json').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(scene,null,2)+'\n');
 }
@@ -78,17 +150,21 @@ function controls(){
   }
   el('pick').value=selected.id;
   for(const key of fields)el(key).value=selected[key]??100;
+  el('speedLabel').hidden=el('offsetLabel').hidden=!selected.animation;
+  el('speed').value=selected.animation?.speed??100;
+  el('offsetMs').value=selected.animation?.offsetMs??0;
   const i=scene.layers.indexOf(selected);
   el('back').disabled=i===0;el('front').disabled=i===scene.layers.length-1;
 }
 function move(step){
+  pause();
   const i=scene.layers.indexOf(selected);
   scene.layers.splice(i,1);scene.layers.splice(i+step,0,selected);
   controls();draw();
 }
 function reset(){
   scene=structuredClone(bundle.scene);selected=scene.layers[0];hidden.clear();
-  el('camera').value=0;controls();draw();
+  el('camera').value=0;controls();timing();seek(0);
 }
 async function start(){
   const {title,width,height,target}=bundle.scene;
@@ -107,12 +183,17 @@ async function start(){
   el('native').onclick=()=>el('native').setAttribute('aria-pressed',main.classList.toggle('native'));
   el('pick').onchange=()=>{selected=scene.layers[el('pick').selectedIndex];controls()};
   el('front').onclick=()=>move(1);el('back').onclick=()=>move(-1);
-  for(const key of fields){
+  el('play').onclick=play;
+  el('png').onclick=pause;
+  el('rewind').onclick=()=>seek(0);
+  el('time').oninput=()=>seek(Number(el('time').value));
+  for(const key of [...fields,'speed','offsetMs']){
+    const owner=()=>fields.includes(key)?selected:selected.animation;
     const field=el(key);
     field.oninput=()=>{
-      if(field.value!=='' && field.validity.valid){selected[key]=+field.value;draw()}
+      if(field.value!=='' && field.validity.valid){pause();owner()[key]=+field.value;timing();draw()}
     };
-    field.onblur=()=>{field.value=selected[key]??100};
+    field.onblur=()=>{field.value=owner()[key]??(key==='offsetMs'?0:100)};
   }
   el('camera').oninput=draw;el('reset').onclick=reset;
   reset();
