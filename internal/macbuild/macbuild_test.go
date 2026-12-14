@@ -76,7 +76,7 @@ func (f *fixture) commit(files map[string]string, msg string) string {
 }
 
 func (f *fixture) config(out string) Config {
-	return Config{Repo: f.checkout, Fetch: true, Out: out,
+	return Config{Repo: f.checkout, Out: out,
 		Now: func() time.Time { return time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC) }}
 }
 
@@ -176,11 +176,51 @@ func TestBuildsOneSelectedArchitecture(t *testing.T) {
 
 func TestRejectsUnknownArchitecture(t *testing.T) {
 	f := newFixture(t)
-	cfg := f.config(filepath.Join(t.TempDir(), "macos"))
+	out := filepath.Join(t.TempDir(), "macos")
+	good, err := Run(context.Background(), f.config(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := f.config(out)
 	cfg.Arches = []string{"386"}
-	_, err := Run(context.Background(), cfg)
+	_, err = Run(context.Background(), cfg)
 	if err == nil || !strings.Contains(err.Error(), `unknown architecture "386"`) {
 		t.Fatalf("err = %v", err)
+	}
+	// The refusal replaces the earlier "ok": true, and latest stays.
+	if st := readStatus(t, out); st.OK || st.Dir != "" || !strings.Contains(st.Error, `unknown architecture "386"`) {
+		t.Errorf("status = %+v, want the refusal", st)
+	}
+	info, err := ReadInfo(filepath.Join(out, "latest"))
+	if err != nil || info.Revision != good.Info.Revision {
+		t.Errorf("latest = %+v, %v; want %s", info, err, good.Info.Revision)
+	}
+}
+
+// A run that can't find the checkout can't tell whether the output folder is
+// inside it, so it writes nothing there, not even status.json.
+func TestWritesNoStatusWhenTheCheckoutIsNotFound(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not found")
+	}
+	notRepo := t.TempDir()
+	out := filepath.Join(t.TempDir(), "macos")
+	_, err := Run(context.Background(), Config{Repo: notRepo, Out: out})
+	var se *StepError
+	if !errors.As(err, &se) || se.Step != "find checkout" {
+		t.Fatalf("err = %v, want a find checkout failure", err)
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Errorf("the refused run created the output folder: %v", err)
+	}
+}
+
+func TestRejectsARelativeOutputFolder(t *testing.T) {
+	f := newFixture(t)
+	_, err := Run(context.Background(), f.config("build"))
+	var se *StepError
+	if !errors.As(err, &se) || se.Step != "check arguments" {
+		t.Fatalf("err = %v, want a refusal", err)
 	}
 }
 
@@ -350,5 +390,41 @@ func TestReplacesAnEarlierBuildOfTheSameRevision(t *testing.T) {
 	}
 	if _, err := os.Stat(res.Dir + ".old"); !os.IsNotExist(err) {
 		t.Errorf("rebuild left the old folder: %v", err)
+	}
+}
+
+// A rebuild whose final move fails puts the earlier build back, so latest
+// still points at a complete build.
+func TestFailedPublishRestoresTheEarlierBuild(t *testing.T) {
+	out := t.TempDir()
+	dir := filepath.Join(out, "rev")
+	staged := filepath.Join(out, ".staging-x")
+	for _, d := range []string{dir, staged} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "build.json"), []byte(`{"revision":"rev"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("rev", filepath.Join(out, "latest")); err != nil {
+		t.Fatal(err)
+	}
+	boom := errors.New("rename failed")
+	rename := func(from, to string) error {
+		if from == staged {
+			return boom
+		}
+		return os.Rename(from, to)
+	}
+	if err := publishWith(rename, staged, dir, out); !errors.Is(err, boom) {
+		t.Fatalf("err = %v, want %v", err, boom)
+	}
+	info, err := ReadInfo(filepath.Join(out, "latest"))
+	if err != nil || info.Revision != "rev" {
+		t.Errorf("latest = %+v, %v; want the earlier build", info, err)
+	}
+	if _, err := os.Stat(dir + ".old"); !os.IsNotExist(err) {
+		t.Errorf("the earlier build was left at .old: %v", err)
 	}
 }

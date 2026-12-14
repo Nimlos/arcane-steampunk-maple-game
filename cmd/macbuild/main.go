@@ -33,10 +33,6 @@ func run() int {
 	}
 	out := flag.String("out", defOut, "output folder, outside the checkout")
 	arch := flag.String("arch", strings.Join(macbuild.Arches, ","), "comma-separated darwin architectures: arm64, amd64")
-	remote := flag.String("remote", "origin", "remote to fetch")
-	branch := flag.String("branch", "main", "branch to fetch and build")
-	ref := flag.String("ref", "", "revision to build instead of <remote>/<branch>")
-	fetch := flag.Bool("fetch", true, "fetch <remote> <branch> before building")
 	repo := flag.String("repo", ".", "a path inside the source checkout")
 	flag.Parse()
 
@@ -56,8 +52,7 @@ func run() int {
 		}
 	}
 	res, err := macbuild.Run(context.Background(), macbuild.Config{
-		Repo: *repo, Remote: *remote, Branch: *branch, Fetch: *fetch, Ref: *ref,
-		Out: abs, Arches: arches, Log: os.Stderr,
+		Repo: *repo, Out: abs, Arches: arches, Log: os.Stderr,
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "macbuild: FAILED at %v\n", err)

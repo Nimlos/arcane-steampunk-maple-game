@@ -1,12 +1,13 @@
 // Package macbuild builds ./cmd/game for macOS from one exact git revision.
 //
-// A build fetches the remote branch, exports the commit it points at into a
+// A build fetches origin main, exports the commit it points at into a
 // staging folder outside the source checkout, cross-compiles the game for each
 // Darwin architecture, checks every binary's Mach-O header, and only then
 // publishes the folder as <out>/<revision> and points <out>/latest at it. A
 // build that fails anywhere publishes nothing: latest keeps pointing at the
 // last good build, the staging folder is removed, and status.json records the
-// failure.
+// failure. A run refused before its output folder has passed its checks writes
+// no status.json at all, since it can't know the folder is safe to write to.
 package macbuild
 
 import (
@@ -33,16 +34,16 @@ var Arches = []string{"arm64", "amd64"}
 // stepArgs is the step of a run refused for its arguments.
 const stepArgs = "check arguments"
 
+// Remote is the remote a build fetches.
+const Remote = "origin"
+
 // Package is the Go package a build compiles.
 const Package = "./cmd/game"
 
 // Config says what to build and where.
 type Config struct {
 	Repo   string   // a path inside the source checkout
-	Remote string   // the remote to fetch, such as "origin"
-	Branch string   // the branch to fetch, such as "main"
-	Fetch  bool     // fetch Remote/Branch before resolving it
-	Ref    string   // the revision to build; empty means Remote/Branch
+	Branch string   // the branch to fetch from origin; empty means "main" (tests only)
 	Out    string   // the output folder, outside the checkout
 	Arches []string // the architectures to build, from Arches
 	Go     string   // the go command; empty means "go"
@@ -103,32 +104,54 @@ func (e *StepError) Unwrap() error { return e.Err }
 // leaves every earlier published build, and latest, as they were.
 func Run(ctx context.Context, cfg Config) (Result, error) {
 	cfg = withDefaults(cfg)
-	ref := cfg.Ref
-	if ref == "" {
-		ref = cfg.Remote + "/" + cfg.Branch
+	ref := Remote + "/" + cfg.Branch
+	out, err := checkOut(ctx, cfg)
+	if err != nil {
+		// The output folder hasn't passed its checks, so nothing is written
+		// to it: the error and the exit code are the whole report.
+		return Result{}, err
 	}
-	res, rev, err := run(ctx, cfg, ref)
+	res, rev, err := run(ctx, cfg, ref, out)
 	st := Status{OK: err == nil, Revision: rev, Ref: ref, At: cfg.Now().UTC().Format(time.RFC3339)}
 	if err != nil {
 		st.Error = err.Error()
 	} else {
 		st.Dir = res.Dir
 	}
-	// A run refused for its arguments, such as an output folder inside the
-	// checkout, writes nothing there.
-	var se *StepError
-	if !errors.As(err, &se) || se.Step != stepArgs {
-		if werr := writeStatus(cfg.Out, st); werr != nil && err == nil {
-			err = &StepError{Step: "write status", Revision: rev, Err: werr}
-		}
+	if werr := writeStatus(out, st); werr != nil && err == nil {
+		err = &StepError{Step: "write status", Revision: rev, Err: werr}
 	}
 	return res, err
 }
 
-func withDefaults(cfg Config) Config {
-	if cfg.Remote == "" {
-		cfg.Remote = "origin"
+// checkOut finds the source checkout and returns the cleaned output folder
+// once it is known to be absolute and outside both the checkout and, for a
+// worktree, the main checkout.
+func checkOut(ctx context.Context, cfg Config) (string, error) {
+	fail := func(step string, err error) (string, error) {
+		return "", &StepError{Step: step, Err: err}
 	}
+	if !filepath.IsAbs(cfg.Out) {
+		return fail(stepArgs, fmt.Errorf("output folder %q is not an absolute path", cfg.Out))
+	}
+	out := filepath.Clean(cfg.Out)
+	top, err := git(ctx, cfg.Repo, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return fail("find checkout", err)
+	}
+	common, err := git(ctx, cfg.Repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+	if err != nil {
+		return fail("find checkout", err)
+	}
+	for _, root := range []string{top, filepath.Dir(common)} {
+		if inside(out, root) {
+			return fail(stepArgs, fmt.Errorf("output folder %s is inside the source checkout %s: choose a folder outside it", out, root))
+		}
+	}
+	return out, nil
+}
+
+func withDefaults(cfg Config) Config {
 	if cfg.Branch == "" {
 		cfg.Branch = "main"
 	}
@@ -150,7 +173,8 @@ func withDefaults(cfg Config) Config {
 	return cfg
 }
 
-func run(ctx context.Context, cfg Config, ref string) (Result, string, error) {
+// run builds and publishes, once the output folder has passed its checks.
+func run(ctx context.Context, cfg Config, ref, out string) (Result, string, error) {
 	fail := func(step, rev string, err error) (Result, string, error) {
 		return Result{}, rev, &StepError{Step: step, Revision: rev, Err: err}
 	}
@@ -159,31 +183,17 @@ func run(ctx context.Context, cfg Config, ref string) (Result, string, error) {
 			return fail(stepArgs, "", fmt.Errorf("unknown architecture %q: use %s", a, strings.Join(Arches, " or ")))
 		}
 	}
-	if !filepath.IsAbs(cfg.Out) {
-		return fail(stepArgs, "", fmt.Errorf("output folder %q is not an absolute path", cfg.Out))
-	}
-	out := filepath.Clean(cfg.Out)
-
 	top, err := git(ctx, cfg.Repo, "rev-parse", "--show-toplevel")
 	if err != nil {
 		return fail("find checkout", "", err)
 	}
-	common, err := git(ctx, cfg.Repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
-	if err != nil {
-		return fail("find checkout", "", err)
-	}
-	for _, root := range []string{top, filepath.Dir(common)} {
-		if inside(out, root) {
-			return fail(stepArgs, "", fmt.Errorf("output folder %s is inside the source checkout %s: choose a folder outside it", out, root))
-		}
-	}
 
-	if cfg.Fetch {
-		fmt.Fprintf(cfg.Log, "macbuild: fetching %s %s\n", cfg.Remote, cfg.Branch)
-		if _, err := git(ctx, top, "fetch", "--quiet", cfg.Remote,
-			"+refs/heads/"+cfg.Branch+":refs/remotes/"+cfg.Remote+"/"+cfg.Branch); err != nil {
-			return fail("fetch", "", err)
-		}
+	// Always fetch, so the build is of the latest main and never of a stale
+	// origin/main left from an earlier fetch.
+	fmt.Fprintf(cfg.Log, "macbuild: fetching %s %s\n", Remote, cfg.Branch)
+	if _, err := git(ctx, top, "fetch", "--quiet", Remote,
+		"+refs/heads/"+cfg.Branch+":refs/remotes/"+Remote+"/"+cfg.Branch); err != nil {
+		return fail("fetch", "", err)
 	}
 	rev, err := git(ctx, top, "rev-parse", "--verify", "--end-of-options", ref+"^{commit}")
 	if err != nil {
@@ -363,9 +373,11 @@ func untar(r io.Reader, dir string) error {
 		}
 		name := filepath.FromSlash(h.Name)
 		if !filepath.IsLocal(name) {
-			continue // git archive writes a pax header entry; skip anything not local
+			continue // never write outside dir
 		}
 		path := filepath.Join(dir, name)
+		// Other entry types, such as the pax global header git archive
+		// writes first, match no case and are skipped.
 		switch h.Typeflag {
 		case tar.TypeDir:
 			if err := os.MkdirAll(path, 0o755); err != nil {
@@ -432,20 +444,33 @@ func fileSHA256(path string) (string, error) {
 }
 
 // publish moves the checked staging folder to dir, replacing an earlier build
-// of the same revision, then points <out>/latest at it.
+// of the same revision, then points <out>/latest at it. If the move fails, the
+// earlier build is put back, so latest never dangles.
 func publish(staged, dir, out string) error {
+	return publishWith(os.Rename, staged, dir, out)
+}
+
+func publishWith(rename func(from, to string) error, staged, dir, out string) error {
+	old := ""
 	if _, err := os.Lstat(dir); err == nil {
-		old := dir + ".old"
+		old = dir + ".old"
 		if err := os.RemoveAll(old); err != nil {
 			return err
 		}
-		if err := os.Rename(dir, old); err != nil {
+		if err := rename(dir, old); err != nil {
 			return err
 		}
-		defer os.RemoveAll(old)
 	}
-	if err := os.Rename(staged, dir); err != nil {
+	if err := rename(staged, dir); err != nil {
+		if old != "" {
+			if rerr := rename(old, dir); rerr != nil {
+				return fmt.Errorf("%w; and restoring the earlier build from %s failed: %v", err, old, rerr)
+			}
+		}
 		return err
+	}
+	if old != "" {
+		os.RemoveAll(old)
 	}
 	tmp := filepath.Join(out, ".latest.tmp")
 	os.Remove(tmp)
