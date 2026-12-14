@@ -43,9 +43,14 @@ comparisons. Different browser engines may round or encode pixels differently.
 
 ## Meridian Gateway
 
-The 336 × 189 layout adds the [platform study](../studies/meridian-platform/README.md)
-behind the canopy. Its local floor at y39 aligns with world y148 when placed
-at (0, 109). Hide **Platform and railings** at camera zero to compare with
+The 336 × 189 layout places the [skyline](../studies/meridian-skyline/README.md)
+behind the koi. At 25% parallax its 16 px margins cover the full ±64 px
+camera range. At camera zero the clock face is at (232, 49). Hide **City and
+clock tower** to see the earlier station.
+
+The [platform study](../studies/meridian-platform/README.md)
+sits behind the canopy. Its local floor at y39 aligns with world y148 when placed
+at (0, 109). Also hide **Platform and railings** at camera zero to compare with
 the reviewed second assembly.
 The carriage extends off the left edge, the trunk is grounded at local y56,
 and the airborne koi recedes behind the pillar. Select Aether koi and set
