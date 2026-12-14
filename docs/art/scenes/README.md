@@ -43,7 +43,10 @@ comparisons. Different browser engines may round or encode pixels differently.
 
 ## Meridian Gateway
 
-The 336 × 189 layout reproduces the reviewed second assembly. Ground is y148.
+The 336 × 189 layout adds the [platform study](../studies/meridian-platform/README.md)
+behind the canopy. Its local floor at y39 aligns with world y148 when placed
+at (0, 109). Hide **Platform and railings** at camera zero to compare with
+the reviewed second assembly.
 The carriage extends off the left edge, the trunk is grounded at local y56,
 and the airborne koi recedes behind the pillar. Select Aether koi and set
 scale and opacity to 100, X to 128 and Y to 40 for the earlier framing.
@@ -51,6 +54,6 @@ Reset restores the reviewed version.
 
 The sunset, hills and flat platform are a temporary fixed guide. Open
 [backdrop.html](meridian-gateway/backdrop.html) and save its canvas to
-regenerate `sunset.png`. The canopy and guide span one screen. Panning
-exposes their edges. Production scrolling needs wider artwork, a separate
-platform and map anchors. The parallax values are exploratory.
+regenerate `sunset.png`. The canopy, platform and guide each span one screen.
+Panning exposes their edges. Production scrolling needs wider artwork and
+map anchors. The parallax values are exploratory.
