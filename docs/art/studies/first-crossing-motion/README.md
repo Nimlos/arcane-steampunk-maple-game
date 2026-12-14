@@ -1,9 +1,23 @@
 # First Crossing motion
 
+**Approved visual set for the playtest.** See the [technical director’s integration brief](INTEGRATION.md) for runtime mapping and verification. The game still uses the box renderer.
+
+| Role | Approved reference |
+| --- | --- |
+| Beginner traveller | First Crossing outfit, idle and walk revision 4 with the shared knee and arm corrections from Heavy Strike 5 |
+| Fast movement | Run revision 2 |
+| Jump, fall and landing | Airborne revision 2 |
+| Basic attack | Unarmed palm strike with a separate contact flash |
+| Contact damage | Reaction revision 3 and Lantern Moth. Keep the traveller opaque. |
+| Level-one single target | Heavy Strike revision 5, rising uppercut |
+| Level-one multi-target | **Palm Shockwave revision 3** (`PalmWave`). Keep `Sweep` only for comparison. |
+
+Approval covers the animation and visual direction. The simulation owns timing, targets, damage and skill availability.
+
 Direct animation of frame **4**, **First crossing**, in
 `docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
 The companion `moth.lua` and `moth.png` are a separate enemy study.
-The traveller PNG is one transparent **7872×64** horizontal strip of **123 64×64** frames.
+The traveller PNG is one transparent **9920×64** horizontal strip of **155 64×64** frames.
 Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
 occupied foot row. No scenery, weapon or added equipment.
 
@@ -26,10 +40,41 @@ Ranges are one-based and inclusive. Idle, Walk and Run loop. Play StartJump, Jum
 | Guard | 95–99 | 100 ms | 500 ms | Idle expression study |
 | Splatter | 100–107 | 50 ms | 400 ms | Optional contact overlay |
 | HeavyStrike | 108–123 | See Lua timing table | 800 ms | Stationary |
+| Sweep (comparison only) | 124–139 | See Lua timing table | 750 ms | Stationary |
+| PalmWave | 140–155 | Same as Sweep | 750 ms | Stationary |
 
 Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
 18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
-The Lua supplies all frame durations and all thirteen tags for offline gallery playback.
+The Lua supplies all frame durations and all fifteen tags for offline gallery playback.
+
+## Approved Palm Shockwave revision 3
+
+This is the selected visual for the sweeping melee skill. The
+traveller gathers aether between both hands, steps forward and braces an
+open palm. The wrist turns from cupped fingers to a shorter upright palm
+on poses 8–10, then relaxes in recovery. Two curved wave fronts expand from the palm and fade into sparks.
+
+Align the 128×96 frames of `palm-wave.lua` with the same offset as SweepArc
+(24 pixels left and 16 above the traveller). Play the overlay on poses
+1–14, including on a miss. In the comparison preview, switching between
+Palm shockwave and Aether Sweep preserves the current frame and playback
+state. The crescent is retained as a comparison only.
+
+## Archived comparison · Aether Sweep study 1
+
+The traveller opens one hand behind the shoulder and draws a low crescent
+of violet light edged with gold. The arc crosses the foreground and curls
+upward as the hand rises. The rear toe stays planted through the turn.
+
+Render `sweep-aether.lua` separately. Align its 128×96 canvas 24 pixels
+left and 16 pixels above the traveller canvas. Play SweepArc with the
+first 14 poses, including on a miss. The last two poses return to idle.
+
+The offline preview stages contacts at 300 and 350 ms (poses 8 and 9).
+Two moths recoil and begin to close the gap. A third stays out of reach.
+The preview uses the first two Impact frames at each contact. The working
+name, magic, timing, reach, health bars and flight paths are visual proposals.
+This study does not implement damage, target selection or pursuit.
 
 ## Heavy Strike study 5
 
@@ -55,7 +100,7 @@ between repetitions. The traveller returns to the first idle pose.
 
 ## Contact reaction study 3
 
-The left-facing lantern moth is provisional wildlife for this scene. In
+The approved Lantern Moth faces left in this scene. Its placement in the game remains open. In
 `moth.png`, play Hover (1–8, 67 ms each) in a loop. The thorax is at (32,32).
 On palm contact play Recoil (9–16, 350 ms total) once. The eye closes and
 the wings fold before the moth regains height. The first five poses match
@@ -93,8 +138,8 @@ For a hit, overlay Impact at the same origin as BasicAttack during poses
 For a miss, play BasicAttack alone. The preview uses a floating practice
 target and adds a 450 ms pause between repetitions for review.
 
-This is a stationary visual proposal. The unarmed gesture, contact time
-and reach are open for review. The study leaves gameplay timing, damage,
+The stationary unarmed gesture is approved. Contact timing and reach
+remain open for gameplay testing. The study leaves gameplay timing, damage,
 collision checks and equipment unchanged.
 
 ## Approved airborne study (revision 2)
@@ -226,12 +271,8 @@ that review. The offline preview also shows the character in Meridian Gateway.
   The five-pixel shoulder bag and three-pixel vial frame retain their approved
   size. No scene lighting, external glow cloud or environmental object is baked in.
 
-First render critique: the idle knees around (28,41)/(35,41) read too evenly
-aligned, and the final toe-off heel around (23,53) looked too flat. The second
-render offsets the far idle knee to (27,40) and raises the final support heel
-one more pixel while keeping its toe at y55. Compared with the previous study,
-this replaces a single held stride with a planted idle and articulated cycle;
-the face and costume remain the same design.
+The resting pose uses the corrected rear knee at (31,40). The front arm
+remains visible over the bag at the end of landing and attack recovery.
 
 Limitations: one-pixel breathing/cloth steps are intentionally held across
 several idle frames. Near/far legs overlap briefly in passing poses. The floor
@@ -240,16 +281,17 @@ turns, acceleration and transitions between tags are outside this study.
 
 ## Verification
 
-Run from the workspace root; `<art>` means the exact factory runner command
-supplied by the launcher:
+From the main checkout with the art environment set up, regenerate the
+five strips and run lint.
 
-```text
-<art> study docs/art/studies/first-crossing-motion/traveller.lua
-<art> lint
+```sh
+for study in traveller moth heavy-aether palm-wave sweep-aether; do
+  .venv/bin/python tools/art/art.py study "docs/art/studies/first-crossing-motion/$study.lua"
+done
+.venv/bin/python tools/art/art.py lint
 ```
 
-Rendered twice; final lint passed **4 assets, 17 studies**. Read-only checks
-confirmed frame/tag counts and durations, the original 36 idle and walk head grids, fixed
-idle boots, transparent margins, and no pixels on or below y56. Ground sole
-pixels were inspected numerically with the +3 px/frame host translation;
-flat support stays fixed and rolls onto the same toe. Offline Chromium playback and frame stepping passed at the study speed.
+All five strips matched their PNGs byte for byte with two different seeds.
+The original 123 traveller frames are unchanged. The remaining 32 frames
+hold the two sweep studies. Offline Chromium playback and frame stepping
+passed for both variants.
