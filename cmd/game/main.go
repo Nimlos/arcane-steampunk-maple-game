@@ -10,6 +10,10 @@
 //
 // A monster's touch costs the player health and shoves them away; the
 // player's box turns red while the hit protects them.
+//
+// The world draws in the top 640x306 of the picture. The strip across the
+// bottom shows the player's health and the basic attack's prompt, and a
+// monster an attack wounded shows its health over it. The HUD takes no input.
 package main
 
 import (
@@ -19,8 +23,10 @@ import (
 	"os"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
+	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -51,10 +57,18 @@ var (
 		level.KindTough:    color.RGBA{R: 160, G: 56, B: 48, A: 255},
 	}
 	facingColor = color.Gray{Y: 24}
-	// The outline of the swing's attack box: dim while it winds up and
-	// recovers, bright on its impact tick. Attack feedback is #76's.
+	// The outline of the swing's attack box: dim while it winds up, bright
+	// on its impact tick, which also draws the hit's burst. A miss's dashes
+	// are dimmer.
 	swingColor  = color.RGBA{R: 120, G: 170, B: 210, A: 255}
 	impactColor = color.RGBA{R: 230, G: 240, B: 255, A: 255}
+	missColor   = color.Gray{Y: 200}
+	// The HUD strip and the health bars.
+	stripColor     = color.Gray{Y: 24}
+	stripEdgeColor = color.Gray{Y: 150}
+	barBorderColor = color.Gray{Y: 8}
+	barEmptyColor  = color.Gray{Y: 60}
+	barFillColor   = color.RGBA{R: 220, G: 110, B: 100, A: 255}
 )
 
 // attackKey swings the melee attack on the keyboard.
@@ -112,18 +126,28 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
-	screen.Fill(backgroundColor)
-	w := g.world
-	m, p, b := w.Map, w.Player, w.Body
-	camX, camY := view.Camera(pixels(p.X), pixels(p.Y-b.Height/2), m.PixelW(), m.PixelH())
+	f := hud.Build(g.world)
+	// The world and its feedback draw only into the viewport above the strip.
+	world := screen.SubImage(hud.World).(*ebiten.Image)
+	drawWorld(world, g.world, f)
+	drawFeedback(world, f)
+	drawStrip(screen.SubImage(hud.Strip).(*ebiten.Image), f)
+}
 
-	// Draw only the tiles in the picture.
+// drawWorld draws the terrain, the monsters, and the player into dst, the
+// world viewport, with the camera at (f.CamX, f.CamY).
+func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
+	dst.Fill(backgroundColor)
+	m, p, b := w.Map, w.Player, w.Body
+	camX, camY := f.CamX, f.CamY
+
+	// Draw only the tiles in the viewport.
 	ts := m.TileSize
-	for ty := max(0, camY/ts); ty <= min(m.H-1, (camY+view.Height)/ts); ty++ {
-		for tx := max(0, camX/ts); tx <= min(m.W-1, (camX+view.Width)/ts); tx++ {
+	for ty := max(0, camY/ts); ty <= min(m.H-1, (camY+view.WorldHeight)/ts); ty++ {
+		for tx := max(0, camX/ts); tx <= min(m.W-1, (camX+view.WorldWidth)/ts); tx++ {
 			if m.SolidAt(tx, ty) {
 				x, y := tx*ts-camX, ty*ts-camY
-				fillRect(screen, image.Rect(x, y, x+ts, y+ts), groundColor)
+				fillRect(dst, image.Rect(x, y, x+ts, y+ts), groundColor)
 			}
 		}
 	}
@@ -138,35 +162,93 @@ func (g *game) Draw(screen *ebiten.Image) {
 		}
 		l, t, r, b := mo.Bounds()
 		box := image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(b)-camY)
-		fillRect(screen, box, monsterColors[mo.Kind()])
+		fillRect(dst, box, monsterColors[mo.Kind()])
 		face := box
 		if mo.Dir < 0 {
 			face.Max.X = face.Min.X + band
 		} else {
 			face.Min.X = face.Max.X - band
 		}
-		fillRect(screen, face, facingColor)
+		fillRect(dst, face, facingColor)
 	}
 
-	// The player's box turns red while a contact hit protects them. The
-	// health readout belongs to the HUD; sim.World.HP gives it.
+	// The player's box turns red while a contact hit protects them.
 	pc := color.Color(playerColor)
 	if p.Protected > 0 {
 		pc = protectedColor
 	}
 	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
-	fillRect(screen, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), pc)
+	fillRect(dst, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), pc)
+}
 
-	// While a swing is under way, outline its attack box from where the
-	// player stands now.
-	if phase := w.AttackPhase(); phase != sim.AttackReady {
+// drawFeedback draws the wounded monsters' bars and the swing's cues into
+// dst, the world viewport, which clips them.
+func drawFeedback(dst *ebiten.Image, f hud.Frame) {
+	for _, mb := range f.Monsters {
+		drawBar(dst, mb.Bar)
+	}
+
+	c := f.Cue
+	// The swing's shape: its attack box, dim while it winds up and bright on
+	// its impact tick.
+	if !c.Box.Empty() {
 		sc := color.Color(swingColor)
-		if phase == sim.AttackImpact {
+		if c.Phase == sim.AttackImpact {
 			sc = impactColor
 		}
-		l, t, r, bt := w.AttackBox(p.Swing.Dir)
-		outline(screen, image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(bt)-camY), sc)
+		outline(dst, c.Box, sc)
 	}
+	switch c.Result {
+	case hud.HitCue:
+		// A hit is a solid burst at the monster; a killing blow adds a
+		// square ring where it fell.
+		at := c.At
+		fillRect(dst, image.Rect(at.X-7, at.Y-1, at.X+8, at.Y+2), impactColor)
+		fillRect(dst, image.Rect(at.X-1, at.Y-7, at.X+2, at.Y+8), impactColor)
+		for d := 2; d <= 5; d++ {
+			for _, q := range [][2]int{{d, d}, {-d, d}, {d, -d}, {-d, -d}} {
+				fillRect(dst, image.Rect(at.X+q[0], at.Y+q[1], at.X+q[0]+1, at.Y+q[1]+1), impactColor)
+			}
+		}
+		if c.Killed {
+			outline(dst, image.Rect(at.X-11, at.Y-11, at.X+12, at.Y+12), impactColor)
+		}
+	case hud.MissCue:
+		// A miss is hollow: three thin dashes trailing back from the front
+		// of the attack box, with gaps between them, and nothing filled.
+		at := c.At
+		for _, dy := range []int{-6, 0, 6} {
+			for x := 0; x < 10; x += 4 {
+				x0 := at.X - c.Dir*x
+				fillRect(dst, image.Rect(min(x0, x0-c.Dir*2), at.Y+dy, max(x0, x0-c.Dir*2)+1, at.Y+dy+1), missColor)
+			}
+		}
+	}
+}
+
+// drawStrip draws the HUD strip into dst: the player's health on the left
+// and the basic attack's prompt in the center.
+func drawStrip(dst *ebiten.Image, f hud.Frame) {
+	dst.Fill(stripColor)
+	s := hud.Strip
+	fillRect(dst, image.Rect(s.Min.X, s.Min.Y, s.Max.X, s.Min.Y+1), stripEdgeColor)
+
+	ebitenutil.DebugPrintAt(dst, "HP", hud.HPLabelAt.X, hud.HPLabelAt.Y)
+	drawBar(dst, f.Player)
+	ebitenutil.DebugPrintAt(dst, f.HPText, hud.HPTextAt.X, hud.HPTextAt.Y)
+
+	ebitenutil.DebugPrintAt(dst, hud.PromptLabel, hud.PromptAt.X, hud.PromptAt.Y)
+	outline(dst, hud.PromptButton, stripEdgeColor)
+	ebitenutil.DebugPrintAt(dst, hud.PromptButtonLabel, hud.PromptButton.Min.X+4, hud.PromptAt.Y)
+	ebitenutil.DebugPrintAt(dst, hud.PromptKeyLabel, hud.PromptKeyAt.X, hud.PromptKeyAt.Y)
+}
+
+// drawBar draws a health bar: a dark border, an empty inside, and the health
+// filled in light from the left, so it reads without color.
+func drawBar(dst *ebiten.Image, b hud.Bar) {
+	fillRect(dst, b.Rect, barBorderColor)
+	fillRect(dst, b.Inside(), barEmptyColor)
+	fillRect(dst, b.Filled(), barFillColor)
 }
 
 // outline draws the one-pixel border of r inside dst.
@@ -178,9 +260,7 @@ func outline(dst *ebiten.Image, r image.Rectangle, c color.Color) {
 }
 
 // pixels converts a simulation length to the nearest pixel.
-func pixels(n int) int {
-	return (n + sim.Unit/2) / sim.Unit
-}
+func pixels(n int) int { return hud.Pixels(n) }
 
 // fillRect fills the part of r inside dst.
 func fillRect(dst *ebiten.Image, r image.Rectangle, c color.Color) {
