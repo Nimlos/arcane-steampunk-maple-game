@@ -57,9 +57,13 @@ type Command struct {
 	// Jump reports whether the jump button is down. A jump starts on the tick
 	// it goes down, so holding it changes nothing.
 	Jump bool
-	// RemoveNearest removes the present monster nearest the player at the end
-	// of the tick, as RemoveMonster does. It is a debug stand-in for defeating
-	// a monster until attacks exist, and acts on every tick it is set.
+	// Attack reports whether the attack button is down. A swing starts on any
+	// tick it is down while no swing is under way, so a tap swings once and
+	// holding it swings again on the first tick the next swing is ready.
+	Attack bool
+	// RemoveNearest removes the present monster nearest the player after the
+	// monsters move, as RemoveMonster does. It is a debug key: the removal
+	// never counts as a defeat. It acts on every tick it is set.
 	RemoveNearest bool
 }
 
@@ -82,6 +86,11 @@ type Player struct {
 	// Knockback counts the ticks the player is still being shoved, and
 	// KnockbackDir is the shove's direction: -1 is left, 1 is right.
 	Knockback, KnockbackDir int
+	// Facing is the direction of the player's last horizontal input: -1 is
+	// left, 1 is right. A new player faces right.
+	Facing int
+	// Swing is the player's melee swing. A respawn clears it.
+	Swing Swing
 }
 
 // World is the whole simulation state.
@@ -103,6 +112,14 @@ type World struct {
 	// Defeats counts the times a contact hit took the last of the player's
 	// health and sent them back to the spawn with full health.
 	Defeats int
+	// Attack is the player's melee attack, from the tuning data.
+	Attack AttackBody
+	// Kills counts the monsters the player's attacks defeated. A debug
+	// removal never counts.
+	Kills int
+	// Killed is the index in Monsters of the monster an attack defeated on
+	// the last Step, or -1 when none was. Each defeat shows on one Step only.
+	Killed int
 
 	jumpWasDown bool
 }
@@ -110,7 +127,7 @@ type World struct {
 // New returns a world tuned by t on the map m, with the player standing at the
 // map's spawn and a monster at each of the map's monster markers.
 func New(t tuning.Tuning, m *level.Map) *World {
-	w := &World{Body: NewBody(t.Player), Map: m, HitBy: -1}
+	w := &World{Body: NewBody(t.Player), Attack: NewAttackBody(t.Attack), Map: m, HitBy: -1, Killed: -1}
 	w.Player.HP = w.Body.MaxHP
 	w.spawn()
 	w.Monsters = w.newMonsters(t.Monsters)
@@ -122,12 +139,16 @@ func (w *World) SpawnPoint() (x, y int) {
 	return w.Map.Spawn.X * Unit, w.Map.Spawn.Y * Unit
 }
 
-// spawn puts the player at the spawn, standing still and with no shove. They
-// keep their health and protection.
+// spawn puts the player at the spawn, standing still, facing right, with no
+// shove and no swing. They keep their health and protection. Every monster
+// that chased them roams again.
 func (w *World) spawn() {
 	x, y := w.SpawnPoint()
-	w.Player = Player{X: x, Y: y, HP: w.Player.HP, Protected: w.Player.Protected}
+	w.Player = Player{X: x, Y: y, HP: w.Player.HP, Protected: w.Player.Protected, Facing: 1}
 	w.Player.Grounded = w.supported()
+	for i := range w.Monsters {
+		w.Monsters[i].Chasing = false
+	}
 }
 
 // HP returns the player's current and maximum health in hit points.
@@ -135,13 +156,17 @@ func (w *World) HP() (current, maximum int) {
 	return w.Player.HP, w.Body.MaxHP
 }
 
-// Step runs one tick: the player's protection counts down, the player moves,
-// then the monsters, then a monster is removed if c asks for it, and last a
+// Step runs one tick: the player's protection and swing count down and the
+// swing takes c's attack input, the player moves, then the monsters, which
+// respawn when their time is up, then a monster is removed if c asks for it,
+// then the swing hits or misses on its impact tick, and last a surviving
 // monster touching the player hits them.
 func (w *World) Step(c Command) {
+	w.Killed = -1
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
 	}
+	w.stepSwing(c)
 	w.stepPlayer(c)
 	w.stepMonsters()
 	if c.RemoveNearest {
@@ -149,6 +174,7 @@ func (w *World) Step(c Command) {
 			w.RemoveMonster(i)
 		}
 	}
+	w.resolveSwing()
 	w.contact()
 }
 

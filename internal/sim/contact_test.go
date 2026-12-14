@@ -39,7 +39,7 @@ func arena(t *testing.T, rows ...string) *World {
 }
 
 // addMonster puts a monster of kind that stands still with its center at x
-// and its feet at the player's feet, and returns its index.
+// and its feet at the player's feet, at full health, and returns its index.
 func addMonster(t *testing.T, w *World, kind string, x int) int {
 	t.Helper()
 	tu, err := tuning.Default()
@@ -51,6 +51,7 @@ func addMonster(t *testing.T, w *World, kind string, x int) int {
 		Body:   NewMonsterBody(monsterTuning(tu.Monsters, kind)),
 		MinX:   x, MaxX: x, X: x, Y: w.Player.Y, Dir: 1, startDir: 1,
 	}
+	m.HP = m.Body.MaxHP
 	w.Monsters = append(w.Monsters, m)
 	return len(w.Monsters) - 1
 }
