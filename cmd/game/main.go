@@ -3,6 +3,9 @@
 //
 // The K key is a debug key: it removes the monster nearest the player, which
 // comes back at its marker after its kind's respawn delay.
+//
+// A monster's touch costs the player health and shoves them away; the
+// player's box turns red while the hit protects them.
 package main
 
 import (
@@ -35,6 +38,8 @@ var (
 	backgroundColor = color.Gray{Y: 48}
 	groundColor     = color.Gray{Y: 96}
 	playerColor     = color.Gray{Y: 192}
+	// protectedColor is the player's box while a contact hit protects them.
+	protectedColor = color.RGBA{R: 232, G: 150, B: 150, A: 255}
 	// The monsters' boxes, one color per kind, and the band on the side each
 	// one faces.
 	monsterColors = map[string]color.Color{
@@ -124,8 +129,14 @@ func (g *game) Draw(screen *ebiten.Image) {
 		fillRect(screen, face, facingColor)
 	}
 
+	// The player's box turns red while a contact hit protects them. The
+	// health readout belongs to the HUD; sim.World.HP gives it.
+	pc := color.Color(playerColor)
+	if p.Protected > 0 {
+		pc = protectedColor
+	}
 	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
-	fillRect(screen, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), playerColor)
+	fillRect(screen, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), pc)
 }
 
 // pixels converts a simulation length to the nearest pixel.
