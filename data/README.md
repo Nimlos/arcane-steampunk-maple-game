@@ -13,7 +13,7 @@ where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
 The box playtest's tuning. Every value is a whole number above zero, and an
 unknown or missing key is an error. Speeds are in sub-pixels per tick: a pixel is
 256 sub-pixels, and the game runs 60 ticks a second. Times are in ticks, and
-health and damage in hit points (HP).
+health and damage in hit points (HP), and experience in experience points (XP).
 
 | Key | Meaning |
 |---|---|
@@ -37,6 +37,8 @@ health and damage in hit points (HP).
 | `monsters.<kind>.contact_damage` | How many HP its touch costs the player. |
 | `monsters.<kind>.hp` | A monster's full health, in HP. With `attack.damage`, it sets how many hits defeat the kind. |
 | `monsters.<kind>.chase_speed` | How far a monster of the kind walks in one tick while it chases the player who hit it. |
+| `monsters.<kind>.xp` | How many experience points (XP) the player earns for defeating a monster of the kind with an attack. |
+| `progression.level_1_xp` | How many XP a level-0 player needs to reach level 1. |
 
 A monster roams back and forth along the ground under its marker. It turns at
 a wall, at a ledge, and at its area's edge, so it never falls or leaves its area.
@@ -67,6 +69,20 @@ swing under way.
 
 The balance is provisional: three hits defeat an ordinary monster and eight a
 tough one.
+
+A fresh expedition starts the player at level 0 with no XP and no points. Each
+monster the player's attack defeats pays its kind's `xp` once, on the tick of
+the defeat, before the touch of any monster that survives. A debug removal,
+a monster's touch, a hit that leaves it health, and its respawn pay nothing; a
+respawned monster pays again when it is defeated again. On the tick the XP
+reaches `progression.level_1_xp` the player reaches level 1 and gets 1
+unspent skill point and 5 unspent attribute points, once. Level 1 is the box
+playtest's last level: the XP stops at the threshold, so an overshooting
+defeat and every defeat after level 1 add nothing more. Falls and lethal hits
+send the player back to the spawn with their XP, level, and points.
+
+The balance is provisional: 10 XP an ordinary monster, 25 a tough one, and 30
+for level 1, so the yard's three ordinary monsters are enough.
 
 ## maps/box-expedition.tmj
 

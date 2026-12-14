@@ -14,11 +14,12 @@ import (
 // 22 to 26.
 const attack = `"attack": {"reach_px": 22, "impact_ticks": 23, "hit_recovery_ticks": 25, "miss_recovery_ticks": 24, "damage": 26}`
 
-// monsters is a valid "attack" key and "monsters" key for the inline tuning
-// files, so a test of the player's keys has a whole file.
+// monsters is a valid "attack", "monsters", and "progression" key for the
+// inline tuning files, so a test of the player's keys has a whole file.
 const monsters = attack + `, "monsters": {
-	"ordinary": {"width_px": 6, "height_px": 7, "walk_speed": 8, "turn_pause_ticks": 9, "respawn_ticks": 10, "contact_damage": 16, "hp": 27, "chase_speed": 28},
-	"tough": {"width_px": 11, "height_px": 12, "walk_speed": 13, "turn_pause_ticks": 14, "respawn_ticks": 15, "contact_damage": 17, "hp": 29, "chase_speed": 30}}`
+	"ordinary": {"width_px": 6, "height_px": 7, "walk_speed": 8, "turn_pause_ticks": 9, "respawn_ticks": 10, "contact_damage": 16, "hp": 27, "chase_speed": 28, "xp": 31},
+	"tough": {"width_px": 11, "height_px": 12, "walk_speed": 13, "turn_pause_ticks": 14, "respawn_ticks": 15, "contact_damage": 17, "hp": 29, "chase_speed": 30, "xp": 32}},
+	"progression": {"level_1_xp": 33}`
 
 // player is a valid "player" key for the inline tuning files, with the values
 // 1 to 5 for the movement and 18 to 21 for health and contact.
@@ -31,9 +32,11 @@ var customPlayer = Player{WidthPx: 1, HeightPx: 2, WalkSpeed: 3, JumpSpeed: 4, G
 var customAttack = Attack{ReachPx: 22, ImpactTicks: 23, HitRecoveryTicks: 25, MissRecoveryTicks: 24, Damage: 26}
 
 var customMonsters = Monsters{
-	Ordinary: Monster{WidthPx: 6, HeightPx: 7, WalkSpeed: 8, TurnPauseTicks: 9, RespawnTicks: 10, ContactDamage: 16, HP: 27, ChaseSpeed: 28},
-	Tough:    Monster{WidthPx: 11, HeightPx: 12, WalkSpeed: 13, TurnPauseTicks: 14, RespawnTicks: 15, ContactDamage: 17, HP: 29, ChaseSpeed: 30},
+	Ordinary: Monster{WidthPx: 6, HeightPx: 7, WalkSpeed: 8, TurnPauseTicks: 9, RespawnTicks: 10, ContactDamage: 16, HP: 27, ChaseSpeed: 28, XP: 31},
+	Tough:    Monster{WidthPx: 11, HeightPx: 12, WalkSpeed: 13, TurnPauseTicks: 14, RespawnTicks: 15, ContactDamage: 17, HP: 29, ChaseSpeed: 30, XP: 32},
 }
+
+var customProgression = Progression{Level1XP: 33}
 
 func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	got, err := Default()
@@ -45,9 +48,10 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 			MaxHP: 100, ProtectionTicks: 60, KnockbackSpeed: 384, KnockbackTicks: 12},
 		Attack: Attack{ReachPx: 24, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10},
 		Monsters: Monsters{
-			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300, ContactDamage: 10, HP: 30, ChaseSpeed: 256},
-			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600, ContactDamage: 25, HP: 80, ChaseSpeed: 320},
+			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300, ContactDamage: 10, HP: 30, ChaseSpeed: 256, XP: 10},
+			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600, ContactDamage: 25, HP: 80, ChaseSpeed: 320, XP: 25},
 		},
+		Progression: Progression{Level1XP: 30},
 	}
 	if got != want {
 		t.Errorf("Default() = %+v, want %+v", got, want)
@@ -67,6 +71,9 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	}
 	if got.Monsters != customMonsters {
 		t.Errorf("Load() = %+v, want %+v", got.Monsters, customMonsters)
+	}
+	if got.Progression != customProgression {
+		t.Errorf("Load() = %+v, want %+v", got.Progression, customProgression)
 	}
 }
 
@@ -116,6 +123,13 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"zero protection", `{"player": {` + strings.Replace(valid, `"protection_ticks": 60`, `"protection_ticks": 0`, 1) + `}, ` + monsters + `}`, "player.protection_ticks: is 0"},
 		{"zero knockback speed", `{"player": {` + strings.Replace(valid, `"knockback_speed": 384`, `"knockback_speed": 0`, 1) + `}, ` + monsters + `}`, "player.knockback_speed: is 0"},
 		{"missing knockback ticks", `{"player": {` + strings.Replace(valid, `, "knockback_ticks": 12`, ``, 1) + `}, ` + monsters + `}`, "player.knockback_ticks: is 0"},
+		{"missing ordinary xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "xp": 31`, ``, 1) + `}`, "monsters.ordinary.xp: is 0"},
+		{"negative tough xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"xp": 32`, `"xp": -4`, 1) + `}`, "monsters.tough.xp: is -4"},
+		{"missing progression", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `,
+	"progression": {"level_1_xp": 33}`, ``, 1) + `}`, "progression.level_1_xp: is 0"},
+		{"zero level 1 xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"level_1_xp": 33`, `"level_1_xp": 0`, 1) + `}`, "progression.level_1_xp: is 0"},
+		{"fractional xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"xp": 31`, `"xp": 2.5`, 1) + `}`, "line "},
+		{"unknown progression key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"level_1_xp": 33`, `"level_1_xp": 33, "level_2_xp": 90`, 1) + `}`, `unknown field "level_2_xp"`},
 		{"zero monster value", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"turn_pause_ticks": 14`, `"turn_pause_ticks": 0`, 1) + `}`, "monsters.tough.turn_pause_ticks: is 0"},
 	}
 	for _, tt := range tests {
