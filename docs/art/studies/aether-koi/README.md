@@ -1,92 +1,79 @@
-# Aether koi — issue 68
+# Aether koi ferry — graceful swim
 
-Approved study, pass 2 · [koi.lua](koi.lua) and
-[koi.png](koi.png). Native canvas **160×80**, occupied bounds x10–154,
-y7–69 (**145×63**). Transparent background, one frame, no environment.
+Deliverables: [koi.lua](koi.lua), [koi.png](koi.png).
 
-## Reproduce and inspect
+| Playback | Value |
+| --- | --- |
+| Tag | `Koi`, frames 1–36 |
+| Timing | 100 ms each; 3.6 seconds per loop |
+| Native frame | 160×80, transparent, right-facing |
+| PNG | 5760×80 horizontal strip, chronological left to right |
+| Occupied bounds over cycle | x5–154, y5–74; no clipping |
+| Translation | One-pixel vertical lift; horizontal travel belongs to the host |
 
-From the main checkout with the art environment installed, run
+## Motion and anchors
+
+The approved pass-2 drawing and study-local RGBA palette are retained.
+Frame one preserves its pixels. A shared drawing function renders every pose
+from the original geometry; there is no image warp or accumulated transform.
+
+- **Tail:** fixed peduncle at x43–44, y38–44. Flex increases toward the forked
+  tips near (10,19) and (12,58), with delayed tips and different lobe response.
+- **Dorsal:** its attachment remains fixed at y25 and below. Curved membrane,
+  brass edge, rays and reflections bend together above that attachment.
+- **Near pectoral:** root at (111,47)–(125,50) remains fixed. The long tip
+  near (82,69) follows a later, broader sweep.
+- **Far ventral:** attachment around (91,48)–(111,50); quieter, earlier sweep
+  toward (66,65).
+- All anchors and the complete saloon share the same rigid ±1 px lift.
+  Passengers, glazing, ribs and fittings retain their registration.
+- A short violet glint travels aft along the existing belly conduit.
+  Three tiny motes drift behind the tail with staggered fade envelopes.
+  Effects fade out at the loop boundary; frame one gains no new pixels.
+
+All curves use continuous periodic, rest-subtracted sine functions, evaluated
+before sampling to the pixel grid. The last pose is followed by frame one;
+there is no duplicated endpoint or pause. `arcane.curves`, `arcane.lighting`
+and `arcane.motion` are reused without library changes.
+
+## Visual review
+
+Compared with the attached `meridian-sunset-v2.png` and the approved still:
+the forked fish silhouette and translucent sails survive throughout the cycle;
+the curved brass saloon and all four travellers stay intact; the existing
+violet propulsion line now carries a restrained travelling glint. The golden
+body, coat and hat informed the material check: the approved warm brass,
+upper-left highlights and violet shadows remain unchanged.
+
+Compared with the previous static study, this adds fin articulation, tail
+undulation and gentle lift without redesigning the ferry. Inspected every
+rendered pose at 1× and 65% (104×52) on muted sunset, plus representative
+poses on a dark background, including frames 34–36 → 1. Tail and pectoral
+sweeps remain readable at 65%;
+fine rays and individual passenger features merge at that scale. The
+approved cabin remains denser and the fin contours coarser than the target.
+Native pixel rounding makes the one-pixel lift discrete. Motes are deliberately
+faint; they are secondary to the silhouette. Host gallery playback remains
+the final motion review.
+
+## Verification
+
+Using the launcher-supplied art command:
 
 ```text
-.venv/bin/python tools/art/art.py study docs/art/studies/aether-koi/koi.lua
-.venv/bin/python tools/art/art.py lint
+study docs/art/studies/aether-koi/koi.lua
+lint
 ```
 
-## Pass 2 — light and glass
+- Study rendered successfully; lint passed: **4 assets, 15 studies**.
+- Original static drawing reconstructed in memory by removing motion wrappers:
+  **zero changed palette pixels** in each original phase-zero cel
+  (`localized light`, `ferry`, `near fin`); the added effect cel is empty.
+- Cabin region x61–123, y32–45: **zero changed ferry-layer pixels** in all
+  36 frames after accounting for vertical lift.
+- Seeds **1** and **9187** produce identical complete sprite data.
+- Confirmed one `Koi` tag, 36 frames, 100 ms durations, transparent margins.
+  Loop-seam change is 260 pixels, within the ordinary unshifted transition
+  range of 174–509; larger whole-frame differences occur only on lift steps.
 
-This revision reconstructs the interrupted artist run from logged edits.
-The final lower-fin falloff adjustment was recreated. The PNG checksum
-differs from the interrupted run. The bounds, alpha histogram totals and
-sampled face and glass opacities match its report. Seeds 1 and 9187 render
-identical pixels. The approved version uses the shared arcane.curves and arcane.lighting modules.
-
-The study extends a local copy of the palette with RGBA entries. The
-shared palette and art lock stay unchanged. A rear light layer follows
-the lift conduit, the hull carries the cabin and the near fin overlays it.
-The new PNG has 2,095 partially transparent pixels across 53 intermediate
-alpha values, 2,508 opaque pixels and 8,197 clear pixels. The dorsal membrane
-at (65,13) has alpha 56, the head glazing at (137,39) has alpha 128 and
-all four sampled passenger faces remain opaque.
-
-On sunset pink the glass lets the sky through and reflected light ties
-the lower brass fittings to the violet conduit. The first version has
-stronger contrast along the tail and fin tips. Check both versions at
-1× against light and dark scenery before settling the edge treatment.
-The cabin is still relatively solid so all four occupants remain legible.
-
-## First pass observations
-
-Inspected the actual PNG at 1× and 5× nearest-neighbour enlargement. Compared
-at native scale with the ferry in `baseline-67.png` (x270–399, y85–134), and
-with an inspection-only reduced crop of `meridian-sunset-v2.png`. Read the full
-attached target and both approved concept PNGs before drawing. Inspection
-images are disposable and are not deliverables.
-
-### Visual review of pass 1
-
-| Target cue | Native-scale result and simplification |
-| --- | --- |
-| Graceful whole-koi anatomy | Narrow tail joint, forked swept tail, rounded shoulder, small mouth, barbel, tall recurved dorsal sail and long lower fins. The silhouette is more curved and extended than #67's angular, shallow ferry. Ray intersections remain coarser than the sunset target. |
-| Luminous glass and curved brass ribs | Seven individually curved ribs wrap a continuous warm saloon. Pale slanted reflections cross violet upper glass; darker lower glass and warm brass undersides establish volume. Four tiny occupants, pendant lights and a rear parcel remain visible. Reflections and the cabin imply glass; it does not transmit the background. |
-| Violet propulsion and delicate luminous fins | Exposed dark-purple caudal pipe, metal clamps, circular lift fitting, illuminated belly line and restrained tail wake connect the machinery. Fine rays and pale edges describe violet membranes. The locked palette produces lavender/ivory accents, with a small cyan-white wake, rather than the target's saturated violet bloom. |
-
-Compared directly with `assets/concept/sky-fish-passage/render.png`, this keeps
-the continuous curved glazing, visible travellers, whole-fish profile and exposed
-lower pipe. It exchanges that reference's blue glass and broad cream fins for
-the sunset target's violet glass and fine gold framing. The seating, parcels,
-overhead lamps and liquid-mana fitting borrow functional cues from
-`assets/concept/sky-fish-interior/render.png`; the interior's detailed reservoir
-and plumbing are compressed to a few pixels.
-
-Material review: brass uses narrow ivory/gold upper-left highlights, ochre faces
-and brown undersides; glass uses larger violet facets and aligned reflections;
-the cabin uses warm peach light over a dark floor. These share the golden body,
-coat and hat's palette ramps and pixel outlines. The ferry deliberately carries
-more detail than those character assets. Dark outside contours are selectively
-overlaid by lit fin and brass edges.
-
-Internal refinement after the first render: passenger heads at x71,84,97,111
-were occluded by ribs. Moving the figures four pixels left into the clear bays
-restored four readable silhouettes. Added lower glass reflections at x75–107,
-y42–46 and head reflections at x130–146, y31–45. Re-rendered and inspected both
-scales before linting. The final image has stronger light, material separation
-and rounded framing than #67; its cabin still reads more like a cutaway than
-clear curved glass. Fin membranes are opaque palette colours, not true partial
-alpha. The target's fine filigree, soft glow and nuanced translucency remain
-beyond this native-scale treatment. These are review limitations, not a claim
-of visual approval.
-
-## Techniques and gallery
-
-Hand-authored cubic curves are sampled deterministically and rounded to the
-native pixel grid. Filled curved contours establish the hull and fins; layered
-facets, paired rib strokes, short reflection clusters and a reused passenger
-function supply the detail. No concept pixels enter the Lua or delivered PNG.
-
-The existing offline gallery discovers PNGs recursively in `docs/art/studies`.
-Its actual `gallery.entry` loader successfully loaded this Lua/PNG pair:
-
-| Group | Tag | Frames | Duration | Native size |
-| --- | --- | --- | --- | --- |
-| Studies | Koi | 1–1 | 1800 ms, static hold | 160×80 |
+Only this Lua, its regenerated PNG and this README are deliverables.

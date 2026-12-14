@@ -1,5 +1,7 @@
--- Aether koi ferry. Original side elevation, 160x80, one static study frame.
--- Pass 2: study-only RGBA palette. The shared art lock is untouched.
+-- Aether koi ferry. Original side elevation, 160x80, 36 x 100 ms swim.
+-- The approved still is phase zero. Only fin control geometry flexes;
+-- saloon, passengers and machinery share a single rigid vertical lift.
+-- Approved pass-2 study-only RGBA palette. The shared art lock is untouched.
 -- Copy entries, then extend only this sprite.
 local palette={}
 for _,v in ipairs(require('palette')) do palette[#palette+1]={v[1],v[2]} end
@@ -16,15 +18,61 @@ for _,v in ipairs({
   {'metal_indigo','#39304EFF'}, {'sun_glint','#FFE2AFFF'}
 }) do palette[#palette+1]=v end
 local s = px.sprite{w=160,h=80,palette=palette}
-local c = s:cel('localized light',1)
-s:duration(1,1800)
-s:tag('Koi',1,1)
+local c
+local phase, appendage = 0, nil
 local curves=require("arcane.curves")
 local lighting=require("arcane.lighting")
+local motion=require("arcane.motion")
 local bez=curves.cubic
-local function curve(a,b,d,e,col) c:path(bez(a,b,d,e),col,false) end
+local tau=2*math.pi
+local function clamp(v) return math.max(0,math.min(1,v)) end
+-- Move authored control points BEFORE sampling curves, never image pixels.
+-- Rest-subtracted waves preserve every original coordinate at phase zero.
+local function posed(q)
+  if not appendage or phase==0 then return q end
+  local x,y=q[1],q[2]
+  local function wave(lag)
+    return math.sin(tau*phase-lag)+math.sin(lag)
+  end
+  local w,dx,dy
+  if appendage=='tail' then
+    w=clamp((43-x)/33)
+    dx=1.8*w*wave(.35+.8*w)
+    dy=4.2*w^1.3*wave(1.05*w)
+    -- The two lobes breathe differently, while the peduncle stays fixed.
+    dy=dy+.65*w*((y-41)/22)*math.sin(2*tau*phase)
+  elseif appendage=='dorsal' then
+    w=clamp((25-y)/20)
+    dx=3.0*w*wave(.4+.9*w)
+    dy=2.0*w*wave(.15+.65*w)
+  elseif appendage=='near' then
+    w=clamp((y-50)/19)
+    dx=3.8*w*wave(.85+.9*w)
+    dy=2.4*w*wave(.65+.8*w)
+  else -- Far ventral: quieter, earlier response than the near pectoral.
+    w=clamp((y-50)/15)
+    dx=2.5*w*wave(.2+.7*w)
+    dy=2.0*w*wave(.1+.65*w)
+  end
+  return {x+dx,y+dy}
+end
+local function curve(a,b,d,e,col)
+  c:path(bez(posed(a),posed(b),posed(d),posed(e)),col,false)
+end
+local function detail(points,col)
+  local p={}
+  for _,q in ipairs(points) do
+    local v=posed(q)
+    p[#p+1]={math.floor(v[1]+.5),math.floor(v[2]+.5)}
+  end
+  c:path(p,col,false)
+end
 local function shape(segments,col)
-  local p=curves.contour(segments)
+  local controls={}
+  for _,seg in ipairs(segments) do
+    controls[#controls+1]={posed(seg[1]),posed(seg[2]),posed(seg[3]),posed(seg[4])}
+  end
+  local p=curves.contour(controls)
   c:poly(p,col)
   return p
 end
@@ -52,15 +100,20 @@ end
 
 -- Tight coloured falloff follows only the propulsion path, never the silhouette.
 local function falloff(a,b,d,e)
-  local pts=bez(a,b,d,e)
+  local pts=bez(posed(a),posed(b),posed(d),posed(e))
   lighting.glow(c,pts,{{3,"halo_outer"},{1.6,"halo_inner"}})
 end
+local function draw(frame,t)
+phase,appendage=t,nil
+c = s:cel('localized light',frame)
 falloff({20,43},{34,40},{43,40},{61,44})
 falloff({56,48},{82,54},{104,53},{123,48})
+appendage='near'
 falloff({112,50},{108,58},{97,65},{95,62})
-c = s:cel('ferry',1)
+c = s:cel('ferry',frame)
 
 -- Far ventral sail: swept backwards, behind the hull.
+appendage='far'
 fin({{{91,48},{86,57},{78,62},{66,65}},
      {{66,65},{84,68},{105,60},{111,49}},
      {{111,49},{104,48},{98,48},{91,48}}},
@@ -69,6 +122,7 @@ fin({{{91,48},{86,57},{78,62},{66,65}},
 curve({68,64},{83,65},{104,58},{110,50},'brass_l')
 
 -- Tall, recurved dorsal fin. Ray spacing increases toward the trailing edge.
+appendage='dorsal'
 fin({{{62,29},{64,20},{58,12},{51,10}},
      {{51,10},{73,3},{104,7},{116,26}},
      {{116,26},{98,23},{80,25},{62,29}}},
@@ -81,10 +135,11 @@ curve({58,11},{73,7},{85,10},{91,12},'linen_l')
 curve({63,25},{80,19},{102,20},{113,24},'fin_fold')
 curve({61,20},{72,16},{91,16},{105,20},'glass_flash')
 curve({67,23},{80,20},{96,20},{108,22},'glass_sunset')
-c:path({{73,12},{75,14},{76,14}},'rune_l')
-c:path({{95,17},{98,18},{99,20}},'linen_l')
+detail({{73,12},{75,14},{76,14}},'rune_l')
+detail({{95,17},{98,18},{99,20}},'linen_l')
 
 -- Forked tail: two lobes bend back from the narrow caudal peduncle.
+appendage='tail'
 fin({{{44,38},{32,36},{26,20},{10,19}},
      {{10,19},{17,23},{18,32},{24,37}},
      {{24,37},{30,42},{29,45},{12,58}},
@@ -101,6 +156,7 @@ curve({18,54},{28,48},{31,43},{43,42},'linen_l')
 curve({30,39},{34,40},{37,41},{44,41},'energy_light')
 
 -- Full koi body; the round shoulder narrows gradually into a small tail joint.
+appendage=nil
 local hull={{{41,38},{62,30},{65,22},{99,23}},
  {{99,23},{120,22},{140,28},{151,39}},
  {{151,39},{147,46},{128,53},{108,55}},
@@ -245,7 +301,8 @@ c:ellipse(121,48,2,2,'coat_d',true)
 c:line(120,47,121,46,'energy_core'); c:px(122,49,'energy_light')
 curve({120,50},{115,54},{102,54},{96,55},'energy_violet')
 
-c = s:cel('near fin',1)
+c = s:cel('near fin',frame)
+appendage='near'
 -- Near pectoral fin: a long taper, with visible membrane between fine rays.
 fin({{{111,47},{101,52},{100,62},{82,69}},
      {{82,69},{101,69},{120,60},{125,50}},
@@ -266,7 +323,45 @@ curve({115,50},{111,55},{108,58},{105,60},'energy_core')
 c:px(111,49,'energy_light')
 
 -- A restrained attached energy wake: fine filaments, not a particle cloud.
+appendage=nil
 curve({41,41},{32,42},{23,45},{19,43},'energy_violet')
 curve({36,41},{29,41},{25,44},{22,43},'energy_core')
 c:line(16,44,17,44,'fin_edge')
+
+-- A short glint travels aft along the existing belly propulsion line.
+-- Fade at both ends makes the periodic wrap invisible, including frame one.
+c=s:cel('travelling aether',frame)
+local strength=motion.pulse(t)
+if strength>.025 then
+  local route=bez({127,46},{106,51},{82,52},{59,48},96)
+  local at=1+math.floor(t*96)
+  for j=-2,2 do
+    local q=route[math.max(1,math.min(#route,at+j))]
+    local col='halo_inner'
+    if strength>.28 then col='energy_violet' end
+    if j==0 and strength>.65 then col='energy_light' end
+    c:px(q[1],q[2],col)
+  end
+end
+-- Three one-pixel motes: slow drift, staggered lives, transparent births/deaths.
+for i=0,2 do
+  local x,y,fade=motion.particle(t+i/3,18,40+i*3,-14,2-i,1)
+  fade=fade*strength
+  if fade>.10 then
+    local col=fade>.58 and 'fin_edge' or (fade>.28 and 'halo_inner' or 'halo_outer')
+    c:px(x,y,col)
+  end
+end
+-- Integer translation keeps all cabin pixels and attached roots registered.
+local lift=motion.bob(t,1)
+for _,name in ipairs({'localized light','ferry','near fin','travelling aether'}) do
+  s:cel(name,frame):shift(0,lift)
+end
+end
+
+for frame=1,36 do
+  draw(frame,motion.phase(frame,36))
+  s:duration(frame,100)
+end
+s:tag('Koi',1,36)
 return s
