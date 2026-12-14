@@ -4,3 +4,4 @@ spikes/*/previews/
 /.worktrees/
 /assets/**/preview.png
 __pycache__/
+/factory/study-runs.jsonl

@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Run one isolated study from the main checkout and retain per-run metrics."""
+import argparse
+import json
+import sys
+import tempfile
+from dataclasses import replace
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from factorykit import config, workers
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("worktree", type=Path)
+    parser.add_argument("brief", type=Path)
+    parser.add_argument("--effort", choices=config.EFFORTS, default="high")
+    args = parser.parse_args()
+    tree = args.worktree.resolve()
+    if not (tree / ".git").is_file() or tree == config.REPO:
+        parser.error("Choose a separate Git worktree for the study.")
+    role = replace(config.role(config.load(), "artist"), effort=args.effort)
+    folder = Path(tempfile.mkdtemp(prefix="artist-study-"))
+    brief = folder / "issue.md"
+    brief.write_text(args.brief.read_text())
+    print(f"Study logs and metrics in {folder}", flush=True)
+    result = workers.run_worker(role, "implement", tree, folder, {}, [brief],
+                                folder / "implement.md")
+    row = json.loads((folder / "runs.jsonl").read_text())
+    row["study_worktree"] = tree.name
+    summary = json.dumps(row)
+    print(summary)
+    with (config.FACTORY / "study-runs.jsonl").open("a") as history:
+        history.write(summary + "\n")
+    return 0 if result.verdict == "DONE" and result.exit_code == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

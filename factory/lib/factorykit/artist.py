@@ -206,6 +206,7 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
     if ROLES.get(role.name) != kind:
         raise ValueError("Codex is restricted to the three artist roles")
     main = config.REPO
+    stdout = ""  # Preserve usage even if delivery fails after the CLI exits.
     try:
         with tempfile.TemporaryDirectory(prefix="factory-art-") as tmp:
             root = Path(tmp).resolve() / "studio"
@@ -254,4 +255,4 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         verdict = "BLOCKED" if kind == "implement" else "NEEDS-HUMAN"
         result.write_text(f"{verdict}: artist launcher: {exc}\n")
-        return 1, "", str(exc)
+        return 1, stdout, str(exc)

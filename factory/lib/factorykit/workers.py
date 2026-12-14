@@ -332,7 +332,8 @@ def run_worker(
     }
     retry_at = None
     if role.runtime == "codex":
-        usage, limit = codex_usage.events(stdout)
+        usage, limit, renders = codex_usage.events(stdout)
+        run["render_iterations"] = renders
         run["usage"] = usage or None
         if code != 0 and limit:
             retry_at = codex_usage.retry_at(limit, time.time())

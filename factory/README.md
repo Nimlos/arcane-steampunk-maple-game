@@ -72,9 +72,20 @@ medium effort. Luna verifies acceptance criteria at low effort. The latter two
 receive file names and image dimensions. They can inspect changes.diff on
 demand. A passing gate already compares two renders and the submitted PNG.
 
-Each card's runs.jsonl records reported input, cached input, output and reasoning
-tokens. Cached tokens are part of input. Missing usage is unknown. These counters
-do not measure the percentage of a subscription window used.
+Each artist invocation appends a row to the card's `runs.jsonl`. For
+[direct studies](../docs/art/studies/README.md), `bin/artist-study` prints
+the same row with the worktree name and appends it to the local, gitignored
+`factory/study-runs.jsonl`. Full logs stay in a private temporary directory.
+
+- Compare `model`, `effort`, `seconds`, `verdict` and `exit_code` across similar briefs.
+- `usage` includes reported input, cached input, output and reasoning tokens.
+  Uncached input equals input minus cached input when both are available.
+  Reasoning is included in output. Missing usage is unknown, especially after
+  interruptions. These counters cannot measure subscription percentage.
+- `render_iterations` counts visible `rendered` lines from completed Codex
+  commands invoking `art.py study` or `art.py render`. This is an estimate.
+  Hidden output and custom scripts can hide renders. Repeated renders count
+  even if the image is unchanged. This field is for comparison only.
 
 When Codex reports a usage limit, the PM holds artist work until a minute after
 the CLI's local reset time, or for 30 minutes if the message gives no usable
