@@ -24,6 +24,9 @@ type MonsterBody struct {
 	MaxHP int
 	// ChaseSpeed is how far it walks in one tick while it chases the player.
 	ChaseSpeed int
+	// XP is the experience points the player earns for defeating it with an
+	// attack.
+	XP int
 }
 
 // NewMonsterBody converts a monster kind's tuning to simulation units.
@@ -38,6 +41,7 @@ func NewMonsterBody(m tuning.Monster) MonsterBody {
 		ContactDamage: m.ContactDamage,
 		MaxHP:         m.HP,
 		ChaseSpeed:    m.ChaseSpeed,
+		XP:            m.XP,
 	}
 }
 
