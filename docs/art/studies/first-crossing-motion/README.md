@@ -3,7 +3,7 @@
 Direct animation of frame **4**, **First crossing**, in
 `docs/art/studies/meridian-traveller/traveller.lua` and `traveller.png`.
 The companion `moth.lua` and `moth.png` are a separate enemy study.
-The traveller PNG is one transparent **6848×64** horizontal strip of **107 64×64** frames.
+The traveller PNG is one transparent **7872×64** horizontal strip of **123 64×64** frames.
 Right facing throughout; stationary local anchor **(32,56)**; y55 is the last
 occupied foot row. No scenery, weapon or added equipment.
 
@@ -25,10 +25,33 @@ Ranges are one-based and inclusive. Idle, Walk and Run loop. Play StartJump, Jum
 | Hurt | 85–94 | 33, 34, 50, 50, 33, 50, 50, 67, 66, 67 ms | 500 ms | Host applies shove |
 | Guard | 95–99 | 100 ms | 500 ms | Idle expression study |
 | Splatter | 100–107 | 50 ms | 400 ms | Optional contact overlay |
+| HeavyStrike | 108–123 | See Lua timing table | 800 ms | Stationary |
 
 Host walking speed is 42.857142857 px/s. Walk contains two six-frame steps,
 18 px per step. Do not duplicate the endpoint or pause at a tag boundary.
-The Lua supplies all frame durations and all twelve tags for offline gallery playback.
+The Lua supplies all frame durations and all thirteen tags for offline gallery playback.
+
+## Heavy Strike study 5
+
+The traveller gathers aether around a closed fist and sinks into a crouch.
+The uppercut connects on pose 7 and reaches overhead on poses 9–10.
+The arm lowers as the cape settles. The hips travel six
+pixels from the crouch to full extension. The front toe stays planted
+at x46 as the rear boot lifts, then the knees absorb the return. The same Lantern Moth stands in for both strikes. The preview
+uses upward recoil to show the uppercut. Attack speed, recoil and
+timing are visual proposals. This study leaves game damage and physics unchanged.
+
+| Action | First contact | Duration |
+| --- | --- | --- |
+| BasicAttack | Pose 5 at 150 ms | 500 ms |
+| HeavyStrike | Pose 7 at 300 ms | 800 ms |
+
+Render `heavy-aether.lua` as a separate strip of fourteen 96×96 frames.
+Place its top left 16 pixels above and left of the traveller canvas.
+Play Charge (1–6) with poses 1–6, even on a miss. On contact, play Burst
+(7–14) with poses 7–14, centred at local (53,23) on the traveller canvas.
+Leave the last two recovery poses clear. The preview pauses for 450 ms
+between repetitions. The traveller returns to the first idle pose.
 
 ## Contact reaction study 3
 
@@ -40,8 +63,8 @@ the traveller's Impact timing. Its pursuit path and remaining health are
 illustrative. This is a flying stand-in for reviewing a chest-height hit.
 
 Play Hurt once when the traveller takes contact damage from the right.
-She pulls her shoulders back, lifts her front boot and catches her weight.
-The scene applies ordinary contact damage (10 of 100 HP) and moves her
+The traveller recoils, lifts the front boot and regains balance.
+The scene applies ordinary contact damage (10 of 100 HP) and moves the traveller
 back 1.5 px per tick for 12 ticks, matching the current no-input simulation
 on level ground. The last 300 ms show recovery in place. The clip does
 not define a movement lock or the duration of contact protection.
@@ -170,8 +193,9 @@ Knees, shins, heels, sleeves and forearms are rebuilt as tapered polygons in
 each pose. No image warping or whole-character shifting is used. The far leg
 has darker trousers and boots; arm swing opposes its corresponding leg.
 The torso drops one pixel in phases 2 and 8 and rises one pixel in phases 5–6 and 11–12. The root stays fixed.
-The walking arm swings in front of the satchel and vial, under the collar.
-Idle uses an offset far knee and relaxed arms; both boot drawings remain
+The near arm stays in front of the satchel and vial, under the collar,
+including the final recovery pose and the entire idle loop.
+Idle keeps the rear knee at (31,40), ahead of the hip-to-ankle line, with relaxed arms. Both boot drawings remain
 pixel-identical in all 24 frames. Breathing compresses the upper body by one
 pixel. The hem and ponytail bob independently of the chest, one frame apart. The cape tip drifts two pixels either side of its rest position.
 While walking, the upper fold follows the shoulder by one frame, the middle
