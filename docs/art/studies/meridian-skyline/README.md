@@ -47,5 +47,9 @@ Six sampled viaduct interiors are transparent. No sky, sun, hills, characters,
 canopy, train, koi, railing, platform or luggage is drawn. Nothing extends below
 y147. Render matching and determinism are checked by lint.
 
-Final lint: **passed (4 assets, 15 studies)**. Offline **Skyline** playback and
-the actual host composite remain assigned to the factory; no browser/gallery used.
+## Scene review
+
+The offline gallery and art lint passed. Two seed renders matched the saved
+PNG byte for byte. The city covers the full camera slider range behind the
+station. At camera zero the lamps clear the clock face, and hiding the city
+restores the previous platform scene exactly.

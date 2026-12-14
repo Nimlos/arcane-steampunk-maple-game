@@ -11,6 +11,11 @@
       "x": 0, "y": 0, "parallax": 0
     },
     {
+      "id": "City and clock tower",
+      "image": "docs/art/studies/meridian-skyline/skyline.png",
+      "x": -16, "y": 0, "parallax": 25
+    },
+    {
       "id": "Aether koi",
       "image": "docs/art/studies/aether-koi/koi.png",
       "x": 107, "y": 28, "scale": 65, "opacity": 78, "parallax": 35
