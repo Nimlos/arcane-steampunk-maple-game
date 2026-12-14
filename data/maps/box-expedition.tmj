@@ -97,6 +97,11 @@
        "name": "area",
        "type": "string",
        "value": "yard"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,
@@ -116,6 +121,11 @@
        "name": "area",
        "type": "string",
        "value": "yard"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,
@@ -135,6 +145,11 @@
        "name": "area",
        "type": "string",
        "value": "yard"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,
@@ -154,6 +169,11 @@
        "name": "area",
        "type": "string",
        "value": "pipe"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "tough"
       }
      ],
      "rotation": 0,
@@ -173,6 +193,11 @@
        "name": "area",
        "type": "string",
        "value": "spring"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,
@@ -192,6 +217,11 @@
        "name": "area",
        "type": "string",
        "value": "spring"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,
@@ -211,6 +241,11 @@
        "name": "area",
        "type": "string",
        "value": "spring"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,
@@ -230,6 +265,11 @@
        "name": "area",
        "type": "string",
        "value": "spring"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "ordinary"
       }
      ],
      "rotation": 0,

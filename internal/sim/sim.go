@@ -44,6 +44,10 @@ type Command struct {
 	// Jump reports whether the jump button is down. A jump starts on the tick
 	// it goes down, so holding it changes nothing.
 	Jump bool
+	// RemoveNearest removes the present monster nearest the player at the end
+	// of the tick, as RemoveMonster does. It is a debug stand-in for defeating
+	// a monster until attacks exist, and acts on every tick it is set.
+	RemoveNearest bool
 }
 
 // Player is the state of the player's body.
@@ -65,15 +69,18 @@ type World struct {
 	Map *level.Map
 	// Respawns counts the times the player fell off the map and started again.
 	Respawns int
+	// Monsters are the map's monsters, one per marker in the map's order.
+	Monsters []Monster
 
 	jumpWasDown bool
 }
 
 // New returns a world tuned by t on the map m, with the player standing at the
-// map's spawn.
+// map's spawn and a monster at each of the map's monster markers.
 func New(t tuning.Tuning, m *level.Map) *World {
 	w := &World{Body: NewBody(t.Player), Map: m}
 	w.spawn()
+	w.Monsters = w.newMonsters(t.Monsters)
 	return w
 }
 
@@ -88,8 +95,19 @@ func (w *World) spawn() {
 	w.Player.Grounded = w.supported()
 }
 
-// Step runs one tick.
+// Step runs one tick: the player moves, then the monsters, then a monster is
+// removed if c asks for it.
 func (w *World) Step(c Command) {
+	w.stepPlayer(c)
+	w.stepMonsters()
+	if c.RemoveNearest {
+		if i, ok := w.NearestMonster(); ok {
+			w.RemoveMonster(i)
+		}
+	}
+}
+
+func (w *World) stepPlayer(c Command) {
 	jumpPressed := c.Jump && !w.jumpWasDown
 	w.jumpWasDown = c.Jump
 

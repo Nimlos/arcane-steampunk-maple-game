@@ -145,11 +145,17 @@ func TestTerrainStopsThePlayer(t *testing.T) {
 	}
 }
 
+// customMonsters is the "monsters" key of the custom tuning files the tests
+// parse: values unlike the committed ones, so a test sees where each comes from.
+const customMonsters = `"monsters": {
+	"ordinary": {"width_px": 10, "height_px": 8, "walk_speed": 100, "turn_pause_ticks": 5, "respawn_ticks": 50},
+	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70}}`
+
 // TestPlayableUsesTuningFromJSON checks that every value the simulation moves
 // the player with comes from the tuning JSON.
 func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	tu, err := tuning.Parse("custom.json", []byte(`{"player": {
-		"width_px": 10, "height_px": 30, "walk_speed": 300, "jump_speed": 1000, "gravity": 100}}`))
+		"width_px": 10, "height_px": 30, "walk_speed": 300, "jump_speed": 1000, "gravity": 100}, `+customMonsters+`}`))
 	if err != nil {
 		t.Fatal(err)
 	}

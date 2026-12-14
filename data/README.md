@@ -20,6 +20,13 @@ unknown or missing key is an error. Speeds are in sub-pixels per tick: a pixel i
 | `player.walk_speed` | How far the player walks in one tick. |
 | `player.jump_speed` | The player's upward speed when a jump starts. Keep it a multiple of `gravity` so a jump lands on the tick it reaches the ground. |
 | `player.gravity` | The downward speed an airborne player gains each tick. |
+| `monsters.<kind>.width_px`, `monsters.<kind>.height_px` | A monster kind's box, in pixels. The kinds are `ordinary` and `tough`. |
+| `monsters.<kind>.walk_speed` | How far a monster of the kind walks in one tick. |
+| `monsters.<kind>.turn_pause_ticks` | How many ticks it stands at each end of its patrol before it walks back. |
+| `monsters.<kind>.respawn_ticks` | How many ticks a removed monster stays away before it comes back at its marker. |
+
+A monster roams back and forth along the ground under its marker. It turns at
+a wall, at a ledge, and at its area's edge, so it never falls or leaves its area.
 
 ## maps/box-expedition.tmj
 
@@ -40,7 +47,7 @@ ignores the tileset: any tile on the terrain layer is solid.
 |---|---|---|
 | `spawn` | Point | Where the player's feet start. Exactly one. |
 | `area` | Rectangle | A named part of the expedition. The map needs `yard`, `pipe`, and `spring`. |
-| `monster` | Point | Where a monster's feet start. Its string property `area` names the area it belongs to, and the point lies inside that area. |
+| `monster` | Point | Where a monster's feet start. Its string property `area` names the area it belongs to, and the point lies inside that area. Its string property `kind` is `ordinary` or `tough`. |
 
 A walking player must cross the map both ways: from the spawn in the yard, over
 the pipe, to the ground in the spring, and back, jumping only where terrain stops

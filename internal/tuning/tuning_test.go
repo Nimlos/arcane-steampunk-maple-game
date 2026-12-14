@@ -10,19 +10,31 @@ import (
 	"testing/fstest"
 )
 
+// monsters is a valid "monsters" key for the inline tuning files, so a test of
+// the player's keys has a whole file.
+const monsters = `"monsters": {
+	"ordinary": {"width_px": 6, "height_px": 7, "walk_speed": 8, "turn_pause_ticks": 9, "respawn_ticks": 10},
+	"tough": {"width_px": 11, "height_px": 12, "walk_speed": 13, "turn_pause_ticks": 14, "respawn_ticks": 15}}`
+
 func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	got, err := Default()
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Tuning{Player: Player{WidthPx: 24, HeightPx: 48, WalkSpeed: 512, JumpSpeed: 1760, Gravity: 88}}
+	want := Tuning{
+		Player: Player{WidthPx: 24, HeightPx: 48, WalkSpeed: 512, JumpSpeed: 1760, Gravity: 88},
+		Monsters: Monsters{
+			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300},
+			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600},
+		},
+	}
 	if got != want {
 		t.Errorf("Default() = %+v, want %+v", got, want)
 	}
 
 	// The values come from the file, not from the code.
 	fsys := fstest.MapFS{"t.json": {Data: []byte(`{"player": {
-		"width_px": 1, "height_px": 2, "walk_speed": 3, "jump_speed": 4, "gravity": 5}}`)}}
+		"width_px": 1, "height_px": 2, "walk_speed": 3, "jump_speed": 4, "gravity": 5}, ` + monsters + `}`)}}
 	got, err = Load(fsys, "t.json")
 	if err != nil {
 		t.Fatal(err)
@@ -30,12 +42,15 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	if want := (Player{1, 2, 3, 4, 5}); got.Player != want {
 		t.Errorf("Load() = %+v, want %+v", got.Player, want)
 	}
+	if want := (Monsters{Monster{6, 7, 8, 9, 10}, Monster{11, 12, 13, 14, 15}}); got.Monsters != want {
+		t.Errorf("Load() = %+v, want %+v", got.Monsters, want)
+	}
 }
 
 func TestLoadFileReadsFromDisk(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "tuning.json")
 	if err := os.WriteFile(path, []byte(`{"player": {
-		"width_px": 1, "height_px": 2, "walk_speed": 3, "jump_speed": 4, "gravity": 5}}`), 0o644); err != nil {
+		"width_px": 1, "height_px": 2, "walk_speed": 3, "jump_speed": 4, "gravity": 5}, `+monsters+`}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	got, err := LoadFile(path)
@@ -58,10 +73,15 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"truncated", `{"player": {` + valid, "unexpected end of file"},
 		{"empty", "", "empty file"},
 		{"wrong type", `{"player": {"width_px": "wide"}}`, "line 1, column"},
-		{"unknown key", `{"player": {` + valid + `, "run_speed": 9}}`, `unknown field "run_speed"`},
-		{"missing key", `{"player": {"width_px": 24}}`, "player.height_px: is 0"},
-		{"negative", `{"player": {` + strings.Replace(valid, "88", "-1", 1) + `}}`, "player.gravity: is -1"},
-		{"trailing data", `{"player": {` + valid + `}} {}`, "unexpected data"},
+		{"unknown key", `{"player": {` + valid + `, "run_speed": 9}, ` + monsters + `}`, `unknown field "run_speed"`},
+		{"missing key", `{"player": {"width_px": 24}, ` + monsters + `}`, "player.height_px: is 0"},
+		{"negative", `{"player": {` + strings.Replace(valid, "88", "-1", 1) + `}, ` + monsters + `}`, "player.gravity: is -1"},
+		{"trailing data", `{"player": {` + valid + `}, ` + monsters + `} {}`, "unexpected data"},
+		{"missing monsters", `{"player": {` + valid + `}}`, "monsters.ordinary.width_px: is 0"},
+		{"unknown monster kind", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"tough"`, `"boss"`, 1) + `}`, `unknown field "boss"`},
+		{"renamed monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"respawn_ticks": 15`, `"respawn": 15`, 1) + `}`, `unknown field "respawn"`},
+		{"missing monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "respawn_ticks": 15`, ``, 1) + `}`, "monsters.tough.respawn_ticks: is 0"},
+		{"zero monster value", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"turn_pause_ticks": 14`, `"turn_pause_ticks": 0`, 1) + `}`, "monsters.tough.turn_pause_ticks: is 0"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -101,7 +121,8 @@ func TestErrorsSayWhere(t *testing.T) {
 		name, json, where, reason string
 	}{
 		{"syntax error", "{\n  \"player\": {,}\n}", "line 2, column 14", "invalid character"},
-		{"bad value", `{"player": {` + strings.Replace(valid, "88", "0", 1) + `}}`, "player.gravity", "is 0, want a whole number above 0"},
+		{"bad value", `{"player": {` + strings.Replace(valid, "88", "0", 1) + `}, ` + monsters + `}`, "player.gravity", "is 0, want a whole number above 0"},
+		{"bad monster value", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"respawn_ticks": 10`, `"respawn_ticks": -3`, 1) + `}`, "monsters.ordinary.respawn_ticks", "is -3, want a whole number above 0"},
 		{"empty", "", "", "empty file"},
 	}
 	for _, tt := range tests {

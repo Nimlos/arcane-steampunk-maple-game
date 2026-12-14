@@ -101,6 +101,16 @@ func TestMapSuppliesTerrainAndPlacements(t *testing.T) {
 	if pipe := m.MonstersIn(AreaPipe); len(pipe) == 1 && pipe[0].At.Y != pipeRow*m.TileSize {
 		t.Errorf("the pipe's monster stands at y %d, want on the pipe at %d", pipe[0].At.Y, pipeRow*m.TileSize)
 	}
+	// Both kinds appear: the tough monster on the pipe, ordinary ones elsewhere.
+	for _, mo := range m.Monsters {
+		want := KindOrdinary
+		if mo.Area == AreaPipe {
+			want = KindTough
+		}
+		if mo.Kind != want {
+			t.Errorf("monster %d in the %s is %q, want %q", mo.ID, mo.Area, mo.Kind, want)
+		}
+	}
 }
 
 // edit loads the committed map as generic JSON, applies f, and parses the
@@ -184,8 +194,20 @@ func TestBadMapsAreErrors(t *testing.T) {
 		{"spawn off the map", func(m map[string]any) { object(m, TypeSpawn)["x"] = -5 }, "outside the map"},
 		{"half pixel", func(m map[string]any) { object(m, TypeSpawn)["x"] = 136.5 }, "whole pixels"},
 		{"monster without area", func(m map[string]any) { delete(object(m, TypeMonster), "properties") }, `no "area" property`},
+		{"monster without kind", func(m map[string]any) {
+			object(m, TypeMonster)["properties"] = []any{map[string]any{"name": "area", "type": "string", "value": AreaYard}}
+		}, `no "kind" property`},
+		{"monster of unknown kind", func(m map[string]any) {
+			object(m, TypeMonster)["properties"] = []any{
+				map[string]any{"name": "area", "type": "string", "value": AreaYard},
+				map[string]any{"name": "kind", "type": "string", "value": "boss"},
+			}
+		}, `kind "boss" is unknown`},
 		{"monster in another area", func(m map[string]any) {
-			object(m, TypeMonster)["properties"] = []any{map[string]any{"name": "area", "type": "string", "value": AreaSpring}}
+			object(m, TypeMonster)["properties"] = []any{
+				map[string]any{"name": "area", "type": "string", "value": AreaSpring},
+				map[string]any{"name": "kind", "type": "string", "value": KindOrdinary},
+			}
 		}, "outside its area"},
 		{"missing area", func(m map[string]any) { object(m, TypeArea)["name"] = "hut" }, `no area named "yard"`},
 	}

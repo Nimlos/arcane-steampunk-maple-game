@@ -163,7 +163,7 @@ func loadTuning(in *Inputs) []Diagnostic {
 		return nil
 	}
 	d := Diagnostic{File: in.Files.Tuning, Reason: err.Error(), Fix: loadFix(err,
-		"Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown.")}
+		"Edit the file to match data/README.md: every key under \"player\" and \"monsters\" is a whole number above 0, and no key is missing or unknown.")}
 	var te *tuning.Error
 	if errors.As(err, &te) {
 		d.Location, d.Reason = te.Where, te.Err.Error()
@@ -313,6 +313,20 @@ func checkSpawnRoom(in *Inputs) []Diagnostic {
 			Reason:   fmt.Sprintf("the player's %dx%d-pixel body is larger than the %dx%d-pixel map", p.WidthPx, p.HeightPx, pw, ph),
 			Fix:      fmt.Sprintf("Make the body smaller than the map in %s, or make the map larger in Tiled.", in.Files.Tuning),
 		}}
+	}
+	// sim.New also builds every monster, so its body must fit the map too.
+	for _, k := range []struct {
+		name string
+		m    tuning.Monster
+	}{{"ordinary", in.Tuning.Monsters.Ordinary}, {"tough", in.Tuning.Monsters.Tough}} {
+		if pw, ph := m.PixelW(), m.PixelH(); k.m.WidthPx > pw || k.m.HeightPx > ph {
+			return []Diagnostic{{
+				File:     in.Files.Map,
+				Location: "monster markers",
+				Reason:   fmt.Sprintf("the %s monster's %dx%d-pixel body is larger than the %dx%d-pixel map", k.name, k.m.WidthPx, k.m.HeightPx, pw, ph),
+				Fix:      fmt.Sprintf("Make monsters.%s.width_px and height_px smaller than the map in %s, or make the map larger in Tiled.", k.name, in.Files.Tuning),
+			}}
+		}
 	}
 	// The body and the terrain are the simulation's own, so the check finds
 	// exactly the overlaps the game's collisions would.

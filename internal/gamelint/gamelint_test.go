@@ -366,7 +366,7 @@ func TestReportIsStableJSON(t *testing.T) {
       "file": "data/tuning.json",
       "location": "player.gravity",
       "reason": "is -1, want a whole number above 0",
-      "fix": "Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown."
+      "fix": "Edit the file to match data/README.md: every key under \"player\" and \"monsters\" is a whole number above 0, and no key is missing or unknown."
     }
   ]
 }
@@ -415,6 +415,8 @@ func TestOutOfRangeSizesAreReported(t *testing.T) {
 		{"body taller than any map", map[string][]byte{DefaultTuning: replace(t, tu, `"height_px": 48`, `"height_px": 1000000000000000`)}, "larger than the 1280x368-pixel map"},
 		// 2^56 pixels times sim.Unit overflows to 0.
 		{"body height overflows", map[string][]byte{DefaultTuning: replace(t, tu, `"height_px": 48`, `"height_px": 72057594037927936`)}, "larger than the 1280x368-pixel map"},
+		{"monster taller than any map", map[string][]byte{DefaultTuning: replace(t, tu, `"height_px": 32`, `"height_px": 1000000000000000`)}, "tough monster's 40x1000000000000000-pixel body is larger than the 1280x368-pixel map"},
+		{"monster height overflows", map[string][]byte{DefaultTuning: replace(t, tu, `"height_px": 32`, `"height_px": 72057594037927936`)}, "tough monster's 40x72057594037927936-pixel body is larger"},
 		{"body wider than the map", map[string][]byte{DefaultTuning: replace(t, tu, `"width_px": 24`, `"width_px": 1281`)}, "1281x48-pixel body is larger"},
 		// 2^56-pixel tiles times sim.Unit overflow to 0, and the simulation
 		// divided by zero.
