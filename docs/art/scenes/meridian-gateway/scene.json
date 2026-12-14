@@ -16,6 +16,11 @@
       "x": 107, "y": 28, "scale": 65, "opacity": 78, "parallax": 35
     },
     {
+      "id": "Platform and railings",
+      "image": "docs/art/studies/meridian-platform/platform.png",
+      "x": 0, "y": 109
+    },
+    {
       "id": "Station canopy",
       "image": "docs/art/studies/meridian-canopy/canopy.png",
       "x": 0, "y": 0
