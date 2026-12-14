@@ -97,9 +97,10 @@ with one strong model and a render cap of 3 to 4 renders.
 
 ### Questions
 
-- [ ] **How to include pixelaite:** git submodule, vendored copy, or a fork you extend.
-      Proposed default: a fork as a submodule under `tools/pixelaite`, so you can add the
-      export step and send useful changes back to your friend.
+- [x] **Deterministic pixel art (owner decision, 14 December 2026).** Keep Lua
+      and Pixelaite. Build reusable drawing and lighting helpers in the game
+      repository alongside the existing Pixelaite submodule. See the
+      [shared Lua tools](../assets/arcane/README.md).
 - [ ] **Which medium:** pixel art only, or watercolor for some things (menus, portraits,
       loading screens). Proposed default: pixel art for everything in the game world,
       because it is fully deterministic. Consider watercolor later for illustrations only.
