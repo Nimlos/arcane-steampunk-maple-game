@@ -127,7 +127,7 @@ A run with a broken value in the tuning and an unknown object class in the map:
       "file": "data/tuning.json",
       "location": "player.gravity",
       "reason": "is 0, want a whole number above 0",
-      "fix": "Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown."
+      "fix": "Edit the file to match data/README.md: every key under \"player\" and \"monsters\" is a whole number above 0, and no key is missing or unknown."
     },
     {
       "rule": "map.load",

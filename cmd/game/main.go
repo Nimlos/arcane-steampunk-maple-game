@@ -1,5 +1,8 @@
 // Command game runs the game. It turns the keyboard and gamepad into one
 // simulation command per tick and draws the simulation's state.
+//
+// The K key is a debug key: it removes the monster nearest the player, which
+// comes back at its marker after its kind's respawn delay.
 package main
 
 import (
@@ -32,9 +35,17 @@ var (
 	backgroundColor = color.Gray{Y: 48}
 	groundColor     = color.Gray{Y: 96}
 	playerColor     = color.Gray{Y: 192}
-	// monsterColor marks the map's monster placements until monsters exist.
-	monsterColor = color.RGBA{R: 160, G: 72, B: 56, A: 255}
+	// The monsters' boxes, one color per kind, and the band on the side each
+	// one faces.
+	monsterColors = map[string]color.Color{
+		level.KindOrdinary: color.RGBA{R: 200, G: 150, B: 60, A: 255},
+		level.KindTough:    color.RGBA{R: 160, G: 56, B: 48, A: 255},
+	}
+	facingColor = color.Gray{Y: 24}
 )
+
+// debugRemoveKey removes the monster nearest the player.
+const debugRemoveKey = ebiten.KeyK
 
 type game struct {
 	world      *sim.World
@@ -50,7 +61,10 @@ func (g *game) Update() error {
 // readCommand reads the devices. A tilted stick wins over the arrow keys.
 func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 	// A press shorter than a tick shows only as just pressed.
-	c := sim.Command{Jump: ebiten.IsKeyPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeySpace)}
+	c := sim.Command{
+		Jump:          ebiten.IsKeyPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeySpace),
+		RemoveNearest: inpututil.IsKeyJustPressed(debugRemoveKey),
+	}
 	for _, id := range gamepads {
 		if ebiten.IsStandardGamepadButtonPressed(id, ebiten.StandardGamepadButtonRightBottom) {
 			c.Jump = true
@@ -90,11 +104,24 @@ func (g *game) Draw(screen *ebiten.Image) {
 		}
 	}
 
-	// A monster placement is a marker standing on the point under its feet.
-	const marker = 12
-	for _, mo := range m.Monsters {
-		x, y := mo.At.X-camX, mo.At.Y-camY
-		fillRect(screen, image.Rect(x-marker/2, y-marker, x+marker/2, y), monsterColor)
+	// A monster is a box of its kind's color, with a dark band on the side
+	// it faces so the player can read where it walks next.
+	const band = 3
+	for i := range w.Monsters {
+		mo := &w.Monsters[i]
+		if mo.Removed {
+			continue
+		}
+		l, t, r, b := mo.Bounds()
+		box := image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(b)-camY)
+		fillRect(screen, box, monsterColors[mo.Kind()])
+		face := box
+		if mo.Dir < 0 {
+			face.Max.X = face.Min.X + band
+		} else {
+			face.Min.X = face.Max.X - band
+		}
+		fillRect(screen, face, facingColor)
 	}
 
 	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY

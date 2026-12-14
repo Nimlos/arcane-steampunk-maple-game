@@ -366,7 +366,7 @@ func TestReportIsStableJSON(t *testing.T) {
       "file": "data/tuning.json",
       "location": "player.gravity",
       "reason": "is -1, want a whole number above 0",
-      "fix": "Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown."
+      "fix": "Edit the file to match data/README.md: every key under \"player\" and \"monsters\" is a whole number above 0, and no key is missing or unknown."
     }
   ]
 }

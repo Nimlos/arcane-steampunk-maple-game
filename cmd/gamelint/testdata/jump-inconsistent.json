@@ -5,5 +5,21 @@
     "walk_speed": 512,
     "jump_speed": 1761,
     "gravity": 88
+  },
+  "monsters": {
+    "ordinary": {
+      "width_px": 20,
+      "height_px": 16,
+      "walk_speed": 128,
+      "turn_pause_ticks": 30,
+      "respawn_ticks": 300
+    },
+    "tough": {
+      "width_px": 40,
+      "height_px": 32,
+      "walk_speed": 192,
+      "turn_pause_ticks": 45,
+      "respawn_ticks": 600
+    }
   }
 }

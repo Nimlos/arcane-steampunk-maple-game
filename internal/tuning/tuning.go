@@ -15,7 +15,8 @@ import (
 
 // Tuning is every tuning value the playable uses.
 type Tuning struct {
-	Player Player `json:"player"`
+	Player   Player   `json:"player"`
+	Monsters Monsters `json:"monsters"`
 }
 
 // Player tunes the player's body and movement. Speeds are in sub-pixels per
@@ -26,6 +27,29 @@ type Player struct {
 	WalkSpeed int `json:"walk_speed"`
 	JumpSpeed int `json:"jump_speed"`
 	Gravity   int `json:"gravity"`
+}
+
+// Monsters tunes each kind of monster. The map's monster markers name their
+// kind, and each kind has its own key here.
+type Monsters struct {
+	// Ordinary is the common monster of the yard and the spring.
+	Ordinary Monster `json:"ordinary"`
+	// Tough is the tough monster that roams the pipe.
+	Tough Monster `json:"tough"`
+}
+
+// Monster tunes one kind of monster's body, roaming, and respawn. Speeds are
+// in sub-pixels per tick and times in ticks.
+type Monster struct {
+	WidthPx   int `json:"width_px"`
+	HeightPx  int `json:"height_px"`
+	WalkSpeed int `json:"walk_speed"`
+	// TurnPauseTicks is how long the monster stands at the end of its patrol
+	// before it walks back.
+	TurnPauseTicks int `json:"turn_pause_ticks"`
+	// RespawnTicks is how long a removed monster stays away before it comes
+	// back at its marker.
+	RespawnTicks int `json:"respawn_ticks"`
 }
 
 // Error is a tuning file that could not be read, parsed, or checked.
@@ -144,17 +168,35 @@ func position(b []byte, offset int64) (line, col int) {
 // check reports a value the game can't use. A missing key reads as zero, so it
 // fails here too.
 func (t Tuning) check() error {
-	p := t.Player
-	for _, f := range []struct {
+	type field struct {
 		key string
 		v   int
-	}{
+	}
+	p := t.Player
+	fields := []field{
 		{"player.width_px", p.WidthPx},
 		{"player.height_px", p.HeightPx},
 		{"player.walk_speed", p.WalkSpeed},
 		{"player.jump_speed", p.JumpSpeed},
 		{"player.gravity", p.Gravity},
+	}
+	for _, k := range []struct {
+		name string
+		m    Monster
+	}{
+		{"ordinary", t.Monsters.Ordinary},
+		{"tough", t.Monsters.Tough},
 	} {
+		prefix := "monsters." + k.name + "."
+		fields = append(fields,
+			field{prefix + "width_px", k.m.WidthPx},
+			field{prefix + "height_px", k.m.HeightPx},
+			field{prefix + "walk_speed", k.m.WalkSpeed},
+			field{prefix + "turn_pause_ticks", k.m.TurnPauseTicks},
+			field{prefix + "respawn_ticks", k.m.RespawnTicks},
+		)
+	}
+	for _, f := range fields {
 		if f.v <= 0 {
 			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))
 		}

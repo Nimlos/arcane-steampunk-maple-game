@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"slices"
 	"sort"
 
 	"arcanesteampunk/data"
@@ -29,7 +30,7 @@ const (
 	// TypeSpawn is a point where the player starts. A map has exactly one.
 	TypeSpawn = "spawn"
 	// TypeMonster is a point where a monster starts. Its "area" property names
-	// the area it belongs to.
+	// the area it belongs to, and its "kind" property its kind.
 	TypeMonster = "monster"
 	// TypeArea is a named rectangle of the expedition, such as the yard.
 	TypeArea = "area"
@@ -46,6 +47,18 @@ const (
 
 // Areas lists the areas every expedition map must place, in travel order.
 var Areas = []string{AreaYard, AreaPipe, AreaSpring}
+
+// The monster kinds a marker's "kind" property can name. The tuning file tunes
+// each one under the same name.
+const (
+	// KindOrdinary is the common monster of the yard and the spring.
+	KindOrdinary = "ordinary"
+	// KindTough is the tough monster that roams the pipe.
+	KindTough = "tough"
+)
+
+// MonsterKinds lists every monster kind.
+var MonsterKinds = []string{KindOrdinary, KindTough}
 
 // Point is a position in pixels.
 type Point struct{ X, Y int }
@@ -66,6 +79,8 @@ type Monster struct {
 	At Point
 	// Area names the area the monster belongs to.
 	Area string
+	// Kind is the monster's kind, one of MonsterKinds.
+	Kind string
 }
 
 // Area is a named part of the expedition.
@@ -365,7 +380,13 @@ func (m *Map) readPlacements(l *tmjLayer) error {
 			if props["area"] == "" {
 				return at(where, errors.New(`has no "area" property`))
 			}
-			m.Monsters = append(m.Monsters, Monster{ID: o.ID, At: pos, Area: props["area"]})
+			if props["kind"] == "" {
+				return at(where, fmt.Errorf(`has no "kind" property; want %s or %s`, KindOrdinary, KindTough))
+			}
+			if !slices.Contains(MonsterKinds, props["kind"]) {
+				return at(where, fmt.Errorf(`kind %q is unknown; want %s or %s`, props["kind"], KindOrdinary, KindTough))
+			}
+			m.Monsters = append(m.Monsters, Monster{ID: o.ID, At: pos, Area: props["area"], Kind: props["kind"]})
 		case TypeArea:
 			r := Rect{X: pos.X, Y: pos.Y, W: int(o.Width), H: int(o.Height)}
 			if o.Point || r.W <= 0 || r.H <= 0 {

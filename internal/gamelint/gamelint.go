@@ -163,7 +163,7 @@ func loadTuning(in *Inputs) []Diagnostic {
 		return nil
 	}
 	d := Diagnostic{File: in.Files.Tuning, Reason: err.Error(), Fix: loadFix(err,
-		"Edit the file to match data/README.md: every key under \"player\" is a whole number above 0, and no key is missing or unknown.")}
+		"Edit the file to match data/README.md: every key under \"player\" and \"monsters\" is a whole number above 0, and no key is missing or unknown.")}
 	var te *tuning.Error
 	if errors.As(err, &te) {
 		d.Location, d.Reason = te.Where, te.Err.Error()
