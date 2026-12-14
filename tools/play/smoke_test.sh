@@ -37,7 +37,7 @@ else
 fi
 sum=$(shasum -a 256 "$bin" | cut -d' ' -f1)
 
-# 2. The binary is native to this Mac and signed.
+# 2. The binary is native to this Mac, and signed on Apple silicon.
 # lipo comes with Apple's Command Line Tools; file is part of every macOS.
 if command -v lipo >/dev/null 2>&1 && lipo -archs /usr/bin/true >/dev/null 2>&1; then
 	archs=$(lipo -archs "$bin" 2>/dev/null)
@@ -51,7 +51,11 @@ if [ "$archs" = "$want" ]; then
 else
 	flunk "the binary is not $want"
 fi
-if codesign -v "$bin" >"$log" 2>&1; then
+# Go's linker signs only darwin/arm64 binaries, and only Apple silicon needs a
+# signature, so an Intel Mac's binary has none to check.
+if [ "$arch" != arm64 ]; then
+	pass "no signature to check on an Intel Mac"
+elif codesign -v "$bin" >"$log" 2>&1; then
 	pass "the binary's signature is valid"
 else
 	flunk "codesign -v"

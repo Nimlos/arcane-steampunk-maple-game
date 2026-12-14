@@ -416,8 +416,9 @@ ssh -T home 'cd github/arcane-steampunk-maple-game && git fetch -q origin main &
 
 It builds the latest `main` once and checks that the binary is native to the Mac
 (with `lipo` from Apple's Command Line Tools when they are installed, otherwise with
-`file`, which every Mac has) and signed (`codesign`), that a repeat run downloads nothing, that a run that
-can't reach the desktop starts nothing and keeps the installed copy, and that the game
+`file`, which every Mac has) and, on Apple silicon, signed (`codesign`; Go signs only
+arm64 binaries, so an Intel Mac skips this check), that a repeat run downloads nothing,
+that a run that can't reach the desktop starts nothing and keeps the installed copy, and that the game
 starts and stays up for 5 seconds. It opens the game's window briefly. Then connect a
 gamepad, run `arcane_play`, and check that the left stick moves the player and A jumps.
 
