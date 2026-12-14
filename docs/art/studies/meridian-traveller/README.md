@@ -1,6 +1,6 @@
 # First arrival
 
-Three outfit alternatives for one right-facing traveller. Each tagged pose is
+Second pass · Three outfit alternatives for one right-facing traveller. Each tagged pose is
 a 64×64 frame with a 48 px figure, feet at local y55 and ground at y56.
 The pose is a stride held for inspection. No job assignment, combat pose or
 production gear anchors have been decided.
@@ -28,7 +28,9 @@ outfit and keep the position fixed. The layer belongs in front of the train.
 ```
 
 The drawing uses the station traveller as reference. Earlier character studies
-used simpler faces and blockier clothing. This test separates the raised
+used simpler faces and blockier clothing. This pass uses an eight-pixel head, raises the belt four pixels and narrows the
+shoulders and boots while preserving the original height. These proportions
+are a study outside the draft body standard. This test separates the raised
 collar from the jaw, the hand from the belt and each outer contour from
 the legs. Assess the compact face and the waylight against the moving scene
 before locking any costume. A static silhouette cannot verify attack clearance.
