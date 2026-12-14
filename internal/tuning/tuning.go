@@ -19,14 +19,25 @@ type Tuning struct {
 	Monsters Monsters `json:"monsters"`
 }
 
-// Player tunes the player's body and movement. Speeds are in sub-pixels per
-// tick, where a pixel is 256 sub-pixels.
+// Player tunes the player's body, movement, health, and how a monster's touch
+// moves them. Speeds are in sub-pixels per tick, where a pixel is 256
+// sub-pixels, times are in ticks, and health is in hit points.
 type Player struct {
 	WidthPx   int `json:"width_px"`
 	HeightPx  int `json:"height_px"`
 	WalkSpeed int `json:"walk_speed"`
 	JumpSpeed int `json:"jump_speed"`
 	Gravity   int `json:"gravity"`
+	// MaxHP is the player's full health, which they start with.
+	MaxHP int `json:"max_hp"`
+	// ProtectionTicks is how long a contact hit protects the player from
+	// every monster's touch: a hit on tick T protects until tick T + this.
+	ProtectionTicks int `json:"protection_ticks"`
+	// KnockbackSpeed is how far a contact hit shoves the player sideways,
+	// away from the monster, on each tick of the shove.
+	KnockbackSpeed int `json:"knockback_speed"`
+	// KnockbackTicks is how many ticks the shove lasts.
+	KnockbackTicks int `json:"knockback_ticks"`
 }
 
 // Monsters tunes each kind of monster. The map's monster markers name their
@@ -50,6 +61,9 @@ type Monster struct {
 	// RespawnTicks is how long a removed monster stays away before it comes
 	// back at its marker.
 	RespawnTicks int `json:"respawn_ticks"`
+	// ContactDamage is how many hit points the monster's touch costs the
+	// player.
+	ContactDamage int `json:"contact_damage"`
 }
 
 // Error is a tuning file that could not be read, parsed, or checked.
@@ -179,6 +193,10 @@ func (t Tuning) check() error {
 		{"player.walk_speed", p.WalkSpeed},
 		{"player.jump_speed", p.JumpSpeed},
 		{"player.gravity", p.Gravity},
+		{"player.max_hp", p.MaxHP},
+		{"player.protection_ticks", p.ProtectionTicks},
+		{"player.knockback_speed", p.KnockbackSpeed},
+		{"player.knockback_ticks", p.KnockbackTicks},
 	}
 	for _, k := range []struct {
 		name string
@@ -194,6 +212,7 @@ func (t Tuning) check() error {
 			field{prefix + "walk_speed", k.m.WalkSpeed},
 			field{prefix + "turn_pause_ticks", k.m.TurnPauseTicks},
 			field{prefix + "respawn_ticks", k.m.RespawnTicks},
+			field{prefix + "contact_damage", k.m.ContactDamage},
 		)
 	}
 	for _, f := range fields {
