@@ -789,38 +789,54 @@ func TestMeleeDefeatScenarioTiming(t *testing.T) {
 	}
 }
 
-// Scenario timing for scenarios/melee-*-moving.json: after resting meleeRest
+// Scenario timing for scenarios/melee-moving.json: after resting meleeRest
 // ticks, the player walks right holding the attack, and taps jump on walk
 // tick meleeJump. The first swing hits the air on the ground on walk tick 9;
 // the second starts with the jump and resolves in the air on meleeAirImpact.
+// The player then rests meleeLand ticks, lands, and repeats walking left.
 const (
 	meleeJump      = 22
 	meleeAirImpact = meleeJump + 8
+	meleeLand      = 45
 )
 
-// TestMeleeMovingScenarioTiming replays scenarios/melee-*-moving.json and
+// TestMeleeMovingScenarioTiming replays scenarios/melee-moving.json and
 // checks the ticks they snapshot.
 func TestMeleeMovingScenarioTiming(t *testing.T) {
 	w := newWorld(t)
 	for range meleeRest {
 		w.Step(Command{})
 	}
-	for tick := 1; tick <= meleeAirImpact; tick++ {
-		w.Step(Command{Move: 1, Attack: true, Jump: tick == meleeJump})
-		p, s := w.Player, w.Player.Swing
-		switch tick {
-		case 9:
-			if w.AttackPhase() != AttackImpact || !p.Grounded {
-				t.Errorf("walk tick 9: phase %v, grounded %v; want an impact on the ground", w.AttackPhase(), p.Grounded)
+	// scenarios/melee-moving.json runs the keyboard half walking right, lands
+	// for meleeLand ticks, then runs the gamepad half walking left.
+	for _, move := range []int{1, -1} {
+		for tick := 1; tick <= meleeAirImpact; tick++ {
+			w.Step(Command{Move: move, Attack: true, Jump: tick == meleeJump})
+			p, s := w.Player, w.Player.Swing
+			switch tick {
+			case 1:
+				if !s.Active || s.Dir != move {
+					t.Errorf("move %d tick 1: swing %+v; want a new swing facing %d", move, s, move)
+				}
+			case 9:
+				if w.AttackPhase() != AttackImpact || !p.Grounded {
+					t.Errorf("move %d tick 9: phase %v, grounded %v; want an impact on the ground", move, w.AttackPhase(), p.Grounded)
+				}
+			case meleeJump:
+				if !s.Active || s.Tick != 0 || p.Grounded {
+					t.Errorf("move %d tick %d: swing %+v, grounded %v; want a new swing as the jump starts", move, tick, s, p.Grounded)
+				}
+			case meleeAirImpact:
+				if w.AttackPhase() != AttackImpact || p.Grounded {
+					t.Errorf("move %d tick %d: phase %v, grounded %v; want an impact in the air", move, tick, w.AttackPhase(), p.Grounded)
+				}
 			}
-		case meleeJump:
-			if !s.Active || s.Tick != 0 || p.Grounded {
-				t.Errorf("walk tick %d: swing %+v, grounded %v; want a new swing as the jump starts", tick, s, p.Grounded)
-			}
-		case meleeAirImpact:
-			if w.AttackPhase() != AttackImpact || p.Grounded {
-				t.Errorf("walk tick %d: phase %v, grounded %v; want an impact in the air", tick, w.AttackPhase(), p.Grounded)
-			}
+		}
+		for range meleeLand {
+			w.Step(Command{})
+		}
+		if !w.Player.Grounded || w.AttackPhase() != AttackReady {
+			t.Errorf("move %d: after %d ticks at rest grounded %v, phase %v; want landed and ready", move, meleeLand, w.Player.Grounded, w.AttackPhase())
 		}
 	}
 }
