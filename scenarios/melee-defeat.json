@@ -1,0 +1,30 @@
+{
+  "card": 75,
+  "criterion": "Defeat each kind through normal attacks. Verify one defeat, no contact or further hits while absent, then full HP and normal patrol on the scheduled respawn tick. Check the ticks on either side.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"press": "key:ArrowRight"},
+    {"advance": 84},
+    {"release": "key:ArrowRight"},
+    {"snapshot": "in-reach"},
+    {"press": "key:J"},
+    {"advance": 8},
+    {"snapshot": "wind-up"},
+    {"advance": 1},
+    {"snapshot": "first-hit"},
+    {"advance": 10},
+    {"snapshot": "chasing"},
+    {"advance": 38},
+    {"snapshot": "defeated"},
+    {"release": "key:J"},
+    {"advance": 1},
+    {"snapshot": "absent"},
+    {"advance": 298},
+    {"snapshot": "before-respawn"},
+    {"advance": 1},
+    {"snapshot": "respawned"},
+    {"advance": 60},
+    {"snapshot": "roaming-again"}
+  ]
+}

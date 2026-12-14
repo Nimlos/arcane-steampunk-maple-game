@@ -1,6 +1,10 @@
 // Command game runs the game. It turns the keyboard and gamepad into one
 // simulation command per tick and draws the simulation's state.
 //
+// J on the keyboard, or the left face button on a gamepad, swings the
+// starting melee attack. Tap it for one swing, or hold it to swing again as
+// soon as the next swing is ready.
+//
 // The K key is a debug key: it removes the monster nearest the player, which
 // comes back at its marker after its kind's respawn delay.
 //
@@ -47,7 +51,17 @@ var (
 		level.KindTough:    color.RGBA{R: 160, G: 56, B: 48, A: 255},
 	}
 	facingColor = color.Gray{Y: 24}
+	// The outline of the swing's attack box: dim while it winds up and
+	// recovers, bright on its impact tick. Attack feedback is #76's.
+	swingColor  = color.RGBA{R: 120, G: 170, B: 210, A: 255}
+	impactColor = color.RGBA{R: 230, G: 240, B: 255, A: 255}
 )
+
+// attackKey swings the melee attack on the keyboard.
+const attackKey = ebiten.KeyJ
+
+// attackButton swings the melee attack on a gamepad: the left face button.
+const attackButton = ebiten.StandardGamepadButtonRightLeft
 
 // debugRemoveKey removes the monster nearest the player.
 const debugRemoveKey = ebiten.KeyK
@@ -68,11 +82,16 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 	// A press shorter than a tick shows only as just pressed.
 	c := sim.Command{
 		Jump:          ebiten.IsKeyPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeySpace),
+		Attack:        ebiten.IsKeyPressed(attackKey) || inpututil.IsKeyJustPressed(attackKey),
 		RemoveNearest: inpututil.IsKeyJustPressed(debugRemoveKey),
 	}
 	for _, id := range gamepads {
 		if ebiten.IsStandardGamepadButtonPressed(id, ebiten.StandardGamepadButtonRightBottom) {
 			c.Jump = true
+		}
+		if ebiten.IsStandardGamepadButtonPressed(id, attackButton) ||
+			inpututil.IsStandardGamepadButtonJustPressed(id, attackButton) {
+			c.Attack = true
 		}
 		switch x := ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal); {
 		case x <= -stickDeadZone:
@@ -137,6 +156,25 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
 	fillRect(screen, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), pc)
+
+	// While a swing is under way, outline its attack box from where the
+	// player stands now.
+	if phase := w.AttackPhase(); phase != sim.AttackReady {
+		sc := color.Color(swingColor)
+		if phase == sim.AttackImpact {
+			sc = impactColor
+		}
+		l, t, r, bt := w.AttackBox(p.Swing.Dir)
+		outline(screen, image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(bt)-camY), sc)
+	}
+}
+
+// outline draws the one-pixel border of r inside dst.
+func outline(dst *ebiten.Image, r image.Rectangle, c color.Color) {
+	fillRect(dst, image.Rect(r.Min.X, r.Min.Y, r.Max.X, r.Min.Y+1), c)
+	fillRect(dst, image.Rect(r.Min.X, r.Max.Y-1, r.Max.X, r.Max.Y), c)
+	fillRect(dst, image.Rect(r.Min.X, r.Min.Y, r.Min.X+1, r.Max.Y), c)
+	fillRect(dst, image.Rect(r.Max.X-1, r.Min.Y, r.Max.X, r.Max.Y), c)
 }
 
 // pixels converts a simulation length to the nearest pixel.

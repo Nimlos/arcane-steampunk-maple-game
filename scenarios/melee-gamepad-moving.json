@@ -1,0 +1,25 @@
+{
+  "card": 75,
+  "criterion": "Exercise the gamepad and keyboard while moving and airborne. Run the Go tests and go run ./cmd/gamelint. The separate COMBAT-001 check belongs to #11.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30},
+    {"stick": {"stick": "left", "x": 1, "y": 0}},
+    {"press": "gamepad:X"},
+    {"advance": 1},
+    {"snapshot": "walk-swing-start"},
+    {"advance": 8},
+    {"snapshot": "walk-impact"},
+    {"advance": 12},
+    {"press": "gamepad:A"},
+    {"advance": 1},
+    {"release": "gamepad:A"},
+    {"snapshot": "air-swing-start"},
+    {"advance": 8},
+    {"snapshot": "air-impact"},
+    {"release": "gamepad:X"},
+    {"stick": {"stick": "left", "x": 0, "y": 0}},
+    {"advance": 30},
+    {"snapshot": "landed"}
+  ]
+}
