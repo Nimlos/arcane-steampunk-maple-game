@@ -147,9 +147,10 @@ func TestTerrainStopsThePlayer(t *testing.T) {
 
 // customMonsters is the "monsters" key of the custom tuning files the tests
 // parse: values unlike the committed ones, so a test sees where each comes from.
-const customMonsters = `"monsters": {
-	"ordinary": {"width_px": 10, "height_px": 8, "walk_speed": 100, "turn_pause_ticks": 5, "respawn_ticks": 50, "contact_damage": 3},
-	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70, "contact_damage": 4}}`
+const customMonsters = `"attack": {"reach_px": 15, "impact_ticks": 4, "hit_recovery_ticks": 12, "miss_recovery_ticks": 10, "damage": 7},
+	"monsters": {
+	"ordinary": {"width_px": 10, "height_px": 8, "walk_speed": 100, "turn_pause_ticks": 5, "respawn_ticks": 50, "contact_damage": 3, "hp": 14, "chase_speed": 150},
+	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70, "contact_damage": 4, "hp": 35, "chase_speed": 250}}`
 
 // TestPlayableUsesTuningFromJSON checks that every value the simulation moves
 // the player with comes from the tuning JSON.
@@ -185,5 +186,19 @@ func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	}
 	if want := 16*Unit + 5*Unit; w.Player.X != want {
 		t.Errorf("stopped at %d at the left wall, want the wall plus half the tuned width, %d", w.Player.X, want)
+	}
+
+	// The attack and each monster kind's health and chase come from the JSON.
+	if want := (AttackBody{Reach: 15 * Unit, Impact: 4, HitRecovery: 12, MissRecovery: 10, Damage: 7}); w.Attack != want {
+		t.Errorf("attack is %+v, want %+v", w.Attack, want)
+	}
+	for _, m := range w.Monsters {
+		want := [2]int{14, 150}
+		if m.Kind() == level.KindTough {
+			want = [2]int{35, 250}
+		}
+		if got := [2]int{m.HP, m.Body.ChaseSpeed}; m.Body.MaxHP != want[0] || got != want {
+			t.Errorf("monster %d (%s): max HP %d, HP and chase speed %v; want %v", m.Marker.ID, m.Kind(), m.Body.MaxHP, got, want)
+		}
 	}
 }

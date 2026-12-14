@@ -16,7 +16,27 @@ import (
 // Tuning is every tuning value the playable uses.
 type Tuning struct {
 	Player   Player   `json:"player"`
+	Attack   Attack   `json:"attack"`
 	Monsters Monsters `json:"monsters"`
+}
+
+// Attack tunes the level-0 player's melee basic attack. Lengths are in
+// pixels, times in ticks counted from the tick the swing starts, and damage in
+// hit points. The balance is provisional.
+type Attack struct {
+	// ReachPx is how far the attack box reaches forward from the front edge of
+	// the player's body. The box is as tall as the body.
+	ReachPx int `json:"reach_px"`
+	// ImpactTicks is the tick of the swing, counted from its start, on which
+	// it hits or misses.
+	ImpactTicks int `json:"impact_ticks"`
+	// HitRecoveryTicks is the tick of a swing that hit on which the next swing
+	// can start. A held attack button starts it on that tick.
+	HitRecoveryTicks int `json:"hit_recovery_ticks"`
+	// MissRecoveryTicks is the same for a swing that missed.
+	MissRecoveryTicks int `json:"miss_recovery_ticks"`
+	// Damage is how many hit points a hit takes from the monster.
+	Damage int `json:"damage"`
 }
 
 // Player tunes the player's body, movement, health, and how a monster's touch
@@ -64,6 +84,12 @@ type Monster struct {
 	// ContactDamage is how many hit points the monster's touch costs the
 	// player.
 	ContactDamage int `json:"contact_damage"`
+	// HP is the monster's full health in hit points. An attack that takes the
+	// last of it defeats the monster.
+	HP int `json:"hp"`
+	// ChaseSpeed is how far the monster walks in one tick while it chases the
+	// player who hit it.
+	ChaseSpeed int `json:"chase_speed"`
 }
 
 // Error is a tuning file that could not be read, parsed, or checked.
@@ -198,6 +224,14 @@ func (t Tuning) check() error {
 		{"player.knockback_speed", p.KnockbackSpeed},
 		{"player.knockback_ticks", p.KnockbackTicks},
 	}
+	a := t.Attack
+	fields = append(fields,
+		field{"attack.reach_px", a.ReachPx},
+		field{"attack.impact_ticks", a.ImpactTicks},
+		field{"attack.hit_recovery_ticks", a.HitRecoveryTicks},
+		field{"attack.miss_recovery_ticks", a.MissRecoveryTicks},
+		field{"attack.damage", a.Damage},
+	)
 	for _, k := range []struct {
 		name string
 		m    Monster
@@ -213,11 +247,22 @@ func (t Tuning) check() error {
 			field{prefix + "turn_pause_ticks", k.m.TurnPauseTicks},
 			field{prefix + "respawn_ticks", k.m.RespawnTicks},
 			field{prefix + "contact_damage", k.m.ContactDamage},
+			field{prefix + "hp", k.m.HP},
+			field{prefix + "chase_speed", k.m.ChaseSpeed},
 		)
 	}
 	for _, f := range fields {
 		if f.v <= 0 {
 			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))
+		}
+	}
+	// A swing resolves before the next one can start.
+	for _, f := range []field{
+		{"attack.hit_recovery_ticks", a.HitRecoveryTicks},
+		{"attack.miss_recovery_ticks", a.MissRecoveryTicks},
+	} {
+		if f.v <= a.ImpactTicks {
+			return at(f.key, fmt.Errorf("is %d, want more than attack.impact_ticks (%d)", f.v, a.ImpactTicks))
 		}
 	}
 	return nil

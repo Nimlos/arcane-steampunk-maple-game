@@ -10,11 +10,15 @@ import (
 	"testing/fstest"
 )
 
-// monsters is a valid "monsters" key for the inline tuning files, so a test of
-// the player's keys has a whole file.
-const monsters = `"monsters": {
-	"ordinary": {"width_px": 6, "height_px": 7, "walk_speed": 8, "turn_pause_ticks": 9, "respawn_ticks": 10, "contact_damage": 16},
-	"tough": {"width_px": 11, "height_px": 12, "walk_speed": 13, "turn_pause_ticks": 14, "respawn_ticks": 15, "contact_damage": 17}}`
+// attack is a valid "attack" key for the inline tuning files, with the values
+// 22 to 26.
+const attack = `"attack": {"reach_px": 22, "impact_ticks": 23, "hit_recovery_ticks": 25, "miss_recovery_ticks": 24, "damage": 26}`
+
+// monsters is a valid "attack" key and "monsters" key for the inline tuning
+// files, so a test of the player's keys has a whole file.
+const monsters = attack + `, "monsters": {
+	"ordinary": {"width_px": 6, "height_px": 7, "walk_speed": 8, "turn_pause_ticks": 9, "respawn_ticks": 10, "contact_damage": 16, "hp": 27, "chase_speed": 28},
+	"tough": {"width_px": 11, "height_px": 12, "walk_speed": 13, "turn_pause_ticks": 14, "respawn_ticks": 15, "contact_damage": 17, "hp": 29, "chase_speed": 30}}`
 
 // player is a valid "player" key for the inline tuning files, with the values
 // 1 to 5 for the movement and 18 to 21 for health and contact.
@@ -24,9 +28,11 @@ const player = `"player": {"width_px": 1, "height_px": 2, "walk_speed": 3, "jump
 var customPlayer = Player{WidthPx: 1, HeightPx: 2, WalkSpeed: 3, JumpSpeed: 4, Gravity: 5,
 	MaxHP: 18, ProtectionTicks: 19, KnockbackSpeed: 20, KnockbackTicks: 21}
 
+var customAttack = Attack{ReachPx: 22, ImpactTicks: 23, HitRecoveryTicks: 25, MissRecoveryTicks: 24, Damage: 26}
+
 var customMonsters = Monsters{
-	Ordinary: Monster{WidthPx: 6, HeightPx: 7, WalkSpeed: 8, TurnPauseTicks: 9, RespawnTicks: 10, ContactDamage: 16},
-	Tough:    Monster{WidthPx: 11, HeightPx: 12, WalkSpeed: 13, TurnPauseTicks: 14, RespawnTicks: 15, ContactDamage: 17},
+	Ordinary: Monster{WidthPx: 6, HeightPx: 7, WalkSpeed: 8, TurnPauseTicks: 9, RespawnTicks: 10, ContactDamage: 16, HP: 27, ChaseSpeed: 28},
+	Tough:    Monster{WidthPx: 11, HeightPx: 12, WalkSpeed: 13, TurnPauseTicks: 14, RespawnTicks: 15, ContactDamage: 17, HP: 29, ChaseSpeed: 30},
 }
 
 func TestPlayableLoadsTuningFromJSON(t *testing.T) {
@@ -37,9 +43,10 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	want := Tuning{
 		Player: Player{WidthPx: 24, HeightPx: 48, WalkSpeed: 512, JumpSpeed: 1760, Gravity: 88,
 			MaxHP: 100, ProtectionTicks: 60, KnockbackSpeed: 384, KnockbackTicks: 12},
+		Attack: Attack{ReachPx: 24, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10},
 		Monsters: Monsters{
-			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300, ContactDamage: 10},
-			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600, ContactDamage: 25},
+			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300, ContactDamage: 10, HP: 30, ChaseSpeed: 256},
+			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600, ContactDamage: 25, HP: 80, ChaseSpeed: 320},
 		},
 	}
 	if got != want {
@@ -54,6 +61,9 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	}
 	if got.Player != customPlayer {
 		t.Errorf("Load() = %+v, want %+v", got.Player, customPlayer)
+	}
+	if got.Attack != customAttack {
+		t.Errorf("Load() = %+v, want %+v", got.Attack, customAttack)
 	}
 	if got.Monsters != customMonsters {
 		t.Errorf("Load() = %+v, want %+v", got.Monsters, customMonsters)
@@ -89,7 +99,14 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"missing key", `{"player": {"width_px": 24}, ` + monsters + `}`, "player.height_px: is 0"},
 		{"negative", `{"player": {` + strings.Replace(valid, "88", "-1", 1) + `}, ` + monsters + `}`, "player.gravity: is -1"},
 		{"trailing data", `{"player": {` + valid + `}, ` + monsters + `} {}`, "unexpected data"},
-		{"missing monsters", `{"player": {` + valid + `}}`, "monsters.ordinary.width_px: is 0"},
+		{"missing attack", `{"player": {` + valid + `}}`, "attack.reach_px: is 0"},
+		{"missing monsters", `{"player": {` + valid + `}, ` + attack + `}`, "monsters.ordinary.width_px: is 0"},
+		{"missing attack damage", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "damage": 26`, ``, 1) + `}`, "attack.damage: is 0"},
+		{"zero impact", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"impact_ticks": 23`, `"impact_ticks": 0`, 1) + `}`, "attack.impact_ticks: is 0"},
+		{"miss recovery before impact", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"miss_recovery_ticks": 24`, `"miss_recovery_ticks": 23`, 1) + `}`, "attack.miss_recovery_ticks: is 23, want more than attack.impact_ticks (23)"},
+		{"hit recovery before impact", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"hit_recovery_ticks": 25`, `"hit_recovery_ticks": 5`, 1) + `}`, "attack.hit_recovery_ticks: is 5, want more than attack.impact_ticks (23)"},
+		{"missing monster hp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "hp": 29`, ``, 1) + `}`, "monsters.tough.hp: is 0"},
+		{"negative chase speed", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"chase_speed": 28`, `"chase_speed": -1`, 1) + `}`, "monsters.ordinary.chase_speed: is -1"},
 		{"unknown monster kind", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"tough"`, `"boss"`, 1) + `}`, `unknown field "boss"`},
 		{"renamed monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"respawn_ticks": 15`, `"respawn": 15`, 1) + `}`, `unknown field "respawn"`},
 		{"missing monster key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "respawn_ticks": 15`, ``, 1) + `}`, "monsters.tough.respawn_ticks: is 0"},
