@@ -277,7 +277,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             autoLayout lr
         }
 
-        dynamic scripts "ImplementerLoop" "One round of run implement. CHANGES or FAIL starts another round, up to max_rounds; NEEDS-HUMAN stops the loop." {
+        dynamic scripts "ImplementerLoop" "One round of run implement. CHANGES or FAIL starts another round, up to max_rounds; NEEDS-HUMAN stops the loop. A usage or rate limit stops it with WAITING, the round unfinished, until the PM resumes it." {
             pm -> loop "run implement <issue>"
             loop -> worktrees "Creates or reuses the card's worktree"
             loop -> workerLauncher "Starts the implementer"
@@ -295,7 +295,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             autoLayout lr
         }
 
-        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. A Codex usage limit pauses the round until the PM resumes it. NEEDS-HUMAN stops the run." {
+        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. A usage or rate limit pauses the round, and every card on that provider, until the PM resumes it. NEEDS-HUMAN stops the run." {
             pm -> loop "run implement <issue> after the owner moves the card to Ready"
             loop -> worktrees "Prepares the card worktree"
             loop -> workerLauncher "Selects artist from the label"

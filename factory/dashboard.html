@@ -49,6 +49,9 @@
     border-radius: 8px; color: var(--human); font-family: var(--mono); font-size: 12px;
   }
 
+  .banner.capacity { border-color: var(--wait, #b58900); color: inherit; }
+  .banner.capacity b { font-weight: 600; }
+
   /* Board */
   .board {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px;
@@ -257,6 +260,7 @@
   <h1>Software factory</h1>
   <div class="status" id="status">connecting…</div>
 </header>
+<div id="capacity"></div>
 <div id="banner"></div>
 <main class="board" id="board"></main>
 <footer>
@@ -433,8 +437,39 @@ async function render() {
   $('totals').textContent = `${running} running · $${cost.toFixed(2)} API-equivalent`
 }
 
+// ---- Capacity ------------------------------------------------------------
+
+// factory/lib/factorykit/capacity.py writes jobs/capacity.json while a provider's usage or
+// rate limit holds the factory's jobs: one entry per provider.
+const PROVIDER = { claude: 'Claude', codex: 'Codex' }
+const KIND = { usage: 'usage limit', rate: 'rate limit', unavailable: 'API overloaded' }
+
+function waitLeft(until) {
+  const min = Math.max(0, Math.ceil((until * 1000 - Date.now()) / 60000))
+  return min >= 60 ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m` : `${min}m`
+}
+
+let lastCapacity = ''
+
+async function renderCapacity() {
+  let state = {}
+  try { state = JSON.parse(await fetchText('jobs/capacity.json')) } catch { state = {} }
+  const now = Date.now() / 1000
+  const html = Object.entries(state)
+    .filter(([, e]) => e && Number(e.until) > now)
+    .map(([p, e]) => {
+      const cards = (e.issues || []).map((n) => `#${esc(n)}`).join(', ') || 'no card yet'
+      const at = new Date(Number(e.until) * 1000).toLocaleString()
+      return `<div class="banner capacity" role="status"><b>${esc(PROVIDER[p] || p)} ${esc(KIND[e.kind] || 'limit')}</b>`
+        + ` · waiting: ${cards} · resumes ${esc(at)} (${waitLeft(Number(e.until))} left)`
+        + `${e.message ? ` · ${esc(e.message)}` : ''}</div>`
+    }).join('')
+  if (html !== lastCapacity) $('capacity').innerHTML = lastCapacity = html
+}
+
 async function poll() {
   const status = $('status')
+  await renderCapacity()
   try {
     jobs = await loadJobs()
     await render()

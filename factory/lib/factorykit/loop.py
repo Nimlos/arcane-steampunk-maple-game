@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import board, codex_usage, config, gitx, rules, workers
+from . import board, capacity, config, gitx, rules, workers
 from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
@@ -29,7 +29,22 @@ FAILED = {"review": "CHANGES", "verify": "FAIL"}  # the verdict a changed tree t
 
 
 class QuotaPause(Exception):
-    """Leave the current attempt unfinished for the PM to resume."""
+    """A provider is out of capacity: leave the attempt unfinished for the PM to resume.
+
+    args: (provider, its capacity entry). The round, its files, and the step's retries
+    stay as they were: the resumed attempt runs the interrupted step again.
+    """
+
+    def __init__(self, provider: str, entry: dict):
+        super().__init__(provider, entry)
+        self.provider, self.entry = provider, entry
+
+    def line(self) -> str:
+        return "WAITING: " + capacity.describe(self.provider, self.entry)
+
+
+class ApiRefused(Exception):
+    """The API refused a worker for a reason the owner must fix. The message is the status line."""
 
 
 class GuardTripped(Exception):
@@ -61,6 +76,7 @@ class Deps:
     publish: Callable[[str], PullRequest]  # push the gated head, then reuse or open the PR
     guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
     capture: Callable[[Path], Any]  # (round-<n>/frames) writes capture.md, returns a CaptureResult
+    runtime: Callable[[str], str] = lambda role: config.role(config.load(), role).runtime
 
 
 @functools.cache
@@ -184,16 +200,23 @@ class _Attempt:
             if verdict in VERDICTS[kind]:
                 return WorkerResult(verdict, line, None, 0)
             self.replay = False
-        if self.implementer == "artist" and codex_usage.waiting(self.card_dir.parent):
-            raise QuotaPause
+        jobs, role = self.card_dir.parent, self.role(kind)
+        provider = self.deps.runtime(role)
+        entry = capacity.paused(jobs, provider, time.time())
+        if entry:
+            raise QuotaPause(provider, entry)
         self.deps.step(STEP[kind], n)
-        for _ in range(2):
-            result = self.deps.work(self.role(kind), kind, n, inputs, out)
-            self.check_guard(self.role(kind))
-            if result.retry_at is not None:
-                codex_usage.pause(self.card_dir.parent, result.retry_at)
-                raise QuotaPause
+        for _ in range(2):  # a capacity stop raises before it can use the second try
+            result = self.deps.work(role, kind, n, inputs, out)
+            self.check_guard(role)
+            if result.limit is not None:
+                issue = int(self.card_dir.name) if self.card_dir.name.isdigit() else None
+                raise QuotaPause(result.limit.provider,
+                                 capacity.record(jobs, result.limit, issue, time.time()))
+            if result.api_error is not None:
+                raise ApiRefused(f"NEEDS-HUMAN: {role}: {result.api_error.line()}")
             if result.verdict in VERDICTS[kind]:
+                capacity.clear(jobs, provider, time.time())
                 return result
         return None
 
@@ -264,8 +287,18 @@ class _Attempt:
             role = self.role(kind)
             out = folder / f"{kind}.md"
             extra = [folder / "frames" / "capture.md"] if kind == "verify" else []
-            r = self.worker(kind, n, [issue, *(p for p in carry if p.name not in other),
-                                      *own, *extra])
+            try:
+                r = self.worker(kind, n, [issue, *(p for p in carry if p.name not in other),
+                                          *own, *extra])
+            except QuotaPause:
+                # A worker that changed the branch before its limit doesn't get to keep the
+                # change through the wait: the round fails as it would after a verdict. The
+                # next round's implementer then waits for the pause.
+                if self.deps.head() != g.head or not self.deps.clean():
+                    out.write_text(f"{FAILED[kind]}: {role} changed the branch or left "
+                                   "changes, then stopped on a usage or rate limit\n")
+                    return None, out
+                raise
             if r is None:
                 return f"NEEDS-HUMAN: {role} gave no verdict", None
             if r.verdict == "NEEDS-HUMAN":
@@ -296,7 +329,12 @@ class _Attempt:
 
 def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
              start: str = "implement", resume: bool = False) -> str:
-    """Run one attempt and return its status line: READY #<pr> or NEEDS-HUMAN: <reason>.
+    """Run one attempt and return its status line: READY #<pr>, NEEDS-HUMAN: <reason>, or
+    WAITING: <provider> <limit> until <time>.
+
+    WAITING leaves the attempt unfinished, with loop.json's waiting naming the provider: a
+    worker stopped on a usage or rate limit (see capacity), or one was paused already. The
+    step's retries and the attempt's rounds aren't used up; resume runs the step again.
 
     A new attempt gets max_rounds rounds, numbered after the highest existing one. With
     resume, the unfinished attempt in loop.json continues at its current round's first
@@ -321,14 +359,28 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
         (card_dir / "evidence.json").unlink(missing_ok=True)  # it was for an earlier attempt
         _write_json(path, state)
         attempt = _Attempt(card_dir, implementer, deps, replay=False)
+    def wait(e: QuotaPause) -> str:
+        before = state.get("waiting") or {}
+        since = before.get("since") if before.get("provider") == e.provider else None
+        state["waiting"] = {"provider": e.provider, "round": n, "since": since or _now(),
+                            "line": e.line()}
+        _write_json(path, state)
+        return e.line()
+
+    # In a pause, stop before the gate runs for nothing: on a resume's replay, or on a new
+    # attempt that starts at review.
+    for role in (attempt.role(k) for k in STEP):
+        entry = capacity.paused(card_dir.parent, deps.runtime(role), time.time())
+        if entry:
+            return wait(QuotaPause(deps.runtime(role), entry))
     carry = extra if n == first else [_failing_file(card_dir / f"round-{n - 1}")]
     while True:
         try:
             line, failing = attempt.round(
                 n, carry, implement=not (n == first and start == "review"))
-        except QuotaPause:
-            return "WAITING: " + codex_usage.waiting(card_dir.parent)
-        except GuardTripped as e:
+        except QuotaPause as e:
+            return wait(e)
+        except (GuardTripped, ApiRefused) as e:
             line, failing = str(e), None
             break
         if line:
@@ -338,6 +390,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
             break
         n, carry = n + 1, [failing]
     state["result"] = line
+    state.pop("waiting", None)
     state["report"] = str(failing.relative_to(card_dir)) if failing else None
     _write_json(path, state)
     return line
