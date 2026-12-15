@@ -1,0 +1,110 @@
+name: Desktop playtest candidate
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Unused vX.Y.Z-rc.N (RC.1 is reserved)
+        required: true
+        type: string
+      revision:
+        description: Full 40-character game commit SHA from main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-rc-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  REVISION: ${{ inputs.revision }}
+  GOTOOLCHAIN: local
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      manifest: ${{ steps.package.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: pipeline
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate inputs against fetched main
+        working-directory: pipeline
+        run: |
+          PYTHONPATH=tools/release python3 -c 'import package,sys; package.validate(*sys.argv[1:])' "$VERSION" "$REVISION"
+          python3 -m unittest discover -s tools/release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+          path: game
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Exercise cross-platform executable checks
+        working-directory: pipeline
+        run: go test -tags releasecheck ./tools/release
+      - name: Validate the selected game
+        working-directory: game
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev xvfb xauth jq zsh bubblewrap socat python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install -r tools/art/requirements.txt
+          .venv/bin/playwright install --with-deps chromium
+          (cd tools/pixelaite/paint && npm ci)
+          bash factory/checks.sh
+          make gamelint
+      - name: Package verified executables
+        id: package
+        working-directory: pipeline
+        run: |
+          set -euo pipefail
+          python3 tools/release/package.py "$VERSION" "$REVISION" "$RUNNER_TEMP/packages"
+          digest=$(sha256sum "$RUNNER_TEMP/packages/SHA256SUMS")
+          echo "manifest=${digest%% *}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/packages
+          if-no-files-found: error
+          retention-days: 3
+
+  draft:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-candidate-${{ github.run_attempt }}
+          path: packages
+      - name: Load only the reviewed draft helper and guide at the workflow commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIPELINE: ${{ github.workflow_sha }}
+        run: |
+          set -euo pipefail
+          for file in draft.py PLAYTEST.md; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/tools/release/$file?ref=$PIPELINE" \
+              -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/$file"
+          done
+      - name: Recheck artifacts and create an unpublished prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANIFEST_SHA: ${{ needs.build.outputs.manifest }}
+        run: python3 -I "$RUNNER_TEMP/draft.py" packages
