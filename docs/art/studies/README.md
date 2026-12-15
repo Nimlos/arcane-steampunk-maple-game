@@ -1,7 +1,9 @@
 # Direct art studies
 
-These two owner-approved studies explore [Meridian Sunset v2](../targets/README.md).
+The Meridian studies explore [Meridian Sunset v2](../targets/README.md).
 They remain experiments outside the art lock. Open each study for source and rendering notes.
+
+[First Crossing · approved animations](first-crossing-motion/) · [Playtest integration brief](first-crossing-motion/INTEGRATION.md)
 
 [Aether koi ferry · animated study](aether-koi/) · [Open the scene instructions](../scenes/README.md)
 

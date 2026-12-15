@@ -18,6 +18,15 @@ type MonsterBody struct {
 	TurnPause int
 	// RespawnDelay is how many ticks a removed monster stays away.
 	RespawnDelay int
+	// ContactDamage is how many hit points its touch costs the player.
+	ContactDamage int
+	// MaxHP is its full health in hit points.
+	MaxHP int
+	// ChaseSpeed is how far it walks in one tick while it chases the player.
+	ChaseSpeed int
+	// XP is the experience points the player earns for defeating it with an
+	// attack.
+	XP int
 }
 
 // NewMonsterBody converts a monster kind's tuning to simulation units.
@@ -28,6 +37,11 @@ func NewMonsterBody(m tuning.Monster) MonsterBody {
 		WalkSpeed:    m.WalkSpeed,
 		TurnPause:    m.TurnPauseTicks,
 		RespawnDelay: m.RespawnTicks,
+
+		ContactDamage: m.ContactDamage,
+		MaxHP:         m.HP,
+		ChaseSpeed:    m.ChaseSpeed,
+		XP:            m.XP,
 	}
 }
 
@@ -45,7 +59,8 @@ func monsterTuning(t tuning.Monsters, kind string) tuning.Monster {
 
 // Monster is one roaming monster. It walks back and forth along its patrol,
 // standing still for a moment at each end, and never falls: its patrol is
-// ground it can stand on all the way.
+// ground it can stand on all the way. An attack that hits it without
+// defeating it makes it chase the player, still inside its patrol.
 type Monster struct {
 	// Marker is the map placement the monster spawns and respawns at.
 	Marker level.Monster
@@ -68,6 +83,13 @@ type Monster struct {
 	RespawnIn int
 	// Respawns counts the times it came back after a removal.
 	Respawns int
+	// HP is its health in hit points, from Body.MaxHP down. An attack that
+	// takes the last of it defeats and removes the monster.
+	HP int
+	// Chasing reports whether it chases the player instead of roaming: from
+	// the tick after an attack hits it until the player's feet leave its
+	// area, the player respawns, or it is removed.
+	Chasing bool
 
 	startDir int
 }
@@ -113,6 +135,7 @@ func (m *Monster) spawn() {
 		m.Dir = -1
 	}
 	m.Pause, m.Removed, m.RespawnIn = 0, false, 0
+	m.HP, m.Chasing = m.Body.MaxHP, false
 }
 
 // patrol finds the stretch of ground a monster of body b at marker mk walks:
@@ -162,7 +185,9 @@ func (w *World) patrol(mk level.Monster, b MonsterBody) (minX, maxX, y int) {
 }
 
 // stepMonsters runs one tick of every monster: a removed one counts down to
-// its respawn, and a present one roams.
+// its respawn, a chasing one walks toward the player, and the rest roam. A
+// chasing monster whose area no longer holds the player's feet roams again
+// from where it stands.
 func (w *World) stepMonsters() {
 	for i := range w.Monsters {
 		m := &w.Monsters[i]
@@ -174,8 +199,34 @@ func (w *World) stepMonsters() {
 			}
 			continue
 		}
+		if m.Chasing && !w.feetIn(m.Marker.Area) {
+			m.Chasing = false
+		}
+		if m.Chasing {
+			m.chase(w.Player.X)
+			continue
+		}
 		m.roam()
 	}
+}
+
+// feetIn reports whether the player's feet are in the map's area named name.
+func (w *World) feetIn(name string) bool {
+	a, ok := w.Map.Area(name)
+	return ok && a.Rect.Contains(w.Player.Feet())
+}
+
+// chase walks the monster one tick, at its chase speed, toward the point of
+// its patrol nearest x, facing the way it walks. It never leaves its patrol.
+func (m *Monster) chase(x int) {
+	d := max(m.MinX, min(x, m.MaxX)) - m.X
+	switch {
+	case d < 0:
+		m.Dir = -1
+	case d > 0:
+		m.Dir = 1
+	}
+	m.X += clamp(d, m.Body.ChaseSpeed)
 }
 
 // roam walks the monster one tick toward the end of its patrol it faces. On
@@ -202,14 +253,14 @@ func (m *Monster) roam() {
 // RemoveMonster takes the monster at index i in Monsters off the map. It comes
 // back at its marker after its kind's respawn delay: on the last of that many
 // Steps after this call. It reports false, and changes nothing, when there is
-// no such monster or it is already removed. Attacks will remove monsters
-// later; for now tests and the game's debug key do.
+// no such monster or it is already removed. A removal this way never counts
+// as a defeat; the game's debug key uses it.
 func (w *World) RemoveMonster(i int) bool {
 	if i < 0 || i >= len(w.Monsters) || w.Monsters[i].Removed {
 		return false
 	}
 	m := &w.Monsters[i]
-	m.Removed, m.RespawnIn = true, m.Body.RespawnDelay
+	m.Removed, m.RespawnIn, m.Chasing = true, m.Body.RespawnDelay, false
 	return true
 }
 

@@ -4,7 +4,18 @@
     "height_px": 48,
     "walk_speed": 512,
     "jump_speed": 1760,
-    "gravity": 88
+    "gravity": 88,
+    "max_hp": 100,
+    "protection_ticks": 60,
+    "knockback_speed": 384,
+    "knockback_ticks": 12
+  },
+  "attack": {
+    "reach_px": 24,
+    "impact_ticks": 8,
+    "hit_recovery_ticks": 24,
+    "miss_recovery_ticks": 21,
+    "damage": 10
   },
   "monsters": {
     "ordinary": {
@@ -12,14 +23,25 @@
       "height_px": 16,
       "walk_speed": 128,
       "turn_pause_ticks": 30,
-      "respawn_ticks": 300
+      "respawn_ticks": 300,
+      "contact_damage": 10,
+      "hp": 30,
+      "chase_speed": 256,
+      "xp": 10
     },
     "tough": {
       "width_px": 40,
       "height_px": 32,
       "walk_speed": 192,
       "turn_pause_ticks": 45,
-      "respawn_ticks": 600
+      "respawn_ticks": 600,
+      "contact_damage": 25,
+      "hp": 80,
+      "chase_speed": 320,
+      "xp": 25
     }
+  },
+  "progression": {
+    "level_1_xp": 30
   }
 }

@@ -162,7 +162,9 @@ func TestExpeditionCanBeCrossed(t *testing.T) {
 }
 
 // TestExpeditionScenarioTiming replays scenarios/expedition-crossing.json: it
-// rests 30 ticks, holds right, and taps jump on ticks 104 and 199 of the walk.
+// rests 30 ticks, holds right, and taps jump on ticks 113 and 217 of the walk.
+// The yard's first monster hits the player on walk tick 92, and its shove
+// slows the walk to the crates.
 // The snapshots fall on walk ticks 270 (on the pipe) and 490 (at the spring).
 func TestExpeditionScenarioTiming(t *testing.T) {
 	w := newWorld(t)
@@ -171,13 +173,13 @@ func TestExpeditionScenarioTiming(t *testing.T) {
 	}
 	feet := func() level.Point { return level.Point{X: w.Player.X / Unit, Y: w.Player.Y / Unit} }
 	for tick := 1; tick <= 490; tick++ {
-		w.Step(Command{Move: 1, Jump: tick == 104 || tick == 199})
+		w.Step(Command{Move: 1, Jump: tick == 113 || tick == 217})
 		switch tick {
-		case 103:
+		case 112:
 			if want := (level.Point{X: 340, Y: 288}); feet() != want {
 				t.Errorf("tick %d: feet at %+v, want %+v against the crates", tick, feet(), want)
 			}
-		case 198:
+		case 216:
 			if want := (level.Point{X: 516, Y: 288}); feet() != want {
 				t.Errorf("tick %d: feet at %+v, want %+v against the pipe's support", tick, feet(), want)
 			}

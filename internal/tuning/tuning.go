@@ -16,17 +16,58 @@ import (
 // Tuning is every tuning value the playable uses.
 type Tuning struct {
 	Player   Player   `json:"player"`
+	Attack   Attack   `json:"attack"`
 	Monsters Monsters `json:"monsters"`
+	// Progression tunes how the player levels up.
+	Progression Progression `json:"progression"`
 }
 
-// Player tunes the player's body and movement. Speeds are in sub-pixels per
-// tick, where a pixel is 256 sub-pixels.
+// Progression tunes the box playtest's experience: how many experience points
+// (XP) the player needs to reach level 1. Each monster kind's reward is its
+// Monster.XP. The balance is provisional.
+type Progression struct {
+	// Level1XP is how many XP a level-0 player needs to reach level 1.
+	Level1XP int `json:"level_1_xp"`
+}
+
+// Attack tunes the level-0 player's melee basic attack. Lengths are in
+// pixels, times in ticks counted from the tick the swing starts, and damage in
+// hit points. The balance is provisional.
+type Attack struct {
+	// ReachPx is how far the attack box reaches forward from the front edge of
+	// the player's body. The box is as tall as the body.
+	ReachPx int `json:"reach_px"`
+	// ImpactTicks is the tick of the swing, counted from its start, on which
+	// it hits or misses.
+	ImpactTicks int `json:"impact_ticks"`
+	// HitRecoveryTicks is the tick of a swing that hit on which the next swing
+	// can start. A held attack button starts it on that tick.
+	HitRecoveryTicks int `json:"hit_recovery_ticks"`
+	// MissRecoveryTicks is the same for a swing that missed.
+	MissRecoveryTicks int `json:"miss_recovery_ticks"`
+	// Damage is how many hit points a hit takes from the monster.
+	Damage int `json:"damage"`
+}
+
+// Player tunes the player's body, movement, health, and how a monster's touch
+// moves them. Speeds are in sub-pixels per tick, where a pixel is 256
+// sub-pixels, times are in ticks, and health is in hit points.
 type Player struct {
 	WidthPx   int `json:"width_px"`
 	HeightPx  int `json:"height_px"`
 	WalkSpeed int `json:"walk_speed"`
 	JumpSpeed int `json:"jump_speed"`
 	Gravity   int `json:"gravity"`
+	// MaxHP is the player's full health, which they start with.
+	MaxHP int `json:"max_hp"`
+	// ProtectionTicks is how long a contact hit protects the player from
+	// every monster's touch: a hit on tick T protects until tick T + this.
+	ProtectionTicks int `json:"protection_ticks"`
+	// KnockbackSpeed is how far a contact hit shoves the player sideways,
+	// away from the monster, on each tick of the shove.
+	KnockbackSpeed int `json:"knockback_speed"`
+	// KnockbackTicks is how many ticks the shove lasts.
+	KnockbackTicks int `json:"knockback_ticks"`
 }
 
 // Monsters tunes each kind of monster. The map's monster markers name their
@@ -50,6 +91,18 @@ type Monster struct {
 	// RespawnTicks is how long a removed monster stays away before it comes
 	// back at its marker.
 	RespawnTicks int `json:"respawn_ticks"`
+	// ContactDamage is how many hit points the monster's touch costs the
+	// player.
+	ContactDamage int `json:"contact_damage"`
+	// HP is the monster's full health in hit points. An attack that takes the
+	// last of it defeats the monster.
+	HP int `json:"hp"`
+	// ChaseSpeed is how far the monster walks in one tick while it chases the
+	// player who hit it.
+	ChaseSpeed int `json:"chase_speed"`
+	// XP is how many experience points the player earns for defeating a
+	// monster of the kind with an attack.
+	XP int `json:"xp"`
 }
 
 // Error is a tuning file that could not be read, parsed, or checked.
@@ -179,7 +232,19 @@ func (t Tuning) check() error {
 		{"player.walk_speed", p.WalkSpeed},
 		{"player.jump_speed", p.JumpSpeed},
 		{"player.gravity", p.Gravity},
+		{"player.max_hp", p.MaxHP},
+		{"player.protection_ticks", p.ProtectionTicks},
+		{"player.knockback_speed", p.KnockbackSpeed},
+		{"player.knockback_ticks", p.KnockbackTicks},
 	}
+	a := t.Attack
+	fields = append(fields,
+		field{"attack.reach_px", a.ReachPx},
+		field{"attack.impact_ticks", a.ImpactTicks},
+		field{"attack.hit_recovery_ticks", a.HitRecoveryTicks},
+		field{"attack.miss_recovery_ticks", a.MissRecoveryTicks},
+		field{"attack.damage", a.Damage},
+	)
 	for _, k := range []struct {
 		name string
 		m    Monster
@@ -194,11 +259,25 @@ func (t Tuning) check() error {
 			field{prefix + "walk_speed", k.m.WalkSpeed},
 			field{prefix + "turn_pause_ticks", k.m.TurnPauseTicks},
 			field{prefix + "respawn_ticks", k.m.RespawnTicks},
+			field{prefix + "contact_damage", k.m.ContactDamage},
+			field{prefix + "hp", k.m.HP},
+			field{prefix + "chase_speed", k.m.ChaseSpeed},
+			field{prefix + "xp", k.m.XP},
 		)
 	}
+	fields = append(fields, field{"progression.level_1_xp", t.Progression.Level1XP})
 	for _, f := range fields {
 		if f.v <= 0 {
 			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))
+		}
+	}
+	// A swing resolves before the next one can start.
+	for _, f := range []field{
+		{"attack.hit_recovery_ticks", a.HitRecoveryTicks},
+		{"attack.miss_recovery_ticks", a.MissRecoveryTicks},
+	} {
+		if f.v <= a.ImpactTicks {
+			return at(f.key, fmt.Errorf("is %d, want more than attack.impact_ticks (%d)", f.v, a.ImpactTicks))
 		}
 	}
 	return nil

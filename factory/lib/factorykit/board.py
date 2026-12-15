@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import codex_usage, config, gitx, questions, rules, sandbox
+from . import capacity, config, gitx, questions, rules, sandbox
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -363,10 +363,12 @@ def queue(gh: GitHub, cfg: dict) -> list[str]:
             continue
         facts = gather(gh, cfg, c.number, in_progress=in_progress, card=c)
         line = rules.classify(facts)
-        if line and line.action in ("start", "resume", "feedback") and facts.implementer == "artist":
-            reason = codex_usage.waiting(config.JOBS)
-            if reason:
-                line = rules.QueueLine("hold", c.number, status, reason)
+        # A provider out of capacity holds every card that would use it. The note names the
+        # pause's end, never the time left, so the queue only changes when the pause does.
+        if line and line.action in ("start", "resume", "feedback") and facts.implementer:
+            held = capacity.held(config.JOBS, cfg, facts.implementer, time.time())
+            if held:
+                line = rules.QueueLine("hold", c.number, status, capacity.describe(*held))
         if line and line.action in ("feedback", "hold") and status == "Needs human" \
                 and read_card(c.number) is None:
             line = rules.QueueLine("refuse", c.number, status, NEVER_PICKED_UP)
@@ -487,10 +489,16 @@ def _duration(seconds: float) -> str:
 
 
 def summary(gh: GitHub, issues: list[int]) -> list[str]:
-    """One line per card: issue, status, PR, worker cost, and worker time from runs.jsonl."""
+    """One line per card: issue, status, PR, worker cost, and worker time from runs.jsonl.
+
+    First, one line per provider out of capacity, with its cards and the time left; a card
+    that waits on it says so at the end of its line.
+    """
+    now = time.time()
+    running = capacity.pauses(config.JOBS, now)
+    lines = capacity.status_lines(config.JOBS, now)
     if not issues and config.JOBS.is_dir():
         issues = sorted(int(p.name) for p in config.JOBS.iterdir() if p.name.isdigit())
-    lines = []
     for n in issues:
         status = _status(_issue(gh, n)) or "not on the board"
         saved = read_card(n)
@@ -503,7 +511,13 @@ def summary(gh: GitHub, issues: list[int]) -> list[str]:
                 cost += run.get("cost_usd") or 0
                 seconds += run.get("seconds") or 0
         pr_text = f"PR #{pr.number} {pr.state}" if pr else "no PR"
-        lines.append(f"#{n}  {status}  {pr_text}  ${cost:.2f}  {_duration(seconds)}")
+        line = f"#{n}  {status}  {pr_text}  ${cost:.2f}  {_duration(seconds)}"
+        waiting = (_read_json(card_dir(n) / "loop.json") or {}).get("waiting") or {}
+        entry = running.get(waiting.get("provider"))
+        if entry and status == "In progress":
+            line += (f"  waiting: {capacity.describe(waiting['provider'], entry)}"
+                     f" ({capacity.left(float(entry['until']), now)} left)")
+        lines.append(line)
     return lines
 
 
