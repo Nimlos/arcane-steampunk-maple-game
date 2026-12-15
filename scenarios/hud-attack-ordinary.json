@@ -13,7 +13,7 @@
       "press": "key:ArrowRight"
     },
     {
-      "advance": 60
+      "advance": 42
     },
     {
       "release": "key:ArrowRight"
@@ -34,13 +34,13 @@
       "snapshot": "miss-wind-up"
     },
     {
-      "advance": 5
+      "advance": 8
     },
     {
       "snapshot": "miss-impact"
     },
     {
-      "advance": 12
+      "advance": 9
     },
     {
       "snapshot": "miss-recovery"
@@ -55,7 +55,7 @@
       "press": "key:ArrowRight"
     },
     {
-      "advance": 24
+      "advance": 20
     },
     {
       "release": "key:ArrowRight"

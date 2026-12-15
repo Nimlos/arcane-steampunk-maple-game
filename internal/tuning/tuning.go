@@ -59,8 +59,7 @@ type Attack struct {
 	// ReachPx is how far the attack box reaches forward from the front edge of
 	// the player's body. The box is as tall as the body.
 	ReachPx int `json:"reach_px"`
-	// ImpactTicks is the tick of the swing, counted from its start, on which
-	// it hits or misses.
+	// ImpactTicks is the first tick of the swing that can hit, counting from zero.
 	ImpactTicks int `json:"impact_ticks"`
 	// HitRecoveryTicks is the tick of a swing that hit on which the next swing
 	// can start. A held attack button starts it on that tick.

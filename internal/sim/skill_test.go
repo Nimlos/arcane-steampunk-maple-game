@@ -337,7 +337,7 @@ func sweepWorld(t *testing.T, xs ...int) *World {
 }
 
 // sweepGroup returns a world in which the player learned the sweep and faces
-// right with two ordinary monsters standing in the sweep's reach, 4 and 26
+// right with two ordinary monsters standing in the sweep's reach, 4 and 36
 // pixels past the front of their body, and a third roaming 120 pixels ahead,
 // out of reach. Only the sweep reaches the second.
 func sweepGroup(t *testing.T) (w *World, a, b, c int) {
@@ -350,7 +350,7 @@ func sweepGroup(t *testing.T) (w *World, a, b, c int) {
 	half := w.Monsters[0].Body.Width / 2
 	front := w.Player.X + w.Body.Width/2
 	w.Monsters[0].X, w.Monsters[0].Pause = front+px(4)+half, 1000
-	w.Monsters[1].X, w.Monsters[1].Pause = front+px(26)+half, 1000
+	w.Monsters[1].X, w.Monsters[1].Pause = front+px(36)+half, 1000
 	w.Monsters[2].X = front + px(120)
 	_, _, basicR, _ := w.AttackBox(1)
 	_, _, sweepR, _ := w.SwingBox(Sweep, 1)

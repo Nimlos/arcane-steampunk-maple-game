@@ -102,9 +102,9 @@ func TestContactCostsConfiguredDamageOnce(t *testing.T) {
 		t.Run(kind+"/ground contact", func(t *testing.T) {
 			w := arena(t)
 			i := addMonster(t, w, kind, px(300))
-			// The bodies start 10 pixels apart: walking 2 pixels a tick, they
+			// The damage boxes start five walking ticks apart. They
 			// touch edge to edge on tick 5 and overlap on tick 6.
-			w.Player.X = px(300) - halfWidths(w, i) - px(10)
+			w.Player.X = px(300) - halfWidths(w, i) + px(2) - 5*w.Body.WalkSpeed
 			ps, hits := run(w, 200, func(tick int) Command {
 				if tick <= 6 {
 					return Command{Move: 1}
@@ -112,8 +112,8 @@ func TestContactCostsConfiguredDamageOnce(t *testing.T) {
 				return Command{}
 			})
 			checkOneHit(t, w, ps, hits, 6, dmg)
-			if pr := ps[5].X + w.Body.Width/2; pr != w.Monsters[i].X-w.Monsters[i].Body.Width/2 {
-				t.Errorf("tick 5: the player's right edge is at %d, want touching the monster's left edge", pr)
+			if pr := ps[5].X + w.Body.Width/2 - px(2); pr != w.Monsters[i].X-w.Monsters[i].Body.Width/2 {
+				t.Errorf("tick 5: the damage box right edge is at %d, want touching the monster's left edge", pr)
 			}
 			if !ps[6].Grounded {
 				t.Error("the ground contact happened in the air")
@@ -122,9 +122,9 @@ func TestContactCostsConfiguredDamageOnce(t *testing.T) {
 		t.Run(kind+"/midair clip", func(t *testing.T) {
 			w := arena(t)
 			i := addMonster(t, w, kind, px(300))
-			// The bodies start 3 pixels apart and overlap on tick 2 of a jump
+			// The bodies start 2 pixels apart and overlap on tick 2 of a jump
 			// toward the monster, 12 pixels up: lower than either kind.
-			w.Player.X = px(300) - halfWidths(w, i) - px(3)
+			w.Player.X = px(300) - halfWidths(w, i) - px(2)
 			ps, hits := run(w, 200, func(tick int) Command {
 				if tick <= 2 {
 					return Command{Move: 1, Jump: tick == 1}
@@ -140,7 +140,7 @@ func TestContactCostsConfiguredDamageOnce(t *testing.T) {
 			w := arena(t)
 			i := addMonster(t, w, kind, px(300))
 			w.RemoveMonster(i)
-			w.Player.X = px(300) - halfWidths(w, i) - px(10)
+			w.Player.X = px(300) - halfWidths(w, i) + px(2) - 5*w.Body.WalkSpeed
 			_, hits := run(w, 60, func(int) Command { return Command{Move: 1} })
 			if hits[60] != 0 || w.Player.HP != w.Body.MaxHP {
 				t.Errorf("walking through a removed monster cost %d hits, HP %d", hits[60], w.Player.HP)
@@ -152,7 +152,7 @@ func TestContactCostsConfiguredDamageOnce(t *testing.T) {
 		t.Run(kind+"/removed on the tick of contact", func(t *testing.T) {
 			w := arena(t)
 			i := addMonster(t, w, kind, px(300))
-			w.Player.X = px(300) - halfWidths(w, i) - px(10)
+			w.Player.X = px(300) - halfWidths(w, i) + px(2) - 5*w.Body.WalkSpeed
 			_, hits := run(w, 6, func(tick int) Command { return Command{Move: 1, RemoveNearest: tick == 6} })
 			if !w.Monsters[i].Removed || hits[6] != 0 || w.Player.HP != w.Body.MaxHP {
 				t.Errorf("removing the monster on the tick of contact: removed %v, %d hits, HP %d; want removed, no hit",
@@ -213,7 +213,7 @@ func clippedJump(t *testing.T, w *World, approach, steer int) (ps []Player, land
 	t.Helper()
 	i := len(w.Monsters) - 1
 	mx := w.Monsters[i].X
-	w.Player.X = mx - approach*(halfWidths(w, i)+px(3))
+	w.Player.X = mx - approach*(halfWidths(w, i)+px(2))
 	ps = []Player{w.Player}
 	for tick := 1; tick <= 300; tick++ {
 		c := Command{Move: approach, Jump: tick == 1}
@@ -336,7 +336,7 @@ func TestShoveRespectsWallsBoundsAndLedges(t *testing.T) {
 		// and an ordinary monster overlaps their right side.
 		w.Player.X = px(166)
 		top := w.Player.Y
-		addMonster(t, w, level.KindOrdinary, px(166+20))
+		addMonster(t, w, level.KindOrdinary, px(166+19))
 		w.Step(Command{})
 		if w.Hits != 1 || w.Player.KnockbackDir != -1 {
 			t.Fatalf("hits %d, shove %d; want a hit shoving left", w.Hits, w.Player.KnockbackDir)
@@ -404,8 +404,8 @@ func TestEqualCentersShoveTheWayTheMonsterFaces(t *testing.T) {
 func TestSecondMonsterDuringRecoveryCostsNothing(t *testing.T) {
 	w := arena(t)
 	a := addMonster(t, w, level.KindOrdinary, px(300))
-	b := addMonster(t, w, level.KindOrdinary, px(345))
-	w.Player.X = px(300) - halfWidths(w, a) - px(3)
+	b := addMonster(t, w, level.KindOrdinary, px(363))
+	w.Player.X = px(300) - halfWidths(w, a) - px(2)
 	touchedB, landed := false, 0
 	for tick := 1; tick <= 240; tick++ {
 		w.Step(Command{Move: 1, Jump: tick == 1})
@@ -622,9 +622,9 @@ func TestExplainedDisplacement(t *testing.T) {
 // from the next tick until walk tick clipSettled.
 const (
 	clipRest    = 30
-	clipJump    = 56
-	clipHit     = 94
-	clipSettled = 140
+	clipJump    = 32
+	clipHit     = 70
+	clipSettled = 116
 )
 
 // replayClip replays a contact-clip scenario with steer after the hit and

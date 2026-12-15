@@ -14,8 +14,7 @@ type AttackBody struct {
 	// covers a monster that stands inside the front half of the body, and it
 	// is as tall as the body.
 	Reach int
-	// Impact is the tick of a swing, counted from its start at 0, on which it
-	// hits or misses.
+	// Impact is the first tick that can connect, counting from zero.
 	Impact int
 	// HitRecovery and MissRecovery are the ticks of a swing that hit or missed
 	// on which the next swing can start.
@@ -76,8 +75,10 @@ type Swing struct {
 	// Dir is the direction the swing faces, locked when it starts: -1 is
 	// left, 1 is right.
 	Dir int
-	// Resolved reports whether the swing reached its impact tick.
+	// Resolved reports whether a hit landed or the window expired.
 	Resolved bool
+	// ResolvedAt anchors the HUD cue to the actual hit or miss.
+	ResolvedAt int
 	// Hit reports whether the swing hit a monster on its impact tick.
 	Hit bool
 	// Target is the index in Monsters of the monster it hit, or -1. A sweep
@@ -121,9 +122,9 @@ func (w *World) AttackPhase() AttackPhase {
 	switch {
 	case !s.Active:
 		return AttackReady
-	case s.Tick < w.Move(s.Skill).Impact:
+	case !s.Resolved:
 		return AttackWindUp
-	case s.Tick == w.Move(s.Skill).Impact:
+	case s.Tick == s.ResolvedAt:
 		return AttackImpact
 	}
 	return AttackRecovery
@@ -180,15 +181,8 @@ func (w *World) SwingBox(sk Skill, dir int) (left, top, right, bottom int) {
 	return x, pt, pr + reach, pb
 }
 
-// SwingTarget returns the index in Monsters of the monster a swing facing dir
-// would hit from where the player stands now: of the present monsters whose
-// body overlaps the attack box with a positive area and that no solid
-// terrain hides, the closest one ahead. A monster whose center is ahead of
-// the player's center, or on it, beats one whose center is behind, which
-// only reaches into the box. Then the monster whose near side is closest
-// ahead of the player's center wins, a near side on or behind the center
-// counting as on it. The lowest marker ID breaks a tie. ok is false when
-// there is none.
+// SwingTarget chooses the nearest horizontal center, preferring monsters
+// ahead. Exact ties favor the least recently hit, then the lowest marker ID.
 func (w *World) SwingTarget(dir int) (i int, ok bool) {
 	ts := w.SwingTargets(NoSkill, dir)
 	if len(ts) == 0 {
@@ -204,41 +198,33 @@ func (w *World) SwingTarget(dir int) (i int, ok bool) {
 // order, which picks the first.
 func (w *World) SwingTargets(sk Skill, dir int) []int {
 	al, at, ar, ab := w.SwingBox(sk, dir)
-	type target struct {
-		i, d, id int
-		behind   bool
-	}
-	var ts []target
+	var targets []int
 	for j := range w.Monsters {
 		m := &w.Monsters[j]
 		if m.Removed {
 			continue
 		}
 		ml, mt, mr, mb := m.Bounds()
-		if !overlaps(al, at, ar, ab, ml, mt, mr, mb) || w.hidden(dir, m) {
-			continue
+		if overlaps(al, at, ar, ab, ml, mt, mr, mb) && !w.hidden(dir, m) {
+			targets = append(targets, j)
 		}
-		d := ml - al
-		if dir < 0 {
-			d = ar - mr
-		}
-		ts = append(ts, target{i: j, d: max(d, 0), id: m.Marker.ID, behind: (m.X-w.Player.X)*dir < 0})
 	}
-	sort.Slice(ts, func(a, b int) bool {
-		x, y := ts[a], ts[b]
-		if x.behind != y.behind {
-			return !x.behind
-		}
-		if x.d != y.d {
-			return x.d < y.d
-		}
-		return x.id < y.id
-	})
-	is := make([]int, len(ts))
-	for k, t := range ts {
-		is[k] = t.i
+	sort.Slice(targets, func(i, j int) bool { return w.preferTarget(&w.Monsters[targets[i]], &w.Monsters[targets[j]], dir) })
+	return targets
+}
+
+func (w *World) preferTarget(a, b *Monster, dir int) bool {
+	da, db := (a.X-w.Player.X)*dir, (b.X-w.Player.X)*dir
+	if (da < 0) != (db < 0) {
+		return da >= 0
 	}
-	return is
+	if abs(da) != abs(db) {
+		return abs(da) < abs(db)
+	}
+	if a.lastHit != b.lastHit {
+		return a.lastHit < b.lastHit
+	}
+	return a.Marker.ID < b.Marker.ID
 }
 
 // hidden reports whether solid terrain stands between the player's front and
@@ -267,22 +253,28 @@ func (w *World) hidden(dir int, m *Monster) bool {
 	return false
 }
 
+const basicWindowTicks = 4
+
 // resolveSwing lets a swing on its impact tick hit its targets, from where the
 // player stands now and facing the way the swing does: the closest one for
 // the basic attack and Heavy Strike, and every one for a sweep, each once.
 // Every hit lands before any monster's touch on the tick. A hit takes the
 // swing's damage from the monster. A monster left with health chases the
-// player from the next tick; one left with none is defeated and removed
+// player after stagger; one left with none is defeated and removed
 // until its kind's respawn delay is up. A swing resolves once. It returns the
 // XP its defeats earn: the sum of the defeated monsters' kinds' rewards.
 func (w *World) resolveSwing() (xp int) {
 	s := &w.Player.Swing
 	move := w.Move(s.Skill)
-	if !s.Active || s.Resolved || s.Tick != move.Impact {
+	if !s.Active || s.Resolved || s.Tick < move.Impact {
 		return 0
 	}
-	s.Resolved = true
 	targets := w.SwingTargets(s.Skill, s.Dir)
+	// The basic swing can connect on any of four ticks. Respect shorter custom recoveries.
+	if len(targets) == 0 && s.Skill == NoSkill && s.Tick-move.Impact < basicWindowTicks-1 && s.Tick+1 < min(move.HitRecovery, move.MissRecovery) {
+		return 0
+	}
+	s.Resolved, s.ResolvedAt = true, s.Tick
 	if !s.Skill.MultiTarget() && len(targets) > 1 {
 		targets = targets[:1]
 	}
@@ -294,13 +286,14 @@ func (w *World) resolveSwing() (xp int) {
 		}
 		return 0
 	}
+	w.hitSequence++
 	for _, i := range targets {
 		m := &w.Monsters[i]
 		h := SwingHit{Target: i, TargetID: m.Marker.ID, X: m.X, Y: m.Y - m.Body.Height/2}
 		m.HP = max(0, m.HP-move.Damage)
 		h.HP = m.HP
 		if m.HP > 0 {
-			m.Chasing, m.Pause = true, 0
+			m.stagger(s.Dir, w.hitSequence)
 		} else {
 			h.Killed = true
 			w.RemoveMonster(i)

@@ -7,14 +7,19 @@ func overlaps(l1, t1, r1, b1, l2, t2, r2, b2 int) bool {
 	return l1 < r2 && l2 < r1 && t1 < b2 && t2 < b1
 }
 
-// Touching returns the index in Monsters of the first present monster, in the
-// map's order, whose body overlaps the player's with a positive area. ok is
+// Touching returns the index in Monsters of the first present, unstaggered monster, in the
+// map's order, whose body overlaps the player's damage box. ok is
 // false when none does.
 func (w *World) Touching() (i int, ok bool) {
 	pl, pt, pr, pb := w.Bounds()
+	// Only monster contact gets a margin. Keep at least one pixel on tiny custom bodies.
+	const inset = 2 * Unit
+	dx := min(inset, (pr-pl-Unit)/2)
+	dy := min(inset, (pb-pt-Unit)/2)
+	pl, pt, pr, pb = pl+dx, pt+dy, pr-dx, pb-dy
 	for i := range w.Monsters {
 		m := &w.Monsters[i]
-		if m.Removed {
+		if m.Removed || m.Stagger > 0 {
 			continue
 		}
 		ml, mt, mr, mb := m.Bounds()

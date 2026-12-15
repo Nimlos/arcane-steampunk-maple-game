@@ -20,7 +20,7 @@
       }
     },
     {
-      "advance": 60
+      "advance": 42
     },
     {
       "stick": {
@@ -39,13 +39,13 @@
       "release": "gamepad:X"
     },
     {
-      "advance": 8
+      "advance": 11
     },
     {
       "snapshot": "miss"
     },
     {
-      "advance": 12
+      "advance": 9
     },
     {
       "stick": {
@@ -55,7 +55,7 @@
       }
     },
     {
-      "advance": 24
+      "advance": 20
     },
     {
       "stick": {
@@ -105,7 +105,7 @@
       }
     },
     {
-      "advance": 30
+      "advance": 24
     },
     {
       "press": "gamepad:A"
@@ -117,7 +117,7 @@
       "release": "gamepad:A"
     },
     {
-      "advance": 87
+      "advance": 97
     },
     {
       "snapshot": "approach"

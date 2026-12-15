@@ -26,7 +26,7 @@ health and damage in hit points (HP), and experience in experience points (XP).
 | `player.knockback_speed` | How far a contact hit shoves the player sideways, away from the monster's center, on each tick of the shove, in sub-pixels. The shove adds to the player's walk, keeps their vertical speed, and stops at walls and the map's sides. |
 | `player.knockback_ticks` | How many ticks the shove lasts. The shove's length is `knockback_speed` times this. |
 | `attack.reach_px` | How far the melee attack's box reaches past the front of the player's body, in pixels. The box starts at the player's center and is as tall as their body. |
-| `attack.impact_ticks` | The tick of a swing, counted from the tick it starts, on which it hits or misses. |
+| `attack.impact_ticks` | The first tick that can connect, counting the start as tick zero. |
 | `attack.hit_recovery_ticks` | The tick of a swing that hit, counted the same way, on which the next swing can start. More than `impact_ticks`. |
 | `attack.miss_recovery_ticks` | The same for a swing that missed. More than `impact_ticks`. |
 | `attack.damage` | How many HP a hit takes from the monster. |
@@ -42,32 +42,40 @@ health and damage in hit points (HP), and experience in experience points (XP).
 | `skills.<skill>.reach_px`, `impact_ticks`, `hit_recovery_ticks`, `miss_recovery_ticks`, `damage` | A job skill's swing, as the `attack` keys tune the basic attack's. `<skill>` is `heavy_strike` or `sweep`. `heavy_strike.damage` is more than `attack.damage`. |
 | `skills.<skill>.cooldown_ticks` | How many ticks after a use, hit or miss, the skill can be used again. A use on tick T allows the next from tick T + this. |
 
-A monster roams back and forth along the ground under its marker. It turns at
-a wall, at a ledge, and at its area's edge, so it never falls or leaves its area.
+A monster patrols the ground under its marker. It turns at walls, ledges,
+area edges and approaching patrols. Neighbors on the same stretch of ground
+try to leave 4 pixels between their bodies, adjusting by at most 1.5 pixels
+per monster per tick. Staggered monsters only move from knockback. Wounded
+monsters whose bars would overlap show their bars on separate rows.
 
-A monster whose box overlaps the player's, by more than a shared edge, hits an
-unprotected player: it costs its kind's `contact_damage`, shoves the player for
-`knockback_ticks`, and protects them for `protection_ticks`. When several overlap
-at once, only the first in the map's order hits. A hit that takes the last of the
-player's health sends them back to the spawn with full health and no shove. The
-touch never changes the monster's patrol.
+The player walks at 150 pixels per second. Terrain collision uses the full
+24 × 48 pixel body. Contact damage uses a box inset by 2 pixels on every
+side. An unstaggered monster must overlap this smaller box to deal damage.
+Only the first eligible monster in map order hits. The hit costs
+`contact_damage`, shoves for `knockback_ticks`, and protects against all
+monsters for `protection_ticks`. A lethal hit returns the player to the spawn
+at full health with no shove. Contact alone never starts pursuit.
 
-J on the keyboard, or the left face button on a gamepad, swings the player's
-melee attack toward the way of their last horizontal input. A tap swings once,
-and a held button swings again on the first tick the next swing can start. The
-player keeps walking, jumping, and steering through a swing. On its impact tick
-the swing hits the closest monster whose box overlaps the attack box by more
-than a shared edge, with no solid terrain between them; the lower marker ID
-breaks a tie. A swing hits one monster at most, once.
+J or the left face button swings toward the last horizontal input. Hold to
+repeat as soon as recovery ends. The dark visor follows the player's current
+facing. Turning mid-swing leaves that swing's direction locked. Walking,
+jumping and steering remain available.
 
-A monster that survives a hit chases the player from the next tick, at its
-kind's `chase_speed`, without leaving its patrol. It roams again, keeping its
-health, when the player's feet leave its area or the player goes back to the
-spawn. A hit that takes the last of its health defeats it: it is gone, and
-touches no one, until its kind's `respawn_ticks` are up, then comes back at its
-marker with full health and roams. A defeat on the swing's impact tick comes
-before the monster's touch on that tick. Going back to the spawn cancels a
-swing under way.
+The basic attack checks for a hit on ticks 8 through 11, stopping at the first
+connection. Custom recovery settings can shorten that window. The box reaches
+32 pixels beyond the player's front edge. Targets must overlap it beyond a
+shared edge, with no solid terrain in between. Prefer centers in front, then
+the shortest horizontal distance between centers. Ties favor the monster hit
+least recently, then the lowest marker ID. A basic swing damages one target once.
+
+A survivor flashes and cannot move under its own power or deal contact damage
+for 12 ticks (ordinary) or 8 ticks (tough), including the impact tick. Over the
+next four ticks the hit pushes it along the swing direction by up to 8 or 4
+pixels respectively, stopping at patrol bounds. It then finishes the stagger
+and pursues at `chase_speed` until the player leaves its area or respawns.
+It keeps its remaining health. A defeated monster disappears immediately and
+returns at its marker after `respawn_ticks` at full health. Respawning the
+player cancels any current swing.
 
 The balance is provisional: three hits defeat an ordinary monster and eight a
 tough one.
@@ -99,8 +107,8 @@ when no swing is under way and its cooldown is over; a press that comes too
 early does nothing. When the skill and the basic attack start on the same tick,
 the skill wins. The basic attack stays available. Heavy Strike hits the closest
 monster in its box, as a basic swing does, for its higher damage. The sweep
-hits every monster in its wider box, once each, on its impact tick; every hit
-lands, and every defeat pays its XP, before any survivor's touch.
+hits every monster in its wider box once. Both skills resolve on a single
+impact tick and apply the same stagger and push as a basic attack.
 
 The balance is provisional: Heavy Strike does double the basic damage at the
 basic reach, and the sweep does the basic damage to each target at double the

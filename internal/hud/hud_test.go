@@ -627,3 +627,26 @@ func TestPipeScenarioFrames(t *testing.T) {
 		t.Errorf("retreat: player at x %d, want back left of the landing at %d", Pixels(s.World.Player.X), Pixels(landing.X))
 	}
 }
+
+func TestStackedMonsterBars(t *testing.T) {
+	w := newWorld(t)
+	for i := range w.Monsters[:4] {
+		m := &w.Monsters[i]
+		m.X, m.Y = w.Player.X, w.Player.Y
+		m.HP -= i + 1
+	}
+	bars := Build(w).Monsters
+	if len(bars) != 4 {
+		t.Fatalf("got %d wounded monster bars", len(bars))
+	}
+	for i, b := range bars {
+		if b.HP != w.Monsters[b.Index].HP {
+			t.Fatalf("wrong health for %d", b.Index)
+		}
+		for _, other := range bars[:i] {
+			if b.Rect.Overlaps(other.Rect) {
+				t.Fatalf("bars %d and %d overlap", b.Index, other.Index)
+			}
+		}
+	}
+}
