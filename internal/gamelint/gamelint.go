@@ -33,6 +33,9 @@ const (
 	// RuleCombat is COMBAT-001: the player and both monster kinds can deal
 	// damage.
 	RuleCombat = "combat.combat-001"
+	// RuleProgress is PROG-001: training in the starting hunting ground
+	// earns level 1 and unlocks either starting skill.
+	RuleProgress = "progress.prog-001"
 )
 
 // The default files, relative to the repository root.
@@ -101,6 +104,7 @@ var Checks = []Check{
 	{Rule: RuleSpawnHasRoom, Needs: []string{RuleTuningLoad, RuleMapLoad}, Run: checkSpawnRoom},
 	{Rule: RuleReach, Needs: []string{RuleTuningLoad, RuleMapLoad, RuleSpawnHasRoom}, Run: checkReach},
 	{Rule: RuleCombat, Needs: []string{RuleTuningLoad, RuleMapLoad, RuleSpawnHasRoom}, Run: checkCombat},
+	{Rule: RuleProgress, Needs: []string{RuleTuningLoad, RuleMapLoad, RuleSpawnHasRoom}, Run: checkProgress},
 }
 
 // CheckResult is how one check went.
@@ -443,4 +447,54 @@ func checkCombat(in *Inputs) []Diagnostic {
 		ds = append(ds, d)
 	}
 	return ds
+}
+
+// checkProgress is PROG-001. With the game's own Step and XP, a fresh
+// expedition's level-0 player defeats the ordinary monsters in the yard, where
+// it starts, with the basic attack until level 1; then, from copies of that
+// level-1 state, chooses, learns, and uses each starting skill with the
+// choice's commands. It gives the training's failure, or one diagnostic for
+// each starting skill that is unavailable, in the choice's order.
+func checkProgress(in *Inputs) []Diagnostic {
+	var ds []Diagnostic
+	for _, e := range sim.CheckProgression(*in.Tuning, in.Map) {
+		ds = append(ds, progressDiagnostic(e, in.Files))
+	}
+	return ds
+}
+
+// progressDiagnostic is the PROG-001 diagnostic for e, in the files f.
+func progressDiagnostic(e *sim.ProgressError, f Files) Diagnostic {
+	mk := e.Marker
+	d := Diagnostic{Rule: RuleProgress, File: f.Map}
+	switch e.Cause {
+	case sim.NotFresh:
+		d.Location = "fresh expedition"
+		d.Reason = "a fresh expedition doesn't start at level 0: " + e.Reason
+		d.Fix = "Report this as a bug in the game's progression."
+	case sim.NoTrainingMonster:
+		d.Location = fmt.Sprintf("%s, ordinary monsters", sim.TrainingArea)
+		d.Reason = "training can't reach level 1: " + e.Reason
+		d.Fix = fmt.Sprintf("In Tiled, place a monster with kind %q and area %q on ground in the %s where the player can stand beside it.",
+			"ordinary", sim.TrainingArea, sim.TrainingArea)
+	case sim.NoTrainingDefeat:
+		d.Location = fmt.Sprintf("ordinary monster %d at (%d, %d), defeat %d", mk.ID, mk.At.X, mk.At.Y, e.Defeats+1)
+		if e.Tick > 0 {
+			d.Location += fmt.Sprintf(", tick %d", e.Tick)
+		}
+		d.Reason = fmt.Sprintf("training can't reach level 1 from %d XP: %s", e.Progress.XP, e.Reason)
+		d.Fix = fmt.Sprintf("In Tiled, give the %s an ordinary monster the player can stand beside, or check monsters.ordinary.hp and "+
+			"contact_damage against attack.damage and player.max_hp in %s, so the basic attack defeats it.", sim.TrainingArea, f.Tuning)
+	case sim.NoLevel1:
+		d.File = f.Tuning
+		d.Location = "progression.level_1_xp, monsters.ordinary.xp"
+		d.Reason = "training can't reach level 1: " + e.Reason
+		d.Fix = fmt.Sprintf("Lower progression.level_1_xp or raise monsters.ordinary.xp in %s, so level 1 takes at most %d defeats of ordinary monsters.",
+			f.Tuning, sim.TrainingMaxDefeats)
+	default:
+		d.Location = fmt.Sprintf("skill choice, %s, tick %d", e.Skill, e.Tick)
+		d.Reason = fmt.Sprintf("a level-1 player can't choose %s: %s", e.Skill, e.Reason)
+		d.Fix = "Report this as a bug in the game's skill choice: both starting skills must be choosable at level 1."
+	}
+	return d
 }

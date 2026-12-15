@@ -9,6 +9,10 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/tuning"
 )
 
 const repoRoot = "../.."
@@ -87,7 +91,7 @@ func TestGamelintUsesExistingLoadersOnCommittedData(t *testing.T) {
 // TestChecksRegisteredInOrder checks the ordered list of checks, and that each
 // check needs only checks before it.
 func TestChecksRegisteredInOrder(t *testing.T) {
-	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom, RuleReach, RuleCombat}
+	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom, RuleReach, RuleCombat, RuleProgress}
 	seen := map[string]bool{}
 	var got []string
 	for _, c := range Checks {
@@ -141,7 +145,7 @@ func TestMalformedTuningIsReported(t *testing.T) {
 				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
 					d, RuleTuningLoad, DefaultTuning, tt.location, tt.reason, tt.fix)
 			}
-			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip}
+			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip, RuleProgress: StatusSkip}
 			if got := statuses(r); !reflect.DeepEqual(got, want) {
 				t.Errorf("statuses are %v, want %v", got, want)
 			}
@@ -181,7 +185,7 @@ func TestMalformedMapIsReported(t *testing.T) {
 				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
 					d, RuleMapLoad, DefaultMap, tt.location, tt.reason, tt.fix)
 			}
-			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip}
+			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip, RuleProgress: StatusSkip}
 			if got := statuses(r); !reflect.DeepEqual(got, want) {
 				t.Errorf("statuses are %v, want %v", got, want)
 			}
@@ -207,7 +211,7 @@ func TestSimultaneousErrorsAreAllReported(t *testing.T) {
 		if got, want := rules(r), []string{RuleTuningLoad, RuleMapLoad}; !reflect.DeepEqual(got, want) {
 			t.Errorf("diagnostics are %v, want %v", got, want)
 		}
-		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip}
+		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip, RuleProgress: StatusSkip}
 		if got := statuses(r); !reflect.DeepEqual(got, want) {
 			t.Errorf("statuses are %v, want %v", got, want)
 		}
@@ -296,10 +300,18 @@ func TestExpeditionCrossingIsReported(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := Run(repoFS(t, tt.edits), DefaultFiles, Checks)
-			if got, want := rules(r), []string{RuleReach}; !reflect.DeepEqual(got, want) {
+			// A monster that defeats the player in one touch also stops
+			// PROG-001's training; that check has its own tests.
+			var ds []Diagnostic
+			for _, d := range r.Diagnostics {
+				if d.Rule != RuleProgress {
+					ds = append(ds, d)
+				}
+			}
+			if len(ds) != 1 || ds[0].Rule != RuleReach {
 				t.Fatalf("got %+v, want one %s diagnostic", r.Diagnostics, RuleReach)
 			}
-			d := r.Diagnostics[0]
+			d := ds[0]
 			fix := "Tiled"
 			if tt.fix != "" {
 				fix = tt.fix
@@ -370,6 +382,14 @@ func TestReportIsStableJSON(t *testing.T) {
     },
     {
       "rule": "combat.combat-001",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load",
+        "map.spawn-room"
+      ]
+    },
+    {
+      "rule": "progress.prog-001",
       "status": "skip",
       "skipped_because": [
         "tuning.load",
@@ -483,9 +503,10 @@ func TestOutOfRangeSizesAreReported(t *testing.T) {
 	t.Run("largest map the simulation measures", func(t *testing.T) {
 		// 80 tiles of 104857 pixels is 8388560 pixels, under the limit. The
 		// map has no terrain, so only the simulated checks fail: the player
-		// falls, and has no ground to stand on beside either kind of monster.
+		// falls, and has no ground to stand on beside either kind of monster
+		// or to train on in the yard.
 		r := Run(repoFS(t, map[string][]byte{DefaultMap: hugeTiles(t, "104857")}), DefaultFiles, Checks)
-		if got, want := rules(r), []string{RuleReach, RuleCombat, RuleCombat, RuleCombat, RuleCombat}; !reflect.DeepEqual(got, want) {
+		if got, want := rules(r), []string{RuleReach, RuleCombat, RuleCombat, RuleCombat, RuleCombat, RuleProgress}; !reflect.DeepEqual(got, want) {
 			t.Errorf("got %+v, want %v", r.Diagnostics, want)
 		}
 		if st := statuses(r); st[RuleSpawnHasRoom] != StatusPass {
@@ -607,4 +628,76 @@ func TestCombat001NamesKindAndDirection(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("combat diagnostics are\n%+v\nwant\n%+v", got, want)
 	}
+}
+
+// TestProg001DiagnosticsNameTheFailure checks PROG-001's diagnostics: it
+// passes on the shipped data; training that can't defeat the yard's ordinary
+// monsters or reach level 1 names the monster or the tuning; and each
+// unavailable starting skill, found from equivalent level-1 states, gets its
+// own diagnostic naming it.
+func TestProg001DiagnosticsNameTheFailure(t *testing.T) {
+	if st := statuses(Run(os.DirFS(repoRoot), DefaultFiles, Checks)); st[RuleProgress] != StatusPass {
+		t.Fatalf("the shipped data: %s is %s, want pass", RuleProgress, st[RuleProgress])
+	}
+	tu := committed(t, DefaultTuning)
+	progress := func(r Report) []Diagnostic {
+		var out []Diagnostic
+		for _, d := range r.Diagnostics {
+			if d.Rule == RuleProgress {
+				out = append(out, d)
+			}
+		}
+		return out
+	}
+
+	far := progress(Run(repoFS(t, map[string][]byte{DefaultTuning: replace(t, tu, `"level_1_xp": 30`, `"level_1_xp": 1048576`)}), DefaultFiles, Checks))
+	want := Diagnostic{Rule: RuleProgress, File: DefaultTuning, Location: "progression.level_1_xp, monsters.ordinary.xp",
+		Reason: "training can't reach level 1: after 100 defeats of ordinary monsters in the yard the player has 1000 of the 1048576 XP level 1 needs, and is still level 0",
+		Fix:    "Lower progression.level_1_xp or raise monsters.ordinary.xp in data/tuning.json, so level 1 takes at most 100 defeats of ordinary monsters."}
+	if len(far) != 1 || far[0] != want {
+		t.Errorf("threshold out of reach: %+v, want %+v", far, want)
+	}
+
+	// Ordinary monsters too tough to defeat chase and defeat the player.
+	tough := progress(Run(repoFS(t, map[string][]byte{DefaultTuning: replace(t, tu, `"hp": 30`, `"hp": 1048576`)}), DefaultFiles, Checks))
+	if len(tough) != 1 || !strings.HasPrefix(tough[0].Location, "ordinary monster 5 at (280, 288), defeat 1, tick ") ||
+		!strings.Contains(tough[0].Reason, "and the yard's other 2 ordinary monsters failed too") || tough[0].File != DefaultMap {
+		t.Errorf("untrainable monsters: %+v, want one diagnostic at monster 5", tough)
+	}
+
+	// From a level-1 state with no skill point left, neither skill is
+	// available.
+	tt, m := loadShipped(t)
+	w, err := sim.Train(tt, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Progress.SkillPoints = 0
+	var got []Diagnostic
+	for _, e := range sim.CheckChoices(w) {
+		got = append(got, progressDiagnostic(e, DefaultFiles))
+	}
+	fix := "Report this as a bug in the game's skill choice: both starting skills must be choosable at level 1."
+	why := "the menu press didn't open the skill choice at level 1 with 0 skill points: the player has no unspent skill point"
+	wantChoices := []Diagnostic{
+		{Rule: RuleProgress, File: DefaultMap, Location: "skill choice, Heavy Strike, tick 1", Reason: "a level-1 player can't choose Heavy Strike: " + why, Fix: fix},
+		{Rule: RuleProgress, File: DefaultMap, Location: "skill choice, Sweep, tick 1", Reason: "a level-1 player can't choose Sweep: " + why, Fix: fix},
+	}
+	if !reflect.DeepEqual(got, wantChoices) {
+		t.Errorf("choice diagnostics are\n%+v\nwant\n%+v", got, wantChoices)
+	}
+}
+
+// loadShipped loads the committed tuning and map with the game's loaders.
+func loadShipped(t *testing.T) (tuning.Tuning, *level.Map) {
+	t.Helper()
+	tu, err := tuning.Load(os.DirFS(repoRoot), DefaultTuning)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := level.Load(os.DirFS(repoRoot), DefaultMap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tu, m
 }

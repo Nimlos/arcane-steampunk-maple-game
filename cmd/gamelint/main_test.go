@@ -298,3 +298,48 @@ func TestCombatFixturesThroughCLI(t *testing.T) {
 		}
 	}
 }
+
+// TestProg001FixturesThroughCLI covers PROG-001's passing and failing
+// fixtures through the CLI. prog-pass.json is the shipped tuning with level 1
+// at 50 XP, five defeats of the yard's ordinary monsters: every check passes.
+// prog-fail.tmj is the shipped map with the yard's three ordinary monsters
+// moved to the spring: gamelint exits 1 with one progress.prog-001 diagnostic
+// that names the yard, and the same bytes on every run.
+func TestProg001FixturesThroughCLI(t *testing.T) {
+	const (
+		pass = "cmd/gamelint/testdata/prog-pass.json"
+		fail = "cmd/gamelint/testdata/prog-fail.tmj"
+	)
+	status, out, errOut := runGamelint(t, "-root", repoRoot, "-tuning", pass)
+	var r gamelint.Report
+	if err := json.Unmarshal([]byte(out), &r); err != nil || status != 0 || errOut != "" || !r.OK || len(r.Diagnostics) != 0 {
+		t.Errorf("%s: status %d, stderr %q, report %s, want 0, nothing, and an ok report: %v", pass, status, errOut, out, err)
+	}
+
+	status, out, errOut = runGamelint(t, "-root", repoRoot, "-map", fail)
+	if status != 1 || errOut != "" {
+		t.Errorf("%s: status %d, stderr %q, want 1 and nothing", fail, status, errOut)
+	}
+	if _, again, _ := runGamelint(t, "-root", repoRoot, "-map", fail); again != out {
+		t.Errorf("%s: reports differ between runs:\n%s\n%s", fail, out, again)
+	}
+	r = gamelint.Report{}
+	if err := json.Unmarshal([]byte(out), &r); err != nil || r.OK {
+		t.Fatalf("%s: report %s, want a failed report: %v", fail, out, err)
+	}
+	for _, c := range r.Checks {
+		if want := map[bool]string{true: gamelint.StatusFail, false: gamelint.StatusPass}[c.Rule == gamelint.RuleProgress]; c.Status != want {
+			t.Errorf("%s: %s is %s, want %s", fail, c.Rule, c.Status, want)
+		}
+	}
+	want := []gamelint.Diagnostic{{
+		Rule:     gamelint.RuleProgress,
+		File:     fail,
+		Location: "yard, ordinary monsters",
+		Reason:   "training can't reach level 1: the yard, where the expedition starts, has no ordinary monster to train on",
+		Fix:      `In Tiled, place a monster with kind "ordinary" and area "yard" on ground in the yard where the player can stand beside it.`,
+	}}
+	if len(r.Diagnostics) != 1 || r.Diagnostics[0] != want[0] {
+		t.Errorf("%s: diagnostics are\n%+v\nwant\n%+v", fail, r.Diagnostics, want)
+	}
+}
