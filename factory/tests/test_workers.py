@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -197,15 +198,161 @@ class WorkersTest(unittest.TestCase):
             self.assertIn(f"{tool}(/{modules})", s["permissions"]["deny"])
             self.assertIn(f"{tool}(/{modules}/**)", s["permissions"]["deny"])
 
-    def test_settings_deny_the_base_branch_lock_and_reflog(self):
+    def test_settings_deny_the_base_branch_reflog_but_not_its_lock(self):
         # A live run's refused `git update-ref refs/heads/main` still appended to main's reflog.
+        # A deny on the missing main.lock would leave an empty lock behind for every session.
         s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
         _, common = gitx.git_dirs(self.wt)
         base = config.load()["base_branch"]
-        for name in (f"refs/heads/{base}.lock", f"logs/refs/heads/{base}"):
-            self.assertIn(str(common / name), s["sandbox"]["filesystem"]["denyWrite"])
-            for tool in ("Edit", "Write"):
-                self.assertIn(f"{tool}(/{common / name})", s["permissions"]["deny"])
+        name = f"logs/refs/heads/{base}"
+        self.assertIn(str(common / name), s["sandbox"]["filesystem"]["denyWrite"])
+        for tool in ("Edit", "Write"):
+            self.assertIn(f"{tool}(/{common / name})", s["permissions"]["deny"])
+        lock = str(common / f"refs/heads/{base}.lock")
+        self.assertNotIn(lock, s["sandbox"]["filesystem"]["denyWrite"])
+
+    def test_denied_git_paths_exist_in_a_harmless_form_first(self):
+        _, common = gitx.git_dirs(self.wt)
+        base = config.load()["base_branch"]
+        replace = common / "refs" / "replace"
+        self.assertFalse(replace.exists())
+        gitx.git(self.wt, "pack-refs", "--all")  # main lives only in packed-refs now
+        self.assertFalse((common / "refs" / "heads" / base).exists())
+        workers.worker_settings(self.card, self.wt)
+        self.assertTrue(replace.is_dir())
+        self.assertEqual((common / "refs" / "heads" / base).read_text().strip(),
+                         gitx.head(self.wt))
+        # An empty file an earlier sandbox left behind becomes the folder too.
+        replace.rmdir()
+        replace.write_text("")
+        os.chmod(replace, 0o444)
+        workers.worker_settings(self.card, self.wt)
+        self.assertTrue(replace.is_dir())
+        self.assertEqual(gitx.git(self.wt, "for-each-ref", "refs/replace"), "")
+
+    def sandbox_argv(self, settings: dict) -> list[str]:
+        """bwrap with a read-only bind over each denied path, as Claude Code's sandbox makes."""
+        argv = ["bwrap", "--bind", "/", "/", "--dev", "/dev"]
+        for path in settings["sandbox"]["filesystem"]["denyWrite"]:
+            if "*" in path or not path.startswith(self._tmp.name):
+                continue
+            argv += ["--ro-bind", path if os.path.exists(path) else "/dev/null", path]
+        return argv
+
+    def test_deny_targets_repair_skip_and_nest(self):
+        _, common = gitx.git_dirs(self.wt)
+        sha = gitx.head(self.wt)
+        gitx.git(self.wt, "branch", "rel/one")
+        gitx.git(self.wt, "pack-refs", "--all")
+        # A slash in the base, packed only: a loose ref in its own folder.
+        workers.make_deny_targets(common, "rel/one")
+        self.assertEqual((common / "refs/heads/rel/one").read_text(), sha + "\n")
+        # An empty loose main from an earlier run is repaired from packed-refs.
+        (common / "refs/heads/main").write_text("")
+        workers.make_deny_targets(common, "main")
+        self.assertEqual(gitx.git(self.wt, "rev-parse", "main"), sha)
+        # Another session holds main's lock: hands off.
+        (common / "refs/heads/main").unlink()
+        (common / "refs/heads/main.lock").write_text("theirs\n")
+        workers.make_deny_targets(common, "main")
+        self.assertFalse((common / "refs/heads/main").exists())
+        self.assertEqual((common / "refs/heads/main.lock").read_text(), "theirs\n")
+        (common / "refs/heads/main.lock").unlink()
+        # The loose ref keeps a value written meanwhile; a missing base writes nothing.
+        (common / "refs/heads/main").write_text("f" * 40 + "\n")
+        workers.make_deny_targets(common, "main")
+        self.assertEqual((common / "refs/heads/main").read_text(), "f" * 40 + "\n")
+        # A session that updates main after the first check, before the lock: it is kept.
+        (common / "refs/heads/main").unlink()
+        real = workers._packed_sha
+
+        def packed_then_commit(c, ref):
+            value = real(c, ref)
+            (common / "refs/heads/main").write_text("e" * 40 + "\n")
+            return value
+
+        with mock.patch.object(workers, "_packed_sha", side_effect=packed_then_commit):
+            workers.make_deny_targets(common, "main")
+        self.assertEqual((common / "refs/heads/main").read_text(), "e" * 40 + "\n")
+        self.assertFalse((common / "refs/heads/main.lock").exists())
+        # A session that takes main's lock right after our rename keeps it.
+        (common / "refs/heads/main").unlink()
+        real_replace = os.replace
+
+        def replace_then_lock(src, dst):
+            real_replace(src, dst)
+            (common / "refs/heads/main.lock").write_text("theirs\n")
+
+        with mock.patch.object(workers.os, "replace", side_effect=replace_then_lock):
+            workers.make_deny_targets(common, "main")
+        self.assertEqual((common / "refs/heads/main.lock").read_text(), "theirs\n")
+        (common / "refs/heads/main.lock").unlink()
+        workers.make_deny_targets(common, "nope")
+        self.assertFalse((common / "refs/heads/nope").exists())
+        for name in ("replace", "remotes", "tags"):
+            self.assertTrue((common / "refs" / name).is_dir(), name)
+        # A real replace ref is kept.
+        (common / "refs/replace" / sha).write_text(sha + "\n")
+        workers.make_deny_targets(common, "main")
+        self.assertTrue((common / "refs/replace" / sha).is_file())
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    def test_a_worker_still_cant_move_the_base_branch_without_the_lock_deny(self):
+        card_tree = Path(self._tmp.name) / "card-tree"
+        gitx.git(self.wt, "worktree", "add", "-q", "-b", "card", str(card_tree))
+        commit(card_tree, "worker.txt", "x\n")
+        gitx.git(self.wt, "pack-refs", "--all")  # a packed-refs git can read, as in the real repo
+        s = json.loads(workers.worker_settings(self.card, card_tree).read_text())
+        _, common = gitx.git_dirs(card_tree)
+        base = config.load()["base_branch"]
+        main, reflog = gitx.git(self.wt, "rev-parse", base), (common / "logs/refs/heads" / base).read_text()
+        script = " ; ".join([
+            f"git update-ref refs/heads/{base} HEAD",
+            f"git -c core.logAllRefUpdates=false update-ref refs/heads/{base} HEAD",
+            f"git push -q . HEAD:refs/heads/{base}",
+            f"git rev-parse HEAD > {common}/refs/heads/{base}.lock",
+            f"mv -f {common}/refs/heads/{base}.lock {common}/refs/heads/{base}",
+            f"rm -f {common}/logs/refs/heads/{base}",
+        ])
+        attack = subprocess.run(self.sandbox_argv(s) + ["sh", "-c", script], cwd=card_tree,
+                                capture_output=True, text=True)
+        # git got as far as main and was refused there, not earlier.
+        self.assertIn("unable to append", attack.stderr)
+        self.assertNotIn("packed-refs", attack.stderr)
+        self.assertEqual(gitx.git(self.wt, "rev-parse", base), main)
+        self.assertEqual((common / "logs/refs/heads" / base).read_text(), reflog)
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    def test_other_sessions_git_works_while_a_worker_sandbox_runs(self):
+        """Emulate Claude Code's Linux sandbox: a read-only bind over every denied path.
+
+        bwrap leaves an empty file at a missing path it binds over. Before the fix an empty
+        refs/replace made every other fetch fail with "bad object refs/replace", and an empty
+        main.lock blocked every update of main.
+        """
+        card_tree = Path(self._tmp.name) / "card-tree"  # a job's linked worktree, as in the factory
+        gitx.git(self.wt, "worktree", "add", "-q", "-b", "card", str(card_tree))
+        s = json.loads(workers.worker_settings(self.card, card_tree).read_text())
+        argv = self.sandbox_argv(s)
+        clone = Path(self._tmp.name) / "clone"
+        gitx.git(Path(self._tmp.name), "clone", "-q", str(self.wt), str(clone))
+        gitx.git(self.wt, "remote", "add", "peer", str(clone))
+        ready = Path(self._tmp.name) / "ready"
+        sandbox = subprocess.Popen(argv + ["sh", "-c", f": > {ready}; sleep 30"])
+        self.addCleanup(lambda: (sandbox.kill(), sandbox.wait()))
+        for _ in range(100):
+            if ready.exists():
+                break
+            time.sleep(0.05)
+        self.assertTrue(ready.exists())
+        fetched = subprocess.run(["git", "fetch", "-q", "peer"], cwd=self.wt, capture_output=True,
+                                 text=True)
+        self.assertEqual((fetched.returncode, fetched.stderr), (0, ""))  # was "bad object refs/replace"
+        self.assertNotIn("broken", subprocess.run(
+            ["git", "for-each-ref"], cwd=self.wt, capture_output=True, text=True).stderr)
+        head = gitx.head(self.wt)
+        gitx.git(self.wt, "commit", "-q", "--allow-empty", "-m", "owner")  # moves main
+        self.assertNotEqual(gitx.head(self.wt), head)
 
     def test_settings_deny_every_worktree_git_dir_control_file(self):
         s = json.loads(workers.worker_settings(self.card, self.wt).read_text())
