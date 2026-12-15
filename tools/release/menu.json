@@ -1,0 +1,12 @@
+{
+  "card": 118,
+  "criterion": "Capture gameplay, the first menu tab and the next tab at native resolution.",
+  "screen": [640, 360],
+  "steps": [
+    {"advance": 30}, {"snapshot": "gameplay"},
+    {"press": "key:Tab"}, {"advance": 1}, {"release": "key:Tab"}, {"advance": 1},
+    {"snapshot": "menu"},
+    {"press": "key:E"}, {"advance": 1}, {"release": "key:E"}, {"advance": 1},
+    {"snapshot": "next-tab"}
+  ]
+}
