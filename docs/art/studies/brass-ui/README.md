@@ -1,41 +1,42 @@
-# Brass UI — card 117, round 5
+# Brass UI — card 117, round 6
 
 Original deterministic Pixelaite study: [source](ui.lua), [native strip](ui.png).
-Continues the existing study. Round 5 changes only HP/MP glass and liquid in
-response to owner feedback. No concept pixels are copied into a deliverable.
+Continues round 5 with local changes to glass and liquid only.
 
-## Round 5 globe review
+## Round 6 review
 
-Compared the approved HUD at 640×360 (ignoring the capture's extra scanline),
-Character at 640×360, the golden hat, and the original and revised study at 1×.
-Preserved cues: round brass-mounted glass, curved liquid with a bright surface,
-and upper-left glass reflections. Fine illustrated caustics become short pixel
-arcs and one submerged bubble. Engraved frames and all other UI remain unchanged.
+Compared the approved HUD at native 640×360 (excluding its extra scanline),
+Character reduced to 640×360, the golden hat at 1×, and this strip at 1×.
+Preserved the round brass mounts, paired bottom-corner placement and separate
+legible value plates. Illustrated reflections and caustics are simplified to
+an inset ivory curved ribbon, a dark submerged crescent and a short lower-left
+refracted light band. Locked copper-red HP and muted purple MP remain quieter
+than the saturated, blooming reference.
 
-The previous globes had two flat colours divided diagonally. Curved directional
-bands now deepen the lower-right liquid, a shallow elliptical meniscus describes
-the half state, and broken ivory reflections sit above both empty and full glass.
-The locked palette keeps HP copper-red and MP muted purple; it does not match
-the reference's saturated crimson/violet or bloom. No palette or library changes.
+Unlike round 5, the reflection now sits well inside the glass, below and left
+of the brass crown. Smaller upper-left light fields expose more liquid midtone;
+a compact lower-right dark crescent gives the full states internal depth.
+The half-state meniscus bows down four pixels toward its centre instead of
+reading as a straight line. The submerged band is present in half and full states.
 
-Checked half HP at (426,77): the surface spans y=112–117, the lower liquid
-remains exposed, and `60/120` is unobstructed at y=146. Also checked the full MP
-HUD globe at (564,278): curved purple bands and the upper-left ivory reflection
-remain distinct at native size, with `80/80` on the separate plate. Enlarged
-half-HP inspection confirmed the reflection and meniscus use connected clusters.
-Empty / half / full remain distinguishable in both frames.
+Checked frame 1 full HP centred at (558,113) and full MP at (558,199): the
+ivory ribbon around x=539–550 is distinct from the mount and coloured liquid.
+Checked half HP centred at (462,113): its meniscus curves from y=113 to y=117,
+with the dark crescent below and right. The 60/120 plate at y=146 stays clear.
+Enlarged inspection confirmed connected reflection clusters and a continuous
+meniscus; the short separated glint and bubble are intentional. The empty
+states retain dark glass and no liquid. Both transparent and backed frames
+use the same drawing function. Static tags and 1000 ms durations are unchanged.
 
-A pixel comparison against round 4 found 29,446 changed pixels, all within the
-eight glass interiors in each frame (radius <29 around their existing centres).
-Pixelaite's radius-28 ellipse includes a fractional boundary beyond radius 28.
-Panels, selection, disabled row, both scrollbars, brass rims, plates, labels and
-layout are pixel-identical. Dimensions and stretch regions below still apply.
+A pixel comparison against the retained round 5 PNG found 8,540 changed pixels,
+all inside the eight glass interiors in each frame (radius <29). Thus selected
+and disabled rows, both scrollbar states, framing, value plates, labels and
+stretch contracts below remain pixel-identical. No reference pixels were copied.
 
 Two successive `study` renders produced identical SHA-256:
-`79bf5cadf34ea0aba92e80e41c1ebfa45c55f5e356f0aba4803599fcb4abb259`.
-Tags and 1000 ms static holds are unchanged; these are not motion clips.
-Round 5 commands: `<art> study docs/art/studies/brass-ui/ui.lua` (twice),
-then `<art> lint` — PASS, 4 assets and 24 studies.
+`5aee09ec91dff15314cf234a4e471d0d3ec3ea02e5e0604163f6bb389bec8fab`.
+Commands: `<art> study docs/art/studies/brass-ui/ui.lua` (twice), then `<art> lint`.
+Lint passed: 4 assets, 24 studies.
 
 ## Review and reference comparison
 

@@ -52,10 +52,14 @@ local function globe(frame,x,y,amount,mana,labels)
    if xx*xx+yy*yy<=26*26 and yy>=level then
     col=mana and 'coat_d' or 'hair_d'
     if (xx+6)^2+(yy+7)^2<29^2 then col=mana and 'coat' or 'hair' end
-    if (xx+8)^2/22^2+(yy+4)^2/26^2<1 then col=mana and 'coat_l' or 'hair_l' end
-    if not mana and (xx+12)^2/12^2+(yy+3)^2/18^2<1 then col='skin_d' end
+    if (xx+10)^2/19^2+(yy+8)^2/23^2<1 then col=mana and 'coat_l' or 'hair_l' end
+    if not mana and (xx+12)^2/10^2+(yy+7)^2/15^2<1 then col='skin_d' end
+    -- A submerged crescent curves into the shaded right side, inside the rim.
+    if xx>0 and yy>3 and (xx+4)^2+(yy+5)^2>20^2 and (xx+4)^2+(yy+5)^2<24^2 then
+     col=mana and 'coat_d' or 'hair_d'
+    end
     -- Refraction forms a short, curved pool of light near the lower left.
-    if yy>12 and (xx+5)^2+(yy-1)^2<22^2 and (xx+5)^2+(yy-1)^2>18^2 and xx<7 then
+    if yy>12 and (xx+5)^2+(yy-1)^2<22^2 and (xx+5)^2+(yy-1)^2>18^2 and xx<7 and xx>-15 then
      col=mana and 'coat_l' or 'skin_d'
     end
    end
@@ -63,15 +67,16 @@ local function globe(frame,x,y,amount,mana,labels)
   end
  end end
  if amount>0 and amount<1 then
-  c:ellipse(cx,cy+level+1,25,3,mana and 'coat_l' or 'skin_d',true)
-  c:ellipse(cx+2,cy+level,21,1,mana and 'coat' or 'hair_l',true)
-  c:path({{cx-24,cy+level},{cx-20,cy+level-1},{cx-8,cy+level-2},{cx+10,cy+level-2}},mana and 'linen' or 'skin_l',false)
-  c:line(cx-18,cy+level-1,cx-10,cy+level-1,'linen_l')
+  c:ellipse(cx,cy+level+1,25,4,mana and 'coat_l' or 'skin_d',true)
+  c:ellipse(cx+1,cy+level,22,2,mana and 'coat' or 'hair_l',true)
+  c:path({{cx-24,cy+level},{cx-20,cy+level+2},{cx-12,cy+level+4},{cx+8,cy+level+4},{cx+18,cy+level+2},{cx+24,cy+level}},mana and 'coat_l' or 'skin_l',false)
+  c:path({{cx-22,cy+level+1},{cx-18,cy+level+3},{cx-11,cy+level+4},{cx-5,cy+level+4}},'linen',false)
  end
  -- Broken reflections follow the glass curvature, independent of fill height.
- c:path({{cx-23,cy-8},{cx-23,cy-13},{cx-20,cy-18},{cx-15,cy-22},{cx-9,cy-24}},'iron_l',false)
- c:poly({{cx-20,cy-17},{cx-18,cy-21},{cx-12,cy-24},{cx-8,cy-23},{cx-10,cy-20},{cx-16,cy-16}},'linen_l')
- c:line(cx-23,cy-7,cx-23,cy-2,'linen')
+ -- Inset reflection is separated from the crown and rim by dark glass.
+ c:poly({{cx-20,cy-4},{cx-20,cy-11},{cx-17,cy-16},{cx-12,cy-19},{cx-7,cy-20},{cx-8,cy-16},{cx-13,cy-13},{cx-16,cy-9},{cx-17,cy-4}},'iron_l')
+ c:poly({{cx-19,cy-10},{cx-16,cy-15},{cx-12,cy-18},{cx-8,cy-19},{cx-9,cy-16},{cx-14,cy-13},{cx-17,cy-9}},'linen_l')
+ c:line(cx-20,cy-1,cx-20,cy+3,'linen_l')
  c:path({{cx+24,cy+3},{cx+23,cy+10},{cx+20,cy+15}},mana and 'coat_l' or 'skin_d',false)
  if amount>0 then
   c:ellipse(cx+10,cy+14,2,2,mana and 'coat_l' or 'skin_d',false)
