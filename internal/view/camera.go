@@ -1,11 +1,11 @@
 package view
 
 // Camera returns the top-left corner, in map pixels, of the part of a mapW by
-// mapH pixel map that the picture shows, so that the point (x, y) is centered.
-// The camera stops at the map's edges. On an axis where the map is smaller than
-// the picture, it centers the map.
+// mapH pixel map that the world viewport shows, so that the point (x, y) is
+// centered in it. The camera stops at the map's edges. On an axis where the
+// map is smaller than the viewport, it centers the map.
 func Camera(x, y, mapW, mapH int) (cx, cy int) {
-	return axis(x, mapW, Width), axis(y, mapH, Height)
+	return axis(x, mapW, WorldWidth), axis(y, mapH, WorldHeight)
 }
 
 func axis(center, size, view int) int {

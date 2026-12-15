@@ -82,6 +82,11 @@ type Swing struct {
 	TargetHP int
 	// Killed reports whether the hit defeated the monster.
 	Killed bool
+	// ImpactX and ImpactY are where the swing landed, in units, set on its
+	// impact tick: the center of the monster it hit, or the middle of the
+	// attack box's front edge when it missed. They stay after a killing blow
+	// removes the monster, so the feedback can show where it fell.
+	ImpactX, ImpactY int
 }
 
 // AttackPhase returns where the player's swing is on this tick.
@@ -216,9 +221,15 @@ func (w *World) resolveSwing() (xp int) {
 	s.Resolved = true
 	i, ok := w.SwingTarget(s.Dir)
 	if !ok {
+		l, t, r, b := w.AttackBox(s.Dir)
+		s.ImpactX, s.ImpactY = r, (t+b)/2
+		if s.Dir < 0 {
+			s.ImpactX = l
+		}
 		return 0
 	}
 	m := &w.Monsters[i]
+	s.ImpactX, s.ImpactY = m.X, m.Y-m.Body.Height/2
 	m.HP = max(0, m.HP-w.Attack.Damage)
 	s.Hit, s.Target, s.TargetID, s.TargetHP = true, i, m.Marker.ID, m.HP
 	if m.HP > 0 {
