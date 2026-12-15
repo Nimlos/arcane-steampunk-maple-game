@@ -1,12 +1,16 @@
 package menu
 
 import (
+	"fmt"
 	"image"
+	"image/color"
+	"math"
 	"slices"
 	"strings"
 	"testing"
 
 	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/uiparts"
 )
 
 // The fixture's tabs and categories the tests use.
@@ -237,7 +241,7 @@ func TestEmptyList(t *testing.T) {
 	if !f.Empty || len(f.Rows) != 0 || m.Selected() != nil {
 		t.Errorf("empty list laid out %d rows", len(f.Rows))
 	}
-	if f.Scrollbar.Active || f.Scrollbar.Thumb != Track {
+	if f.Scrollbar.Active || f.Scrollbar.Thumb != Track.Inset(1) {
 		t.Errorf("empty list's scrollbar = %+v, want a full grey thumb", f.Scrollbar)
 	}
 	if strings.Contains(f.Footer, "Open") {
@@ -264,10 +268,10 @@ func TestListThatFits(t *testing.T) {
 	if len(f.Rows) != n {
 		t.Errorf("%d rows, want all %d", len(f.Rows), n)
 	}
-	if f.Scrollbar.Active || f.Scrollbar.Thumb != Track {
+	if f.Scrollbar.Active || f.Scrollbar.Thumb != Track.Inset(1) {
 		t.Errorf("scrollbar = %+v, want a disabled one with a full grey thumb", f.Scrollbar)
 	}
-	if !hasOp(f, OpFill, RoleGrey, Track.Inset(1)) || hasRole(f, OpFill, RoleGold, Track) {
+	if !hasOp(f, OpThumb, RoleGrey, Track.Inset(1)) || hasRole(f, OpThumb, RoleGold, Track) {
 		t.Error("a list that fits does not draw a grey thumb")
 	}
 }
@@ -284,10 +288,11 @@ func TestOverflowingList(t *testing.T) {
 		t.Fatalf("%d rows, active %v, want %d rows and an active scrollbar", len(f.Rows), f.Scrollbar.Active, VisibleRows)
 	}
 	top := f.Scrollbar.Thumb
-	if top.Min.Y != Track.Min.Y || top.Dy() != Track.Dy()*VisibleRows/n {
-		t.Errorf("thumb at the top = %v, want the visible fraction at the track's top %v", top, Track)
+	inner := Track.Inset(1)
+	if top.Min.Y != inner.Min.Y || top.Dy() != max(MinThumb, inner.Dy()*VisibleRows/n) {
+		t.Errorf("thumb at the top = %v, want the visible fraction at the track's top %v", top, inner)
 	}
-	if !hasOp(f, OpFill, RoleGold, top) {
+	if !hasOp(f, OpThumb, RoleGold, top) {
 		t.Error("an active scrollbar's thumb is not gold")
 	}
 
@@ -299,7 +304,7 @@ func TestOverflowingList(t *testing.T) {
 		t.Errorf("at the bottom, place = %+v, want %d selected and scroll %d", p, n-1, n-VisibleRows)
 	}
 	f = Layout(m)
-	if f.Scrollbar.Thumb.Max.Y != Track.Max.Y || f.Scrollbar.Thumb.Dy() != top.Dy() {
+	if f.Scrollbar.Thumb.Max.Y != Track.Inset(1).Max.Y || f.Scrollbar.Thumb.Dy() != top.Dy() {
 		t.Errorf("thumb at the bottom = %v, want it at the track's bottom", f.Scrollbar.Thumb)
 	}
 	if last := f.Rows[len(f.Rows)-1]; last.Index != n-1 || !last.Focused {
@@ -375,7 +380,7 @@ func TestLongNamesFit(t *testing.T) {
 	}
 	tap(m, Buttons{Confirm: true})
 	f := Layout(m)
-	dialog := slices.IndexFunc(f.Ops, func(op Op) bool { return op.Kind == OpFill && op.Rect == ModalRect })
+	dialog := slices.IndexFunc(f.Ops, func(op Op) bool { return op.Kind == OpPanel && op.Rect == ModalRect })
 	if dialog < 0 {
 		t.Fatal("no dialog drawn")
 	}
@@ -534,4 +539,168 @@ func hasOp(f Frame, k OpKind, role Role, r image.Rectangle) bool {
 
 func hasRole(f Frame, k OpKind, role Role, within image.Rectangle) bool {
 	return slices.ContainsFunc(f.Ops, func(op Op) bool { return op.Kind == k && op.Role == role && op.Rect.In(within) })
+}
+
+// luminance is the WCAG relative luminance of a colour.
+func luminance(c color.RGBA) float64 {
+	ch := func(v uint8) float64 {
+		x := float64(v) / 255
+		if x <= 0.03928 {
+			return x / 12.92
+		}
+		return math.Pow((x+0.055)/1.055, 2.4)
+	}
+	return 0.2126*ch(c.R) + 0.7152*ch(c.G) + 0.0722*ch(c.B)
+}
+
+func contrast(a, b Role) float64 {
+	x, y := luminance(Palette[a]), luminance(Palette[b])
+	if x < y {
+		x, y = y, x
+	}
+	return (x + 0.05) / (y + 0.05)
+}
+
+// Criterion 2: focus contrast. The gold focus outline and text stand out from
+// the panel and the plum fill, and ordinary text stays readable on both.
+func TestFocusContrast(t *testing.T) {
+	for _, c := range []struct {
+		fg, bg Role
+		min    float64
+	}{
+		{RoleGold, RolePlum, 4.5}, {RoleGold, RolePanel, 4.5}, {RoleText, RolePanel, 4.5},
+		{RoleSecondary, RolePanel, 4.5}, {RoleEdge, RolePanel, 3}, {RoleGrey, RoleTrack, 3},
+	} {
+		if got := contrast(c.fg, c.bg); got < c.min {
+			t.Errorf("role %d on %d: contrast %.2f, want at least %.1f", c.fg, c.bg, got, c.min)
+		}
+	}
+	// A second cue besides colour: the focused row has a fill and two outlines.
+	m := toInventory(t, catGear)
+	tap(m, Buttons{Right: true})
+	f := Layout(m)
+	if !hasOp(f, OpFill, RolePlum, f.FocusRect) || !hasOp(f, OpOutline, RoleGold, f.FocusRect) || !hasOp(f, OpOutline, RoleGold, f.FocusRect.Inset(1)) {
+		t.Error("the focused row lacks its plum fill or its double gold outline")
+	}
+}
+
+// Criterion 2: every panel of the menu is a brass frame, and the dialog's
+// long title and options stay inside it.
+func TestPanelsAreBrassFrames(t *testing.T) {
+	m := toInventory(t, catGear)
+	f := Layout(m)
+	for _, r := range []image.Rectangle{CatPane, ListPane, DetailPane} {
+		if !hasOp(f, OpPanel, RoleEdge, r) {
+			t.Errorf("no brass panel over %v", r)
+		}
+	}
+}
+
+// Criterion 2: both meter frames at three fill levels show together in the
+// Character tab's Meters category, with their values on the plates.
+func TestMeterFramesAtThreeLevels(t *testing.T) {
+	m := New(Fixture())
+	m.Tab = 0
+	m.category[0] = slices.IndexFunc(m.Tabs[0].Categories, func(c Category) bool { return c.Name == "Meters" })
+	if m.Category() < 0 {
+		t.Fatal("the Character tab has no Meters category")
+	}
+	f := Layout(m)
+	if len(f.Meters) != 6 {
+		t.Fatalf("%d meters, want 6", len(f.Meters))
+	}
+	want := []struct {
+		k uiparts.Kind
+		l uiparts.Level
+		s string
+	}{{uiparts.HP, uiparts.Empty, "0/120"}, {uiparts.HP, uiparts.Half, "60/120"}, {uiparts.HP, uiparts.Full, "120/120"},
+		{uiparts.MP, uiparts.Empty, "0/80"}, {uiparts.MP, uiparts.Half, "40/80"}, {uiparts.MP, uiparts.Full, "80/80"}}
+	for i, w := range want {
+		g := f.Meters[i]
+		if g.Kind != w.k || g.Level != w.l || g.Text != w.s {
+			t.Errorf("meter %d = %+v, want %+v", i, g, w)
+		}
+		box := image.Rectangle{Min: g.At, Max: g.At.Add(uiparts.GlobeSize)}
+		if !box.In(DetailPane.Inset(2)) {
+			t.Errorf("meter %d at %v leaves the detail pane", i, box)
+		}
+		if !slices.ContainsFunc(f.Ops, func(op Op) bool {
+			return op.Kind == OpText && op.Text == w.s && op.At.Y+GlyphH/2 >= uiparts.PlateText(g.At).Min.Y && op.At.Y+GlyphH/2 < uiparts.PlateText(g.At).Max.Y && textRect(op).Min.X >= uiparts.PlateText(g.At).Min.X && textRect(op).Max.X <= uiparts.PlateText(g.At).Max.X
+		}) {
+			t.Errorf("meter %d: value %q is not on its plate", i, w.s)
+		}
+	}
+	// The detail text stays above the globes.
+	for _, op := range f.Ops {
+		if op.Kind == OpText && op.At.X >= DetailPane.Min.X && op.At.Y < MeterTop && op.At.Y+GlyphH > MeterTop {
+			t.Errorf("text %q crosses into the globes", op.Text)
+		}
+	}
+}
+
+// Criterion 2: no text, row, focus box or scrollbar covers a corner ornament
+// or the frame's rules, in any tab or category, nor in the dialog.
+func TestDecorationStaysClearOfContent(t *testing.T) {
+	check := func(name string, m *Menu) {
+		f := Layout(m)
+		var frames []image.Rectangle
+		for _, op := range f.Ops {
+			if op.Kind == OpPanel {
+				frames = append(frames, op.Rect)
+			}
+		}
+		avoid := func(r image.Rectangle) (out []image.Rectangle) {
+			c, e := uiparts.CornerSize, uiparts.PanelInset
+			for _, p := range frames {
+				out = append(out,
+					image.Rect(p.Min.X, p.Min.Y, p.Min.X+c, p.Min.Y+c), image.Rect(p.Max.X-c, p.Min.Y, p.Max.X, p.Min.Y+c),
+					image.Rect(p.Min.X, p.Max.Y-c, p.Min.X+c, p.Max.Y), image.Rect(p.Max.X-c, p.Max.Y-c, p.Max.X, p.Max.Y),
+					image.Rect(p.Min.X, p.Min.Y, p.Max.X, p.Min.Y+e), image.Rect(p.Min.X, p.Max.Y-e, p.Max.X, p.Max.Y),
+					image.Rect(p.Min.X, p.Min.Y, p.Min.X+e, p.Max.Y), image.Rect(p.Max.X-e, p.Min.Y, p.Max.X, p.Max.Y))
+			}
+			return
+		}
+		for _, op := range f.Ops {
+			var r image.Rectangle
+			switch op.Kind {
+			case OpText:
+				r = textRect(op)
+			case OpTrack, OpThumb:
+				r = op.Rect
+			default:
+				continue
+			}
+			// A dialog covers the panes behind it, so only its own frame counts.
+			for _, a := range avoid(r) {
+				if r.Overlaps(a) && !(m.Modal != nil && !r.In(ModalRect)) {
+					t.Errorf("%s: %v at %v overlaps decoration %v", name, op.Kind, r, a)
+				}
+			}
+		}
+		for _, rw := range f.Rows {
+			if m.Modal != nil {
+				break // the dialog's backing covers the rows behind it
+			}
+			for _, a := range avoid(rw.Rect) {
+				if rw.Rect.Overlaps(a) {
+					t.Errorf("%s: row %d %v overlaps decoration %v", name, rw.Index, rw.Rect, a)
+				}
+			}
+		}
+	}
+	m := openMenu(t)
+	for tab := range m.Tabs {
+		for c := range m.Tabs[tab].Categories {
+			check(fmt.Sprintf("tab %d category %d", tab, c), m)
+			tap(m, Buttons{Down: true})
+		}
+		tap(m, Buttons{NextTab: true})
+	}
+	m = toInventory(t, catMaterials)
+	tap(m, Buttons{Right: true})
+	check("materials, list focus", m)
+	tap(m, Buttons{Confirm: true})
+	if m.Modal != nil {
+		check("dialog", m)
+	}
 }

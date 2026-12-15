@@ -2,7 +2,10 @@ package menu
 
 import (
 	"image"
+	"image/color"
 	"strings"
+
+	"arcanesteampunk/internal/uiparts"
 )
 
 // GlyphW and GlyphH are the size of one character of the debug font the menu
@@ -18,11 +21,17 @@ var (
 	Screen     = image.Rect(0, 0, 640, 360)
 	TabBar     = image.Rect(0, 0, 640, 30)
 	Footer     = image.Rect(0, 320, 640, 360)
-	CatPane    = image.Rect(8, 36, 140, 314)
-	ListPane   = image.Rect(146, 36, 402, 314)
-	DetailPane = image.Rect(408, 36, 632, 314)
+	CatPane    = image.Rect(8, 36, 140, 316)
+	ListPane   = image.Rect(146, 36, 402, 316)
+	DetailPane = image.Rect(408, DetailTop, 632, 316)
 	ModalRect  = image.Rect(180, 118, 460, 222)
 )
+
+// MeterTop is the top of the first row of globes in the detail pane.
+const MeterTop = DetailTop + 96
+
+// DetailTop is the top of the detail pane.
+const DetailTop = 36
 
 // The list's rows: RowH tall, VisibleRows of them from ListTop.
 const (
@@ -33,20 +42,31 @@ const (
 
 // The list's row box and scrollbar track.
 var (
-	RowLeft, RowRight = ListPane.Min.X + 4, ListPane.Max.X - 14
-	Track             = image.Rect(ListPane.Max.X-10, ListTop, ListPane.Max.X-4, ListTop+VisibleRows*RowH)
+	RowLeft, RowRight = ListPane.Min.X + 6, ListPane.Max.X - 16
+	Track             = image.Rect(ListPane.Max.X-14, ListTop, ListPane.Max.X-7, ListTop+VisibleRows*RowH)
 )
 
 // Character limits of the text in each place.
 var (
 	RowChars    = (RowRight - RowLeft - 8) / GlyphW
-	CatChars    = (CatPane.Dx() - 12) / GlyphW
+	CatChars    = (CatPane.Dx() - 16) / GlyphW
 	DetailChars = (DetailPane.Dx() - 16) / GlyphW
-	ModalChars  = (ModalRect.Dx() - 16) / GlyphW
+	HeadChars   = (DetailPane.Dx() - 2*headX) / GlyphW // a heading clear of both corner ornaments
+	ModalChars  = (ModalRect.Dx() - 2*headX) / GlyphW
 )
 
+// headX is how far a heading starts from its pane's edge: past the corner
+// ornament, which covers the first 20 pixels of the top row.
+// headY is where the first row under a corner ornament starts.
+const headY = uiparts.CornerSize
+
+// headTextY is where a heading's text starts: under the frame's top rule.
+const headTextY = uiparts.PanelInset + 1
+
+const headX = uiparts.CornerSize + 2
+
 // MinThumb is the shortest the scrollbar's thumb gets.
-const MinThumb = 8
+const MinThumb = uiparts.MinThumbHeight
 
 // Role names what a shape or a text is, which sets its colour.
 type Role int
@@ -65,6 +85,19 @@ const (
 	RoleGrey                  // a disabled scrollbar's thumb
 )
 
+// Palette is each role's colour, from the UI style guide.
+var Palette = map[Role]color.RGBA{
+	RolePanel:     {0x10, 0x10, 0x29, 0xff},
+	RoleEdge:      {0xb0, 0x8a, 0x4a, 0xff},
+	RoleText:      {0xff, 0xf1, 0xd2, 0xff},
+	RoleSecondary: {0xcc, 0xbe, 0xdf, 0xff},
+	RoleGold:      {0xff, 0xda, 0x87, 0xff},
+	RolePlum:      {0x49, 0x30, 0x4b, 0xff},
+	RoleMint:      {0x84, 0xe7, 0xd0, 0xff},
+	RoleTrack:     {0x26, 0x24, 0x3f, 0xff},
+	RoleGrey:      {0x7a, 0x76, 0x88, 0xff},
+}
+
 // OpKind is what an Op draws.
 type OpKind int
 
@@ -73,6 +106,10 @@ const (
 	OpFill    OpKind = iota // fill Rect
 	OpOutline               // a one-pixel border inside Rect
 	OpText                  // Text with its top-left corner at At
+	OpPanel                 // the brass panel frame over Rect
+	OpTrack                 // the scrollbar track over Rect
+	OpThumb                 // the scrollbar thumb over Rect; Role gold when it scrolls, grey when the list fits
+	OpMeter                 // the globe of Meter at Level, its top-left corner at At
 )
 
 // Op is one drawing, in order.
@@ -82,6 +119,9 @@ type Op struct {
 	Rect image.Rectangle
 	Text string
 	At   image.Point
+	// Meter and Level are the globe an OpMeter draws.
+	Meter uiparts.Kind
+	Level uiparts.Level
 }
 
 // Scrollbar is the list's scrollbar. Active reports whether the list scrolls:
@@ -114,6 +154,16 @@ type Frame struct {
 	Footer    string
 	// Empty reports whether the current list has no entries.
 	Empty bool
+	// Meters are the globes the category shows in its detail pane.
+	Meters []MeterView
+}
+
+// MeterView is one globe laid out in the detail pane.
+type MeterView struct {
+	At    image.Point
+	Kind  uiparts.Kind
+	Level uiparts.Level
+	Text  string
 }
 
 // Fit returns s cut to at most n characters, ending in "..." when it was cut.
@@ -160,15 +210,16 @@ func Wrap(s string, n int) []string {
 // ScrollbarFor lays out the scrollbar of an n-entry list showing rows rows
 // from scroll.
 func ScrollbarFor(n, rows, scroll int) Scrollbar {
-	s := Scrollbar{Track: Track, Thumb: Track}
+	inner := Track.Inset(1)
+	s := Scrollbar{Track: Track, Thumb: inner}
 	if n <= rows {
 		return s
 	}
 	s.Active = true
-	h := Track.Dy()
+	h := inner.Dy()
 	th := max(MinThumb, h*rows/n)
-	top := Track.Min.Y + (h-th)*scroll/(n-rows)
-	s.Thumb = image.Rect(Track.Min.X, top, Track.Max.X, top+th)
+	top := inner.Min.Y + (h-th)*scroll/(n-rows)
+	s.Thumb = image.Rect(inner.Min.X, top, inner.Max.X, top+th)
 	return s
 }
 
@@ -188,11 +239,7 @@ func Layout(m *Menu) Frame {
 	}
 	pane := func(r image.Rectangle) {
 		fill(r, RolePanel)
-		line(r, RoleEdge)
-		// Brass corners.
-		for _, c := range []image.Point{r.Min, {r.Max.X - 3, r.Min.Y}, {r.Min.X, r.Max.Y - 3}, r.Max.Sub(image.Pt(3, 3))} {
-			fill(image.Rectangle{c, c.Add(image.Pt(3, 3))}, RoleEdge)
-		}
+		f.Ops = append(f.Ops, Op{Kind: OpPanel, Role: RoleEdge, Rect: r})
 	}
 	modal := m.Modal != nil
 
@@ -229,7 +276,7 @@ func Layout(m *Menu) Frame {
 	// Categories.
 	pane(CatPane)
 	for i, c := range tab.Categories {
-		r := image.Rect(CatPane.Min.X+3, CatPane.Min.Y+4+i*RowH, CatPane.Max.X-3, CatPane.Min.Y+4+(i+1)*RowH)
+		r := image.Rect(CatPane.Min.X+6, CatPane.Min.Y+headY+i*RowH, CatPane.Max.X-6, CatPane.Min.Y+headY+(i+1)*RowH)
 		role := RoleSecondary
 		if i == m.Category() {
 			role = RoleText
@@ -248,8 +295,8 @@ func Layout(m *Menu) Frame {
 	pane(ListPane)
 	cat := m.Current()
 	p := m.Place(m.Tab, m.Category())
-	text(Fit(cat.Name, (ListPane.Dx()-16)/GlyphW), ListPane.Min.X+8, ListPane.Min.Y+4, RoleText)
-	fill(image.Rect(ListPane.Min.X+6, ListTop-3, ListPane.Max.X-6, ListTop-2), RoleEdge)
+	text(Fit(cat.Name, (ListPane.Dx()-2*headX)/GlyphW), ListPane.Min.X+headX, ListPane.Min.Y+headTextY, RoleText)
+	fill(image.Rect(ListPane.Min.X+8, ListTop-3, ListPane.Max.X-8, ListTop-2), RoleEdge)
 	f.Empty = len(cat.Items) == 0
 	if f.Empty {
 		text("Nothing here yet.", RowLeft+4, ListTop+2, RoleSecondary)
@@ -285,24 +332,24 @@ func Layout(m *Menu) Frame {
 		f.Rows = append(f.Rows, row)
 	}
 	f.Scrollbar = ScrollbarFor(len(cat.Items), VisibleRows, p.Scroll)
-	fill(f.Scrollbar.Track, RoleTrack)
+	f.Ops = append(f.Ops, Op{Kind: OpTrack, Role: RoleTrack, Rect: f.Scrollbar.Track})
+	thumb := RoleGrey
 	if f.Scrollbar.Active {
-		fill(f.Scrollbar.Thumb, RoleGold)
-	} else {
-		fill(f.Scrollbar.Thumb.Inset(1), RoleGrey)
+		thumb = RoleGold
 	}
+	f.Ops = append(f.Ops, Op{Kind: OpThumb, Role: thumb, Rect: f.Scrollbar.Thumb})
 
 	// The detail pane: the selected entry's name, wrapped, over a rule, then
 	// its lines. It shows the selection whichever column has the focus.
 	pane(DetailPane)
-	dx, dy := DetailPane.Min.X+8, DetailPane.Min.Y+4
+	dx, dy := DetailPane.Min.X+8, DetailPane.Min.Y+headTextY
 	if it := m.Selected(); it != nil {
-		for _, l := range Wrap(it.Name, DetailChars) {
+		for _, l := range Wrap(it.Name, HeadChars) {
 			f.Detail = append(f.Detail, l)
-			text(l, dx, dy, RoleText)
+			text(l, DetailPane.Min.X+headX, dy, RoleText)
 			dy += GlyphH
 		}
-		fill(image.Rect(DetailPane.Min.X+6, dy+3, DetailPane.Max.X-6, dy+4), RoleEdge)
+		fill(image.Rect(DetailPane.Min.X+8, dy+3, DetailPane.Max.X-8, dy+4), RoleEdge)
 		dy += 8
 		lines := it.Detail
 		if it.Marked {
@@ -321,17 +368,23 @@ func Layout(m *Menu) Frame {
 		}
 	} else {
 		f.Detail = []string{"No entry selected."}
-		text(f.Detail[0], dx, dy, RoleSecondary)
+		text(f.Detail[0], DetailPane.Min.X+headX, dy, RoleSecondary)
+	}
+	for i, ms := range cat.Meters {
+		at := image.Pt(DetailPane.Min.X+3+(i%3)*(uiparts.GlobeSize.X+1), MeterTop+(i/3)*(uiparts.GlobeSize.Y+4))
+		lv := uiparts.LevelOf(ms.Cur, ms.Max)
+		f.Ops = append(f.Ops, Op{Kind: OpMeter, Role: RoleEdge, At: at, Meter: ms.Kind, Level: lv})
+		f.Meters = append(f.Meters, MeterView{At: at, Kind: ms.Kind, Level: lv, Text: ms.Text()})
+		pt := uiparts.PlateText(at)
+		text(ms.Text(), pt.Min.X+(pt.Dx()-len(ms.Text())*GlyphW)/2, pt.Min.Y-3, RoleText)
 	}
 
 	// The dialog, over everything, with the focus on its option.
 	if modal {
 		d := m.Modal
-		fill(ModalRect, RolePanel)
-		line(ModalRect, RoleEdge)
-		line(ModalRect.Inset(2), RoleEdge)
-		text(Fit(d.Title, ModalChars), ModalRect.Min.X+8, ModalRect.Min.Y+8, RoleText)
-		fill(image.Rect(ModalRect.Min.X+6, ModalRect.Min.Y+28, ModalRect.Max.X-6, ModalRect.Min.Y+29), RoleEdge)
+		pane(ModalRect)
+		text(Fit(d.Title, ModalChars), ModalRect.Min.X+headX, ModalRect.Min.Y+8, RoleText)
+		fill(image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+28, ModalRect.Max.X-8, ModalRect.Min.Y+29), RoleEdge)
 		for i, o := range d.Options {
 			r := image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+36+i*RowH, ModalRect.Max.X-8, ModalRect.Min.Y+36+(i+1)*RowH)
 			role := RoleText

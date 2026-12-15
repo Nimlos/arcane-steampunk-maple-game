@@ -1,6 +1,10 @@
 package menu
 
-import "fmt"
+import (
+	"fmt"
+
+	"arcanesteampunk/internal/uiparts"
+)
 
 // Tab is one of the menu's screens: its name on the tab bar and its
 // categories.
@@ -13,7 +17,18 @@ type Tab struct {
 type Category struct {
 	Name  string
 	Items []Item
+	// Meters are globes drawn in the detail pane, six at most.
+	Meters []Meter
 }
+
+// Meter is one globe sample: a meter kind with a value out of a maximum.
+type Meter struct {
+	Kind     uiparts.Kind
+	Cur, Max int
+}
+
+// Text is the value the globe's plate shows, such as "60/120".
+func (m Meter) Text() string { return fmt.Sprintf("%d/%d", m.Cur, m.Max) }
 
 // Item is one entry of a list: its name and the detail pane's lines.
 type Item struct {
@@ -67,6 +82,10 @@ func Fixture() []Tab {
 				"Ring 1: (empty)", "Ring 2: (empty)", "Off hand: Lantern")},
 			{Name: "Attributes", Items: items("Strength", "Dexterity", "Intelligence", "Vitality", "Luck")},
 			{Name: "Effects"},
+			{Name: "Meters", Items: items("HP and MP frames"), Meters: []Meter{
+				{uiparts.HP, 0, 120}, {uiparts.HP, 60, 120}, {uiparts.HP, 120, 120},
+				{uiparts.MP, 0, 80}, {uiparts.MP, 40, 80}, {uiparts.MP, 80, 80},
+			}},
 		}},
 		{Name: TabNames[1], Categories: []Category{
 			{Name: "Gear", Items: []Item{
