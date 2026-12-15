@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import capacity, config, gitx, questions, rules, sandbox
+from . import capacity, config, gitx, questions, rules, sandbox, spending
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -351,6 +351,11 @@ def feedback(gh: GitHub, issue: int, text: str) -> Path:
 
 def queue(gh: GitHub, cfg: dict) -> list[str]:
     """One line per card that needs the PM's attention: action  issue  status  note."""
+    return [f"{line.action}  {line.issue}  {line.status}  {line.note}".rstrip()
+            for line in queue_lines(gh, cfg)]
+
+
+def queue_lines(gh: GitHub, cfg: dict) -> list[rules.QueueLine]:
     cards = sorted((_issue(gh, n) for n in gh.board_issues()), key=lambda c: c.number)
     in_progress = sum(c.status == "In progress" for c in cards)
     lines = []
@@ -359,7 +364,7 @@ def queue(gh: GitHub, cfg: dict) -> list[str]:
         if status in ("Backlog", "Done"):
             continue
         if status not in rules.STATUSES:
-            lines.append(f"skip  {c.number}  {status}  unknown status")
+            lines.append(rules.QueueLine("skip", c.number, status, "unknown status"))
             continue
         facts = gather(gh, cfg, c.number, in_progress=in_progress, card=c)
         line = rules.classify(facts)
@@ -373,7 +378,7 @@ def queue(gh: GitHub, cfg: dict) -> list[str]:
                 and read_card(c.number) is None:
             line = rules.QueueLine("refuse", c.number, status, NEVER_PICKED_UP)
         if line:
-            lines.append(f"{line.action}  {line.issue}  {line.status}  {line.note}".rstrip())
+            lines.append(line)
     return lines
 
 
@@ -512,6 +517,15 @@ def summary(gh: GitHub, issues: list[int]) -> list[str]:
                 seconds += run.get("seconds") or 0
         pr_text = f"PR #{pr.number} {pr.state}" if pr else "no PR"
         line = f"#{n}  {status}  {pr_text}  ${cost:.2f}  {_duration(seconds)}"
+        used = spending.total(card_dir(n))
+        if used.output or used.missing:
+            line += (f"  Claude tokens: {used.output} output, {used.fresh} input, "
+                     f"{used.reads} cache read, {used.writes} cache write")
+            if used.missing:
+                line += f" ({used.missing} incomplete runs)"
+            budget = gh.cfg.get("claude_card_budget", {})
+            if budget:
+                line += f"  budget: {budget.get('output_tokens', 'unlimited')} output, USD {budget.get('usd', 'unlimited')}"
         waiting = (_read_json(card_dir(n) / "loop.json") or {}).get("waiting") or {}
         entry = running.get(waiting.get("provider"))
         if entry and status == "In progress":

@@ -16,25 +16,25 @@
       "press": "key:ArrowRight"
     },
     {
-      "advance": 80
+      "advance": 60
     },
     {
       "snapshot": "approach"
     },
     {
-      "advance": 12
+      "advance": 10
     },
     {
       "snapshot": "contact"
     },
     {
-      "advance": 38
+      "advance": 12
     },
     {
       "snapshot": "protected"
     },
     {
-      "advance": 22
+      "advance": 64
     },
     {
       "snapshot": "next-hit"

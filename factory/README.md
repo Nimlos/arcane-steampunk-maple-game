@@ -5,8 +5,8 @@ The factory builds the cards on the
 
 ## Start the factory
 
-1. From the repo root, run `make factory up`. It opens the PM session, which watches
-   the board.
+1. From the repo root, run `make factory up`. It starts the Python coordinator.
+   Leave it running to watch the board. Ctrl-C stops it and its active workers.
 2. On the board, move a card to **Ready**. Only the owner can do this: the PM skips a
    card that anyone else moved there.
 
@@ -17,6 +17,43 @@ The factory runs on macOS and Linux. It runs the code it checks in a sandbox: ma
 `sandbox-exec`, or `bubblewrap` on Linux (`sudo apt install bubblewrap socat`). On Linux,
 the capture step needs a window server: with no display, as over SSH, `make factory up`
 starts the PM under `xvfb-run`.
+
+## Monitor work and give feedback
+
+The coordinator checks the board every minute and after workers finish.
+It uses the same board rules, capacity pauses and per-card locks as the CLI.
+One coordinator can run per checkout. It spends no Claude tokens on polling,
+status changes or starting workers.
+
+In another terminal, run `factory/bin/board summary` for all local cards or
+`factory/bin/board summary 12` for one. Run `factory/bin/pm --chat` for the
+interactive Haiku PM. It can explain status and record your feedback. You can
+also pipe feedback directly to `factory/bin/board feedback 12`. The coordinator
+picks it up when the board allows it.
+
+## Control Claude usage
+
+- Sonnet implements cards at medium effort. The third implementation round
+  of an attempt uses Opus after two failed rounds. To use Opus from the start,
+  add the issue number to `opus_coder_issues` in `factory/config.json`.
+  Review stays on Sonnet. Verification stays on Haiku.
+- Before a Claude worker starts, the loop totals recorded Claude runs for that
+  card, including previous attempts and interrupted calls. The default
+  `claude_card_budget` is 250,000 output tokens and USD 8 of reported
+  API-equivalent cost. Subscription quota accounting may differ.
+  The CLI receives the remaining dollar budget. Token totals are checked
+  between calls, so one call can cross the threshold. Missing usage fields
+  count as zero and the summary flags incomplete records. Chat and Codex
+  usage are separate.
+- A card that exhausts either budget needs human attention before another
+  Claude call. To continue, raise the relevant limit in the config and give
+  feedback. The limit applies to every card. Deleting a budget key disables
+  that limit. Keep the run history for accounting.
+- The coder runs Go checks and parses Python with `bash ../../factory/checks.sh --worker`.
+  The independent gate still runs all checks, including gallery and factory sandbox tests.
+  A coder can save a short `checkpoint.md` during implementation. A retry or
+  resume in that round receives the latest captured checkpoint as context.
+  The worktree remains the source of truth.
 
 ## Running an artist card
 
@@ -37,6 +74,16 @@ The review report must include the target filename and observations under
 `## Visual comparison`. The launcher checks for that evidence, while the
 reviewer judges artistic quality. Cards without a selection keep their existing
 workflow. External links alone cannot deliver images to offline workers.
+
+For full-game interface artwork, link the relevant [UI study](../docs/ui/README.md)
+using a path containing `docs/ui/`. That path, the phrase `UI art` or a reference
+to #114 in the issue selects the offline UI references for all three art roles.
+The launcher copies the guides, tracked preview source and PNGs from the card
+checkout. Compare against the HUD still and character backdrop. The archived
+HUD capture is 640×361. Use the 640×360 canvas for layout measurements.
+Read the HTML as layout data only. The sandbox does not run the gallery.
+These copies are disposable and separate from any explicit visual target.
+Use a study under `docs/art/studies/` for UI components.
 
 1. Codex draws in a scratch copy. On DONE, and on BLOCKED, the launcher commits only
    `asset.json`, `sprite.lua` and `render.png` under `assets/{sprites,gear}/<name>/`,
@@ -138,8 +185,8 @@ When a worker hits a limit:
    card whose implementer, reviewer or verifier uses the paused provider. A card
    whose roles all use another provider goes on. A worker that would start
    during the pause stops before it runs.
-4. When the pause ends, the hold becomes `resume`, `board watch` sees the
-   change, and the PM runs `run implement <n> --resume`. The step that hit the
+4. When the pause ends, the coordinator sees `resume`
+   and runs `run implement <n> --resume`. The step that hit the
    limit runs again, in the same round. Steps that already gave a verdict aren't
    rerun, unless the gate's head changed. A reviewer or verifier that changed
    the branch before its limit fails the round with CHANGES or FAIL, as it
@@ -166,11 +213,9 @@ Where to see it:
 Waiting only delays work. Every gate, review and verification still runs on
 the resumed work, and nothing is approved for it.
 
-The PM session runs on Claude too. When the Claude account is out of capacity
-the PM can't act, so the PM itself also waits for the reset. Its background
-`board watch` keeps running, and the files record the jobs' state. If the PM
-session has ended by then, start it again with `factory/bin/pm` and run
-`/pm run`.
+The Python coordinator keeps running while Claude is paused. It can still
+process independent Codex cards and report status. Restart it with
+`make factory up` if you stopped it.
 
 ### Reproducing a storyboard
 
@@ -214,7 +259,7 @@ flowchart TB
     end
 
     board[("Project board")]
-    pm{{"PM session"}}
+    pm{{"Python coordinator"}}
 
     subgraph scripts["Factory scripts"]
         boardcmd["board"]

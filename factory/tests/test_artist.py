@@ -79,6 +79,55 @@ class ArtistTest(unittest.TestCase):
                 verdict = "DONE" if name == "artist" else "PASS"
                 self.assertEqual(self.launch(name, inspect, verdict).verdict, verdict)
 
+    def test_ui_references_reach_all_roles_without_becoming_outputs(self):
+        refs = {name: name.encode() for name in artist.UI_REQUIRED}
+        refs["docs/ui/previews/settings-01.html"] = b"layout"
+        refs["docs/ui/previews/images/reedbank.png"] = b"scene"
+        artist.write(self.tree, {**refs, "docs/ui/private.md": b"unrelated"})
+        gitx.git(self.tree, "add", "docs/ui")
+        gitx.git(self.tree, "commit", "-m", "Approved interface")
+        artist.write(self.tree, {"docs/ui/previews/images/local.png": b"untracked"})
+
+        def inspect(root):
+            self.assertIn("docs/ui/style-guide.md", self.prompt)
+            self.assertIn("hud-tracked.png", self.prompt)
+            for path, data in refs.items():
+                self.assertEqual((root / path).read_bytes(), data)
+            self.assertFalse((root / "docs/ui/private.md").exists())
+            self.assertFalse((root / "docs/ui/previews/images/local.png").exists())
+            (root / "docs/ui/style-guide.md").write_bytes(b"discard")
+
+        for name, cue in zip(artist.ROLES, ("[Guide](https://example.org/docs/ui/style-guide.md)",
+                                            "Compare against #114", "UI art — Panels")):
+            with self.subTest(role=name):
+                self.issue.write_text("Make a hat\n> " + cue)
+                verdict = "DONE" if name == "artist" else "PASS"
+                self.assertEqual(self.launch(name, inspect, verdict).verdict, verdict)
+        self.assertEqual((self.tree / "docs/ui/style-guide.md").read_bytes(),
+                         refs["docs/ui/style-guide.md"])
+
+        self.issue.write_text("Make a hat for #1140")
+        self.launch("artist", lambda root: self.assertFalse((root / "docs/ui").exists()), "DONE")
+
+    def test_missing_or_unsafe_ui_reference_stops_before_execution(self):
+        self.issue.write_text("Make a hat\n> See docs/ui/README.md")
+
+        def blocked():
+            result = self.launch("artist", lambda _: self.fail("unexpected launch"), "DONE")
+            self.assertEqual(result.verdict, "BLOCKED")
+            self.assertIn("UI reference", (self.card / "implement.md").read_text())
+
+        blocked()
+        artist.write(self.tree, {name: b"reference" for name in artist.UI_REQUIRED})
+        source = self.tree / "docs/ui/previews/images/extra.png"
+        source.symlink_to(self.issue)
+        gitx.git(self.tree, "add", "docs/ui")
+        blocked()
+        source.unlink()
+        with source.open("wb") as stream:
+            stream.truncate(8 * 1024**2 + 1)
+        blocked()
+
     def test_visual_target_reaches_all_roles_and_review_requires_evidence(self):
         library = self.main / "docs/art/targets"
         library.mkdir(parents=True)

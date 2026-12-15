@@ -1,5 +1,7 @@
 {
   "concurrency": 3,
+  "claude_card_budget": {"output_tokens": 250000, "usd": 8},
+  "opus_coder_issues": [],
   "max_rounds": 3,
   "base_branch": "main",
   "merge_method": "merge",
@@ -44,8 +46,8 @@
     "codex":  { "high": "gpt-6-astra", "medium": "gpt-6.1-terra", "low": "gpt-6-luna" }
   },
   "roles": {
-    "pm":             { "runtime": "claude", "tier": "high",   "effort": "high" },
-    "coder":          { "runtime": "claude", "tier": "high",   "effort": "medium" },
+    "pm":             { "runtime": "claude", "tier": "low",    "effort": "low" },
+    "coder":          { "runtime": "claude", "tier": "medium", "effort": "medium" },
     "coder-review":   { "runtime": "claude", "tier": "medium", "effort": "medium" },
     "coder-verify":   { "runtime": "claude", "tier": "low",    "effort": "medium" },
     "artist":         { "runtime": "codex", "tier": "high",   "effort": "medium" },

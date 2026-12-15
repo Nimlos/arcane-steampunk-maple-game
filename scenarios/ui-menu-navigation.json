@@ -1,0 +1,333 @@
+{
+  "card": 116,
+  "criterion": "Navigate by controller and keyboard, cancel a modal and restore focus. After closing the menu, compare a tapped and a held jump from the same spot (card 25).",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "gameplay"
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "pad-open"
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "advance": 80
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "pad-list"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "pad-modal"
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "pad-cancelled"
+    },
+    {
+      "press": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "key-modal"
+    },
+    {
+      "press": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "key-cancelled"
+    },
+    {
+      "press": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "closed"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "tap-peak"
+    },
+    {
+      "advance": 19
+    },
+    {
+      "snapshot": "tap-before-landing"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "tap-landed"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 21
+    },
+    {
+      "snapshot": "hold-peak"
+    },
+    {
+      "advance": 19
+    },
+    {
+      "snapshot": "hold-before-landing"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "hold-landed"
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    }
+  ]
+}

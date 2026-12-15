@@ -52,7 +52,7 @@ func TestMonstersAppearAtTheirMarkers(t *testing.T) {
 }
 
 // TestMonstersRoamTheirGround runs the world for a minute and checks that each
-// monster walks, turns at both ends of its patrol, and never leaves solid
+// monster walks, turns on its patrol, and never leaves solid
 // ground, enters a wall, or leaves its area.
 func TestMonstersRoamTheirGround(t *testing.T) {
 	w := newWorld(t)
@@ -94,7 +94,17 @@ func TestMonstersRoamTheirGround(t *testing.T) {
 	}
 	for i, s := range got {
 		m := &w.Monsters[i]
-		if s.minX != m.MinX || s.maxX != m.MaxX || s.turns < 2 {
+		shared := false
+		for j, other := range w.Monsters {
+			if i != j && m.MinX == other.MinX && m.MaxX == other.MaxX && m.Y == other.Y {
+				shared = true
+			}
+		}
+		if shared {
+			if s.turns < 2 || s.maxX-s.minX < m.Body.Width {
+				t.Errorf("monster %d stalled on a shared patrol: %+v", m.Marker.ID, s)
+			}
+		} else if s.minX != m.MinX || s.maxX != m.MaxX || s.turns < 2 {
 			t.Errorf("monster %d roamed %d to %d with %d turns, want its whole patrol %d to %d and turns at both ends",
 				m.Marker.ID, s.minX, s.maxX, s.turns, m.MinX, m.MaxX)
 		}

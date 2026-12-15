@@ -1,6 +1,10 @@
 // Command game runs the game. It turns the keyboard and gamepad into one
 // simulation command per tick and draws the simulation's state.
 //
+// 1, 2 and 3 select expedition, platform practice and the small-monster arena.
+// LB and RB cycle rooms. Restart affects only the current room. The arena
+// starts at level 1 with a point ready to spend.
+//
 // J on the keyboard, or the left face button on a gamepad, swings the
 // starting melee attack. Tap it for one swing, or hold it to swing again as
 // soon as the next swing is ready.
@@ -35,6 +39,9 @@
 // A placeholder strip at the top left of the world shows the player's
 // progress: a square that fills at level 1, an XP bar toward level 1, and one
 // small square per unspent skill point and attribute point.
+//
+// Tab or Back opens the menu study. While open, LB and RB move between
+// tabs and the current room stays paused.
 package main
 
 import (
@@ -49,6 +56,8 @@ import (
 
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/view"
@@ -152,13 +161,25 @@ const (
 const debugRemoveKey = ebiten.KeyK
 
 type game struct {
-	world      *sim.World
+	session    *playtest.Session
+	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
 }
 
 func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
-	g.world.Step(readCommand(g.gamepadIDs))
+	// Room shortcuts are edge-triggered. Consume the entire menu tick,
+	// including opening and closing, before checking for room switches.
+	c, play := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs))
+	if !play {
+		return nil
+	}
+	room := g.roomInput()
+	if room != g.session.Current {
+		g.session.Current = room
+		return nil
+	}
+	g.session.Step(c)
 	return nil
 }
 
@@ -216,16 +237,29 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
-	f := hud.Build(g.world)
+	if g.gate.Menu.Open {
+		drawMenu(screen, g.gate.Menu)
+		return
+	}
+	w := g.session.World()
+	f := hud.Build(w)
 	// The world and its feedback draw only into the viewport above the strip.
 	world := screen.SubImage(hud.World).(*ebiten.Image)
-	drawWorld(world, g.world, f)
+	drawWorld(world, w, f)
 	drawFeedback(world, f)
-	drawProgress(world, g.world.Progress, g.world.Progression)
+	drawRooms(world, g.session.Current)
+	if g.session.Current != playtest.Platform {
+		drawProgress(world, w.Progress, w.Progression)
+	} else {
+		flag := playtest.Turnaround()
+		x, y := flag.X-f.CamX, flag.Y-f.CamY
+		fillRect(world, image.Rect(x, y-48, x+2, y), selectedColor)
+		fillRect(world, image.Rect(x, y-48, x+22, y-36), selectedColor)
+	}
 	drawChoice(world, f.Choice)
 	drawSpring(world, f.Spring)
 	drawRestart(world, f.Restart)
-	drawStrip(screen.SubImage(hud.Strip).(*ebiten.Image), f)
+	drawStrip(screen.SubImage(hud.Strip).(*ebiten.Image), f, g.session.Current)
 }
 
 // drawWorld draws the terrain, the monsters, and the player into dst, the
@@ -257,6 +291,11 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
 		l, t, r, b := mo.Bounds()
 		box := image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(b)-camY)
 		fillRect(dst, box, monsterColors[mo.Kind()])
+		// A bright inset leaves the silhouette and direction visible.
+		if mo.Stagger > 0 {
+			fillRect(dst, box.Inset(3), color.RGBA{R: 255, G: 222, B: 163, A: 255})
+			outline(dst, box, impactColor)
+		}
 		face := box
 		if mo.Dir < 0 {
 			face.Max.X = face.Min.X + band
@@ -272,7 +311,17 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
 		pc = protectedColor
 	}
 	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
-	fillRect(dst, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), pc)
+	box := image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height))
+	fillRect(dst, box, pc)
+
+	// The visor follows the player even when an active swing still faces the old way.
+	const visorWidth = 8
+	x := box.Max.X - visorWidth
+	if p.Facing < 0 {
+		x = box.Min.X
+	}
+	visor := image.Rect(x, top+7, x+visorWidth, top+15)
+	fillRect(dst, visor.Intersect(box), facingColor)
 }
 
 // drawFeedback draws the wounded monsters' bars and the swing's cues into
@@ -331,11 +380,17 @@ func drawFeedback(dst *ebiten.Image, f hud.Frame) {
 
 // drawStrip draws the HUD strip into dst: the player's health on the left,
 // the basic attack's prompt in the center, and the skill slot on the right.
-func drawStrip(dst *ebiten.Image, f hud.Frame) {
+func drawStrip(dst *ebiten.Image, f hud.Frame, room playtest.Room) {
 	dst.Fill(stripColor)
 	s := hud.Strip
 	fillRect(dst, image.Rect(s.Min.X, s.Min.Y, s.Max.X, s.Min.Y+1), stripEdgeColor)
 
+	if room == playtest.Platform {
+		ebitenutil.DebugPrintAt(dst, "MOVE   LEFT / RIGHT", 20, 325)
+		ebitenutil.DebugPrintAt(dst, "JUMP   SPACE / A", 252, 325)
+		ebitenutil.DebugPrintAt(dst, "RESET   HOLD R / START", 476, 325)
+		return
+	}
 	ebitenutil.DebugPrintAt(dst, "HP", hud.HPLabelAt.X, hud.HPLabelAt.Y)
 	drawBar(dst, f.Player)
 	ebitenutil.DebugPrintAt(dst, f.HPText, hud.HPTextAt.X, hud.HPTextAt.Y)
@@ -347,6 +402,9 @@ func drawStrip(dst *ebiten.Image, f hud.Frame) {
 
 	if p := f.Skill; p != nil {
 		drawPrompt(dst, p)
+	} else if room == playtest.Expedition {
+		ebitenutil.DebugPrintAt(dst, "SKILLS AT LEVEL 1", 465, 316)
+		ebitenutil.DebugPrintAt(dst, "ENTER / START", 465, 334)
 	}
 }
 
@@ -525,7 +583,7 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(&game{world: sim.New(t, m)}); err != nil {
+	if err := ebiten.RunGame(&game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -546,4 +604,37 @@ func loadMap(path string) (*level.Map, error) {
 		return level.Default()
 	}
 	return level.LoadFile(path)
+}
+
+func (g *game) roomInput() playtest.Room {
+	for i, key := range [...]ebiten.Key{ebiten.KeyDigit1, ebiten.KeyDigit2, ebiten.KeyDigit3} {
+		if inpututil.IsKeyJustPressed(key) {
+			return playtest.Room(i)
+		}
+	}
+	r := g.session.Current
+	for _, id := range g.gamepadIDs {
+		if inpututil.IsStandardGamepadButtonJustPressed(id, ebiten.StandardGamepadButtonFrontTopLeft) {
+			return (r + playtest.Count - 1) % playtest.Count
+		}
+		if inpututil.IsStandardGamepadButtonJustPressed(id, ebiten.StandardGamepadButtonFrontTopRight) {
+			return (r + 1) % playtest.Count
+		}
+	}
+	return r
+}
+
+func drawRooms(dst *ebiten.Image, current playtest.Room) {
+	ebitenutil.DebugPrintAt(dst, "LB", 153, 6)
+	for i, label := range [...]string{"1 EXPEDITION", "2 PLATFORM", "3 ARENA"} {
+		x := 176 + i*96
+		r := image.Rect(x, 4, x+92, 24)
+		fillRect(dst, r, panelColor)
+		if playtest.Room(i) == current {
+			fillRect(dst, r, selectedFill)
+			outline(dst, r, selectedColor)
+		}
+		ebitenutil.DebugPrintAt(dst, label, x+(92-len(label)*hud.GlyphW)/2, 6)
+	}
+	ebitenutil.DebugPrintAt(dst, "RB", 473, 6)
 }

@@ -1,5 +1,6 @@
 """Load and validate factory/config.json."""
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -49,6 +50,16 @@ def load(path: Path = FACTORY / "config.json") -> dict:
     minutes = cfg.get("checks_timeout_minutes", CHECKS_TIMEOUT_MINUTES)
     if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or minutes <= 0:
         raise ConfigError("checks_timeout_minutes must be a positive number")
+    budget = cfg.get("claude_card_budget", {})
+    if not isinstance(budget, dict) or set(budget) - {"output_tokens", "usd"}:
+        raise ConfigError("invalid claude_card_budget keys")
+    for key, value in budget.items():
+        types = (int,) if key == "output_tokens" else (int, float)
+        if type(value) not in types or value <= 0 or not math.isfinite(value):
+            raise ConfigError(f"invalid claude_card_budget.{key}")
+    issues = cfg.get("opus_coder_issues", [])
+    if not isinstance(issues, list) or any(type(n) is not int or n <= 0 for n in issues):
+        raise ConfigError("opus_coder_issues must list positive issue numbers")
     for name, r in cfg["roles"].items():
         where = f"roles.{name}"
         if r.get("runtime") not in cfg["tiers"]:

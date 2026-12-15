@@ -13,7 +13,7 @@
       "press": "key:ArrowRight"
     },
     {
-      "advance": 84
+      "advance": 62
     },
     {
       "release": "key:ArrowRight"
@@ -67,7 +67,7 @@
       "release": "key:Space"
     },
     {
-      "advance": 80
+      "advance": 54
     },
     {
       "release": "key:ArrowRight"
@@ -91,7 +91,7 @@
       "snapshot": "second-ordinary-hit"
     },
     {
-      "advance": 13
+      "advance": 16
     },
     {
       "press": "key:ArrowRight"
@@ -106,7 +106,7 @@
       "release": "key:Space"
     },
     {
-      "advance": 15
+      "advance": 9
     },
     {
       "press": "key:J"
@@ -118,13 +118,13 @@
       "release": "key:J"
     },
     {
-      "advance": 8
+      "advance": 11
     },
     {
       "snapshot": "tough-miss"
     },
     {
-      "advance": 12
+      "advance": 9
     },
     {
       "snapshot": "tough-miss-recovery"

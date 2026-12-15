@@ -85,6 +85,29 @@ class WorkersTest(unittest.TestCase):
         with mock.patch.object(workers, "command", return_value=argv):
             return workers.run_worker(REVIEWER, "review", self.wt, self.card, header, [], out)
 
+    def test_coder_checkpoint_and_usage_survive_interruption(self):
+        out = self.card / "round-1" / "implement.md"
+        checkpoint = workers.worker_dir(self.card) / "out" / "checkpoint.md"
+        prompts = []
+
+        def launch(argv, prompt, *args):
+            self.assertEqual(argv[-2:], ["--max-budget-usd", "3.5"])
+            prompts.append(prompt)
+            checkpoint.write_text("finished simulation tests")
+            return 1, '{"total_cost_usd":0.1,"usage":{"output_tokens":42}}', ""
+
+        with mock.patch.object(workers, "command", side_effect=lambda *a: ["claude"]), \
+                mock.patch.object(workers, "_run", side_effect=launch):
+            for _ in range(2):
+                workers.run_worker(config.role(config.load(), "coder"), "implement",
+                                   self.wt, self.card, {}, [], out, remaining_usd=3.5)
+        note = out.with_name("checkpoint.md")
+        self.assertNotIn(str(note), prompts[0])
+        self.assertIn(str(note), prompts[1])
+        self.assertEqual(note.read_text(), "finished simulation tests")
+        run = json.loads((self.card / "runs.jsonl").read_text().splitlines()[0])
+        self.assertEqual(run["usage"]["output_tokens"], 42)
+
     def test_verdicts_per_kind(self):
         self.assertEqual(workers.VERDICTS["implement"], ["DONE", "BLOCKED"])
         self.assertEqual(workers.VERDICTS["review"], ["PASS", "CHANGES", "NEEDS-HUMAN"])
