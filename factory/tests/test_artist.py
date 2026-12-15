@@ -40,6 +40,7 @@ class ArtistTest(unittest.TestCase):
 
         def execute(argv, prompt, root, env, timeout):
             self.assertIn("Make a hat", prompt)
+            self.prompt = prompt
             self.assertIn("--ignore-user-config", argv)
             self.assertIn("permissions.factory_artist.network.enabled=false", argv)
             self.assertIn('default_permissions="factory_artist"', argv)
@@ -62,6 +63,21 @@ class ArtistTest(unittest.TestCase):
                 mock.patch.dict(os.environ, {"GH_TOKEN": "private"}):
             return workers.run_worker(role, kind, self.tree, self.card, {"Base": "origin/main"},
                                       [self.issue], self.card / f"{kind}.md")
+
+    def test_animation_references_reach_all_roles(self):
+        refs = {"assets/arcane/animation.md": b"guide", "assets/arcane/pose.lua": b"pose",
+                "docs/art/studies/first-crossing-motion/traveller.lua": b"reference"}
+        artist.write(self.tree, refs)
+
+        def inspect(root):
+            self.assertIn("assets/arcane/animation.md", self.prompt)
+            for path, data in refs.items():
+                self.assertEqual((root / path).read_bytes(), data)
+
+        for name in artist.ROLES:
+            with self.subTest(role=name):
+                verdict = "DONE" if name == "artist" else "PASS"
+                self.assertEqual(self.launch(name, inspect, verdict).verdict, verdict)
 
     def test_visual_target_reaches_all_roles_and_review_requires_evidence(self):
         library = self.main / "docs/art/targets"

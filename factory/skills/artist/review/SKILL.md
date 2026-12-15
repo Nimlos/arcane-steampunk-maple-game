@@ -14,6 +14,13 @@ job identity, animation readability, lighting, outlines, palette and consistency
 at native scale. Inspect grip and layering where applicable. Compare only what
 the card asks for. Leave changes to the art lock to the owner and Art Director.
 
+For animation read assets/arcane/animation.md and examine the full sequence
+independently. For tagged studies use <art> motion at 1× and enlarge suspect
+poses. Follow knees, hands, props and cloth through crossings and recovery.
+Compare the action with and without effects when separate. Cite a tag and
+pose range even on PASS. Request corrections for visible defects with a
+specific drawing or timing change.
+
 Start with PASS, CHANGES: reason or NEEDS-HUMAN: reason. Under ## Findings cite
 files, frames and pixel locations, the observed effect and a concrete correction
 for each defect. Use ## Questions for the owner for unresolved direction.

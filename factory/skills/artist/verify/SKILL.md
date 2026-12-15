@@ -20,6 +20,13 @@ browser. FAIL when a criterion needs playback of an image that has no such line.
 <art> preview <folder> --out comparison.png to check fit. Read only the
 relevant source lines if a criterion requires it. Never repair defects.
 
+For animation read assets/arcane/animation.md. Check claimed timing, anchor,
+contact windows and transition frames against the submitted art. For tagged
+studies use <art> motion with the declared travel, floor or overlay where
+applicable. Record measured poses and durations. Inspect ground pixels to
+distinguish a planted foot from trailing cloth. Keep gallery evidence separate
+from pose checks. Apply only the brief's requirements.
+
 Start with PASS only when all criteria have evidence, FAIL: reason for a defect
 or missing deliverable, or NEEDS-HUMAN: reason when verification requires owner
 judgment or unavailable tools. Under ## Criteria give one concise evidence line per

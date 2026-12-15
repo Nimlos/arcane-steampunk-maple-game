@@ -342,3 +342,85 @@ Lua sources. To review another trusted worktree, change the remote `cd` path.
 The gallery shows submitted PNGs. For animated strips, pick a named sequence
 or play all frames at the artist's speed. Pause and step to inspect a pose.
 Save PNG downloads the original strip, including every frame.
+
+### Play the latest main on the laptop
+
+`arcane_play` runs on the Mac. It asks the desktop to build the latest `main` for the
+Mac's architecture with [`make macos`](../docs/macos-build.md), downloads that one
+binary over SSH, checks its sha256, prints its revision, and starts it on the Mac. The
+game runs locally, so it reads a gamepad connected to the Mac directly. The Mac needs
+only `ssh` and the `home` host from [Set up the laptop](#set-up-the-laptop-owner): no Go,
+no checkout, and no port forwarding.
+
+Install it in a local terminal on the laptop. The command reads the launcher from the
+desktop's freshly fetched `origin/main`, not from the checkout's working tree, and writes
+it to a `.part` file that replaces the installed launcher only when the download
+succeeds:
+
+```sh
+mkdir -p ~/.local/bin &&
+  ssh -T home 'cd github/arcane-steampunk-maple-game && git fetch -q origin main &&
+    git show origin/main:tools/play/arcane_play' > ~/.local/bin/arcane_play.part &&
+  chmod +x ~/.local/bin/arcane_play.part &&
+  mv ~/.local/bin/arcane_play.part ~/.local/bin/arcane_play
+```
+
+Run that same command again to update the launcher after it changes in `main`. A failed
+update leaves the installed launcher as it was. If the desktop checkout is somewhere
+else, such as `~/code/arcane-steampunk-maple-game`, change the `cd` path here and set
+`ARCANE_PLAY_REPO` (below).
+
+Only once, put `~/.local/bin` on the PATH:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+Open a new terminal and run `arcane_play`.
+
+| Command | What it does |
+|---|---|
+| `arcane_play` | Builds, downloads if the revision is new, and starts the game |
+| `arcane_play --fetch-only` | Builds and downloads, and prints the binary's path without starting it |
+| `arcane_play --last` | Starts the installed copy without contacting the desktop |
+| `arcane_play --arch` | Prints `arm64` (Apple silicon) or `amd64` (Intel) |
+
+It picks `arm64` on Apple silicon, even from a terminal under Rosetta, and `amd64` on an
+Intel Mac. Override any of these settings in the environment:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ARCANE_PLAY_HOST` | `home` | The desktop's SSH host |
+| `ARCANE_PLAY_REPO` | `github/arcane-steampunk-maple-game` | The desktop checkout, relative to its home folder |
+| `ARCANE_PLAY_DIR` | `~/Library/Caches/arcanesteampunk/play` | Where the game is installed on the Mac |
+| `ARCANE_PLAY_ARCH` | detected | `arm64` or `amd64` |
+
+The desktop always builds the fetched `origin/main`, never the checkout's own files. A
+repeat run of the same revision downloads nothing and starts the installed copy. A new
+revision is downloaded beside the installed copy, checked, and only then made the
+installed one, and the older binary is removed.
+
+**When something fails**, such as a broken build, a lost connection, or a damaged
+download, `arcane_play` prints `arcane_play: FAILED: <cause>` after the desktop's own
+messages, exits 1, and starts nothing. The installed copy stays as it was, and the
+message names its revision. To play that older revision anyway, run `arcane_play --last`.
+
+**Smoke test.** On the Mac, after the install:
+
+```sh
+ssh -T home 'cd github/arcane-steampunk-maple-game && git fetch -q origin main &&
+    git show origin/main:tools/play/smoke_test.sh' > "$TMPDIR/smoke_test.sh.part" &&
+  mv "$TMPDIR/smoke_test.sh.part" "$TMPDIR/smoke_test.sh" &&
+  sh "$TMPDIR/smoke_test.sh"
+```
+
+It builds the latest `main` once and checks that the binary is native to the Mac
+(with `lipo` from Apple's Command Line Tools when they are installed, otherwise with
+`file`, which every Mac has) and, on Apple silicon, signed (`codesign`; Go signs only
+arm64 binaries, so an Intel Mac skips this check), that a repeat run downloads nothing,
+that a run that can't reach the desktop starts nothing and keeps the installed copy, and that the game
+starts and stays up for 5 seconds. It opens the game's window briefly. It doesn't check
+a physical gamepad; issue #91 covers that.
+
+The tests in `tools/play` run the launcher against a fake desktop on Linux:
+`go test ./tools/play -v`.

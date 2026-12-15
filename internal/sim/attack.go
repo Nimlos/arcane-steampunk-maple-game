@@ -211,11 +211,12 @@ func (w *World) hidden(dir int, m *Monster) bool {
 // attack's damage from the monster. A monster left with health chases the
 // player from the next tick; one left with none is defeated and removed
 // until its kind's respawn delay is up. A swing resolves once, and hits at
-// most one monster.
-func (w *World) resolveSwing() {
+// most one monster. It returns the XP its defeats earn: the defeated
+// monster's kind's reward, or 0.
+func (w *World) resolveSwing() (xp int) {
 	s := &w.Player.Swing
 	if !s.Active || s.Resolved || s.Tick != w.Attack.Impact {
-		return
+		return 0
 	}
 	s.Resolved = true
 	i, ok := w.SwingTarget(s.Dir)
@@ -225,7 +226,7 @@ func (w *World) resolveSwing() {
 		if s.Dir < 0 {
 			s.ImpactX = l
 		}
-		return
+		return 0
 	}
 	m := &w.Monsters[i]
 	s.ImpactX, s.ImpactY = m.X, m.Y-m.Body.Height/2
@@ -233,10 +234,11 @@ func (w *World) resolveSwing() {
 	s.Hit, s.Target, s.TargetID, s.TargetHP = true, i, m.Marker.ID, m.HP
 	if m.HP > 0 {
 		m.Chasing, m.Pause = true, 0
-		return
+		return 0
 	}
 	s.Killed = true
 	w.RemoveMonster(i)
 	w.Kills++
 	w.Killed = i
+	return m.Body.XP
 }

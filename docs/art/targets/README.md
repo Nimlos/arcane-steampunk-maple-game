@@ -6,6 +6,80 @@ or material cleared for this use. Keep third-party inspiration links in
 [Art references](../references.md). Record the source and permitted use for
 each new image here.
 
+## Caelbridge
+
+The owner approved both views on 15 December 2026.
+
+The [opening direction](../../studio-direction.md#caelbridge) ties these views
+to the existing [station concept](meridian-sunset-v2.png). Its historical
+`meridian-sunset-v2` identifier stays valid for station cards. Both new images
+were generated for this project from studio references. Use them as visual
+references for original deterministic Pixelaite art.
+
+### Grand Aetherbridge panorama
+
+![Caelbridge at sunrise with the inhabited bridge over the water](caelbridge-panorama-v1.png)
+
+```text
+Visual target: caelbridge-panorama-v1
+```
+
+The station reference informed the palette, train and glass koi ferry.
+Preserve the neighbourhood above the arches, the train crossing the span
+and the view toward the wetlands beneath it. Ancient masonry supports the
+city's newer brass fittings and glass conduits. Use this view to establish
+scale and district relationships. Place figures on actual surfaces when
+translating the scene. A few appear to float in the concept.
+
+### Founders’ Plaza
+
+![Street-level view of the fountain, market, lift and open plaza](founders-plaza-v1.png)
+
+```text
+Visual target: founders-plaza-v1
+```
+
+The station and panorama informed this street view. Keep the fountain
+recognisable as a meeting point, with the market stairs on the left,
+the aether lift on the right and a clear view of the bridge behind them.
+Leave room for groups on the main path. Check silhouettes and footing
+with the 48 px traveller at 640×360. The artwork suggests routes and
+entrances. Exact platforms, collision and connections await level design.
+
+## Planning a hunting ground
+
+For production, aim to develop the hunting ground and its monsters together
+before commissioning pixel art. Quick experiments can still start from a brief.
+
+1. Sketch the ground from the gameplay camera with the traveller for scale.
+   Show the routes, landing areas, local light and one landmark. Include rough
+   monster silhouettes where players will encounter them.
+2. Make a side-view sheet for each new monster. Show what ties it to the
+   habitat, its size beside the traveller and how it moves and reacts to a hit.
+   Pick two or three features that should survive at native resolution.
+3. Review the sheets together with the owner. Register each approved PNG and
+   select one target per factory card. Use the landscape for scenery work and
+   the creature sheet for its sprite. Carry shared lighting and scale into both briefs.
+4. Check the deterministic sprites in the assembled ground at 1×. Can a player
+   spot a monster in motion and still see where to land?
+
+## Dewclaw · approved visual target for the creature trial, 14 December 2026
+
+[Creature sheet](dewclaw-v1.png) generated for this project from the written
+freshwater crab brief using the image generation tool. Use it as a studio
+reference for original Pixelaite drawings. Select it with this card line.
+
+```text
+Visual target: dewclaw-v1
+```
+
+Preserve the open pincer, expressive eyes and warm crescent shell. Keep the
+purple drop distinct above the shell as it trails the scuttle and flattens
+on recoil. Simplify the surface ornament at half the traveller's height.
+The owner preferred [B3](../studies/dewclaw-concept/README.md) over the
+[written-brief study](../studies/dewclaw/README.md). The open claw, paired
+eyes and curling drop make B3 the reference for future Dewclaw work.
+
 ## Meridian Gateway · sunset v2 · approved by the owner on 13 December 2026
 
 ![Meridian Gateway at sunset with the arriving traveller, a flying koi ferry and levitating luggage](meridian-sunset-v2.png)

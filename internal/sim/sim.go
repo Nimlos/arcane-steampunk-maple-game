@@ -120,14 +120,27 @@ type World struct {
 	// Killed is the index in Monsters of the monster an attack defeated on
 	// the last Step, or -1 when none was. Each defeat shows on one Step only.
 	Killed int
+	// Progress is the player's XP, level, and unspent points. Only defeats by
+	// the player's attacks change it, and the player's respawns keep it.
+	Progress Progress
+	// Progression is how the player levels up, from the tuning data.
+	Progression ProgressBody
+	// Earned is the XP the last Step added to Progress, after the cap at the
+	// level-1 threshold, and LeveledUp reports whether that Step reached
+	// level 1. Each shows on one Step only.
+	Earned    int
+	LeveledUp bool
 
 	jumpWasDown bool
 }
 
-// New returns a world tuned by t on the map m, with the player standing at the
-// map's spawn and a monster at each of the map's monster markers.
+// New starts a fresh expedition: a world tuned by t on the map m, with the
+// player standing at the map's spawn at level 0 with no XP and no points, and
+// a monster at each of the map's monster markers. A respawn during the
+// expedition is not a fresh start: it keeps the player's Progress.
 func New(t tuning.Tuning, m *level.Map) *World {
-	w := &World{Body: NewBody(t.Player), Attack: NewAttackBody(t.Attack), Map: m, HitBy: -1, Killed: -1}
+	w := &World{Body: NewBody(t.Player), Attack: NewAttackBody(t.Attack), Map: m, HitBy: -1, Killed: -1,
+		Progression: NewProgressBody(t.Progression)}
 	w.Player.HP = w.Body.MaxHP
 	w.spawn()
 	w.Monsters = w.newMonsters(t.Monsters)
@@ -159,10 +172,11 @@ func (w *World) HP() (current, maximum int) {
 // Step runs one tick: the player's protection and swing count down and the
 // swing takes c's attack input, the player moves, then the monsters, which
 // respawn when their time is up, then a monster is removed if c asks for it,
-// then the swing hits or misses on its impact tick, and last a surviving
-// monster touching the player hits them.
+// then the swing hits or misses on its impact tick, a defeat by it earns its
+// kind's XP and may reach level 1, and last a surviving monster touching the
+// player hits them.
 func (w *World) Step(c Command) {
-	w.Killed = -1
+	w.Killed, w.Earned, w.LeveledUp = -1, 0, false
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
 	}
@@ -174,7 +188,7 @@ func (w *World) Step(c Command) {
 			w.RemoveMonster(i)
 		}
 	}
-	w.resolveSwing()
+	w.earn(w.resolveSwing())
 	w.contact()
 }
 

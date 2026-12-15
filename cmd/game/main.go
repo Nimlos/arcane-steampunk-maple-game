@@ -14,6 +14,10 @@
 // The world draws in the top 640x306 of the picture. The strip across the
 // bottom shows the player's health and the basic attack's prompt, and a
 // monster an attack wounded shows its health over it. The HUD takes no input.
+//
+// A placeholder strip at the top left of the world shows the player's
+// progress: a square that fills at level 1, an XP bar toward level 1, and one
+// small square per unspent skill point and attribute point.
 package main
 
 import (
@@ -69,6 +73,22 @@ var (
 	barBorderColor = color.Gray{Y: 8}
 	barEmptyColor  = color.Gray{Y: 60}
 	barFillColor   = color.RGBA{R: 220, G: 110, B: 100, A: 255}
+	// The progress strip: the empty and earned parts of the XP bar and the
+	// level square, and the unspent skill and attribute points.
+	xpEmptyColor    = color.Gray{Y: 72}
+	xpColor         = color.RGBA{R: 230, G: 196, B: 80, A: 255}
+	skillPointColor = color.RGBA{R: 120, G: 210, B: 230, A: 255}
+	attrPointColor  = color.RGBA{R: 140, G: 220, B: 120, A: 255}
+)
+
+// The progress strip's layout, in pixels: its top-left corner, the size of
+// the level square and of each point's square, the XP bar's width, and the
+// gap between parts.
+const (
+	progressX, progressY = 4, 4
+	progressSquare       = 4
+	progressBarWidth     = 64
+	progressGap          = 2
 )
 
 // attackKey swings the melee attack on the keyboard.
@@ -131,6 +151,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 	world := screen.SubImage(hud.World).(*ebiten.Image)
 	drawWorld(world, g.world, f)
 	drawFeedback(world, f)
+	drawProgress(world, g.world.Progress, g.world.Progression)
 	drawStrip(screen.SubImage(hud.Strip).(*ebiten.Image), f)
 }
 
@@ -249,6 +270,37 @@ func drawBar(dst *ebiten.Image, b hud.Bar) {
 	fillRect(dst, b.Rect, barBorderColor)
 	fillRect(dst, b.Inside(), barEmptyColor)
 	fillRect(dst, b.Filled(), barFillColor)
+}
+
+// drawProgress draws the placeholder progress strip into dst, the world
+// viewport: the level square, empty at level 0 and filled at level 1, the XP
+// bar beside it, and under them one square per unspent skill point, then one
+// per unspent attribute point.
+func drawProgress(dst *ebiten.Image, g sim.Progress, pb sim.ProgressBody) {
+	lvl := image.Rect(progressX, progressY, progressX+progressSquare, progressY+progressSquare)
+	if g.Level > 0 {
+		fillRect(dst, lvl, xpColor)
+	} else {
+		outline(dst, lvl, xpColor)
+	}
+	barX := lvl.Max.X + progressGap
+	bar := image.Rect(barX, progressY, barX+progressBarWidth, progressY+progressSquare)
+	fillRect(dst, bar, xpEmptyColor)
+	filled := bar
+	filled.Max.X = barX + progressBarWidth*min(g.XP, pb.Level1XP)/max(pb.Level1XP, 1)
+	fillRect(dst, filled, xpColor)
+
+	x, y := progressX, lvl.Max.Y+progressGap
+	for _, pts := range []struct {
+		n int
+		c color.Color
+	}{{g.SkillPoints, skillPointColor}, {g.AttributePoints, attrPointColor}} {
+		for range pts.n {
+			fillRect(dst, image.Rect(x, y, x+progressSquare, y+progressSquare), pts.c)
+			x += progressSquare + progressGap
+		}
+		x += progressGap
+	}
 }
 
 // outline draws the one-pixel border of r inside dst.

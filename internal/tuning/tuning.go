@@ -18,6 +18,16 @@ type Tuning struct {
 	Player   Player   `json:"player"`
 	Attack   Attack   `json:"attack"`
 	Monsters Monsters `json:"monsters"`
+	// Progression tunes how the player levels up.
+	Progression Progression `json:"progression"`
+}
+
+// Progression tunes the box playtest's experience: how many experience points
+// (XP) the player needs to reach level 1. Each monster kind's reward is its
+// Monster.XP. The balance is provisional.
+type Progression struct {
+	// Level1XP is how many XP a level-0 player needs to reach level 1.
+	Level1XP int `json:"level_1_xp"`
 }
 
 // Attack tunes the level-0 player's melee basic attack. Lengths are in
@@ -90,6 +100,9 @@ type Monster struct {
 	// ChaseSpeed is how far the monster walks in one tick while it chases the
 	// player who hit it.
 	ChaseSpeed int `json:"chase_speed"`
+	// XP is how many experience points the player earns for defeating a
+	// monster of the kind with an attack.
+	XP int `json:"xp"`
 }
 
 // Error is a tuning file that could not be read, parsed, or checked.
@@ -249,8 +262,10 @@ func (t Tuning) check() error {
 			field{prefix + "contact_damage", k.m.ContactDamage},
 			field{prefix + "hp", k.m.HP},
 			field{prefix + "chase_speed", k.m.ChaseSpeed},
+			field{prefix + "xp", k.m.XP},
 		)
 	}
+	fields = append(fields, field{"progression.level_1_xp", t.Progression.Level1XP})
 	for _, f := range fields {
 		if f.v <= 0 {
 			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))

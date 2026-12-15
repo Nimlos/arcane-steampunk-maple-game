@@ -3,6 +3,7 @@
 Workers hold no GitHub credentials and never push. They commit locally; the
 factory's scripts push and open PRs.
 """
+import contextlib
 import json
 import os
 import shutil
@@ -127,6 +128,72 @@ def _rule_path(path: Path) -> str:
     return "/" + str(path)
 
 
+def _packed_sha(common: Path, ref: str) -> str | None:
+    """ref's value in packed-refs, unpeeled; None when it isn't packed."""
+    try:
+        lines = (common / "packed-refs").read_text().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == ref and len(parts[0]) in (40, 64):
+            return parts[0]
+    return None
+
+
+def _empty_file(path: Path) -> bool:
+    return path.is_file() and not path.is_symlink() and path.stat().st_size == 0
+
+
+def make_deny_targets(common: Path, base: str) -> None:
+    """Give the denied git paths that may be missing a real, harmless form first.
+
+    Claude Code's Linux sandbox enforces a write deny by bind-mounting over the path, and
+    for a missing path it leaves an empty file in the shared .git while the worker runs a
+    command. Other sessions' git reads it: an empty refs/replace file fails every fetch
+    with "fatal: bad object refs/replace", and an empty loose refs/heads/<base> is a broken
+    ref. So refs/replace, refs/remotes and refs/tags become folders (an empty one holds no
+    refs), and a packed base branch gets a loose ref with its packed value. Empty files an
+    earlier run left at those paths are replaced too. Symlinks are never followed.
+    """
+    for name in ("replace", "remotes", "tags"):
+        folder = common / "refs" / name
+        if _empty_file(folder):
+            with contextlib.suppress(OSError):
+                os.chmod(folder, 0o600)
+                folder.unlink()
+        if not folder.exists() and not folder.is_symlink():
+            with contextlib.suppress(OSError):
+                folder.mkdir(parents=True, exist_ok=True)
+    ref = f"refs/heads/{base}"
+    loose = common / ref
+    missing = lambda: (not loose.exists() and not loose.is_symlink()) or _empty_file(loose)  # noqa: E731
+    if not missing():
+        return
+    sha = _packed_sha(common, ref)
+    if sha is None:
+        return
+    # git's own protocol: hold <ref>.lock, so a concurrent update of the ref either holds
+    # it first (we skip) or has already written the loose ref (the re-check skips).
+    lock = loose.parent / f"{loose.name}.lock"
+    try:
+        loose.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+    except OSError:
+        return
+    replaced = False
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(sha + "\n")
+        if missing():
+            os.replace(lock, loose)
+            replaced = True  # the lock is gone: a <ref>.lock from now on is another session's
+    finally:
+        if not replaced:
+            with contextlib.suppress(FileNotFoundError):
+                lock.unlink()
+
+
 def worker_settings(card_dir: Path, worktree: Path) -> Path:
     """Write the run's settings: the base worker settings plus denies for the judge cache and git."""
     settings = json.loads((RUNTIME / "claude-worker.json").read_text())
@@ -137,10 +204,13 @@ def worker_settings(card_dir: Path, worktree: Path) -> Path:
     # The gate diffs against origin/<base>: workers can't move the remote refs or the base branch.
     guarded += [common / n for n in gitx.GUARDED_REFS]
     base = config.load()["base_branch"]
+    make_deny_targets(common, base)
     guarded.append(common / "refs" / "heads" / base)
     # git appends to the reflog while it holds the lock, before it renames the lock onto the
-    # ref: deny the lock so a refused update leaves no reflog entry, and the reflog itself.
-    guarded.append(common / "refs" / "heads" / f"{base}.lock")
+    # ref: deny the reflog, so the append fails and git drops its lock. The lock itself isn't
+    # denied: a deny on that missing path would leave an empty <base>.lock that blocks every
+    # session's update of <base> while the worker runs. A lock can't land either way, since
+    # renaming it over the bind-mounted ref fails.
     guarded.append(common / "logs" / "refs" / "heads" / base)
     # Every other worktree's git dir: its commondir or config could point the factory's
     # or the owner's git at a config the worker wrote.

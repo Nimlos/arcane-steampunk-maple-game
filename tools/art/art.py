@@ -4,6 +4,7 @@
 Usage:
   art.py render <asset-dir>                 write render.png and preview.png
   art.py study <study.lua>                  render a storyboard or study beside its source
+  art.py motion <source.lua> <tag> --out <file>   inspect poses, timing, ground and overlays
   art.py lint [<asset-dir>...]              check every asset (or the given ones); writes nothing
   art.py preview <asset-dir> --out <file>   write only the comparison sheet, to <file>
   art.py concept <concept-dir>              render a watercolor concept sheet
@@ -28,6 +29,7 @@ from artkit.context import ArtContext  # noqa: E402
 from artkit.images import asset_frames, strip  # noqa: E402
 from artkit.lint import lint_all, select_assets  # noqa: E402
 from artkit.lua import ArtError, run_sprite  # noqa: E402
+from artkit.motion import cmd_motion  # noqa: E402
 from artkit.studies import render_study, study_pairs  # noqa: E402
 from artkit.sheets import comparison_sheet  # noqa: E402
 
@@ -107,6 +109,17 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("study")
     p.add_argument("source")
     p.set_defaults(fn=cmd_study)
+    p = sub.add_parser("motion")
+    p.add_argument("source")
+    p.add_argument("tag")
+    p.add_argument("--out", required=True)
+    p.add_argument("--scale", type=int, choices=range(1, 9), default=1)
+    p.add_argument("--floor", type=int, help="first row below the soles")
+    p.add_argument("--travel", type=int, default=0, help="signed horizontal pixels per pose")
+    p.add_argument("--overlay", nargs=2, metavar=("SOURCE", "TAG"))
+    p.add_argument("--offset", nargs=2, type=int, default=(0, 0), metavar=("X", "Y"))
+    p.add_argument("--start", type=int, default=1, help="first actor pose for the overlay (one-based)")
+    p.set_defaults(fn=cmd_motion)
     p = sub.add_parser("preview")
     p.add_argument("asset")
     p.add_argument("--out", required=True)

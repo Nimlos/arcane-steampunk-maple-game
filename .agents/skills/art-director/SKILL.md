@@ -19,6 +19,12 @@ In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and r
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.
 - **Without an issue:** Start from the owner's brief and the relevant project context. Do the same domain work in the conversation or agreed project documents. Create a card only when the owner wants the work tracked. In Arcane Steampunk, use $file-card for a new card.
 
+## Planning a hunting ground
+
+Aim for a gameplay-view concept of the ground and a sheet for each new monster.
+Review the habitat and its creatures together before briefing the factory.
+Follow [Planning a hunting ground](../../../docs/art/targets/README.md#planning-a-hunting-ground).
+
 ## Before a new style or scene study
 
 Agree on an original visual concept with the owner before commissioning the

@@ -26,7 +26,8 @@
       "respawn_ticks": 300,
       "contact_damage": 10,
       "hp": 30,
-      "chase_speed": 256
+      "chase_speed": 256,
+      "xp": 10
     },
     "tough": {
       "width_px": 40,
@@ -36,7 +37,11 @@
       "respawn_ticks": 600,
       "contact_damage": 25,
       "hp": 80,
-      "chase_speed": 320
+      "chase_speed": 320,
+      "xp": 25
     }
+  },
+  "progression": {
+    "level_1_xp": 30
   }
 }

@@ -11,6 +11,7 @@ for _,v in ipairs({
 }) do palette[#palette+1]=v end
 local s=px.sprite{w=64,h=64,palette=palette}
 local motion=require('arcane.motion')
+local pose=require('arcane.pose')
 local function round(x) return math.floor(x+0.5) end
 
 -- Phase 0..5: foot anchor x=40,37,34,31,28,25. Heel contact first,
@@ -293,9 +294,10 @@ local function draw(frame,walk,k,run,air,hit,guard)
  -- Idle folds hang closer to the body; walking opens the same plain wool mantle.
  if run then
   -- The trailing edge catches up three frames after the shoulder.
-  local u=21+bounce[(k-1)%6+1]
-  local m=24+bounce[(k-2)%6+1]
-  local y=29+bounce[(k-3)%6+1]+motion.bob(phase,2)
+  local upper,mid,trail=pose.folds(bounce,k+1)
+  local u=21+upper
+  local m=24+mid
+  local y=29+trail+motion.bob(phase,2)
   local x=10+motion.bob(phase-0.25,2)
   if hit then u,m,x,y=table.unpack(hit[1],4) end
   if air then u,m,x,y=table.unpack(lift[air],4) end
@@ -313,9 +315,7 @@ local function draw(frame,walk,k,run,air,hit,guard)
  elseif walk then
   -- The shoulder pulls first. Each fold carries that pull farther down
   -- the cloth, with a slower unfurl and return over the full stride.
-  local upper=weight[(k-1)%6+1]
-  local mid=weight[(k-2)%6+1]
-  local trail=weight[(k-3)%6+1]
+  local upper,mid,trail=pose.folds(weight,k+1)
   local drift=({0,1,2,2,2,1,0,-1,-2,-2,-2,-1})[k+1]
   local x=14+drift
   local y=34+trail+({-1,-1,0,1,2,2,1,1,0,-1,-2,-2})[k+1]
@@ -353,48 +353,9 @@ local function draw(frame,walk,k,run,air,hit,guard)
   elseif walk then g=(run and stride or gait)[(k+(near and 0 or 6))%12+1]
   elseif near then g={35,52,35,41,'flat'}
   else g={28,52,31,40,'flat'} end
-  local ax,ay,kx,ky,roll=table.unpack(g)
   local hx=(near and 33 or 31)+shift
   local hy=29+b
-  p('ink',hx-2,hy-1,hx+2,hy,kx+2,ky,ax+1,ay+1,ax-2,ay+1,kx-2,ky)
-  p(near and 'pants' or 'pants_d',hx-1,hy,hx+1,hy,kx+1,ky,kx-1,ky)
-  line(near and 'pants' or 'pants_d',kx,ky,ax,ay)
-  -- A single lit seam, with the far leg held in shadow for depth.
-  if near then line('pants_l',hx-1,hy+2,kx-1,ky-1) end
-  local bx=round(kx+(ax-kx)*0.25)
-  local by=round(ky+(ay-ky)*0.25)
-  p('ink',bx-2,by,bx+1,by,ax+1,ay+2,ax-2,ay+2)
-  line(near and 'hide' or 'boot',bx-1,by+1,ax-1,ay)
-  line('boot',bx,by+1,ax,ay+1)
-  line(near and 'leather_l' or 'leather_d',bx-1,by,bx+1,by)
-  local strapx=round(bx+(ax-bx)*0.6)
-  local strapy=round(by+(ay-by)*0.6)
-  line(near and 'brass' or 'leather',strapx-1,strapy,strapx,strapy)
-  local heel=ay+3
-  local toe=ay+3
-  if roll=='hang' then
-   p('ink',ax-2,ay,ax+1,ay,ax+2,ay+6,ax,ay+6,ax-2,ay+2)
-   line(near and 'hide' or 'boot',ax-1,ay+1,ax+1,ay+5)
-   line(near and 'leather_l' or 'leather_d',ax,ay+3,ax+1,ay+4)
-   return
-  end
-  if roll=='heel' then toe=53
-  elseif roll=='toe1' then toe=55
-  elseif roll=='toe2' then toe=55; heel=ay+2
-  elseif roll=='push' then heel=ay+1; toe=55
-  elseif roll=='trail' then heel=ay+1; toe=ay+6
-  elseif roll=='skim' then heel=ay+2; toe=ay+5
-  elseif roll=='reach' then toe=ay+1 end
-  if roll=='push' or roll=='trail' or roll=='skim' then
-   -- Keep the toe low as the heel peels away from the floor.
-   p('ink',ax-2,ay,ax+1,ay,ax+4,toe-2,ax+4,toe,ax+3,toe,ax-2,heel)
-   line(near and 'hide' or 'boot',ax,ay+1,ax+3,toe-1)
-   line(near and 'leather_l' or 'leather_d',ax+2,toe-3,ax+3,toe-2)
-   return
-  end
-  p('ink',ax-2,ay,ax,ay,ax+1,toe-2,ax+3,toe-1,ax+4,toe,ax+1,toe,ax-2,heel)
-  line(near and 'hide' or 'boot',ax-1,ay+1,ax+1,toe-1)
-  line(near and 'leather_l' or 'leather_d',ax+1,toe-1,ax+2,toe-1)
+  pose.leg(c,near,hx,hy,g,56)
  end
  layer('far leg'); leg(false)
  layer('near leg'); leg(true)

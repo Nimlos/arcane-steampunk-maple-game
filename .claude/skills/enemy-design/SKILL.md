@@ -15,13 +15,9 @@ Turn an enemy name, habitat, or encounter brief into editable pixelaite Lua and 
 
 ## Render and review
 
-For a study, put `sprite.lua` and an `asset.json` with `"kind":"concept"` and a `"pole"` of `good`, `evil`, or `both` in a named draft folder. Use `both` for a study with no specified pole. Load `require("palette")` in Lua. When production art is requested and its kind is registered in `assets/kinds.json`, follow the sibling `sprite` skill for the asset path, canvas, and lint. Use a concept study while the production kind is open.
+For studies use `docs/art/studies/<name>/<stem>.lua` with `require("palette")`. Render with the project Python and `tools/art/art.py study <path>.lua`. In a worktree use the main checkout's runner with `--root` pointing to the worktree. Inspect the adjacent PNG at 1×. For registered production assets follow the sibling `sprite` skill.
 
-```sh
-.venv/bin/python tools/art/art.py render /path/to/enemy-study
-```
-
-In a factory worktree, use the main checkout's Python and art runner with `--root` pointing to the worktree. Open `preview.png` to check the first pose. For a motion study, inspect every pose in the `render.png` frame strip at game scale.
+For animation follow `assets/arcane/animation.md`. Compare the Lantern Moth in `docs/art/studies/first-crossing-motion/` for scale and encounter readability. Inspect every tag with the motion command, checking the enemy's own weight, anticipation, contact and recovery beside the player. Deliver study Lua, PNG and timing notes together and run the art lint.
 
 Compose a 640×360 preview beside the player on the intended floor. Use a shared ground line for scale if the scenery is still open. Check footing, facing, and the encounter's important sightlines. For the pumping-station patrol, check how the enemy's height reads against the space above the pipe and whether the intended landing area stays clear.
 
