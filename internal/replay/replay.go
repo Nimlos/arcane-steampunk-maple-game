@@ -8,7 +8,8 @@
 // and the gamepad's X button (its left face button) attack, L and the
 // gamepad's Y button (its top face button) use the learned skill, Enter and
 // Start open the skill choice, Enter and A confirm it, Escape and B cancel
-// it, and K removes the nearest monster on the tick after it goes down.
+// it, R and Start hold to restart the expedition, and K removes the nearest
+// monster on the tick after it goes down.
 // Other inputs change no command.
 package replay
 
@@ -146,6 +147,7 @@ func command(held map[string]bool, stickX float64, removeFresh bool) sim.Command
 		Menu:          held["key:enter"] || held["gamepad:Start"],
 		Confirm:       held["key:enter"] || held["gamepad:A"],
 		Cancel:        held["key:escape"] || held["gamepad:B"],
+		Restart:       held["key:r"] || held["gamepad:Start"],
 		RemoveNearest: removeFresh,
 	}
 	switch {

@@ -106,6 +106,14 @@ The balance is provisional: Heavy Strike does double the basic damage at the
 basic reach, and the sweep does the basic damage to each target at double the
 reach. Both cool down for 120 ticks.
 
+Holding R, or Start on a gamepad, for 60 ticks in a row restarts the
+expedition: on the 60th tick the world becomes the one the game launched, with
+the same map and tuning, and nothing else happens on that tick. Letting go
+earlier cancels the hold, and the button must go up before it counts again. The
+first time on a run that the player stands in the spring, a banner shows for
+120 ticks; neither is tuned in `tuning.json`. See `docs/box-playtest.md` for
+the routes.
+
 ## maps/box-expedition.tmj
 
 The box expedition, authored in [Tiled](https://www.mapeditor.org/) and loaded as
