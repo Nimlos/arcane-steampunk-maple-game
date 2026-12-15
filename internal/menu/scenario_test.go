@@ -11,6 +11,7 @@ import (
 	"arcanesteampunk/internal/replay"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
+	"arcanesteampunk/internal/uiparts"
 )
 
 // stickDeadZone is how far the stick must tilt to move the menu's focus, as
@@ -272,12 +273,22 @@ func TestBrassSnapshots(t *testing.T) {
 		}
 		if m := s["brass-meters"]; !m.Menu.Open || m.Frame.Tab != "Character" || len(m.Frame.Meters) != 6 {
 			t.Errorf("%s brass-meters: tab %q, %d globes", name, m.Frame.Tab, len(m.Frame.Meters))
+		} else {
+			for k := 0; k < 6; k += 3 {
+				lv := map[uiparts.Level]bool{}
+				for _, g := range m.Frame.Meters[k : k+3] {
+					lv[g.Level] = true
+				}
+				if len(lv) != 3 {
+					t.Errorf("%s brass-meters: globes %d-%d show %d fill levels, want 3", name, k, k+2, len(lv))
+				}
+			}
 		}
 		if f := s["brass-scrolled"].Frame; f.Tab != "Inventory" || !f.Scrollbar.Active || f.Scrollbar.Thumb.Min.Y == Track.Inset(1).Min.Y {
 			t.Errorf("%s brass-scrolled: %q %+v, want a gold thumb below the top", name, f.Tab, f.Scrollbar)
 		}
 		if name == "navigation" {
-			continue // capture allows 16 snapshots; navigation has no room for the empty one
+			continue // 16-snapshot cap: the empty state is checked at 2x and 3x only
 		}
 		if f := s["brass-empty"].Frame; !f.Empty || f.Scrollbar.Active {
 			t.Errorf("%s brass-empty: empty %v active %v", name, f.Empty, f.Scrollbar.Active)
