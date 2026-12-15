@@ -1,0 +1,172 @@
+{
+  "card": 76,
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 84
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 3
+    },
+    {
+      "snapshot": "ordinary-wind-up"
+    },
+    {
+      "advance": 5
+    },
+    {
+      "snapshot": "ordinary-hit"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "snapshot": "ordinary-recovery"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "ordinary-recovered"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 10
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 80
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "snapshot": "approach"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "second-ordinary-hit"
+    },
+    {
+      "advance": 13
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "tough-miss"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "snapshot": "tough-miss-recovery"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "tough-miss-recovered"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 8
+    },
+    {
+      "snapshot": "tough-hit"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "snapshot": "tough-hit-recovery"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "tough-hit-recovered"
+    }
+  ]
+}

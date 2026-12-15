@@ -1,9 +1,0 @@
-{
-  "card": 3,
-  "criterion": "The playable loads the expedition from the committed `.tmj` file.",
-  "screen": [640, 360],
-  "steps": [
-    {"advance": 30},
-    {"snapshot": "yard-start"}
-  ]
-}

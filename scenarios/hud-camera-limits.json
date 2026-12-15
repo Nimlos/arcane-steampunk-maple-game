@@ -1,0 +1,49 @@
+{
+  "card": 76,
+  "criterion": "Check camera limits and small-map centering against the new world height. Test full and nearly empty bars, long HP values, screen edges and an empty encounter. Nothing in the world spills into the strip.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "spawn"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 80
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "snapshot": "left-edge"
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 19
+    },
+    {
+      "snapshot": "left-edge-jump-apex"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "left-edge-landed"
+    }
+  ]
+}

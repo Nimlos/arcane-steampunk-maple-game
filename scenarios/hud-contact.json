@@ -1,0 +1,46 @@
+{
+  "card": 76,
+  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "yard"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 80
+    },
+    {
+      "snapshot": "approach"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "snapshot": "contact"
+    },
+    {
+      "advance": 38
+    },
+    {
+      "snapshot": "protected"
+    },
+    {
+      "advance": 22
+    },
+    {
+      "snapshot": "next-hit"
+    },
+    {
+      "release": "key:ArrowRight"
+    }
+  ]
+}
