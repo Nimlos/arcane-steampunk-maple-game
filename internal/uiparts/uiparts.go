@@ -46,14 +46,19 @@ const (
 	MinThumbHeight = 12
 )
 
+// panelEdge is how thick the frame's straight rules are. The sheet's panel
+// rectangle also holds list rows and a scrollbar beside its rules, so only
+// this thin band is repeated, never the strip between a corner and the next.
+const panelEdge = 5
+
 // Panel returns the pieces that draw a panel over r: fixed 20x20 corners and
-// straight rules repeated between them. The centre is transparent. A r
-// smaller than MinPanel gets no pieces.
+// the thin straight rules repeated between them. The centre is transparent. A
+// r smaller than MinPanel gets no pieces.
 func Panel(r image.Rectangle) []Piece {
 	if r.Dx() < MinPanel || r.Dy() < MinPanel {
 		return nil
 	}
-	s, c := PanelSrc, panelCorner
+	s, c, e := PanelSrc, panelCorner, panelEdge
 	xs := [4]int{r.Min.X, r.Min.X + c, r.Max.X - c, r.Max.X}
 	ys := [4]int{r.Min.Y, r.Min.Y + c, r.Max.Y - c, r.Max.Y}
 	sx := [4]int{s.Min.X, s.Min.X + c, s.Max.X - c, s.Max.X}
@@ -66,11 +71,31 @@ func Panel(r image.Rectangle) []Piece {
 			}
 			src := image.Rect(sx[i], sy[j], sx[i+1], sy[j+1])
 			dst := image.Rect(xs[i], ys[j], xs[i+1], ys[j+1])
+			switch {
+			case i == 1: // top or bottom rule: keep the band at the outer edge
+				if j == 0 {
+					src.Max.Y, dst.Max.Y = src.Min.Y+e, dst.Min.Y+e
+				} else {
+					src.Min.Y, dst.Min.Y = src.Max.Y-e, dst.Max.Y-e
+				}
+			case j == 1: // left or right rule
+				if i == 0 {
+					src.Max.X, dst.Max.X = src.Min.X+e, dst.Min.X+e
+				} else {
+					src.Min.X, dst.Min.X = src.Max.X-e, dst.Max.X-e
+				}
+			}
 			out = append(out, tile(src, dst)...)
 		}
 	}
 	return out
 }
+
+// PanelInset is how far the frame's rules reach into r.
+const PanelInset = panelEdge
+
+// CornerSize is the side of a panel's corner ornament. Text stays clear of it.
+const CornerSize = 20
 
 // tile repeats src across dst without scaling. A src that does not divide dst
 // ends in a cropped copy.

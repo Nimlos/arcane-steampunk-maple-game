@@ -1,6 +1,7 @@
 package menu
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -634,5 +635,72 @@ func TestMeterFramesAtThreeLevels(t *testing.T) {
 		if op.Kind == OpText && op.At.X >= DetailPane.Min.X && op.At.Y < MeterTop && op.At.Y+GlyphH > MeterTop {
 			t.Errorf("text %q crosses into the globes", op.Text)
 		}
+	}
+}
+
+// Criterion 2: no text, row, focus box or scrollbar covers a corner ornament
+// or the frame's rules, in any tab or category, nor in the dialog.
+func TestDecorationStaysClearOfContent(t *testing.T) {
+	check := func(name string, m *Menu) {
+		f := Layout(m)
+		var frames []image.Rectangle
+		for _, op := range f.Ops {
+			if op.Kind == OpPanel {
+				frames = append(frames, op.Rect)
+			}
+		}
+		avoid := func(r image.Rectangle) (out []image.Rectangle) {
+			c, e := uiparts.CornerSize, uiparts.PanelInset
+			for _, p := range frames {
+				out = append(out,
+					image.Rect(p.Min.X, p.Min.Y, p.Min.X+c, p.Min.Y+c), image.Rect(p.Max.X-c, p.Min.Y, p.Max.X, p.Min.Y+c),
+					image.Rect(p.Min.X, p.Max.Y-c, p.Min.X+c, p.Max.Y), image.Rect(p.Max.X-c, p.Max.Y-c, p.Max.X, p.Max.Y),
+					image.Rect(p.Min.X, p.Min.Y, p.Max.X, p.Min.Y+e), image.Rect(p.Min.X, p.Max.Y-e, p.Max.X, p.Max.Y),
+					image.Rect(p.Min.X, p.Min.Y, p.Min.X+e, p.Max.Y), image.Rect(p.Max.X-e, p.Min.Y, p.Max.X, p.Max.Y))
+			}
+			return
+		}
+		for _, op := range f.Ops {
+			var r image.Rectangle
+			switch op.Kind {
+			case OpText:
+				r = textRect(op)
+			case OpTrack, OpThumb:
+				r = op.Rect
+			default:
+				continue
+			}
+			// A dialog covers the panes behind it, so only its own frame counts.
+			for _, a := range avoid(r) {
+				if r.Overlaps(a) && !(m.Modal != nil && !r.In(ModalRect)) {
+					t.Errorf("%s: %v at %v overlaps decoration %v", name, op.Kind, r, a)
+				}
+			}
+		}
+		for _, rw := range f.Rows {
+			if m.Modal != nil {
+				break // the dialog's backing covers the rows behind it
+			}
+			for _, a := range avoid(rw.Rect) {
+				if rw.Rect.Overlaps(a) {
+					t.Errorf("%s: row %d %v overlaps decoration %v", name, rw.Index, rw.Rect, a)
+				}
+			}
+		}
+	}
+	m := openMenu(t)
+	for tab := range m.Tabs {
+		for c := range m.Tabs[tab].Categories {
+			check(fmt.Sprintf("tab %d category %d", tab, c), m)
+			tap(m, Buttons{Down: true})
+		}
+		tap(m, Buttons{NextTab: true})
+	}
+	m = toInventory(t, catMaterials)
+	tap(m, Buttons{Right: true})
+	check("materials, list focus", m)
+	tap(m, Buttons{Confirm: true})
+	if m.Modal != nil {
+		check("dialog", m)
 	}
 }

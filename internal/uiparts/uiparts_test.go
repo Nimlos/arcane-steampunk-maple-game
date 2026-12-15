@@ -44,7 +44,7 @@ func covered(ps []Piece, dst image.Rectangle) bool {
 }
 
 // Criterion 1: panels at native and integer scales keep 20x20 corners and
-// draw every pixel of the frame exactly once, whatever the size.
+// draw each pixel of the frame once (corners plus thin rules), whatever the size.
 func TestPanelKeepsCornersAtEverySize(t *testing.T) {
 	for _, scale := range []int{1, 2, 3} {
 		for _, r := range []image.Rectangle{
@@ -56,8 +56,7 @@ func TestPanelKeepsCornersAtEverySize(t *testing.T) {
 			for _, p := range ps {
 				frame += p.Dst.Dx() * p.Dst.Dy()
 			}
-			inner := r.Inset(panelCorner)
-			want := r.Dx()*r.Dy() - max(inner.Dx(), 0)*max(inner.Dy(), 0)
+			want := 4*panelCorner*panelCorner + 2*panelEdge*(r.Dx()-2*panelCorner) + 2*panelEdge*(r.Dy()-2*panelCorner)
 			if frame != want {
 				t.Errorf("panel %v: %d pixels, want %d (centre stays clear)", r, frame, want)
 			}
@@ -129,6 +128,22 @@ func TestMeterFrames(t *testing.T) {
 	}{{0, 120, Empty}, {-4, 120, Empty}, {1, 120, Half}, {60, 120, Half}, {119, 120, Half}, {120, 120, Full}, {130, 120, Full}, {0, 0, Empty}} {
 		if got := LevelOf(c.cur, c.max); got != c.want {
 			t.Errorf("LevelOf(%d,%d) = %v, want %v", c.cur, c.max, got, c.want)
+		}
+	}
+}
+
+// Criterion 1: the repeated rules come only from the outer band of the sheet's
+// panel, so no list row or scrollbar baked into it shows inside a panel.
+func TestPanelRulesStayInOuterBand(t *testing.T) {
+	for _, p := range Panel(image.Rect(0, 0, 300, 200)) {
+		if p.Dst.Dx() == panelCorner && p.Dst.Dy() == panelCorner {
+			continue
+		}
+		s := PanelSrc
+		inBand := p.Src.Max.X <= s.Min.X+panelEdge || p.Src.Min.X >= s.Max.X-panelEdge ||
+			p.Src.Max.Y <= s.Min.Y+panelEdge || p.Src.Min.Y >= s.Max.Y-panelEdge
+		if !inBand {
+			t.Errorf("rule piece %v reaches into the panel body", p.Src)
 		}
 	}
 }

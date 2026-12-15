@@ -21,9 +21,9 @@ var (
 	Screen     = image.Rect(0, 0, 640, 360)
 	TabBar     = image.Rect(0, 0, 640, 30)
 	Footer     = image.Rect(0, 320, 640, 360)
-	CatPane    = image.Rect(8, 36, 140, 314)
-	ListPane   = image.Rect(146, 36, 402, 314)
-	DetailPane = image.Rect(408, DetailTop, 632, 314)
+	CatPane    = image.Rect(8, 36, 140, 316)
+	ListPane   = image.Rect(146, 36, 402, 316)
+	DetailPane = image.Rect(408, DetailTop, 632, 316)
 	ModalRect  = image.Rect(180, 118, 460, 222)
 )
 
@@ -42,17 +42,28 @@ const (
 
 // The list's row box and scrollbar track.
 var (
-	RowLeft, RowRight = ListPane.Min.X + 4, ListPane.Max.X - 14
-	Track             = image.Rect(ListPane.Max.X-11, ListTop, ListPane.Max.X-4, ListTop+VisibleRows*RowH)
+	RowLeft, RowRight = ListPane.Min.X + 6, ListPane.Max.X - 16
+	Track             = image.Rect(ListPane.Max.X-14, ListTop, ListPane.Max.X-7, ListTop+VisibleRows*RowH)
 )
 
 // Character limits of the text in each place.
 var (
 	RowChars    = (RowRight - RowLeft - 8) / GlyphW
-	CatChars    = (CatPane.Dx() - 12) / GlyphW
+	CatChars    = (CatPane.Dx() - 16) / GlyphW
 	DetailChars = (DetailPane.Dx() - 16) / GlyphW
-	ModalChars  = (ModalRect.Dx() - 16) / GlyphW
+	HeadChars   = (DetailPane.Dx() - 2*headX) / GlyphW // a heading clear of both corner ornaments
+	ModalChars  = (ModalRect.Dx() - 2*headX) / GlyphW
 )
+
+// headX is how far a heading starts from its pane's edge: past the corner
+// ornament, which covers the first 20 pixels of the top row.
+// headY is where the first row under a corner ornament starts.
+const headY = uiparts.CornerSize
+
+// headTextY is where a heading's text starts: under the frame's top rule.
+const headTextY = uiparts.PanelInset + 1
+
+const headX = uiparts.CornerSize + 2
 
 // MinThumb is the shortest the scrollbar's thumb gets.
 const MinThumb = uiparts.MinThumbHeight
@@ -265,7 +276,7 @@ func Layout(m *Menu) Frame {
 	// Categories.
 	pane(CatPane)
 	for i, c := range tab.Categories {
-		r := image.Rect(CatPane.Min.X+3, CatPane.Min.Y+4+i*RowH, CatPane.Max.X-3, CatPane.Min.Y+4+(i+1)*RowH)
+		r := image.Rect(CatPane.Min.X+6, CatPane.Min.Y+headY+i*RowH, CatPane.Max.X-6, CatPane.Min.Y+headY+(i+1)*RowH)
 		role := RoleSecondary
 		if i == m.Category() {
 			role = RoleText
@@ -284,8 +295,8 @@ func Layout(m *Menu) Frame {
 	pane(ListPane)
 	cat := m.Current()
 	p := m.Place(m.Tab, m.Category())
-	text(Fit(cat.Name, (ListPane.Dx()-16)/GlyphW), ListPane.Min.X+8, ListPane.Min.Y+4, RoleText)
-	fill(image.Rect(ListPane.Min.X+6, ListTop-3, ListPane.Max.X-6, ListTop-2), RoleEdge)
+	text(Fit(cat.Name, (ListPane.Dx()-2*headX)/GlyphW), ListPane.Min.X+headX, ListPane.Min.Y+headTextY, RoleText)
+	fill(image.Rect(ListPane.Min.X+8, ListTop-3, ListPane.Max.X-8, ListTop-2), RoleEdge)
 	f.Empty = len(cat.Items) == 0
 	if f.Empty {
 		text("Nothing here yet.", RowLeft+4, ListTop+2, RoleSecondary)
@@ -331,14 +342,14 @@ func Layout(m *Menu) Frame {
 	// The detail pane: the selected entry's name, wrapped, over a rule, then
 	// its lines. It shows the selection whichever column has the focus.
 	pane(DetailPane)
-	dx, dy := DetailPane.Min.X+8, DetailPane.Min.Y+4
+	dx, dy := DetailPane.Min.X+8, DetailPane.Min.Y+headTextY
 	if it := m.Selected(); it != nil {
-		for _, l := range Wrap(it.Name, DetailChars) {
+		for _, l := range Wrap(it.Name, HeadChars) {
 			f.Detail = append(f.Detail, l)
-			text(l, dx, dy, RoleText)
+			text(l, DetailPane.Min.X+headX, dy, RoleText)
 			dy += GlyphH
 		}
-		fill(image.Rect(DetailPane.Min.X+6, dy+3, DetailPane.Max.X-6, dy+4), RoleEdge)
+		fill(image.Rect(DetailPane.Min.X+8, dy+3, DetailPane.Max.X-8, dy+4), RoleEdge)
 		dy += 8
 		lines := it.Detail
 		if it.Marked {
@@ -357,7 +368,7 @@ func Layout(m *Menu) Frame {
 		}
 	} else {
 		f.Detail = []string{"No entry selected."}
-		text(f.Detail[0], dx, dy, RoleSecondary)
+		text(f.Detail[0], DetailPane.Min.X+headX, dy, RoleSecondary)
 	}
 	for i, ms := range cat.Meters {
 		at := image.Pt(DetailPane.Min.X+3+(i%3)*(uiparts.GlobeSize.X+1), MeterTop+(i/3)*(uiparts.GlobeSize.Y+4))
@@ -372,8 +383,8 @@ func Layout(m *Menu) Frame {
 	if modal {
 		d := m.Modal
 		pane(ModalRect)
-		text(Fit(d.Title, ModalChars), ModalRect.Min.X+8, ModalRect.Min.Y+8, RoleText)
-		fill(image.Rect(ModalRect.Min.X+6, ModalRect.Min.Y+28, ModalRect.Max.X-6, ModalRect.Min.Y+29), RoleEdge)
+		text(Fit(d.Title, ModalChars), ModalRect.Min.X+headX, ModalRect.Min.Y+8, RoleText)
+		fill(image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+28, ModalRect.Max.X-8, ModalRect.Min.Y+29), RoleEdge)
 		for i, o := range d.Options {
 			r := image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+36+i*RowH, ModalRect.Max.X-8, ModalRect.Min.Y+36+(i+1)*RowH)
 			role := RoleText
