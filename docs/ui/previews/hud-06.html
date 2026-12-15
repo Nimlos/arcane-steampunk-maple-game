@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reedbank Trail · Combat HUD 06</title>
+<style>
+*{box-sizing:border-box}body{margin:2vw auto;background:#13121f;color:#fff4db;font:15px/1.45 system-ui;max-width:1540px;padding:0 3vw}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}small{color:#ebbf7d;letter-spacing:.18em;font-weight:650}h1{font:36px Georgia;margin:0}button{background:#292638;color:inherit;font:inherit;border:1px solid #554960;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}button:disabled,fieldset:disabled{opacity:.5}main{overflow:auto}canvas{display:block;width:100%;margin:auto}canvas.native{width:640px;height:360px}footer{margin-top:16px;padding:12px 0;border-block:1px solid #41374e;justify-content:space-between}label{white-space:nowrap}input{accent-color:#e5ae6a}p{color:#cdbfd1;margin-top:12px}kbd{padding:1px 5px;border:1px solid #706077;border-radius:4px}fieldset{display:flex;align-items:center;gap:10px;border:none;padding:0;margin:0;flex-wrap:wrap}
+</style>
+<body><header><div><small>REEDBANK TRAIL &nbsp; / &nbsp; HUD 06</small><h1>Quest tracking</h1></div><nav><button id="journal">Quest log · Q</button><button id="compare" aria-pressed="false">Revision 5 · Horizontal</button><button id="size" aria-pressed="false">640 × 360</button></nav></header>
+<main><canvas width="1920" height="1080" aria-label="Combat HUD over Reedbank Trail"></canvas></main>
+<footer><fieldset id="controls"><nav id="layers"><button>Main</button><button>ZL</button><button>ZR</button><button>ZL + ZR</button></nav><label><input type="checkbox" id="counts" checked> Progress</label><label><input type="checkbox" id="more" checked> 3 quests</label><label><input type="checkbox" id="busy"> 7 buffs</label><label><input id="effects" type="checkbox" checked>Effects</label></fieldset>
+<nav><button id="timers">Run timers</button><button id="refresh">Refresh buff</button><button id="reset">Reset</button></nav></footer>
+<p>Click a quest number below the minimap or press <kbd>Q</kbd> to open the log. Use ← and → to browse and Esc to close. Toggle Progress to compare counts with numbers alone. This is a static combat scene with example objectives and interactive HUD controls.</p>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), c=canvas.getContext('2d'),old=new Image(),scene=new Image();
+scene.src='images/reedbank.png';
+let original=false,native=false,layer=0,held=0,playing=false,time=0,extra=0,stamp=0,ready=false;
+const actions=[...document.querySelectorAll('#layers button')],accents=['#ffda78','#78f7ff','#ffad54','#e7a1ff'],layers=['MAIN','ZL','ZR','ZL + ZR'];
+const crops=[[835,799,65],[986,837,59],[872,834,58],[835,870,54],[792,832,54],[681,838,57],[1047,839,56],[616,839,56]];
+function icon(k,x,y,w){const [u,v,z]=crops[k];c.drawImage(scene,u-z/2,v-z/2,z,z,x-w/2,y-w/2,w,w)}
+function rect(x,y,w,h,r,fill,border){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1;c.stroke()}}
+function word(s,x,y,size,color='#ffefd2',align='center',edge=0){c.textAlign=align;c.textBaseline='middle';c.font='bold '+size+'px Arial, sans-serif';c.lineJoin='round';if(edge){c.lineWidth=edge;c.strokeStyle='#1b1229';c.strokeText(s,x,y)} c.fillStyle=color;c.fillText(s,x,y)}
+function status(k,x,y,left,total,bad){
+ if(left<=0)return;
+ const hot=left<=5,glow=bad?'#ff665c':'#f9cd72';
+ c.save();if(hot){c.shadowColor=glow;c.shadowBlur=6+4*Math.sin(time*5)}
+ rect(x-10,y-10,20,20,4,'#140e25','#1c1027');c.shadowBlur=0;
+ rect(x-9,y-9,18,18,3,bad?'#530f29':'#251c39',glow);
+ c.save();c.beginPath();c.arc(x,y,7.8,0,Math.PI*2);c.clip();icon(k,x,y,15);
+ if(bad){c.fillStyle='#ff253541';c.fillRect(x-8,y-8,16,16)}
+ const start=-Math.PI/2,end=start+Math.PI*2*left/total;
+ c.fillStyle='#09051eb3';c.beginPath();c.moveTo(x,y);c.arc(x,y,8,end,start+Math.PI*2);c.fill();c.restore();
+ c.beginPath();c.arc(x,y,8,start,end);c.lineWidth=1.3;c.strokeStyle=bad?'#ff8773':'#ffeba0';c.stroke();
+ if(bad){c.beginPath();c.moveTo(x-3,y+8);c.lineTo(x,y+11);c.lineTo(x+3,y+8);c.fillStyle='#ff7366';c.fill()}
+ rect(x-10.5,y+10,21,10,2,'#130d24ea');
+ word(left>60?Math.ceil(left/60)+'m':Math.ceil(left)+'s',x,y+15.2,9,bad?'#ffaca0':'#fff2cb');c.restore()
+}
+function draw(){
+ if(!ready)return;
+ c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0);c.imageSmoothingQuality='high';
+ c.drawImage(scene,0,0,640,360);
+
+ const current=held||layer;
+ actions.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+ const col=accents[current];
+ rect(301,274,38,12,4,'#151326f5','#281c30');rect(302,275,36,10,3,'#211736',col);
+ word(layers[current],320,280.5,8,col);
+ if(current){
+  const pos=[[320,306],[304,319],[334,319]], order=[[0,4,2],[1,2,5],[2,0,1],[5,1,0]][current];
+  pos.forEach(([x,y],i)=>{c.save();c.beginPath();c.arc(x,y,10,0,Math.PI*2);c.fillStyle='#171329';c.fill();c.strokeStyle=col;c.lineWidth=1;c.stroke();c.clip();icon(order[i],x,y,18);c.restore()})
+ }
+ if($('#effects').checked){
+  status(0,572,16,840-time,900,false);status(1,598,16,45+extra-time,60,false);status(2,624,16,8-time,15,false);
+  if($('#busy').checked){[260,165,80,25].forEach((t,i)=>status(4+i,468+i*26,16,t-time,t*1.25,false))}
+  status(3,624,50,12-time,18,true)
+ }
+ rect(162,230,43,6,2,'#17101e','#211323');rect(163,231,41,4,1,'#563145');rect(163,231,24,4,1,'#f14342');rect(163,231,24,1,0,'#ffac72');
+ word('38',180,217,16,'#ffe178','center',3);
+ paintQuests();
+}
+function tick(t){if(!playing)return;time+=Math.min(.2,(t-stamp)/1000);stamp=t;draw();requestAnimationFrame(tick)}
+function play(on){if(playing===on)return;playing=on;$('#timers').textContent=on?'Pause timers':'Run timers';if(on){stamp=performance.now();requestAnimationFrame(tick)}}
+actions.forEach((b,i)=>b.onclick=()=>{layer=i;draw()});
+$('#size').onclick=()=>{native=!native;canvas.classList.toggle('native',native);canvas.width=native?640:1920;canvas.height=native?360:1080;$('#size').setAttribute('aria-pressed',String(native));draw()};
+$('#compare').onclick=()=>{original=!original;play(false);$('#compare').setAttribute('aria-pressed',String(original));openLog=false;draw()};
+$('#timers').onclick=()=>play(!playing);
+$('#refresh').onclick=()=>{extra=15+time;draw()};
+$('#reset').onclick=()=>{time=extra=layer=held=0;play(false);openLog=false;original=false;$('#compare').setAttribute('aria-pressed','false');$('#effects').checked=true;for(const id of ['#counts','#more','#busy'])$(id).checked=id!=='#busy';draw()};
+$('#counts').onchange=$('#more').onchange=$('#busy').onchange=$('#effects').onchange=draw;
+function key(e,down){let mask=e.code==='KeyZ'?1:e.code==='KeyX'?2:0;if(!mask||e.ctrlKey||e.metaKey)return;held=down?held|mask:held&~mask;draw()}
+onkeyup=e=>key(e,false);onblur=()=>{held=0;draw()};
+let openLog=false,selected=0,hits=[];
+const quests=[
+ ['Reedbank patrol','Defeat Dewclaws along the lower bank.',2,5],
+ ['A light above the reeds','Find Lantern Moths on the floating islands.',1,3],
+ ['Copper in the roots','Gather ore from the vein above the willow.',0,1]
+];
+function paintQuests(){
+ hits=[];
+ const count=$('#more').checked?3:1;
+ if(!openLog&&selected>=count)selected=0;
+ for(let i=0;i<count;i++){
+  const q=quests[i],wide=$('#counts').checked,w=wide?39:19,x=7+(original?(w+3)*i:0),y=60+(original?0:20*i);
+  rect(x,y,w,17,4,'#121329ed','#ffc369');
+  word((i+1)+'.',x+9.5,y+9,11,'#ffde87');
+  if(wide)word(q[2]+'/'+q[3],x+27,y+9,9);
+  hits.push([x,y,w,17,i])
+ }
+ if(!openLog)return;
+ hits=[];
+ rect(0,0,640,360,0,'#0c0c2380');
+ rect(138,78,364,203,9,'#17152bf7','#f2bf6e');
+ rect(142,82,356,195,6,'#1c1c34','#725038');
+ word('MERIDIAN COMMISSION',161,102,9,'#efc379','left');
+ word('Quest log',161,124,19,'#fff1c8','left');
+ word('Close  ×',476,104,11,'#ffdaa0','right');
+ hits.push([420,90,66,28,-1]);
+ for(let i=0;i<3;i++){
+  const q=quests[i],x=160+i*33;
+  rect(x,144,26,21,4,i===selected?'#67422d':'#292942',i===selected?'#ffcd70':'#706385');
+  word((i+1)+'.',x+13,155,12,'#ffda82');
+  hits.push([x,144,26,21,i]);
+ }
+ word('Reedbank Trail',476,155,11,'#b9dbe3','right');
+ const q=quests[selected];
+ word(q[0],161,188,15,'#ffdb93','left');word(q[1],161,210,12,'#fff9ec','left');
+ rect(161,231,256,7,3,'#0b0c1a','#70563b');
+ if(q[2])rect(162,232,254*q[2]/q[3],5,2,'#efb953');
+ word(q[2]+' / '+q[3],477,235,12,'#ffe6aa','right');
+ word('Field assignments',161,257,10,'#bcb6d2','left')
+}
+function logToggle(){openLog=!openLog;if(openLog)play(false);draw()}
+$('#journal').onclick=logToggle;
+function target(e){let r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)*640/r.width,v=(e.clientY-r.top)*360/r.height;return hits.find(([x,y,w,h])=>u>=x&&u<=x+w&&v>=y&&v<=y+h)}
+canvas.onmousemove=e=>canvas.style.cursor=target(e)?'pointer':'default';
+canvas.onclick=e=>{let h=target(e);if(!h)return;if(h[4]<0)return logToggle();selected=h[4];openLog=true;play(false);draw()};
+onkeydown=e=>{
+ if(e.ctrlKey||e.metaKey)return;
+ if(e.code==='KeyQ'&&!e.repeat)return logToggle();
+ if(openLog&&e.key==='Escape')return logToggle();
+ if(openLog&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=(selected+(e.key==='ArrowLeft'?2:1))%3;draw();return}
+ key(e,true)
+};
+
+scene.decode().then(()=>{ready=true;draw()})
+</script></body></html>

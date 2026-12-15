@@ -5,6 +5,9 @@ drafts differ. The [first playable](vision.md#first-playable) still tests one sh
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
 
+For the full-game HUD and eight menus, see the [approved interface studies](ui/README.md),
+[UI style guide](ui/style-guide.md) and [screen behaviour](ui/behaviour.md).
+
 ## The adventure
 
 Adventurers are respected explorers. You can become a legend through your deeds.

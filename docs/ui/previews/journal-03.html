@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Journal · Menu study 03</title>
+<style>
+*{box-sizing:border-box}body{background:#121220;color:#fcefd6;max-width:1530px;margin:2vw auto;padding:0 3vw;font:15px/1.5 system-ui}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}small{color:#ebbf7d;letter-spacing:.18em;font-weight:650}h1{font:34px Georgia;margin:0}button{background:#292638;color:inherit;font:inherit;border:1px solid #554960;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}main{overflow:auto}canvas{display:block;width:100%;margin:auto}canvas.native{width:640px;height:360px}p{color:#cdbfd1}kbd{padding:1px 5px;border:1px solid #706077;border-radius:4px}#msg{color:#f7ce8c}
+</style>
+<header><div><small>CAELBRIDGE &nbsp; / &nbsp; MENU STUDY 03</small><h1>Journal</h1></div><nav><button id="native" aria-pressed="false">640 × 360</button><button id="reset">Reset</button></nav></header>
+<main><canvas width="1672" height="941" aria-label="Journal and quest tracker"></canvas></main>
+<p id="msg"></p><p>Use Q / E for categories and ↑ ↓ for quests. A tracks or untracks an active quest. Y opens the abandon confirmation. X shows the HUD. B returns to the journal. Only Journal and the tracker are interactive. Quests, names and rewards are examples.</p>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),art=new Image(),hud=new Image();
+art.src='images/character.png';hud.src='images/hud-tracked.png';
+function box(x,y,w,h,fill='#11112a',line='#dfa751',r=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(line){c.lineWidth=1;c.strokeStyle=line;c.stroke()}}
+function word(s,x,y,size=12,col='#fff1d2',align='left'){c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.font='bold '+size+'px Georgia, serif';c.fillText(s,x,y)}
+function hit(x,y,w,h,fn){hits.push({x,y,w,h,fn})}
+function target(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*360/r.height;return hits.slice().reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)}
+cv.onclick=e=>target(e)?.fn();cv.onmousemove=e=>cv.style.cursor=target(e)?'pointer':'default';
+$('#native').onclick=()=>{native=!native;cv.width=native?640:1672;cv.height=native?360:941;cv.classList.toggle('native',native);$('#native').setAttribute('aria-pressed',String(native));draw()};
+function panel(x,w){
+ let g=c.createLinearGradient(0,35,0,312);g.addColorStop(0,'#2c1e40');g.addColorStop(.55,'#171530');g.addColorStop(1,'#0e0e24');
+ box(x,34,w,280,g,'#f1ae4e',11);box(x+3,37,w-6,274,'#0000','#835739',9);
+ for(const a of [x+9,x+w-9])for(const b of [44,304])word('✦',a,b,11,gold,'center')
+}
+function btn(x,y,w,h,title,fn,on=false,sz=12){
+ box(x,y,w,h,on?'#56314a':'#17152e',on?gold:fn?'#916141':'#494159',5);
+ word(title,x+w/2,y+h/2,sz,fn?on?gold:'#fff1d2':'#a595b2','center');if(fn)hit(x,y,w,h,fn)
+}
+function rule(x,y,w){box(x,y,w,.7,'#986239',null);word('◆',x+w/2,y,7,gold,'center')}
+const gold='#ffda87',dim='#ccbedf',mint='#84e7d0',ink='#101029',tabs=['Active','Available','Completed'];
+const cards=[
+ [['Caelbridge','The Lost Satchel','Central Station','A porter found a case with no tag. Someone in the arrivals hall must be missing it.','Ask the station porters','1/2','60 XP   ·   20 coins'],
+ ['Glasswater','Reedbank Patrol','Reedbank Trail','Dewclaws have been chasing the ferry crews away from the lower bank. Clear a path for the next shift.','Defeat Dewclaws','2/5','120 XP   ·   45 coins'],
+ ['Glasswater','A Light Above the Reeds','Reedbank Trail','The lamps on the floating islands are moving. The surveyors suspect Lantern Moths.','Find Lantern Moths','1/3','90 XP   ·   30 coins'],
+ ['Glasswater','Copper in the Roots','Reedbank Trail','A tangle of roots has pulled rock out of the bank. Look for copper above the willow.','Gather copper ore','0/1','75 XP   ·   25 coins']],
+ [['Caelbridge','A Disturbance Along the Canal','Glasswater Quays','Ferrymaster Eryn'],['Caelbridge','A Parcel for the Plaza','Merchant Row','Courier Nia'],['Glasswater','The Silent Mooring','Glasswater Landing','Dockkeeper Orin']],
+ [['Caelbridge','First Impressions','Founders’ Plaza','You delivered your arrival papers and met the Commission registrar.','50 XP   ·   15 coins'],['Glasswater','Across the Water','Glasswater Landing','The koi ferry carried you beyond the city walls. You signed the landing register before heading inland.','80 XP   ·   25 coins']]
+];
+let native=false,hits=[],ready=false,tab,sel,pins,mode,focus;
+cards[1].splice(2,0,['Caelbridge','The Clockmaker’s Errand','The Brassworks','Clockmaker Vale'],['Caelbridge','The Last Train Home','Central Station','Conductor Sera']);
+cards[1].push(['Glasswater','A Frayed Line','Glasswater Landing','Ferryhand Ivo'],['Glasswater','Ink on the Water','Reedbank Trail','Surveyor Lune'],['Glasswater','A Lantern for the Ferry','Glasswater Landing','Lamplighter Pip']);
+const offsets=[0,0,0],rows=5,topY=51,rail=246;
+let grab=null;
+const count=()=>cards[tab].length,limit=()=>Math.max(0,count()-rows),thumb=()=>rail*rows/Math.max(rows,count()),startY=()=>topY+offsets[tab]*rail/Math.max(1,count());
+function scrollList(n){
+ offsets[tab]=Math.max(0,Math.min(limit(),n));
+ sel[tab]=Math.min(offsets[tab]+rows-1,Math.max(offsets[tab],sel[tab]));
+ draw()
+}
+function questList(index){
+ const first=offsets[tab]=Math.max(index-rows+1,Math.min(index,offsets[tab]));
+ let y=45,last='';
+ cards[tab].slice(first,first+rows).forEach(([region,title,zone],n)=>{
+ const i=n+first;
+ if(region!==last){
+ word(region,146,y+9,13,gold);
+ box(145,y+19,181,1,'#a67a48',null);word('◆',325,y+19,7,gold,'center');
+ y+=27;last=region
+ }
+ const pos=tab===0?pins.indexOf(i):-1;
+ box(144,y,183,37,i===index?'#4b3049':ink,i===index?gold:'#57425b',5);
+ word(title,151,y+11,title.length>24?11:12,i===index?gold:'#fff1d2');
+ word(zone,151,y+26,10.5,dim);
+ if(pos>=0){box(303,y+10,18,17,'#211634','#b58a52');word(String(pos+1),312,y+18,11,gold,'center')}
+ hit(144,y,183,37,()=>{sel[tab]=i;draw()});y+=41
+ });
+ const on=limit()>0,sy=startY();
+ box(333,topY,7,rail,'#0c0b1c',on?'#99693c':'#494759',3);
+ box(334,sy+1,5,thumb()-2,on?'#edb75d':'#595769',null,2);
+ for(let i=-1;i<=1;i++)box(335,sy+thumb()/2+3*i,3,1,on?'#835434':'#373543',null,0);
+ if(on)hit(329,topY,15,rail,()=>{})
+}
+function pointer(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*360/r.height]}
+cv.onwheel=e=>{
+ const [x,y]=pointer(e);
+ if(mode!=='book'||!limit()||x<133||x>350||y<40||y>310||!e.deltaY)return;
+ e.preventDefault();scrollList(offsets[tab]+Math.sign(e.deltaY))
+};
+cv.onpointerdown=e=>{
+ const [x,y]=pointer(e);
+ if(mode!=='book'||!limit()||x<329||x>344||y<topY||y>topY+rail)return;
+ if(y<startY()||y>startY()+thumb())return scrollList(offsets[tab]+(y<startY()?-1:1));
+ grab=y-startY();cv.setPointerCapture(e.pointerId)
+};
+cv.onpointermove=e=>{if(grab!==null)scrollList(Math.round((pointer(e)[1]-topY-grab)*count()/rail))};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=()=>{grab=null};
+
+const initial=structuredClone(cards);
+const givers=['Porter Ren','Ranger Sela','Surveyor Lune','Prospector Fin'];
+function giver(q){return givers[initial[0].findIndex(x=>x[1]===q[1])]}
+function ask(){
+ if(mode!=='book'||tab!==0||!count())return;
+ focus=0;mode='abandon';draw()
+}
+function discard(){
+ if(mode!=='abandon')return;
+ const ix=sel[0],q=cards[0].splice(ix,1)[0];
+ pins=pins.map(v=>v===null||v===ix?null:v>ix?v-1:v);
+ sel[0]=Math.max(0,Math.min(ix,cards[0].length-1));
+ const pos=cards[1].findLastIndex(x=>x[0]===q[0])+1;
+ cards[1].splice(pos,0,[q[0],q[1],q[2],giver(q),true]);
+ sel[1]=pos;
+ page(1)
+}
+function reset(){initial.forEach((list,i)=>cards[i]=structuredClone(list));offsets.fill(0);tab=1;sel=[1,0,0];pins=[1,2,3];mode='book';focus=0;draw()}
+function page(n){tab=(n+3)%3;mode='book';draw()}
+function openQuest(i){sel[0]=i;page(0)}
+function track(){
+ if(tab!==0||!count())return;
+ const at=pins.indexOf(sel[0]);
+ if(at>=0){pins[at]=null;mode='book'}
+ else {focus=Math.max(0,pins.indexOf(null));mode='pick'}
+ draw()
+}
+function place(n){pins[n]=sel[0];mode='book';draw()}
+function scene(){mode='hud';draw()}
+function wrap(s,x,y,w,size=13,color='#f7e9d8'){
+ c.font='bold '+size+'px Georgia, serif';let line='';
+ for(const part of s.split(' ')){
+ const next=line?line+' '+part:part;
+ if(c.measureText(next).width>w){word(line,x,y,size,color);line=part;y+=size+4}
+ else line=next
+ }
+ word(line,x,y,size,color)
+}
+function draw(){
+ if(!ready)return;
+ hits=[];c.setTransform(cv.width/640,0,0,cv.height/360,0,0);
+ const index=sel[tab],q=cards[tab][index],at=tab===0?pins.indexOf(index):-1;
+ $('#msg').textContent=mode==='hud'?'Click a numbered objective to return to its entry, or press B for the journal.':mode==='pick'?'Choose a tracker position. Replacing a quest keeps it active.':!q?'No active quests.':tabs[tab]+'   /   '+q[0]+'   /   '+q[1];
+ if(mode==='hud'){
+  c.drawImage(hud,0,0,640,360);
+  c.drawImage(sceneArt,0,54*sceneArt.height/360,55*sceneArt.width/640,71*sceneArt.height/360,0,54,55,71);
+  pins.forEach((v,n)=>{if(v===null)return;const y=60+n*20;box(7,y,40,17,'#121026e6',gold);word((n+1)+'.',16,y+9,11,gold,'center');word(cards[0][v][5],34,y+9,10,'#fffada','center');hit(6,y,44,19,()=>openQuest(v))});return
+ }
+ c.drawImage(art,0,0,640,360);box(36,1,307,29,'#121026',null,0);
+ word('Character   │   Inventory   │   Skills   │',154,12,13,'#fff1d2','center');word('Journal',306,12,14,gold,'center');box(277,23,58,1,gold,null);word('✦',306,24,12,gold,'center');
+ box(0,31,640,287,'#09091c',null,0);panel(4,123);panel(132,219);panel(356,280);
+ word('Journal',65,60,18,gold,'center');rule(18,79,94);
+ tabs.forEach((s,j)=>btn(15,92+j*38,101,31,s,()=>page(j),j===tab,13));
+ rule(18,216,94);word('ON HUD',65,235,10,gold,'center');
+ pins.forEach((v,n)=>btn(18+n*33,251,28,28,String(n+1),v===null?null:()=>openQuest(v),v!==null,14));
+ questList(index);
+ if(!q){
+ word('No active quests',234,162,15,gold,'center');
+ word('Explore the region',496,125,18,gold,'center');
+ wrap('Visit a quest giver to begin a new adventure.',384,165,224,13,dim);
+ btn(386,222,219,30,'View available quests',()=>page(1),true);
+ }else{
+ word(q[0].toUpperCase(),373,56,10,gold);
+ word(q[1],373,81,q[1].length>24?15:17);rule(372,101,248);
+ if(tab===1){
+ word('Speak with',373,126,12,dim);word(q[3],373,149,16,gold);
+ word('Area',373,184,12,dim);word(q[2],373,207,16);
+ rule(372,235,248);wrap(q[4]?'Speak with them again to restart this quest from the beginning.':'Meet them in person to hear their request.',373,260,233,13,mint)
+ }else{
+ wrap(q[3],373,122,244);
+ if(tab===0){
+ word(q[4],373,200,13,gold);word(q[5],616,200,14,mint,'right');
+ const [n,d]=q[5].split('/').map(Number);box(374,214,242,5,'#392b47',null);if(n)box(374,214,242*n/d,5,mint,null);
+ word('Rewards',373,241,12,dim);word(q[6],616,241,13,gold,'right');btn(373,264,128,30,at>=0?'Untrack   ·   Slot '+(at+1):'Track on HUD',track,true);
+ box(509,264,109,30,'#341d30','#bc7565',5);word('Abandon',563,279,13,'#ffb59b','center');hit(509,264,109,30,ask)
+ }else{
+ rule(372,209,248);word('Rewards received',373,236,13,mint);word(q[4],373,264,16,gold)
+ }}
+ }
+ let menu=[['Q / E','Category',()=>page(tab+1)],['↑ ↓','Quest',()=>move(1)],['X','View HUD',scene]];
+ if(!q)menu.splice(1,1);
+ if(!tab&&q)menu.splice(2,0,['A',at>=0?'Untrack':'Track',track],['Y','Abandon',ask]);
+ if(mode==='abandon'){
+ hits=[];box(0,0,640,318,'#07061ac9',null,0);box(130,58,380,224,ink,gold,9);
+ word('Abandon quest?',320,87,19,'#ffbc9b','center');
+ word(q[1],320,115,16,gold,'center');rule(154,133,332);
+ word('Your progress will reset'+(at>=0?' and HUD slot '+(at+1)+' will clear.':'.'),320,155,13,'#fff1d2','center');
+ word('To start over, speak with '+giver(q),320,181,13,dim,'center');
+ word('at '+q[2]+'.',320,198,13,dim,'center');
+ btn(154,226,158,34,'Keep quest',()=>page(0),focus===0,14);
+ btn(328,226,158,34,'Abandon quest',discard,focus===1,14);
+ menu=[['← →','Choose',()=>{focus^=1;draw()}],['A','Confirm',()=>focus?discard():page(0)],['B','Cancel',()=>page(0)]]
+ }
+ if(mode==='pick'){
+ hits=[];box(0,0,640,318,'#07061abd',null,0);box(138,62,364,223,ink,gold,9);
+ word('Track '+q[1],320,89,16,gold,'center');
+ pins.forEach((v,j)=>btn(158,112+j*40,324,33,(j+1)+'.   '+(v===null?'Empty':cards[0][v][1]),()=>place(j),j===focus,13));
+ word('Only the HUD changes. Your quest stays active.',320,253,12,dim,'center');
+ menu=[['↑ ↓','Slot',()=>move(1)],['A','Assign',()=>place(focus)],['B','Cancel',()=>page(tab)]]
+ }
+ box(10,326,620,28,'#100f26',null);
+ menu.forEach(([key,title,fn],j)=>{const w=600/menu.length,x=20+j*w;word(key,x+w/2-35,340,12,gold,'center');word(title,x+w/2-9,340,13);hit(x,323,w,34,fn)})
+}
+function move(d){if(!count())return;if(mode==='pick')focus=(focus+d+3)%3;else{const count=cards[tab].length;sel[tab]=(sel[tab]+d+count)%count}draw()}
+onkeydown=e=>{
+ const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey||!ready)return;
+ if(k.startsWith('arrow'))e.preventDefault();
+ if(k==='b'||k==='escape')return page(tab);
+ if(mode==='abandon'){
+  if(k==='arrowleft'||k==='arrowright'){focus=Number(k==='arrowright');draw()}
+  if((k==='a'||k==='enter')&&!e.repeat)focus?discard():page(0);
+  return
+ }
+ if(k==='y'&&!e.repeat)return ask();
+ if(mode==='hud'){if(k==='x')page(tab);else if(pins[k-1]!=null)openQuest(pins[k-1]);return}
+ if(k==='arrowup'||k==='arrowdown')return move(k==='arrowup'?-1:1);
+ if(k==='a'||k==='enter'){if(!e.repeat)mode==='pick'?place(focus):track();return}
+ if(mode==='pick')return;
+ if(k==='q'||k==='arrowleft')page(tab-1);
+ if(k==='e'||k==='arrowright')page(tab+1);
+ if(k==='x')scene()
+};
+const sceneArt=new Image();sceneArt.src='images/reedbank.png';
+$('#reset').onclick=reset;
+Promise.all([art,hud,sceneArt].map(i=>i.decode())).then(()=>{ready=true;reset()})
+
+</script></html>

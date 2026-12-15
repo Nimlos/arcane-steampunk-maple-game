@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character · Menu study 03</title>
+<style>
+*{box-sizing:border-box}body{background:#121220;color:#fcefd6;max-width:1530px;margin:2vw auto;padding:0 3vw;font:15px/1.5 system-ui}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}small{color:#ebbf7d;letter-spacing:.18em;font-weight:650}h1{font:34px Georgia;margin:0}button{background:#292638;color:inherit;font:inherit;border:1px solid #554960;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}main{overflow:auto}canvas{display:block;width:100%;margin:auto}canvas.native{width:640px;height:360px}p{color:#cdbfd1}kbd{padding:1px 5px;border:1px solid #706077;border-radius:4px}#msg{color:#f7ce8c}
+</style>
+<header><div><small>CAELBRIDGE &nbsp; / &nbsp; MENU STUDY 03</small><h1>Character</h1></div><nav><button id="native" aria-pressed="false">640 × 360</button><button id="reset">Reset</button></nav></header>
+<main><canvas width="1672" height="941" aria-label="Character equipment and attributes"></canvas></main>
+<p id="msg"></p><p>Click a slot or move with the arrow keys. <kbd>A</kbd> Inspect &nbsp; <kbd>X</kbd> Attributes &nbsp; <kbd>Y</kbd> Effects &nbsp; <kbd>B</kbd> Back. The Character tab is interactive. Other tabs show placement only. Gear, points and effects are examples. Changes stay in this preview.</p>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),art=new Image(),hud=new Image();
+art.src='images/character.png';hud.src='images/hud-tracked.png';
+const slots=['Brass Goggles','Traveller’s Mantle','Courier Gloves','Quayside Boots','Aether Pendant','Leather Satchel','Violet Ring','Empty slot'];
+const desc=['Polished lenses for misty mornings.','A Commission clasp holds the fabric.','Supple leather with brass buckles.','Worn soles from the crossing.','A drop of liquid aether behind glass.','An oiled flap keeps papers dry.','A violet stone in a gold setting.','There is nothing equipped here.'];
+const stats=['Strength','Dexterity','Intelligence','Vitality','Luck'],uses=['Physical power','Precision and agility','Magic','Health and survival','Critical hits and combat effects'];
+const start=[12,10,8,14,6],left=()=>3-draft.reduce((a,b)=>a+b,0),zero=()=>[0,0,0,0,0];
+let mode='gear',slot=8,stat=0,base=zero(),draft=zero(),ready=false,hits=[],native=false;
+function box(x,y,w,h,fill='#11112a',line='#dfa751',r=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(line){c.lineWidth=1;c.strokeStyle=line;c.stroke()}}
+function word(s,x,y,size=12,col='#fff1d2',align='left'){c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.font='bold '+size+'px Georgia, serif';c.fillText(s,x,y)}
+function hit(x,y,w,h,fn){hits.push({x,y,w,h,fn})}
+const order=[0,10,2,11,3,8,1,4,5,6,7,9];
+const labels=['Head','Cape','Gloves','Boots','Necklace','Trinket','Ring 1','Ring 2','Main hand','Off hand','Chest','Pants'];
+slots[10]='Courier Jacket';slots[11]='Dockside Trousers';
+desc[10]='A short jacket with a brass clasp.';desc[11]='Reinforced knees for long days on the quay.';
+function item(i,x,y,size){
+ if(i>=8)return emblem(x,y,i===8?(pair===2?3:0):i===9?[1,2,4][pair]:i-5,size);
+ box(x,y,size,size,'#100e24','#ce9454',5);
+ const pad=size*.06;
+ c.drawImage(art,(i<4?19:285)*1672/640+6,(79+i%4*50.5)*941/360+6,104,104,x+pad,y+pad,size-2*pad,size-2*pad);
+}
+let pair=0,pick=0;
+const sets=[['Blade & shield','Quayside Blade','Harbour Shield'],['Dual wield','Quayside Blade','Tideknife'],['Two-handed','Aether Staff','Linked to staff']];
+function emblem(x,y,id,size=44){
+ c.save();c.translate(x,y);c.scale(size/44,size/44);
+ let g=c.createRadialGradient(22,22,1,22,22,27);g.addColorStop(0,'#523475');g.addColorStop(1,'#0e0e25');
+ box(0,0,44,44,g,'#da9a54',6);box(2,2,40,40,'#0000','#493455',5);
+ function shape(col,...p){c.fillStyle=col;c.beginPath();for(let j=0;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fill()}
+ const gold='#ffc15d',light='#fff9be',shade='#9c4524',ice='#abfbff',blue='#667fea';
+ if(id===5){
+ shape('#c28242',4,13,13,7,18,6,22,10,26,6,32,8,40,13,36,23,32,21,34,37,23,40,21,37,12,39,12,21,7,23);
+ shape('#553052',6,14,14,9,21,14,20,35,14,37,14,16,10,21);
+ shape('#301e39',24,13,30,9,38,14,35,21,30,17,32,36,24,38);
+ shape(gold,14,7,22,12,30,7,27,14,23,16,22,28,21,16,17,14);
+ shape('#9b5b39',12,26,32,26,32,31,12,31);box(19,26,6,5,'#402443',light,1);
+ shape(ice,22,12,25,15,22,18,19,15);
+ }else if(id===6){
+ shape('#bb815b',11,6,34,6,32,23,35,37,24,39,22,20,17,39,6,37,10,22);
+ shape('#443556',12,10,32,10,30,23,33,35,25,36,23,17,20,17,16,36,8,35,12,22);
+ shape('#75628a',13,12,20,12,13,24,19,22,10,33);
+ shape('#272038',24,12,32,12,30,23,32,34,26,36);
+ box(11,7,22,4,'#7a3a29',shade,1);box(19,7,6,4,'#351f39',gold,1);
+ shape(gold,8,32,17,33,17,35,8,34);shape(gold,24,33,33,32,33,34,24,35);
+ }else if(id===1){
+ shape(shade,5,12,22,5,39,12,36,28,22,41,8,28);
+ shape(gold,5,11,22,4,39,11,35,27,22,39,9,27);
+ shape('#331859',8,13,22,7,36,13,32,26,22,35,12,26);
+ shape('#7942c6',8,13,22,7,22,35,12,26);
+ shape(light,5,11,22,4,37,11,22,6);
+ shape(gold,10,15,19,17,22,9,25,17,34,15,26,22,22,34,18,22);
+ shape(blue,17,20,22,13,27,20,22,28);shape(ice,17,20,22,13,22,24);
+ }else if(id===4){
+ c.lineWidth=3;c.strokeStyle=gold;
+ for(let j of [17,27]){c.beginPath();c.ellipse(j,44-j,9,5,-Math.PI/4,0,Math.PI*2);c.stroke()}
+ }else{
+ c.translate(22,22);c.rotate(id===2?-Math.PI/4:Math.PI/4);
+ box(-2,id===3?-12:6,4,id===3?33:15,'#883644',gold,1);
+ shape(gold,-4,20,0,17,4,20,0,24);
+ if(id===3){
+ shape(gold,-10,-15,-4,-10,0,-6,9,-18,8,-8,0,0,-8,-7);
+ shape(ice,0,-24,5,-16,0,-8,-5,-16);shape(blue,0,-24,5,-16,0,-8);
+ }else{
+ const t=id===2?-15:-24;
+ shape('#454097',-5,7,-5,t+11,0,t,5,t+11,5,7);
+ shape(ice,-4,6,-4,t+10,0,t,4,t+10,4,6);
+ shape(blue,0,t,4,t+10,4,6,0,4);shape('#fff',-4,t+10,0,t,-3,6);
+ shape(shade,-11,3,0,5,11,3,9,9,0,12,-9,9);
+ shape(gold,-11,2,0,5,11,2,8,7,0,10,-8,7);
+ shape(light,-11,2,0,5,10,2,0,7);shape('#8528cf',-4,7,0,3,4,7,0,11);
+ }}
+ c.restore()
+}
+function equip(i){pair=i;go('gear')}
+function hands(top){
+ word('Hand equipment',165,top+42,18);
+ sets.forEach(([title,a,b],i)=>{
+ const y=top+60+i*49;
+ box(162,y,316,45,pick===i?'#44304a':'#12132b',pick===i?'#ffcd72':'#453757');
+ emblem(168,y+5,i===2?3:0,35);emblem(207,y+5,[1,2,4][i],35);
+ word(title,251,y+14,13);word(a+'  ·  '+b,251,y+31,10,'#d7c7ed');
+ if(i===pair)word('Equipped',470,y+14,9,'#ffdf95','right');
+ hit(162,y,316,45,()=>equip(i))
+ });
+ word('↑ ↓   Choose      A   Equip      B   Cancel',320,top+220,11,'#ffdc90','center')
+}
+
+function draw(){
+ slots[8]=sets[pair][1];slots[9]=sets[pair][2];
+ if(!ready)return;
+ hits=[];c.setTransform(cv.width/640,0,0,cv.height/360,0,0);c.imageSmoothingQuality='high';
+ c.drawImage(mode==='hud'?hud:art,0,0,640,360);
+ $('#msg').textContent=({hands:'Choose a sample pairing. Only the slots change in this study.',gear:'Select Main hand or Off hand to try a shield, dual wielding or a two-handed staff.',inspect:'Inspect equipment · Left and right cycle through slots.',stats:'Up and down select an attribute. Right adds a point. Left undoes it. A applies, B cancels.',effects:'Active effects · Times are sample values.',hud:'Press B or click the scene to return to Character.'})[mode];
+ if(mode==='hud'){hit(0,0,640,360,()=>go('gear'));return}
+ if(base.some(Boolean)){
+  box(558,109,57,14,'#291729',null);word((3-base.reduce((a,b)=>a+b,0))+' points',586,116,12,'#ffdb85','center');
+  base.forEach((v,i)=>{if(v){box(546,134+i*24,30,15,'#12122d',null);word(String(start[i]+v),570,142+i*24,15,'#ffdc87','right')}})
+ }
+ box(123,288,111,15,'#15122a',null);word(slots[slot],178,296,10,'#ffe7b0','center');
+ for(const x of [12,280]){
+  box(x,40,54,258,'#101026','#9c643a',8);
+  box(x+3,43,48,252,'#1b1630','#4c3445',6)
+ }
+ order.forEach((i,j)=>{
+  const x=j<6?20:288,y=45+j%6*42;
+  item(i,x,y,38);
+  if(mode==='gear'){
+   if(slot===i){
+    c.save();c.shadowBlur=10;c.shadowColor='#ffbf47';c.lineWidth=2;
+    box(x-1,y-1,40,40,'#ffb40013','#ffde78',5);
+    const mid=j<6?87:259;
+    box(mid-28,y+11,56,16,'#151129','#edb852',4);word(labels[i],mid,y+19,10,'#ffedb9','center');c.restore()
+   }
+   hit(x-5,y-2,48,42,()=>{slot=i;go('inspect')})
+  }
+ });
+ if(mode==='gear'){
+  for(let i=0;i<5;i++)hit(364,130+i*24,253,23,()=>{stat=i;go('stats')});
+  ['inspect','stats','effects','hud'].forEach((m,i)=>hit(i*160,320,160,40,()=>go(m)));
+  return
+ }
+ c.fillStyle='#0808239c';c.fillRect(0,0,640,360);hit(0,0,640,360,()=>go('gear'));
+ let h=mode==='hands'?238:mode==='stats'?252:172,top=(360-h)/2;
+ box(145,top,350,h,'#101027','#ffd175',8);box(149,top+4,342,h-8,'#191833','#805833',6);
+ hit(145,top,350,h,()=>{});word('MERIDIAN COMMISSION',165,top+19,9,'#d7ad64');
+ word('B  Back',475,top+19,10,'#ffe4ab','right');hit(425,top+6,60,24,()=>go('gear'));
+ if(mode==='hands')return hands(top);
+ if(mode==='stats'){
+  word('Attributes',165,top+44,20);word(left()+' available',475,top+44,13,'#ffdc83','right');
+  stats.forEach((label,i)=>{
+   const y=top+70+i*25;
+   box(163,y-11,314,22,stat===i?'#44304a':'#12132b',stat===i?'#edb554':null);
+   word(label,172,y,12);word(String(start[i]+draft[i]),404,y,14,draft[i]>base[i]?'#ffda79':'#fff0c7','center');
+   for(const dir of [-1,1]){const x=404+dir*49,enabled=dir===1?left()>0:draft[i]>base[i];box(x-13,y-9,26,18,'#211d34',enabled?'#dcaa51':'#575065');word(dir>0?'+':'−',x,y,15,enabled?'#ffda78':'#847c92','center');hit(x-15,y-11,30,22,()=>adjust(i,dir))}
+   hit(165,y-11,166,22,()=>{stat=i;draw()})
+  });
+  word(uses[stat],165,top+198,11,'#ccbddf');
+  box(164,top+214,312,24,'#4e3241');word('A   Apply points',320,top+226,12,'#ffdf95','center');hit(164,top+214,312,24,apply);
+ }else if(mode==='inspect'){
+  item(slot,165,top+42,65);
+  word(slots[slot],242,top+57,17);word(labels[slot]+'  ·  '+(slot===7?'Available':'Equipped'),242,top+79,10,'#eabb63');
+  word(desc[slot],165,top+123,12);word('‹  Previous',166,top+148,11,'#edc879');word('Next  ›',472,top+148,11,'#edc879','right');
+  hit(158,top+134,90,28,()=>cycle(-1));hit(398,top+134,84,28,()=>cycle(1))
+ }else{
+  word('Active effects',165,top+43,19);
+  ['Steady hand','Aether surge','Quickstep','Slowed'].forEach((n,i)=>{const y=top+70+i*22;word(n,165,y,12,i===3?'#ff9895':'#ffe19d');word(['Self','Party','Self','Dewclaw'][i],323,y,11,'#cbbddf');word(['14:00','00:45','00:08','00:12'][i],474,y,12,'#fff1d0','right')})
+ }
+}
+function go(m){if(m==='inspect'&&(slot===8||slot===9)){m='hands';pick=pair}mode=m;if(m==='stats')draft=base.slice();draw()}
+function adjust(i,d){stat=i;if(d>0&&left()>0||d<0&&draft[i]>base[i])draft[i]+=d;draw()}
+function cycle(d){const list=order.filter(i=>i!==8&&i!==9);slot=list[(list.indexOf(slot)+d+10)%10];draw()}
+function apply(){base=draft.slice();go('gear')}
+function target(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*360/r.height;return hits.slice().reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)}
+cv.onclick=e=>target(e)?.fn();cv.onmousemove=e=>cv.style.cursor=target(e)?'pointer':'default';
+onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();
+ if(k==='b'||k==='escape')return go(mode==='gear'?'hud':'gear');
+ if(mode==='hud')return;
+ if(mode==='hands'){
+  if(k==='a'||k==='enter')return equip(pick);
+  if(k.startsWith('arrow')){pick=(pick+(/up|left/.test(k)?2:1))%3;draw()}
+  return
+ }
+ if(k==='x'&&mode!=='stats')return go('stats');
+ if(k==='y')return go('effects');
+ if(k==='a'||k==='enter'){if(mode==='stats')apply();else if(mode==='gear')go('inspect');return}
+ if(!k.startsWith('arrow'))return;
+ const d=k==='arrowleft'||k==='arrowup'?-1:1,across=k==='arrowleft'||k==='arrowright';
+ if(mode==='stats'){if(across)return adjust(stat,d);stat=(stat+d+5)%5}
+ if(mode==='inspect')return cycle(d);
+ if(mode==='gear'){
+ const pos=order.indexOf(slot);
+ slot=order[across?(pos+6)%12:6*Math.floor(pos/6)+(pos%6+d+6)%6]
+ }
+ draw()
+};
+$('#native').onclick=()=>{native=!native;cv.width=native?640:1672;cv.height=native?360:941;cv.classList.toggle('native',native);$('#native').setAttribute('aria-pressed',String(native));draw()};
+$('#reset').onclick=()=>{pair=0;slot=8;stat=0;base=zero();draft=zero();go('gear')};
+Promise.all([art.decode(),hud.decode()]).then(()=>{ready=true;draw()})
+</script></html>
