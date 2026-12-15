@@ -14,12 +14,19 @@ import (
 // 22 to 26.
 const attack = `"attack": {"reach_px": 22, "impact_ticks": 23, "hit_recovery_ticks": 25, "miss_recovery_ticks": 24, "damage": 26}`
 
-// monsters is a valid "attack", "monsters", and "progression" key for the
-// inline tuning files, so a test of the player's keys has a whole file.
+// skills is a valid "skills" key for the inline tuning files, with the values
+// 34 to 45.
+const skills = `"skills": {
+	"heavy_strike": {"reach_px": 34, "impact_ticks": 35, "hit_recovery_ticks": 37, "miss_recovery_ticks": 36, "damage": 38, "cooldown_ticks": 39},
+	"sweep": {"reach_px": 40, "impact_ticks": 41, "hit_recovery_ticks": 43, "miss_recovery_ticks": 42, "damage": 44, "cooldown_ticks": 45}}`
+
+// monsters is a valid "attack", "monsters", "progression", and "skills" key
+// for the inline tuning files, so a test of the player's keys has a whole
+// file.
 const monsters = attack + `, "monsters": {
 	"ordinary": {"width_px": 6, "height_px": 7, "walk_speed": 8, "turn_pause_ticks": 9, "respawn_ticks": 10, "contact_damage": 16, "hp": 27, "chase_speed": 28, "xp": 31},
 	"tough": {"width_px": 11, "height_px": 12, "walk_speed": 13, "turn_pause_ticks": 14, "respawn_ticks": 15, "contact_damage": 17, "hp": 29, "chase_speed": 30, "xp": 32}},
-	"progression": {"level_1_xp": 33}`
+	"progression": {"level_1_xp": 33}, ` + skills
 
 // player is a valid "player" key for the inline tuning files, with the values
 // 1 to 5 for the movement and 18 to 21 for health and contact.
@@ -38,6 +45,11 @@ var customMonsters = Monsters{
 
 var customProgression = Progression{Level1XP: 33}
 
+var customSkills = Skills{
+	HeavyStrike: Skill{Attack: Attack{ReachPx: 34, ImpactTicks: 35, HitRecoveryTicks: 37, MissRecoveryTicks: 36, Damage: 38}, CooldownTicks: 39},
+	Sweep:       Skill{Attack: Attack{ReachPx: 40, ImpactTicks: 41, HitRecoveryTicks: 43, MissRecoveryTicks: 42, Damage: 44}, CooldownTicks: 45},
+}
+
 func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	got, err := Default()
 	if err != nil {
@@ -52,6 +64,10 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600, ContactDamage: 25, HP: 80, ChaseSpeed: 320, XP: 25},
 		},
 		Progression: Progression{Level1XP: 30},
+		Skills: Skills{
+			HeavyStrike: Skill{Attack: Attack{ReachPx: 24, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, CooldownTicks: 120},
+			Sweep:       Skill{Attack: Attack{ReachPx: 48, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, CooldownTicks: 120},
+		},
 	}
 	if got != want {
 		t.Errorf("Default() = %+v, want %+v", got, want)
@@ -74,6 +90,9 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	}
 	if got.Progression != customProgression {
 		t.Errorf("Load() = %+v, want %+v", got.Progression, customProgression)
+	}
+	if got.Skills != customSkills {
+		t.Errorf("Load() = %+v, want %+v", got.Skills, customSkills)
 	}
 }
 
@@ -130,6 +149,12 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"zero level 1 xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"level_1_xp": 33`, `"level_1_xp": 0`, 1) + `}`, "progression.level_1_xp: is 0"},
 		{"fractional xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"xp": 31`, `"xp": 2.5`, 1) + `}`, "line "},
 		{"unknown progression key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"level_1_xp": 33`, `"level_1_xp": 33, "level_2_xp": 90`, 1) + `}`, `unknown field "level_2_xp"`},
+		{"missing skills", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, `+skills, ``, 1) + `}`, "skills.heavy_strike.reach_px: is 0"},
+		{"missing sweep cooldown", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "cooldown_ticks": 45`, ``, 1) + `}`, "skills.sweep.cooldown_ticks: is 0"},
+		{"zero heavy strike damage", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"damage": 38`, `"damage": 0`, 1) + `}`, "skills.heavy_strike.damage: is 0"},
+		{"unknown skill", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"sweep"`, `"spin"`, 1) + `}`, `unknown field "spin"`},
+		{"skill recovery before impact", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"miss_recovery_ticks": 42`, `"miss_recovery_ticks": 41`, 1) + `}`, "skills.sweep.miss_recovery_ticks: is 41, want more than skills.sweep.impact_ticks (41)"},
+		{"heavy strike no harder than basic", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"damage": 38`, `"damage": 26`, 1) + `}`, "skills.heavy_strike.damage: is 26, want more than attack.damage (26)"},
 		{"zero monster value", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"turn_pause_ticks": 14`, `"turn_pause_ticks": 0`, 1) + `}`, "monsters.tough.turn_pause_ticks: is 0"},
 	}
 	for _, tt := range tests {
