@@ -48,9 +48,10 @@ local function globe(frame,x,y,amount,mana,labels)
 b:fill(cx-18,cy-19,4,3,'linen_l');b:fill(cx-13,cy-22,5,2,'linen')
 c:line(cx-17,cy-19,cx-10,cy-23,'linen_l');c:line(cx-20,cy-15,cx-19,cy-17,'linen')
  fan(b,cx,y+5,-1,1);fan(b,cx+1,y+5,1,1)
- b:path({{x+4,y+55},{x+13,y+66},{cx,y+70},{x+59,y+66},{x+68,y+55}},'brass',false);diamond(b,cx,y+71,'brass_l')
- b:fill(x+9,y+39,55,14,'outline');b:line(x+10,y+38,x+62,y+38,'brass_d')
- if labels then text(s:cel('sample-labels',frame),x+14,y+43,(mana and ({'0/80','40/80','80/80'}) or ({'0/120','60/120','120/120'}))[amount==0 and 1 or amount==.5 and 2 or 3],'linen_l') end
+ b:path({{x+4,y+55},{x+13,y+66},{cx,y+70},{x+59,y+66},{x+68,y+55}},'brass',false);diamond(b,x+6,y+71,'brass_l');diamond(b,x+66,y+71,'brass_l')
+ -- Values sit below the glass (last liquid pixel y+62), never across the fill.
+ b:fill(x+9,y+65,55,14,'outline');b:line(x+10,y+64,x+62,y+64,'brass_d')
+ if labels then text(s:cel('sample-labels',frame),x+14,y+69,(mana and ({'0/80','40/80','80/80'}) or ({'0/120','60/120','120/120'}))[amount==0 and 1 or amount==.5 and 2 or 3],'linen_l') end
 end
 -- Create layers in compositing order, including empty cels in both frames.
 for _,name in ipairs({'backing','glass-and-liquid','brass-and-controls','sample-labels'}) do for f=1,2 do s:cel(name,f) end end

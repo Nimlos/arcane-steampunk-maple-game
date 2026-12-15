@@ -1,7 +1,8 @@
-# Brass UI — card 117, round 2
+# Brass UI — card 117, round 3
 
 Original deterministic Pixelaite study: [source](ui.lua), [native strip](ui.png).
-No earlier card deliverables or carried findings were present in this workspace.
+Continues the round 2 deliverables; fixes the carried finding about value plates
+obscuring half-full liquid. Only the shared meter drawing function changed.
 
 ## Review and reference comparison
 
@@ -23,15 +24,21 @@ Preserved cues from #114:
   light direction; outlines and detail are restrained beside the golden gear.
 
 The six upper-right globes show HP then MP, each empty / half / full left to
-right. Checked the half HP at (426,77): the surface crosses the equator and
-the 60/120 plate stays separate from the fill. Full HP fits 120/120 without
-touching the rim. Empty globes retain their glass and value plate.
+right. At 1×, checked half HP at (426,77) and half MP at (426,163): their
+continuous lower liquid halves are now exposed. HP liquid ends at y=139;
+its plate occupies (435,142)–(489,155), with its top rule at y=141.
+MP liquid ends at y=225; its plate occupies (435,228)–(489,241).
+The HUD HP at (4,278) similarly exposes liquid through y=340, with its
+plate at y=343–356. Both frames use this same geometry. The 55×14 opaque
+plates retain clear backgrounds for values, including 120/120. The foot's
+central diamond is replaced by two side diamonds clear of the text.
 
 Compared with #114, this is a flatter, quieter component study, without concept
 scenery, bloom, item art or serif typography. The locked palette uses copper-red
 HP and dark-purple MP, rather than the concept's saturated crimson/violet.
 Sample bitmap lettering is review scaffolding, not a proposed production font.
-There was no previous #117 study to compare. Native critique revisions enlarged
+Compared with round 2, the plates moved down 26 pixels without changing globe
+anchors or the 72×80 footprint. The original round's native critique revisions enlarged
 row labels from 7 to 14 pixels, filled the fan lobes and strengthened rim/glass
 highlights. Small value samples remain 7 pixels high; coder should use the
 provided plate's full 11-pixel safe height with the chosen game font.
@@ -58,7 +65,7 @@ demonstration panel with its contents and use that as an empty nine-slice.
 | HP globes | 330/426/522,77,72,80 | Fixed size; no stretching. Empty/half/full. |
 | MP globes | 330/426/522,163,72,80 | Fixed size; no stretching. Empty/half/full. |
 | HUD HP / MP | 4/564,278,72,80 | Bottom-edge placement demonstration. |
-| Value plate | globe x+9,y+39,55,14 | Safe text rectangle x+12,y+41,49,11. Draw labels last. |
+| Value plate | globe x+9,y+65,55,14 | Safe text rectangle x+12,y+67,49,11; top rule at y+64. Draw labels last. Plate stays below liquid ending at y+62. |
 | HUD strip | 82,325,476,29 | Dedicated shallow frame; preserve 20-pixel side caps, repeat horizontal centre. No vertical stretching. |
 | Action cells | 216+35n,290,29,28; n=0..5 | Fixed size; index 2 selected. Placeholder interiors, not skill icons. |
 
@@ -79,7 +86,8 @@ show them independently. No host travel, contacts or overlays apply.
 Commands run using the supplied `<art>` runner:
 - `<art> study docs/art/studies/brass-ui/ui.lua` — rendered and visually revised.
 - `<art> lint` — passed: 4 assets, 24 studies.
-- SHA-256 before/after an additional study render — identical; see final report.
+- SHA-256 before/after an additional study render — identical:
+  `2bc8dfc1e4ce92186809c21ad1480dc8ea5acb5e93b70a72008c28ef4b843316`.
 
 Only `ui.lua`, `ui.png` and this README are deliverables. Reference comparison
 scratch images are deliberately outside the study and are not for import.
