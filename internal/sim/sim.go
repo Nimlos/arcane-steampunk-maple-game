@@ -82,6 +82,10 @@ type Command struct {
 	// monsters move, as RemoveMonster does. It is a debug key: the removal
 	// never counts as a defeat. It acts on every tick it is set.
 	RemoveNearest bool
+	// Restart reports whether the restart button is down. Held for
+	// RestartHoldTicks ticks in a row, it restarts the expedition, before
+	// anything else on that tick, and must go up before it counts again.
+	Restart bool
 }
 
 // Player is the state of the player's body.
@@ -162,6 +166,24 @@ type World struct {
 	// tick.
 	Choice Choice
 
+	// RestartHeld counts the consecutive ticks the restart button has been
+	// down toward a restart. Restarted reports that the last Step restarted
+	// the expedition; it shows on one Step only.
+	RestartHeld int
+	Restarted   bool
+	// SpringReached reports whether the player has stood in the spring on
+	// this expedition, as StandsIn says. SpringCue counts the ticks the
+	// arrival's cue still shows: it starts at SpringCueTicks on the first
+	// arrival only, and the world keeps moving while it shows.
+	SpringReached bool
+	SpringCue     int
+
+	// tuning is the tuning New built the world with. A restart builds the
+	// fresh expedition from it.
+	tuning tuning.Tuning
+	// restartLatched reports that the restart button has stayed down since
+	// the restart: it must go up before it counts again.
+	restartLatched bool
 	// prev is the command of the last Step, to tell a fresh press from a
 	// held button.
 	prev Command
@@ -177,7 +199,7 @@ type World struct {
 // Progress, their learned skill included.
 func New(t tuning.Tuning, m *level.Map) *World {
 	w := &World{Body: NewBody(t.Player), Attack: NewAttackBody(t.Attack), Map: m, HitBy: -1, Killed: -1,
-		Progression: NewProgressBody(t.Progression), Skills: NewSkillBodies(t.Skills)}
+		Progression: NewProgressBody(t.Progression), Skills: NewSkillBodies(t.Skills), tuning: t}
 	w.Player.HP = w.Body.MaxHP
 	w.spawn()
 	w.Monsters = w.newMonsters(t.Monsters)
@@ -206,17 +228,22 @@ func (w *World) HP() (current, maximum int) {
 	return w.Player.HP, w.Body.MaxHP
 }
 
-// Step runs one tick. While the skill choice is open, or on the tick it
+// Step runs one tick. A restart comes first: when c completes the restart
+// button's hold, the world becomes a fresh expedition and the tick ends. While the skill choice is open, or on the tick it
 // opens, the tick goes to the choice and nothing else moves. Otherwise the
 // player's protection, skill cooldown, and swing count down and the swing
 // takes c's skill and attack input, the player moves, then the monsters,
 // which respawn when their time is up, then a monster is removed if c asks
 // for it, then the swing hits or misses on its impact tick, its defeats earn
 // their kinds' XP and may reach level 1, and last a surviving monster
-// touching the player hits them.
+// touching the player hits them. Last, the spring's cue counts down, or
+// starts when the player first stands in the spring.
 func (w *World) Step(c Command) {
-	w.Killed, w.KilledAll, w.Earned, w.LeveledUp = -1, nil, 0, false
+	w.Killed, w.KilledAll, w.Earned, w.LeveledUp, w.Restarted = -1, nil, 0, false, false
 	defer func() { w.prev = c }()
+	if w.stepRestart(c) {
+		return
+	}
 	if w.stepChoice(c) {
 		w.HitBy = -1
 		return
@@ -242,6 +269,7 @@ func (w *World) Step(c Command) {
 	}
 	w.earn(w.resolveSwing())
 	w.contact()
+	w.stepSpring()
 }
 
 func (w *World) stepPlayer(c Command) {
