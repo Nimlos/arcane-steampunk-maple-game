@@ -33,6 +33,21 @@ func TestParseMapsInputsLikeTheGame(t *testing.T) {
 		{"release": "gamepad:A"},
 		{"release": "gamepad:X"},
 		{"press": "key:Space"},
+		{"advance": 1},
+		{"release": "key:Space"},
+		{"stick": {"stick": "left", "x": 0, "y": 0}},
+		{"release": "key:ArrowRight"},
+		{"press": "key:L"},
+		{"press": "key:Enter"},
+		{"press": "key:Escape"},
+		{"advance": 1},
+		{"release": "key:L"},
+		{"release": "key:Enter"},
+		{"release": "key:Escape"},
+		{"press": "gamepad:Y"},
+		{"press": "gamepad:Start"},
+		{"press": "gamepad:B"},
+		{"press": "gamepad:Left"},
 		{"advance": 1}
 	]}`))
 	if err != nil {
@@ -44,8 +59,10 @@ func TestParseMapsInputsLikeTheGame(t *testing.T) {
 		{Move: 1, Attack: true},
 		{RemoveNearest: true},
 		{},
-		{Move: -1, Jump: true, Attack: true},
+		{Move: -1, Jump: true, Attack: true, Confirm: true},
 		{Move: 1, Jump: true},
+		{Skill: true, Menu: true, Confirm: true, Cancel: true},
+		{Move: -1, Skill: true, Menu: true, Cancel: true},
 	}
 	if !slices.Equal(s.Commands, want) {
 		t.Errorf("commands %+v, want %+v", s.Commands, want)

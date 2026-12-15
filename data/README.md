@@ -39,6 +39,8 @@ health and damage in hit points (HP), and experience in experience points (XP).
 | `monsters.<kind>.chase_speed` | How far a monster of the kind walks in one tick while it chases the player who hit it. |
 | `monsters.<kind>.xp` | How many experience points (XP) the player earns for defeating a monster of the kind with an attack. |
 | `progression.level_1_xp` | How many XP a level-0 player needs to reach level 1. |
+| `skills.<skill>.reach_px`, `impact_ticks`, `hit_recovery_ticks`, `miss_recovery_ticks`, `damage` | A job skill's swing, as the `attack` keys tune the basic attack's. `<skill>` is `heavy_strike` or `sweep`. `heavy_strike.damage` is more than `attack.damage`. |
+| `skills.<skill>.cooldown_ticks` | How many ticks after a use, hit or miss, the skill can be used again. A use on tick T allows the next from tick T + this. |
 
 A monster roams back and forth along the ground under its marker. It turns at
 a wall, at a ledge, and at its area's edge, so it never falls or leaves its area.
@@ -83,6 +85,26 @@ send the player back to the spawn with their XP, level, and points.
 
 The balance is provisional: 10 XP an ordinary monster, 25 a tough one, and 30
 for level 1, so the yard's three ordinary monsters are enough.
+
+At level 1, Enter or Start opens the skill choice while the player has a skill
+point and has learned no skill on this expedition. The world stops while it is
+open. Left and right select Heavy Strike or the sweep, Enter or A spends the
+point and learns the selected skill together, and Escape or B closes the choice
+and keeps the point. Every action needs a fresh press, so a button held through
+the choice neither swings nor jumps until it is pressed again. A respawn keeps
+the learned skill; a fresh expedition starts without one.
+
+L, or the top face button on a gamepad, uses the learned skill once per press,
+when no swing is under way and its cooldown is over; a press that comes too
+early does nothing. When the skill and the basic attack start on the same tick,
+the skill wins. The basic attack stays available. Heavy Strike hits the closest
+monster in its box, as a basic swing does, for its higher damage. The sweep
+hits every monster in its wider box, once each, on its impact tick; every hit
+lands, and every defeat pays its XP, before any survivor's touch.
+
+The balance is provisional: Heavy Strike does double the basic damage at the
+basic reach, and the sweep does the basic damage to each target at double the
+reach. Both cool down for 120 ticks.
 
 ## maps/box-expedition.tmj
 

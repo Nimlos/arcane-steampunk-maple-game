@@ -434,7 +434,7 @@ func TestHPTextLongValues(t *testing.T) {
 
 // TestStripLayoutFits checks that every part of the strip lies inside it,
 // that the longest health text ends before the prompt starts, that the
-// right third stays clear, and that the world viewport and the strip split
+// right third stays clear for the skill slot, and that the world viewport and the strip split
 // the picture with no overlap.
 func TestStripLayoutFits(t *testing.T) {
 	if World.Overlaps(Strip) || World.Union(Strip) != image.Rect(0, 0, view.Width, view.Height) {
@@ -457,7 +457,7 @@ func TestStripLayoutFits(t *testing.T) {
 			t.Errorf("%s at %v is outside the strip %v", name, r, Strip)
 		}
 		if r.Max.X > view.Width*2/3 {
-			t.Errorf("%s at %v reaches the right third, which stays clear", name, r)
+			t.Errorf("%s at %v reaches the right third, which holds the skill slot", name, r)
 		}
 	}
 	if hpText.Max.X >= PromptAt.X {

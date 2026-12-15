@@ -30,7 +30,8 @@ const (
 
 // The strip's layout, in picture pixels. The player's health sits on the
 // left: the label, the bar, and the current and maximum health as text. The
-// basic attack's prompt sits in the center. The right stays clear.
+// basic attack's prompt sits in the center. The right third holds the skill
+// slot: the level-1 choice's menu prompt, then the learned skill's prompt.
 var (
 	// HPLabelAt is the top-left corner of the "HP" label.
 	HPLabelAt = image.Pt(12, stripTextY)
@@ -130,6 +131,8 @@ func (k CueKind) String() string {
 type Cue struct {
 	// Phase is where the swing is.
 	Phase sim.AttackPhase
+	// Skill is the skill the swing uses, or sim.NoSkill for a basic swing.
+	Skill sim.Skill
 	// Box is the attack box in picture pixels while the swing winds up and on
 	// its impact tick: the shape of the swing. It is empty otherwise.
 	Box image.Rectangle
@@ -146,6 +149,17 @@ type Cue struct {
 	Dir int
 	// Age counts the ticks since the impact tick, which is 0.
 	Age int
+	// Targets has a mark for every monster the swing hit, closest first, so
+	// a sweep's simultaneous hits each show. At and Killed repeat the first.
+	Targets []CueTarget
+}
+
+// CueTarget is the mark of one monster a swing hit.
+type CueTarget struct {
+	// At is where the monster was when the hit landed, in picture pixels.
+	At image.Point
+	// Killed reports whether the hit defeated it.
+	Killed bool
 }
 
 // Frame is everything the HUD and the feedback show on one tick.
@@ -161,6 +175,11 @@ type Frame struct {
 	Monsters []MonsterBar
 	// Cue is the current swing's feedback.
 	Cue Cue
+	// Skill is the strip's skill slot, or nil when it is empty: before level
+	// 1, and at level 1 without a point or a learned skill.
+	Skill *Prompt
+	// Choice is the open skill choice, or nil when it is closed.
+	Choice *ChoicePanel
 }
 
 // Pixels converts a simulation length to the nearest pixel.
@@ -196,6 +215,8 @@ func Build(w *sim.World) Frame {
 	}
 
 	f.Cue = cue(w, f.CamX, f.CamY)
+	f.Skill = skillPrompt(w)
+	f.Choice = choicePanel(w)
 	return f
 }
 
@@ -220,12 +241,12 @@ func monsterBar(m *sim.Monster, camX, camY int) Bar {
 // cue builds the feedback of the player's swing for a camera at (camX, camY).
 func cue(w *sim.World, camX, camY int) Cue {
 	s := w.Player.Swing
-	c := Cue{Phase: w.AttackPhase(), Dir: s.Dir}
+	c := Cue{Phase: w.AttackPhase(), Dir: s.Dir, Skill: s.Skill}
 	if c.Phase == sim.AttackReady {
 		return c
 	}
 	if c.Phase != sim.AttackRecovery {
-		l, t, r, b := w.AttackBox(s.Dir)
+		l, t, r, b := w.SwingBox(s.Skill, s.Dir)
 		c.Box = image.Rect(Pixels(l)-camX, Pixels(t)-camY, Pixels(r)-camX, Pixels(b)-camY)
 	}
 	if !s.Resolved {
@@ -236,7 +257,10 @@ func cue(w *sim.World, camX, camY int) Cue {
 		c.Result, c.Killed = HitCue, s.Killed
 	}
 	c.At = image.Pt(Pixels(s.ImpactX)-camX, Pixels(s.ImpactY)-camY)
-	c.Age = s.Tick - w.Attack.Impact
+	c.Age = s.Tick - w.Move(s.Skill).Impact
+	for _, h := range s.Hits {
+		c.Targets = append(c.Targets, CueTarget{At: image.Pt(Pixels(h.X)-camX, Pixels(h.Y)-camY), Killed: h.Killed})
+	}
 	return c
 }
 
