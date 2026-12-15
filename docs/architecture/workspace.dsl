@@ -26,7 +26,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
 
         group "Agent runtimes" {
             claudeCode = softwareSystem "Claude Code" "Runs the owner's sessions, the PM session, and headless workers (claude -p) in its sandbox." "External"
-            codex = softwareSystem "Codex CLI" "Runs owner sessions and three independent artist roles with restricted tool access." "External"
+            codex = softwareSystem "Codex CLI" "Runs owner sessions and independent artist and compositor roles with restricted tool access." "External"
         }
 
         pixelaite = softwareSystem "pixelaite" "Art as code: px.lua drawing, rendering, and critique. The tools/pixelaite submodule." "External"
@@ -62,7 +62,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             }
 
             group "Headless workers" {
-                implementer = container "Implementer" "Builds one card in one discipline, coder or artist, and addresses review and verification findings. The launcher commits artist outputs locally. Workers never push or move Status." "Skill: factory/skills/<coder|artist>" "Agent,Worker"
+                implementer = container "Implementer" "Builds one card in one discipline, coder, artist or compositor, and addresses review and verification findings. The launcher commits art and layout outputs locally. Workers never push or move Status." "Skill: factory/skills/<coder|artist|compositor>" "Agent,Worker"
                 reviewer = container "Reviewer" "Reads the diff against the issue, the conventions, and the discipline's checklist. Writes PASS, CHANGES, or NEEDS-HUMAN. Never edits the work." "Skill: factory/skills/<discipline>/review" "Agent,Worker"
                 verifier = container "Verifier" "Runs the work: the game headless, screenshots, and art renders, against each acceptance criterion. Writes PASS, FAIL, or NEEDS-HUMAN." "Skill: factory/skills/<discipline>/verify" "Agent,Worker"
                 devopsWorker = container "DevOps worker" "Runs only when a merge needs judgment: resolves conflicts and triages failures. Drafts release notes on request." "Skill: factory/skills/devops" "Agent,Worker,Planned"
@@ -122,7 +122,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         scripts -> verifier "Starts after a passing review"
         scripts -> devopsWorker "Starts when a merge needs judgment" "" "Planned"
         scripts -> claudeCode "Starts workers with claude -p"
-        scripts -> codex "Runs artist, art review and technical art verification in separate Codex sessions"
+        scripts -> codex "Runs art and composition jobs with independent Codex review and verification"
         legacy -> githubRepo "Builds issues labeled factory"
         legacy -> claudeCode "Runs subagents in"
 
@@ -310,6 +310,23 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             loop -> workerLauncher "After PASS, selects artist-verify"
             workerLauncher -> codex "Checks the actual images, seeded render evidence and gallery playback against each criterion"
             loop -> cardFolders "Records both verdicts for the gated head"
+            loop -> ghClient "On PASS, pushes and opens the PR"
+            autoLayout lr
+        }
+
+        dynamic scripts "CompositorLoop" "One round for implementer:compositor after asset approval. A separate owner review blocks game integration." {
+            pm -> loop "Starts the Ready card once the asset blockers clear"
+            loop -> workerLauncher "Selects compositor from the label"
+            workerLauncher -> codex "Supplies the original approved target, inventory and scene format"
+            workerLauncher -> implementer "Imports only the assigned scene.json on DONE"
+            loop -> gate "Checks the new head"
+            loop -> capture "Captures camera stops on the gated head"
+            capture -> artRunner "Packs existing PNG layers and samples animation in the offline renderer"
+            loop -> workerLauncher "Selects compositor-review"
+            workerLauncher -> codex "Compares captured views to the approved original"
+            loop -> workerLauncher "Selects compositor-verify"
+            workerLauncher -> codex "Checks anchors, timing, input files and camera evidence"
+            loop -> cardFolders "Records both verdicts"
             loop -> ghClient "On PASS, pushes and opens the PR"
             autoLayout lr
         }

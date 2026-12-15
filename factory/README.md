@@ -48,7 +48,7 @@ picks it up when the board allows it.
 
 ## Control Claude usage
 
-- Sonnet implements cards at medium effort. The third implementation round
+- Sonnet implements coder cards at medium effort. The third implementation round
   of an attempt uses Opus after two failed rounds. To use Opus from the start,
   add the issue number to `opus_coder_issues` in `factory/config.json`.
   Review stays on Sonnet. Verification stays on Haiku.
@@ -91,6 +91,38 @@ snapshots with unchanged criteria. Reusing an existing scenario is fine.
 Include each additional criterion it demonstrates and cite only the snapshots
 that actually exist at each resolution. The independent capture and verification
 steps still decide whether the evidence is sufficient.
+
+## Running a compositor card
+
+Run `factory/bin/board setup` after updating the PM checkout to register
+`implementer:compositor`. Give the scene card only that implementer label.
+Codex assembles one [scene definition](../docs/art/scenes/README.md), then
+fresh Codex sessions review fidelity and verify the measurements. The owner
+still directs the art and approves the assembled scene for integration.
+
+In the issue body include the following plain lines. Replace the example
+values and repeat the input line for every distinct approved PNG.
+
+```text
+Scene: meridian-gateway
+Visual target: meridian-sunset-v2
+Scene input: docs/art/scenes/meridian-gateway/sunset.png
+Scene input: docs/art/studies/meridian-skyline/skyline.png
+```
+
+Specify the canvas, anchors, camera stops, motion, intended depth and HUD
+clearance. Use GitHub dependencies for all unfinished input cards. Wait for
+asset approval, the registered target and all inputs on main before Ready.
+The launcher checks the inventory and imports only
+`docs/art/scenes/<slug>/scene.json` on DONE. Missing or unsuitable artwork
+goes back to its artist. A blocked compositor publishes no partial layout.
+
+The sandboxed gallery packs the committed scene and captures native views in
+`factory/jobs/<issue>/round-<n>/frames/gallery.out/`. Both reviewers see the
+same captures. Sampled frames cannot prove uninterrupted motion or gameplay.
+After merge, inspect the offline scene with `arcane_art` from a synced checkout.
+Keep a separate owner review card blocked by assembly and block game integration
+on that owner review. Only the owner closes it after checking the pan and motion.
 
 ## Running an artist card
 
@@ -305,7 +337,7 @@ flowchart TB
     end
 
     subgraph workers["Sandboxed workers"]
-        implementer{{"Implementer<br/>Claude coder or Codex artist"}}
+        implementer{{"Implementer<br/>Claude coder or Codex artist/compositor"}}
         reviewer{{"Reviewer"}}
         verifier{{"Verifier"}}
         devopsworker{{"DevOps worker<br/>planned"}}

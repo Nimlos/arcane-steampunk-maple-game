@@ -32,9 +32,10 @@ In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and r
 3. Use $file-card for one artist assignment per asset. One subject can include
    its animation clips and inseparable moving parts. Review each at 1× against
    its original target. Record approval or send corrections to that artist.
-4. Once every input is approved and available, hand the inventory to
-   $scene-compositor. Review the assembled camera views with the owner against
-   the original concept before handing the saved scene to a gameplay programmer.
+4. Once every input is approved and available, use an `implementer:compositor`
+   card for automated assembly or $scene-compositor for interactive work.
+   Keep the owner review separate. Compare the assembled views to the original
+   concept before handing the saved scene to a gameplay programmer.
 
 ## Planning a hunting ground
 

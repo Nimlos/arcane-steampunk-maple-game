@@ -5,6 +5,10 @@ description: Assemble or adjust a side-scrolling scene from existing pixel art. 
 
 # Scene compositor
 
+For factory assembly use an `implementer:compositor` card with the inventory
+and owner review described in [the factory guide](../../../factory/README.md#running-a-compositor-card).
+The following workflow is for interactive assembly and owner review.
+
 Work in the project's isolated worktree. Read the brief, the style guide,
 and the relevant map or study notes. Find reusable PNG layers under
 `docs/art/studies`, `assets/sprites`, `assets/gear`, `assets/golden` and

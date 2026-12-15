@@ -26,6 +26,27 @@ class SceneTest(TempRepoCase):
         self.path.write_text(json.dumps(self.definition))
         return scene.pack(self.tmp, self.path)
 
+    def test_camera_stop_limits(self):
+        for stops in ([], [1], [0, 0], [0, -2], [0, True], [0, 70000], list(range(9))):
+            self.definition["cameraStops"] = stops
+            with self.assertRaises(ValueError):
+                self.pack()
+
+    @unittest.skipUnless(_chromium(), "needs Playwright and its Chromium")
+    def test_factory_camera_stops_render_actual_offsets(self):
+        import gallery_check
+        from artkit.context import ArtContext
+        self.definition["cameraStops"] = [0, 304, 640]
+        self.layers[0]["parallax"] = 0
+        self.layers[1]["x"] = 304
+        self.pack()
+        lines = gallery_check.run(ArtContext.from_env(self.tmp), self.tmp,
+                                  ["docs/art/scenes/test/scene.json"])
+        self.assertEqual(len(lines), 3)
+        for x, expected in [(0, (0, 0, 255)), (304, (255, 0, 0)), (640, (0, 0, 255))]:
+            with Image.open(self.tmp / f"scene-test-x{x}-t0.png") as frame:
+                self.assertEqual(frame.getpixel((0, 0))[:3], expected)
+
     def test_self_contained_and_repeatable(self):
         self.definition["title"] = "</script><script>unexpected()</script>"
         html = scene.page(self.pack())

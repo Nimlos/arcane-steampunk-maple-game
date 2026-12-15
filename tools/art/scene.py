@@ -71,11 +71,17 @@ def clip(ctx, name, animation, cache):
 def pack(root, path):
     scene = json.loads(local(root, path).read_text(encoding="utf-8"))
     check(isinstance(scene, dict) and set(scene) <= {
-        "version", "title", "target", "width", "height", "layers"}, "Unknown scene fields")
+        "version", "title", "target", "width", "height", "layers", "cameraStops"}, "Unknown scene fields")
     number(scene.get("version"), 1, 1, "version")
     check(isinstance(scene.get("title"), str) and scene["title"].strip(), "Missing title")
     for field in ("width", "height"):
         number(scene.get(field), 1, 4096, field)
+    stops = scene.get("cameraStops", [0])
+    check(isinstance(stops, list) and 1 <= len(stops) <= 8 and stops[0] == 0,
+          "Expected 1..8 cameraStops starting at 0")
+    for x in stops:
+        number(x, 0, 65536, "camera stop")
+    check(stops == sorted(set(stops)), "cameraStops must increase")
     layers = scene.get("layers")
     check(isinstance(layers, list) and 1 <= len(layers) <= 128, "Expected 1..128 layers")
     images, ids = {}, set()
@@ -139,6 +145,7 @@ def render(html, output, time_ms=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", type=Path)
+    parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--html", type=Path)
     parser.add_argument("--png", type=Path)
     parser.add_argument("--time-ms", type=int, default=0, help="PNG sample time in milliseconds")
@@ -146,7 +153,7 @@ def main():
     if args.time_ms < 0 or (args.time_ms and not args.png):
         parser.error("--time-ms needs --png and a nonnegative sample time")
     try:
-        html = page(pack(ROOT, args.scene.absolute()))
+        html = page(pack(args.root.resolve(), args.scene.absolute()))
         if args.html:
             args.html.write_text(html, encoding="utf-8")
         if args.png:

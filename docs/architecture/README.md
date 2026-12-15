@@ -21,6 +21,7 @@ changes, update the workspace in the same commit.
 | CardLifecycle | A card from idea to merge |
 | ImplementerLoop | One round of `factory/bin/run implement` |
 | ArtistLoop | Codex artist, gallery playback in capture, visual review and independent verification |
+| CompositorLoop | Codex layout assembly, camera captures, visual review and independent verification |
 | DevOpsPass | One `factory/bin/run devops` pass |
 | Trust | Where each part runs, and which parts can reach a GitHub login |
 

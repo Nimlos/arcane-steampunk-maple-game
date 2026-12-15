@@ -37,7 +37,7 @@
     "factory_gh_config": "~/.config/gh-factory",
     "project": { "owner": "Nimlos", "number": 1 }
   },
-  "implementers": ["coder", "artist"],
+  "implementers": ["coder", "artist", "compositor"],
   "poll_minutes": 30,
   "worker_timeout_minutes": 60,
   "checks_timeout_minutes": 20,
@@ -53,6 +53,9 @@
     "artist":         { "runtime": "codex", "tier": "high",   "effort": "medium" },
     "artist-review":  { "runtime": "codex", "tier": "medium", "effort": "medium" },
     "artist-verify":  { "runtime": "codex", "tier": "low",    "effort": "low" },
+    "compositor":        { "runtime": "codex", "tier": "high",   "effort": "medium" },
+    "compositor-review": { "runtime": "codex", "tier": "medium", "effort": "medium" },
+    "compositor-verify": { "runtime": "codex", "tier": "low",    "effort": "low" },
     "devops":         { "runtime": "claude", "tier": "low",    "effort": "low" },
     "devops-release": { "runtime": "claude", "tier": "medium", "effort": "medium" }
   },

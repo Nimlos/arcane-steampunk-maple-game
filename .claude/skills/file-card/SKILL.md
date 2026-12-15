@@ -10,7 +10,7 @@ Backlog. Only the owner moves it to Ready, and only then does the factory build 
 
 ## Before you file
 
-- **One implementer per card.** The implementers are `coder` and `artist`. Work that needs
+- **One implementer per card.** The implementers are `coder`, `artist` and `compositor`. Work that needs
   both code and art becomes two cards. Link the one that waits to the one it needs, as
   in [Link a card that waits](#link-a-card-that-waits).
 - **One artist card per asset.** Split independently placeable layers, props
@@ -19,12 +19,14 @@ Backlog. Only the owner moves it to Ready, and only then does the factory build 
   (`Visual target: slug` on its own line), visual cues, dimensions, anchor,
   output path and a 1× check. Leave drafts in Backlog until references and
   shared dimensions are settled and the factory can read the target offline.
-- **Separate assembly and integration.** For a new scene, file a `for human`
-  card for the owner to run `$scene-compositor` after approval of all inputs.
-  List existing approved inputs and link every outstanding asset as a GitHub
-  blocker. Link the coder integration card to the composition card. Close the
-  latter only after the owner approves the assembled view. The artist launcher
-  cannot deliver scene definitions.
+- **Separate assembly, owner review and integration.** Give the
+  `implementer:compositor` card a single `Scene: slug`, one registered
+  `Visual target: slug` and one `Scene input: repo/path.png` line per approved
+  PNG. Include camera stops, ground anchors and HUD clearance. Link each
+  outstanding asset as a blocker and keep in Backlog until approved and
+  available. Link a separate `for human` owner review to the compositor card.
+  Block coder integration on that review. The factory can merge a scene
+  automatically. Only the owner accepts the assembled view for integration.
 - **Show the owner the title and body first.** File only after they say yes.
 
 ## The card body
@@ -66,7 +68,7 @@ block needs network access: if your sandbox blocks it, ask the owner to approve 
 ```sh
 gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR=/Users/emil/.config/gh-nimlos gh "$@"; }   # env runs the gh binary, not this function
 REPO=Nimlos/arcane-steampunk-maple-game
-LABEL=implementer:coder            # or implementer:artist
+LABEL=implementer:coder            # or implementer:artist or implementer:compositor
 TITLE='<title>'
 BODY=<body file>
 
