@@ -87,7 +87,7 @@ func TestGamelintUsesExistingLoadersOnCommittedData(t *testing.T) {
 // TestChecksRegisteredInOrder checks the ordered list of checks, and that each
 // check needs only checks before it.
 func TestChecksRegisteredInOrder(t *testing.T) {
-	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom, RuleReach}
+	want := []string{RuleTuningLoad, RuleMapLoad, RuleTuningJump, RuleSpawnHasRoom, RuleReach, RuleCombat}
 	seen := map[string]bool{}
 	var got []string
 	for _, c := range Checks {
@@ -141,7 +141,7 @@ func TestMalformedTuningIsReported(t *testing.T) {
 				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
 					d, RuleTuningLoad, DefaultTuning, tt.location, tt.reason, tt.fix)
 			}
-			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip}
+			want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusPass, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip}
 			if got := statuses(r); !reflect.DeepEqual(got, want) {
 				t.Errorf("statuses are %v, want %v", got, want)
 			}
@@ -181,7 +181,7 @@ func TestMalformedMapIsReported(t *testing.T) {
 				t.Errorf("got %+v, want %s in %s at %q, reason with %q, fix with %q",
 					d, RuleMapLoad, DefaultMap, tt.location, tt.reason, tt.fix)
 			}
-			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip}
+			want := map[string]string{RuleTuningLoad: StatusPass, RuleMapLoad: StatusFail, RuleTuningJump: StatusPass, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip}
 			if got := statuses(r); !reflect.DeepEqual(got, want) {
 				t.Errorf("statuses are %v, want %v", got, want)
 			}
@@ -207,7 +207,7 @@ func TestSimultaneousErrorsAreAllReported(t *testing.T) {
 		if got, want := rules(r), []string{RuleTuningLoad, RuleMapLoad}; !reflect.DeepEqual(got, want) {
 			t.Errorf("diagnostics are %v, want %v", got, want)
 		}
-		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip}
+		want := map[string]string{RuleTuningLoad: StatusFail, RuleMapLoad: StatusFail, RuleTuningJump: StatusSkip, RuleSpawnHasRoom: StatusSkip, RuleReach: StatusSkip, RuleCombat: StatusSkip}
 		if got := statuses(r); !reflect.DeepEqual(got, want) {
 			t.Errorf("statuses are %v, want %v", got, want)
 		}
@@ -367,6 +367,14 @@ func TestReportIsStableJSON(t *testing.T) {
         "tuning.load",
         "map.spawn-room"
       ]
+    },
+    {
+      "rule": "combat.combat-001",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load",
+        "map.spawn-room"
+      ]
     }
   ],
   "diagnostics": [
@@ -474,10 +482,11 @@ func TestOutOfRangeSizesAreReported(t *testing.T) {
 
 	t.Run("largest map the simulation measures", func(t *testing.T) {
 		// 80 tiles of 104857 pixels is 8388560 pixels, under the limit. The
-		// map has no terrain, so only the crossing fails: the player falls.
+		// map has no terrain, so only the simulated checks fail: the player
+		// falls, and has no ground to stand on beside either kind of monster.
 		r := Run(repoFS(t, map[string][]byte{DefaultMap: hugeTiles(t, "104857")}), DefaultFiles, Checks)
-		if got, want := rules(r), []string{RuleReach}; !reflect.DeepEqual(got, want) {
-			t.Errorf("got %+v, want only %v", r.Diagnostics, want)
+		if got, want := rules(r), []string{RuleReach, RuleCombat, RuleCombat, RuleCombat, RuleCombat}; !reflect.DeepEqual(got, want) {
+			t.Errorf("got %+v, want %v", r.Diagnostics, want)
 		}
 		if st := statuses(r); st[RuleSpawnHasRoom] != StatusPass {
 			t.Errorf("%s is %s, want pass", RuleSpawnHasRoom, st[RuleSpawnHasRoom])
@@ -573,5 +582,29 @@ func TestJumpHintsStayFastAndInRange(t *testing.T) {
 	}
 	if got := gravityDivisors(5, 1<<60); !reflect.DeepEqual(got, []int{5}) {
 		t.Errorf("divisors of 5 near 2^60 are %v, want [5]", got)
+	}
+}
+
+// TestCombat001NamesKindAndDirection checks that a map with no tough monster
+// fails COMBAT-001 with one diagnostic per direction, each naming the tough
+// kind and the direction, and a fix that asks for one.
+func TestCombat001NamesKindAndDirection(t *testing.T) {
+	m := committed(t, DefaultMap)
+	r := Run(repoFS(t, map[string][]byte{DefaultMap: replace(t, m, `"value": "tough"`, `"value": "ordinary"`)}), DefaultFiles, Checks)
+	var got []Diagnostic
+	for _, d := range r.Diagnostics {
+		if d.Rule == RuleCombat {
+			got = append(got, d)
+		}
+	}
+	fix := `In Tiled, place a monster with kind "tough" on ground where the player can stand beside it.`
+	want := []Diagnostic{
+		{Rule: RuleCombat, File: DefaultMap, Location: "tough monster, player to monster",
+			Reason: "the level-0 basic attack doesn't damage the tough monster: the map has no tough monster", Fix: fix},
+		{Rule: RuleCombat, File: DefaultMap, Location: "tough monster, monster to player",
+			Reason: "the tough monster's touch doesn't damage the player: the map has no tough monster", Fix: fix},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("combat diagnostics are\n%+v\nwant\n%+v", got, want)
 	}
 }

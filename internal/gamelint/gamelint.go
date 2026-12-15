@@ -30,6 +30,9 @@ const (
 	RuleSpawnHasRoom = "map.spawn-room"
 	// RuleReach is REACH-001: the expedition can be crossed both ways.
 	RuleReach = "map.reach-001"
+	// RuleCombat is COMBAT-001: the player and both monster kinds can deal
+	// damage.
+	RuleCombat = "combat.combat-001"
 )
 
 // The default files, relative to the repository root.
@@ -97,6 +100,7 @@ var Checks = []Check{
 	{Rule: RuleTuningJump, Needs: []string{RuleTuningLoad}, Run: checkJump},
 	{Rule: RuleSpawnHasRoom, Needs: []string{RuleTuningLoad, RuleMapLoad}, Run: checkSpawnRoom},
 	{Rule: RuleReach, Needs: []string{RuleTuningLoad, RuleMapLoad, RuleSpawnHasRoom}, Run: checkReach},
+	{Rule: RuleCombat, Needs: []string{RuleTuningLoad, RuleMapLoad, RuleSpawnHasRoom}, Run: checkCombat},
 }
 
 // CheckResult is how one check went.
@@ -400,4 +404,43 @@ func checkReach(in *Inputs) []Diagnostic {
 		Reason:   fmt.Sprintf("walking from the %s across the %s to the %s: %s", le.Leg.From, le.Leg.Via, le.Leg.To, le.Reason),
 		Fix:      fix,
 	}}
+}
+
+// checkCombat is COMBAT-001. In duels run by the game's own simulation, the
+// level-0 player's basic attack must damage a monster of each kind, and a
+// monster of each kind must damage the player by touch. It gives one
+// diagnostic for each kind and direction that failed, in the order of
+// level.MonsterKinds, player to monster before monster to player. Each names
+// the monster's kind and the direction of the damage.
+func checkCombat(in *Inputs) []Diagnostic {
+	var ds []Diagnostic
+	for _, e := range sim.CheckCombat(*in.Tuning, in.Map) {
+		d := Diagnostic{File: in.Files.Map}
+		what := fmt.Sprintf("the level-0 basic attack doesn't damage the %s monster", e.Kind)
+		if e.Direction == sim.MonsterToPlayer {
+			what = fmt.Sprintf("the %s monster's touch doesn't damage the player", e.Kind)
+		}
+		d.Reason = what + ": " + e.Reason
+		if e.Tried > 1 {
+			d.Reason += fmt.Sprintf(", and the map's other %d %s monsters failed too", e.Tried-1, e.Kind)
+		}
+		mk := e.Marker
+		switch e.Cause {
+		case sim.NoMonster:
+			d.Location = fmt.Sprintf("%s monster, %s", e.Kind, e.Direction)
+			d.Fix = fmt.Sprintf("In Tiled, place a monster with kind %q on ground where the player can stand beside it.", e.Kind)
+		case sim.NoRoom:
+			d.Location = fmt.Sprintf("%s monster %d at (%d, %d), %s", e.Kind, mk.ID, mk.At.X, mk.At.Y, e.Direction)
+			d.Fix = fmt.Sprintf("In Tiled, move the %s monster at (%d, %d) or clear the terrain beside it, so the player "+
+				"can stand on its ground next to it with no wall between them.", e.Kind, mk.At.X, mk.At.Y)
+		default:
+			d.Location = fmt.Sprintf("%s monster %d at (%d, %d), %s, tick %d", e.Kind, mk.ID, mk.At.X, mk.At.Y, e.Direction, e.Tick)
+			d.Fix = fmt.Sprintf("Check attack.damage and attack.reach_px in %s, and report this as a bug in the game's attack.", in.Files.Tuning)
+			if e.Direction == sim.MonsterToPlayer {
+				d.Fix = fmt.Sprintf("Check monsters.%s.contact_damage in %s, and report this as a bug in the game's contact damage.", e.Kind, in.Files.Tuning)
+			}
+		}
+		ds = append(ds, d)
+	}
+	return ds
 }

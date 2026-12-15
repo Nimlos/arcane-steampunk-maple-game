@@ -61,6 +61,7 @@ independent problem: a broken tuning file and a broken map give two diagnostics.
 | `tuning.jump-lands` | `tuning.load` | `player.jump_speed` is a multiple of `player.gravity`, so a jump lands on the tick it reaches the ground (see `data/README.md`). The diagnostic's location names both fields, `player.jump_speed, player.gravity`; its reason gives both values and the remainder; and its fix offers the nearest multiples of gravity for the jump speed and the nearest divisors of the jump speed for gravity. The fixtures in `testdata/` show a consistent and an inconsistent tuning. |
 | `map.spawn-room` | `tuning.load`, `map.load` | The map is at most 8388607 pixels a side, the most the simulation can measure; the body is no larger than the map; and the body, standing at the spawn, overlaps no solid tile and neither side wall. It builds the player in the simulation, so it uses the body's real bounds from the tuning and the same tiles and side walls as the game's collisions. The diagnostic's location names the spawn and the first tile in the way, from the top and the left, such as `spawn at (136, 288), tile (9, 15)`; a side wall is the column just outside the map, `-1` or the map's width. Its reason gives the pixels the body and that tile cover. The fixture `testdata/spawn-obstructed.tmj` is the shipped map with one tile beside the player's head. |
 | `map.reach-001` | `tuning.load`, `map.load`, `map.spawn-room` | REACH-001: the expedition can be crossed both ways. In one simulated world, the level-0 player walks from the spawn in the yard across the pipe to the spring, then back to the yard. Each leg holds the direction of its goal and taps jump whenever terrain stops the player, for at most 1200 ticks (20 seconds). A leg passes when the player has stood on the ground inside the pipe area and then stands on the ground with their whole body inside the goal area. The monsters roam, and their touches hit and shove the player on the way. It fails on a fall off the map, on losing all health to the monsters, on a move larger than a walk, a contact hit's shove while one is going, and falling allow, or on running out of ticks. A defeat's fix points at the monsters' damage and the player's health in the tuning file. The diagnostic's location names the failed leg, its tick, and the player's last position, such as `leg spring to yard, tick 1200, feet at (908, 276)`. |
+| `combat.combat-001` | `tuning.load`, `map.load`, `map.spawn-room` | COMBAT-001: the player and both monster kinds can deal damage, with the game's own combat code. For each kind, `ordinary` then `tough`, it runs two duels in a fresh simulated world: the level-0 player's basic attack must hit a monster of the kind on its impact tick and take health from it (`player to monster`), and the player, walking into a monster of the kind, must lose health or be defeated by its touch (`monster to player`). In a duel the player stands on the monster's ground beside it, facing it, half the attack's reach from its body, with no terrain in between; the monster stands still as at a turn of its patrol, and every other monster is off the map. Each duel tries the map's monsters of the kind in order, and the player on the left then the right of each, and passes as soon as one does; it runs for at most 120 ticks (2 seconds). One diagnostic reports each kind and direction that failed. Its location names the monster's kind, its marker ID and position, and the direction of the damage, such as `tough monster 8 at (720, 256), player to monster`, or `tough monster, monster to player` when the map has none of the kind; a duel that ran adds its tick. Its reason says what failed, such as no place for the player to stand beside the monster. The fixtures `testdata/combat-pass.tmj`, the shipped map with the tough monster moved to (800, 256), and `testdata/combat-fail.tmj`, the shipped map with a two-tile wall on each side of the tough monster, show a pass and a fail. |
 
 A loader stops at the first problem in a file, so each `*.load` rule reports at
 most one problem per file. Fix it and run again to see the next.
@@ -78,7 +79,7 @@ Each diagnostic has:
 |---|---|
 | `rule` | The rule that found the problem. |
 | `file` | The file, as given by the flag, relative to `-root`. |
-| `location` | Where in the file, when known: `line 3, column 22` for bad JSON in the tuning, a key such as `player.gravity` or two related keys such as `player.jump_speed, player.gravity`, a place in the map such as `layer "placements", object 4 (spawn)`, `spawn at (136, 288), tile (9, 15)`, or a leg of the crossing such as `leg yard to spring, tick 1200, feet at (452, 276)`. `""` when the problem is about the whole file. |
+| `location` | Where in the file, when known: `line 3, column 22` for bad JSON in the tuning, a key such as `player.gravity` or two related keys such as `player.jump_speed, player.gravity`, a place in the map such as `layer "placements", object 4 (spawn)`, `spawn at (136, 288), tile (9, 15)`, a leg of the crossing such as `leg yard to spring, tick 1200, feet at (452, 276)`, or a monster and a direction of damage such as `tough monster 8 at (720, 256), player to monster`. `""` when the problem is about the whole file. |
 | `reason` | What is wrong. |
 | `fix` | How to fix it. |
 
@@ -113,6 +114,15 @@ A run with a broken value in the tuning and an unknown object class in the map:
     },
     {
       "rule": "map.reach-001",
+      "status": "skip",
+      "skipped_because": [
+        "tuning.load",
+        "map.load",
+        "map.spawn-room"
+      ]
+    },
+    {
+      "rule": "combat.combat-001",
       "status": "skip",
       "skipped_because": [
         "tuning.load",
