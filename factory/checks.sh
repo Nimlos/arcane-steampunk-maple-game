@@ -16,6 +16,10 @@ files() {
   git ls-files --cached --others --exclude-standard -- "$@"
 }
 
+if [[ "${1:-}" == "--worker" ]]; then
+  python3 -I "$(dirname "${BASH_SOURCE[0]}")/lib/factorykit/scenario_check.py"
+fi
+
 modules=$(files '*go.mod' | xargs -n1 dirname | sort -u)
 if [ -z "$modules" ]; then
   echo "no Go modules found" >&2
