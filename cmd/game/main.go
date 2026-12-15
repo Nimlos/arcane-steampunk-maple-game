@@ -12,6 +12,16 @@
 // learned skill then takes that slot, with its availability: L on the
 // keyboard, or the top face button on a gamepad, uses it once per press.
 //
+// Hold R, or Start on a gamepad, for one second to restart the expedition:
+// a meter at the top right of the world fills while it is held, and letting
+// go early cancels it. The restart puts the player back in the yard at level
+// 0 with the map and tuning the game loaded, and the button must go up
+// before it can restart again. Start still opens the skill choice when it
+// goes down; held on, it restarts.
+//
+// The first time on a run that the player stands in the spring, a short
+// banner says so. It takes no input and the world keeps moving.
+//
 // The K key is a debug key: it removes the monster nearest the player, which
 // comes back at its marker after its kind's respawn delay.
 //
@@ -131,6 +141,13 @@ const (
 	cancelButton  = ebiten.StandardGamepadButtonRightRight
 )
 
+// restartKey and restartButton restart the expedition when held: R, and
+// Start, which also opens the skill choice.
+const (
+	restartKey    = ebiten.KeyR
+	restartButton = menuButton
+)
+
 // debugRemoveKey removes the monster nearest the player.
 const debugRemoveKey = ebiten.KeyK
 
@@ -156,6 +173,7 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 		Menu:          key(menuKey),
 		Confirm:       key(menuKey),
 		Cancel:        key(cancelKey),
+		Restart:       key(restartKey),
 		RemoveNearest: inpututil.IsKeyJustPressed(debugRemoveKey),
 	}
 	dpad := 0
@@ -171,6 +189,7 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 		c.Menu = c.Menu || button(menuButton)
 		c.Confirm = c.Confirm || button(confirmButton)
 		c.Cancel = c.Cancel || button(cancelButton)
+		c.Restart = c.Restart || button(restartButton)
 		if button(ebiten.StandardGamepadButtonLeftLeft) {
 			dpad--
 		}
@@ -204,6 +223,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 	drawFeedback(world, f)
 	drawProgress(world, g.world.Progress, g.world.Progression)
 	drawChoice(world, f.Choice)
+	drawSpring(world, f.Spring)
+	drawRestart(world, f.Restart)
 	drawStrip(screen.SubImage(hud.Strip).(*ebiten.Image), f)
 }
 
@@ -387,6 +408,30 @@ func drawChoice(dst *ebiten.Image, p *hud.ChoicePanel) {
 		}
 	}
 	ebitenutil.DebugPrintAt(dst, p.Hint, p.HintAt.X, p.HintAt.Y)
+}
+
+// drawRestart draws the restart meter into dst, the world viewport, while the
+// restart button is held: its label over a bar that fills toward the restart.
+func drawRestart(dst *ebiten.Image, m *hud.RestartMeter) {
+	if m == nil {
+		return
+	}
+	fillRect(dst, m.Rect().Inset(-2), panelColor)
+	ebitenutil.DebugPrintAt(dst, m.Label, m.LabelAt.X, m.LabelAt.Y)
+	fillRect(dst, m.Bar.Rect, barBorderColor)
+	fillRect(dst, m.Bar.Inside(), barEmptyColor)
+	fillRect(dst, m.Bar.Filled(), selectedColor)
+}
+
+// drawSpring draws the spring's arrival banner into dst, the world viewport:
+// a dark box outlined in brass with the text in it.
+func drawSpring(dst *ebiten.Image, b *hud.Banner) {
+	if b == nil {
+		return
+	}
+	fillRect(dst, b.Rect, panelColor)
+	outline(dst, b.Rect, selectedColor)
+	ebitenutil.DebugPrintAt(dst, b.Text, b.At.X, b.At.Y)
 }
 
 // drawBar draws a health bar: a dark border, an empty inside, and the health

@@ -180,6 +180,12 @@ type Frame struct {
 	Skill *Prompt
 	// Choice is the open skill choice, or nil when it is closed.
 	Choice *ChoicePanel
+	// Restart is the restart hold's progress, or nil while the restart
+	// button doesn't count toward a restart.
+	Restart *RestartMeter
+	// Spring is the first arrival's cue at the spring, or nil when it
+	// doesn't show.
+	Spring *Banner
 }
 
 // Pixels converts a simulation length to the nearest pixel.
@@ -217,6 +223,8 @@ func Build(w *sim.World) Frame {
 	f.Cue = cue(w, f.CamX, f.CamY)
 	f.Skill = skillPrompt(w)
 	f.Choice = choicePanel(w)
+	f.Restart = restartMeter(w)
+	f.Spring = springBanner(w)
 	return f
 }
 

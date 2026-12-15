@@ -547,13 +547,14 @@ func wideWorld(t *testing.T, kinds ...string) *sim.World {
 	return gridWorld(t, 120, 20, kinds...)
 }
 
-// TestPipeScenarioFrames replays the three hud-pipe scenarios, one per
-// window size, on the gamepad: a miss, a hit, and a defeat in the yard, the
+// TestPipeScenarioFrames replays the hud-pipe scenarios, one per window size, on the gamepad: a miss, a hit, and a defeat in the yard, the
 // approach to the pipe, the jump's apex with the pipe's landing in view, a
 // hit on the tough monster from the landing, and a retreat with both bars
-// showing. The three sizes run the same inputs.
+// showing. The sizes run the same inputs. Card 79 retired the 1280x720 run,
+// a plain 2x scale, to stay within capture's 16 scenarios: 1000x600 still
+// checks the whole-number scale and the letterbox.
 func TestPipeScenarioFrames(t *testing.T) {
-	sizes := map[string][2]int{"hud-pipe-640x360": {640, 360}, "hud-pipe-1280x720": {1280, 720}, "hud-pipe-1000x600": {1000, 600}}
+	sizes := map[string][2]int{"hud-pipe-640x360": {640, 360}, "hud-pipe-1000x600": {1000, 600}}
 	var first map[string]shot
 	for name, size := range sizes {
 		sc, shots := replay(t, name)
