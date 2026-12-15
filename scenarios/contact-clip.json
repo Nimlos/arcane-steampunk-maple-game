@@ -1,0 +1,169 @@
+{
+  "card": 74,
+  "criterion": "Repeat the same clipped jump with neutral input, then steer left and right after impact. Verify a short shove away on either approach, a landing shifted toward the input, and no movement through solid terrain.",
+  "screen": [
+    640,
+    360
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 55
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 37
+    },
+    {
+      "snapshot": "neutral-before-contact"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "neutral-contact"
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "snapshot": "neutral-after-shove"
+    },
+    {
+      "advance": 34
+    },
+    {
+      "snapshot": "neutral-settled"
+    },
+    {
+      "press": "key:R"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "release": "key:R"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 55
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 37
+    },
+    {
+      "snapshot": "left-before-contact"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "left-contact"
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "snapshot": "left-after-shove"
+    },
+    {
+      "advance": 34
+    },
+    {
+      "snapshot": "left-settled"
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "press": "key:R"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "release": "key:R"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 55
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 37
+    },
+    {
+      "snapshot": "right-before-contact"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "right-contact"
+    },
+    {
+      "advance": 12
+    },
+    {
+      "snapshot": "right-after-shove"
+    },
+    {
+      "advance": 34
+    },
+    {
+      "snapshot": "right-settled"
+    },
+    {
+      "release": "key:ArrowRight"
+    }
+  ]
+}
