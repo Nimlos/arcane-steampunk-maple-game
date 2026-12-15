@@ -35,6 +35,13 @@
 // A placeholder strip at the top left of the world shows the player's
 // progress: a square that fills at level 1, an XP bar toward level 1, and one
 // small square per unspent skill point and attribute point.
+//
+// Tab on the keyboard, or Back on a gamepad, opens the UI study's full-screen
+// menu over the paused world: eight tabs of sample data with categories, a
+// list and a detail pane. The arrows, the d-pad or the left stick move, Enter
+// or A opens an entry's dialog, Escape or B backs out, and Q and E, or LB and
+// RB, change tabs. A button still held when the menu closes reaches the game
+// only after it is let go.
 package main
 
 import (
@@ -49,6 +56,7 @@ import (
 
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/view"
@@ -153,12 +161,15 @@ const debugRemoveKey = ebiten.KeyK
 
 type game struct {
 	world      *sim.World
+	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
 }
 
 func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
-	g.world.Step(readCommand(g.gamepadIDs))
+	if c, ok := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs)); ok {
+		g.world.Step(c)
+	}
 	return nil
 }
 
@@ -216,6 +227,10 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.gate.Menu.Open {
+		drawMenu(screen, g.gate.Menu)
+		return
+	}
 	f := hud.Build(g.world)
 	// The world and its feedback draw only into the viewport above the strip.
 	world := screen.SubImage(hud.World).(*ebiten.Image)
@@ -525,7 +540,7 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(&game{world: sim.New(t, m)}); err != nil {
+	if err := ebiten.RunGame(&game{world: sim.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}); err != nil {
 		log.Fatal(err)
 	}
 }

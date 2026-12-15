@@ -18,6 +18,12 @@ Start the game with `make game`.
 | Open the skill choice at level 1 | Enter | Start (press) |
 | Choose an option, learn it, or close the choice | Left and right arrows, Enter, Escape | Left and right, A, B |
 | Restart the expedition | Hold R for one second | Hold Start for one second |
+| Open or close the UI study's menu (pauses the world) | Tab | Back |
+| Move in the menu, change tab | Arrows, Q and E | D-pad or left stick, LB and RB |
+| Open an entry's dialog, back out | Enter, Escape | A, B |
+
+The menu is the UI study from card #116: sample data only, apart from gameplay. A
+button still held when it closes reaches the game only after you let it go.
 
 ## Routes
 
