@@ -20,6 +20,28 @@ type Tuning struct {
 	Monsters Monsters `json:"monsters"`
 	// Progression tunes how the player levels up.
 	Progression Progression `json:"progression"`
+	// Skills tunes the two job skills a level-1 player chooses between.
+	Skills Skills `json:"skills"`
+}
+
+// Skills tunes the box playtest's two job skills. A level-1 player spends
+// their skill point to learn one of them. Damage, reach, and timing of each
+// skill sit together here, and the check keeps Heavy Strike's damage above
+// the basic attack's. The balance is provisional.
+type Skills struct {
+	// HeavyStrike hits one target for more than a basic hit.
+	HeavyStrike Skill `json:"heavy_strike"`
+	// Sweep hits every target in its box once, on one impact tick.
+	Sweep Skill `json:"sweep"`
+}
+
+// Skill tunes one job skill: its swing, like the basic attack's, and its
+// cooldown. A skill used on tick T can be used again from tick T + CooldownTicks.
+type Skill struct {
+	Attack
+	// CooldownTicks is how many ticks after its use the skill is ready again.
+	// The cooldown starts on use, hit or miss.
+	CooldownTicks int `json:"cooldown_ticks"`
 }
 
 // Progression tunes the box playtest's experience: how many experience points
@@ -266,19 +288,48 @@ func (t Tuning) check() error {
 		)
 	}
 	fields = append(fields, field{"progression.level_1_xp", t.Progression.Level1XP})
+	skills := []struct {
+		name string
+		s    Skill
+	}{
+		{"skills.heavy_strike", t.Skills.HeavyStrike},
+		{"skills.sweep", t.Skills.Sweep},
+	}
+	for _, k := range skills {
+		prefix := k.name + "."
+		fields = append(fields,
+			field{prefix + "reach_px", k.s.ReachPx},
+			field{prefix + "impact_ticks", k.s.ImpactTicks},
+			field{prefix + "hit_recovery_ticks", k.s.HitRecoveryTicks},
+			field{prefix + "miss_recovery_ticks", k.s.MissRecoveryTicks},
+			field{prefix + "damage", k.s.Damage},
+			field{prefix + "cooldown_ticks", k.s.CooldownTicks},
+		)
+	}
 	for _, f := range fields {
 		if f.v <= 0 {
 			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))
 		}
 	}
 	// A swing resolves before the next one can start.
-	for _, f := range []field{
-		{"attack.hit_recovery_ticks", a.HitRecoveryTicks},
-		{"attack.miss_recovery_ticks", a.MissRecoveryTicks},
-	} {
-		if f.v <= a.ImpactTicks {
-			return at(f.key, fmt.Errorf("is %d, want more than attack.impact_ticks (%d)", f.v, a.ImpactTicks))
+	swings := []struct {
+		name string
+		a    Attack
+	}{{"attack", a}, {skills[0].name, skills[0].s.Attack}, {skills[1].name, skills[1].s.Attack}}
+	for _, sw := range swings {
+		for _, f := range []field{
+			{sw.name + ".hit_recovery_ticks", sw.a.HitRecoveryTicks},
+			{sw.name + ".miss_recovery_ticks", sw.a.MissRecoveryTicks},
+		} {
+			if f.v <= sw.a.ImpactTicks {
+				return at(f.key, fmt.Errorf("is %d, want more than %s.impact_ticks (%d)", f.v, sw.name, sw.a.ImpactTicks))
+			}
 		}
+	}
+	// Heavy Strike is the skill for a tough opponent: it must hit harder
+	// than a basic attack.
+	if h := t.Skills.HeavyStrike.Damage; h <= a.Damage {
+		return at("skills.heavy_strike.damage", fmt.Errorf("is %d, want more than attack.damage (%d)", h, a.Damage))
 	}
 	return nil
 }

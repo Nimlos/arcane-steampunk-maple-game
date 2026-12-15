@@ -3,10 +3,13 @@
 // Tests and checks replay a scenario through the simulation with it, so a
 // route the capture shows is the route they check.
 //
-// It maps inputs the way cmd/game reads the devices: the arrow keys and the
-// left stick walk, Space and the gamepad's A button jump, J and the gamepad's
-// X button (its left face button) attack, and K removes the nearest monster
-// on the tick after it goes down. Other inputs change no command.
+// It maps inputs the way cmd/game reads the devices: the arrow keys, the
+// d-pad, and the left stick walk, Space and the gamepad's A button jump, J
+// and the gamepad's X button (its left face button) attack, L and the
+// gamepad's Y button (its top face button) use the learned skill, Enter and
+// Start open the skill choice, Enter and A confirm it, Escape and B cancel
+// it, and K removes the nearest monster on the tick after it goes down.
+// Other inputs change no command.
 package replay
 
 import (
@@ -139,6 +142,10 @@ func command(held map[string]bool, stickX float64, removeFresh bool) sim.Command
 	c := sim.Command{
 		Jump:          held["key:space"] || held["gamepad:A"],
 		Attack:        held["key:j"] || held["gamepad:X"],
+		Skill:         held["key:l"] || held["gamepad:Y"],
+		Menu:          held["key:enter"] || held["gamepad:Start"],
+		Confirm:       held["key:enter"] || held["gamepad:A"],
+		Cancel:        held["key:escape"] || held["gamepad:B"],
 		RemoveNearest: removeFresh,
 	}
 	switch {
@@ -148,12 +155,13 @@ func command(held map[string]bool, stickX float64, removeFresh bool) sim.Command
 		c.Move = 1
 	}
 	if c.Move == 0 {
-		if held["key:arrowleft"] {
+		if held["key:arrowleft"] || held["gamepad:Left"] {
 			c.Move--
 		}
-		if held["key:arrowright"] {
+		if held["key:arrowright"] || held["gamepad:Right"] {
 			c.Move++
 		}
+		c.Move = max(-1, min(c.Move, 1))
 	}
 	return c
 }

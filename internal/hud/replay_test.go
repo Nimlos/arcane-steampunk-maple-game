@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"arcanesteampunk/internal/level"
+	replaypkg "arcanesteampunk/internal/replay"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 )
@@ -52,9 +52,10 @@ type shot struct {
 }
 
 // replay runs scenarios/<name>.json against the expedition the way capture
-// does, as cmd/game reads the inputs: a held input acts on every tick from
-// the one after its press, and each advance steps the world once a tick. It
-// returns the world and frame at each snapshot, by name.
+// does, with the commands replay.Parse maps the inputs to, as cmd/game reads
+// them: a held input acts on every tick from the one after its press, and
+// each advance steps the world once a tick. It returns the world and frame at
+// each snapshot, by name.
 func replay(t *testing.T, name string) (scenario, map[string]shot) {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "..", "scenarios", name+".json"))
@@ -65,47 +66,26 @@ func replay(t *testing.T, name string) (scenario, map[string]shot) {
 	if err := json.Unmarshal(raw, &sc); err != nil {
 		t.Fatal(err)
 	}
+	script, err := replaypkg.Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := map[int][]string{}
+	for snap, n := range script.Snapshots {
+		at[n] = append(at[n], snap)
+	}
 	w := newWorld(t)
-	held := map[string]bool{}
-	stickX := 0.0
 	shots := map[string]shot{}
-	tick := 0
-	for _, st := range sc.Steps {
-		switch {
-		case st.Press != "":
-			held[strings.ToLower(st.Press)] = true
-		case st.Release != "":
-			delete(held, strings.ToLower(st.Release))
-		case st.Stick != nil:
-			if st.Stick.Stick == "left" {
-				stickX = st.Stick.X
-			}
-		case st.Snapshot != "":
+	for tick := 0; ; tick++ {
+		for _, snap := range at[tick] {
 			ws := *w
 			ws.Monsters = append([]sim.Monster(nil), w.Monsters...)
-			shots[st.Snapshot] = shot{Tick: tick, World: ws, Frame: Build(w)}
+			shots[snap] = shot{Tick: tick, World: ws, Frame: Build(w)}
 		}
-		for range st.Advance {
-			c := sim.Command{
-				Jump:   held["key:space"] || held["gamepad:a"],
-				Attack: held["key:j"] || held["gamepad:x"],
-			}
-			switch {
-			case stickX <= -0.3:
-				c.Move = -1
-			case stickX >= 0.3:
-				c.Move = 1
-			default:
-				if held["key:arrowleft"] {
-					c.Move--
-				}
-				if held["key:arrowright"] {
-					c.Move++
-				}
-			}
-			w.Step(c)
-			tick++
+		if tick == len(script.Commands) {
+			break
 		}
+		w.Step(script.Commands[tick])
 	}
 	return sc, shots
 }

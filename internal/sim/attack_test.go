@@ -2,6 +2,7 @@ package sim
 
 import (
 	"fmt"
+	"reflect"
 	"testing"
 
 	"arcanesteampunk/internal/level"
@@ -728,7 +729,7 @@ func TestPlayerRespawnClearsSwingAndPursuit(t *testing.T) {
 	if w.Defeats != 1 {
 		t.Fatal("the chasing monster never defeated the player")
 	}
-	if w.Player.Swing != (Swing{}) || w.AttackPhase() != AttackReady || w.Player.Facing != 1 {
+	if !reflect.DeepEqual(w.Player.Swing, Swing{}) || w.AttackPhase() != AttackReady || w.Player.Facing != 1 {
 		t.Errorf("after the respawn the swing is %+v, facing %d; want cleared, facing right", w.Player.Swing, w.Player.Facing)
 	}
 	if m.Chasing || m.HP == m.Body.MaxHP || m.HP <= 0 {

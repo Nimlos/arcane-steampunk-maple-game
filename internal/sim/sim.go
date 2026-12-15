@@ -59,8 +59,25 @@ type Command struct {
 	Jump bool
 	// Attack reports whether the attack button is down. A swing starts on any
 	// tick it is down while no swing is under way, so a tap swings once and
-	// holding it swings again on the first tick the next swing is ready.
+	// holding it swings again on the first tick the next swing is ready. A
+	// button held while the skill choice opens or closes swings only after
+	// it is let go and pressed again.
 	Attack bool
+	// Skill reports whether the skill button is down. The learned skill
+	// starts on the tick the button goes down, when no swing is under way
+	// and its cooldown is over, so each press uses it once at most. A press
+	// that comes too early does nothing, even if held. When the skill and
+	// the attack start on the same tick, the skill wins.
+	Skill bool
+	// Menu reports whether the menu button is down. Going down, it opens the
+	// skill choice when the player can choose, as World.CanChoose says.
+	Menu bool
+	// Confirm and Cancel report whether the choice's confirm and cancel
+	// buttons are down. While the choice is open, confirm going down learns
+	// the selected skill and cancel going down closes the choice. Move going
+	// left or right selects the option on that side. They do nothing while
+	// the choice is closed, except through Jump, Attack, and Move.
+	Confirm, Cancel bool
 	// RemoveNearest removes the present monster nearest the player after the
 	// monsters move, as RemoveMonster does. It is a debug key: the removal
 	// never counts as a defeat. It acts on every tick it is set.
@@ -91,6 +108,11 @@ type Player struct {
 	Facing int
 	// Swing is the player's melee swing. A respawn clears it.
 	Swing Swing
+	// Cooldown counts the ticks until the learned skill can be used again. A
+	// use sets it to the skill's cooldown; each Step first counts it down,
+	// and the skill can start on the Step that brings it to 0. A respawn
+	// keeps it.
+	Cooldown int
 }
 
 // World is the whole simulation state.
@@ -130,17 +152,32 @@ type World struct {
 	// level 1. Each shows on one Step only.
 	Earned    int
 	LeveledUp bool
+	// KilledAll lists the index in Monsters of every monster an attack
+	// defeated on the last Step, closest first; Killed is its first. A sweep
+	// can defeat several on one tick.
+	KilledAll []int
+	// Skills are the job skills' swings and cooldowns, from the tuning data.
+	Skills SkillBodies
+	// Choice is the level-1 skill choice. While it is open, the world doesn't
+	// tick.
+	Choice Choice
 
-	jumpWasDown bool
+	// prev is the command of the last Step, to tell a fresh press from a
+	// held button.
+	prev Command
+	// attackHeld reports that the attack button was down while the choice
+	// was open, and stays down: it can't swing until it goes up.
+	attackHeld bool
 }
 
 // New starts a fresh expedition: a world tuned by t on the map m, with the
 // player standing at the map's spawn at level 0 with no XP and no points, and
-// a monster at each of the map's monster markers. A respawn during the
-// expedition is not a fresh start: it keeps the player's Progress.
+// a monster at each of the map's monster markers. It has learned no skill. A
+// respawn during the expedition is not a fresh start: it keeps the player's
+// Progress, their learned skill included.
 func New(t tuning.Tuning, m *level.Map) *World {
 	w := &World{Body: NewBody(t.Player), Attack: NewAttackBody(t.Attack), Map: m, HitBy: -1, Killed: -1,
-		Progression: NewProgressBody(t.Progression)}
+		Progression: NewProgressBody(t.Progression), Skills: NewSkillBodies(t.Skills)}
 	w.Player.HP = w.Body.MaxHP
 	w.spawn()
 	w.Monsters = w.newMonsters(t.Monsters)
@@ -153,11 +190,11 @@ func (w *World) SpawnPoint() (x, y int) {
 }
 
 // spawn puts the player at the spawn, standing still, facing right, with no
-// shove and no swing. They keep their health and protection. Every monster
-// that chased them roams again.
+// shove and no swing. They keep their health, protection, and skill
+// cooldown. Every monster that chased them roams again.
 func (w *World) spawn() {
 	x, y := w.SpawnPoint()
-	w.Player = Player{X: x, Y: y, HP: w.Player.HP, Protected: w.Player.Protected, Facing: 1}
+	w.Player = Player{X: x, Y: y, HP: w.Player.HP, Protected: w.Player.Protected, Cooldown: w.Player.Cooldown, Facing: 1}
 	w.Player.Grounded = w.supported()
 	for i := range w.Monsters {
 		w.Monsters[i].Chasing = false
@@ -169,18 +206,33 @@ func (w *World) HP() (current, maximum int) {
 	return w.Player.HP, w.Body.MaxHP
 }
 
-// Step runs one tick: the player's protection and swing count down and the
-// swing takes c's attack input, the player moves, then the monsters, which
-// respawn when their time is up, then a monster is removed if c asks for it,
-// then the swing hits or misses on its impact tick, a defeat by it earns its
-// kind's XP and may reach level 1, and last a surviving monster touching the
-// player hits them.
+// Step runs one tick. While the skill choice is open, or on the tick it
+// opens, the tick goes to the choice and nothing else moves. Otherwise the
+// player's protection, skill cooldown, and swing count down and the swing
+// takes c's skill and attack input, the player moves, then the monsters,
+// which respawn when their time is up, then a monster is removed if c asks
+// for it, then the swing hits or misses on its impact tick, its defeats earn
+// their kinds' XP and may reach level 1, and last a surviving monster
+// touching the player hits them.
 func (w *World) Step(c Command) {
-	w.Killed, w.Earned, w.LeveledUp = -1, 0, false
+	w.Killed, w.KilledAll, w.Earned, w.LeveledUp = -1, nil, 0, false
+	defer func() { w.prev = c }()
+	if w.stepChoice(c) {
+		w.HitBy = -1
+		return
+	}
+	if !c.Attack {
+		w.attackHeld = false
+	}
+	attack := c.Attack && !w.attackHeld
+	skill := c.Skill && !w.prev.Skill
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
 	}
-	w.stepSwing(c)
+	if w.Player.Cooldown > 0 {
+		w.Player.Cooldown--
+	}
+	w.stepSwing(c.Move, attack, skill)
 	w.stepPlayer(c)
 	w.stepMonsters()
 	if c.RemoveNearest {
@@ -193,8 +245,7 @@ func (w *World) Step(c Command) {
 }
 
 func (w *World) stepPlayer(c Command) {
-	jumpPressed := c.Jump && !w.jumpWasDown
-	w.jumpWasDown = c.Jump
+	jumpPressed := c.Jump && !w.prev.Jump
 
 	p, b := &w.Player, w.Body
 	dx := 0

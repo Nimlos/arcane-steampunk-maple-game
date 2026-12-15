@@ -2,8 +2,9 @@ package sim
 
 import "arcanesteampunk/internal/tuning"
 
-// The points a player gets on reaching level 1, unspent until later cards let
-// them spend them.
+// The points a player gets on reaching level 1. The skill point buys Heavy
+// Strike or the sweep; the attribute points stay unspent until a later card
+// lets the player spend them.
 const (
 	// Level1SkillPoints is the skill points level 1 awards.
 	Level1SkillPoints = 1
@@ -24,6 +25,9 @@ type Progress struct {
 	// SkillPoints and AttributePoints are the unspent points the player
 	// earned. Level 1 adds Level1SkillPoints and Level1AttributePoints once.
 	SkillPoints, AttributePoints int
+	// Skill is the job skill the player learned with a skill point, or
+	// NoSkill. A player learns one skill at most on an expedition.
+	Skill Skill
 }
 
 // ProgressBody is how the player levels up, made from the tuning data.

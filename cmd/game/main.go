@@ -5,6 +5,13 @@
 // starting melee attack. Tap it for one swing, or hold it to swing again as
 // soon as the next swing is ready.
 //
+// At level 1 the strip's right third offers the skill point: Enter or Start
+// opens a choice between Heavy Strike and the sweep, which pauses the world.
+// Left and right select, Enter or the A button learns the selected skill, and
+// Escape or the B button closes the choice with the point unspent. The
+// learned skill then takes that slot, with its availability: L on the
+// keyboard, or the top face button on a gamepad, uses it once per press.
+//
 // The K key is a debug key: it removes the monster nearest the player, which
 // comes back at its marker after its kind's respawn delay.
 //
@@ -67,6 +74,16 @@ var (
 	swingColor  = color.RGBA{R: 120, G: 170, B: 210, A: 255}
 	impactColor = color.RGBA{R: 230, G: 240, B: 255, A: 255}
 	missColor   = color.Gray{Y: 200}
+	// A skill's swing is outlined in brass, so it reads apart from a basic
+	// swing.
+	skillSwingColor = color.RGBA{R: 210, G: 170, B: 80, A: 255}
+	// The skill slot's text dims while the skill can't be used.
+	dimTextColor = color.Gray{Y: 110}
+	// The skill choice: the panel, an option's box, and the selected one.
+	panelColor    = color.Gray{Y: 16}
+	optionColor   = color.Gray{Y: 90}
+	selectedColor = color.RGBA{R: 230, G: 196, B: 80, A: 255}
+	selectedFill  = color.RGBA{R: 60, G: 50, B: 24, A: 255}
 	// The HUD strip and the health bars.
 	stripColor     = color.Gray{Y: 24}
 	stripEdgeColor = color.Gray{Y: 150}
@@ -97,6 +114,23 @@ const attackKey = ebiten.KeyJ
 // attackButton swings the melee attack on a gamepad: the left face button.
 const attackButton = ebiten.StandardGamepadButtonRightLeft
 
+// skillKey and skillButton use the learned skill: L, and the top face button
+// (Y on a standard layout).
+const (
+	skillKey    = ebiten.KeyL
+	skillButton = ebiten.StandardGamepadButtonRightTop
+)
+
+// The skill choice's buttons: Enter or Start opens it, Enter or the bottom
+// face button (A) confirms, and Escape or the right face button (B) cancels.
+const (
+	menuKey       = ebiten.KeyEnter
+	menuButton    = ebiten.StandardGamepadButtonCenterRight
+	confirmButton = ebiten.StandardGamepadButtonRightBottom
+	cancelKey     = ebiten.KeyEscape
+	cancelButton  = ebiten.StandardGamepadButtonRightRight
+)
+
 // debugRemoveKey removes the monster nearest the player.
 const debugRemoveKey = ebiten.KeyK
 
@@ -114,18 +148,34 @@ func (g *game) Update() error {
 // readCommand reads the devices. A tilted stick wins over the arrow keys.
 func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 	// A press shorter than a tick shows only as just pressed.
+	key := func(k ebiten.Key) bool { return ebiten.IsKeyPressed(k) || inpututil.IsKeyJustPressed(k) }
 	c := sim.Command{
-		Jump:          ebiten.IsKeyPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeySpace),
-		Attack:        ebiten.IsKeyPressed(attackKey) || inpututil.IsKeyJustPressed(attackKey),
+		Jump:          key(ebiten.KeySpace),
+		Attack:        key(attackKey),
+		Skill:         key(skillKey),
+		Menu:          key(menuKey),
+		Confirm:       key(menuKey),
+		Cancel:        key(cancelKey),
 		RemoveNearest: inpututil.IsKeyJustPressed(debugRemoveKey),
 	}
+	dpad := 0
 	for _, id := range gamepads {
-		if ebiten.IsStandardGamepadButtonPressed(id, ebiten.StandardGamepadButtonRightBottom) {
+		button := func(b ebiten.StandardGamepadButton) bool {
+			return ebiten.IsStandardGamepadButtonPressed(id, b) || inpututil.IsStandardGamepadButtonJustPressed(id, b)
+		}
+		if ebiten.IsStandardGamepadButtonPressed(id, confirmButton) {
 			c.Jump = true
 		}
-		if ebiten.IsStandardGamepadButtonPressed(id, attackButton) ||
-			inpututil.IsStandardGamepadButtonJustPressed(id, attackButton) {
-			c.Attack = true
+		c.Attack = c.Attack || button(attackButton)
+		c.Skill = c.Skill || button(skillButton)
+		c.Menu = c.Menu || button(menuButton)
+		c.Confirm = c.Confirm || button(confirmButton)
+		c.Cancel = c.Cancel || button(cancelButton)
+		if button(ebiten.StandardGamepadButtonLeftLeft) {
+			dpad--
+		}
+		if button(ebiten.StandardGamepadButtonLeftRight) {
+			dpad++
 		}
 		switch x := ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal); {
 		case x <= -stickDeadZone:
@@ -136,11 +186,12 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 	}
 	if c.Move == 0 {
 		if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) {
-			c.Move--
+			dpad--
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyArrowRight) {
-			c.Move++
+			dpad++
 		}
+		c.Move = max(-1, min(dpad, 1))
 	}
 	return c
 }
@@ -152,6 +203,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 	drawWorld(world, g.world, f)
 	drawFeedback(world, f)
 	drawProgress(world, g.world.Progress, g.world.Progression)
+	drawChoice(world, f.Choice)
 	drawStrip(screen.SubImage(hud.Strip).(*ebiten.Image), f)
 }
 
@@ -214,25 +266,34 @@ func drawFeedback(dst *ebiten.Image, f hud.Frame) {
 	// its impact tick.
 	if !c.Box.Empty() {
 		sc := color.Color(swingColor)
+		if c.Skill != sim.NoSkill {
+			sc = skillSwingColor
+		}
 		if c.Phase == sim.AttackImpact {
 			sc = impactColor
 		}
 		outline(dst, c.Box, sc)
+		if c.Skill != sim.NoSkill {
+			// A skill's box has a second outline inside the first.
+			outline(dst, c.Box.Inset(2), sc)
+		}
 	}
 	switch c.Result {
 	case hud.HitCue:
-		// A hit is a solid burst at the monster; a killing blow adds a
-		// square ring where it fell.
-		at := c.At
-		fillRect(dst, image.Rect(at.X-7, at.Y-1, at.X+8, at.Y+2), impactColor)
-		fillRect(dst, image.Rect(at.X-1, at.Y-7, at.X+2, at.Y+8), impactColor)
-		for d := 2; d <= 5; d++ {
-			for _, q := range [][2]int{{d, d}, {-d, d}, {d, -d}, {-d, -d}} {
-				fillRect(dst, image.Rect(at.X+q[0], at.Y+q[1], at.X+q[0]+1, at.Y+q[1]+1), impactColor)
+		// A hit is a solid burst at each monster it hit; a killing blow adds
+		// a square ring where it fell.
+		for _, tg := range c.Targets {
+			at := tg.At
+			fillRect(dst, image.Rect(at.X-7, at.Y-1, at.X+8, at.Y+2), impactColor)
+			fillRect(dst, image.Rect(at.X-1, at.Y-7, at.X+2, at.Y+8), impactColor)
+			for d := 2; d <= 5; d++ {
+				for _, q := range [][2]int{{d, d}, {-d, d}, {d, -d}, {-d, -d}} {
+					fillRect(dst, image.Rect(at.X+q[0], at.Y+q[1], at.X+q[0]+1, at.Y+q[1]+1), impactColor)
+				}
 			}
-		}
-		if c.Killed {
-			outline(dst, image.Rect(at.X-11, at.Y-11, at.X+12, at.Y+12), impactColor)
+			if tg.Killed {
+				outline(dst, image.Rect(at.X-11, at.Y-11, at.X+12, at.Y+12), impactColor)
+			}
 		}
 	case hud.MissCue:
 		// A miss is hollow: three thin dashes trailing back from the front
@@ -247,8 +308,8 @@ func drawFeedback(dst *ebiten.Image, f hud.Frame) {
 	}
 }
 
-// drawStrip draws the HUD strip into dst: the player's health on the left
-// and the basic attack's prompt in the center.
+// drawStrip draws the HUD strip into dst: the player's health on the left,
+// the basic attack's prompt in the center, and the skill slot on the right.
 func drawStrip(dst *ebiten.Image, f hud.Frame) {
 	dst.Fill(stripColor)
 	s := hud.Strip
@@ -262,6 +323,70 @@ func drawStrip(dst *ebiten.Image, f hud.Frame) {
 	outline(dst, hud.PromptButton, stripEdgeColor)
 	ebitenutil.DebugPrintAt(dst, hud.PromptButtonLabel, hud.PromptButton.Min.X+4, hud.PromptAt.Y)
 	ebitenutil.DebugPrintAt(dst, hud.PromptKeyLabel, hud.PromptKeyAt.X, hud.PromptKeyAt.Y)
+
+	if p := f.Skill; p != nil {
+		drawPrompt(dst, p)
+	}
+}
+
+// drawPrompt draws a prompt of the skill slot: dim while its action can't be
+// used, which its status says.
+func drawPrompt(dst *ebiten.Image, p *hud.Prompt) {
+	text := func(s string, at image.Point) {
+		if p.Ready {
+			ebitenutil.DebugPrintAt(dst, s, at.X, at.Y)
+			return
+		}
+		printDim(dst, s, at)
+	}
+	text(p.Label, p.LabelAt)
+	edge := color.Color(stripEdgeColor)
+	if !p.Ready {
+		edge = dimTextColor
+	}
+	outline(dst, p.ButtonBox, edge)
+	text(p.Button, p.ButtonAt)
+	text(p.Key, p.KeyAt)
+	if p.Status != "" {
+		text(p.Status, p.StatusAt)
+	}
+}
+
+// printDim draws debug text at at in dimTextColor.
+func printDim(dst *ebiten.Image, s string, at image.Point) {
+	r := hud.TextRect(at, s)
+	img := ebiten.NewImage(r.Dx(), r.Dy())
+	defer img.Deallocate()
+	ebitenutil.DebugPrint(img, s)
+	op := &ebiten.DrawImageOptions{}
+	op.ColorScale.ScaleWithColor(dimTextColor)
+	op.GeoM.Translate(float64(at.X), float64(at.Y))
+	dst.DrawImage(img, op)
+}
+
+// drawChoice draws the open skill choice into dst, the world viewport: a
+// dark panel with the title, the two options with their effects, the
+// selected one outlined and filled in brass, and the buttons' hint.
+func drawChoice(dst *ebiten.Image, p *hud.ChoicePanel) {
+	if p == nil {
+		return
+	}
+	fillRect(dst, p.Rect, panelColor)
+	outline(dst, p.Rect, stripEdgeColor)
+	ebitenutil.DebugPrintAt(dst, p.Title, p.TitleAt.X, p.TitleAt.Y)
+	for _, o := range p.Options {
+		if o.Selected {
+			fillRect(dst, o.Rect, selectedFill)
+			outline(dst, o.Rect, selectedColor)
+			outline(dst, o.Rect.Inset(1), selectedColor)
+		} else {
+			outline(dst, o.Rect, optionColor)
+		}
+		for k, line := range o.Lines {
+			ebitenutil.DebugPrintAt(dst, line, o.LinesAt.X, o.LinesAt.Y+k*hud.GlyphH)
+		}
+	}
+	ebitenutil.DebugPrintAt(dst, p.Hint, p.HintAt.X, p.HintAt.Y)
 }
 
 // drawBar draws a health bar: a dark border, an empty inside, and the health

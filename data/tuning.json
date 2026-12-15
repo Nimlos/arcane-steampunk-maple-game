@@ -43,5 +43,23 @@
   },
   "progression": {
     "level_1_xp": 30
+  },
+  "skills": {
+    "heavy_strike": {
+      "reach_px": 24,
+      "impact_ticks": 8,
+      "hit_recovery_ticks": 24,
+      "miss_recovery_ticks": 21,
+      "damage": 20,
+      "cooldown_ticks": 120
+    },
+    "sweep": {
+      "reach_px": 48,
+      "impact_ticks": 8,
+      "hit_recovery_ticks": 24,
+      "miss_recovery_ticks": 21,
+      "damage": 10,
+      "cooldown_ticks": 120
+    }
   }
 }

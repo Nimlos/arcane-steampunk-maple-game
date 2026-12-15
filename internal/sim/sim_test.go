@@ -151,7 +151,10 @@ const customMonsters = `"attack": {"reach_px": 15, "impact_ticks": 4, "hit_recov
 	"monsters": {
 	"ordinary": {"width_px": 10, "height_px": 8, "walk_speed": 100, "turn_pause_ticks": 5, "respawn_ticks": 50, "contact_damage": 3, "hp": 14, "chase_speed": 150, "xp": 6},
 	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70, "contact_damage": 4, "hp": 35, "chase_speed": 250, "xp": 9}},
-	"progression": {"level_1_xp": 12}`
+	"progression": {"level_1_xp": 12},
+	"skills": {
+	"heavy_strike": {"reach_px": 13, "impact_ticks": 5, "hit_recovery_ticks": 11, "miss_recovery_ticks": 9, "damage": 17, "cooldown_ticks": 90},
+	"sweep": {"reach_px": 33, "impact_ticks": 6, "hit_recovery_ticks": 14, "miss_recovery_ticks": 13, "damage": 5, "cooldown_ticks": 70}}`
 
 // TestPlayableUsesTuningFromJSON checks that every value the simulation moves
 // the player with comes from the tuning JSON.
@@ -205,5 +208,12 @@ func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	}
 	if w.Progression.Level1XP != 12 {
 		t.Errorf("level 1 needs %d XP, want the tuned 12", w.Progression.Level1XP)
+	}
+	// So do the skills' damage, reach, timing, and cooldown.
+	if want := (SkillBodies{
+		HeavyStrike: SkillBody{AttackBody{Reach: 13 * Unit, Impact: 5, HitRecovery: 11, MissRecovery: 9, Damage: 17}, 90},
+		Sweep:       SkillBody{AttackBody{Reach: 33 * Unit, Impact: 6, HitRecovery: 14, MissRecovery: 13, Damage: 5}, 70},
+	}); w.Skills != want {
+		t.Errorf("skills are %+v, want %+v", w.Skills, want)
 	}
 }

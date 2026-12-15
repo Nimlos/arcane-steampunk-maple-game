@@ -161,11 +161,14 @@ func TestExpeditionCanBeCrossed(t *testing.T) {
 	t.Fatalf("never reached the spring; the player is at %+v", w.Player)
 }
 
-// TestExpeditionScenarioTiming replays scenarios/expedition-crossing.json: it
-// rests 30 ticks, holds right, and taps jump on ticks 113 and 217 of the walk.
-// The yard's first monster hits the player on walk tick 92, and its shove
-// slows the walk to the crates.
-// The snapshots fall on walk ticks 270 (on the pipe) and 490 (at the spring).
+// TestExpeditionScenarioTiming keeps its own walk across the expedition, with
+// no attack and no skill choice: it rests 30 ticks, holds right, and taps jump
+// on ticks 113 and 217 of the walk. The yard's first monster hits the player on
+// walk tick 92, and its shove slows the walk to the crates. It checks that the
+// player stands on the pipe on walk tick 270 and at the spring on walk tick
+// 490. No scenario replays this walk any more: card #3's crossing scenario was
+// retired, and scenarios/skill-sweep-spring.json crosses the same map with its
+// own timing, after the level-1 fights in the yard.
 func TestExpeditionScenarioTiming(t *testing.T) {
 	w := newWorld(t)
 	for range 30 {
