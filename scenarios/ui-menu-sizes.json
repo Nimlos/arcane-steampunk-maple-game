@@ -274,6 +274,159 @@
     },
     {
       "snapshot": "fresh-jump"
+    },
+    {
+      "press": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "brass-meters"
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 70
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "brass-scrolled"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "brass-empty"
     }
   ]
 }

@@ -58,3 +58,12 @@ Keep them outside the production asset pipeline and [art lock](../art/style-guid
 Production UI should draw from game state, original deterministic assets and
 licensed fonts. The flattened artwork, browser fonts and simulated state are
 specific to these studies.
+
+## Shared brass parts in the game
+
+`internal/uiparts` cuts the panel frame, scrollbar track, both thumbs and the six
+HP/MP globes from the approved [brass UI study](../art/studies/brass-ui/README.md)
+and the menu draws them unscaled. Rows keep the 18-pixel focus style (plum fill,
+double gold outline), because the study's 36-pixel row cannot stretch vertically.
+Globes show three levels only: empty at zero, full at the maximum, half between.
+The Character tab's Meters category shows all six. The HUD strip is unchanged.

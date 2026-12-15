@@ -2,12 +2,14 @@ package main
 
 import (
 	"image/color"
+	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/uiparts"
 )
 
 // The menu's buttons. Tab or Back opens and closes it; the arrows, the d-pad
@@ -21,19 +23,6 @@ const (
 	prevTabButton    = ebiten.StandardGamepadButtonFrontTopLeft
 	nextTabButton    = ebiten.StandardGamepadButtonFrontTopRight
 )
-
-// menuColors are the menu's colours by role, from the UI style guide.
-var menuColors = map[menu.Role]color.RGBA{
-	menu.RolePanel:     {0x10, 0x10, 0x29, 0xff},
-	menu.RoleEdge:      {0xb0, 0x8a, 0x4a, 0xff},
-	menu.RoleText:      {0xff, 0xf1, 0xd2, 0xff},
-	menu.RoleSecondary: {0xcc, 0xbe, 0xdf, 0xff},
-	menu.RoleGold:      {0xff, 0xda, 0x87, 0xff},
-	menu.RolePlum:      {0x49, 0x30, 0x4b, 0xff},
-	menu.RoleMint:      {0x84, 0xe7, 0xd0, 0xff},
-	menu.RoleTrack:     {0x26, 0x24, 0x3f, 0xff},
-	menu.RoleGrey:      {0x7a, 0x76, 0x88, 0xff},
-}
 
 // readMenu reads the menu's buttons from the devices.
 func readMenu(gamepads []ebiten.GamepadID) menu.Buttons {
@@ -86,10 +75,35 @@ func printColor(dst *ebiten.Image, s string, x, y int, c color.Color) {
 	dst.DrawImage(img, op)
 }
 
+// brassSheet is the shared brass interface sheet, loaded on first use.
+var brassSheet *ebiten.Image
+
+// brass returns the shared brass interface sheet.
+func brass() *ebiten.Image {
+	if brassSheet == nil {
+		img, err := uiparts.Sheet()
+		if err != nil {
+			log.Fatalf("brass interface sheet: %v", err)
+		}
+		brassSheet = ebiten.NewImageFromImage(img)
+	}
+	return brassSheet
+}
+
+// drawPieces draws the pieces of the brass sheet, each unscaled.
+func drawPieces(dst *ebiten.Image, ps []uiparts.Piece) {
+	sheet := brass()
+	for _, p := range ps {
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(float64(p.Dst.Min.X), float64(p.Dst.Min.Y))
+		dst.DrawImage(sheet.SubImage(p.Src).(*ebiten.Image), op)
+	}
+}
+
 // drawMenu draws the open menu over the whole picture.
 func drawMenu(dst *ebiten.Image, m *menu.Menu) {
 	for _, op := range menu.Layout(m).Ops {
-		c := menuColors[op.Role]
+		c := menu.Palette[op.Role]
 		switch op.Kind {
 		case menu.OpFill:
 			fillRect(dst, op.Rect, c)
@@ -97,6 +111,14 @@ func drawMenu(dst *ebiten.Image, m *menu.Menu) {
 			outline(dst, op.Rect, c)
 		case menu.OpText:
 			printColor(dst, op.Text, op.At.X, op.At.Y, c)
+		case menu.OpPanel:
+			drawPieces(dst, uiparts.Panel(op.Rect))
+		case menu.OpTrack:
+			drawPieces(dst, uiparts.Track(op.Rect))
+		case menu.OpThumb:
+			drawPieces(dst, uiparts.Thumb(op.Rect, op.Role == menu.RoleGold))
+		case menu.OpMeter:
+			drawPieces(dst, []uiparts.Piece{uiparts.Globe(op.Meter, op.Level, op.At)})
 		}
 	}
 }

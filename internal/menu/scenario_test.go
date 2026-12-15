@@ -195,11 +195,11 @@ func TestListsScenario(t *testing.T) {
 	if f := s["empty"].Frame; !f.Empty || f.Scrollbar.Active || s["empty"].Menu.Category() != catQuest {
 		t.Errorf("empty: empty %v, active %v", f.Empty, f.Scrollbar.Active)
 	}
-	if f := s["overflow-top"].Frame; !f.Scrollbar.Active || f.Scrollbar.Thumb.Min.Y != Track.Min.Y {
+	if f := s["overflow-top"].Frame; !f.Scrollbar.Active || f.Scrollbar.Thumb.Min.Y != Track.Inset(1).Min.Y {
 		t.Errorf("overflow-top: scrollbar %+v, want gold at the top", f.Scrollbar)
 	}
 	os := s["overflow-scrolled"]
-	if !os.Frame.Scrollbar.Active || os.Place.Scroll == 0 || os.Frame.Scrollbar.Thumb.Min.Y == Track.Min.Y {
+	if !os.Frame.Scrollbar.Active || os.Place.Scroll == 0 || os.Frame.Scrollbar.Thumb.Min.Y == Track.Inset(1).Min.Y {
 		t.Errorf("overflow-scrolled: place %+v scrollbar %+v, want it scrolled", os.Place, os.Frame.Scrollbar)
 	}
 	if g := s["gear-selected"].Place; g.Selected != 3 {
@@ -257,5 +257,27 @@ func TestSizesScenario(t *testing.T) {
 	}
 	if p := s["fresh-jump"].Player; p.Grounded || p.Y >= start.Y {
 		t.Errorf("fresh-jump: player at y %d grounded %v, want a jump after A is pressed again", p.Y, p.Grounded)
+	}
+}
+
+// Criteria 1 and 2, through the brass-* snapshots that end scenarios/ui-menu-
+// navigation.json (native), -lists.json (2x) and -sizes.json (3x): both meter
+// frames at three fill levels, then a scrolled list and an empty one in the
+// brass panels.
+func TestBrassSnapshots(t *testing.T) {
+	for name, screen := range map[string][2]int{"navigation": {640, 360}, "lists": {1280, 720}, "sizes": {1920, 1080}} {
+		got, s := replayScenario(t, "ui-menu-"+name)
+		if got != screen {
+			t.Errorf("%s: screen %v, want %v", name, got, screen)
+		}
+		if m := s["brass-meters"]; !m.Menu.Open || m.Frame.Tab != "Character" || len(m.Frame.Meters) != 6 {
+			t.Errorf("%s brass-meters: tab %q, %d globes", name, m.Frame.Tab, len(m.Frame.Meters))
+		}
+		if f := s["brass-scrolled"].Frame; f.Tab != "Inventory" || !f.Scrollbar.Active || f.Scrollbar.Thumb.Min.Y == Track.Inset(1).Min.Y {
+			t.Errorf("%s brass-scrolled: %q %+v, want a gold thumb below the top", name, f.Tab, f.Scrollbar)
+		}
+		if f := s["brass-empty"].Frame; !f.Empty || f.Scrollbar.Active {
+			t.Errorf("%s brass-empty: empty %v active %v", name, f.Empty, f.Scrollbar.Active)
+		}
 	}
 }
