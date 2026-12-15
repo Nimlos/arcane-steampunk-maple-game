@@ -1,0 +1,221 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Social · Menu study 02</title>
+<style>
+*{box-sizing:border-box}body{background:#121220;color:#fcefd6;max-width:1530px;margin:2vw auto;padding:0 3vw;font:15px/1.5 system-ui}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}small{color:#ebbf7d;letter-spacing:.18em;font-weight:650}h1{font:34px Georgia;margin:0}button{background:#292638;color:inherit;font:inherit;border:1px solid #554960;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}main{overflow:auto}canvas{display:block;width:100%;margin:auto}canvas.native{width:640px;height:360px}p{color:#cdbfd1}kbd{padding:1px 5px;border:1px solid #706077;border-radius:4px}#msg{color:#f7ce8c}
+</style>
+<header><div><small>CAELBRIDGE &nbsp; / &nbsp; MENU STUDY 02</small><h1>Social</h1></div><nav><button id="switch"></button><button id="view"></button><button id="native" aria-pressed="false">640 × 360</button><button id="reset">Reset</button></nav></header>
+<main><canvas width="1672" height="941" aria-label="Social and presence settings"></canvas></main><style>
+dialog{width:min(440px,93vw);box-sizing:border-box;background:linear-gradient(160deg,#2c1e40,#101029 72%);color:#fff1d2;border:2px solid #e5ab54;border-radius:14px;padding:22px;box-shadow:inset 0 0 0 4px #21142c,inset 0 0 0 5px #845936,0 16px 70px #080718aa}dialog::backdrop{background:#080617b5}dialog h2{margin:0 0 12px;color:#ffda87;font: bold 23px Georgia}dialog p{margin:8px 0;font-size:14px}dialog input{width:100%;min-width:0;background:#100e25;color:#ffe9bb;border:1px solid #a4774d;border-radius:6px;padding:9px;font:inherit}dialog form,dialog section{display:flex;align-items:center;gap:8px;margin:10px 0}dialog section{justify-content:space-between}dialog button{white-space:nowrap}dialog button:focus-visible,dialog input:focus{outline:2px solid #ffcf6a}dialog #answer{color:#84e7d0}dialog button.primary{background:#543049;border-color:#ffc363;color:#ffe3a2}dialog hr{border:none;border-top:1px solid #805632;margin:16px 0}dialog [hidden]{display:none}
+</style>
+<dialog id="friends" aria-labelledby="addtitle">
+<h2 id="addtitle">Add friend</h2>
+<label for="who">Account handle or exact character name</label>
+<form id="search"><input id="who" placeholder="@Lantern or Sora" maxlength="32" autocomplete="off" autofocus><button class="primary">Search</button></form>
+<p>Friend requests apply to the whole account.</p>
+<p id="answer" aria-live="polite"></p>
+<button hidden id="send" class="primary">Send friend request</button>
+<hr><strong>Sent requests</strong><div id="sent"></div>
+<section><button id="leave">Back</button><span>Esc</span></section>
+</dialog>
+<p id="msg"></p><p>Q / E changes tabs. ↑ ↓ selects an entry. X opens presence settings. In Friends, Y adds a friend. Try Sora or @Lantern. All players and interactions are simulated locally. Only Social is interactive.</p><script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),art=new Image(),hud=new Image();
+function box(x,y,w,h,fill='#11112a',line='#dfa751',r=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(line){c.lineWidth=1;c.strokeStyle=line;c.stroke()}}
+function word(s,x,y,size=12,col='#fff1d2',align='left'){c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.font='bold '+size+'px Georgia, serif';c.fillText(s,x,y)}
+function hit(x,y,w,h,fn){hits.push({x,y,w,h,fn})}
+function target(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*360/r.height;return hits.slice().reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)}
+cv.onclick=e=>target(e)?.fn();cv.onmousemove=e=>cv.style.cursor=target(e)?'pointer':'default';
+$('#native').onclick=()=>{native=!native;cv.width=native?640:1672;cv.height=native?360:941;cv.classList.toggle('native',native);$('#native').setAttribute('aria-pressed',String(native));draw()};
+function panel(x,w){
+ let g=c.createLinearGradient(0,35,0,312);g.addColorStop(0,'#2c1e40');g.addColorStop(.55,'#171530');g.addColorStop(1,'#0e0e24');
+ box(x,34,w,280,g,'#f1ae4e',11);box(x+3,37,w-6,274,'#0000','#835739',9);
+ for(const a of [x+9,x+w-9])for(const b of [44,304])word('✦',a,b,11,gold,'center')
+}
+function btn(x,y,w,h,title,fn,on=false,sz=12){
+ box(x,y,w,h,on?'#56314a':'#17152e',on?gold:fn?'#916141':'#494159',5);
+ word(title,x+w/2,y+h/2,sz,fn?on?gold:'#fff1d2':'#a595b2','center');if(fn)hit(x,y,w,h,fn)
+}
+function rule(x,y,w){box(x,y,w,.7,'#986239',null);word('◆',x+w/2,y,7,gold,'center')}
+art.src='images/character.png';
+const offsets=Array.from({length:5},()=>0),rows=()=>5,topY=87,rail=211;
+const total=()=>list().length,limit=()=>Math.max(0,total()-rows());
+const thumb=()=>rail*rows()/Math.max(rows(),total()),startY=()=>topY+offsets[job]*rail/Math.max(1,total());
+let grab=null;
+function scrollList(n){
+ const first=Math.max(0,Math.min(limit(),n));
+ if(first===offsets[job])return;
+ offsets[job]=first;
+ select(Math.max(first,Math.min(first+rows()-1,sel[job])))
+}
+function scrollbar(){
+ const on=limit()>0,y=startY();
+ box(356,topY,7,rail,'#0c0b1c',on?'#99693c':'#494759',3);
+ box(357,y+1,5,thumb()-2,on?'#edb75d':'#595769',null,2);
+ for(let i=-1;i<=1;i++)box(358,y+thumb()/2+3*i,3,1,on?'#835434':'#373543',null,0);
+ if(on)hit(352,topY,15,rail,()=>{})
+}
+function pointer(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*360/r.height]}
+cv.onwheel=e=>{
+ const [x,y]=pointer(e);
+ if(mode!=='main'||!limit()||x<160||x>374||y<80||y>310||!e.deltaY)return;
+ e.preventDefault();scrollList(offsets[job]+Math.sign(e.deltaY))
+};
+cv.onpointerdown=e=>{
+ const [x,y]=pointer(e);
+ if(mode!=='main'||!limit()||x<352||x>367||y<topY||y>topY+rail)return;
+ if(y<startY()||y>startY()+thumb())return scrollList(offsets[job]+(y<startY()?-1:1));
+ grab=y-startY();cv.setPointerCapture(e.pointerId)
+};
+cv.onpointermove=e=>{if(grab!==null&&mode==='main')scrollList(Math.round((pointer(e)[1]-topY-grab)*total()/rail))};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=()=>{grab=null};
+const gold='#ffda87',dim='#ccbedf',mint='#84e7d0',ink='#101029',tabs=['Friends','Party','Party Finder','Guild','Blocked'];
+const chars=[['Liora','Vanguard',12,'Reedbank Trail'],['Ren','Beginner',4,'Central Station']];
+const people=[
+ ['Starling','Mira','Aethermancer',15,'Glasswater Landing','Officer'],
+ ['Oaklight','Bram','Vanguard',13,'Reedbank Trail','Member'],
+ ['Copperfin','Nell','Machinist',22,'The Brassworks','Guild leader'],
+ ['Hearth','Tove','Marksman',18,'Founders’ Plaza','Member'],
+ ['Skyglass','Ari','Shadowblade',14,'Merchant Row','Member'],
+ ['Evensong'],['Canary'],['Greywake'],['Foxglove']
+];
+const hunts=[['Reedbank patrol','Hunting   ·   Lv. 1–5','Reedbank Trail','Dewclaws on the lower bank.','2 members'],['Moth survey','Questing   ·   Lv. 3–6','Reedbank Trail','Explore the floating islands.','3 members'],['Ferry crew','Exploration   ·   All levels','Glasswater Landing','Meet by the water.','2 members']];
+let ready=false,hits=[],native=false,job,sel,offline,hero,hidden,blocked,mode,notice,invitations,requests,main,extra;
+const quiet=()=>offline||hidden[hero],self=()=>['Kestrel',...chars[hero],'Member'];
+function reset(){pending.clear();hero=job=0;sel=tabs.map(()=>0);offsets.fill(0);offline=false;hidden=[false,false];blocked=new Set(['Foxglove']);invitations=new Set();requests=new Set();mode='main';notice='';draw()}
+function list(){
+ const ok=a=>!blocked.has(a[0]);
+ return [people.slice(0,8).filter(ok),[self(),people[1]].filter(ok),hunts,[people[2],people[0],self(),people[1],people[3],people[4]].filter(ok),people.filter(a=>!ok(a))][job]
+}
+function change(i){job=(i+5)%5;notice='';draw()}
+function select(i){const n=total();if(n)sel[job]=(i+n)%n;notice='';draw()}
+function presence(){offline=!offline;notice='';draw()}
+function conceal(){hidden[hero]=!hidden[hero];notice='';draw()}
+function view(){mode=mode==='main'?'view':'main';draw()}
+function swap(){hero=1-hero;notice='';draw()}
+function message(s){notice=s;draw()}
+function invite(id){invitations.add(id);message('Sample invitation pending for '+id+'.')}
+function block(id){if(blocked.has(id))blocked.delete(id);else{blocked.add(id);invitations.delete(id)}notice=id+(blocked.has(id)?' blocked':' unblocked')+' across the account.';draw()}
+function seal(x,y,id){
+ const colors=['#73eadb','#ffb46e','#fc96cc','#9fbeff','#c6a4ff'],h=colors[id%5];
+ c.save();c.translate(x,y);c.rotate(Math.PI/4);box(-10,-10,20,20,'#30213c',h,4);c.restore();
+ word(['✧','◆','✦','❖','✶'][id%5],x,y,15,h,'center')
+}
+function draw(){
+ if(!ready)return;hits=[];main=extra=null;
+ c.setTransform(cv.width/640,0,0,cv.height/360,0,0);c.drawImage(art,0,0,640,360);
+ box(36,1,503,29,'#121026',null,0);
+ ['Character','Inventory','Skills','Journal','Map','Professions','Social'].forEach((v,j)=>{
+ let x=[83,167,241,300,357,432,511][j];word(v,x,12,13,j===6?gold:'#fff1d2','center');if(j<6)word('│',[126,210,270,331,385,478][j],12,12,dim,'center')});
+ box(487,23,48,1,gold,null);word('✦',511,24,12,gold,'center');
+ box(0,31,640,287,'#09091c',null,0);panel(4,148);panel(157,219);panel(381,255);
+ const ch=chars[hero],status=offline?'Appear offline':hidden[hero]?'Character hidden':'Online';
+ word(ch[0],78,57,17,gold,'center');word('@Kestrel',78,77,11,dim,'center');
+ btn(15,92,126,25,status,presence,false,12);word(quiet()?'○':'●',27,105,10,quiet()?dim:mint,'center');
+ rule(18,129,119);
+ tabs.forEach((v,j)=>btn(16,141+j*32,124,27,v,()=>change(j),j===job,13));
+ const a=list(),n=a.length,i=sel[job]=Math.min(sel[job],Math.max(0,n-1)),p=a[i];
+ word(tabs[job],172,57,16,gold);if(job===0)word(a.filter(z=>z[1]).length+' online',173,71,9,mint);
+ if(job===0)btn(255,45,108,25,"+ Add friend",addFriend,true,12);else word(job===0?a.filter(z=>z[1]).length+' online':job===3?'Dawn Chorus':n+' total',359,58,11,mint,'right');rule(172,77,187);
+ const first=offsets[job]=Math.max(0,i-4,Math.min(i,offsets[job],limit()));
+ scrollbar();
+ a.slice(first,first+5).forEach((v,k)=>{
+ const y=87+43*k,current=k+first,online=job!==4&&!!v[1],title=job===2?v[0]:online?v[1]:'@'+v[0];
+ box(170,y,181,39,i===current?'#50304a':ink,i===current?gold:'#51405c',5);
+ seal(190,y+19,current);
+ word(title,211,y+12,13,i===current?gold:'#fff1d2');
+ word(job===2?v[1]:job===4?'Blocked':job===3?v[5]:online?'@'+v[0]:'Offline',211,y+27,10.5,dim);
+ if(online&&job!==2)word('Lv. '+v[3],343,y+20,11,mint,'right');
+ hit(170,y,181,39,()=>select(current))
+ });
+ if(!n)word('No blocked accounts',259,173,13,dim,'center');
+ const member=p&&p[0]==='Kestrel';
+ const title=!p?'Blocked accounts':job===2?p[0]:job===4||!p[1]?'@'+p[0]:p[1];
+ word(title,399,61,17,gold);
+ word(!p?'':job===2?p[4]:job===4?'Blocked':p[1]?'@'+p[0]:'Offline',618,63,11,dim,'right');rule(397,82,222);
+ let label='',secondary='';
+ if(job===2){
+ word(p[1],399,107,13,mint);word(p[2],399,137,14);word(p[3],399,164,12,dim);
+ label=requests.has(i)?'Withdraw request':'Request to join';main=()=>{requests.has(i)?requests.delete(i):requests.add(i);draw()};
+ }else if(job===4){
+ word('Account-wide block list',399,111,14,mint);word('Covers all characters.',399,140,12,dim);
+ if(p){label='Unblock account';main=()=>block(p[0])}
+ }else{
+ if(p[1]){
+ word(p[2]+'   ·   Level '+p[3],399,106,13,mint);word(p[4],399,131,13);
+ if(job===3){word('Guild notice',399,163,12,gold);word('Ferry meetup at sunset.',399,184,12,dim);word(p[5],399,213,12,mint)}
+ if(job===1){word(member?'Party leader':'Party member',399,163,13,gold);word('Equal XP split   ·   Party bonus',399,189,12,dim);word('Coins shared equally',399,211,12,dim)}
+ if(job===0){word('Account friend',399,168,12,gold);word('Shared across your characters.',399,191,12,dim)}
+ if(!member&&job!==1){const sent=invitations.has(p[0]),same=p===people[1];label=same?'Already in party':sent?'Invitation pending':'Invite to party';if(!sent&&!same)main=()=>invite(p[0])}
+ }else{word('Account friend',399,111,14,mint);word('No character details available.',399,141,12,dim)}
+ if(job===0){secondary='Block account';extra=()=>block(p[0])}
+ if(member||job===1){label='Presence preview';main=view}
+ }
+ if(label)btn(398,secondary?232:260,221,28,label,main,!!main);
+ if(secondary)btn(398,267,221,27,secondary,extra);
+ let menu=[['Q / E','Tab',()=>change(job+1)],['↑ ↓','Select',()=>select(i+1)],['A','Action',main],['X','Presence',view]];
+ if(job===0)menu.splice(3,0,['Y','Add friend',addFriend]);
+ if(mode==='view'){
+ hits=[];box(0,0,640,318,'#080619da',null,0);box(116,44,408,263,ink,gold,9);
+ word('What friends see',320,67,17,gold,'center');
+ box(139,89,362,59,'#251935','#744956');seal(165,118,0);
+ word('@Kestrel',190,107,14,gold);word(quiet()?'Offline':ch[0]+'   ·   Lv. '+ch[2]+' '+ch[1],190,130,12,quiet()?dim:mint);
+ if(!quiet())word(ch[3],488,129,11,dim,'right');
+ word('Your settings',141,170,11,gold);
+ btn(139,186,362,28,'Appear offline for all characters     '+(offline?'ON':'OFF'),presence,offline);
+ btn(139,220,362,28,'Hide '+ch[0]+' from friends     '+(hidden[hero]?'ON':'OFF'),conceal,hidden[hero]);
+ word('Party members still see you while you play together.',320,275,12,dim,'center');
+ menu=[['A','Account',presence],['Y','Character',conceal],['B','Back',view]]
+ }
+ box(10,326,620,28,'#100f26',null);
+ menu.forEach(([key,title,fn],j)=>{const w=600/menu.length,x=20+j*w;word(key,x+w/2-42,340,12,fn?gold:dim,'center');word(title,x+w/2-16,340,13,fn?'#fff0d3':'#92879f');if(fn)hit(x,323,w,34,fn)});
+ $('#msg').textContent=mode==='view'?'Switch characters above to compare how your account appears to friends.':notice||'@Kestrel   /   '+ch[0]+'   ·   '+status;
+ $('#switch').textContent='Switch to '+chars[1-hero][0];
+ $('#view').textContent=mode==='view'?'Back to Social':'Friend’s view'
+}
+onkeydown=e=>{
+ if(dialog.open)return;
+ if(!ready||e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase(),a=k==='a'||k==='enter';
+ if(k.startsWith('arrow'))e.preventDefault();
+ if(k==='x'&&!e.repeat)return view();
+ if(mode==='view'){
+ if(k==='b'||k==='escape')view();else if(a&&!e.repeat)presence();else if(k==='y'&&!e.repeat)conceal();return
+ }
+ if(k==='y'&&!job&&!e.repeat)return addFriend();
+ if(k==='e'||k==='arrowright')change(job+1);if(k==='q'||k==='arrowleft')change(job-1);
+ if(k==='arrowup'||k==='arrowdown')select(sel[job]+(k==='arrowup'?-1:1));
+ if(a&&!e.repeat)main?.()
+};
+$('#switch').onclick=swap;$('#view').onclick=view;$('#reset').onclick=reset;
+art.decode().then(()=>{ready=true;reset()})
+const pending=new Set(),directory=[...people,['Lantern','Sora'],['Duskfall','Tess'],['Kestrel','Liora'],['Kestrel','Ren']];
+const dialog=$('#friends'),who=$('#who'),answer=$('#answer'),send=$('#send');
+let match=null;
+function clearMatch(){match=null;answer.textContent='';send.hidden=true}
+function sentList(){
+ const host=$('#sent');host.replaceChildren();
+ if(!pending.size){const p=document.createElement('p');p.textContent='No pending requests.';host.append(p)}
+ for(const id of pending){
+ const row=document.createElement('section'),cancel=document.createElement('button');
+ row.append('@'+id+'  ·  Pending');cancel.textContent='Withdraw';
+ cancel.onclick=()=>{pending.delete(id);sentList();clearMatch();answer.textContent='Request withdrawn.';draw();who.focus()};
+ row.append(cancel);host.append(row)
+ }
+}
+function addFriend(){who.value='';clearMatch();sentList();dialog.showModal();who.focus()}
+who.oninput=clearMatch;
+$('#search').onsubmit=e=>{
+ e.preventDefault();clearMatch();
+ const text=who.value.trim().toLowerCase();
+ const found=directory.find(([id,character])=>text&&(text==='@'+id.toLowerCase()||text===character?.toLowerCase()));
+ if(!found||blocked.has(found[0])){answer.textContent='No match. Check the name or try an @handle.';return}
+ const [id,name]=found;
+ if(id==='Kestrel')answer.textContent='That’s your own account.';
+ else if(people.slice(0,8).includes(found))answer.textContent='@'+id+' is already a friend.';
+ else if(pending.has(id))answer.textContent='You already have a pending request for @'+id+'.';
+ else{
+ match=id;answer.textContent=(text.startsWith('@')?'':name+'  ·  ')+'@'+id;
+ send.textContent='Send friend request to @'+id;send.hidden=false;send.focus()
+ }
+};
+send.onclick=()=>{if(!match)return;pending.add(match);clearMatch();who.value='';answer.textContent='Request pending. They’ll appear in Friends once they accept.';sentList();draw();who.focus()};
+$('#leave').onclick=()=>dialog.close();
+</script></html>

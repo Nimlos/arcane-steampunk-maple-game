@@ -1,0 +1,312 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Professions · Menu study 03</title>
+<style>
+*{box-sizing:border-box}body{background:#121220;color:#fcefd6;max-width:1530px;margin:2vw auto;padding:0 3vw;font:15px/1.5 system-ui}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}small{color:#ebbf7d;letter-spacing:.18em;font-weight:650}h1{font:34px Georgia;margin:0}button{background:#292638;color:inherit;font:inherit;border:1px solid #554960;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}main{overflow:auto}canvas{display:block;width:100%;margin:auto}canvas.native{width:640px;height:360px}p{color:#cdbfd1}kbd{padding:1px 5px;border:1px solid #706077;border-radius:4px}#msg{color:#f7ce8c}
+</style>
+<header><div><small>CAELBRIDGE &nbsp; / &nbsp; MENU STUDY 03</small><h1>Professions</h1></div><nav><button id="site0">In the field</button><button id="site1">Brassworks</button><button id="meet">Meet a travelling trainer</button><button id="native" aria-pressed="false">640 × 360</button><button id="reset">Reset</button></nav></header>
+<main><canvas width="1672" height="941" aria-label="Professions and recipes"></canvas></main><p id="msg"></p><p>Q / E changes profession. ↑ ↓ selects a recipe. A crafts or opens the trainer. X switches location for this study. Y visits the Brassworks trainer in town. The travelling trainer button simulates an encounter during exploration. Only Professions is interactive. Recipes, costs and levels are examples. Reset restores the sample character.</p><script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),art=new Image(),hud=new Image();
+function box(x,y,w,h,fill='#11112a',line='#dfa751',r=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(line){c.lineWidth=1;c.strokeStyle=line;c.stroke()}}
+function word(s,x,y,size=12,col='#fff1d2',align='left'){c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.font='bold '+size+'px Georgia, serif';c.fillText(s,x,y)}
+function hit(x,y,w,h,fn){hits.push({x,y,w,h,fn})}
+function target(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*360/r.height;return hits.slice().reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)}
+cv.onclick=e=>target(e)?.fn();cv.onmousemove=e=>cv.style.cursor=target(e)?'pointer':'default';
+$('#native').onclick=()=>{native=!native;cv.width=native?640:1672;cv.height=native?360:941;cv.classList.toggle('native',native);$('#native').setAttribute('aria-pressed',String(native));draw()};
+function panel(x,w){
+ let g=c.createLinearGradient(0,35,0,312);g.addColorStop(0,'#2c1e40');g.addColorStop(.55,'#171530');g.addColorStop(1,'#0e0e24');
+ box(x,34,w,280,g,'#f1ae4e',11);box(x+3,37,w-6,274,'#0000','#835739',9);
+ for(const a of [x+9,x+w-9])for(const b of [44,304])word('✦',a,b,11,gold,'center')
+}
+function btn(x,y,w,h,title,fn,on=false,sz=12){
+ box(x,y,w,h,on?'#56314a':'#17152e',on?gold:fn?'#916141':'#494159',5);
+ word(title,x+w/2,y+h/2,sz,fn?on?gold:'#fff1d2':'#a595b2','center');if(fn)hit(x,y,w,h,fn)
+}
+function rule(x,y,w){box(x,y,w,.7,'#986239',null);word('◆',x+w/2,y,7,gold,'center')}
+function item(i,x,y,size){
+ if(i>=8)return emblem(x,y,i===8?(pair===2?3:0):i===9?[1,2,4][pair]:i-5,size);
+ box(x,y,size,size,'#100e24','#ce9454',5);
+ const pad=size*.06;
+ c.drawImage(art,(i<4?19:285)*1672/640+6,(79+i%4*50.5)*941/360+6,104,104,x+pad,y+pad,size-2*pad,size-2*pad);
+}
+let pair=0;
+function emblem(x,y,id,size=44){
+ c.save();c.translate(x,y);c.scale(size/44,size/44);
+ let g=c.createRadialGradient(22,22,1,22,22,27);g.addColorStop(0,'#523475');g.addColorStop(1,'#0e0e25');
+ box(0,0,44,44,g,'#da9a54',6);box(2,2,40,40,'#0000','#493455',5);
+ function shape(col,...p){c.fillStyle=col;c.beginPath();for(let j=0;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fill()}
+ const gold='#ffc15d',light='#fff9be',shade='#9c4524',ice='#abfbff',blue='#667fea';
+ if(id===5){
+ shape('#c28242',4,13,13,7,18,6,22,10,26,6,32,8,40,13,36,23,32,21,34,37,23,40,21,37,12,39,12,21,7,23);
+ shape('#553052',6,14,14,9,21,14,20,35,14,37,14,16,10,21);
+ shape('#301e39',24,13,30,9,38,14,35,21,30,17,32,36,24,38);
+ shape(gold,14,7,22,12,30,7,27,14,23,16,22,28,21,16,17,14);
+ shape('#9b5b39',12,26,32,26,32,31,12,31);box(19,26,6,5,'#402443',light,1);
+ shape(ice,22,12,25,15,22,18,19,15);
+ }else if(id===6){
+ shape('#bb815b',11,6,34,6,32,23,35,37,24,39,22,20,17,39,6,37,10,22);
+ shape('#443556',12,10,32,10,30,23,33,35,25,36,23,17,20,17,16,36,8,35,12,22);
+ shape('#75628a',13,12,20,12,13,24,19,22,10,33);
+ shape('#272038',24,12,32,12,30,23,32,34,26,36);
+ box(11,7,22,4,'#7a3a29',shade,1);box(19,7,6,4,'#351f39',gold,1);
+ shape(gold,8,32,17,33,17,35,8,34);shape(gold,24,33,33,32,33,34,24,35);
+ }else if(id===1){
+ shape(shade,5,12,22,5,39,12,36,28,22,41,8,28);
+ shape(gold,5,11,22,4,39,11,35,27,22,39,9,27);
+ shape('#331859',8,13,22,7,36,13,32,26,22,35,12,26);
+ shape('#7942c6',8,13,22,7,22,35,12,26);
+ shape(light,5,11,22,4,37,11,22,6);
+ shape(gold,10,15,19,17,22,9,25,17,34,15,26,22,22,34,18,22);
+ shape(blue,17,20,22,13,27,20,22,28);shape(ice,17,20,22,13,22,24);
+ }else if(id===4){
+ c.lineWidth=3;c.strokeStyle=gold;
+ for(let j of [17,27]){c.beginPath();c.ellipse(j,44-j,9,5,-Math.PI/4,0,Math.PI*2);c.stroke()}
+ }else{
+ c.translate(22,22);c.rotate(id===2?-Math.PI/4:Math.PI/4);
+ box(-2,id===3?-12:6,4,id===3?33:15,'#883644',gold,1);
+ shape(gold,-4,20,0,17,4,20,0,24);
+ if(id===3){
+ shape(gold,-10,-15,-4,-10,0,-6,9,-18,8,-8,0,0,-8,-7);
+ shape(ice,0,-24,5,-16,0,-8,-5,-16);shape(blue,0,-24,5,-16,0,-8);
+ }else{
+ const t=id===2?-15:-24;
+ shape('#454097',-5,7,-5,t+11,0,t,5,t+11,5,7);
+ shape(ice,-4,6,-4,t+10,0,t,4,t+10,4,6);
+ shape(blue,0,t,4,t+10,4,6,0,4);shape('#fff',-4,t+10,0,t,-3,6);
+ shape(shade,-11,3,0,5,11,3,9,9,0,12,-9,9);
+ shape(gold,-11,2,0,5,11,2,8,7,0,10,-8,7);
+ shape(light,-11,2,0,5,10,2,0,7);shape('#8528cf',-4,7,0,3,4,7,0,11);
+ }}
+ c.restore()
+}
+function symbol(it,x,y,w,tab){
+ const [id]=it;
+ if(typeof id==='number')return item(id,x,y,w);
+ c.save();c.translate(x,y);c.scale(w/40,w/40);
+ const col=({red:'#fa3d6c',blue:'#3c9efa',green:'#26dbad',violet:'#ad6aff',amber:'#ffa82d',cyan:'#50dfff',rose:'#ff73b0'})[id];
+ const poly=(color,...p)=>{c.fillStyle=color;c.beginPath();for(let j=0;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fill()};
+ if(tab===1){
+ box(16,5,8,14,'#483769','#badeff');box(14,4,12,5,'#bc6b32',gold,1);
+ box(8,14,24,21,'#453466','#badeff',9);box(10,20,20,13,col,null,6);box(12,17,3,9,'#fffa',null);word('✦',22,26,10,'white','center')
+ }else if(tab===2){
+ poly(col,8,16,23,3,32,12,27,29,14,36);poly('#fff9',8,16,23,3,18,19);poly('#260a594f',18,19,32,12,27,29,14,36);poly('#fff6',23,3,32,12,18,19);word('✦',10,13,11,'white','center')
+ }else if(tab===4){
+ if(id==='cog'){
+ c.translate(19,19);c.rotate(.22);
+ for(let i=0;i<8;i++){if(i!==1)box(-3,-16,6,8,'#b56e39','#f7bc70',1);c.rotate(Math.PI/4)}
+ box(-12,-12,24,24,'#9b5635','#ffcf80',12);box(-9,-9,18,18,'#5c3541','#693841',9);box(-6,-6,12,12,'#100d23','#ebae65',6)
+ }else if(id==='shell'){
+ poly('#c498b6',4,15,8,9,15,6,24,6,33,12,34,19,21,32,14,31);
+ poly('#fae3cf',5,15,9,10,16,27,13,9,18,7,18,27,24,7,30,12,20,28);
+ poly('#39274b',22,6,18,16,23,17,19,24,26,15,21,14,25,6)
+ }else{
+ box(16,3,7,9,'#714029',gold,3);box(15,26,8,8,'#cd8045',gold,4);
+ poly('#d69347',5,28,10,21,11,13,16,8,23,8,29,14,26,19,33,28);
+ poly('#ffdf84',11,24,13,14,19,9,16,23);poly('#7d4029',27,12,22,20,29,23,26,19);
+ box(5,26,28,3,'#965331',gold,1)
+ }
+ }else{
+ c.translate(20,20);c.rotate(-.25);box(-15,-10,30,20,id==='letter'?'#ffdd9e':'#ac80ec',gold,2);
+ poly('#844a43',-15,-9,0,4,15,-9,0,1);box(-4,-2,8,8,'#b33750',gold,4)
+ }
+ c.restore()
+}
+art.src='images/character.png';
+const gold='#ffda87',dim='#ccbedf',mint='#84e7d0',ink='#101029',rose='#ffad9b';
+const jobs=['Gathering','Alchemist','Crystallier','Artificer','Runewright','Threadweaver','Aethersmith'];
+const stations=['','Still','Gem bench','Workbench','Rune press','Loom','Forge'];
+const mats=['Marsh Rose','River Glass','Aether Shard','Sunstone','Copper Ore','Reed Silk'];
+const nodes=[['Marsh Rose','rose','Wetland flowers','Reedbank Trail','Gather along the lower bank.'],['River Glass','cyan','Shore deposits','Glasswater Landing','Search the shallows near the dock.'],['Aether Shard','violet','Crystal veins','Reedbank Trail','Look for a violet glow.'],['Sunstone','amber','Mineral veins','Reedbank Trail','Explore the upper paths.'],['Copper Ore','amber','Ore veins','Reedbank Trail','Inspect exposed rock.'],['Reed Silk','green','Silk reeds','Glasswater Landing','Check the tall reeds.']];
+const catalogue=[nodes,
+ [['Rosewater Tonic','red','Restores 40 HP.',1,[[0,2],[1,1]],false],['Aether Draught','blue','Restores 25 MP.',3,[[1,1],[2,2]],false],['Reed Elixir','green','Clears poison.',5,[[0,3],[2,1],[5,1]],true],['Starlight Cordial','violet','Restores 100 HP and 50 MP.',8,[[0,4],[2,5],[3,2]],true]],
+ [['Glass Bead','cyan','A polished crafting component.',1,[[1,2]],false],['Violet Ring',6,'Ring   ·   +2 Dexterity',3,[[1,2],[2,3]],true],['Aether Pendant',4,'Necklace   ·   +4 Intelligence',6,[[2,1],[3,3]],true]],
+ [['Brass Gears','cog','A workshop component.',1,[[4,2]],false],['Mist Goggles',0,'Head   ·   +2 Dexterity',3,[[1,2],[4,2]],true]],
+ [['Glowstone','amber','A focus for small enchantments.',1,[[3,1]],false],['Tide Rune','cyan','Enhancement   ·   +5 MP',3,[[1,3],[2,2]],true]],
+ [['Silk Wrap','shell','A soft lining for equipment.',1,[[5,2]],false],['Mistweave Cape',1,'Cape   ·   +3 Defence',4,[[5,3],[2,1]],true]],
+ [['Copper Ingot','amber','A forging component.',1,[[4,3]],true],['Harbour Shield',9,'Off hand   ·   +4 Defence',3,[[4,4],[3,1]],true]]];
+let hits=[],native=false,ready=false,job,sel,level,xp,stock,made,slots,until,coins,town,mode,pick,notice;
+catalogue[1].push(
+ ['Willow Balm','green','Restores 60 HP over 10 seconds.',7,[[0,3],[5,1]],false],
+ ['Canal Mist','blue','Restores 45 MP.',10,[[1,2],[2,3]],true],
+ ['Ember Tonic','red','Restores 90 HP.',11,[[0,4],[3,1]],true],
+ ['Twilight Elixir','violet','Restores 120 HP and 60 MP.',12,[[0,3],[2,4],[3,2]],true]
+);
+let book,lesson;
+function visit(){
+ if(mode!=='main'||!job||!active())return;
+ lesson=catalogue[job].find(r=>!book[job].includes(r)&&level[job]>=r[3]&&(town!==(r[0]==='Willow Balm'||r[0]==='Tide Rune')));
+ mode='lesson';draw()
+}
+function learn(){
+ if(mode!=='lesson'||!lesson)return;
+ book[job].push(lesson);made[job].push(0);sel[job]=book[job].length-1;
+ notice='Learned '+lesson[0]+'.';lesson=null;closeDialog()
+}
+const offsets=jobs.map(()=>0),rows=()=>job?4:6,topY=141,rail=157;
+const total=()=>book[job].length,limit=()=>Math.max(0,total()-rows());
+const thumb=()=>rail*rows()/Math.max(rows(),total()),startY=()=>topY+offsets[job]*rail/total();
+let grab=null;
+function scrollList(n){
+ const first=Math.max(0,Math.min(limit(),n));
+ if(first===offsets[job])return;
+ offsets[job]=first;
+ select(Math.max(first,Math.min(first+rows()-1,sel[job])))
+}
+function scrollbar(){
+ const on=limit()>0,y=startY();
+ box(356,topY,7,rail,'#0c0b1c',on?'#99693c':'#494759',3);
+ box(357,y+1,5,thumb()-2,on?'#edb75d':'#595769',null,2);
+ for(let i=-1;i<=1;i++)box(358,y+thumb()/2+3*i,3,1,on?'#835434':'#373543',null,0);
+ if(on)hit(352,topY,15,rail,()=>{})
+}
+function pointer(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*360/r.height]}
+cv.onwheel=e=>{
+ const [x,y]=pointer(e);
+ if(mode!=='main'||!limit()||x<160||x>374||y<118||y>310||!e.deltaY)return;
+ e.preventDefault();scrollList(offsets[job]+Math.sign(e.deltaY))
+};
+cv.onpointerdown=e=>{
+ const [x,y]=pointer(e);
+ if(mode!=='main'||!limit()||x<352||x>367||y<topY||y>topY+rail)return;
+ if(y<startY()||y>startY()+thumb())return scrollList(offsets[job]+(y<startY()?-1:1));
+ grab=y-startY();cv.setPointerCapture(e.pointerId)
+};
+cv.onpointermove=e=>{if(grab!==null&&mode==='main')scrollList(Math.round((pointer(e)[1]-topY-grab)*total()/rail))};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=()=>{grab=null};
+
+function reset(){offsets.fill(0);
+ job=1;sel=jobs.map(()=>0);level=[4,7,5,3,2,4,3];xp=[35,80,40,15,20,45,10];stock=[9,7,6,2,8,5];book=catalogue.map((a,i)=>a.slice(0,[6,3,2,1,1,1,1][i]));lesson=null;made=book.map(a=>a.map(()=>0));
+ slots=[1,2];until=[0,0];coins=340;town=false;mode='main';pick=0;notice='';draw()
+}
+const chosen=()=>book[job][sel[job]],active=()=>!job||slots.includes(job);
+function blocked(){
+ if(!job)return '';
+ const r=chosen();
+ if(!active())return 'Inactive profession';
+ if(level[job]<r[3])return 'Requires level '+r[3];
+ if(r[5]&&!town)return 'Visit the Brassworks';
+ if(!r[4].every(([i,n])=>stock[i]>=n))return 'Missing materials';
+ return ''
+}
+function craft(){
+ if(!job||blocked())return;
+ const r=chosen();r[4].forEach(([i,n])=>stock[i]-=n);
+ made[job][sel[job]]++;xp[job]+=20;notice=r[0]+' crafted   ·   +20 XP';
+ if(xp[job]>=100){level[job]++;xp[job]-=100;notice+='   ·   Level '+level[job]+' reached!'}
+ draw()
+}
+function locationSwap(){town=!town;mode='main';notice='';draw()}
+function change(j){job=(j+jobs.length)%jobs.length;notice='';draw()}
+function select(i){const n=book[job].length;sel[job]=(i+n)%n;notice='';draw()}
+function trainer(){
+ if(!town||active())return;
+ pick=Math.max(0,until.findIndex(v=>v<=Date.now()));mode='swap';draw()
+}
+function closeDialog(){mode='main';draw()}
+function switchJob(){
+ if(mode!=='swap'||until[pick]>Date.now()||coins<100)return;
+ coins-=100;until[pick]=Date.now()+86400000;slots[pick]=job;notice=jobs[job]+' active   ·   Slot '+(pick+1)+' locked for 24 hours';closeDialog()
+}
+function icon(id,x,y,w){
+ const tab=['red','green','blue','violet'].includes(id)&&job===1?1:['cog','shell'].includes(id)?4:2;
+ symbol([id],x,y,w,tab)
+}
+function draw(){
+ if(!ready)return;
+ hits=[];c.setTransform(cv.width/640,0,0,cv.height/360,0,0);c.drawImage(art,0,0,640,360);
+ box(36,1,444,29,'#121026',null,0);
+ word('Character   │   Inventory   │   Skills   │   Journal   │   Map   │',216,12,13,'#fff1d2','center');word('Professions',437,12,13,gold,'center');box(398,23,78,1,gold,null);word('✦',437,24,12,gold,'center');
+ box(0,31,640,287,'#09091c',null,0);panel(4,148);panel(157,219);panel(381,255);
+ const r=chosen(),lev=level[job],idx=sel[job],reason=blocked();
+ word('Universal',18,55,12,gold);btn(16,68,124,27,'Gathering',()=>change(0),!job,13);
+ word('Crafting',18,114,13,gold);word('2 / 2',137,114,11,mint,'right');
+ jobs.forEach((v,j)=>{if(!j)return;
+ const y=131+(j-1)*29,on=slots.includes(j);
+ box(16,y,124,25,job===j?'#533049':ink,job===j?gold:'#51405c',4);
+ word(on?'◆':'◇',28,y+13,11,on?mint:'#94899f','center');
+ word(v,40,y+13,12,on||job===j?'#fff1d2':dim);hit(16,y,124,25,()=>change(j))
+ });
+ word(jobs[job],172,57,17,gold);word('Lv. '+lev,358,57,13,'#fff3d4','right');
+ box(172,77,187,6,'#513654',null);if(xp[job])box(172,77,187*xp[job]/100,6,mint,null);
+ word(xp[job]+' / 100 XP',173,98,11,dim);word(!job?'All characters':active()?'Active':'Inactive',359,98,11,active()?mint:dim,'right');
+ rule(171,113,189);
+ word(job?'LEARNED RECIPES':'FIELD GUIDE',173,129,10,gold);
+ const stride=job?40:27;
+ const first=offsets[job]=Math.max(idx-rows()+1,Math.min(idx,offsets[job]));
+ scrollbar();
+ book[job].slice(first,first+rows()).forEach((a,n)=>{
+ const i=n+first;
+ const y=141+n*stride;
+ box(170,y,181,stride-3,idx===i?'#4b3049':ink,idx===i?gold:'#51405c',4);
+ icon(a[1],174,y+2,stride-7);word(a[0],job?213:200,y+(job?12:13),12,idx===i?gold:'#fff1d2');
+ if(job){word(a[5]?stations[job]:'Anywhere',213,y+27,10,dim);word('Lv. '+a[3],344,y+27,10,dim,'right')}
+ else word('× '+stock[i],344,y+13,11,dim,'right');
+ hit(170,y,181,stride-3,()=>select(i))
+ });
+ box(397,51,47,47,ink,'#aa7b51',6);icon(r[1],400,54,41);
+ word(r[0],453,65,15,gold);word(job?'In bag   × '+made[job][idx]:'Carried   × '+stock[idx],453,85,11,dim);
+ word(r[2],399,116,12);rule(397,134,222);
+ if(job){
+ word('Materials',399,151,13,gold);word('Have / Need',617,151,10,dim,'right');
+ r[4].forEach(([i,n],j)=>{
+ const y=174+j*21;symbol([nodes[i][1]],397,y-10,20,2);word(mats[i],423,y,12);word(stock[i]+' / '+n,615,y,12,stock[i]<n?rose:mint,'right')
+ });
+ word(r[5]?'Brassworks   ·   '+stations[job]:'Basic   ·   Craft anywhere',508,244,12,r[5]&&!town?gold:dim,'center');
+ if(active())btn(398,263,221,31,reason||'Craft one   ·   +20 XP',reason?null:craft,!reason,13);
+ else btn(398,263,221,31,town?'Visit trainer':'Trainer at the Brassworks',town?trainer:null,town)
+ }else{
+ word('Where to gather',399,158,13,gold);word(r[3],399,184,15);word(r[4],399,211,12,dim);
+ rule(397,238,222);word('Available to everyone',508,268,13,mint,'center')
+ }
+ let menu=[['Q / E','Profession',()=>change(job+1)],['↑ ↓',job?'Recipe':'Resource',()=>select(idx+1)],['A',active()?'Craft':'Trainer',job?(active()?reason?null:craft:town?trainer:null):null],['X',town?'Leave town':'Brassworks',locationSwap]];
+ if(job&&active()&&town)menu.splice(3,0,['Y','Trainer',visit]);
+ if(mode==='lesson'){
+ hits=[];box(0,0,640,318,'#07061acd',null,0);box(129,63,382,232,ink,gold,9);
+ word(town?'Brassworks trainer':'Mira, travelling trainer',320,89,18,gold,'center');
+ word(jobs[job]+'   ·   Lv. '+level[job],320,113,12,dim,'center');rule(152,131,336);
+ if(lesson){
+ icon(lesson[1],160,149,47);
+ word(lesson[0],218,161,16,gold);
+ word(lesson[2],218,184,12);
+ word(lesson[5]?'Craft at the Brassworks   ·   '+stations[job]:'Craft anywhere',320,220,12,mint,'center');
+ btn(154,246,152,29,'B   Leave',closeDialog);btn(330,246,156,29,'A   Learn',learn,true)
+ }else{
+ word('I have no new lessons for you today.',320,180,14,dim,'center');btn(216,238,208,32,'B   Leave',closeDialog,true)
+ }
+ menu=[['B','Leave',closeDialog]];if(lesson)menu.push(['A','Learn',learn])
+ }
+ if(mode==='swap'){
+ hits=[];box(0,0,640,318,'#07061acd',null,0);box(119,49,402,260,ink,gold,9);
+ word('Train as '+jobs[job],320,76,18,gold,'center');
+ word('Choose a slot. Your levels, XP and recipes are saved.',320,104,12,dim,'center');
+ slots.forEach((v,i)=>{
+ const hrs=Math.ceil((until[i]-Date.now())/3600000);
+ btn(145,123+39*i,350,32,(i+1)+'     '+jobs[v]+'   ·   '+(hrs>0?'Locked for '+hrs+' h':'Lv. '+level[v]),()=>{pick=i;draw()},pick===i,13)
+ });
+ word('Fee   100 coins     ·     Purse   '+coins+' coins',320,219,13,gold,'center');word('The selected slot locks for 24 hours.',320,242,12,dim,'center');
+ btn(145,263,163,28,'B   Cancel',closeDialog);const ok=until[pick]<=Date.now()&&coins>=100;btn(330,263,164,28,ok?'A   Confirm':'Slot locked',ok?switchJob:null,ok);
+ menu=[['↑ ↓','Slot',()=>{pick^=1;draw()}],['A','Confirm',ok?switchJob:null],['B','Cancel',closeDialog]]
+ }
+ box(10,326,620,28,'#100f26',null);
+ menu.forEach(([key,title,fn],j)=>{const w=600/menu.length,x=20+j*w;word(key,x+w/2-42,340,12,fn?gold:dim,'center');word(title,x+w/2-16,340,13,fn?'#fff0d3':'#92879f');if(fn)hit(x,323,w,34,fn)});
+ $('#msg').textContent=(town?'Caelbridge  /  The Brassworks':'Glasswater  /  Reedbank Trail')+'    ·    '+(notice||(!job?'Gather in the world to replenish materials.':!active()?'Saved progress. Visit the trainer in town to activate.':reason||'Ready to craft.'))
+ for(const i of [0,1])$('#site'+i).setAttribute('aria-pressed',String(i===Number(town)))
+}
+onkeydown=e=>{
+ if(!ready||e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase(),a=k==='a'||k==='enter';
+ if(k.startsWith('arrow'))e.preventDefault();
+ if(mode==='lesson'){
+ if(k==='b'||k==='escape')closeDialog();else if(a&&!e.repeat)learn();return
+ }
+ if(mode==='swap'){
+ if(k==='b'||k==='escape')closeDialog();else if(k==='arrowup'||k==='arrowdown'){pick^=1;draw()}else if(a&&!e.repeat)switchJob();return
+ }
+ if(k==='e'||k==='arrowright')change(job+1);if(k==='q'||k==='arrowleft')change(job-1);
+ if(k==='arrowup'||k==='arrowdown')select(sel[job]+(k==='arrowup'?-1:1));
+ if(a&&!e.repeat)active()?craft():trainer();
+ if(k==='y'&&town&&!e.repeat)visit();
+ if(k==='x'&&!e.repeat)locationSwap()
+};
+$('#meet').onclick=()=>{town=false;mode='main';notice='';if(!active()||!job){notice='Choose an active crafting profession first.';draw()}else visit()};
+$('#site0').onclick=()=>{if(town)locationSwap()};$('#site1').onclick=()=>{if(!town)locationSwap()};$('#reset').onclick=reset;
+art.decode().then(()=>{ready=true;reset()})
+</script></html>

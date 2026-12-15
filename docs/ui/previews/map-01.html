@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>World Map · Menu study 01</title>
+<style>
+*{box-sizing:border-box}body{background:#121220;color:#fcefd6;max-width:1530px;margin:2vw auto;padding:0 3vw;font:15px/1.5 system-ui}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}small{color:#ebbf7d;letter-spacing:.18em;font-weight:650}h1{font:34px Georgia;margin:0}button{background:#292638;color:inherit;font:inherit;border:1px solid #554960;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}main{overflow:auto}canvas{display:block;width:100%;margin:auto}canvas.native{width:640px;height:360px}p{color:#cdbfd1}kbd{padding:1px 5px;border:1px solid #706077;border-radius:4px}#msg{color:#f7ce8c}
+</style>
+<header><div><small>CAELBRIDGE &nbsp; / &nbsp; MENU STUDY 01</small><h1>World Map</h1></div><nav><button id="motion">Pause</button><button id="native" aria-pressed="false">640 × 360</button><button id="reset">Reset</button></nav></header>
+<main><canvas width="1672" height="941" aria-label="World Map and regional connections"></canvas></main><p id="msg"></p><p>Q / E changes scale. Arrow keys select a location. Press A or click a selected marker to inspect it. B zooms out. Only Map is interactive. Geography, routes and levels are illustrative. Viewing a connection leaves your character in place.</p><script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),art=new Image(),hud=new Image();
+function box(x,y,w,h,fill='#11112a',line='#dfa751',r=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(line){c.lineWidth=1;c.strokeStyle=line;c.stroke()}}
+function word(s,x,y,size=12,col='#fff1d2',align='left'){c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.font='bold '+size+'px Georgia, serif';c.fillText(s,x,y)}
+function hit(x,y,w,h,fn){hits.push({x,y,w,h,fn})}
+function target(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*360/r.height;return hits.slice().reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)}
+cv.onclick=e=>target(e)?.fn();cv.onmousemove=e=>cv.style.cursor=target(e)?'pointer':'default';
+$('#native').onclick=()=>{native=!native;cv.width=native?640:1672;cv.height=native?360:941;cv.classList.toggle('native',native);$('#native').setAttribute('aria-pressed',String(native));draw()};
+function panel(x,w){
+ let g=c.createLinearGradient(0,35,0,312);g.addColorStop(0,'#2c1e40');g.addColorStop(.55,'#171530');g.addColorStop(1,'#0e0e24');
+ box(x,34,w,280,g,'#f1ae4e',11);box(x+3,37,w-6,274,'#0000','#835739',9);
+ for(const a of [x+9,x+w-9])for(const b of [44,304])word('✦',a,b,11,gold,'center')
+}
+function btn(x,y,w,h,title,fn,on=false,sz=12){
+ box(x,y,w,h,on?'#56314a':'#17152e',on?gold:fn?'#916141':'#494159',5);
+ word(title,x+w/2,y+h/2,sz,fn?on?gold:'#fff1d2':'#a595b2','center');if(fn)hit(x,y,w,h,fn)
+}
+function rule(x,y,w){box(x,y,w,.7,'#986239',null);word('◆',x+w/2,y,7,gold,'center')}
+art.src='images/character.png';
+const atlas=new Image();atlas.src='images/atlas.png';
+const city=new Image();city.src='../../art/targets/caelbridge-panorama-v1.png';
+const landing=new Image();landing.src='../../art/targets/glasswater-landing-v2.png';
+const trail=new Image();trail.src='../../art/targets/reedbank-trail-panorama-v1.png';
+const gold='#ffda87',dim='#ccbedf',mint='#84e7ef',ink='#101029',names=['World','Region','Local'];
+let hits=[],native=false,ready=false,level=1,area=2,world=1,poi=0,time=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const regions=[
+ [71,206,'Caelbridge','City  ·  Safe','Central Station','Walk through the plaza to reach the quays.'],
+ [170,166,'Koi Ferry Terminal','Transit  ·  Safe','Glasswater Quays','Board the koi ferry for Glasswater Landing.'],
+ [354,187,'Glasswater Landing','Landing  ·  Safe','Koi ferry','The last safe stop before the wetlands. Walk east to reach the trail.'],
+ [426,128,'Reedbank Trail','Hunt  ·  Lv. 1–5','On foot','Follow the bank or climb to higher ground.']
+];
+const globe=[[116,166,'Western shore','Rail network','Across the sea','The train crosses the Grand Aetherbridge.'],[307,132,'Caelbridge','Gateway city','Eastern shore','Explore the city and the wetlands beyond Glasswater.']];
+const local=[
+ [[49,213,'Central Station','Landmark','Rail arrivals','The railway crosses the Grand Aetherbridge.'],[215,177,'Founders’ Plaza','Landmark','City centre','Shops and the Commission hall are nearby.'],[410,211,'East exit','Portal','Koi Ferry Terminal','Walk east to the passenger quays.',1]],
+ [[50,204,'West exit','Portal','Caelbridge','Return to the city centre.',0],[239,183,'Eryn','Ferrymaster','Glasswater Quays','Speak with Eryn about the canal.'],[416,219,'Boarding gate','Portal','Glasswater Landing','Take the koi ferry across the lake.',2]],
+ [[68,221,'Return ferry','Portal','Koi Ferry Terminal','Ride back to Caelbridge.',1],[244,209,'Orin','Dockkeeper','Glasswater Landing','Ask Orin about the silent mooring.'],[418,217,'East exit','Portal','Reedbank Trail','Hunting begins beyond the landing.',3]],
+ [[46,219,'West exit','Portal','Glasswater Landing','Follow the bank back to safety.',2],[222,203,'Lower bank','Hunting ground','Dewclaws','A wide route along the water.'],[390,150,'High reeds','Hunting ground','Lantern Moths','Climb to the floating islands.']]
+];
+const points=()=>level===0?globe:level===1?regions:local[area],idx=()=>level===0?world:level===1?area:poi;
+function zoom(l){level=Math.min(2,Math.max(0,l));if(level>0)world=1;draw()}
+function pick(i){if(level===0)world=i;else if(level===1){if(i!==area)poi=0;area=i}else poi=i;draw()}
+function step(d){pick((idx()+d+points().length)%points().length)}
+function action(){if(level===0&&world===0)return pick(1);if(level<2)return zoom(level+1);
+ const dest=local[area][poi][6];if(dest==null)return zoom(1);
+ const from=area;area=dest;poi=Math.max(0,local[area].findIndex(x=>x[6]===from));draw()}
+function wrap(s,x,y,w,size=12,color='#fff0d6'){
+ c.font='bold '+size+'px Georgia, serif';let line='';
+ for(const part of s.split(' ')){const next=line?line+' '+part:part;
+ if(c.measureText(next).width>w){word(line,x,y,size,color);line=part;y+=size+4}else line=next}
+ word(line,x,y,size,color)
+}
+function route(a,b,dy,col){
+ c.save();c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+dy,b[0],b[1]);c.lineWidth=4;c.strokeStyle='#151231be';c.stroke();c.lineWidth=2;c.strokeStyle=col;c.setLineDash([5,4]);c.lineDashOffset=-time/100;c.stroke();c.restore()
+}
+const paper=document.createElement('canvas'),p=paper.getContext('2d');
+paper.width=1254;paper.height=702;
+function background(){
+ let src=[atlas,atlas,[city,city,landing,trail][area]][level];
+ if(level<2)p.drawImage(src,0,level?551:0,1254,level?702:546,0,0,1254,702);
+ else if(area===3){p.fillStyle='#14132b';p.fillRect(0,0,1254,702);p.drawImage(src,0,142,1254,418)}
+ else p.drawImage(src,0,0,1254,702);
+ p.fillStyle=level===2?'#14143566':'#16103535';p.fillRect(0,0,1254,702);
+ const g=p.createRadialGradient(627,350,240,627,350,735);g.addColorStop(0,'#05093100');g.addColorStop(1,'#0e092aa8');p.fillStyle=g;p.fillRect(0,0,1254,702)
+}
+function paint(){
+ c.save();c.beginPath();c.roundRect(10,40,468,268,8);c.clip();c.drawImage(paper,10,40,468,268);
+ if(level===0)route(globe[0],globe[1],-48,mint);
+ if(level===1){route(regions[0],regions[1],-17,gold);route(regions[1],regions[2],36,mint);route(regions[2],regions[3],7,gold)}
+ for(let j=0;j<20;j++){const v=Math.sin(time/650+j*13.2);c.globalAlpha=.5+.46*v;word('✦',28+(j*127)%425,94+(j*67)%201-v*4,5+j%5,'#ffffcd','center')}c.globalAlpha=1;
+ if(level===2&&area===3){
+ word('✧   Reedbank Trail   ✧',244,68,17,gold,'center');rule(58,91,372);
+ word('Glasswater     ·     Hunting ground     ·     Lv. 1–5',244,280,12,dim,'center')
+ }
+ points().forEach(([x,y,name,type],j)=>{
+ const hot=idx()===j,portal=type==='Portal',color=hot?gold:'#f8ebcc';
+ if(hot){c.beginPath();c.arc(x,y,13+Math.sin(time/300)*1.5,0,7);c.strokeStyle='#ffea9a';c.lineWidth=1.5;c.stroke()}
+ c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#140f26';c.fill();c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
+ word(portal?'●':level===2?'✦':'◆',x,y,portal?10:12,portal?mint:color,'center');
+ if(portal&&!hot)return;
+ c.font='bold 11px Georgia, serif';const w=c.measureText(name).width+16,cx=Math.max(15+w/2,Math.min(473-w/2,x)),cy=y+(level===1&&j===1?-25:26);
+ box(cx-w/2,cy-10,w,20,'#100d28ed',hot?gold:'#99734b');word(name,cx,cy,11,color,'center')
+ });
+ c.restore();
+}
+function draw(){
+ if(!ready)return;hits=[];c.setTransform(cv.width/640,0,0,cv.height/360,0,0);
+ c.drawImage(art,0,0,640,360);box(36,1,356,29,'#121026',null,0);
+ word('Character   │   Inventory   │   Skills   │   Journal   │',189,12,13,'#fff1d2','center');word('Map',365,12,14,gold,'center');box(343,23,44,1,gold,null);word('✦',365,24,12,gold,'center');
+ box(0,31,640,287,'#09091c',null,0);panel(4,480);panel(489,147);
+ background();paint();
+ const q=points()[idx()];
+ word('✧   ATLAS   ✧',562,56,11,gold,'center');rule(503,72,119);
+ wrap(q[2],503,93,119,15,gold);word(q[3],503,134,11,mint);rule(503,150,119);
+ wrap(q[3]==='Portal'?'Leads to':level===2?'Area':level===1?'Access':'Connection',503,167,119,10,dim);
+ wrap(q[4],503,185,119,12);wrap(q[5],503,218,120,11,dim);
+ const title=level===0?world?'View region':'Find gateway':level===1?'View local':q[6]!=null?'View other side':'View region';
+ btn(503,273,119,26,title,action,true);
+ points().forEach(([x,y,name,type],j)=>{
+ const fn=()=>idx()===j?action():pick(j);hit(x-15,y-15,30,30,fn);
+ if(type!=='Portal'||j===idx()){
+ c.font='bold 11px Georgia, serif';const w=c.measureText(name).width+16,cx=Math.max(15+w/2,Math.min(473-w/2,x)),cy=y+(level===1&&j===1?-25:26);hit(cx-w/2,cy-10,w,20,fn)}
+ });
+ box(10,326,620,28,'#100f26',null);
+ names.forEach((s,j)=>btn(24+87*j,329,80,22,s,()=>zoom(j),j===level));
+ word('← →   Select',305,340,12,gold);word('A   Inspect',425,340,12,gold);word('B   Zoom out',520,340,12,gold);
+ hit(292,325,111,30,()=>step(1));hit(410,325,94,30,action);hit(511,325,109,30,()=>zoom(level-1));
+ $('#msg').textContent=names[level]+'   /   '+(level===2?regions[area][2]+'   /   ':'')+q[2]+(q[6]!=null?'   →   '+q[4]:'')
+}
+onkeydown=e=>{if(!ready||e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();
+ if(k==='arrowleft'||k==='arrowup')step(-1);if(k==='arrowright'||k==='arrowdown')step(1);
+ if(k==='q'||k==='b'||k==='escape')zoom(level-1);if(k==='e')zoom(level+1);if((k==='a'||k==='enter')&&!e.repeat)action()
+};
+$('#reset').onclick=()=>{world=1;area=2;poi=0;zoom(1)};
+$('#motion').onclick=()=>{paused=!paused;$('#motion').textContent=paused?'Play':'Pause'};
+$('#motion').textContent=paused?'Play':'Pause';
+let last=0;
+function tick(now){if(!paused&&now-last>45){time+=Math.min(75,now-last);last=now;paint()}requestAnimationFrame(tick)}
+Promise.all([art,atlas,city,landing,trail].map(i=>i.decode())).then(()=>{ready=true;draw();requestAnimationFrame(tick)})
+</script></html>
