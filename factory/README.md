@@ -38,6 +38,16 @@ The review report must include the target filename and observations under
 reviewer judges artistic quality. Cards without a selection keep their existing
 workflow. External links alone cannot deliver images to offline workers.
 
+For full-game interface artwork, link the relevant [UI study](../docs/ui/README.md)
+using a path containing `docs/ui/`. That path, the phrase `UI art` or a reference
+to #114 in the issue selects the offline UI references for all three art roles.
+The launcher copies the guides, tracked preview source and PNGs from the card
+checkout. Compare against the HUD still and character backdrop. The archived
+HUD capture is 640×361. Use the 640×360 canvas for layout measurements.
+Read the HTML as layout data only. The sandbox does not run the gallery.
+These copies are disposable and separate from any explicit visual target.
+Use a study under `docs/art/studies/` for UI components.
+
 1. Codex draws in a scratch copy. On DONE, and on BLOCKED, the launcher commits only
    `asset.json`, `sprite.lua` and `render.png` under `assets/{sprites,gear}/<name>/`,
    or Lua, PNG and README.md files under `docs/art/studies/<name>/`. It drops any

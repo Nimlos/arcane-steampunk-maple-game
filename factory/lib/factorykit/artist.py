@@ -171,6 +171,37 @@ def card_input(path: Path) -> str:
     return text
 
 
+UI_REQUIRED = {
+    "docs/ui/README.md", "docs/ui/style-guide.md", "docs/ui/behaviour.md",
+    "docs/ui/previews/images/character.png", "docs/ui/previews/images/hud-tracked.png",
+}
+UI_PREVIEW = re.compile(r"docs/ui/previews/(?:[a-z0-9-]+[.]html|images/[a-z0-9-]+[.]png)")
+
+
+def stage_ui(tree: Path, inputs: list[Path], root: Path) -> bool:
+    """Supply the #114 archive as reference data only. Never resolve a path from card text."""
+    if not any(re.search(r"docs/ui/|#114\b|\bUI art\b", p.read_text(), re.IGNORECASE)
+               for p in inputs if p.name == "issue.md"):
+        return False
+
+    tracked = gitx.git(tree, "ls-files", "--", "docs/ui").splitlines()
+    missing = UI_REQUIRED.difference(tracked)
+    if missing:
+        raise ValueError(f"missing UI reference in card checkout: {min(missing)}")
+    paths = UI_REQUIRED | {name for name in tracked if UI_PREVIEW.fullmatch(name)}
+    total = 0
+    for name in sorted(paths):
+        source = tree / name
+        if source.resolve() != source or not source.is_file():
+            raise ValueError(f"missing or linked UI reference: {name}")
+        info = source.stat()
+        total += info.st_size
+        if info.st_nlink != 1 or info.st_size > 8 * 1024**2 or total > 32 * 1024**2:
+            raise ValueError(f"unsafe or oversized UI reference: {name}")
+        write(root, {name: source.read_bytes()})
+    return True
+
+
 def visual_target(main: Path, inputs: list[Path], root: Path) -> Path | None:
     """Resolve one issue selection against the trusted studio checkout only."""
     selections = []
@@ -225,6 +256,16 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                       "Return the verdict and report in your final message. No Git or network.",
                       "Cite relative paths only. Scratch PNGs and absolute paths expire after this run.",
                       "Card data follows.", json.dumps({k: v for k, v in header.items() if k != "Worktree"})]
+            if stage_ui(tree, inputs, root):
+                prompt.append(
+                    "Approved full-game UI (#114) is local. Read docs/ui/README.md, "
+                    "docs/ui/style-guide.md and docs/ui/behaviour.md selectively. "
+                    "Inspect docs/ui/previews/images/hud-tracked.png (640×361 capture, "
+                    "640×360 canvas) and "
+                    "docs/ui/previews/images/character.png for framing. Read the relevant "
+                    "docs/ui/previews/*.html as layout source only. Never execute it. "
+                    "Use the full-game references for comparison. "
+                    "Keep these references out of deliverables.")
             target = visual_target(main, inputs, root)
             if target:
                 prompt.append(f"Attached visual target: {target.name}. Compare the actual image "
