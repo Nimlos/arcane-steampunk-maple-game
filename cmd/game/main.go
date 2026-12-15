@@ -583,7 +583,13 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(&game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}); err != nil {
+	g := &game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}
+	var app ebiten.Game = g
+	if len(os.Args) == 3 && os.Args[1] == "--release-screenshots" {
+		ebiten.SetRunnableOnUnfocused(true)
+		app = &captureGame{game: g, dir: os.Args[2]}
+	}
+	if err := ebiten.RunGame(app); err != nil {
 		log.Fatal(err)
 	}
 }

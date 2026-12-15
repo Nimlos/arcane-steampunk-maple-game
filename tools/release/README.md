@@ -16,6 +16,45 @@ The release owner chooses the game commit and an unused `vX.Y.Z-rc.N`. Keep
    and enter the approved version and game SHA. A run on another branch skips
    both jobs. Only dispatch when the owner has selected a new RC.
 
+### Dispatch settings
+
+- **Title** sets the draft title. The workflow appends the version.
+- **Notes** adds release-specific text before the guide. The draft job checks
+  the complete notes against the dispatch inputs and the pinned guide.
+- **Artwork** defaults to **brass**. The selected game must embed the exact
+  `internal/uiparts/brass-ui.png` from its own approved brass study. All
+  three ZIPs are checked after extraction. Use **legacy** only for commits
+  predating that package. No loose asset folder is required.
+- **Visual reference** optionally names a full, previously reviewed main
+  commit with the same menu design. Supply it to catch pixel changes between
+  releases. Leave it empty for a new design and review the resulting images
+  before choosing that commit as a reference. A reference never changes the
+  game being packaged.
+
+### Screenshot checks
+
+The gameplay tests and gamelint run separately from visual checks. For games
+with the menu, a headless replay captures gameplay, Character and Inventory at
+640×360. It checks all three frames are distinct. With a visual reference it
+also compares RGB pixels exactly against the same replay at that commit.
+Review the **ui-reference** artifact, including diff images on failure.
+
+For commits with `cmd/game/release_capture.go`, read-only Windows x64, Intel
+Mac and Apple Silicon jobs each verify the bundle, launch the matching
+packaged executable in an otherwise empty directory, then compare its three
+frames against the headless replay. Allow up to two channel levels of native
+rounding per RGB pixel. Screenshots are Actions artifacts for seven days.
+A failure blocks drafting. Historical games without the capture command get
+a workflow warning and skip the native jobs. Games predating the menu can
+only use legacy mode without a visual reference. Check those builds by hand.
+
+To reproduce the native step, extract the candidate, create an empty output
+directory, then run `./Arcane --release-screenshots /path/to/output` (use
+`Arcane.exe` on Windows). This runs a fixed sequence and exits. Existing
+PNG files are never overwritten. For a local Linux comparison run
+`bash tools/release/capture.sh /path/to/game /tmp/reference` from the pipeline
+checkout and `.venv/bin/python tools/release/visual.py /tmp/reference`.
+
 The read-only build job pins the pipeline checkout to the workflow commit and
 the game checkout to the selected SHA. It tests that game and packages a fresh
 Git archive of the same commit. Later changes on main cannot change the build.
@@ -54,6 +93,7 @@ python3 tools/release/package.py "$version" "$revision" "$tmp/packages"
 (cd "$tmp/packages" && sha256sum -c SHA256SUMS)
 ```
 
+Run the Python tests with the art virtual environment for the screenshot fixtures.
 The Python fixtures mock every release API call. The Go fixtures exercise both
 Mac architectures, a damaged signed page, the Windows GUI build and a Windows
 console build that must fail. The packager reads back the bytes, metadata and

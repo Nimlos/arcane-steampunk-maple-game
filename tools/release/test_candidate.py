@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import zipfile
 
 import draft
@@ -57,6 +57,37 @@ class CandidateTest(unittest.TestCase):
         for flag in ("--draft", "--prerelease", "--latest=false"):
             self.assertIn(flag, create)
         self.assertEqual(create[-4:], [*map(str, self.zips), str(self.root / "SHA256SUMS")])
+
+    def test_custom_description_is_verified_and_passed_as_data(self):
+        with patch.dict(os.environ, RC_TITLE="UI preview", RC_NOTES="Test $HOME and `Tab`"):
+            notes = draft.notes(VERSION, SHA, GUIDE)
+            self.assertIn(b"Test $HOME and `Tab`", notes)
+            (self.root / "notes.md").write_bytes(notes)
+            self.create()
+            args = self.gh.call_args.args[0]
+            self.assertEqual(args[args.index("--title")+1], "UI preview " + VERSION)
+            os.environ["RC_NOTES"] = "different"
+            with self.assertRaisesRegex(ValueError, "notes"):
+                self.create()
+
+    def test_require_the_selected_sheet_in_every_package(self):
+        self.assertEqual(package.required_art(self.root, "legacy"), {})
+        with self.assertRaises(FileNotFoundError):
+            package.required_art(self.root, "brass")
+        sheet = self.root / "internal/uiparts/brass-ui.png"
+        study = self.root / "docs/art/studies/brass-ui/ui.png"
+        for path in (sheet, study):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"\x89PNG\r\n\x1a\nfixture")
+        art = package.required_art(self.root, "brass")
+        package.verify_art(b"header" + sheet.read_bytes(), art)
+        with self.assertRaisesRegex(ValueError, "Missing embedded"):
+            package.verify_art(b"other", art)
+        with self.assertRaises(ValueError):
+            package.required_art(self.root, "legacy")
+        sheet.write_bytes(sheet.read_bytes() + b"bad")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            package.required_art(self.root, "brass")
 
     def test_existing_releases_and_tags_block_creation(self):
         for endpoint in ("tags", "releases"):
