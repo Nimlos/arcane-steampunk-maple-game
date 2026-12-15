@@ -57,7 +57,8 @@ names, characters, and art rather than copying a specific existing game.
       the spring are.
 - [ ] **Progression numbers.** The experience needed for level 1, and what each attribute
       point gives. See [Progression](design/progression.md).
-- [ ] **Exits and maps.** What exits, the world map, and the minimap look like. See
+- [~] **Exits and maps.** Exit controls and discovery rules are decided. Test map
+      presentation and prompts at handheld scale. See
       [Movement and world navigation](design/movement-and-world-navigation.md).
 - [ ] **Player HUD layout.** Settle the proposal in [Player HUD](design/player-hud.md).
 - [ ] **Gamelint plan.** Update the plan and its cards to match the design.

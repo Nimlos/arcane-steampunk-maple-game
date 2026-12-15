@@ -27,6 +27,11 @@ it, you might discover a hunting ground that suits your current level.
 **Decided:** People respect adventurers as heroes because they push the frontier
 forward. They explore dangerous territory and open routes that others can follow.
 
+**Decided.** Each character charts the frontier and keeps an
+[Adventurer’s Journal](design/exploration.md). Discoveries reward curiosity.
+Players can advance through the game and the Commission without completing
+collections.
+
 **Open:** Could some adventurers later become villains?
 
 ## Exploration anti-goal

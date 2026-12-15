@@ -14,13 +14,28 @@ If the jump clips an ordinary roaming monster, the player takes
 
 ## Map exits and orientation
 
-**Decided:** The world consists of connected side-scrolling maps. A recognizable
-exit, such as a portal, signals that using it will take the player out of the
-current map. To use an exit, tap Up on the gamepad while at the exit.
-The world map shows how maps connect. The minimap shows the player's
-position within the current map and tracks them as they move.
+**Decided.** Connected side-scrolling maps have exits built into their
+surroundings, such as a path beneath a willow, a cave mouth or a bridge.
+A subtle cue identifies the entrance. Tap Up at the exit to change maps.
+Walking through or getting knocked into it never triggers travel on its own.
 
-**Open:** The appearance of exits, the world map, and the minimap.
+**Minimap.** Track the character on the current map. Show ordinary terrain,
+platforms and exits on first entry. Use the same blue dot for every visible
+exit, regardless of danger, destination or type. Reveal secret paths and
+entrances only after this character finds them. Discovered secret exits use
+the same dot. Leave monsters and gathering nodes off the minimap. Players
+can switch between compact, expanded and hidden views.
+
+**World map.** Start each character with a Meridian Commission chart of
+established settlements, major geography and known transport routes.
+A charted route still requires station discovery before use. Reveal individual
+hunting grounds and their connections through exploration. Show the area
+name, a short description, known connections and monster level range for a
+discovered hunting ground. Preserve unknown destinations and secrets until
+discovery. See [Discovery and the Adventurer’s Journal](exploration.md).
+
+**Open.** Settle the precise HUD placement, artwork, controls for changing
+map views and exit prompt wording during interface design.
 
 ## Jump controls
 
@@ -36,6 +51,14 @@ tap and a long hold produce the same jump arc under the same conditions.
       and that the world map shows the connection between the two maps.
 - [ ] Move within a map and check that the minimap marker follows the player. Use
       an exit and verify that the minimap shows the arrival position on the new map.
+- [ ] Start a fresh character. Check that the Commission chart shows major
+      settlements and routes while the unexplored hunting ground stays hidden.
+      Visit it and verify its details and the connection back.
+- [ ] In a map with several exit types, compare their identical blue dots.
+      Discover a secret path and exit, re-enter and check that they persist.
+      Check another character on the same account has neither discovery.
+- [ ] Cycle through compact, expanded and hidden views. Verify that neither
+      nearby monsters nor a hidden ore vein appears as a minimap marker.
 - [ ] From the same spot on level ground, tap the gamepad jump button on one
       attempt and hold it until landing on another. Keep the movement stick neutral.
       Verify that both jumps reach the same peak height and spend the same time airborne.
