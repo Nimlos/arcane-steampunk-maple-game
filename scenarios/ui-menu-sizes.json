@@ -1,0 +1,279 @@
+{
+  "card": 116,
+  "criterion": "Verify 640\u00d7360, 1280\u00d7720 and 1920\u00d71080 with long names. Confirm menu input cannot leak into gameplay.",
+  "screen": [
+    1920,
+    1080
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "social-long-name"
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "inventory-long-name"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "dialog-a-held"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "closed-holding-a"
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "released"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 9
+    },
+    {
+      "snapshot": "fresh-jump"
+    }
+  ]
+}
