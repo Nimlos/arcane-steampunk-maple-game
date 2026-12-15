@@ -1,9 +1,41 @@
-# Brass UI — card 117, round 4
+# Brass UI — card 117, round 5
 
 Original deterministic Pixelaite study: [source](ui.lua), [native strip](ui.png).
-Continues the round 3 deliverables unchanged. This round adds the missing
-comparison using existing #114 reference paths; no concept pixels are copied
-into a deliverable.
+Continues the existing study. Round 5 changes only HP/MP glass and liquid in
+response to owner feedback. No concept pixels are copied into a deliverable.
+
+## Round 5 globe review
+
+Compared the approved HUD at 640×360 (ignoring the capture's extra scanline),
+Character at 640×360, the golden hat, and the original and revised study at 1×.
+Preserved cues: round brass-mounted glass, curved liquid with a bright surface,
+and upper-left glass reflections. Fine illustrated caustics become short pixel
+arcs and one submerged bubble. Engraved frames and all other UI remain unchanged.
+
+The previous globes had two flat colours divided diagonally. Curved directional
+bands now deepen the lower-right liquid, a shallow elliptical meniscus describes
+the half state, and broken ivory reflections sit above both empty and full glass.
+The locked palette keeps HP copper-red and MP muted purple; it does not match
+the reference's saturated crimson/violet or bloom. No palette or library changes.
+
+Checked half HP at (426,77): the surface spans y=112–117, the lower liquid
+remains exposed, and `60/120` is unobstructed at y=146. Also checked the full MP
+HUD globe at (564,278): curved purple bands and the upper-left ivory reflection
+remain distinct at native size, with `80/80` on the separate plate. Enlarged
+half-HP inspection confirmed the reflection and meniscus use connected clusters.
+Empty / half / full remain distinguishable in both frames.
+
+A pixel comparison against round 4 found 29,446 changed pixels, all within the
+eight glass interiors in each frame (radius <29 around their existing centres).
+Pixelaite's radius-28 ellipse includes a fractional boundary beyond radius 28.
+Panels, selection, disabled row, both scrollbars, brass rims, plates, labels and
+layout are pixel-identical. Dimensions and stretch regions below still apply.
+
+Two successive `study` renders produced identical SHA-256:
+`79bf5cadf34ea0aba92e80e41c1ebfa45c55f5e356f0aba4803599fcb4abb259`.
+Tags and 1000 ms static holds are unchanged; these are not motion clips.
+Round 5 commands: `<art> study docs/art/studies/brass-ui/ui.lua` (twice),
+then `<art> lint` — PASS, 4 assets and 24 studies.
 
 ## Review and reference comparison
 
@@ -41,7 +73,7 @@ The asset-only `preview` command requires `asset.json` and does not apply to
 this folder. The table supplies the missing comparison input without adding an
 invented asset kind or copying reference artwork into the production pipeline.
 
-Round 4 native review: the half-HP state at (426,77) retains its exposed liquid
+Historical round 4 native review: the half-HP state at (426,77) retains its exposed liquid
 surface at y=113 and its value plate below the glass at y=142. The disabled
 barred square differs from the selected pointer, and the grey full-height thumb
 differs from the shorter gold thumb. Brass framing, pointer selection and paired

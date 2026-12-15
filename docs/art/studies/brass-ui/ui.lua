@@ -39,14 +39,48 @@ local function scroll(c,x,y,h,overflow)
 end
 local function globe(frame,x,y,amount,mana,labels)
  local c=s:cel('glass-and-liquid',frame);local b=s:cel('brass-and-controls',frame);local cx,cy=x+36,y+36
- c:circle(cx,cy,28,'pants_d',true)
- for yy=-26,26 do for xx=-26,26 do if xx*xx+yy*yy<=26*26 and yy>=27-math.floor(54*amount) then c:px(cx+xx,cy+yy,mana and (xx+yy>10 and 'coat_d' or 'coat') or (xx+yy>10 and 'hair_d' or 'hair_l')) end end end
- if amount>0 and amount<1 then c:line(cx-25,cy,cx+25,cy,mana and 'coat_l' or 'skin_d');c:line(cx-17,cy-1,cx+12,cy-1,mana and 'linen' or 'skin_l') end
+ -- Fixed sphere, directional curved bands, and a shallow elliptical meniscus.
+ -- All tones are from the lock; HP uses its warm red/copper ramp.
+ c:circle(cx,cy,28,'outline',true)
+ local level=27-math.floor(54*amount)
+ for yy=-27,27 do for xx=-27,27 do
+  if xx*xx+yy*yy<=27*27 then
+   local col='pants_d'
+   if (xx+8)^2+(yy+10)^2<25^2 then col='pants' end
+   if (xx+10)^2+(yy+14)^2<15^2 then col='pants_l' end
+   if (xx+6)^2+(yy+7)^2>31^2 then col='outline' end
+   if xx*xx+yy*yy<=26*26 and yy>=level then
+    col=mana and 'coat_d' or 'hair_d'
+    if (xx+6)^2+(yy+7)^2<29^2 then col=mana and 'coat' or 'hair' end
+    if (xx+8)^2/22^2+(yy+4)^2/26^2<1 then col=mana and 'coat_l' or 'hair_l' end
+    if not mana and (xx+12)^2/12^2+(yy+3)^2/18^2<1 then col='skin_d' end
+    -- Refraction forms a short, curved pool of light near the lower left.
+    if yy>12 and (xx+5)^2+(yy-1)^2<22^2 and (xx+5)^2+(yy-1)^2>18^2 and xx<7 then
+     col=mana and 'coat_l' or 'skin_d'
+    end
+   end
+   c:px(cx+xx,cy+yy,col)
+  end
+ end end
+ if amount>0 and amount<1 then
+  c:ellipse(cx,cy+level+1,25,3,mana and 'coat_l' or 'skin_d',true)
+  c:ellipse(cx+2,cy+level,21,1,mana and 'coat' or 'hair_l',true)
+  c:path({{cx-24,cy+level},{cx-20,cy+level-1},{cx-8,cy+level-2},{cx+10,cy+level-2}},mana and 'linen' or 'skin_l',false)
+  c:line(cx-18,cy+level-1,cx-10,cy+level-1,'linen_l')
+ end
+ -- Broken reflections follow the glass curvature, independent of fill height.
+ c:path({{cx-23,cy-8},{cx-23,cy-13},{cx-20,cy-18},{cx-15,cy-22},{cx-9,cy-24}},'iron_l',false)
+ c:poly({{cx-20,cy-17},{cx-18,cy-21},{cx-12,cy-24},{cx-8,cy-23},{cx-10,cy-20},{cx-16,cy-16}},'linen_l')
+ c:line(cx-23,cy-7,cx-23,cy-2,'linen')
+ c:path({{cx+24,cy+3},{cx+23,cy+10},{cx+20,cy+15}},mana and 'coat_l' or 'skin_d',false)
+ if amount>0 then
+  c:ellipse(cx+10,cy+14,2,2,mana and 'coat_l' or 'skin_d',false)
+  c:px(cx+9,cy+13,mana and 'linen' or 'skin_l')
+  c:line(cx-8,cy+19,cx-6,cy+18,mana and 'linen' or 'skin_l')
+ end
  b:circle(cx,cy,31,'outline',false);b:circle(cx,cy,30,'brass_d',false);b:circle(cx,cy,29,'brass',false)
  for i=0,40 do local a=math.pi*(.94+i/64);b:px(math.floor(cx+30*math.cos(a)+.5),math.floor(cy+30*math.sin(a)+.5),'brass_l') end
  b:circle(cx,cy,32,'brass_d',false)
-b:fill(cx-18,cy-19,4,3,'linen_l');b:fill(cx-13,cy-22,5,2,'linen')
-c:line(cx-17,cy-19,cx-10,cy-23,'linen_l');c:line(cx-20,cy-15,cx-19,cy-17,'linen')
  fan(b,cx,y+5,-1,1);fan(b,cx+1,y+5,1,1)
  b:path({{x+4,y+55},{x+13,y+66},{cx,y+70},{x+59,y+66},{x+68,y+55}},'brass',false);diamond(b,x+6,y+71,'brass_l');diamond(b,x+66,y+71,'brass_l')
  -- Values sit below the glass (last liquid pixel y+62), never across the fill.
