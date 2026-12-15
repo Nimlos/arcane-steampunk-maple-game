@@ -1,10 +1,52 @@
-# Brass UI — card 117, round 3
+# Brass UI — card 117, round 4
 
 Original deterministic Pixelaite study: [source](ui.lua), [native strip](ui.png).
-Continues the round 2 deliverables; fixes the carried finding about value plates
-obscuring half-full liquid. Only the shared meter drawing function changed.
+Continues the round 3 deliverables unchanged. This round adds the missing
+comparison using existing #114 reference paths; no concept pixels are copied
+into a deliverable.
 
 ## Review and reference comparison
+
+### Native comparison inputs
+
+This table presents the approved #114 reference alongside the original study.
+The reference column is 640 pixels wide. The study retains its full 1280×360
+strip: labelled states on the left, transparent parts on the right, each 640×360.
+View at 100% and scroll horizontally; do not fit the strip to a 640-pixel window.
+If a Markdown viewer constrains images, open the linked inputs at actual size.
+
+<table>
+<tr><th>Approved #114 HUD</th><th>#117 original study — two native frames</th></tr>
+<tr>
+<td valign="top"><a href="../../../ui/previews/images/hud-tracked.png"><img src="../../../ui/previews/images/hud-tracked.png" width="640" height="361" alt="Approved tracked HUD at native capture size"></a></td>
+<td valign="top"><a href="ui.png"><img src="ui.png" width="1280" height="360" alt="Selected row, disabled row, both scrollbar states and six meter states at native size, followed by transparent parts"></a></td>
+</tr>
+<tr><th>Approved #114 Character at game resolution</th><th>Framing comparison</th></tr>
+<tr>
+<td valign="top"><a href="../../../ui/previews/images/character.png"><img src="../../../ui/previews/images/character.png" width="640" height="360" alt="Approved Character framing on a 640 by 360 game canvas"></a></td>
+<td>Compare double brass rules and fan corners with study panels at (4,34) and (315,34). Selection at (20,117), the disabled row at (20,158), and both scrollbar states at x=282/294 appear together in the left study frame.</td>
+</tr>
+</table>
+
+Accessible preview inputs: [approved HUD](../../../ui/previews/images/hud-tracked.png),
+[approved Character](../../../ui/previews/images/character.png), and [study strip](ui.png).
+The HUD capture has an extra bottom scanline; its first 360 rows are the game
+canvas. Character is displayed at game resolution. These existing references
+remain outside the study deliverables. The stills do not show both scrolling
+states; their specification is in the [UI guide](../../../ui/style-guide.md#navigation-and-feedback)
+and Skills 03 layout source, and the study demonstrates them simultaneously.
+
+This is a study, not a kind-approved asset. Use `study` and global `lint` below.
+The asset-only `preview` command requires `asset.json` and does not apply to
+this folder. The table supplies the missing comparison input without adding an
+invented asset kind or copying reference artwork into the production pipeline.
+
+Round 4 native review: the half-HP state at (426,77) retains its exposed liquid
+surface at y=113 and its value plate below the glass at y=142. The disabled
+barred square differs from the selected pointer, and the grey full-height thumb
+differs from the shorter gold thumb. Brass framing, pointer selection and paired
+bottom-edge globes survive the simplification; engraved leaves and bloom become
+fan lobes and thin brass rules. No drawing or timing changed from round 3.
 
 The strip contains two 640×360 frames, left to right. Compare frame 1 at 1×
 with `docs/ui/previews/images/hud-tracked.png` (ignore its extra bottom scanline)
@@ -88,6 +130,11 @@ Commands run using the supplied `<art>` runner:
 - `<art> lint` — passed: 4 assets, 24 studies.
 - SHA-256 before/after an additional study render — identical:
   `2bc8dfc1e4ce92186809c21ad1480dc8ea5acb5e93b70a72008c28ef4b843316`.
+
+Round 4 repeated `study` and global `lint`: PASS (4 assets, 24 studies).
+The regenerated PNG retains the exact hash above. Both relative reference
+image paths resolve locally. The native comparison was inspected as a scratch
+sheet with the 640×360 study beside each reference; no browser was opened.
 
 Only `ui.lua`, `ui.png` and this README are deliverables. Reference comparison
 scratch images are deliberately outside the study and are not for import.
