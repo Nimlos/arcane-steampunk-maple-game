@@ -236,3 +236,65 @@ func TestSpawnPlacementThroughCLI(t *testing.T) {
 		}
 	}
 }
+
+// TestCombatFixturesThroughCLI covers COMBAT-001's passing and failing
+// fixtures through the CLI. combat-pass.tmj is the shipped map with the tough
+// monster moved along the pipe: every check passes. combat-fail.tmj is the
+// shipped map with a two-tile wall on each side of the tough monster: gamelint
+// exits 1 with one combat.combat-001 diagnostic for each direction of the
+// tough monster's damage, and the same bytes on every run.
+func TestCombatFixturesThroughCLI(t *testing.T) {
+	const (
+		pass = "cmd/gamelint/testdata/combat-pass.tmj"
+		fail = "cmd/gamelint/testdata/combat-fail.tmj"
+	)
+	status, out, errOut := runGamelint(t, "-root", repoRoot, "-map", pass)
+	var r gamelint.Report
+	if err := json.Unmarshal([]byte(out), &r); err != nil || status != 0 || errOut != "" || !r.OK || len(r.Diagnostics) != 0 {
+		t.Errorf("%s: status %d, stderr %q, report %s, want 0, nothing, and an ok report: %v", pass, status, errOut, out, err)
+	}
+
+	status, out, errOut = runGamelint(t, "-root", repoRoot, "-map", fail)
+	if status != 1 || errOut != "" {
+		t.Errorf("%s: status %d, stderr %q, want 1 and nothing", fail, status, errOut)
+	}
+	if _, again, _ := runGamelint(t, "-root", repoRoot, "-map", fail); again != out {
+		t.Errorf("%s: reports differ between runs:\n%s\n%s", fail, out, again)
+	}
+	r = gamelint.Report{}
+	if err := json.Unmarshal([]byte(out), &r); err != nil || r.OK {
+		t.Fatalf("%s: report %s, want a failed report: %v", fail, out, err)
+	}
+	for _, c := range r.Checks {
+		if want := map[bool]string{true: gamelint.StatusFail, false: gamelint.StatusPass}[c.Rule == gamelint.RuleCombat]; c.Status != want {
+			t.Errorf("%s: %s is %s, want %s", fail, c.Rule, c.Status, want)
+		}
+	}
+	const (
+		fix = "In Tiled, move the tough monster at (720, 256) or clear the terrain beside it, " +
+			"so the player can stand on its ground next to it with no wall between them."
+		why = "the player has nowhere to stand on the tough monster's ground beside it, " +
+			"within the attack's reach, with no terrain between them"
+	)
+	want := []gamelint.Diagnostic{{
+		Rule:     gamelint.RuleCombat,
+		File:     fail,
+		Location: "tough monster 8 at (720, 256), player to monster",
+		Reason:   "the level-0 basic attack doesn't damage the tough monster: " + why,
+		Fix:      fix,
+	}, {
+		Rule:     gamelint.RuleCombat,
+		File:     fail,
+		Location: "tough monster 8 at (720, 256), monster to player",
+		Reason:   "the tough monster's touch doesn't damage the player: " + why,
+		Fix:      fix,
+	}}
+	if len(r.Diagnostics) != len(want) {
+		t.Fatalf("%s: diagnostics %+v, want %d", fail, r.Diagnostics, len(want))
+	}
+	for i := range want {
+		if r.Diagnostics[i] != want[i] {
+			t.Errorf("%s: diagnostic %d is\n%+v\nwant\n%+v", fail, i, r.Diagnostics[i], want[i])
+		}
+	}
+}
