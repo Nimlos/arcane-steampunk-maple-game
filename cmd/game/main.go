@@ -10,6 +10,10 @@
 //
 // A monster's touch costs the player health and shoves them away; the
 // player's box turns red while the hit protects them.
+//
+// A placeholder strip at the top left shows the player's progress until the
+// HUD (#76) takes it over: a square that fills at level 1, an XP bar toward
+// level 1, and one small square per unspent skill point and attribute point.
 package main
 
 import (
@@ -55,6 +59,22 @@ var (
 	// recovers, bright on its impact tick. Attack feedback is #76's.
 	swingColor  = color.RGBA{R: 120, G: 170, B: 210, A: 255}
 	impactColor = color.RGBA{R: 230, G: 240, B: 255, A: 255}
+	// The progress strip: the empty and earned parts of the XP bar and the
+	// level square, and the unspent skill and attribute points.
+	xpEmptyColor    = color.Gray{Y: 72}
+	xpColor         = color.RGBA{R: 230, G: 196, B: 80, A: 255}
+	skillPointColor = color.RGBA{R: 120, G: 210, B: 230, A: 255}
+	attrPointColor  = color.RGBA{R: 140, G: 220, B: 120, A: 255}
+)
+
+// The progress strip's layout, in pixels: its top-left corner, the size of
+// the level square and of each point's square, the XP bar's width, and the
+// gap between parts.
+const (
+	stripX, stripY = 4, 4
+	stripSquare    = 4
+	stripBarWidth  = 64
+	stripGap       = 2
 )
 
 // attackKey swings the melee attack on the keyboard.
@@ -166,6 +186,38 @@ func (g *game) Draw(screen *ebiten.Image) {
 		}
 		l, t, r, bt := w.AttackBox(p.Swing.Dir)
 		outline(screen, image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(bt)-camY), sc)
+	}
+
+	drawProgress(screen, w.Progress, w.Progression)
+}
+
+// drawProgress draws the placeholder progress strip: the level square, empty
+// at level 0 and filled at level 1, the XP bar beside it, and under them one
+// square per unspent skill point, then one per unspent attribute point.
+func drawProgress(screen *ebiten.Image, g sim.Progress, pb sim.ProgressBody) {
+	lvl := image.Rect(stripX, stripY, stripX+stripSquare, stripY+stripSquare)
+	if g.Level > 0 {
+		fillRect(screen, lvl, xpColor)
+	} else {
+		outline(screen, lvl, xpColor)
+	}
+	barX := lvl.Max.X + stripGap
+	bar := image.Rect(barX, stripY, barX+stripBarWidth, stripY+stripSquare)
+	fillRect(screen, bar, xpEmptyColor)
+	filled := bar
+	filled.Max.X = barX + stripBarWidth*min(g.XP, pb.Level1XP)/max(pb.Level1XP, 1)
+	fillRect(screen, filled, xpColor)
+
+	x, y := stripX, lvl.Max.Y+stripGap
+	for _, pts := range []struct {
+		n int
+		c color.Color
+	}{{g.SkillPoints, skillPointColor}, {g.AttributePoints, attrPointColor}} {
+		for range pts.n {
+			fillRect(screen, image.Rect(x, y, x+stripSquare, y+stripSquare), pts.c)
+			x += stripSquare + stripGap
+		}
+		x += stripGap
 	}
 }
 
