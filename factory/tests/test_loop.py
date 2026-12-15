@@ -754,6 +754,33 @@ class RunTest(unittest.TestCase):
             pr = loop.publish(self.gh, card, card.worktree, "h1")
         self.assertEqual(pr.head, "h0")
 
+    def test_ui_references_are_shared_with_verification_and_refreshed_per_round(self):
+        card = self.pick_up("UI — Apply the shared UI artwork")
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        issue = self.folder / "issue.md"
+        with mock.patch.object(loop.ui_refs, "prepare", side_effect=["ref1", "ref2"]) as prepare, \
+                mock.patch.object(loop.workers, "run_worker") as worker:
+            for n, role, kind, expected in [(1, "coder", "implement", ["ref1"]),
+                                             (1, "coder-review", "review", []),
+                                             (1, "coder-verify", "verify", ["ref1"]),
+                                             (2, "coder", "implement", ["ref2"])]:
+                out = self.folder / f"round-{n}" / f"{kind}.md"
+                deps.work(role, kind, n, [issue], out)
+                self.assertEqual(worker.call_args.args[5], [issue, *expected])
+            self.assertEqual(prepare.call_count, 2)
+            prepare.assert_called_with(config.REPO, self.folder / "round-2")
+
+    def test_missing_ui_archive_stops_before_a_paid_call(self):
+        card = self.pick_up("Compare the panel with #114")
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        deps.step = lambda *_: None
+        with mock.patch.object(loop.ui_refs, "prepare", side_effect=OSError()), \
+                mock.patch.object(loop.workers, "run_worker") as worker:
+            result = loop.run_loop(self.folder, "coder", 3, deps)
+            self.assertIn("NEEDS-HUMAN: factory could not render", result)
+            self.assertFalse((self.folder / "round-2").exists())
+            worker.assert_not_called()
+
     def test_budget_and_escalation_across_rounds(self):
         card = self.pick_up()
         deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")

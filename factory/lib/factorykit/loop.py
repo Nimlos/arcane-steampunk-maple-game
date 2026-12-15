@@ -11,6 +11,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -18,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import board, capacity, config, gitx, rules, spending, workers
+from . import board, capacity, config, gitx, rules, spending, ui_refs, workers
 from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
@@ -41,6 +42,10 @@ class QuotaPause(Exception):
 
     def line(self) -> str:
         return "WAITING: " + capacity.describe(self.provider, self.entry)
+
+
+class ReferenceFailure(Exception):
+    """The trusted UI archive could not be rendered before a worker call."""
 
 
 class BudgetReached(Exception):
@@ -384,7 +389,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
                 n, carry, implement=not (n == first and start == "review"))
         except QuotaPause as e:
             return wait(e)
-        except (GuardTripped, ApiRefused, BudgetReached) as e:
+        except (GuardTripped, ApiRefused, BudgetReached, ReferenceFailure) as e:
             line, failing = str(e), None
             break
         if line:
@@ -448,6 +453,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
     """The real steps: workers in the worktree, the gate, the board, and GitHub."""
     folder = board.card_dir(card.issue)
     timeout = cfg["worker_timeout_minutes"] * 60
+    references: dict[int, Path] = {}
 
     def work(role: str, kind: str, n: int, inputs: list[Path], out: Path) -> WorkerResult:
         header = {
@@ -473,6 +479,16 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
                                     or n >= first + 2):
                 selected = config.Role(role, "claude", cfg["tiers"]["claude"]["high"],
                                        selected.effort)
+        if role in ("coder", "coder-verify") and ui_refs.requested(folder / "issue.md"):
+            if n not in references:
+                try:
+                    references[n] = ui_refs.prepare(config.REPO, out.parent)
+                except (OSError, subprocess.SubprocessError) as e:
+                    raise ReferenceFailure(
+                        "NEEDS-HUMAN: factory could not render approved #114 references. "
+                        "Check the main checkout UI archive, .venv and Chromium before retrying."
+                    ) from e
+            inputs = [*inputs, references[n]]
         return workers.run_worker(selected, kind, worktree, folder, header,
                                   inputs, out, timeout=timeout, remaining_usd=remaining)
 

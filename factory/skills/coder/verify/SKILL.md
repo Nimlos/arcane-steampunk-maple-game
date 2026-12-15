@@ -91,7 +91,17 @@ read, and the path of your result file.
 5. Frames are in physical pixels, and may be 2x the logical screen: a scenario with
    `"screen": [640, 360]` can give a 1280x720 PNG. That is correct. Check that the
    aspect ratio matches the screen, and that pixels show as crisp blocks.
-6. The evidence line is the frame path, its size, and what you saw.
+6. For #114 comparisons, read this round's `references.md` input. Open the
+   relevant approved PNGs and the corresponding game captures at native size
+   and each requested integer scale. Use Settings for active scrollbars,
+   Skills for inactive ones. Cite both paths, sizes and specific differences.
+   Reference images are separate from `capture.md`. Never execute study HTML.
+   A missing required comparison still fails. Explain which evidence is absent.
+7. For panels and controls inspect headers, list rows, details and focused
+   text at native size. Fail the affected criterion for ornaments covering
+   glyphs, stray strips over content, clipping or unreadable labels. Give
+   the frame, location and affected text so the coder can reproduce it.
+8. The evidence line is the frame path, its size, and what you saw.
 
 ## Write verify.md
 
