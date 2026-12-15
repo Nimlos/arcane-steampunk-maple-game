@@ -28,10 +28,24 @@ def identity(version, revision):
     return f"{version}\n{revision}\n{GO}\n".encode()
 
 
+def details():
+    title = os.getenv("RC_TITLE", "").strip() or "Arcane Steampunk playtest"
+    extra = os.getenv("RC_NOTES", "").strip()
+    if len(title) > 100 or not title.isprintable() or title.startswith("-"):
+        raise ValueError("Expected a single-line release title of at most 100 characters")
+    if len(extra) > 4000:
+        raise ValueError("Release notes exceed 4000 characters")
+    return title, extra
+
+
 def notes(version, revision, guide):
     if not guide.strip():
         raise ValueError("Empty playtest guide")
-    return f"Build `{version}` from `{revision}`.\n\n".encode() + guide
+    _, extra = details()
+    body = f"Build `{version}` from `{revision}`.\n\n"
+    if extra:
+        body += extra + "\n\n"
+    return body.encode() + guide
 
 
 def verify_zip(path, target, guide, stamp):
@@ -81,7 +95,7 @@ def create(folder, version, revision, guide, digest, repo, run=subprocess.run):
         if version in result.stdout.splitlines():
             raise ValueError(f"Version {version} already exists in {endpoint}")
     run(["gh", "release", "create", version, "--repo", repo, "--target", revision,
-         "--draft", "--prerelease", "--latest=false", "--title", f"Greybox gameplay playtest {version}",
+         "--draft", "--prerelease", "--latest=false", "--title", f"{details()[0]} {version}",
          "--notes-file", str(folder / "notes.md"), *map(str, assets)], check=True)
 
 

@@ -10,14 +10,19 @@ from . import board, config, rules
 from .github import GitHub, GitHubError
 
 
+def _log(message):
+    print(f"{time.strftime('%H:%M:%S')}  {message}", flush=True)
+
+
 class Coordinator:
     def __init__(self, gh: GitHub):
         self.gh = gh
         self.active = {}
+        self.last_notices = {}
 
     def move(self, issue, target, reason=None):
         board.move(self.gh, self.gh.cfg, issue, target, reason)
-        print(f"#{issue} → {target}", flush=True)
+        _log(f"#{issue} → {target}")
         folder = board.card_dir(issue)
         if target == "Needs human":
             note = board._newest(folder, "needs-human")
@@ -38,7 +43,7 @@ class Coordinator:
             output.close()
             raise
         self.active[issue] = child, output
-        print(f"#{issue} {command} {' '.join(args)}".rstrip(), flush=True)
+        _log(f"#{issue} {command} {' '.join(args)}".rstrip())
 
     def dispatch(self, line):
         issue, action = line.issue, line.action
@@ -79,7 +84,7 @@ class Coordinator:
                 output.seek(0)
                 lines = output.read().splitlines()
             result = lines[-1] if lines else ""
-            print(f"#{issue} {result or 'run exited without a result'}", flush=True)
+            _log(f"#{issue} {result or 'run exited without a result'}")
             # Let the board re-read durable verdicts. A merged PR may already be Done.
             if child.returncode or not result:
                 if "already running" in result or "never picked up" in result:
@@ -101,19 +106,38 @@ class Coordinator:
                 changed = True
         return changed
 
+    def poll(self):
+        """Report changes once and confirm every completed board check."""
+        notices = {}
+        running = set()
+        for line in board.queue_lines(self.gh, self.gh.cfg):
+            if line.action == "running":
+                running.add(line.issue)
+            if line.action in ("skip", "blocked", "hold", "refuse"):
+                notices[line.issue] = line
+                if self.last_notices.get(line.issue) != line:
+                    _log(f"#{line.issue} {line.action} ({line.status}) — {line.note}")
+            try:
+                self.dispatch(line)
+            except rules.Refused as e:
+                print(e, file=sys.stderr)
+        self.last_notices = notices
+        running.update(self.active)
+        workers = f"{len(running)}/{self.gh.cfg['concurrency']} workers active"
+        if running:
+            workers += " " + ", ".join(f"#{n}" for n in sorted(running))
+        _log(f"Watching board | {workers}")
+
     def serve(self):
         next_poll = 0
         try:
             while True:
                 if self.reap() or time.monotonic() >= next_poll:
                     try:
-                        for line in board.queue_lines(self.gh, self.gh.cfg):
-                            try:
-                                self.dispatch(line)
-                            except rules.Refused as e:
-                                print(e, file=sys.stderr)
+                        self.poll()
                     except GitHubError as e:
-                        print(e, file=sys.stderr)
+                        print(f"{time.strftime('%H:%M:%S')}  Board check failed — {e}",
+                              file=sys.stderr, flush=True)
                     next_poll = time.monotonic() + board.POLL_SECONDS
                 time.sleep(1)
         finally:

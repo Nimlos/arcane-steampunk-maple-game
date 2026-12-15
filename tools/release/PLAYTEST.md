@@ -1,4 +1,4 @@
-# Arcane Steampunk — Greybox gameplay playtest
+# Arcane Steampunk — Desktop playtest
 
 Extract the ZIP first. On Windows, launch Arcane.exe. On macOS, launch Arcane from the extracted folder in Terminal with `./Arcane`. Choose arm64 for Apple Silicon or amd64 for Intel.
 
@@ -24,6 +24,6 @@ In builds with the menu study (#116), Tab or Back opens the menu. Q and E or LB 
 
 ## Known limitations
 
-This build uses placeholder geometry. Attribute spending is unavailable. The Windows build has no publisher signature and the Mac builds are not notarized. OS security settings may block launch. Native launch and physical controller checks remain pending on these packaged builds.
+Some gameplay elements still use placeholder geometry. Attribute spending is unavailable. The Windows build has no publisher signature and the Mac builds are not notarized. OS security settings may block launch. Native launch and physical controller checks remain pending on these packaged builds.
 
 Please report the version, room, platform, input device and steps for any unexpected behavior.

@@ -103,6 +103,9 @@ drawing code:
 - `Layout` keeps a 640x360 logical screen, and the final image scales up by a
   whole number. See
   `.claude/skills/avoiding-blurry-ebitengine-rendering/SKILL.md`.
+- For sliced panels check source rectangles against the sheet, including
+  transparent interiors. Verify that content bounds clear corner ornaments
+  and edge strips at the narrowest supported widths.
 - Scaled images use nearest filtering, and drawing positions are whole pixels.
 - `Draw` reads logic state and changes none of it.
 - Sprites, tiles, and gear belong to the artist's reviewer, not you.

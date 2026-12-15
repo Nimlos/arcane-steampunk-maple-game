@@ -20,7 +20,22 @@ starts the PM under `xvfb-run`.
 
 ## Monitor work and give feedback
 
-The coordinator checks the board every minute and after workers finish.
+The coordinator waits one minute between board checks and also checks after
+workers finish. Each successful check prints a local timestamp, active worker
+count and running issue numbers. A failed check prints an error instead.
+When a card is skipped, blocked, held or refused, the terminal shows the
+reason once and repeats it when it changes or returns. For example,
+
+```text
+19:31:00  #118 skip (Ready) — not moved to Ready by the owner
+19:31:00  Watching board | 0/3 workers active
+19:32:45  #118 → In progress
+19:32:45  #118 implement
+19:32:45  Watching board | 1/3 workers active #118
+```
+
+Use `factory/bin/board queue` to see all current reasons again.
+
 It uses the same board rules, capacity pauses and per-card locks as the CLI.
 One coordinator can run per checkout. It spends no Claude tokens on polling,
 status changes or starting workers.
@@ -54,6 +69,28 @@ picks it up when the board allows it.
   A coder can save a short `checkpoint.md` during implementation. A retry or
   resume in that round receives the latest captured checkpoint as context.
   The worktree remains the source of truth.
+
+## UI comparisons for coder cards
+
+Mention `#114` or `docs/ui/` in a card that needs the approved interface.
+A title starting with UI also selects the archive. The factory uses the main
+checkout's Playwright installation to render the nine approved studies offline.
+It gives the coder and verifier an index in
+`factory/jobs/<issue>/round-<n>/ui-114-*/references.md`. These PNGs show
+the native 640×360 canvas and nearest-neighbour enlargements at 2× and 3×.
+Settings shows an active gold scrollbar and Skills shows a disabled grey one.
+
+Game captures stay in `frames/`. Compare those with the corresponding
+reference PNGs. Reference images never count against the 16-scenario or
+16-snapshot limits. If the archive cannot render, the job stops before starting
+a worker. Check Chromium and the archive with
+`.venv/bin/python -m unittest discover -s factory/tests -p test_ui_refs.py`.
+
+The coder's `checks.sh --worker` validates scenario counts and flags new
+snapshots with unchanged criteria. Reusing an existing scenario is fine.
+Include each additional criterion it demonstrates and cite only the snapshots
+that actually exist at each resolution. The independent capture and verification
+steps still decide whether the evidence is sufficient.
 
 ## Running an artist card
 
