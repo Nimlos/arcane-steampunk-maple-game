@@ -1,0 +1,195 @@
+#!/bin/sh
+# arcane_play: play the latest main on the Mac.
+#
+# It asks the desktop over SSH to build origin/main for this Mac's architecture
+# (go run ./cmd/macbuild, docs/macos-build.md), downloads that one binary,
+# checks its sha256, installs it, prints its revision, and starts it here, so
+# the game reads the Mac's own gamepad. The Mac needs no Go, only ssh.
+#
+#   arcane_play               build, download, install, and start the game
+#   arcane_play --fetch-only  build, download, and install, then print the binary's path
+#   arcane_play --last        start the installed copy without building
+#   arcane_play --arch        print the architecture it would build
+#
+# A failed build or transfer exits 1 and starts nothing. The installed copy stays
+# as it was, and arcane_play --last starts it when you choose to.
+#
+# Settings, from the environment:
+#   ARCANE_PLAY_HOST  the desktop's SSH host (default: home)
+#   ARCANE_PLAY_REPO  the checkout on the desktop, relative to its home folder
+#                     (default: github/arcane-steampunk-maple-game)
+#   ARCANE_PLAY_DIR   where the game is installed on the Mac
+#                     (default: ~/Library/Caches/arcanesteampunk/play)
+#   ARCANE_PLAY_ARCH  arm64 or amd64, to override the detected architecture
+set -u
+
+host=${ARCANE_PLAY_HOST:-home}
+repo=${ARCANE_PLAY_REPO:-github/arcane-steampunk-maple-game}
+case $repo in "~/"*) repo=${repo#"~/"} ;; esac
+dir=${ARCANE_PLAY_DIR:-$HOME/Library/Caches/arcanesteampunk/play}
+tmp=""
+
+say() { printf 'arcane_play: %s\n' "$*" >&2; }
+
+usage() {
+	cat <<'EOF'
+usage: arcane_play [--fetch-only | --last | --arch]
+  (none)        build the latest main on the desktop, download it, and start it
+  --fetch-only  build and download, but don't start; prints the binary's path
+  --last        start the installed copy without building
+  --arch        print the architecture it would build: arm64 or amd64
+EOF
+}
+
+# The installed copy, from $dir/current: "<revision> <arch> <sha256>".
+cur_rev="" cur_arch="" cur_sum=""
+read_current() {
+	cur_rev="" cur_arch="" cur_sum=""
+	[ -f "$dir/current" ] || return 1
+	read -r cur_rev cur_arch cur_sum <"$dir/current" || [ -n "$cur_rev" ] || return 1
+	[ -n "$cur_sum" ] && [ -x "$dir/builds/$cur_rev-$cur_arch" ]
+}
+
+fail() {
+	say "FAILED: $*"
+	if read_current; then
+		say "nothing was started; the installed copy (revision $cur_rev, darwin/$cur_arch) is unchanged"
+		say "to play it anyway, run: arcane_play --last"
+	else
+		say "nothing was started, and no copy is installed yet"
+	fi
+	exit 1
+}
+
+cleanup() { [ -n "$tmp" ] && rm -f "$tmp"; }
+trap cleanup EXIT
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
+
+detect_arch() {
+	if [ -n "${ARCANE_PLAY_ARCH:-}" ]; then
+		case $ARCANE_PLAY_ARCH in
+		arm64 | amd64) printf '%s\n' "$ARCANE_PLAY_ARCH" ;;
+		*) return 1 ;;
+		esac
+		return 0
+	fi
+	# Under Rosetta, uname -m says x86_64 on an Apple silicon Mac. The sysctl
+	# says what the hardware is.
+	if [ "$(sysctl -in hw.optional.arm64 2>/dev/null)" = 1 ]; then
+		echo arm64
+		return 0
+	fi
+	case $(uname -m) in
+	arm64 | aarch64) echo arm64 ;;
+	x86_64) echo amd64 ;;
+	*) return 1 ;;
+	esac
+}
+
+sha256() {
+	if command -v shasum >/dev/null 2>&1; then
+		shasum -a 256 "$1" | cut -d' ' -f1
+	else
+		sha256sum "$1" | cut -d' ' -f1
+	fi
+}
+
+# quote wraps $1 in single quotes for the remote shell.
+quote() {
+	printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+launch() {
+	read_current || fail "no copy is installed in $dir; run arcane_play first"
+	say "starting revision $cur_rev (darwin/$cur_arch)"
+	exec "$dir/builds/$cur_rev-$cur_arch"
+}
+
+mode=play
+case $# in
+0) ;;
+1)
+	case $1 in
+	--fetch-only) mode=fetch ;;
+	--last) mode=last ;;
+	--arch) mode=arch ;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*)
+		usage >&2
+		exit 2
+		;;
+	esac
+	;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac
+
+if [ $mode = last ]; then
+	launch
+fi
+
+arch=$(detect_arch) || {
+	say "FAILED: unknown architecture '${ARCANE_PLAY_ARCH:-$(uname -m)}'; set ARCANE_PLAY_ARCH to arm64 or amd64"
+	exit 1
+}
+if [ $mode = arch ]; then
+	echo "$arch"
+	exit 0
+fi
+
+mkdir -p "$dir/builds" || fail "can't create $dir"
+
+# 1. Build. macbuild prints the published folder on stdout and exits 0, or
+# reports its failure on stderr and exits 1. Its stderr passes through to ours.
+say "building origin/main for darwin/$arch on $host"
+bin="game-darwin-$arch"
+reply=$(ssh -T "$host" "cd $(quote "$repo") && d=\$(go run ./cmd/macbuild -arch $arch) && cd \"\$d\" && printf '%s\n' \"\$d\" && sha256sum $bin") ||
+	fail "the build on $host failed; see the messages above"
+
+remote=$(printf '%s\n' "$reply" | sed -n 1p)
+sum=$(printf '%s\n' "$reply" | sed -n 2p | cut -d' ' -f1)
+rev=${remote##*/}
+if ! printf '%s\n' "$rev" | grep -Eqx '[0-9a-f]{40}([0-9a-f]{24})?' ||
+	! printf '%s\n' "$sum" | grep -Eqx '[0-9a-f]{64}'; then
+	fail "unexpected reply from the build on $host: $reply"
+fi
+
+# 2. Transfer, unless this exact binary is already installed.
+if read_current && [ "$cur_rev $cur_arch $cur_sum" = "$rev $arch $sum" ] &&
+	[ "$(sha256 "$dir/builds/$rev-$arch")" = "$sum" ]; then
+	say "revision $rev is already installed; nothing to download"
+else
+	say "downloading $bin for revision $rev"
+	tmp="$dir/incoming.$$"
+	ssh -T "$host" "cat $(quote "$remote/$bin")" >"$tmp" ||
+		fail "the download from $host failed"
+	got=$(sha256 "$tmp")
+	[ "$got" = "$sum" ] ||
+		fail "the download is damaged: sha256 $got, expected $sum"
+	chmod 755 "$tmp" || fail "can't make the download executable"
+
+	# 3. Install. The binary gets its own name, and only then does the one-line
+	# current file switch to it with a rename, so a copy that isn't complete is
+	# never the installed one.
+	mv -f "$tmp" "$dir/builds/$rev-$arch" || fail "can't install into $dir"
+	tmp=""
+	printf '%s %s %s\n' "$rev" "$arch" "$sum" >"$dir/current.$$" &&
+		mv -f "$dir/current.$$" "$dir/current" ||
+		fail "can't record the installed revision in $dir"
+	for f in "$dir/builds"/*; do
+		[ "$f" = "$dir/builds/$rev-$arch" ] || rm -f "$f"
+	done
+	say "installed revision $rev"
+fi
+
+if [ $mode = fetch ]; then
+	printf '%s\n' "$dir/builds/$rev-$arch"
+	exit 0
+fi
+launch
