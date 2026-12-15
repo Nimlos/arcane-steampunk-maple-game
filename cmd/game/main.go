@@ -257,6 +257,11 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
 		l, t, r, b := mo.Bounds()
 		box := image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(b)-camY)
 		fillRect(dst, box, monsterColors[mo.Kind()])
+		// A bright inset leaves the silhouette and direction visible.
+		if mo.Stagger > 0 {
+			fillRect(dst, box.Inset(3), color.RGBA{R: 255, G: 222, B: 163, A: 255})
+			outline(dst, box, impactColor)
+		}
 		face := box
 		if mo.Dir < 0 {
 			face.Max.X = face.Min.X + band
@@ -272,7 +277,17 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
 		pc = protectedColor
 	}
 	left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
-	fillRect(dst, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), pc)
+	box := image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height))
+	fillRect(dst, box, pc)
+
+	// The visor follows the player even when an active swing still faces the old way.
+	const visorWidth = 8
+	x := box.Max.X - visorWidth
+	if p.Facing < 0 {
+		x = box.Min.X
+	}
+	visor := image.Rect(x, top+7, x+visorWidth, top+15)
+	fillRect(dst, visor.Intersect(box), facingColor)
 }
 
 // drawFeedback draws the wounded monsters' bars and the swing's cues into

@@ -5,7 +5,7 @@
   "steps": [
     {"advance": 30},
     {"press": "key:ArrowRight"},
-    {"advance": 55},
+    {"advance": 31},
     {"press": "key:Space"},
     {"advance": 1},
     {"release": "key:Space"},

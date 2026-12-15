@@ -2,7 +2,7 @@
   "player": {
     "width_px": 24,
     "height_px": 48,
-    "walk_speed": 512,
+    "walk_speed": 640,
     "jump_speed": 1760,
     "gravity": 88,
     "max_hp": 100,
@@ -11,7 +11,7 @@
     "knockback_ticks": 12
   },
   "attack": {
-    "reach_px": 24,
+    "reach_px": 32,
     "impact_ticks": 8,
     "hit_recovery_ticks": 24,
     "miss_recovery_ticks": 21,
@@ -46,7 +46,7 @@
   },
   "skills": {
     "heavy_strike": {
-      "reach_px": 24,
+      "reach_px": 32,
       "impact_ticks": 8,
       "hit_recovery_ticks": 24,
       "miss_recovery_ticks": 21,
@@ -54,7 +54,7 @@
       "cooldown_ticks": 120
     },
     "sweep": {
-      "reach_px": 48,
+      "reach_px": 64,
       "impact_ticks": 8,
       "hit_recovery_ticks": 24,
       "miss_recovery_ticks": 21,

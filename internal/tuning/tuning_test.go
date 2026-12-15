@@ -56,17 +56,17 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := Tuning{
-		Player: Player{WidthPx: 24, HeightPx: 48, WalkSpeed: 512, JumpSpeed: 1760, Gravity: 88,
+		Player: Player{WidthPx: 24, HeightPx: 48, WalkSpeed: 640, JumpSpeed: 1760, Gravity: 88,
 			MaxHP: 100, ProtectionTicks: 60, KnockbackSpeed: 384, KnockbackTicks: 12},
-		Attack: Attack{ReachPx: 24, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10},
+		Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10},
 		Monsters: Monsters{
 			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300, ContactDamage: 10, HP: 30, ChaseSpeed: 256, XP: 10},
 			Tough:    Monster{WidthPx: 40, HeightPx: 32, WalkSpeed: 192, TurnPauseTicks: 45, RespawnTicks: 600, ContactDamage: 25, HP: 80, ChaseSpeed: 320, XP: 25},
 		},
 		Progression: Progression{Level1XP: 30},
 		Skills: Skills{
-			HeavyStrike: Skill{Attack: Attack{ReachPx: 24, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, CooldownTicks: 120},
-			Sweep:       Skill{Attack: Attack{ReachPx: 48, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, CooldownTicks: 120},
+			HeavyStrike: Skill{Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, CooldownTicks: 120},
+			Sweep:       Skill{Attack: Attack{ReachPx: 64, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, CooldownTicks: 120},
 		},
 	}
 	if got != want {

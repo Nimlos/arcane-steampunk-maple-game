@@ -132,6 +132,9 @@ func TestSwingReachAtImpact(t *testing.T) {
 					m := &w.Monsters[i]
 					full, dmg := m.Body.MaxHP, w.Attack.Damage
 					impact := 1 + w.Attack.Impact
+					if !tt.hit {
+						impact += 3
+					}
 					for tick := 1; tick <= 40; tick++ {
 						w.Step(Command{Attack: tick == 1})
 						want := full
@@ -177,7 +180,7 @@ func TestTargetMovesOutDuringWindUp(t *testing.T) {
 				if j, ok := w.SwingTarget(dir); !ok || j != i {
 					t.Fatal("the monster is not in reach when the swing starts")
 				}
-				for tick := 1; tick <= 1+w.Attack.Impact; tick++ {
+				for tick := 1; tick <= 4+w.Attack.Impact; tick++ {
 					w.Step(Command{Attack: tick == 1})
 				}
 				if s := w.Player.Swing; !s.Resolved || s.Hit || s.Target != -1 {
@@ -401,7 +404,7 @@ func TestShoveDuringWindUp(t *testing.T) {
 		hit   bool
 	}{
 		{"tuned shove", 0, true},
-		{"hard shove", px(4), false},
+		{"hard shove", px(5), false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			w := arena(t)
@@ -409,10 +412,10 @@ func TestShoveDuringWindUp(t *testing.T) {
 			if tt.speed > 0 {
 				w.Body.KnockbackSpeed = tt.speed
 			}
-			// The monster overlaps the front of the player's body by a pixel.
-			i := addMonster(t, w, level.KindOrdinary, w.Player.X+w.Body.Width/2-px(1)+px(10))
+			// The monster overlaps the front of the player's damage box by a pixel.
+			i := addMonster(t, w, level.KindOrdinary, w.Player.X+w.Body.Width/2-px(3)+px(10))
 			x := w.Player.X
-			for tick := 1; tick <= 1+w.Attack.Impact; tick++ {
+			for tick := 1; tick <= basicWindowTicks+w.Attack.Impact; tick++ {
 				w.Step(Command{Attack: tick == 1})
 				if tick == 1 && (w.HitBy != i || w.Player.Knockback == 0) {
 					t.Fatalf("tick 1: hit by %d, knockback %d; want the monster's shove", w.HitBy, w.Player.Knockback)
@@ -424,7 +427,7 @@ func TestShoveDuringWindUp(t *testing.T) {
 			if w.Player.X >= x {
 				t.Errorf("the player is at %d, want shoved left of %d", w.Player.X, x)
 			}
-			if s := w.Player.Swing; s.Hit != tt.hit {
+			if s := w.Player.Swing; !s.Resolved || s.Hit != tt.hit {
 				t.Errorf("swing %+v, want hit %v", s, tt.hit)
 			}
 		})
@@ -433,7 +436,7 @@ func TestShoveDuringWindUp(t *testing.T) {
 
 // TestKillingBlowPreventsSameTickContact touches an unprotected player with a
 // monster on a swing's impact tick. A killing blow removes it before its
-// touch; a blow it survives leaves the touch to hit.
+// touch. A survivor is staggered until recovery.
 func TestKillingBlowPreventsSameTickContact(t *testing.T) {
 	for _, lethal := range []bool{true, false} {
 		w := arena(t)
@@ -456,8 +459,8 @@ func TestKillingBlowPreventsSameTickContact(t *testing.T) {
 			t.Errorf("killing blow: %d hits, HP %d, removed %v, killed %d; want the monster gone without touching",
 				w.Hits, w.Player.HP, w.Monsters[i].Removed, w.Killed)
 		}
-		if !lethal && (w.Hits != 1 || w.HitBy != i) {
-			t.Errorf("surviving blow: %d hits by %d; want the monster's touch on the impact tick", w.Hits, w.HitBy)
+		if !lethal && (w.Hits != 0 || w.Monsters[i].Stagger == 0) {
+			t.Errorf("surviving blow: %d hits by %d; want stagger to prevent contact", w.Hits, w.HitBy)
 		}
 	}
 }
@@ -465,13 +468,16 @@ func TestKillingBlowPreventsSameTickContact(t *testing.T) {
 // TestMissedMonsterRoamsAndHitMonsterChases walks the player past a roaming
 // monster, brushing against it, and swings at the air: it and its neighbor
 // roam exactly as they do with no player. Then a hit that leaves it health
-// makes it chase from the next tick; it follows the player who turns away,
+// makes it chase after stagger; it follows the player who turns away,
 // stops at the edge of its area when the player leaves it, and roams again,
 // keeping its health, even after the player comes back. The untouched
 // neighbor roams throughout.
 func TestMissedMonsterRoamsAndHitMonsterChases(t *testing.T) {
 	w := yardWorld(t, level.KindOrdinary, level.KindOrdinary)
 	ref := yardWorld(t, level.KindOrdinary, level.KindOrdinary)
+	// Keep the control patrol separate so spacing cannot change its path.
+	w.Monsters[1].MinX, ref.Monsters[1].MinX = px(570), px(570)
+	w.Monsters[0].MaxX, ref.Monsters[0].MaxX = px(560), px(560)
 	m, n := &w.Monsters[0], &w.Monsters[1]
 	tick := 0
 	roams := func(i int) bool {
@@ -535,7 +541,10 @@ func TestMissedMonsterRoamsAndHitMonsterChases(t *testing.T) {
 		t.Fatalf("the monster has %d HP after one hit", hp)
 	}
 
-	// Turn away: it follows at its chase speed.
+	// Turn away during stagger. Pursuit starts when the stagger expires.
+	for m.Stagger > 1 {
+		step(Command{Move: 1})
+	}
 	for i := 1; i <= 40; i++ {
 		x := m.X
 		step(Command{Move: 1})
@@ -830,12 +839,12 @@ func TestMeleeDefeatScenarioTiming(t *testing.T) {
 
 // Scenario timing for scenarios/melee-moving.json: after resting meleeRest
 // ticks, the player walks right holding the attack, and taps jump on walk
-// tick meleeJump. The first swing hits the air on the ground on walk tick 9;
+// tick meleeJump. The first swing hits the air on the ground on walk tick 12;
 // the second starts with the jump and resolves in the air on meleeAirImpact.
 // The player then rests meleeLand ticks, lands, and repeats walking left.
 const (
 	meleeJump      = 22
-	meleeAirImpact = meleeJump + 8
+	meleeAirImpact = meleeJump + 11
 	meleeLand      = 45
 )
 
@@ -857,9 +866,9 @@ func TestMeleeMovingScenarioTiming(t *testing.T) {
 				if !s.Active || s.Dir != move {
 					t.Errorf("move %d tick 1: swing %+v; want a new swing facing %d", move, s, move)
 				}
-			case 9:
+			case 12:
 				if w.AttackPhase() != AttackImpact || !p.Grounded {
-					t.Errorf("move %d tick 9: phase %v, grounded %v; want an impact on the ground", move, w.AttackPhase(), p.Grounded)
+					t.Errorf("move %d tick 12: phase %v, grounded %v; want an impact on the ground", move, w.AttackPhase(), p.Grounded)
 				}
 			case meleeJump:
 				if !s.Active || s.Tick != 0 || p.Grounded {

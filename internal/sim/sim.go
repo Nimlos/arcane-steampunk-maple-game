@@ -121,7 +121,8 @@ type Player struct {
 
 // World is the whole simulation state.
 type World struct {
-	Player Player
+	hitSequence uint64
+	Player      Player
 	// Body is the player's size and movement, from the tuning data.
 	Body Body
 	// Map is the expedition's terrain and placements. Step never changes it.
@@ -234,9 +235,9 @@ func (w *World) HP() (current, maximum int) {
 // player's protection, skill cooldown, and swing count down and the swing
 // takes c's skill and attack input, the player moves, then the monsters,
 // which respawn when their time is up, then a monster is removed if c asks
-// for it, then the swing hits or misses on its impact tick, its defeats earn
+// for it. Monsters separate before hit detection. Defeats earn
 // their kinds' XP and may reach level 1, and last a surviving monster
-// touching the player hits them. Last, the spring's cue counts down, or
+// touching the player can hit them unless staggered. The spring's cue counts down, or
 // starts when the player first stands in the spring.
 func (w *World) Step(c Command) {
 	w.Killed, w.KilledAll, w.Earned, w.LeveledUp, w.Restarted = -1, nil, 0, false, false
@@ -267,6 +268,7 @@ func (w *World) Step(c Command) {
 			w.RemoveMonster(i)
 		}
 	}
+	w.spaceMonsters()
 	w.earn(w.resolveSwing())
 	w.contact()
 	w.stepSpring()

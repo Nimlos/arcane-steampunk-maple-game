@@ -217,6 +217,21 @@ func Build(w *sim.World) Frame {
 		if !bar.Rect.Overlaps(World) {
 			continue
 		}
+		// Patrol edges or simultaneous stuns can leave too little room.
+		// Keep bars horizontally attached and move only conflicting ones up.
+		for {
+			occupied := false
+			for _, other := range f.Monsters {
+				if bar.Rect.Overlaps(other.Rect) {
+					occupied = true
+					break
+				}
+			}
+			if !occupied || bar.Rect.Min.Y < MonsterBarH+1 {
+				break
+			}
+			bar.Rect = bar.Rect.Sub(image.Pt(0, MonsterBarH+1))
+		}
 		f.Monsters = append(f.Monsters, MonsterBar{Index: i, Bar: bar})
 	}
 
@@ -265,7 +280,7 @@ func cue(w *sim.World, camX, camY int) Cue {
 		c.Result, c.Killed = HitCue, s.Killed
 	}
 	c.At = image.Pt(Pixels(s.ImpactX)-camX, Pixels(s.ImpactY)-camY)
-	c.Age = s.Tick - w.Move(s.Skill).Impact
+	c.Age = s.Tick - s.ResolvedAt
 	for _, h := range s.Hits {
 		c.Targets = append(c.Targets, CueTarget{At: image.Pt(Pixels(h.X)-camX, Pixels(h.Y)-camY), Killed: h.Killed})
 	}

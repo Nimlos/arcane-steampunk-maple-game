@@ -62,6 +62,8 @@ func monsterTuning(t tuning.Monsters, kind string) tuning.Monster {
 // ground it can stand on all the way. An attack that hits it without
 // defeating it makes it chase the player, still inside its patrol.
 type Monster struct {
+	// lastHit breaks distance ties. Zero means untouched since spawning.
+	lastHit uint64
 	// Marker is the map placement the monster spawns and respawns at.
 	Marker level.Monster
 	// Body is its kind's size and movement.
@@ -86,10 +88,14 @@ type Monster struct {
 	// HP is its health in hit points, from Body.MaxHP down. An attack that
 	// takes the last of it defeats and removes the monster.
 	HP int
-	// Chasing reports whether it chases the player instead of roaming: from
-	// the tick after an attack hits it until the player's feet leave its
+	// Chasing reports whether it chases the player instead of roaming: after
+	// stagger ends, until the player's feet leave its
 	// area, the player respawns, or it is removed.
 	Chasing bool
+	// Stagger counts ticks without pursuit or contact damage, including impact.
+	Stagger int
+	// Signed total push in simulation units and remaining ease-out ticks.
+	push, pushTicks int
 
 	startDir int
 }
@@ -125,6 +131,7 @@ func (w *World) newMonsters(t tuning.Monsters) []Monster {
 // spawn puts the monster at its marker, kept inside its patrol, facing its
 // first direction, or away from the end of the patrol it stands at.
 func (m *Monster) spawn() {
+	m.lastHit = 0
 	m.X = max(m.MinX, min(m.Marker.At.X*Unit, m.MaxX))
 	m.Dir = m.startDir
 	switch {
@@ -135,6 +142,7 @@ func (m *Monster) spawn() {
 		m.Dir = -1
 	}
 	m.Pause, m.Removed, m.RespawnIn = 0, false, 0
+	m.Stagger, m.push, m.pushTicks = 0, 0, 0
 	m.HP, m.Chasing = m.Body.MaxHP, false
 }
 
@@ -202,6 +210,18 @@ func (w *World) stepMonsters() {
 		if m.Chasing && !w.feetIn(m.Marker.Area) {
 			m.Chasing = false
 		}
+		if m.Stagger > 0 {
+			m.Stagger--
+			if m.pushTicks > 0 {
+				// Four displacements weighted 7:5:3:1. Patrol bounds keep feet on solid ground.
+				dx := m.push * (2*m.pushTicks - 1) / 16
+				m.X = max(m.MinX, min(m.X+dx, m.MaxX))
+				m.pushTicks--
+			}
+			if m.Stagger > 0 {
+				continue
+			}
+		}
 		if m.Chasing {
 			m.chase(w.Player.X)
 			continue
@@ -260,6 +280,7 @@ func (w *World) RemoveMonster(i int) bool {
 		return false
 	}
 	m := &w.Monsters[i]
+	m.Stagger, m.push, m.pushTicks = 0, 0, 0
 	m.Removed, m.RespawnIn, m.Chasing = true, m.Body.RespawnDelay, false
 	return true
 }
@@ -281,4 +302,16 @@ func (w *World) NearestMonster() (i int, ok bool) {
 		}
 	}
 	return i, ok
+}
+
+// stagger keeps the monster targetable while interrupting movement and contact.
+// The swing direction stays fixed even if the player turned during wind-up.
+func (m *Monster) stagger(dir int, sequence uint64) {
+	m.lastHit = sequence
+	m.Chasing, m.Pause = true, 0
+	m.pushTicks = 4
+	m.Stagger, m.push = 12, dir*8*Unit
+	if m.Kind() == level.KindTough {
+		m.Stagger, m.push = 8, dir*4*Unit
+	}
 }
