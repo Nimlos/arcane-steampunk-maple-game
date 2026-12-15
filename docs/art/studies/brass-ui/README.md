@@ -1,7 +1,28 @@
-# Brass UI — card 117, round 6
+# Brass UI — card 117, round 7
 
 Original deterministic Pixelaite study: [source](ui.lua), [native strip](ui.png).
-Continues round 5 with local changes to glass and liquid only.
+Round 7 retains the round 6 Lua and PNG unchanged and repairs the verification record.
+
+## Round 7 verification
+
+The supplied art runner is available in this workspace. Two successive `study`
+renders succeeded; both match the retained round 6 PNG byte for byte. Global
+`lint` passed (4 assets, 24 studies). The current reproducible hash and commands
+are recorded once under **Timing and checks** below; obsolete historical hash
+claims have been removed to resolve the carried verification finding.
+
+Rechecked the HUD at native 640×360 excluding its extra scanline, Character
+at 640×360, the golden hat at 1×, and each 640×360 study frame at 1×.
+Brass double rules and fan corners preserve the Character framing cues;
+the selected pointer at (27,135) remains distinct from the disabled barred
+square at (27,176). Gold fractional and grey full-height scrollbar thumbs
+remain visible together. The paired bottom-corner globes preserve HUD placement.
+Half HP centred at (462,113) has a bowed meniscus and a separate 60/120 plate;
+empty, half and full HP/MP all leave the value plates clear. Glass glints follow
+the golden hat's upper-left light. Engraving and bloom remain simplified into
+fan clusters, thin rules and solid palette highlights. No new visual defect
+was found requiring a change from round 6. The 1280×360 PNG is RGBA; unpainted
+frame-2 space at strip coordinate (950,270) has alpha 0.
 
 ## Round 6 review
 
@@ -33,10 +54,7 @@ all inside the eight glass interiors in each frame (radius <29). Thus selected
 and disabled rows, both scrollbar states, framing, value plates, labels and
 stretch contracts below remain pixel-identical. No reference pixels were copied.
 
-Two successive `study` renders produced identical SHA-256:
-`5aee09ec91dff15314cf234a4e471d0d3ec3ea02e5e0604163f6bb389bec8fab`.
-Commands: `<art> study docs/art/studies/brass-ui/ui.lua` (twice), then `<art> lint`.
-Lint passed: 4 assets, 24 studies.
+Round 6 render evidence is superseded by the round 7 verification below.
 
 ## Review and reference comparison
 
@@ -158,16 +176,24 @@ These are static states, not animation. Tags `native-comparison` (frame 1) and
 `transparent-parts` (frame 2) each hold for 1000 ms, so the offline gallery can
 show them independently. No host travel, contacts or overlays apply.
 
-Commands run using the supplied `<art>` runner:
-- `<art> study docs/art/studies/brass-ui/ui.lua` — rendered and visually revised.
-- `<art> lint` — passed: 4 assets, 24 studies.
-- SHA-256 before/after an additional study render — identical:
-  `2bc8dfc1e4ce92186809c21ad1480dc8ea5acb5e93b70a72008c28ef4b843316`.
+Round 7 commands, using the exact supplied `<art>` runner with this workspace
+as its root:
 
-Round 4 repeated `study` and global `lint`: PASS (4 assets, 24 studies).
-The regenerated PNG retains the exact hash above. Both relative reference
-image paths resolve locally. The native comparison was inspected as a scratch
-sheet with the 640×360 study beside each reference; no browser was opened.
+```text
+<art> study docs/art/studies/brass-ui/ui.lua
+sha256sum docs/art/studies/brass-ui/ui.png
+<art> study docs/art/studies/brass-ui/ui.lua
+sha256sum docs/art/studies/brass-ui/ui.png
+<art> lint
+```
+
+Both renders succeeded. Global lint: `art lint passed (4 assets, 24 studies)`.
+Retained PNG, first render and second render all have SHA-256:
+`5aee09ec91dff15314cf234a4e471d0d3ec3ea02e5e0604163f6bb389bec8fab`.
+Unchanged Lua SHA-256:
+`ffefefe8c2ea7a67c53b78abd9d074f337ef5d1a23c4bbf0544834607892de25`.
+Both relative reference paths resolve locally. Native-size scratch views
+were inspected without opening a browser or executing the HTML sources.
 
 Only `ui.lua`, `ui.png` and this README are deliverables. Reference comparison
 scratch images are deliberately outside the study and are not for import.
