@@ -17,8 +17,49 @@ class CoordinatorTest(BoardTest):
         self.pm = coordinator.Coordinator(self.fake)
         self.pm.launch = mock.Mock()
         patch = mock.patch("builtins.print")
-        patch.start()
+        self.output = patch.start()
         self.addCleanup(patch.stop)
+
+    def test_idle_heartbeat_and_owner_skip(self):
+        self.fake.issues[12].moves = []
+        with mock.patch.object(coordinator.time, "strftime", return_value="19:31:00"):
+            self.pm.poll()
+            self.pm.poll()
+        heartbeat = mock.call(f"19:31:00  Watching board | 0/{CFG['concurrency']} workers active",
+                              flush=True)
+        self.assertEqual(self.output.call_args_list, [
+            mock.call("19:31:00  #12 skip (Ready) — not moved to Ready by the owner", flush=True),
+            heartbeat, heartbeat])
+        self.assertFalse(self.fake.status_writes)
+        self.pm.launch.assert_not_called()
+        self.fake.issues[12] = issue_card()
+        self.pm.poll()
+        self.pm.launch.assert_called_once_with(12, "implement")
+        self.assertFalse(self.pm.last_notices)
+
+    def test_changed_reasons_and_running_worker_count(self):
+        running = rules.QueueLine("running", 15, "In progress", "")
+        self.pm.active[15] = (None, None)
+        blocked = rules.QueueLine("blocked", 12, "Ready", "blocked by #15")
+        held = rules.QueueLine("hold", 12, "Ready", "no free slot")
+        with mock.patch.object(board, "queue_lines", side_effect=[
+                [running, blocked], [running, held], [running], [running, held]]):
+            for _ in range(4):
+                self.pm.poll()
+        messages = [c.args[0] for c in self.output.call_args_list]
+        self.assertEqual(sum("workers active #15" in m and "1/" in m for m in messages), 4)
+        self.assertEqual(sum("blocked by #15" in m for m in messages), 1)
+        self.assertEqual(sum("no free slot" in m for m in messages), 2)
+        self.pm.launch.assert_not_called()
+
+    def test_failed_poll_does_not_report_success(self):
+        with mock.patch.object(board, "queue_lines", side_effect=coordinator.GitHubError("offline")), \
+                mock.patch.object(coordinator.time, "sleep", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.pm.serve()
+        self.output.assert_called_once()
+        self.assertIn("Board check failed", self.output.call_args.args[0])
+        self.assertIs(self.output.call_args.kwargs["file"], sys.stderr)
 
     def test_owner_pickup_once_and_resume(self):
         line = next(x for x in board.queue_lines(self.fake, CFG) if x.issue == 12)

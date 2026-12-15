@@ -20,7 +20,22 @@ starts the PM under `xvfb-run`.
 
 ## Monitor work and give feedback
 
-The coordinator checks the board every minute and after workers finish.
+The coordinator waits one minute between board checks and also checks after
+workers finish. Each successful check prints a local timestamp, active worker
+count and running issue numbers. A failed check prints an error instead.
+When a card is skipped, blocked, held or refused, the terminal shows the
+reason once and repeats it when it changes or returns. For example,
+
+```text
+19:31:00  #118 skip (Ready) — not moved to Ready by the owner
+19:31:00  Watching board | 0/3 workers active
+19:32:45  #118 → In progress
+19:32:45  #118 implement
+19:32:45  Watching board | 1/3 workers active #118
+```
+
+Use `factory/bin/board queue` to see all current reasons again.
+
 It uses the same board rules, capacity pauses and per-card locks as the CLI.
 One coordinator can run per checkout. It spends no Claude tokens on polling,
 status changes or starting workers.
