@@ -61,6 +61,12 @@ for f in sys.argv[1:]:
     ast.parse(open(f).read(), f)'
 fi
 
+if [[ "${1:-}" == "--worker" ]]; then
+  # The independent gate always runs art and factory tests that launch browsers and sandboxes.
+  echo "worker checks passed"
+  exit 0
+fi
+
 # The art runner and lint use the main checkout's .venv and pixelaite submodule:
 # a factory worktree has neither.
 MAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -75,12 +81,6 @@ echo "== art"
 # The main checkout's runner lints the worktree, so a branch can't weaken the
 # lint it is judged by. The branch's own art tests still run above.
 "$ART_PY" "$MAIN/tools/art/art.py" --root "$PWD" lint
-
-if [[ "${1:-}" == "--worker" ]]; then
-  # The independent gate always runs the factory suite, including sandbox tests.
-  echo "worker checks passed"
-  exit 0
-fi
 
 echo "== factory"
 python3 -m unittest discover -q -s factory/tests

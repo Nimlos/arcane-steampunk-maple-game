@@ -179,7 +179,7 @@ from the Worktree. Run its copy of the checks, never the worktree's:
 cd <Worktree> && bash <Worktree>/../../factory/checks.sh --worker
 ```
 
-Expect `worker checks passed`. The independent gate also runs factory tests
+Expect `worker checks passed`. The independent gate also runs art and factory tests
 and rejects uncommitted changes and forbidden paths.
 Never run a command that rewrites files across the repo, such as `gofmt -w .`.
 Format only the files you changed: `gofmt -w <file>`.

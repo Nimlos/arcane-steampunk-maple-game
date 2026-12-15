@@ -49,8 +49,8 @@ picks it up when the board allows it.
   Claude call. To continue, raise the relevant limit in the config and give
   feedback. The limit applies to every card. Deleting a budget key disables
   that limit. Keep the run history for accounting.
-- The coder checks the game and art with `bash ../../factory/checks.sh --worker`.
-  The independent gate still runs all checks, including factory sandbox tests.
+- The coder runs Go checks and parses Python with `bash ../../factory/checks.sh --worker`.
+  The independent gate still runs all checks, including gallery and factory sandbox tests.
   A coder can save a short `checkpoint.md` during implementation. A retry or
   resume in that round receives the latest captured checkpoint as context.
   The worktree remains the source of truth.
