@@ -56,6 +56,16 @@ first expedition. The district connections, route requirements, hunting
 ground names and creature roster remain open. The current pumping station
 playtest can continue testing combat independently.
 
+## Glasswater
+
+[Glasswater Landing and Reedbank Trail](art/targets/README.md#glasswater)
+show the transition from city infrastructure to wild aether. Let players
+regroup on a safe landing before walking into the first hunting ground.
+Introduce combat on a broad bank and add optional vertical routes as the
+trail opens up. Reward a curious detour with a hidden resource vein.
+Everyone can gather, even before choosing a profession. An ordinary vein
+with individual refresh is a candidate. Treasure chests remain undecided.
+
 ## World and stories
 
 Settlers seek prosperity, knowledge or a fresh start. Lost civilisations left

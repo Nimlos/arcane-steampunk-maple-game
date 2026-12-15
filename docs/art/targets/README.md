@@ -46,6 +46,60 @@ Leave room for groups on the main path. Check silhouettes and footing
 with the 48 px traveller at 640×360. The artwork suggests routes and
 entrances. Exact platforms, collision and connections await level design.
 
+## Glasswater
+
+The owner approved these three concept references on 15 December 2026.
+They were generated for this project using the studio's Caelbridge artwork
+and creature studies. Use them to guide original deterministic Pixelaite
+drawings. Select the view that fits the card.
+
+### Glasswater Landing
+
+![A passenger ferry beside the safe landing and a trail into the wetland](glasswater-landing-v2.png)
+
+```text
+Visual target: glasswater-landing-v2
+```
+
+Revision 2 establishes the scale of the glass koi. Give passengers room
+to stand and board beside the traveller. Keep the pier peaceful, with
+Caelbridge across the lake. Follow the violet current from the ferry into
+the wetland. It lifts reed beds, threads through willow roots and gathers
+in drops on the flowers. These cues distinguish Glasswater from an ordinary marsh.
+
+### Reedbank Trail atmosphere
+
+![Dewclaws on the bank with Lantern Moths above the floating islands](reedbank-trail-atmosphere-v1.png)
+
+```text
+Visual target: reedbank-trail-atmosphere-v1
+```
+
+Use this close view for morning light, the teal water and violet currents,
+golden edges on landable grass and clear creature silhouettes. Compare the
+[preferred Dewclaw](../studies/dewclaw-concept/README.md) and
+[Lantern Moth](../studies/first-crossing-motion/moth.png) at gameplay scale.
+The view covers one stretch of the hunt.
+
+### Reedbank Trail layout
+
+![The full trail from the pier across a grotto and footbridge to a great willow](reedbank-trail-panorama-v1.png)
+
+```text
+Visual target: reedbank-trail-panorama-v1
+```
+
+This is the preferred map-wide composition. Start on level ground with
+Dewclaws. Keep a continuous lower route through the grotto and across the
+brook. Offer an upper route past Lantern Moths to an ore vein and the
+willow. Let the player see how the routes rejoin.
+
+Use roughly four camera widths and two heights as a starting scale study.
+The image is 3:1, so a four-screen-wide view at 16:9 spans about 2.37
+screens vertically. Validate both routes with the actual HUD, jump arc,
+landing clearance and multiple players before setting dimensions, collision,
+spawn counts or gathering locations. The painted distances are provisional.
+
 ## Planning a hunting ground
 
 For production, aim to develop the hunting ground and its monsters together
