@@ -4,6 +4,9 @@ The art runner and offline artist workspace load these Lua 5.4 modules
 through the existing assets search path. The functions draw into ordinary
 Pixelaite cels. They have no clock, random state or external dependencies.
 
+See [animation review and joint helpers](animation.md) for tagged motion, foot contact,
+cloth lag and effect registration.
+
 ## Curved conduit with two light bands
 
 This small example uses colours from the master palette. For translucent

@@ -23,6 +23,16 @@ local c = s:cel("light", 1)
 """ + body + "\nreturn s")
         return render_study(self.ctx, self.script, seed)
 
+    def test_pose_checks_knee_direction_and_delays_cloth_across_loop(self):
+        self.render("""
+local pose = require("arcane.pose")
+assert(pose.bend(3,0,{5,8,5,4}) > 0)
+assert(pose.bend(3,0,{5,8,3,4}) < 0)
+assert(pose.bend(3,0,{5,8,4,4}) == 0)
+local a,b,c = pose.folds({1,2,3,4},1)
+assert(a == 4 and b == 3 and c == 2)
+""")
+
     def test_curves_include_both_ends_and_round_half_up(self):
         self.render("""
 local a = {{-2,0},{1,4},{2,4},{5,0}}

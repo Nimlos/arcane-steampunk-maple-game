@@ -18,6 +18,13 @@ shared Lua modules where they fit. Leave the library unchanged in artist jobs.
 Compare the golden references and actual PNGs at 1×. Address carried findings
 and owner feedback. Keep the report concise and cite files instead of repeating notes.
 
+For animation read assets/arcane/animation.md. Establish the anchor, key poses
+and timing before detailing. For tagged studies use <art> motion on each changed
+clip at 1× and inspect tricky crossings enlarged. Check the loop or transition,
+ground contact and separate effects where relevant. Revise any defects. Record
+host travel, contact poses and overlay timing in the study README. Cite a
+specific pose you checked and what you saw in your report.
+
 If the workspace already holds this card's deliverables, an earlier round made
 them: a blocked round's report lists them under "Kept by the launcher". Continue
 from them. Redraw only what findings or owner answers ask to change.

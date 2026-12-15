@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12 December 2026. Use this reference for the full game when older
+Owner decisions, 12–15 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -22,6 +22,39 @@ Trade routes connect established cities. Farther inland, infrastructure thins to
 isolated outposts and the edge of Commission maps. Other societies may thrive
 beyond them. Later expansions can extend the frontier. The old continent influences
 trade, politics and institutions. Travel there remains a future possibility.
+
+## Caelbridge
+
+The train arrives in **Caelbridge**. The Meridian Commission operates
+internationally and has a local hall here. Reserve **Aetherfall** for a
+future city. Its location and story remain open.
+
+The city feels prosperous, busy and welcoming. Its landmark is the Grand
+Aetherbridge, an ancient crossing restored with modern aether engineering.
+Shops, homes and gardens occupy the bridge itself. Show the train crossing
+it and a koi ferry passing below while the player can still walk through
+the carriage. Let glimpses of older stonework hint at the continent's past.
+
+Aim for six to eight connected maps with room to expand. Canals, terraces,
+lifts and rooftop shortcuts connect districts at different heights. Distant
+neighbourhoods and moving ferries suggest a larger metropolis. Save the
+grandest architecture for landmarks. Use the [approved city views](art/targets/README.md#caelbridge)
+for the skyline and the social hub at Founders’ Plaza.
+
+**Opening route.** Arrive at Central Station among other adventurers.
+Optional quests can lead through the plaza, shops, bank and workshops.
+Players can explore freely, go directly to the Commission or return to
+those introductions later. Keep hostile monsters outside the city.
+The first hunting contract should take the player beyond the city limits
+before their first wild encounter.
+
+**Working layout.** Central Station, Founders’ Plaza, Merchant Row, the
+Brassworks, Meridian Commission Hall, Glasswater Quays and the Koi Ferry
+Terminal are the starting map proposal. A short koi ferry ride to a safe
+Glasswater landing followed by a walk into the wetlands is the preferred
+first expedition. The district connections, route requirements, hunting
+ground names and creature roster remain open. The current pumping station
+playtest can continue testing combat independently.
 
 ## World and stories
 
