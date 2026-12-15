@@ -42,6 +42,10 @@ Re-render any saved layout to verify the changes. Share a portable HTML
 preview, findings and any missing assets. For a remote Mac give the actual
 SCP path. The gallery discovers saved scenes via `make -s gallery`.
 
-If a layer is missing, identify its size, anchor and purpose for the owner.
-Use the background or foreground generator for drawing work when requested.
-Keep temporary guides explicit and surface gaps before production handoff.
+Before production assembly, verify each input against the approved inventory,
+including source path, dimensions, timing and anchor. If an asset is missing or
+needs redrawing, return a specific finding to its artist. Keep temporary guides
+in layout studies only. Assemble approved art without painting replacements.
+Compare the saved scene against the original concept at native scale with the
+HUD area reserved. Record layer origins, scroll ratios and timing. Obtain owner
+approval before handing the scene definition and preview to integration.

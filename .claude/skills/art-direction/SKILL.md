@@ -62,7 +62,11 @@ Turn an idea ("a tarnished steam rat for the sewers") into a brief:
 
 ### File art cards for the factory
 
-Turn a brief into a card and file it with the `file-card` skill, with `implementer:artist`.
+Inventory the approved inputs first. Split the remaining work into one brief
+per independently placeable asset. File each with `file-card` and
+`implementer:artist`. Keep the original approved target for each subject.
+Reserve placement and parallax for a separate `scene-compositor` handoff
+after all assets pass review.
 The brief's subject, kind, pole, and golden assets go in the card's Summary; what the render
 must show goes in its Acceptance criteria. The card waits in Backlog until the owner moves it
 to Ready.
