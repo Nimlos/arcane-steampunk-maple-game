@@ -13,6 +13,18 @@ Backlog. Only the owner moves it to Ready, and only then does the factory build 
 - **One implementer per card.** The implementers are `coder` and `artist`. Work that needs
   both code and art becomes two cards. Link the one that waits to the one it needs, as
   in [Link a card that waits](#link-a-card-that-waits).
+- **One artist card per asset.** Split independently placeable layers, props
+  and creatures before filing. Keep one subject's poses, frames and inseparable
+  parts together. Include the approved original target for new production art
+  (`Visual target: slug` on its own line), visual cues, dimensions, anchor,
+  output path and a 1× check. Leave drafts in Backlog until references and
+  shared dimensions are settled and the factory can read the target offline.
+- **Separate assembly and integration.** For a new scene, file a `for human`
+  card for the owner to run `$scene-compositor` after approval of all inputs.
+  List existing approved inputs and link every outstanding asset as a GitHub
+  blocker. Link the coder integration card to the composition card. Close the
+  latter only after the owner approves the assembled view. The artist launcher
+  cannot deliver scene definitions.
 - **Show the owner the title and body first.** File only after they say yes.
 
 ## The card body
