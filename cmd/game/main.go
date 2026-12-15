@@ -39,6 +39,9 @@
 // A placeholder strip at the top left of the world shows the player's
 // progress: a square that fills at level 1, an XP bar toward level 1, and one
 // small square per unspent skill point and attribute point.
+//
+// Tab or Back opens the menu study. While open, LB and RB move between
+// tabs and the current room stays paused.
 package main
 
 import (
@@ -53,6 +56,7 @@ import (
 
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -158,17 +162,24 @@ const debugRemoveKey = ebiten.KeyK
 
 type game struct {
 	session    *playtest.Session
+	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
 }
 
 func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
+	// Room shortcuts are edge-triggered. Consume the entire menu tick,
+	// including opening and closing, before checking for room switches.
+	c, play := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs))
+	if !play {
+		return nil
+	}
 	room := g.roomInput()
 	if room != g.session.Current {
 		g.session.Current = room
 		return nil
 	}
-	g.session.Step(readCommand(g.gamepadIDs))
+	g.session.Step(c)
 	return nil
 }
 
@@ -226,6 +237,10 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.gate.Menu.Open {
+		drawMenu(screen, g.gate.Menu)
+		return
+	}
 	w := g.session.World()
 	f := hud.Build(w)
 	// The world and its feedback draw only into the viewport above the strip.
@@ -568,7 +583,7 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(&game{session: playtest.New(t, m)}); err != nil {
+	if err := ebiten.RunGame(&game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}); err != nil {
 		log.Fatal(err)
 	}
 }
