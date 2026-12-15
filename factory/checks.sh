@@ -76,6 +76,12 @@ echo "== art"
 # lint it is judged by. The branch's own art tests still run above.
 "$ART_PY" "$MAIN/tools/art/art.py" --root "$PWD" lint
 
+if [[ "${1:-}" == "--worker" ]]; then
+  # The independent gate always runs the factory suite, including sandbox tests.
+  echo "worker checks passed"
+  exit 0
+fi
+
 echo "== factory"
 python3 -m unittest discover -q -s factory/tests
 

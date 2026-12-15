@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Start the PM: one Claude Code session that runs the project board."""
+"""Start the PM: watch the board in Python, or use --chat for interactive support."""
+import argparse
 import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from factorykit import config  # noqa: E402
+from factorykit import config, coordinator  # noqa: E402
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--chat", action="store_true", help="open the interactive Claude PM")
+    args = parser.parse_args()
+    os.chdir(config.REPO)
     try:
-        role = config.role(config.load(), "pm")
+        cfg = config.load()
+        if not args.chat:
+            sys.exit(coordinator.run(cfg))
+        role = config.role(cfg, "pm")
     except config.ConfigError as e:
         sys.exit(f"pm: {e}")
     if role.runtime != "claude":
         sys.exit(f"pm: the PM starts only on claude, not '{role.runtime}'")
-    os.chdir(config.REPO)
     os.execvp("claude", ["claude", "--model", role.model, "--effort", role.effort,
-                         "--settings", "factory/runtime/claude-pm.json", "/pm run"])
+                         "--settings", "factory/runtime/claude-pm.json", "/pm chat"])

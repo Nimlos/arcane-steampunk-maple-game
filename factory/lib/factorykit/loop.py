@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import board, capacity, config, gitx, rules, workers
+from . import board, capacity, config, gitx, rules, spending, workers
 from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
@@ -41,6 +41,10 @@ class QuotaPause(Exception):
 
     def line(self) -> str:
         return "WAITING: " + capacity.describe(self.provider, self.entry)
+
+
+class BudgetReached(Exception):
+    """Stop the card before starting another paid call."""
 
 
 class ApiRefused(Exception):
@@ -380,7 +384,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
                 n, carry, implement=not (n == first and start == "review"))
         except QuotaPause as e:
             return wait(e)
-        except (GuardTripped, ApiRefused) as e:
+        except (GuardTripped, ApiRefused, BudgetReached) as e:
             line, failing = str(e), None
             break
         if line:
@@ -454,8 +458,23 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
             "Round": str(n),
             "Port": str(config.port(cfg, card.issue)),
         }
-        return workers.run_worker(config.role(cfg, role), kind, worktree, folder, header,
-                                  inputs, out, timeout=timeout)
+        selected = config.role(cfg, role)
+        remaining = None
+        if selected.runtime == "claude":
+            budget = cfg.get("claude_card_budget", {})
+            used = spending.total(folder)
+            reason = used.exhausted(budget)
+            if reason:
+                raise BudgetReached(f"NEEDS-HUMAN: {reason}")
+            if "usd" in budget:
+                remaining = budget["usd"] - used.usd
+            first = (board._read_json(folder / "loop.json") or {}).get("first_round", n)
+            if role == "coder" and (card.issue in cfg.get("opus_coder_issues", [])
+                                    or n >= first + 2):
+                selected = config.Role(role, "claude", cfg["tiers"]["claude"]["high"],
+                                       selected.effort)
+        return workers.run_worker(selected, kind, worktree, folder, header,
+                                  inputs, out, timeout=timeout, remaining_usd=remaining)
 
     def step(name: str, n: int) -> None:
         try:
@@ -528,6 +547,19 @@ def hold_lock(folder: Path, issue: int):
                 path.unlink()
 
 
+def preflight(worktree: Path, branch: str, cfg: dict) -> None:
+    """Check trusted git facts without discarding recoverable partial implementation work."""
+    if gitx.git(worktree, "branch", "--show-current") != branch:
+        raise Refused("preflight: wrong worktree branch")
+    base = "origin/" + cfg["base_branch"]
+    if not gitx.git(worktree, "merge-base", "HEAD", base, check=False):
+        raise Refused(f"preflight: missing or unrelated base {base}")
+    paths = gitx.git(worktree, "diff", "--no-renames", "--name-only", "-z", "HEAD").split("\0")
+    paths += gitx.git(worktree, "ls-files", "-oz", "--exclude-standard").split("\0")
+    if gitx.matching(paths, cfg["forbidden_paths"]):
+        raise Refused("preflight: worktree has uncommitted changes to protected files")
+
+
 def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
     """run implement: take the lock, set up the worktree, run the loop, return its status line."""
     card = board.read_card(issue)
@@ -544,6 +576,8 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         if not (folder / "git-guard.json").exists():
             guard_baseline(folder, worktree)
         pin_worktree(folder)
+        if implementer == "coder":
+            preflight(worktree, card.branch, cfg)
         deps = make_deps(gh, cfg, card, worktree, found.item_id)
         return run_loop(folder, implementer, cfg["max_rounds"], deps,
                         start=pick_start(folder), resume=resume)
