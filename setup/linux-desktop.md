@@ -419,8 +419,8 @@ It builds the latest `main` once and checks that the binary is native to the Mac
 `file`, which every Mac has) and, on Apple silicon, signed (`codesign`; Go signs only
 arm64 binaries, so an Intel Mac skips this check), that a repeat run downloads nothing,
 that a run that can't reach the desktop starts nothing and keeps the installed copy, and that the game
-starts and stays up for 5 seconds. It opens the game's window briefly. Then connect a
-gamepad, run `arcane_play`, and check that the left stick moves the player and A jumps.
+starts and stays up for 5 seconds. It opens the game's window briefly. It doesn't check
+a physical gamepad; issue #91 covers that.
 
 The tests in `tools/play` run the launcher against a fake desktop on Linux:
 `go test ./tools/play -v`.
