@@ -261,10 +261,7 @@ def parse_cost(runtime: str, stdout: str) -> float | None:
     """The run's cost in USD, or None when the runtime doesn't report one."""
     if runtime != "claude":
         return None  # Codex reports tokens, which aren't priced yet.
-    try:
-        cost = json.loads(stdout).get("total_cost_usd")
-    except (ValueError, AttributeError):
-        return None
+    cost = (capacity.claude_result(stdout) or {}).get("total_cost_usd")
     return float(cost) if isinstance(cost, (int, float)) else None
 
 
@@ -355,6 +352,7 @@ def run_worker(
     inputs: list[Path],
     out: Path,
     timeout: float | None = None,
+    remaining_usd: float | None = None,
 ) -> WorkerResult:
     """Run one worker to the end, log it, and read its verdict from out.
 
@@ -378,9 +376,15 @@ def run_worker(
         code, stdout, stderr = artist.run(
             role, kind, worktree, header, inputs, result, timeout, _run)
     else:
+        checkpoint = out.with_name("checkpoint.md")
+        if role.name == "coder" and checkpoint.is_file():
+            inputs = [*inputs, checkpoint]
+        argv = command(role, worktree, card_dir)
+        if remaining_usd is not None:
+            argv += ["--max-budget-usd", str(remaining_usd)]
         prompt = build_prompt(role, header, inputs, result, VERDICTS[kind])
         code, stdout, stderr = _run(
-            command(role, worktree, card_dir), prompt, worktree,
+            argv, prompt, worktree,
             {**worker_env(os.environ, card_dir), **worker_go_env(card_dir)}, timeout,
         )
     seconds = round(time.monotonic() - t0, 1)
@@ -390,6 +394,11 @@ def run_worker(
     data = None if code == -1 else _read_result(worker_dir(card_dir), outbox, result)
     if data is not None:
         out.write_bytes(data)
+    if role.name == "coder":
+        # Preserve only a bounded, ordinary file from this run's untrusted outbox.
+        note = _read_result(worker_dir(card_dir), outbox, outbox / "checkpoint.md")
+        if note:
+            checkpoint.write_bytes(note[:4096])
     first_line = ""
     if out.is_file():
         lines = out.read_text().splitlines()
@@ -410,7 +419,12 @@ def run_worker(
         if code != 0 and message:
             limit = capacity.Limit("codex", capacity.kind_of(message) or "usage", message,
                                    capacity.parse_reset(message, now))
-    elif verdict not in VERDICTS[kind]:
+    else:
+        usage = (capacity.claude_result(stdout) or {}).get("usage") or {}
+        run["usage"] = {key: usage[key] for key in (
+            "input_tokens", "output_tokens", "cache_read_input_tokens",
+            "cache_creation_input_tokens") if type(usage.get(key)) is int}
+    if role.runtime == "claude" and verdict not in VERDICTS[kind]:
         found = capacity.detect_claude(stdout, now)
         if isinstance(found, capacity.Limit):
             limit = found

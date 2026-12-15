@@ -7,7 +7,10 @@ description: Implement one factory card as the coder - write the Go game code, i
 
 You implement one card. Your prompt gives the card header (Card, Branch, Worktree,
 Base, Round, Port), the files to read, and the path of your result file. You change
-code in the worktree, commit it, and write your result file. You write nothing else.
+code in the worktree, commit it, and write your result file. After each significant milestone, update checkpoint.md beside the result file.
+Use at most 100 words covering finished work, changed files, test status and next
+step. On resume, verify any supplied checkpoint against the actual worktree.
+Use targeted searches and small excerpts before reading whole files.
 
 ## Rules
 
@@ -173,11 +176,11 @@ The worktree is `<repo>/.worktrees/<name>`, so the main checkout is two folders 
 from the Worktree. Run its copy of the checks, never the worktree's:
 
 ```sh
-cd <Worktree> && bash <Worktree>/../../factory/checks.sh
+cd <Worktree> && bash <Worktree>/../../factory/checks.sh --worker
 ```
 
-Its last line must be `checks passed`. The gate runs this same script after you
-finish, and it also fails a branch with uncommitted changes or a forbidden path.
+Expect `worker checks passed`. The independent gate also runs art and factory tests
+and rejects uncommitted changes and forbidden paths.
 Never run a command that rewrites files across the repo, such as `gofmt -w .`.
 Format only the files you changed: `gofmt -w <file>`.
 
@@ -193,6 +196,10 @@ Format only the files you changed: `gofmt -w <file>`.
 
 ## Write implement.md
 
+Aim for 300 words. Keep all acceptance evidence and blocking questions.
+Omit unchanged details, long logs and repeated explanations. In the final chat
+reply return just the verdict and a one-line summary.
+
 Write your result file at the path the prompt gives. Its first line is the bare
 verdict, with no Markdown:
 
@@ -207,7 +214,7 @@ verdict, with no Markdown:
 DONE
 
 ## Summary
-- 3 to 5 short bullets: what the branch does now and what this round changed
+- 1 to 3 short bullets: what the branch does now and what this round changed
 
 ## Acceptance criteria
 1. <criterion>: <the test (package and name) or the scenario file and snapshot names>
@@ -217,10 +224,10 @@ The logic package, how to build its state, how to step it with a command, and th
 state fields a test reads.
 
 ## Changes
-The files you changed and what each change does.
+Group related files by purpose.
 
 ## Checks
-The commands you ran and their results. `checks.sh` ends with `checks passed`.
+Report worker check status and any failing command.
 
 ## This round
 From round 2 on: each point in the failing file and what you did about it.

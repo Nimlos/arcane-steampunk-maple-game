@@ -61,6 +61,12 @@ for f in sys.argv[1:]:
     ast.parse(open(f).read(), f)'
 fi
 
+if [[ "${1:-}" == "--worker" ]]; then
+  # The independent gate always runs art and factory tests that launch browsers and sandboxes.
+  echo "worker checks passed"
+  exit 0
+fi
+
 # The art runner and lint use the main checkout's .venv and pixelaite submodule:
 # a factory worktree has neither.
 MAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

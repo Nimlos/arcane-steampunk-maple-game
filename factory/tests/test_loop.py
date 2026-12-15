@@ -754,6 +754,33 @@ class RunTest(unittest.TestCase):
             pr = loop.publish(self.gh, card, card.worktree, "h1")
         self.assertEqual(pr.head, "h0")
 
+    def test_budget_and_escalation_across_rounds(self):
+        card = self.pick_up()
+        deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        (self.folder / "loop.json").write_text('{"first_round": 4}')
+        runs = self.folder / "runs.jsonl"
+        runs.write_text('{"runtime":"claude","cost_usd":2}')
+        with mock.patch.object(loop.workers, "run_worker") as worker:
+            for n, tier in [(4, "medium"), (5, "medium"), (6, "high")]:
+                deps.work("coder", "implement", n, [], self.folder / "implement.md")
+                self.assertEqual(worker.call_args.args[0].model, CFG["tiers"]["claude"][tier])
+                self.assertEqual(worker.call_args.kwargs["remaining_usd"], 6)
+            runs.write_text('{"runtime":"claude","usage":{"output_tokens":250000}}')
+            with self.assertRaises(loop.BudgetReached):
+                deps.work("coder-review", "review", 6, [], self.folder / "review.md")
+            self.assertEqual(worker.call_count, 3)
+
+    def test_preflight_allows_partial_work_but_refuses_protected_edits(self):
+        card = self.pick_up()
+        tree = loop.ensure_worktree(self.gh, CFG, card)
+        (tree / "unfinished.go").write_text("package game")
+        loop.preflight(tree, card.branch, CFG)
+        with self.assertRaisesRegex(loop.Refused, "wrong worktree branch"):
+            loop.preflight(tree, "another", CFG)
+        (tree / "AGENTS.md").write_text("changed")
+        with self.assertRaisesRegex(loop.Refused, "protected files"):
+            loop.preflight(tree, card.branch, CFG)
+
     def test_deps_run_workers_with_the_card_header_and_timeout(self):
         card = self.pick_up()
         deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
