@@ -616,10 +616,12 @@ func TestExplainedDisplacement(t *testing.T) {
 	}
 }
 
-// Scenario timing for scenarios/contact-clip-*.json: after resting
-// clipRest ticks, the player holds right and taps jump on walk tick clipJump,
-// clips the yard's first monster on walk tick clipHit, then holds clipSteer
-// from the next tick until walk tick clipSettled.
+// Scenario timing for scenarios/contact-clip.json, which replays the same
+// clip three times with a restart between: neutral, steering left, and
+// steering right. Each time, after resting clipRest ticks, the player holds
+// right and taps jump on walk tick clipJump, clips the yard's first monster
+// on walk tick clipHit, then holds the steer from the next tick until walk
+// tick clipSettled.
 const (
 	clipRest    = 30
 	clipJump    = 56
@@ -627,7 +629,7 @@ const (
 	clipSettled = 140
 )
 
-// replayClip replays a contact-clip scenario with steer after the hit and
+// replayClip replays one run of the contact-clip scenario with steer after the hit and
 // returns the player after each walk tick, index 0 being the start of the
 // walk.
 func replayClip(t *testing.T, steer int) (w *World, ps []Player) {
@@ -651,8 +653,8 @@ func replayClip(t *testing.T, steer int) (w *World, ps []Player) {
 	return w, ps
 }
 
-// TestContactClipScenarioTiming checks the ticks the contact-clip scenarios
-// snapshot: before the clip, on it, after the shove, and settled.
+// TestContactClipScenarioTiming checks the ticks each run of the contact-clip
+// scenario snapshots: before the clip, on it, after the shove, and settled.
 func TestContactClipScenarioTiming(t *testing.T) {
 	settled := map[int]int{}
 	for _, steer := range []int{-1, 0, 1} {
