@@ -1,6 +1,6 @@
 {
   "card": 116,
-  "criterion": "Check an empty list, a list that fits and an overflowing list. Keep the scrollbar grey when disabled and gold when active. Remember selection per category.",
+  "criterion": "Check an empty list, a list that fits and an overflowing list. Keep the scrollbar grey when disabled and gold when active. Remember selection per category. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 2x (1280x720): Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels.",
   "screen": [
     1280,
     720
