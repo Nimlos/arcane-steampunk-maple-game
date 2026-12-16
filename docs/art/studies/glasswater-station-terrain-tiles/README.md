@@ -1,6 +1,6 @@
 # Glasswater station terrain
 
-One original Lua terrain surface, built from reusable stone, root, rim and patch functions. No atlas cropping, scene assembly, pipe or supports. Round 4 continues the existing deliverables and addresses the two carried material findings; the footprint is unchanged.
+One original Lua terrain surface, built from reusable stone, root, rim and patch functions. No atlas cropping, scene assembly, pipe or supports. Round 5 retains the existing implementation and artwork, including the golden fringe, as explicitly approved in owner feedback. No artistic changes were made.
 
 - Native PNG: **1280×368**, transparent outside terrain.
 - Anchor: upper-left world **(0,0)**. Draw at **(0,−62)** for camera Y=62; subtract camera X from its horizontal position.
@@ -36,6 +36,8 @@ At native 640×360, camera X=0, 304 and 640, the ground, block and ledge tops re
 Simplifications: the locked palette has no foliage green, so moss uses gold-brown tones. Stone facets are larger and simpler and root systems sparser than the target's lush detail. Water, flowers, tall grasses, machinery and background scenery are outside this terrain deliverable. The exact collision footprint takes precedence over grass projecting above walkable tops. Boundary walls intentionally meet canvas edges.
 
 ## Verification
+
+Round 5 rechecked the approved PNG against `glasswater-yard-v1.png` and the golden body and hat at 1×. Native camera crops at X=0, 304 and 640 confirm the golden rim, cool faceted stone and branching roots remain unchanged from round 4. The root near world x405/y291 still divides across the face; the block and shallow spring ledge retain crisp tops. The target's foliage remains simplified to the approved gold-brown patches. Both fresh rerenders are byte-identical to the supplied PNG; all 471,040 alpha-mask pixels match the bounds table above.
 
 Using the supplied art runner with this workspace root:
 
