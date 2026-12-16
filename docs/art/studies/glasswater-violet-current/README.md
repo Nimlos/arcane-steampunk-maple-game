@@ -1,4 +1,12 @@
-# Glasswater violet current — round 4
+# Glasswater violet current — round 5
+
+## Round 5 standalone completion
+
+Feedback-3 approves #154 artwork and requests standalone checks only. Water alignment with #153, physical willow attachment, and patrol/health-bar clearance are deferred to **#172**, not blockers for this card. Earlier scene-verification notes below remain historical limits, not pending work for #154.
+
+Preserved the approved Lua and PNG without drawing changes. Inspected the attached `glasswater-yard-v1.png`, the actual rerendered PNG, and golden body at 1×. The winding near core at local (452,38), broad translucent violet halo, and broken horizontal reflected glints survive. The extended distant connector remains more uniform and the reflections sparser than the target's lake texture; these approved simplifications are unchanged from round 4. Frame 1 (`static`, 1000 ms, held indefinitely) is the only pose; no animated transition or host travel applies.
+
+Ran the supplied runner's `study docs/art/studies/glasswater-violet-current/violet-current.lua` twice. Compared the outputs as bytes: identical. SHA-256 also matches the approved PNG recorded below. Ran the supplied runner's global `lint`: **passed (4 assets, 25 studies)**. Rechecked transparent native size **960×260**, alpha bounds x=331–908/y=2–74, and local anchor (896,14) RGBA (251,232,255,237). Placement remains top-left (0,100), horizontal parallax 50%; source offsets 0/152/320 and their coordinate mapping are documented below for the compositor. No scene assembly or new scene-clearance claim was made.
 
 ## Round 4 review
 
