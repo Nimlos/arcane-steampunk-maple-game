@@ -1,4 +1,21 @@
-# Glasswater distant wetland — round 3
+# Glasswater distant wetland — round 4
+
+## Round 4: approved artwork retained
+
+Owner feedback states that #152 is approved. No drawing changes were requested;
+the Lua and PNG remain unchanged from round 3. Rechecked the supplied original,
+the full study, Meridian Skyline, the golden body, and native 640×360 crops
+starting at source x0, x76, and x160. Overlapping blue shoulders, pale far
+ranges, and low rooted reed banks survive at 1×. Broad facets and muted reeds
+simplify the original's fine foliage and saturated slopes. All crop edges
+retain hill coverage; no bright bank rim suggests a landing.
+
+Ran the supplied `<art> study` command twice and `<art> lint` again. Both renders
+match the retained PNG byte for byte, with the SHA-256 recorded below. Lint
+passed (4 assets, 25 studies). Pixel assertions reconfirm 800×360, nontransparent
+bounds (0,56)–(800,100), fully opaque row 99 across each crop, and zero alpha
+through rows 100–359, including the HUD reserve. Anchor, parallax, static tag,
+and timing below are unchanged.
 
 [distant-wetland.lua](distant-wetland.lua) and [distant-wetland.png](distant-wetland.png)
 are the original procedural study, revised from the retained round-1 files.
