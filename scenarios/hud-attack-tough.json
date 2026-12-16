@@ -1,13 +1,25 @@
 {
   "card": 76,
-  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP.",
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 144: the illustrated view (V key, on from the first tick) draws a Dewclaw for each monster: bars and hits track the same monsters, a second hit on the ordinary kind restarts its Hurt (second-ordinary-hit), the tough kind shows Hurt on tough-hit and none on tough-miss; collision-overlay shows the monsters' boxes over the sprites.",
   "screen": [
     640,
     360
   ],
   "steps": [
     {
-      "advance": 30
+      "advance": 28
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
     },
     {
       "press": "key:ArrowRight"
@@ -167,6 +179,21 @@
     },
     {
       "snapshot": "tough-hit-recovered"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "collision-overlay"
     }
   ]
 }
