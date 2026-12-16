@@ -1,4 +1,4 @@
-# Glasswater distant wetland — round 2
+# Glasswater distant wetland — round 3
 
 [distant-wetland.lua](distant-wetland.lua) and [distant-wetland.png](distant-wetland.png)
 are the original procedural study, revised from the retained round-1 files.
@@ -19,7 +19,46 @@ No host travel, contact poses, or effect overlays apply.
   Broken upper-left light clusters at x257–307 and x344–405 interrupt the broad
   fills without outlining each crest. Far shoulders also vary around x300–408.
 
-## Native-size comparison
+## Round 3: observable gameplay-scale comparison
+
+Compared the actual supplied `glasswater-yard-v1.png` (640×360) with three
+640×360 windows of [distant-wetland.png](distant-wetland.png), each displayed
+at native size: source rectangles (0,0)–(640,360), (76,0)–(716,360), and
+(160,0)–(800,360), with exclusive right/bottom endpoints. No resizing of the
+800 px layer to 640 px was used. One source pixel remains one screen pixel;
+screen x = source x minus crop start, and screen y = source y. The black empty
+area in the image viewer is transparency, not painted scenery. These are
+isolated layer comparisons, not assembled scene previews.
+
+The original is the visual benchmark. Three cues checked at 1×:
+
+| Cue in the 640×360 original | Observable result in the study at 1× |
+| --- | --- |
+| Blue mountain shoulders occupy roughly y55–95, especially visible to the right of the wheel at x270–640. | In crop x0, the pale summit at (350,56), middle shoulder at (365,67), and nearer ridge at (319,80) form overlapping ranges above the y100 water boundary. The vertical band is comparable; the individual contours differ. |
+| Far ranges are lighter; nearer hills have darker blue faces and broken light facets. | In crop x0, the pale x294–350 shoulder sits above the middle x340–391 face and the darker x285–344 ridge. These remain distinguishable at native scale. The study is grayer and flatter than the target's saturated blue, finely mottled slopes; broad light patches replace the small rock and foliage marks. |
+| Small reed-covered wetland banks interrupt the distant shore, including the target's tuft near x330–355/y80–100. | Crop x0 has a compact fan at x326/y85–95 and a low tongue at x308–350/y93–99. Its rooted, splayed strokes are visible at 1×, but quieter and smaller than the target's yellow-green grasses. Target floating islands, purple glow, reflections and banks below y100 are omitted from this distant layer. |
+
+The same native-scale comparison was repeated for camera movement:
+
+| Camera X / source start | Visible screen-coordinate observations |
+| --- | --- |
+| 0 / 0 | Main pale summit (350,56); reed fans near x326 and x536. Low banks finish at y99 across the full width. |
+| 304 / 76 | The same summit moves to (274,56); fans move to x250 and x460. A pale shoulder near (547,57) balances the right side. Both crop edges continue into filled foothills without gaps. |
+| 640 / 160 | Summit moves to (190,56); fans move to x166 and x376, with the final fan at x618. The right edge is source x799; coverage still reaches it through y99. |
+
+All three windows retain the target's shallow horizon-band proportions while
+the mountains and reeds translate together at 25% parallax. None acquires a
+bright continuous bank cap that resembles the target's foreground walkable
+ledge. Compared with Meridian Skyline, the layer uses the same broad, subdued
+overlap principle without architectural silhouettes. Against the golden body,
+the tiny muted reed marks remain background detail beside the character's dark
+outline and larger readable features.
+
+Round 3 changes only this evidence: the retained round-2 Lua and rendered pixels
+are unchanged. The earlier round-1 comparison below is retained historical
+documentation, not a new inspection of a round-1 file in this workspace.
+
+## Retained round-2 comparison notes
 
 Inspected the original glasswater-yard-v1.png, the revised PNG, the retained
 round-1 PNG, and all three 640×360 crops at 1×. Preserved reference cues:
@@ -51,8 +90,8 @@ Using the exact launcher-supplied art command prefix:
 <art> lint
 ```
 
-Rendered the revision, then rerendered twice. Python byte comparisons passed for
-both rerenders. SHA-256:
+Round 3 reran the study command twice and global lint. Both PNGs were
+byte-identical to the retained round-2 PNG by Python byte comparison. SHA-256:
 `acad2c04fae41a75449aa4c61d3bd140b527223d5e4b0bdc72b3de7efa1c4c5a`.
 Pillow assertions confirm 800×360, nontransparent bounds x0–799/y56–99,
 continuous opaque row 99, and completely transparent rows 100–359.
