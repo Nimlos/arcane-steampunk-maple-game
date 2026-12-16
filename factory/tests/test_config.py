@@ -45,9 +45,9 @@ class ConfigTest(unittest.TestCase):
     def test_factory_gh_dir_is_expanded(self):
         self.assertEqual(config.factory_gh_dir(config.load()), Path.home() / ".config" / "gh-factory")
 
-    def test_shipped_config_has_nine_roles_and_eleven_forbidden_paths(self):
+    def test_shipped_config_has_twelve_roles_and_eleven_forbidden_paths(self):
         cfg = config.load()
-        self.assertEqual(len(cfg["roles"]), 9)
+        self.assertEqual(len(cfg["roles"]), 12)
         self.assertEqual(len(cfg["forbidden_paths"]), 11)
 
     def test_checks_timeout_is_minutes_in_seconds_with_a_default(self):

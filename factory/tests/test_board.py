@@ -50,7 +50,7 @@ class FakeGitHub:
                      "options": {s: f"S_{i}" for i, s in enumerate(rules.STEPS)}},
             "Round": {"id": "F_r", "type": "number", "options": {}},
         }
-        self.labels = ["implementer:coder", "implementer:artist"]
+        self.labels = ["implementer:coder", "implementer:artist", "implementer:compositor"]
 
     def issue(self, number):
         if number not in self.issues:
@@ -204,6 +204,8 @@ class GatherTest(BoardTest):
         card = self.fake.issues[12]
         card.labels = ["implementer:coder", "implementer:artist"]
         self.assertIsNone(board.gather(self.fake, CFG, 12).implementer)
+        card.labels = ["implementer:compositor"]
+        self.assertEqual(board.gather(self.fake, CFG, 12).implementer, "compositor")
         card.labels = ["implementer:plumber"]
         self.assertIsNone(board.gather(self.fake, CFG, 12).implementer)
         card.labels = ["factory", "implementer:artist"]
@@ -684,6 +686,7 @@ class SetupTest(BoardTest):
              "--data-type", "SINGLE_SELECT", "--single-select-options",
              "Implementing,Reviewing,Verifying"),
             ("label", "create", "implementer:artist", "--repo", self.fake.repo),
+            ("label", "create", "implementer:compositor", "--repo", self.fake.repo),
         ])
         self.assertFalse(any("Status" in a for call in self.fake.gh_calls for a in call))
 

@@ -35,8 +35,9 @@ MAX_SCENARIOS = 16
 CAPTURE_BUDGET = 15 * 60.0  # seconds for all of a capture's scenarios together
 _clock = time.monotonic
 _SNAPSHOT = re.compile(r"^snapshot ([a-z0-9-]+)$")
-# Images the offline gallery shows, as the branch changes them: studies and drawn assets.
+# Images the offline gallery shows, as the branch changes them: studies, drawn assets and scene layouts.
 GALLERY_IMAGE = re.compile(r"docs/art/studies/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.png"
+                           r"|docs/art/scenes/[a-z0-9][a-z0-9-]{0,63}/scene\.json"
                            r"|assets/(sprites|gear)/[A-Za-z0-9_-]+/render\.png")
 # The trusted checkout's runner, interpreter and pixelaite: never the branch's.
 GALLERY_CHECK = config.REPO / "tools/art/gallery_check.py"

@@ -28,6 +28,7 @@ from PIL import Image, ImageChops
 from artkit.context import ArtContext
 from artkit.lua import ArtError
 from gallery import items, page
+import scene
 
 VIEWPORT = {"width": 1600, "height": 1000}  # fits a 640x360 frame at 1x beside the list
 PIXELS = """() => {
@@ -128,22 +129,58 @@ def _play(pg, strip: Image.Image, w: int, h: int, ms: list[int], start: int, end
     return ""
 
 
+def check_scene(browser, root: Path, out: Path, path: str) -> list[str]:
+    """Capture the committed layout with the same renderer as the offline preview."""
+    bundle = scene.pack(root, root / path)
+    layout = bundle["scene"]
+    tab = browser.new_page(offline=True)
+    try:
+        tab.set_content(scene.page(bundle))
+        tab.wait_for_selector("#png[href]", state="attached")
+        lines = []
+        times = [0, 500] if bundle["clips"] else [0]
+        for x in layout.get("cameraStops", [0]):
+            for ms in times:
+                data = tab.evaluate("""([x, t]) => {
+                    el('camera').value = x;
+                    if (+el('camera').value !== x) throw Error('Camera clamped');
+                    seek(t);
+                    return el('png').href.split(',')[1];
+                }""", [x, ms])
+                shot = out / f"scene-{Path(path).parent.name}-x{x}-t{ms}.png"
+                pixels = base64.b64decode(data, validate=True)
+                if len(pixels) > 16 * 1024**2:
+                    raise ValueError(f"Oversize scene capture {shot.name}")
+                shot.write_bytes(pixels)
+                lines.append(f"PASS {path} at 1x {layout['width']}x{layout['height']} "
+                             f"camera {x}, {ms} ms, screenshot {shot.name}")
+        return lines
+    finally:
+        tab.close()
+
+
 def run(ctx: ArtContext, out: Path, paths: list[str]) -> list[str]:
     """Check paths (default: every study) and return the result lines."""
     from playwright.sync_api import sync_playwright
 
-    entries = items(ctx)
+    layouts = [p for p in paths if p.endswith("/scene.json")]
+    stills = [p for p in paths if p not in layouts]
+    entries = items(ctx) if stills or not paths else []
     by_path = {e["path"]: e for e in entries}
-    wanted = paths or [e["path"] for e in entries if e["group"] == "Studies"]
+    wanted = stills or [e["path"] for e in entries if e["group"] == "Studies"]
     lines = [f"FAIL {p}: not in the gallery" for p in wanted if p not in by_path]
     targets = [by_path[p] for p in wanted if p in by_path]
     html = out / "gallery.html"
     html.write_text(page(entries))
-    if not targets:
+    if not targets and not layouts:
         return lines or ["FAIL gallery: no images to check"]
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         try:
+            for path in layouts:
+                lines += check_scene(browser, ctx.root, out, path)
+            if not targets:
+                return lines
             pg = browser.new_page(viewport=VIEWPORT, reduced_motion="no-preference")
             pg.clock.install(time=0)
             pg.clock.pause_at(1000)  # only run_for moves time: no frame changes on its own

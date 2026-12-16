@@ -33,7 +33,7 @@ class ArtistTest(unittest.TestCase):
         self.issue = self.card / "issue.md"
         self.issue.write_text("Make a hat")
 
-    def launch(self, name, draw, verdict, code=0):
+    def launch(self, name, draw, verdict, code=0, extra=()):
         role = config.role(config.load(), name)
         self.assertEqual(role.runtime, "codex")
         kind = artist.ROLES[name]
@@ -62,9 +62,70 @@ class ArtistTest(unittest.TestCase):
                 mock.patch.object(workers, "_run", side_effect=execute), \
                 mock.patch.dict(os.environ, {"GH_TOKEN": "private"}):
             return workers.run_worker(role, kind, self.tree, self.card, {"Base": "origin/main"},
-                                      [self.issue], self.card / f"{kind}.md")
+                                      [self.issue, *extra], self.card / f"{kind}.md")
 
-    def test_animation_references_reach_all_roles(self):
+    def scene_fixture(self):
+        blob = b"\x89PNG\r\n\x1a\nfixture"
+        artist.write(self.main, {"docs/art/targets/sun.png": blob,
+                                 "docs/art/targets/approved.json": json.dumps(
+                                     {"sun": hashlib.sha256(blob).hexdigest()}).encode()})
+        self.image = "docs/art/studies/hat/hat.png"
+        self.issue.write_text(f"Make a hat\n> Scene: port\n> Visual target: sun\n> Scene input: {self.image}")
+        self.layout = "docs/art/scenes/port/scene.json"
+        artist.write(self.tree, {self.image: blob, "docs/art/scenes/README.md": b"schema"})
+        gitx.git(self.tree, "add", "docs")
+        gitx.git(self.tree, "commit", "-m", "approved inputs")
+        self.definition = dict(version=1, title="Port", width=640, height=360, target="sun",
+                               layers=[dict(id="hat", x=1, y=2, image=self.image)])
+
+    def assemble(self, root):
+        artist.write(root, {self.layout: json.dumps(self.definition).encode()})
+
+    def test_compositor_handoff_and_independent_capture_review(self):
+        self.scene_fixture()
+        base = gitx.head(self.tree)
+        self.assertEqual(self.launch("compositor", self.assemble, "DONE").verdict, "DONE")
+        self.assertEqual(gitx.changed_paths(self.tree, base, "HEAD"), [self.layout])
+        checks = self.card / "checks.md"
+        checks.write_text("GATE: PASS")
+        self.assertEqual(self.launch("compositor-review", self.fail, "PASS",
+                                     extra=[checks]).verdict, "NEEDS-HUMAN")
+        shot = "scene-port-x0-t0.png"
+        artist.write(self.card, {"frames/gallery.out/" + shot: b"frame"})
+        def inspect(root):
+            self.assertEqual((root / "captures" / shot).read_bytes(), b"frame")
+            self.assertTrue((root / self.layout).exists())
+            (root / self.layout).unlink()
+        for role, verdict, expected in [
+            ("compositor-review", "PASS", "NEEDS-HUMAN"),
+            ("compositor-review", "PASS\n## Visual comparison\nsun.png has a clear rim.", "PASS"),
+            ("compositor-verify", "PASS", "PASS"),
+        ]:
+            self.assertEqual(self.launch(role, inspect, verdict, extra=[checks]).verdict, expected)
+        self.assertTrue((self.tree / self.layout).exists())
+
+    def test_compositor_cannot_redraw_switch_targets_or_publish_partial_work(self):
+        self.scene_fixture()
+        original = gitx.head(self.tree)
+        for path in (self.image, "docs/art/scenes/else/scene.json", "assets/gear/hat/sprite.lua"):
+            def change(root):
+                self.assemble(root)
+                artist.write(root, {path: b"changed"})
+            self.assertEqual(self.launch("compositor", change, "DONE").verdict, "BLOCKED")
+        self.assertEqual(self.launch("compositor", self.assemble, "BLOCKED: input").verdict, "BLOCKED")
+        self.definition["target"] = "else"
+        self.assertEqual(self.launch("compositor", self.assemble, "DONE").verdict, "BLOCKED")
+        self.definition["target"] = "sun"
+        self.definition["layers"][0]["image"] = "assets/gear/unknown/render.png"
+        self.assertEqual(self.launch("compositor", self.assemble, "DONE").verdict, "BLOCKED")
+        for text in ("Scene: port\nVisual target: sun",
+                     "Scene: port\nVisual target: sun\nScene input: missing.png", "Scene: port", "Visual target: sun", "Scene: ../port\nVisual target: sun"):
+            self.issue.write_text("Make a hat\n" + text)
+            self.assertEqual(self.launch("compositor", self.fail, "DONE").verdict, "BLOCKED")
+        self.assertEqual(gitx.head(self.tree), original)
+        self.assertTrue(gitx.is_clean(self.tree))
+
+    def test_animation_references_reach_all_artist_roles(self):
         refs = {"assets/arcane/animation.md": b"guide", "assets/arcane/pose.lua": b"pose",
                 "docs/art/studies/first-crossing-motion/traveller.lua": b"reference"}
         artist.write(self.tree, refs)
@@ -74,12 +135,12 @@ class ArtistTest(unittest.TestCase):
             for path, data in refs.items():
                 self.assertEqual((root / path).read_bytes(), data)
 
-        for name in artist.ROLES:
+        for name in ("artist", "artist-review", "artist-verify"):
             with self.subTest(role=name):
                 verdict = "DONE" if name == "artist" else "PASS"
                 self.assertEqual(self.launch(name, inspect, verdict).verdict, verdict)
 
-    def test_ui_references_reach_all_roles_without_becoming_outputs(self):
+    def test_ui_references_reach_all_artist_roles_without_becoming_outputs(self):
         refs = {name: name.encode() for name in artist.UI_REQUIRED}
         refs["docs/ui/previews/settings-01.html"] = b"layout"
         refs["docs/ui/previews/images/reedbank.png"] = b"scene"
@@ -97,8 +158,9 @@ class ArtistTest(unittest.TestCase):
             self.assertFalse((root / "docs/ui/previews/images/local.png").exists())
             (root / "docs/ui/style-guide.md").write_bytes(b"discard")
 
-        for name, cue in zip(artist.ROLES, ("[Guide](https://example.org/docs/ui/style-guide.md)",
-                                            "Compare against #114", "UI art — Panels")):
+        cues = ("[Guide](https://example.org/docs/ui/style-guide.md)", "Compare against #114",
+                "UI art — Panels")
+        for name, cue in zip(("artist", "artist-review", "artist-verify"), cues):
             with self.subTest(role=name):
                 self.issue.write_text("Make a hat\n> " + cue)
                 verdict = "DONE" if name == "artist" else "PASS"

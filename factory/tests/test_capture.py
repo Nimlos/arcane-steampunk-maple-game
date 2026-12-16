@@ -624,8 +624,10 @@ class GalleryImagesTest(unittest.TestCase):
                 self.assertEqual(capture.gallery_images(wt),
                                  ["assets/gear/hat/render.png", "docs/art/studies/a/attack.png"])
 
-    def test_only_changed_studies_and_drawn_assets_count(self):
-        for path, counted in (("docs/art/studies/a/b.png", True), ("assets/gear/hat/render.png", True),
+    def test_only_scenes_studies_and_drawn_assets_count(self):
+        for path, counted in (("docs/art/scenes/port/scene.json", True),
+                              ("docs/art/scenes/port/sun.png", False),
+                              ("docs/art/studies/a/b.png", True), ("assets/gear/hat/render.png", True),
                               ("assets/sprites/x/render.png", True), ("assets/gear/hat/preview.png", False),
                               ("assets/concept/c/render.png", False), ("docs/art/studies/a/b.lua", False),
                               ("docs/art/studies/a/c/d.png", False), ("assets/golden/g/render.png", False)):

@@ -131,6 +131,15 @@ class LoopTest(unittest.TestCase):
         self.assertNotIn(str(self.card / "round-1/review.md"), s.calls[-1][3])
         self.assertEqual(s.published, 1)
 
+    def test_compositor_retries_capture_before_independent_review(self):
+        s = Script(implement=["DONE", "DONE"], gate=[PASS, PASS], review=["PASS"],
+                   verify=["PASS"], captures=["FAIL", "PASS"])
+        self.assertEqual(loop.run_loop(self.card, "compositor", 3, s.deps()), "READY #7")
+        self.assertEqual([role for role, *_ in s.calls],
+                         ["compositor", "compositor", "compositor-review", "compositor-verify"])
+        self.assertIn(str(self.card / "round-1/frames/capture.md"), s.calls[1][3])
+        self.assertEqual(s.published, 1)
+
     def test_pass_first_round_publishes_and_writes_evidence(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
         line = self.loop(s)

@@ -182,6 +182,7 @@ function reset(){
 }
 async function start(){
   const {title,width,height,target}=bundle.scene;
+  el('camera').max=Math.max(64,...(bundle.scene.cameraStops??[]));
   canvas.width=width;canvas.height=height;
   document.title=document.querySelector('h1').textContent=title;
   el('size').textContent=width+' × '+height+' px';

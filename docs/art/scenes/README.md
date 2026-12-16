@@ -25,6 +25,12 @@ ordered array of 1–128 `layers`, back to front. The optional `target` is an
 ID in [the approved registry](../targets/approved.json). The packer checks
 its SHA-256 before embedding the reference. References never enter the frame.
 
+Optional `cameraStops` lists up to eight increasing integer X offsets from
+0 to 65536, starting at zero. The preview slider expands to the final stop.
+The factory captures each stop at 0 ms and also at 500 ms for animated scenes.
+For the expedition use `"cameraStops": [0, 304, 640]` and apply the camera Y
+offset when positioning layers. An omitted list gives one view at X 0.
+
 | Layer field | Meaning |
 |---|---|
 | id | Unique label |

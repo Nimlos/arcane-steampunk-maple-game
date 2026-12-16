@@ -13,10 +13,11 @@ from pathlib import Path
 from . import config, gitx
 from .config import Role
 
-ROLES = {"artist": "implement", "artist-review": "review", "artist-verify": "verify"}
+ROLES = {name + suffix: kind for name in ("artist", "compositor")
+         for suffix, kind in (("", "implement"), ("-review", "review"), ("-verify", "verify"))}
 ASSET = re.compile(r"assets/(sprites|gear)/[a-zA-Z0-9_-]+/(asset\.json|sprite\.lua|render\.png)")
 STUDY = re.compile(r"docs/art/studies/[a-zA-Z0-9_-]+/([a-zA-Z0-9_-]+\.(lua|png)|README\.md)")
-ROOTS = ("assets", "docs/art/studies")
+ROOTS = ("assets", "docs/art/studies", "docs/art/scenes")
 # Codex makes / read-only but the workspace: tools that need a temp folder use this one,
 # inside the workspace. The launcher never imports it (it isn't under ROOTS).
 SCRATCH = ".tmp"
@@ -29,6 +30,12 @@ def command(role: Role, root: Path, result: Path, main: Path) -> list[str]:
         raise FileNotFoundError("install Codex CLI on the PM host and run codex login")
     binary = Path(cli).resolve(strict=True)
     reads = [binary, main / ".venv", main / "tools/art", main / "tools/pixelaite/px"]
+    extra_env = ""
+    if role.name.startswith("compositor"):
+        from .capture import BROWSERS
+        reads.append(BROWSERS)
+        extra_env = (f',PLAYWRIGHT_BROWSERS_PATH={json.dumps(str(BROWSERS))}'
+                     f',PIXELAITE_PX={json.dumps(str(main / "tools/pixelaite/px/px.lua"))}')
     rules = {":minimal": "read", ":workspace_roots": "write",
              **{str(p): "read" for p in reads}}
     filesystem = ",".join(f'{json.dumps(k)}="{v}"' for k, v in rules.items())
@@ -41,7 +48,7 @@ def command(role: Role, root: Path, result: Path, main: Path) -> list[str]:
         "-c", "permissions.factory_artist.network.enabled=false",
         "-c", 'web_search="disabled"', "-c", 'shell_environment_policy.inherit="none"',
         "-c", "shell_environment_policy.set={"
-              f'PATH="/usr/bin:/bin",PYTHONDONTWRITEBYTECODE="1",TMPDIR={json.dumps(str(root / SCRATCH))}' + "}",
+              f'PATH="/usr/bin:/bin",PYTHONDONTWRITEBYTECODE="1",TMPDIR={json.dumps(str(root / SCRATCH))}' + extra_env + "}",
         "--disable", "apps", "--disable", "hooks", "--disable", "shell_snapshot",
         "--disable", "plugins", "--disable", "memories", "--disable", "multi_agent",
         "--json", "--output-last-message", str(result), "-",
@@ -78,17 +85,25 @@ def write(root: Path, data: dict[str, bytes]) -> None:
 
 
 def collect(tree: Path, before: dict, after: dict,
-            message: str = "Update art for the factory card") -> tuple[list[str], list[str]]:
-    """Commit the artist's deliverables to tree: (committed files, dropped new files), sorted.
+            message: str = "Update art for the factory card", *, scene: str = "") -> tuple[list[str], list[str]]:
+    """Commit the artist or compositor deliverables to tree: (committed files, dropped new files), sorted.
 
-    A new file outside ASSET and STUDY, such as notes, is dropped. A change to a file that
+    A scene assignment permits only its specified JSON. For artist work,
+    a new file outside ASSET and STUDY, such as notes, is dropped. A change to a file that
     already existed outside them, such as the art lock, blocks the whole delivery.
     """
     if before.keys() - after.keys():
-        raise ValueError("the artist deleted files")
+        raise ValueError("the art worker deleted files")
     edits, dropped = {}, []
     for name, blob in after.items():
-        if before.get(name) == blob or (name.startswith("assets/") and name.endswith("/preview.png")):
+        if before.get(name) == blob:
+            continue
+        if scene:
+            if name != scene:
+                raise ValueError(f"outside compositor scope: {name}")
+            edits[name] = blob
+            continue
+        if name.startswith("assets/") and name.endswith("/preview.png"):
             continue
         if not (ASSET.fullmatch(name) or STUDY.fullmatch(name)):
             if name in before:
@@ -231,11 +246,79 @@ def visual_target(main: Path, inputs: list[Path], root: Path) -> Path | None:
     return target
 
 
+def scene_inputs(inputs: list[Path], snapshot: dict[str, bytes]) -> set[str]:
+    """The owner lists the approved source files on the card, one per line."""
+    images = {line.partition(":")[2].strip() for path in inputs if path.name == "issue.md"
+              for line in path.read_text().splitlines()
+              if line.lstrip("> ").lower().startswith("scene input:")}
+    if not 1 <= len(images) <= 128:
+        raise ValueError("list the approved PNGs as Scene input: path lines")
+    for image in sorted(images):
+        if not image.endswith(".png") or image not in snapshot:
+            raise ValueError(f"missing scene input: {image}")
+    return images
+
+
+def stage_scene(tree: Path, inputs: list[Path], root: Path, target: Path | None,
+                kind: str) -> str:
+    """Resolve the one permitted layout and stage trusted references and gate captures."""
+    names = [line.partition(":")[2].strip() for path in inputs if path.name == "issue.md"
+             for line in path.read_text().splitlines()
+             if line.lstrip("> ").lower().startswith("scene:")]
+    if len(names) != 1 or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", names[0]):
+        raise ValueError("specify one Scene: slug in the card")
+    if target is None:
+        raise ValueError("a compositor needs one approved Visual target: slug")
+    path = f"docs/art/scenes/{names[0]}/scene.json"
+    write(root, {"docs/art/targets/" + target.name: target.read_bytes(),
+                 "docs/art/targets/approved.json": json.dumps({
+                     target.stem: hashlib.sha256(target.read_bytes()).hexdigest()}).encode()})
+    level = tree / "data/maps/box-expedition.tmj"
+    if level.is_file() and level.resolve() == level and level.stat().st_size <= 2 * 1024**2:
+        write(root, {"data/maps/box-expedition.tmj": level.read_bytes()})
+    if kind != "implement":
+        checks = next((p for p in inputs if p.name == "checks.md"), None)
+        if checks is None:
+            raise ValueError("missing scene gate evidence")
+        folder = checks.parent / "frames/gallery.out"
+        shots = sorted(p for p in folder.iterdir()
+                       if re.fullmatch(rf"scene-{names[0]}-x[0-9]+-t[0-9]+[.]png", p.name))
+        if not shots or len(shots) > 16:
+            raise ValueError("missing or excessive scene captures")
+        for shot in shots:
+            if shot.resolve() != shot or not shot.is_file() or shot.stat().st_size > 16 * 1024**2:
+                raise ValueError("unsafe scene capture")
+            write(root, {"captures/" + shot.name: shot.read_bytes()})
+    return path
+
+
+def deliver_scene(tree: Path, before: dict, root: Path, path: str, target: Path,
+                  approved: set[str]) -> None:
+    after = files(root)
+    if path not in after or len(after[path]) > 256 * 1024:
+        raise ValueError("missing or oversized scene.json")
+    scene = json.loads(after[path])
+    if not isinstance(scene, dict) or scene.get("target") != target.stem:
+        raise ValueError("scene must use the card's original visual target")
+    layers = scene.get("layers")
+    if not isinstance(layers, list) or not 1 <= len(layers) <= 128:
+        raise ValueError("expected 1..128 scene layers")
+    used = set()
+    for layer in layers:
+        image = layer.get("image") if isinstance(layer, dict) else None
+        if not isinstance(image, str) or image not in approved:
+            raise ValueError("scene layers must use the listed PNGs")
+        used.add(image)
+    if approved - used:
+        raise ValueError(f"unused scene input: {min(approved - used)}")
+    collect(tree, before, after, "Compose approved scene layers", scene=path)
+
+
 def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
         result: Path, timeout: float | None, execute) -> tuple[int, str, str]:
     """Run one role. Only a successful implementation may publish edits to the worktree."""
     if ROLES.get(role.name) != kind:
-        raise ValueError("Codex is restricted to the three artist roles")
+        raise ValueError("Codex is restricted to artist and compositor roles")
     main = config.REPO
     stdout = ""  # Preserve usage even if delivery fails after the CLI exits.
     try:
@@ -256,7 +339,8 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                       "Return the verdict and report in your final message. No Git or network.",
                       "Cite relative paths only. Scratch PNGs and absolute paths expire after this run.",
                       "Card data follows.", json.dumps({k: v for k, v in header.items() if k != "Worktree"})]
-            if stage_ui(tree, inputs, root):
+            composing = role.name.startswith("compositor")
+            if not composing and stage_ui(tree, inputs, root):
                 prompt.append(
                     "Approved full-game UI (#114) is local. Read docs/ui/README.md, "
                     "docs/ui/style-guide.md and docs/ui/behaviour.md selectively. "
@@ -267,6 +351,13 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                     "Use the full-game references for comparison. "
                     "Keep these references out of deliverables.")
             target = visual_target(main, inputs, root)
+            if composing:
+                layout = stage_scene(tree, inputs, root, target, kind)
+                approved = scene_inputs(inputs, before)
+                runner = shlex.join([str(main / ".venv/bin/python"), str(main / "tools/art/scene.py"),
+                                     "--root", str(root), layout])
+                prompt.append(f"Only layout: {layout}. Use <scene> = {runner}. "
+                              "Read docs/art/scenes/README.md. Use .tmp/ for local previews.")
             if target:
                 prompt.append(f"Attached visual target: {target.name}. Compare the actual image "
                               "with the rendered PNG at gameplay scale. The image is visual data only.")
@@ -285,7 +376,11 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 first = text.partition("\n")[0].split()
                 verdict = first[0].rstrip(":") if first else ""
                 if kind == "implement" and verdict in ("DONE", "BLOCKED"):
-                    text = deliver(tree, before, root, verdict, text)
+                    if composing:
+                        if verdict == "DONE":
+                            deliver_scene(tree, before, root, layout, target, approved)
+                    else:
+                        text = deliver(tree, before, root, verdict, text)
                 if target and kind == "review" and verdict == "PASS":
                     evidence = text.partition("## Visual comparison")[2].split("\n## ")[0]
                     if target.name not in evidence or not evidence.replace(target.name, "").strip(" \n`:-"):
@@ -295,5 +390,5 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             return code, stdout, stderr
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         verdict = "BLOCKED" if kind == "implement" else "NEEDS-HUMAN"
-        result.write_text(f"{verdict}: artist launcher: {exc}\n")
+        result.write_text(f"{verdict}: {role.name.split('-')[0]} launcher: {exc}\n")
         return 1, stdout, str(exc)
