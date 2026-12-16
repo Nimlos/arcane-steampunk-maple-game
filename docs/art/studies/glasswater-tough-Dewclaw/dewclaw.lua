@@ -4,6 +4,8 @@ local function draw(c,right,mode,phase)
   local recoil=mode=='hurt' or mode=='defeat'
   local top=recoil and 30 or (mode=='patrol' and 25 or 26)
   local dy=recoil and 1 or 0
+  -- Raise the patrol belly edge to expose articulated legs below the crescent.
+  local function belly(y) return mode=='patrol' and y-math.max(0,math.min(3,y-45)) or y end
   local function X(x) return right and 63-x or x end
   local function poly(p,col)
     local q={} for _,v in ipairs(p) do q[#q+1]={X(v[1]),v[2]} end c:poly(q,col)
@@ -21,21 +23,21 @@ local function draw(c,right,mode,phase)
       local toe=26+n*9+shift+(group==1 and -2 or 0)
       local y=55-lift
       -- Exposed knee and angled shin; preserve the original contact samples.
-      local knee=toe+(group==0 and 2 or -3)
-      local ky=mode=='patrol' and not stance and y-3 or 52
+      local knee=toe+(group==0 and (mode=='patrol' and 3 or 2) or -3)
+      local ky=mode=='patrol' and (stance and 50 or y-3) or 52
       poly({{root-1,46},{root+1,47},{knee+1,ky},{toe+1,y-1},
             {toe+1,y},{toe-1,y},{knee-1,ky+1},{knee-1,ky-1}},'outline')
       line(root,48,knee,ky,group==0 and 'brass' or 'leather')
       line(knee,ky,toe,y-1,group==0 and 'brass_l' or 'leather_l')
     end
   end
-  poly({{23,41+dy},{29,38+dy},{36,40+dy},{45,38+dy},{49,36+dy},{50,41+dy},{51,43+dy},{51,46+dy},{47,49+dy},{39,51+dy},{28,50+dy},{23,47+dy}},'outline')
-  poly({{25,42+dy},{30,40+dy},{37,43+dy},{45,41+dy},{49,39+dy},{49,44+dy},{46,47+dy},{38,49+dy},{29,48+dy},{25,46+dy}},'leather')
-  poly({{25,42+dy},{31,41+dy},{38,44+dy},{45,43+dy},{49,40+dy},{48,44+dy},{44,46+dy},{35,46+dy},{29,44+dy}},'leather_l')
-  line(29,41+dy,36,43+dy,'brass'); line(37,46+dy,44,45+dy,'brass')
-  line(30,48+dy,35,49+dy,'leather_d')
-  line(28,45+dy,31,46+dy,'brass')
-  line(39,48+dy,43,47+dy,'leather_d')
+  poly({{23,41+dy},{29,38+dy},{36,40+dy},{45,38+dy},{49,36+dy},{50,41+dy},{51,43+dy},{51,belly(46)+dy},{47,belly(49)+dy},{39,belly(51)+dy},{28,belly(50)+dy},{23,belly(47)+dy}},'outline')
+  poly({{25,42+dy},{30,40+dy},{37,43+dy},{45,41+dy},{49,39+dy},{49,44+dy},{46,belly(47)+dy},{38,belly(49)+dy},{29,belly(48)+dy},{25,belly(46)+dy}},'leather')
+  poly({{25,42+dy},{31,41+dy},{38,44+dy},{45,43+dy},{49,40+dy},{48,44+dy},{44,belly(46)+dy},{35,belly(46)+dy},{29,44+dy}},'leather_l')
+  line(29,41+dy,36,43+dy,'brass'); line(37,belly(46)+dy,44,45+dy,'brass')
+  line(30,belly(48)+dy,35,belly(49)+dy,'leather_d')
+  line(28,45+dy,31,belly(46)+dy,'brass')
+  line(39,belly(48)+dy,43,belly(47)+dy,'leather_d')
   -- Rounded violet belly, narrow neck and open hooked return.
   poly({{34,top+1},{36,top},{39,top},{41,top+2},{42,top+6},{44,top+9},{46,39+dy},{46,42+dy},{43,45+dy},{37,45+dy},{33,43+dy},{33,40+dy},{35,38+dy},{38,top+7},{39,top+4},{38,top+2},{36,top+2},{36,top+4},{34,top+3}},'outline')
   poly({{35,top+1},{38,top+1},{40,top+3},{40,top+6},{42,top+10},{44,39+dy},{44,42+dy},{41,44+dy},{37,43+dy},{35,41+dy},{36,39+dy},{39,top+7},{40,top+4},{38,top+1}},mode=='defeat' and 'coat_d' or 'coat')
