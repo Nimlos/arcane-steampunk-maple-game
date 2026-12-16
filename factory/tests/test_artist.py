@@ -45,6 +45,7 @@ class ArtistTest(unittest.TestCase):
             self.assertIn("permissions.factory_artist.network.enabled=false", argv)
             self.assertIn('default_permissions="factory_artist"', argv)
             self.assertNotIn("GH_TOKEN", env)
+            self.assertNotIn("ms-playwright", " ".join(argv))
             self.assertNotIn(str(self.tree), " ".join(argv))
             self.assertFalse((root / ".git").exists())
             if "--image" in argv:
@@ -66,7 +67,9 @@ class ArtistTest(unittest.TestCase):
 
     def scene_fixture(self):
         blob = b"\x89PNG\r\n\x1a\nfixture"
-        artist.write(self.main, {"docs/art/targets/sun.png": blob,
+        artist.write(self.main, {"internal/hud/hud.go": b"approved HUD",
+                                 "data/maps/box-expedition.tmj": b"approved map",
+                                 "docs/art/targets/sun.png": blob,
                                  "docs/art/targets/approved.json": json.dumps(
                                      {"sun": hashlib.sha256(blob).hexdigest()}).encode()})
         self.image = "docs/art/studies/hat/hat.png"
@@ -91,18 +94,59 @@ class ArtistTest(unittest.TestCase):
         self.assertEqual(self.launch("compositor-review", self.fail, "PASS",
                                      extra=[checks]).verdict, "NEEDS-HUMAN")
         shot = "scene-port-x0-t0.png"
-        artist.write(self.card, {"frames/gallery.out/" + shot: b"frame"})
+        layout_hash = hashlib.sha256((self.tree / self.layout).read_bytes()).hexdigest()
+        index = f"{layout_hash}\n{hashlib.sha256(b'frame').hexdigest()} {shot}\n".encode()
+        digest = hashlib.sha256(index).hexdigest()
+        artist.write(self.card, {"frames/gallery.out/" + shot: b"frame",
+                                 "frames/gallery.out/scene-port-motion.md": index,
+                                 "frames/capture.md": (f"CAPTURE: PASS\nPASS gallery {self.layout} "
+                                     f"1 frames, scene-port-motion.md sha256 {digest}\n").encode()})
+        motion = "\n## Motion evidence\n" + shot
+
         def inspect(root):
             self.assertEqual((root / "captures" / shot).read_bytes(), b"frame")
+            self.assertEqual((root / "internal/hud/hud.go").read_bytes(), b"approved HUD")
             self.assertTrue((root / self.layout).exists())
             (root / self.layout).unlink()
         for role, verdict, expected in [
             ("compositor-review", "PASS", "NEEDS-HUMAN"),
-            ("compositor-review", "PASS\n## Visual comparison\nsun.png has a clear rim.", "PASS"),
-            ("compositor-verify", "PASS", "PASS"),
+            ("compositor-review", "PASS\n## Visual comparison\nsun.png has a clear rim." + motion, "PASS"),
+            ("compositor-verify", "PASS", "NEEDS-HUMAN"),
+            ("compositor-verify", "PASS" + motion, "PASS"),
         ]:
             self.assertEqual(self.launch(role, inspect, verdict, extra=[checks]).verdict, expected)
         self.assertTrue((self.tree / self.layout).exists())
+
+        (self.card / "frames/gallery.out" / shot).write_bytes(b"tampered")
+        self.assertEqual(self.launch("compositor-verify", self.fail, "PASS" + motion,
+                                     extra=[checks]).verdict, "NEEDS-HUMAN")
+
+    def test_compositor_reference_is_narrow_and_cannot_be_substituted(self):
+        self.scene_fixture()
+        artist.write(self.tree, {"internal/hud/hud.go": b"substituted"})
+        gitx.git(self.tree, "add", "internal")
+        gitx.git(self.tree, "commit", "-m", "untrusted HUD")
+        artist.write(self.main, {"internal/hud/private": b"private"})
+
+        def inspect(root):
+            self.assertEqual((root / "internal/hud/hud.go").read_bytes(), b"approved HUD")
+            self.assertFalse((root / "internal/hud/private").exists())
+            self.assertNotIn("--png", self.prompt)
+            self.assemble(root)
+
+        self.assertEqual(self.launch("compositor", inspect, "DONE").verdict, "DONE")
+        hud = self.main / "internal/hud/hud.go"
+        hud.unlink()
+        hud.symlink_to("private")
+        self.assertEqual(self.launch("compositor", self.fail, "DONE").verdict, "BLOCKED")
+
+    def test_motion_requires_both_directions_and_stop_boundaries(self):
+        names = ["x0-t0", "x0-t125", "out-x0-t0", "out-x1-t16", "back-x0-t33"]
+        shots = ["scene-port-" + n + ".png" for n in names]
+        index = ("layout\n" + "".join("hash " + s + "\n" for s in shots)).encode()
+        for missing in shots + [None]:
+            report = "## Motion evidence\n" + " ".join(s for s in shots if s != missing)
+            self.assertEqual(artist.motion_report(report, "port/scene.json", index), missing is None)
 
     def test_compositor_cannot_redraw_switch_targets_or_publish_partial_work(self):
         self.scene_fixture()

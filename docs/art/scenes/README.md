@@ -27,7 +27,9 @@ its SHA-256 before embedding the reference. References never enter the frame.
 
 Optional `cameraStops` lists up to eight increasing integer X offsets from
 0 to 65536, starting at zero. The preview slider expands to the final stop.
-The factory captures each stop at 0 ms and also at 500 ms for animated scenes.
+The [factory](../../../factory/README.md#running-a-compositor-card) captures
+each stop, animation transitions through the longest cycle and a round trip
+at 60 Hz. Camera stops must include the full intended pan range.
 For the expedition use `"cameraStops": [0, 304, 640]` and apply the camera Y
 offset when positioning layers. An omitted list gives one view at X 0.
 

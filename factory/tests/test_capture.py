@@ -1,6 +1,7 @@
 import importlib.machinery
 import importlib.util
 import io
+import json
 import os
 import shutil
 import struct
@@ -14,7 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from factorykit import capture, sandbox  # noqa: E402
+from factorykit import artist, capture, sandbox  # noqa: E402
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "capture-game"
 GO_MOD = "module x\n\ngo 1.27.0\n\nrequire github.com/hajimehoshi/ebiten/v2 {}\n"
@@ -580,6 +581,28 @@ class RealGalleryTest(unittest.TestCase):
                                     lambda wt: ["docs/art/studies/probe/attack.png"])
         patcher.start()
         self.addCleanup(patcher.stop)
+
+    def test_animated_scene_reaches_review_with_its_loop_and_return_pan(self):
+        path = "docs/art/scenes/test/scene.json"
+        scene = dict(version=1, title="Port", width=64, height=64, cameraStops=[0, 3],
+                     layers=[dict(id="probe", x=1, y=0, parallax=50, animation={},
+                                  image="docs/art/studies/probe/attack.png")])
+        artist.write(self.worktree, {path: json.dumps(scene).encode()})
+        with mock.patch.object(capture, "gallery_images", return_value=[path]):
+            result = capture.capture(self.worktree, self.out, self.judge)
+        self.assertEqual(result.verdict, "PASS", result.lines)
+        root = self.out.parent / "review"
+        artist.write(root, {path: (self.worktree / path).read_bytes()})
+        artist.stage_motion(root, self.out / capture.GALLERY_DIR, path)
+        frames = root / "captures"
+        self.assertTrue((frames / "scene-test-x3-t0.png").exists())
+        self.assertTrue((frames / "scene-test-x3-t500.png").exists())
+        self.assertTrue(list(frames.glob("scene-test-out-x3-*.png")))
+        self.assertTrue(list(frames.glob("scene-test-back-x0-*.png")))
+        self.assertGreater(len(list(frames.glob("*.png"))), 16)
+        (root / path).write_text("{}")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            artist.stage_motion(root, self.out / capture.GALLERY_DIR, path)
 
     def test_plays_every_clip_in_chromium_inside_the_sandbox(self):
         r = capture.capture(self.worktree, self.out, self.judge)
