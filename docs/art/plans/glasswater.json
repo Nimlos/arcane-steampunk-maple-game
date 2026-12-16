@@ -79,7 +79,7 @@
       "brief": "Draw a transparent 960×260 violet current at (0,100), 50% parallax. Match #153’s layer origin and preserve Yard 01’s winding core, halo and reflected glints. Use the existing curves and lighting helpers.",
       "checks": [
         "Check alignment at source offsets 0, 152 and 320. Keep the bend above patrol silhouettes and health bars.",
-        "Confirm pipe clearance and the root-to-pool connection against the remaining #141 views. Check glow timing through the loop seam."
+        "Keep the bright bend above the pipe patrol and its health bar. Keep the glow joined to the willow at local (896,14), screen (576,114) at X 640, throughout the loop."
       ],
       "png": "docs/art/studies/glasswater-violet-current/violet-current.png",
       "blockers": [
@@ -162,16 +162,59 @@
       ]
     },
     {
-      "mode": "hold",
+      "mode": "create",
       "issue": 156,
       "name": "Spring willow",
-      "brief": "Wait for the spring view and root-to-pool connection."
+      "brief": "Draw one 144×128 transparent willow at (800,0), 50% parallax, behind terrain and patrols. Echo Yard 01’s sunlit hanging leaves, dark branching trunk and violet root veins. Leave water and reflections to the separate layers.",
+      "title": "Draw the spring willow",
+      "checks": [
+        "At camera X 640 the tree starts at (480,0). Its root at local (96,114) meets the violet current at screen (576,114). Check the joint against the current origin (0,100) and local point (896,14).",
+        "Keep leaves and roots above the spring ledge at screen y130. At 1× preserve the footing and avoid a bright horizontal edge that looks landable."
+      ],
+      "png": "docs/art/studies/glasswater-spring-willow/spring-willow.png",
+      "blockers": [
+        141
+      ]
     },
     {
-      "mode": "hold",
+      "mode": "create",
       "issue": 161,
       "name": "Pipe bridge",
-      "brief": "Wait for the pipe view, support placement and patrol clearance."
+      "brief": "Draw a static 384×32 transparent bridge with integrated end supports. Anchor at world (528,256), screen (528,194) at camera X 0, parallax 100%. Carry Yard 01’s bright brass lip, dark cylindrical underside and narrow collars across the span.",
+      "title": "Draw the pipe bridge",
+      "checks": [
+        "Cover local rows 0–15 across the full width. Limit supports in rows 16–31 to x0–31 and x352–383. Show the 320 px pit between them.",
+        "At X 304 the pipe spans screen x224–607. Keep collars below the walking edge. Leave x396–435, y162–193 clear for the tough patrol."
+      ],
+      "png": "docs/art/studies/glasswater-pipe-bridge/pipe-bridge.png",
+      "blockers": [
+        141
+      ]
     }
+  ],
+  "review_blockers": [
+    143,
+    145,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162
+  ],
+  "assembly": [
+    "Use Yard 01 for all three views. Set cameraStops to [0,304,640]. Align the map at (0,−62) and place the 48 px traveller and both Dewclaw types at their map markers using their documented foot anchors. Reuse the ordinary strip across patrols.",
+    "Back to front, place the fixed sky, distant banks at 25%, water and current at (0,100) at 50%, then floating reeds and willow. Place the willow at (800,0) at 50% scroll. The root at willow local (96,114) and current local (896,14) must stay joined throughout the pan.",
+    "Use 100% scroll for terrain, bridge, vegetation, pump, riser and actors. Align terrain at (0,−62), bridge at (528,194) and both pump layers at (128,66) with glass in front. Keep vegetation behind actors, landings distinct and the pit open.",
+    "At X 304 keep the water glow clear of the pipe patrol and health bar. At X 640 check the root at screen (576,114) above the ledge. Inspect moving water, contact points and occlusion through a full pan in both directions."
+  ],
+  "review_checks": [
+    "Use the offline preview to check the yard, pipe and spring against Yard 01. Inspect both routes, pit boundaries, takeoffs, landings, anchors and the 54 px HUD reservation.",
+    "Check seams through the full water cycle and verify the willow connection. Return asset defects to the relevant artist. Record owner approval before #146."
   ]
 }

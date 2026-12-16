@@ -101,7 +101,10 @@ second pass if a plan or child cards already exist. Reconcile those first.
 
 ## Planning a hunting ground
 
-Aim for a gameplay-view concept of the ground and a sheet for each new monster.
+Start with one owner-approved gameplay view for the whole ground and a sheet
+for each new monster. Derive connected views from that reference and the map.
+Request another concept only for a distinct landmark, change of atmosphere
+or unresolved visual challenge. Review the assembled ground as a whole.
 Review the habitat and its creatures together before briefing the factory.
 Follow [Planning a hunting ground](../../../docs/art/targets/README.md#planning-a-hunting-ground).
 

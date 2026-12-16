@@ -72,16 +72,36 @@ class PlanTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     artplan.compile_plan(plan, self.root)
 
-    def test_glasswater_pilot_is_preview_only(self):
+    def test_held_view_withholds_assembly_and_release(self):
+        self.plan["assets"].append(dict(mode="hold", name="Roots", brief="Decide the view"))
+        plan = self.build()
+        self.assertEqual(len(plan["cards"]), 1)
+        with self.assertRaisesRegex(ValueError, "outstanding"):
+            artplan.release(plan, artplan.fingerprint(plan), {}, None)
+
+    def test_review_cannot_wait_on_unrelated_cards(self):
+        self.plan["review_blockers"] = [88]
+        with self.assertRaisesRegex(ValueError, "input cards"):
+            self.build()
+
+    def test_glasswater_uses_one_reference_and_retains_existing_links(self):
         source = config.REPO / "docs/art/plans/glasswater.json"
         plan = artplan.compile_plan(json.loads(source.read_text()), config.REPO)
-        self.assertEqual(len(plan["holds"]), 2)
-        self.assertEqual(len(plan["cards"]), 9)
-        self.assertTrue(all(c["blockers"] == ["#141"] for c in plan["cards"]))
+        self.assertFalse(plan["holds"])
+        artists = plan["cards"][:-2]
+        compositor, review = plan["cards"][-2:]
+        self.assertEqual(len(artists), 11)
+        for card in artists:
+            self.assertEqual(card["blockers"], ["#141"])
+            self.assertEqual(card["body"].count("Visual target: glasswater-yard-v1"), 1)
+        self.assertEqual(compositor["body"].count("Scene input:"), 14)
+        self.assertIn("cameraStops to [0,304,640]", compositor["body"])
+        self.assertEqual(len(compositor["blockers"]), 13)
+        self.assertEqual(review["key"], "#163")
+        self.assertIn("before #146", review["body"])
+        self.assertCountEqual(review["blockers"], [compositor["key"], *compositor["blockers"]])
         stamp = artplan.render(plan, self.root)
         self.assertEqual(stamp, artplan.fingerprint(plan))
-        with self.assertRaisesRegex(ValueError, "outstanding"):
-            artplan.release(plan, stamp, {}, None)
 
     def batch(self):
         plan = self.build()
