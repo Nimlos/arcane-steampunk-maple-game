@@ -1,0 +1,177 @@
+{
+  "epic": 88,
+  "name": "Glasswater pumping station",
+  "scene": "glasswater-station",
+  "target": "glasswater-yard-v1",
+  "review": 163,
+  "view": "640×360, camera X 0 / 304 / 640, Y 62. Reserve the bottom 54 px for the HUD. Coordinates are screen positions at camera X 0 unless marked as world positions.",
+  "assets": [
+    {
+      "mode": "reuse",
+      "name": "Traveller",
+      "png": "docs/art/studies/first-crossing-motion/traveller.png",
+      "brief": "Reuse the 48 px traveller for scale. Select a grounded pose from the existing strip, with the feet aligned to the map."
+    },
+    {
+      "mode": "existing",
+      "issue": 143,
+      "name": "Ordinary Dewclaw",
+      "png": "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.png",
+      "brief": "Keep the existing refined card and its approved ordinary pose sheet. Do not commission another creature."
+    },
+    {
+      "mode": "existing",
+      "issue": 162,
+      "name": "Tough Dewclaw",
+      "png": "docs/art/studies/glasswater-tough-Dewclaw/dewclaw.png",
+      "brief": "Keep the existing refined card and its approved tough pose sheet. Do not commission another creature."
+    },
+    {
+      "issue": 145,
+      "mode": "create",
+      "name": "Morning sky",
+      "title": "Draw the morning sky",
+      "brief": "Draw a static 640×360 morning sky at screen (0,0), parallax 0%. Meridian’s sunset includes station geometry. Reuse its fixed placement only. Preserve the warm sun near (179,31), peach-lit clouds and blue horizon fade.",
+      "checks": [
+        "Check full opaque coverage at all three stops. Keep focal detail above the HUD.",
+        "Compare the light at 1× to Yard 01. Exclude hills, water, vegetation and machinery."
+      ],
+      "png": "docs/art/studies/glasswater-morning-sky/morning-sky.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 152,
+      "mode": "create",
+      "name": "Distant wetland",
+      "title": "Draw the distant wetland",
+      "brief": "Draw a transparent 800×360 layer of overlapping blue hills and low wetland banks at (0,0), 25% parallax. Use the soft depth of Meridian Skyline without its buildings.",
+      "checks": [
+        "Match the proposed waterline at screen y100. Leave rows 100–359 clear of opaque pixels.",
+        "Check crops starting at source x0, 76 and 160 for continuous coverage. Avoid bright edges that suggest landings."
+      ],
+      "png": "docs/art/studies/glasswater-distant-wetland/distant-wetland.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 153,
+      "mode": "create",
+      "name": "Water surface",
+      "title": "Draw the water surface",
+      "brief": "Draw one 960×260 water surface at (0,100), 50% parallax. Match the teal daylight, deep blue foreground and broken horizontal reflections. Use the shared motion library. Leave the violet current to #154.",
+      "checks": [
+        "Verify source ranges x0–639, 152–791 and 320–959 cover the full width through screen row 305.",
+        "Check a complete loop at 1× for jumps in reflection position or brightness, including the seam."
+      ],
+      "png": "docs/art/studies/glasswater-water-surface/water-surface.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 154,
+      "mode": "create",
+      "name": "Violet current",
+      "title": "Draw the violet current",
+      "brief": "Draw a transparent 960×260 violet current at (0,100), 50% parallax. Match #153’s layer origin and preserve Yard 01’s winding core, halo and reflected glints. Use the existing curves and lighting helpers.",
+      "checks": [
+        "Check alignment at source offsets 0, 152 and 320. Keep the bend above patrol silhouettes and health bars.",
+        "Confirm pipe clearance and the root-to-pool connection against the remaining #141 views. Check glow timing through the loop seam."
+      ],
+      "png": "docs/art/studies/glasswater-violet-current/violet-current.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 155,
+      "mode": "create",
+      "name": "Floating reed island",
+      "title": "Draw a floating reed island",
+      "brief": "Draw one reusable floating reed island on a transparent 80×80 canvas. Anchor the root crown at (40,40). Preserve golden reeds, a softened moss rim, hanging roots and a violet droplet.",
+      "checks": [
+        "Keep all tips and glow within the canvas. Check open gaps between the roots on both sky and water colours.",
+        "Avoid a continuous bright landing edge. Record the anchor for repeated placements behind patrols."
+      ],
+      "png": "docs/art/studies/glasswater-floating-reed-island/floating-reed-island.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 157,
+      "mode": "create",
+      "name": "Bank vegetation cluster",
+      "title": "Draw a bank vegetation cluster",
+      "brief": "Draw a sparse cluster of slender golden reeds and low violet blooms on a transparent 48×48 cell. Anchor (24,48) at screen y226 behind the action, 100% parallax.",
+      "checks": [
+        "Leave gaps between stalks and keep bright flowers below ordinary Dewclaw eye height.",
+        "Check the foot line against the traveller. Avoid a solid mass behind small enemies."
+      ],
+      "png": "docs/art/studies/glasswater-bank-vegetation-cluster/bank-vegetation-cluster.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 158,
+      "mode": "create",
+      "name": "Station terrain tiles",
+      "title": "Draw the station terrain tiles",
+      "brief": "Use reusable Lua tile functions to render one transparent 1280×368 terrain surface at (0,−62), 100% parallax. The scene renderer cannot crop a tile atlas. Preserve the golden rim and shaded stone. Omit the pipe and supports.",
+      "checks": [
+        "Check world tops y288, block x352–399 at y256, ledge x1024–1263 at y192 and open pit x560–879 against the approved map. Retain the 16 px boundary walls.",
+        "At 1× check screen tops y226, 194 and 130. Keep the pit and underside of the spring ledge clear."
+      ],
+      "png": "docs/art/studies/glasswater-station-terrain-tiles/station-terrain-tiles.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 159,
+      "mode": "create",
+      "name": "Pump mechanism",
+      "title": "Draw the pump mechanism",
+      "brief": "Draw one animated open brass flywheel and piston mechanism on a transparent 144×160 canvas at (128,66), 100% parallax. Keep the riser on #160’s separate layer. Centre the wheel at local (81,54), radius 43. Seat supports on row 159.",
+      "checks": [
+        "Drive a radius 29 crank and a 59 px rod to the vertical piston at x60. Check rod length within pixel rounding and one piston cycle per revolution.",
+        "Keep spokes legible and supports stationary. Check clearance from the tube centred on x25 and a clean loop seam."
+      ],
+      "png": "docs/art/studies/glasswater-pump-mechanism/pump-mechanism.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "issue": 160,
+      "mode": "create",
+      "name": "Glass riser",
+      "title": "Draw the glass riser",
+      "brief": "Draw only the glass riser on a transparent 144×160 canvas at (128,66), 100% parallax. Align tube centre x25 to screen x153. The base at y160 meets screen y226. Place over #159’s separate mechanism.",
+      "checks": [
+        "Keep highlights and brass collars near local rows 14, 53, 93 and 133 stationary.",
+        "Show three distinct heavy violet drops in the reference pose. Hide resets behind collars during the rising loop. Check the seam at 1×."
+      ],
+      "png": "docs/art/studies/glasswater-glass-riser/glass-riser.png",
+      "blockers": [
+        141
+      ]
+    },
+    {
+      "mode": "hold",
+      "issue": 156,
+      "name": "Spring willow",
+      "brief": "Wait for the spring view and root-to-pool connection."
+    },
+    {
+      "mode": "hold",
+      "issue": 161,
+      "name": "Pipe bridge",
+      "brief": "Wait for the pipe view, support placement and patrol clearance."
+    }
+  ]
+}

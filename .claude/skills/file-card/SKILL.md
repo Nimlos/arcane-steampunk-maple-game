@@ -127,3 +127,15 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 
 Tell the owner the issue URL, and that the card waits in Backlog until they move it to
 Ready.
+
+## Approved hunting ground batch
+
+The owner's approval of the complete printed plan covers its displayed
+titles and bodies together. Apply the same owner identity and Backlog
+checks to every card. Resolve existing keys first. For new keys, look up
+prior issues and resume partial filing before creating any missing cards.
+Use the exact generated titles and bodies. Record returned numbers against
+new keys. Link the listed GitHub blockers, including the compositor as a
+blocker on the human review. Keep the epic's links to its children current.
+Follow the [release procedure](../../../docs/art/plans/README.md). Only
+the owner authorizes release. Never move a human review or epic to Ready.
