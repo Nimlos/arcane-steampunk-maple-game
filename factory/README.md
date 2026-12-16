@@ -46,6 +46,39 @@ interactive Haiku PM. It can explain status and record your feedback. You can
 also pipe feedback directly to `factory/bin/board feedback 12`. The coordinator
 picks it up when the board allows it.
 
+## Try the Producer in Codex
+
+Open a dedicated owner session in this checkout and ask for `$producer briefing`.
+Use `$producer blockers` for triage, `$producer next` for a reviewed batch,
+`$producer roadmap` for the path to the next playable build and `$producer design`
+for your next conversation with a lead. The session keeps a local handoff in
+`factory/producer-plan.md`. Reopen the same checkout to pick it up. It runs on demand.
+The coordinator and PM keep their existing permissions.
+
+The following example makes no board changes. Substitute current Backlog IDs
+and the code from review.
+
+```sh
+factory/bin/producer briefing
+factory/bin/producer show 119
+factory/bin/producer review 142 144
+factory/bin/producer approve CODE 142 144
+```
+
+Reads use the factory account. The briefing counts board statuses and looks for
+notes in the main checkout. Use the PM queue for exact worker eligibility.
+The review checks open Backlog cards, implementer labels, nonempty briefs and
+recorded dependencies. Put prerequisites first. External blockers, incomplete
+dependency or label lists and unresolved Needs human prerequisites stop review.
+
+To authorize a release, tell the Producer to release the specific reviewed batch
+or run the approve command yourself with `--apply`. This uses the normal owner
+`gh` login with project write access. The review code checks the project, ordered
+cards, text, labels and open blockers. It confers no permissions. The tool checks
+the whole batch and rereads each card before its move. GitHub updates are separate
+and a concurrent edit can still race a move. On failure check the board and review
+only the remaining cards. The coordinator can pick up each Ready card immediately.
+
 ## Control Claude usage
 
 - Sonnet implements coder cards at medium effort. The third implementation round
