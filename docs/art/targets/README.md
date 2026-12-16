@@ -100,6 +100,51 @@ screens vertically. Validate both routes with the actual HUD, jump arc,
 landing clearance and multiple players before setting dimensions, collision,
 spawn counts or gathering locations. The painted distances are provisional.
 
+### Pumping station · Yard 01 and Dewclaws
+
+The owner approved these three 640×360 references on 16 December 2026 in
+the reviews for #141 and #151. The [original review files](https://github.com/Nimlos/arcane-steampunk-maple-game/tree/0a1fa60f1e1a807f98de26aa9807ecee51a4ebf5/reviews)
+include the studio-generated yard concept and two studio Pixelaite pose sheets.
+Use them as visual references for original deterministic artwork. Keep the
+earlier B3 study for comparison. The first figure in the second row of each
+creature sheet is the comparison. Red boxes and guides are for review only.
+
+#### Yard atmosphere
+
+![Pumping station yard](glasswater-yard-v1.png)
+
+```text
+Visual target: glasswater-yard-v1
+```
+
+Carry the sunlit willow, layered blue hills, violet water, open brass wheel
+and three suspended drops into production. Follow the expedition map for
+platform heights. Keep distant grass soft and leave room around the patrols.
+Review the pipe and spring compositions separately.
+
+#### Ordinary Dewclaw · #143
+
+![Ordinary Dewclaw poses](dewclaw-ordinary-v1.png)
+
+```text
+Visual target: dewclaw-ordinary-v1
+```
+
+The compact silhouette fits the 20×16 body. Preserve two separated eye
+highlights, an open claw and one violet bead that flattens on recoil.
+
+#### Tough Dewclaw · #162
+
+![Tough Dewclaw poses](dewclaw-tough-v1.png)
+
+```text
+Visual target: dewclaw-tough-v1
+```
+
+Keep B3’s tall curl and warm crescent shell. The tucked pincer preserves
+the gap between the jaws inside the 40×32 body. Both sheets use mirrored
+poses to check contact. Verify directional lighting and animation in production.
+
 ## Planning a hunting ground
 
 For production, aim to develop the hunting ground and its monsters together
