@@ -20,9 +20,13 @@ local function draw(c,right,mode,phase)
       local root=27+n*9
       local toe=26+n*9+shift+(group==1 and -2 or 0)
       local y=55-lift
-      poly({{root-1,47},{root+2,48},{toe+1,51},{toe+1,y},{toe-1,y},{toe-2,51}},'outline')
-      line(root,49,toe-1,52,group==0 and 'brass' or 'leather')
-      line(toe,52,toe,y-1,group==0 and 'brass_l' or 'leather_l')
+      -- Exposed knee and angled shin; preserve the original contact samples.
+      local knee=toe+(group==0 and 2 or -3)
+      local ky=mode=='patrol' and not stance and y-3 or 52
+      poly({{root-1,46},{root+1,47},{knee+1,ky},{toe+1,y-1},
+            {toe+1,y},{toe-1,y},{knee-1,ky+1},{knee-1,ky-1}},'outline')
+      line(root,48,knee,ky,group==0 and 'brass' or 'leather')
+      line(knee,ky,toe,y-1,group==0 and 'brass_l' or 'leather_l')
     end
   end
   poly({{23,41+dy},{29,38+dy},{36,40+dy},{45,38+dy},{49,36+dy},{50,41+dy},{51,43+dy},{51,46+dy},{47,49+dy},{39,51+dy},{28,50+dy},{23,47+dy}},'outline')
@@ -33,18 +37,20 @@ local function draw(c,right,mode,phase)
   line(28,45+dy,31,46+dy,'brass')
   line(39,48+dy,43,47+dy,'leather_d')
   -- Rounded violet belly, narrow neck and open hooked return.
-  poly({{35,top},{39,top},{41,top+2},{41,top+5},{44,top+8},{46,39+dy},{46,42+dy},{43,45+dy},{37,45+dy},{33,43+dy},{33,40+dy},{36,36+dy},{38,top+6},{38,top+3},{35,top+3}},'outline')
-  poly({{36,top+1},{39,top+1},{40,top+3},{39,top+7},{42,top+10},{44,39+dy},{44,42+dy},{41,44+dy},{37,43+dy},{35,41+dy},{37,37+dy},{39,top+5},{38,top+2},{36,top+2}},mode=='defeat' and 'coat_d' or 'coat')
+  poly({{34,top+1},{36,top},{39,top},{41,top+2},{42,top+6},{44,top+9},{46,39+dy},{46,42+dy},{43,45+dy},{37,45+dy},{33,43+dy},{33,40+dy},{35,38+dy},{38,top+7},{39,top+4},{38,top+2},{36,top+2},{36,top+4},{34,top+3}},'outline')
+  poly({{35,top+1},{38,top+1},{40,top+3},{40,top+6},{42,top+10},{44,39+dy},{44,42+dy},{41,44+dy},{37,43+dy},{35,41+dy},{36,39+dy},{39,top+7},{40,top+4},{38,top+1}},mode=='defeat' and 'coat_d' or 'coat')
   poly({{35,40+dy},{37,42+dy},{41,43+dy},{44,41+dy},{43,44+dy},{38,44+dy},{35,42+dy}},'coat_d')
   line(36,42+dy,38,43+dy,'coat_l')
   line(39,44+dy,42,44+dy,'coat')
   -- Redraw highlights on screen upper-left for each facing.
   if right then
+    line(41,top+4,42,top+7,'coat_l')
     line(43,37+dy,44,40+dy,'coat_l'); line(42,42+dy,44,41+dy,'coat_l')
     line(39,top+2,40,top+4,'linen'); line(47,44+dy,49,42+dy,'brass_l')
   else
+    line(38,top+7,36,38+dy,'coat_l')
     line(35,39+dy,37,36+dy,'coat_l'); line(35,40+dy,36,42+dy,'coat_l')
-    line(36,top+1,38,top+1,'linen'); line(26,42+dy,30,42+dy,'brass_l')
+    line(35,top+1,38,top+1,'linen'); dot(35,top+2,'coat_l'); line(26,42+dy,30,42+dy,'brass_l')
   end
   for _,x in ipairs({21,28}) do
     poly({{x,43+dy},{x-1,38+dy},{x-2,37+dy},{x-2,34+dy},{x+1,33+dy},{x+3,35+dy},{x+2,38+dy},{x+3,41+dy}},'outline')

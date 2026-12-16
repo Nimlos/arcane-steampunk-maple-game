@@ -6,6 +6,23 @@ Shared palette, no imported image pixels, backgrounds, guides, effects or integr
 
 ## Geometry and visual review
 
+Round 2 addresses both carried findings with local geometry changes. Exposed
+legs now have knees on row52 and angled lower segments, with opposing near/far
+tripod bends instead of vertical stubs. Contact samples and timing are unchanged.
+Checked patrol poses 4→5 and 8→1 in both facings at 1× and 4×: supporting toes
+remain on row55; the outgoing tripod lifts clear as the other takes support.
+Pose4 shows the near knees projecting behind their toes; pose5 exposes the
+opposite bend of the far tripod. The front support remains behind the open claw.
+
+Idle pose1 and every patrol pose now have a descending return lip at the violet
+tip (left x34–36), an open throat, and a stepped concave inner contour down to
+the rounded base. The corresponding right-facing shape has separately placed
+upper-left highlights. Compared directly with the approved sheet at gameplay
+scale, the paired eyes, warm crescent and hooked curl remain distinct; shell
+mottling remains simplified into broad facets. Compared with round1, the visible
+knees and deeper hook restore the two gestures called out in review. Hurt poses
+1–2 retain the low compressed silhouette and pose3 restores idle exactly.
+
 The transparent 2048×64 strip contains 32 native 64×64 frames. Anchor (32,56),
 sole row 55, unchanged contact rectangle x12–51, y24–55 inclusive.
 Measured alpha bounds in both facings:
@@ -106,6 +123,6 @@ The motion tool rejects fractional `--travel`, so sheets use local anchor space;
 the exact 1.5 px host displacement was checked arithmetically above.
 Two final `study` renders compared byte-identical. PNG alpha bounds were measured
 for all 32 frames; both hurt recoveries were compared byte-for-byte to idle.
-SHA-256: `3b61080932fa8f2dce16ab6adb894f8d3103a51b0e0b9af6bb7d9cf4804eb682`.
+SHA-256: `608982ba8e06b33ba35598ff73d201c17357916f9485f45ab5b507edeb8245dc`.
 `lint` passed: 4 assets, 28 studies. Offline gallery playback remains the factory
 gate; this report claims motion-sheet review, not gallery playback.
