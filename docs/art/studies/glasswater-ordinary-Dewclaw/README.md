@@ -92,7 +92,7 @@ the claw braced on row 55. Pose 3 is identical to idle. `defeat` poses 2–3
 hold identical settled drawings, with no disappear/reappear loop. The open
 claw and one-column eye separation remain visible in idle and all patrol poses.
 
-## Verification
+## Verification — rounds 1–2 (superseded by round 3 below)
 
 Used the exact factory runner supplied with this card. Commands after `<art>`:
 
@@ -130,3 +130,37 @@ remain as described above. Factory offline playback is still the final gate.
 Direct validation with the gallery's shared `timeline` function passed all
 32 positive integer durations and ten tag ranges. PNG bounds inspection also
 confirmed every frame stays within x22–41, y40–55 with lowest opaque row 55.
+
+## Round 3 — planted recoil correction
+
+Addressed the review finding in `hurt_left`/`hurt_right` poses 1–2 and all
+matching `defeat_left`/`defeat_right` poses. The compressed belly now ends on
+row 53 instead of covering the feet on row 55. Three dark leg segments remain
+visible on row 54, with bent toes on row 55 and transparent gaps between them.
+The front support meets the braced claw; the middle and rear supports remain
+separate beneath the body. Left leg stems are x27,32,37; right stems x26,31,36.
+The anchor, all silhouette dimensions in the table, and every timing/tag remain
+unchanged. This is a local revision of the retained drawing.
+
+Checked all ten tags at 1× using the `motion` commands above, then both hurt
+tags at 4×. In hurt pose 1 (frames 11 and 27), the belly is visibly above the
+dark planted supports; pose 2 retains that stance, and pose 3 restores idle.
+Defeat poses 2–3 keep those supports through the darkened final hold. Compared
+with the attached target at gameplay scale, the lowered body now preserves its
+crouched animal stance. Closed eyes and flattened violet bead with one glint
+survive; the warm rim is compressed into a narrow band. The simplified bead
+and pincer remain as documented above relative to B3. Idle pose 1 still has its
+one-column eye gap and open claw. Patrol 4→5 transfers support and 8→1 continues
+the planted loop; host travel and pursuit reuse remain as specified above.
+The 48 px traveller and golden body were inspected at native scale. Bright reed
+and violet flower contrast risks remain unchanged. No effects or overlays.
+
+Reran `study` twice after the correction and compared the full PNG bytes: equal.
+Current SHA-256:
+`d38c2041549c1eb5f9de4f1cfd65bcbf9082ec0ba60faf637800fb877419e6fe`.
+PNG checks passed all 32 frame bounds (19×15 idle, 19×16 patrol, 19×11 recoil),
+the 2048×64 strip dimensions, and opaque dark leg pixels on rows 54–55 with
+transparent gaps in all ten recoil/defeat frames. All motion floor checks pass.
+`lint` passed: 4 assets, 25 studies. The ten named sequences and integer Lua
+durations are ready for factory offline gallery playback; that playback is not
+claimed here.

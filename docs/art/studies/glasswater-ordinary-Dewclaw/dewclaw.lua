@@ -21,7 +21,8 @@ local function draw(facing, kind, phase)
     local root=step and (phase<4 and 4 or 6)+i*5 or 5+i*5
     local toe=step and 4+i*5+(phase%4) or root
     line(root,12,toe,14,'outline'); dot(toe,15,'outline')
-    dot(toe,14,phase>=4 and 'leather' or 'brass_d')
+    dot(toe,14,hurt and 'outline' or (phase>=4 and 'leather' or 'brass_d'))
+    if hurt then dot(toe-1,15,'outline') end
     if step then
       local swing=7+i*5-(phase%4)
       local swingRoot=(phase<4 and 6 or 4)+i*5
@@ -30,6 +31,17 @@ local function draw(facing, kind, phase)
     end
   end
   -- Warm crescent and shaded underside.
+  -- Recoil compresses the belly, leaving rows 54–55 for separate dark legs.
+  -- The claw keeps its lower brace; the bead and closed eyes keep their height.
+  if hurt then
+    poly({{4,11},{8,10},{12,11},{17,10},{18,10},
+          {18,12},{15,13},{8,13},{4,12}},'outline')
+    line(5,11,9,11,'brass')
+    line(8,12,15,12,'brass_d')
+    line(10,11,16,11,'brass')
+    if right then line(15,11,17,11,'brass_l')
+    else line(5,11,8,11,'brass_l') end
+  else
   poly({{4,9+low},{8,8+low},{12,10+low},{17,9+low},{18,8+low},
         {18,11+low},{15,13+low},{8,13+low},{4,11+low}},'outline')
   poly({{5,9+low},{9,9+low},{12,11+low},{16,10+low},{17,9+low},
@@ -37,6 +49,7 @@ local function draw(facing, kind, phase)
   line(8,12+low,14,12+low,'brass_d')
   if right then line(13,11+low,16,10+low,'brass_l')
   else line(5,9+low,9,10+low,'brass_l') end
+  end
   -- Transparent claw mouth between the two fingers.
   line(1,9+low,4,9+low,'outline'); line(0,10+low,1,9+low,'outline')
   line(4,9+low,5,12+low,'outline'); line(1,13+low,4,13+low,'outline')
