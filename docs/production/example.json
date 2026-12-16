@@ -1,0 +1,35 @@
+{
+  "epic": 9001,
+  "name": "Canal Steps (fictional example)",
+  "goal": "Reach the upper landing and return to the entrance.",
+  "decisions": {
+    "concept": "Example concept v1",
+    "gameplay": "Example encounter brief v2",
+    "layout": "Example map v1",
+    "scene": null,
+    "playtest": null
+  },
+  "work": [
+    {"key": "layers", "kind": "art", "issue": 9002, "title": "Draw the steps"},
+    {"key": "scene-layout", "kind": "assembly", "issue": 9003, "title": "Compose the canal"},
+    {
+      "key": "route", "kind": "gameplay", "title": "Build the canal route",
+      "summary": "Add the landing and return exit to the playable map.",
+      "design": "Use the existing one-way platform rules and a clear return path below.",
+      "checks": ["Replay both directions using the starting jump.", "Verify the player cannot spawn inside a platform."],
+      "exclude": "Scenery and new movement abilities."
+    },
+    {
+      "key": "encounter", "kind": "gameplay", "title": "Place the canal encounter",
+      "after": ["route"], "question": "Which landing should be safe?"
+    },
+    {
+      "key": "render", "kind": "integration", "title": "Show the approved canal scene",
+      "after": ["route", "scene-layout"],
+      "summary": "Render the approved layers behind the playable route.",
+      "design": "Match the landing to the ground anchor and preserve camera limits.",
+      "checks": ["Compare the landing at both camera extremes.", "Replay the route with identical simulation results."],
+      "exclude": "Combat tuning."
+    }
+  ]
+}

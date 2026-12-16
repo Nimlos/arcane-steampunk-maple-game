@@ -119,21 +119,32 @@ def compile_plan(data, root):
                   "## Out of scope\nDrawing, engine integration and final visual approval.")
         cards.append(dict(key=composition, title=composition, label="implementer:compositor",
                           blockers=waits, body=body))
-        review = issue(data["review"]) if "review" in data else "Review " + data["name"]
-        require(review not in ids and composition not in ids, "review and composition must be separate")
-        require(all(review not in c["blockers"] for c in cards), "review cannot block its own inputs")
-        retained = [issue(n) for n in data.get("review_blockers", [])]
-        require(set(retained) <= set(waits), "review blockers must be input cards")
-        cards.append(dict(key=review, title="Review " + data["name"], label="for human",
-                          blockers=[composition, *retained], body=f"## Summary\nOwner review for {epic}. {view}\n\n"
-                          "## Acceptance criteria\n- [ ] Compare the assembled scene to the approved "
-                          "concept at 1× during camera pans and animation. Record corrections or approval "
-                          "before game integration.\n"
-                          + "".join(f"- [ ] {line(c)}\n" for c in data.get("review_checks", []))
-                          + "\n## Out of scope\nFactory implementation."))
+        if "review" in data:
+            # Keep existing human issues and their approved plan digests intact.
+            review = issue(data["review"])
+            require(review not in ids and composition not in ids, "review and composition must be separate")
+            require(all(review not in c["blockers"] for c in cards), "review cannot block its own inputs")
+            retained = [issue(n) for n in data.get("review_blockers", [])]
+            require(set(retained) <= set(waits), "review blockers must be input cards")
+            cards.append(dict(key=review, title="Review " + data["name"], label="for human",
+                              blockers=[composition, *retained], body=f"## Summary\nOwner review for {epic}. {view}\n\n"
+                              "## Acceptance criteria\n- [ ] Compare the assembled scene to the approved "
+                              "concept at 1× during camera pans and animation. Record corrections or approval "
+                              "before game integration.\n"
+                              + "".join(f"- [ ] {line(c)}\n" for c in data.get("review_checks", []))
+                              + "\n## Out of scope\nFactory implementation."))
+        else:
+            require(not data.get("review_blockers"), "review_blockers needs an existing review")
     require(len({c["key"] for c in cards}) == len(cards), "duplicate card key")
-    return dict(epic=epic, name=line(data["name"]), view=view, targets=refs,
+    plan = dict(epic=epic, name=line(data["name"]), view=view, targets=refs,
                 inventory=inventory, holds=holds, cards=cards)
+    if "review" not in data:
+        plan["epic_checks"] = [
+            "Review the assembled scene at 1× during camera pans and animation.",
+            *(line(c) for c in data.get("review_checks", [])),
+            "Record owner approval of this scene revision before filing integration.",
+        ]
+    return plan
 
 
 def fingerprint(plan):
@@ -226,6 +237,10 @@ def render(plan, output, root=config.REPO):
         page.append(f'<article><small>{esc(item["mode"].upper())} · {esc(item["key"])}</small> '
                     f'<b>{esc(item["name"])}</b><br>{esc(item["brief"])}'
                     f'<br><small>{esc(item.get("png",""))}</small></article>')
+    if "epic_checks" in plan:
+        page.append("<h2>Owner review on the tracking epic</h2><ul>")
+        page.extend(f"<li>{esc(check)}</li>" for check in plan["epic_checks"])
+        page.append("</ul>")
     page.append('<h2>Card previews</h2>')
     for c in plan["cards"]:
         key = c["key"] if c["key"].startswith("#") else "New"

@@ -9,16 +9,33 @@ It follows the factory roles design
 design (`docs/superpowers/specs/2026-11-30-game-direction-design.md`). When either
 changes, update the workspace in the same commit.
 
+## Follow a hunting ground
+
+Read the numbered interactions in **GroundPlanning**, **GroundProduction**
+and **GroundAcceptance**, in that order. Parallel steps can proceed independently.
+The [studio workflow](../production/README.md) and [art plan](../art/plans/README.md)
+describe the corresponding files and commands. Keep these views in sync with them.
+
+The Producer reconciles the epic on demand. Only executable assignments enter
+the factory queue. Approval to file them and permission to move them to Ready
+are separate decisions. Follow **CardLifecycle** for each assignment and
+**NeedsHuman** for a stop. A merged composition still needs the owner's
+visual approval before the Technical Director submits scene integration.
+
 ## Views
 
 | View | Shows |
 |---|---|
 | Context | The owner, the studio, GitHub, and the agent runtimes |
 | Containers | Every part of the studio |
-| Factory | The PM, the factory scripts, the workers, and their state |
-| Direction | How the owner's sessions turn ideas into design documents, the art lock, and cards |
+| Factory | The coordinator, the PM, the factory scripts, the workers, and their state |
+| Direction | How the studio shares briefs and prepares implementation work |
 | Scripts | The modules inside `factory/bin` and `factory/lib/factorykit` |
-| CardLifecycle | A card from idea to merge |
+| GroundPlanning | Concept, commissioning, one epic and parallel art, gameplay and level design |
+| GroundProduction | Approved batches, linked blockers and factory dispatch |
+| GroundAcceptance | Visual approval, integration, controller playtest and epic update |
+| CardLifecycle | One executable task from filing to merge |
+| NeedsHuman | Producer triage, explicit PM feedback and coordinator resumption |
 | ImplementerLoop | One round of `factory/bin/run implement` |
 | ArtistLoop | Codex artist, gallery playback in capture, visual review and independent verification |
 | CompositorLoop | Codex layout assembly, camera captures, visual review and independent verification |

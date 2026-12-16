@@ -70,7 +70,8 @@ a decision.
 
 ## File design cards
 
-When a design document, or a decided part of one, is ready to build, file a card with the
+For hunting grounds, pass approved rules to the Technical Director through
+the [studio brief](../../../docs/production/README.md). For other approved, executable work use the
 `file-card` skill, usually with `implementer:coder`. Link the document in the card's Design
 section, and take the acceptance criteria from the document.
 

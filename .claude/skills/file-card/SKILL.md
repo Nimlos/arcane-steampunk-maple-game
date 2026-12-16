@@ -10,6 +10,12 @@ Backlog. Only the owner moves it to Ready, and only then does the factory build 
 
 ## Before you file
 
+Apply the [studio workflow](../../../docs/production/README.md). A new factory
+card must have a concrete deliverable, one supported implementer, sufficient
+decisions and checkable acceptance criteria for one PR. Keep questions, human
+playtests and taste reviews in the studio brief or tracking epic. Return an
+incomplete proposal to its director. Check existing issues before creating any.
+
 - **One implementer per card.** The implementers are `coder`, `artist` and `compositor`. Work that needs
   both code and art becomes two cards. Link the one that waits to the one it needs, as
   in [Link a card that waits](#link-a-card-that-waits).
@@ -17,16 +23,16 @@ Backlog. Only the owner moves it to Ready, and only then does the factory build 
   and creatures before filing. Keep one subject's poses, frames and inseparable
   parts together. Include the approved original target for new production art
   (`Visual target: slug` on its own line), visual cues, dimensions, anchor,
-  output path and a 1× check. Leave drafts in Backlog until references and
+  output path and a 1× check. Keep drafts in the brief until references and
   shared dimensions are settled and the factory can read the target offline.
 - **Separate assembly, owner review and integration.** Give the
   `implementer:compositor` card a single `Scene: slug`, one registered
   `Visual target: slug` and one `Scene input: repo/path.png` line per approved
   PNG. Include camera stops, ground anchors and HUD clearance. Link each
   outstanding asset as a blocker and keep in Backlog until approved and
-  available. Link a separate `for human` owner review to the compositor card.
-  Block coder integration on that review. The factory can merge a scene
-  automatically. Only the owner accepts the assembled view for integration.
+  available. Record visual approval on the tracking epic for new grounds.
+  Withhold integration filing until the owner accepts the assembled revision.
+  Preserve existing human reviews and their blockers on older grounds.
 - **Show the owner the title and body first.** File only after they say yes.
 
 ## The card body
@@ -66,7 +72,7 @@ function or variable from an earlier command is gone. Put the title in single qu
 block needs network access: if your sandbox blocks it, ask the owner to approve the command.
 
 ```sh
-gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR=/Users/emil/.config/gh-nimlos gh "$@"; }   # env runs the gh binary, not this function
+gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-nimlos" gh "$@"; }   # env runs the gh binary, not this function
 REPO=Nimlos/arcane-steampunk-maple-game
 LABEL=implementer:coder            # or implementer:artist or implementer:compositor
 TITLE='<title>'
@@ -101,7 +107,7 @@ dependency, so a card that waits needs that link. Run this as one command, after
 cards exist:
 
 ```sh
-gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR=/Users/emil/.config/gh-nimlos gh "$@"; }
+gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-nimlos" gh "$@"; }
 REPO=Nimlos/arcane-steampunk-maple-game
 WAITS=<number of the card that waits>
 NEEDS=<number of the card it needs>
@@ -135,7 +141,7 @@ titles and bodies together. Apply the same owner identity and Backlog
 checks to every card. Resolve existing keys first. For new keys, look up
 prior issues and resume partial filing before creating any missing cards.
 Use the exact generated titles and bodies. Record returned numbers against
-new keys. Link the listed GitHub blockers, including the compositor as a
-blocker on the human review. Keep the epic's links to its children current.
+new keys. Link the listed GitHub blockers. Keep existing human review links
+and update the epic's links to its children.
 Follow the [release procedure](../../../docs/art/plans/README.md). Only
 the owner authorizes release. Never move a human review or epic to Ready.

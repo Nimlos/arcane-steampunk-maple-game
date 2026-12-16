@@ -117,6 +117,14 @@ For every Go module in the repo, it runs `gofmt -l`, `go vet`, `go build`, and
 art lint. It never rewrites files. Run it
 before you commit.
 
+## Studio handoffs
+
+Use [studio production](docs/production/README.md) for hunting grounds.
+Share design questions through versioned briefs. Only file approved work that
+one factory implementer can build, verify and deliver in a PR. The Producer
+maintains one tracking epic per commissioned ground outside the Ready queue.
+Keep existing review dependencies intact.
+
 ## Software factory
 
 `/factory run` builds every open GitHub issue labeled `factory` through

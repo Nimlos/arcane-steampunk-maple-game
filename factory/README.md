@@ -126,8 +126,9 @@ The sandboxed gallery packs the committed scene and captures native views in
 `factory/jobs/<issue>/round-<n>/frames/gallery.out/`. Both reviewers see the
 same captures. Sampled frames cannot prove uninterrupted motion or gameplay.
 After merge, inspect the offline scene with `arcane_art` from a synced checkout.
-Keep a separate owner review card blocked by assembly and block game integration
-on that owner review. Only the owner closes it after checking the pan and motion.
+For new hunting grounds record the owner's pan and motion review on the
+[tracking epic](../docs/production/README.md). Withhold integration filing
+until approval. Keep existing human review issues and their dependencies intact.
 
 ## Running an artist card
 

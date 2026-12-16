@@ -17,7 +17,7 @@ In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and r
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.
-- **Without an issue:** Start from the owner's brief and the relevant project context. Do the same domain work in the conversation or agreed project documents. Create a card only when the owner wants the work tracked. In Arcane Steampunk, use $file-card for a new card.
+- **Without an issue:** Start from the owner's brief and the relevant project context. Do the same domain work in the conversation or agreed project documents. For hunting grounds follow [studio production](../../../docs/production/README.md). Give executable work to the relevant director for batch review.
 
 ## Publish proposals for owner review
 
@@ -117,3 +117,11 @@ and describe the cues to preserve, what may change at gameplay scale, which
 previous study to compare, and the agreed scope of any experimental departure.
 The factory cannot see external URLs. Check the target is registered on main
 before handoff. Existing maintenance and technical cards can proceed as usual.
+
+## Studio handoff
+
+Follow [studio production](../../../docs/production/README.md). Before production,
+review concepts in the session and save approved references. Use the tracking epic
+for versioned reviews once it exists. For new grounds omit `review` and
+`review_blockers` from the inventory. Give the Producer the generated `epic_checks`
+and child issue IDs. Record the approved scene revision before integration.
