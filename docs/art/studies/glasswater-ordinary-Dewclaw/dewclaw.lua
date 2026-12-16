@@ -72,8 +72,14 @@ local function draw(facing, kind, phase)
 end
 local function clip(name,facing,poses)
   local first=frame+1
+  local ticks, elapsedMs = 0, 0
   for _,p in ipairs(poses) do
-    local f=draw(facing,p[1],p[2] or 0); s:duration(f,p[3]*1000/60)
+    local f=draw(facing,p[1],p[2] or 0)
+    ticks = ticks + p[3]
+    -- Gallery durations are integer ms; round boundaries, not each pose.
+    local endMs = math.floor(ticks * 1000 / 60 + 0.5)
+    s:duration(f, endMs - elapsedMs)
+    elapsedMs = endMs
   end
   s:tag(name..'_'..facing,first,frame)
 end

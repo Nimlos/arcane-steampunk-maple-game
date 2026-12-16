@@ -37,8 +37,9 @@ integration; no scenery changes are included here.
 
 ## Playback contract for #144
 
-Tags and frame numbers are one-based. Durations are stored as exact tick-derived
-milliseconds in Lua; the host should use the tick counts below at 60 Hz.
+Tags and frame numbers are one-based. Durations are stored as positive integer
+milliseconds in Lua, rounding cumulative tick boundaries within each clip;
+the host should use the tick counts below at 60 Hz.
 
 | Tags | Left frames | Right frames | Durations in ticks | Playback |
 | --- | --- | --- | --- | --- |
@@ -48,8 +49,12 @@ milliseconds in Lua; the host should use the tick counts below at 60 Hz.
 | `hurt_left`, `hurt_right` | 11–13 | 27–29 | 4,4,4 | Once, 12 ticks |
 | `defeat_left`, `defeat_right` | 14–16 | 30–32 | 4,8,30 | Once, then hold final |
 
-One tick is 16.666… ms: patrol poses 33.333… ms, idle 400 ms, turn 500 ms,
-hurt 66.666… ms each, defeat 66.666…,133.333…,500 ms. No separate overlays.
+Exported milliseconds in both facings: patrol 33,34,33,33,34,33,33,34
+(267 ms total); idle 400; turn 500; hurt 67,66,67 (200 ms total);
+defeat 67,133,500 (700 ms total). Boundary rounding differs from ideal 60 Hz
+timing by at most one third of a millisecond. The patrol gallery loop is
+one third of a millisecond longer than 16 ticks; integration should retain the
+exact tick schedule above rather than accumulate that rounding. No separate overlays.
 
 Patrol host travel is ±0.5 px/tick, or ±1 px per pose and ±8 px per loop.
 Pursuit reuses patrol at double playback speed (one tick per pose), with host
@@ -107,3 +112,21 @@ SHA-256 `63f600fe19bdd47a2dcb77767e47a02bd680aa33a288a45cbcea685ce8dac5f2`.
 PNG inspection verified every frame's bounds listed above. Lint passed:
 4 assets, 25 studies. Offline gallery playback is left to the factory gate;
 all ten sequences have their own tags and durations for that review.
+
+## Round 2 — gallery timing correction
+
+The capture failure came from fractional millisecond durations: the gallery
+timeline requires positive integers. Replaced per-frame fractional conversion
+with rounded cumulative boundaries. No geometry, palette, tags or tick counts
+changed; this continues the retained round-1 drawing rather than redrawing it.
+
+Reran `study` twice, all ten `motion` tags at 1×, both patrol tags and left hurt
+at 4×, and `lint` (4 assets, 25 studies passed). Both renders match the previous
+PNG byte for byte with the SHA-256 above. Reviewed patrol 4→5 support transfer
+and 8→1 seam, hurt pose 1's closed eyes and flattened bead, and idle pose 1's
+eye gap and open claw. The attached target's three cues survive unchanged;
+the compact bead and pincer simplifications and reed/flower contrast risks
+remain as described above. Factory offline playback is still the final gate.
+Direct validation with the gallery's shared `timeline` function passed all
+32 positive integer durations and ten tag ranges. PNG bounds inspection also
+confirmed every frame stays within x22–41, y40–55 with lowest opaque row 55.
