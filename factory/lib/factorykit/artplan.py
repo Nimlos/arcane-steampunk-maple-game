@@ -108,9 +108,11 @@ def compile_plan(data, root):
     if not holds:
         require(paths, "no layers")
         composition = "Compose " + line(data["name"])
+        layout = "".join(f"- {line(note)}\n" for note in data.get("assembly", []))
         body = (f"## Summary\nAssemble the approved layers for {epic}. {view}\n\n"
                 f"Scene: {scene}\nVisual target: {target}\n"
                 + "".join(f"Scene input: {p}\n" for p in sorted(paths))
+                + (f"\n## Placement\n{layout}" if layout else "")
                 + f"\n## Acceptance criteria\n- [ ] Deliver only docs/art/scenes/{scene}/scene.json.\n"
                   "- [ ] Inspect each camera stop at 1× for seams, parallax, anchors, occlusion and HUD clearance.\n"
                   "- [ ] Record timing and any input defects for owner review.\n\n"
@@ -120,11 +122,15 @@ def compile_plan(data, root):
         review = issue(data["review"]) if "review" in data else "Review " + data["name"]
         require(review not in ids and composition not in ids, "review and composition must be separate")
         require(all(review not in c["blockers"] for c in cards), "review cannot block its own inputs")
+        retained = [issue(n) for n in data.get("review_blockers", [])]
+        require(set(retained) <= set(waits), "review blockers must be input cards")
         cards.append(dict(key=review, title="Review " + data["name"], label="for human",
-                          blockers=[composition], body=f"## Summary\nOwner review for {epic}. {view}\n\n"
+                          blockers=[composition, *retained], body=f"## Summary\nOwner review for {epic}. {view}\n\n"
                           "## Acceptance criteria\n- [ ] Compare the assembled scene to the approved "
                           "concept at 1× during camera pans and animation. Record corrections or approval "
-                          "before game integration.\n\n## Out of scope\nFactory implementation."))
+                          "before game integration.\n"
+                          + "".join(f"- [ ] {line(c)}\n" for c in data.get("review_checks", []))
+                          + "\n## Out of scope\nFactory implementation."))
     require(len({c["key"] for c in cards}) == len(cards), "duplicate card key")
     return dict(epic=epic, name=line(data["name"]), view=view, targets=refs,
                 inventory=inventory, holds=holds, cards=cards)

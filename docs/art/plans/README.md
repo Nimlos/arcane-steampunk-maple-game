@@ -8,7 +8,7 @@ The PM continues to watch implementation cards only.
 ## Preview
 
 The director records the plan as JSON. [Glasswater](glasswater.json) is a
-partial example using the actual Epic 4 cards. Rebuild the portable preview
+complete proposal using the actual Epic 4 cards. Rebuild the portable preview
 from the repository root with
 
 ```sh
@@ -23,7 +23,11 @@ the checkout.
 
 Give the inventory an epic number, name, scene slug, registered environment
 target and shared view. Supply an existing human review issue in `review`
-or omit it to generate a new review. Each asset has a unique name, a mode
+or omit it to generate a new review. Preserve any direct links from the
+review to numbered artist inputs in `review_blockers`. Include camera stops
+and shared placement notes as an array of lines in `assembly` so offline
+compositors see them. Carry site-specific owner checks into the final
+review with the optional list of strings in `review_checks`. Each asset has a unique name, a mode
 and a brief. Specify `issue` to preserve an existing card.
 
 | Mode | Additional fields | Result |

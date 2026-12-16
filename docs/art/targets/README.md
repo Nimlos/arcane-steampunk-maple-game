@@ -120,7 +120,9 @@ Visual target: glasswater-yard-v1
 Carry the sunlit willow, layered blue hills, violet water, open brass wheel
 and three suspended drops into production. Follow the expedition map for
 platform heights. Keep distant grass soft and leave room around the patrols.
-Review the pipe and spring compositions separately.
+Use Yard 01 as the shared visual direction for the pipe and spring.
+Derive their placements from the map and review all three assembled views
+together before integration.
 
 #### Ordinary Dewclaw · #143
 
