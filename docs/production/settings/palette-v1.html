@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings 01 · UI palette proposal v1</title>
+<style>
+*{box-sizing:border-box}body{margin:36px auto;padding:0 16px;max-width:900px;background:#09091c;color:#fff1d2;font:16px/1.5 system-ui}h1,h2{font-family:Georgia,serif;color:#ffda87}a{color:#84e7d0}section{display:flex;flex-wrap:wrap;gap:20px}article{flex:1;min-width:min(100%,310px)}.panel{background:linear-gradient(var(--top),var(--mid) 55%,var(--base));padding:16px;border:1px solid var(--light);border-radius:11px;outline:1px solid var(--shade);outline-offset:-4px;color:var(--text);font:bold 15px Georgia,serif}.row{display:flex;align-items:center;justify-content:space-between;padding:9px;margin:6px 0;background:var(--field);border-radius:5px}.hot{background:var(--focus);outline:1px solid var(--gold);color:var(--gold)}.party{color:var(--mint)}.other{color:var(--lilac)}.danger{margin:22px auto 4px;background:var(--red);border:2px solid var(--rim);border-radius:50%;width:112px;text-align:center;color:var(--text)}.danger b{background:var(--red);border:1px solid var(--text);border-radius:4px;padding:2px 6px;position:relative;top:-10px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 3px;border-bottom:1px solid #49304b}i{display:inline-block;width:20px;height:20px;vertical-align:middle;border:1px solid #ffffff50;margin-right:6px}code{white-space:nowrap}small{color:#ccbedf}
+</style>
+<small>EPIC #115　 /　 ART DIRECTION　 /　 16 DECEMBER 2026</small>
+<h1>Settings 01 · UI palette proposal v1</h1>
+<p>For owner review. Keep the warm brass family, deepen the enamel and reserve scarlet for danger. Compare the selected row, the two lower values and the warning against the same surface. <a href="review.html">Open the original study comparison</a>.</p>
+<section></section>
+<p>These are colour samples using browser text and simplified shapes. The left sample assigns existing solid palette entries by hand. The right uses Settings 01 colour targets. Both show opaque warning colours for inspection. In the preview, test the translucent ground fill with an opaque rim and badge over actual artwork.</p>
+<table><thead><tr><th>Role</th><th>Existing entry</th><th>Proposed UI</th></tr></thead><tbody></tbody></table>
+<h2>Scope for review</h2>
+<p>Use the proposed colours for interface surfaces, lettering, player identifiers and preview warnings only. Keep the environment and actor on the world palette. Treat these as visual targets pending a decision on which colours require new entries and which can be derived with approved rendering techniques.</p>
+<p>Check whether the active row stays distinct from the chosen category, whether the three lanes remain identifiable without colour, and whether danger stays clear at zero and full intensity. Verify disabled text, edges and blending in the playable build before final acceptance. The art lock remains unchanged.</p>
+<script>
+const roles=[
+['top','Enamel top','coat_d','3d2a4f','2c1e40'],['mid','Enamel middle','pants_d','2c2b3f','171530'],['base','Enamel foot','outline','1b1420','0e0e24'],['field','Recess','outline','1b1420','101029'],['shade','Brass shadow','brass_d','7a5a24','835739'],['light','Brass edge','brass_l','e6c56a','f1ae4e'],['focus','Focus fill','coat_d','3d2a4f','49304b'],['gold','Focus and You','brass_l','e6c56a','ffda87'],['text','Ivory','linen_l','e8dcc0','fff1d2'],['muted','Supporting copy','linen','cbb99a','ccbedf'],['mint','Party and Applied','rune','3fc1c9','84e7d0'],['lilac','Others','coat_l','86609a','dfafff'],['red','Warning ground','hair','6b3a3a','a01935'],['rim','Warning rim','brass_l','e6c56a','ffcb81'],['badge','Warning badge','hair','6b3a3a','9b192a'],['mark','Warning symbol','linen_l','e8dcc0','fff3b7']];
+for(const col of [3,4]){
+const card=document.createElement('article');
+for(const row of roles)card.style.setProperty('--'+row[0],'#'+row[col]);
+card.innerHTML='<h2>'+(col===3?'A · Existing colours':'B · Proposed UI colours')+'</h2><div class="panel"><div class="row">Interface <span class="party">Applied</span></div><div class="row hot">Your effects <span>100%</span></div><div class="row">Party effects <span class="party">70%</span></div><div class="row">Other players’ effects <span class="other">30%</span></div><div class="danger">⌃ ⌃ <b style="background:var(--badge);color:var(--mark)">!</b> ⌃ ⌃</div><div style="text-align:center;color:var(--muted)">Enemy warnings stay visible</div></div>';
+document.querySelector('section').append(card)}
+for(const [,label,name,a,b] of roles)document.querySelector('tbody').insertAdjacentHTML('beforeend','<tr><td>'+label+'</td><td><i style="background:#'+a+'"></i>'+name+'</td><td><i style="background:#'+b+'"></i><code>#'+b.toUpperCase()+'</code></td></tr>');
+</script></html>
