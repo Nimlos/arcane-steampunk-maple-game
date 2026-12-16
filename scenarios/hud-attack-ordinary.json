@@ -1,13 +1,25 @@
 {
   "card": 76,
-  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP.",
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 142: the traveller view (V key, on from the first tick) plays the basic attack, shows the Impact flash only on the hit and kill snapshots (hit-impact, second-hit, kill-impact) and none on miss-impact.",
   "screen": [
     640,
     360
   ],
   "steps": [
     {
-      "advance": 30
+      "advance": 28
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
     },
     {
       "press": "key:ArrowRight"
