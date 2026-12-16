@@ -68,9 +68,9 @@ The factory reuses an existing worktree after fetch. Fetch alone does not integr
 
 ## Artist handoff · One native Settings reference
 
-Use the approved #114 Settings study in the original 640 × 360 Still pose for S06–S10. The proposed ID is settings-01-interface-v1. The native canvas capture from the preserved second round of #119 has SHA-256 dce7e1004a74cd6351e3c1db4b50697f443aa79382cee4a6f3e8b59ac4e8bf7f. It is an original project comparison reference only. The footer bindings are historical. Never ship this image or source production pixels from it.
+Use the approved #114 Settings study in the original 640 × 360 Still pose for S06–S10. The registered ID is settings-01-interface-v1. The native canvas capture from the preserved second round of #119 has SHA-256 dce7e1004a74cd6351e3c1db4b50697f443aa79382cee4a6f3e8b59ac4e8bf7f. It is an original project comparison reference only. The footer bindings are historical. Never ship this image or source production pixels from it.
 
-The five artist drafts passed the factory's UI staging and visual-target lookup against a temporary registry. The trusted registry on main must still contain the approved file and hash before filing. Artist workers see the UI archive, assets, study sources and the attached target. Include the relevant dimensions, role values, output paths and tests directly in each issue. The department packet alone is insufficient in the isolated worker.
+The five artist drafts passed offline UI staging and visual-target checks. The trusted registry on main must still contain the approved file and hash before filing. Artist workers see the UI archive, assets, study sources and the attached target. Include the relevant dimensions, role values, output paths and tests directly in each issue. The department packet alone is insufficient in the isolated worker.
 
 | Assignment | Native source output | Alignment check |
 |---|---|---|
@@ -80,6 +80,6 @@ The five artist drafts passed the factory's UI staging and visual-target lookup 
 | S09 | warning, 246 × 122 transparent | Badge at (123,83), lower perimeter inside rounded window |
 | S10 | trim, 256 × 128 transparent | Four 32 px bands for corners and rules, symbols and keycaps, shoulders, footer. Preserve independent end lighting. |
 
-Use docs/art/studies/settings-01-NAME/NAME.lua with matching PNG and README.md. For the new sources the art runner produces horizontal frame strips. S11 and S13 consume regenerated assets with explicit slice and pose checks. Scope B to Settings surfaces, identifiers, skills and danger. Preserve world-only eligibility for actors and scenery by keeping the 16 roles separate from the world list. A separate owner art-direction change is required to activate the roles.
+Use docs/art/studies/settings-01-NAME/NAME.lua with matching PNG and README.md. For the new sources the art runner produces horizontal frame strips. S11 and S13 consume regenerated assets with explicit slice and pose checks. Scope B to Settings surfaces, identifiers, skills and danger. Preserve world-only eligibility for actors and scenery by keeping the 16 roles separate from the world list. The [protected role table](../../art/style-guide.md#settings-01-ui-palette-b) supplies the source for S04.
 
 The working main checkout was behind the fetched baseline at inspection. Before starting any worker, check the trusted checkout has the merged packet and registry and that the worker's base contains the intended input hashes. Never substitute the main checkout's older atlas for the verified 4e64f69 input.

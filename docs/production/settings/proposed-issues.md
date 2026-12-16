@@ -10,7 +10,7 @@ All artist drafts also include this requirement.
 
 > Deliver one original deterministic asset with editable Pixelaite source, regenerated PNG and README under docs/art/studies/settings-01-<asset>/ using the basename below. Document rights, palette, native bounds, frame rectangles, pivots, timing, safe insets and hashes as applicable. Verify regeneration, permitted source colours, transparency and the stated 1× comparison. Keep reference images out of runtime. No code integration or shared README edits.
 
-S06–S10 share one proposed native reference to preserve their spatial relationship. Use the [implementation handoff](implementation-handoff.md) for staging evidence. Require registration before filing. F01 remains conditional. The separate issues for assembly use code to render a live menu with moving layers. This proof has no hunting-ground compositor assignment.
+S06–S10 share one registered native reference to preserve their spatial relationship. Use the [implementation handoff](implementation-handoff.md) for staging evidence. Require registration before filing. F01 remains conditional. The separate issues for assembly use code to render a live menu with moving layers. This proof has no hunting-ground compositor assignment.
 
 ## S01 · Settings — Restore the applied draft baseline
 
@@ -55,7 +55,7 @@ Exclude automatic Noto substitution, unapproved fallback fonts and menu dispatch
 
 **implementer:coder** · Requires no issue · Hold for separate art-lock workflow.
 
-Generate one Go table in internal/uiparts/settings from the authorised palette source. Provide reusable validation for internal sheets beyond existing asset lint.
+Generate one Go table in internal/uiparts/settings from the Settings 01 UI palette B table in docs/art/style-guide.md. Provide reusable validation for internal sheets beyond existing asset lint.
 
 - [ ] Compare every one of B’s 16 named sRGB roles byte for byte with the approved table. Regeneration produces no diff.
 - [ ] Reject unknown solids, swapped roles and UI colours in world inputs. Exercise valid transparency, documented masks, alpha and derived blends separately.

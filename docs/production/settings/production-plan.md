@@ -17,7 +17,11 @@ The owner approved all six planning decisions presented for revision `b227dc8` i
 5. Follow the seven dependency-driven waves below, subject to capacity and recorded blockers.
 6. Review native components, integrated functionality, the playable visual result and physical handheld use. Record the last three outcomes separately.
 
-## Remaining authorisations
+## Preparation authorisation · 16 December 2026
+
+The owner subsequently authorised registering the native study, incorporating palette B into the protected guide, publishing the preparation PR and filing verified Backlog cards. The first approval below records the earlier limits. No implementation, Ready moves or #119 resumption are included.
+
+### Original planning limits
 
 The issue bodies remain offline drafts. This approval does not commission work, authorise issue creation or edits, change the art lock, resume #119, release any batch or accept a playable screen.
 
@@ -68,7 +72,7 @@ Each S number is a local proposal. The Requires column lists immediate issue blo
 
 - **Before assignment** — Make the approved packet available in the checkout used by workers. Identify the reviewed #119 source or portable tests, freeze stable IDs and the layout/preview interface described in Technical 1. Check the exact font binary, licence, module versions and offline availability. No new framework.
 - **Before colour production** — Owner and Art Director integrate B separately. Hold S04, S07–S11 and their consumers until the authorised source exists. Only derived coverage, gradients, alpha and tints may extend those solids. World-only S05 and S06 can proceed independently of B when their other inputs are cleared.
-- **Before art filing** — No Settings target is registered in the checked main target list. Art Direction supplies cleared original references, approval and registration for each proposed slug, with permitted use and offline readability. Existing #114 coder captures are comparison aids. Do not extract production assets from them. Verify the proposed source paths with the art runner. Artist workers produce original Lua/PNG and README files in their allowed source tree. Coders regenerate validated runtime outputs from those new sources. No copied study sheet, HUD crop, browser font or runtime Lua.
+- **Before art filing** — Verify the [registered native reference](../../art/targets/README.md#settings-01--interface) in the trusted checkout. All five artist assignments use the same approved composition. Existing #114 coder captures are comparison aids. Do not extract production assets from them. Verify the proposed source paths with the art runner. Artist workers produce original Lua/PNG and README files in their allowed source tree. Coders regenerate validated runtime outputs from those new sources. No copied study sheet, HUD crop, browser font or runtime Lua.
 - **Before assembly** — Art reviews mapped Idle/PalmWave at 1×. If the collar, palm, cape, profile or foot contact fails, show the paired difference to the owner and hold S13 for a mapping revision or F01. Use the accepted mapping or replacement exclusively. Art reviews each new native asset and its boundaries before use. Do not adopt trial colours, smaller type or extra effects silently.
 - **Before expansion** — Complete the [review checklist](review-checklist.md). Resolve material differences and obtain explicit owner approval for the next scope. The other five categories only provide interactive fixtures in this proof.
 
