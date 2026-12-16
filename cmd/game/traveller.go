@@ -5,16 +5,18 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
+	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/hud"
+	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/travellerframes"
 	"arcanesteampunk/internal/travellerview"
 )
 
-// The V key cycles the player's look: the grey box, which is the default, the
-// animated traveller, and the traveller over the collision box. The choice is
-// drawing only: the simulation and its commands are the same in each. Setting
+// The V key cycles the look: the grey boxes, which are the default, the
+// animated traveller and Dewclaws, and the same over the collision boxes of
+// the player and the monsters. The choice is drawing only: the simulation and its commands are the same in each. Setting
 // ARCANE_TRAVELLER to 1 starts on the traveller.
 const (
 	viewKey      = ebiten.KeyV
@@ -37,6 +39,10 @@ type traveller struct {
 	sheet *ebiten.Image
 	anims [playtest.Count]*travellerview.Anim
 	mode  lookMode
+	// herds is one creature animation set per room, and sheets one texture
+	// per monster kind.
+	herds  [playtest.Count]*creatureview.Herd
+	sheets map[string]*ebiten.Image
 }
 
 func newTraveller(s *playtest.Session) (*traveller, error) {
@@ -44,11 +50,19 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	if err != nil {
 		return nil, err
 	}
-	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img)}
+	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}}
+	for _, kind := range level.MonsterKinds {
+		sh, err := creatureview.Sheet(kind)
+		if err != nil {
+			return nil, err
+		}
+		t.sheets[kind] = ebiten.NewImageFromImage(sh)
+	}
 	cur := s.Current
 	for r := range playtest.Count {
 		s.Current = r
 		t.anims[r] = travellerview.New(atlas, s.World())
+		t.herds[r] = creatureview.New(s.World())
 	}
 	s.Current = cur
 	return t, nil
@@ -57,6 +71,22 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 // observe advances the room's animation after its world stepped.
 func (t *traveller) observe(room playtest.Room, w *sim.World, c sim.Command) {
 	t.anims[room].Observe(w, c)
+	t.herds[room].Observe(w)
+}
+
+// drawMonsters draws each monster's current Dewclaw frame with its anchor at
+// the monster's feet, defeated ones too: the defeat pose holds until the
+// respawn. The frames carry their own facing, so nothing is mirrored.
+func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.World, cam image.Point) {
+	for i := range w.Monsters {
+		m := &w.Monsters[i]
+		p := t.herds[room].Pose(i)
+		sheet := t.sheets[m.Kind()]
+		src := sheet.SubImage(creatureview.Rect(p.Frame)).(*ebiten.Image)
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(float64(pixels(m.X)-cam.X-creatureview.AnchorX), float64(pixels(m.Y)-cam.Y-creatureview.AnchorY))
+		dst.DrawImage(src, op)
+	}
 }
 
 // draw draws the traveller's current frame with its planted sole at the

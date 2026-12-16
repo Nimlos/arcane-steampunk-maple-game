@@ -299,6 +299,11 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame, look *traveller, ro
 		}
 	}
 
+	// In the illustrated looks the monsters are Dewclaws. The collision look
+	// keeps each monster's box as an outline over its sprite.
+	if look.mode != lookBox {
+		look.drawMonsters(dst, room, w, image.Pt(camX, camY))
+	}
 	// A monster is a box of its kind's color, with a dark band on the side
 	// it faces so the player can read where it walks next.
 	const band = 3
@@ -309,6 +314,13 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame, look *traveller, ro
 		}
 		l, t, r, b := mo.Bounds()
 		box := image.Rect(pixels(l)-camX, pixels(t)-camY, pixels(r)-camX, pixels(b)-camY)
+		if look.mode == lookTraveller {
+			continue
+		}
+		if look.mode == lookTravellerBox {
+			outline(dst, box, impactColor)
+			continue
+		}
 		fillRect(dst, box, monsterColors[mo.Kind()])
 		// A bright inset leaves the silhouette and direction visible.
 		if mo.Stagger > 0 {
