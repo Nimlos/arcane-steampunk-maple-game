@@ -64,9 +64,47 @@ representative stills in the issue.
    Keep the owner review separate. Compare the assembled views to the original
    concept before handing the saved scene to a gameplay programmer.
 
+## Direct a hunting ground epic
+
+When the owner asks for one hunting ground or a production plan, run the
+whole planning pass in the owner session. An epic labelled `director:art`
+is a planning brief. Keep it out of the implementation queue. Do not start a
+second pass if a plan or child cards already exist. Reconcile those first.
+
+1. Read the epic, approved gameplay views, creature decisions and map. Compare
+   at native resolution. Inventory available PNGs and their Lua, tags, anchors
+   and lighting under assets, docs/art/studies and docs/art/scenes. Inspect
+   existing cards including closed work. Distinguish reuse, adaptation, new
+   work, existing assignments and holds. Explain each choice. Leave unresolved
+   views or creature designs on hold. Never substitute a geometry sketch.
+2. Agree shared screen coordinates, scale, scroll ratios, lighting, attachment
+   points and paths before delegation. Spawn a separate Codex refinement
+   session per missing asset, in bounded parallel batches. Give it only its
+   assignment, approved target and relevant shared constraints. Ask for a
+   reuse assessment, brief, measurable checks and unresolved decisions. These
+   sessions read files and return proposals. They never draw, publish, or
+   change status. Keep the existing brief for already commissioned work.
+3. Reconcile all returned briefs yourself. Check seams, canvas coverage at
+   every camera stop, anchors, parallax and timing between independently drawn
+   parts. Prepare the inventory described in
+   [production planning](../../../docs/art/plans/README.md). Run
+   `factory/bin/art-plan INVENTORY --out OUTPUT`. Review the complete output.
+   Share the inventory, exact card previews and outstanding decisions with
+   the owner in one review. Offer the offline HTML via SCP. An incomplete
+   plan is a progress report. Resolve held views with the owner and regenerate.
+4. After the owner approves the complete plan, use $file-card to publish the
+   entire approved batch, update matching Backlog cards in place and verify
+   the dependencies. Use the approved digest for the owner release described
+   in the guide. Never infer release permission from concept approval. The
+   coordinator can then start each eligible assignment as blockers close.
+   Leave visual sign-off to the owner and return art defects to their artist.
+
 ## Planning a hunting ground
 
-Aim for a gameplay-view concept of the ground and a sheet for each new monster.
+Start with one owner-approved gameplay view for the whole ground and a sheet
+for each new monster. Derive connected views from that reference and the map.
+Request another concept only for a distinct landmark, change of atmosphere
+or unresolved visual challenge. Review the assembled ground as a whole.
 Review the habitat and its creatures together before briefing the factory.
 Follow [Planning a hunting ground](../../../docs/art/targets/README.md#planning-a-hunting-ground).
 
