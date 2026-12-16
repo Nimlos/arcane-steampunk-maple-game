@@ -1,16 +1,28 @@
 # Settings 01 · Production plan 1
 
-16 December 2026 · [Epic #115](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/115) · Offline proposal for owner review
+16 December 2026 · [Epic #115](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/115) · Owner-approved production plan · Offline
 
 **First playable outcome** — In the real menu, reduce all three players’ skill effects to zero. Identify the unchanged landing zone on the illustrated ground, tell whether the draft has been applied and recover the last applied values. Do this comfortably on a handheld using only the controller.
 
 [Proposed issue bodies](proposed-issues.md) · [Candidate and review checklist](review-checklist.md) · [Visual comparison](review.html) · [Palette B](palette-v1.html)
 
-## What needs a decision
+## Owner approval · 16 December 2026
 
-1. Endorse or revise the proposed division of work. Fourteen new prerequisite proposals feed the existing #119 job. One additional actor proposal is contingent. Nothing has been filed. Keep #119 in Needs human until the integrated candidate can be played.
-2. Separately, when commissioning is wanted, route palette B through owner art direction and make the approved original references available to the artists. These are studio steps. No worker may edit the lock. The 16 colours and the interaction direction are already settled.
-3. Before any job resumes, agree with the PM how to bring the existing #119 branch up to date for candidate review while its human criterion stays open. Do not retry the old build to satisfy a playtest. Filing in Backlog, resuming a job and releasing a named batch each require their own authority.
+The owner approved all six planning decisions presented for revision `b227dc8` in the Settings 01 Producer session.
+
+1. Prove one full-fidelity Interface screen before extending production to the other categories.
+2. Preserve #119 and its human review. Correct the prototype and use that job for final integration.
+3. Plan fourteen prerequisites (S01–S14) and one conditional replacement (F01).
+4. Compare a world-palette mapping of the existing traveller first. F01 requires a separate owner decision if mapping fails.
+5. Follow the seven dependency-driven waves below, subject to capacity and recorded blockers.
+6. Review native components, integrated functionality, the playable visual result and physical handheld use. Record the last three outcomes separately.
+
+## Remaining authorisations
+
+The issue bodies remain offline drafts. This approval does not commission work, authorise issue creation or edits, change the art lock, resume #119, release any batch or accept a playable screen.
+
+1. Separately, when commissioning is wanted, route palette B through owner art direction and make the approved original references available to the artists. These are studio steps. No worker may edit the lock. The 16 colours and the interaction direction are already settled.
+2. Before any job resumes, agree with the PM how to bring the existing #119 branch up to date for candidate review while its human criterion stays open. Do not retry the old build to satisfy a playtest. Filing in Backlog, resuming a job and releasing a named batch each require their own authority.
 
 ## Baseline and reconciliation
 
@@ -62,7 +74,7 @@ Each S number is a local proposal. The Requires column lists immediate issue blo
 
 The critical convergence is measured controls → S12 and compliant illustration → S13, then S14 → #119 → owner review. Palette authorisation and actor legibility can delay the illustration path. Start the mapping early. If capacity falls, defer ornament production behind input, type and the actor test, then serialize art. Preserve the finished brass, original illustration, animation and warning comparison in the review build.
 
-### Proposed waves once separately authorised
+### Approved sequence subject to separate release
 
 | Wave | Up to three slots | Why this order |
 |---|---|---|
@@ -74,7 +86,7 @@ The critical convergence is measured controls → S12 and compliant illustration
 | 6 | S14 | Run deterministic package comparisons before integrating. |
 | 7 | Existing #119 only | Stage the real controller path, capture, review and reconcile the existing stop. |
 
-This is proposed ordering only. Check capacity, files and live blockers again. Record actual blocked-by links. Keep manual holds out of Ready even when issue dependencies are clear. Never use the list order as enforcement. No release code has been requested.
+The owner approved the sequence for planning only. Check capacity, files and live blockers again. Record actual blocked-by links. Keep manual holds out of Ready even when issue dependencies are clear. Never use the list order as enforcement. No release code has been requested.
 
 ## Following milestones
 
