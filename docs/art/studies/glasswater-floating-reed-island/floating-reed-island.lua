@@ -62,11 +62,21 @@ c:poly({{12,38},{16,35},{21,36},{25,34},{30,35},{34,34},
  {39,36},{44,34},{50,35},{54,34},{58,36},{64,36},{67,38},
  {62,39},{59,41},{54,39},{48,40},{43,39},{38,41},{33,39},
  {28,40},{24,39},{20,41},{16,39}},'rune_d')
-for _,p in ipairs({{15,36,4},{24,35,5},{33,35,3},{43,35,4},{53,35,3},{61,37,4}}) do
- c:line(p[1],p[2],p[1]+p[3],p[2],'brass_d')
- c:line(p[1],p[2],p[1]+2,p[2]-1,'brass')
+-- Overlapping moss cushions break the teal band into uneven shaded lobes.
+for _,p in ipairs({{15,36},{23,35},{31,36},{39,37},{45,35},{53,36},{61,37}}) do
+ local x,y=p[1],p[2]
+ c:poly({{x-2,y+1},{x-1,y-1},{x+1,y-1},{x+2,y-2},
+  {x+3,y},{x+5,y+1},{x+3,y+3},{x+1,y+2},{x,y+4},{x-1,y+2}},'brass_d')
+ c:path({{x-1,y},{x,y-1},{x+1,y},{x+2,y-1},{x+3,y+1}},'brass',false)
+ c:line(x,y+2,x+1,y+2,'rune_d')
 end
-c:px(16,35,'brass_l'); c:px(25,34,'brass_l'); c:px(34,34,'brass_l')
+c:px(15,35,'brass_l'); c:px(24,34,'brass_l'); c:px(45,34,'brass_l')
+-- Recessed clefts and hanging moss interrupt both edges of the crown.
+c:path({{20,37},{21,39},{23,40}},'leather_d',false)
+c:path({{35,37},{36,39},{38,40}},'leather_d',false)
+c:path({{50,37},{50,39},{52,40}},'leather_d',false)
+c:line(29,39,28,42,'brass_d'); c:px(28,40,'brass')
+c:line(55,39,54,42,'brass_d'); c:px(55,40,'brass')
 c:line(18,40,18,44,'rune_d'); c:line(58,40,58,44,'rune_d')
 c:path({{25,39},{26,41},{25,43}},'rune_d',false)
 c:path({{32,39},{34,40},{34,42}},'rune_d',false)
@@ -76,9 +86,10 @@ c:px(26,40,'brass_d'); c:px(33,40,'brass_d'); c:px(49,40,'brass_d')
 c:path({{40,43},{40,48},{39,51}},'coat_l',false)
 c:poly({{40,49},{42,53},{44,57},{43,60},{40,62},{37,60},{37,56}},'outline')
 c:poly({{40,50},{41,54},{43,57},{42,60},{39,61},{38,59},{38,56}},'coat_d')
-c:poly({{40,53},{41,56},{42,58},{40,60},{38,58}},'coat')
-c:line(39,55,39,58,'coat_l')
-c:px(39,55,'linen_l')
+c:poly({{40,52},{41,55},{42,58},{40,60},{38,58},{38,56}},'coat')
+c:path({{40,52},{39,54},{38,56},{38,58},{39,59}},'coat_l',false)
+c:path({{39,54},{38,55},{38,57}},'linen_l',false)
+c:px(40,53,'coat_l'); c:px(39,58,'coat_l')
 -- Reflected violet on the nearest roots, kept local to the liquid.
 c:line(35,52,36,54,'coat_l'); c:px(45,55,'coat_l')
 return s
