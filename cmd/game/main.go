@@ -171,6 +171,7 @@ type game struct {
 	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
 	study      studyScreen
+	proof      proofScreen
 	look       *traveller
 }
 
@@ -183,6 +184,9 @@ func (g *game) Update() error {
 		return nil
 	}
 	if g.study.update(c.Move) {
+		return nil
+	}
+	if g.proof.update() {
 		return nil
 	}
 	if inpututil.IsKeyJustPressed(viewKey) {
@@ -258,6 +262,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	if g.study.open {
 		g.study.draw(screen)
+		return
+	}
+	if g.proof.open {
+		g.proof.draw(screen)
 		return
 	}
 	w := g.session.World()

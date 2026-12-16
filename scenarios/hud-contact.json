@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots.",
+  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots. Card 195: Show the collar, profile, palm, cape and boots against a subdued field. Supply reproducible comparisons and report any lost detail. Snapshot traveller-proof-146 at 640x360 shows the isolated proof view (key 5): original above and world-palette mapped below for each region, plus pose 146 at 2x and 1x.",
   "screen": [
     640,
     360
@@ -53,6 +53,21 @@
     },
     {
       "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:Digit5"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit5"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "traveller-proof-146"
     }
   ]
 }
