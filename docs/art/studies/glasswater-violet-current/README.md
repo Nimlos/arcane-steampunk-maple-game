@@ -1,12 +1,12 @@
-# Glasswater violet current — round 3
+# Glasswater violet current — round 4
 
-## Round 3 review
+## Round 4 review
 
-Owner feedback says “move 154 back to backlog”; it supplies no drawing revision or missing placement data. Preserved the round 2 Lua and PNG unchanged. No project status was changed from this disposable workspace.
+Latest owner feedback: “152, 153 and 154 is approved now have done reviews”. This supersedes the earlier backlog feedback. Preserved the approved Lua and PNG unchanged; no drawing revision was requested. This round completes the art card on that approval, with the scene-verification limits below recorded rather than a pending owner question.
 
 Reinspected the attached original, transparent PNG, golden body and all three blue-field viewport crops at 1×. The winding near turn, translucent halo and horizontal glints remain readable. The long connector is simpler and more uniform than the original lake texture. At source offsets 0/152/320 the near turn at local (452,38) appears at screen (452,138)/(300,138)/(132,138). The static frame keeps the endpoint at local (896,14), screen (576,114) in the final viewport; there is no loop drift. This checks coordinate registration only, not physical contact with the missing willow.
 
-Reran the supplied `study docs/art/studies/glasswater-violet-current/violet-current.lua` command twice; both outputs were byte-identical to the existing PNG. Global `lint` passed (4 assets, 25 studies). Native size, alpha bounds, endpoint pixel and SHA-256 below were rechecked and remain unchanged. Patrol clearance and #153 alignment remain blocked on the placement data requested below. No new art or scene assembly was created.
+Reran the supplied `study docs/art/studies/glasswater-violet-current/violet-current.lua` command twice; both outputs were byte-identical to the existing PNG. Global `lint` passed (4 assets, 25 studies). Native size, alpha bounds, endpoint pixel and SHA-256 below were rechecked and remain unchanged. Patrol clearance and actual #153 alignment were not independently reverified: those scene inputs are absent. No new art or scene assembly was created.
 
 Deliverables: `violet-current.lua`, `violet-current.png`, and this README. One transparent environmental effect, native **960×260**, built with original Lua geometry and the shared `arcane.curves` and `arcane.lighting` helpers. Master palette remains unchanged; study-local RGBA entries supply translucent light.
 
@@ -40,10 +40,8 @@ SHA-256: `6d14ddc720cf4e124b4f5e6680a1c572e09d5a27109a242e1e1c11aa4882f6ea`.
 
 Global `lint` passed: **4 assets, 25 studies**. Scratch blue-field crops and the previous PNG are comparison evidence only, not deliverables or scene assembly.
 
-## Unresolved placement finding
+## Scene-verification limits
 
 The workspace still contains no #153 layer, pipe patrol positions, or health-bar bounds. The supplied concept depicts scenery but cannot establish production patrol extents. Thus all three offset calculations and HUD clearance are checked; patrol/bar overlap, the physical willow join, and the actual #153 origin cannot be certified. No ungrounded repositioning was made.
 
-## Questions for the owner
-
-Supply the #153 layer (including willow) and pipe patrol/health-bar bounds at camera X=0/304/640, or their workspace paths, so the remaining placement check can be completed.
+The latest owner approval closes this round without an additional decision. It does not supply the missing scene geometry or turn the coordinate checks into independent evidence of patrol clearance. Future scene integration can verify those overlaps with #153 and the patrol/health-bar bounds.
