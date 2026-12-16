@@ -1,4 +1,12 @@
-# Glasswater violet current — round 2
+# Glasswater violet current — round 3
+
+## Round 3 review
+
+Owner feedback says “move 154 back to backlog”; it supplies no drawing revision or missing placement data. Preserved the round 2 Lua and PNG unchanged. No project status was changed from this disposable workspace.
+
+Reinspected the attached original, transparent PNG, golden body and all three blue-field viewport crops at 1×. The winding near turn, translucent halo and horizontal glints remain readable. The long connector is simpler and more uniform than the original lake texture. At source offsets 0/152/320 the near turn at local (452,38) appears at screen (452,138)/(300,138)/(132,138). The static frame keeps the endpoint at local (896,14), screen (576,114) in the final viewport; there is no loop drift. This checks coordinate registration only, not physical contact with the missing willow.
+
+Reran the supplied `study docs/art/studies/glasswater-violet-current/violet-current.lua` command twice; both outputs were byte-identical to the existing PNG. Global `lint` passed (4 assets, 25 studies). Native size, alpha bounds, endpoint pixel and SHA-256 below were rechecked and remain unchanged. Patrol clearance and #153 alignment remain blocked on the placement data requested below. No new art or scene assembly was created.
 
 Deliverables: `violet-current.lua`, `violet-current.png`, and this README. One transparent environmental effect, native **960×260**, built with original Lua geometry and the shared `arcane.curves` and `arcane.lighting` helpers. Master palette remains unchanged; study-local RGBA entries supply translucent light.
 
