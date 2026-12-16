@@ -1,53 +1,55 @@
 # Glasswater morning sky
 
-Original Lua study: [morning-sky.lua](morning-sky.lua), rendered as
-[morning-sky.png](morning-sky.png). Native dimensions **640×360**.
-Screen anchor **(0,0)**, **0% parallax on both axes**. One static frame,
-tag **MorningSky**, duration **1000 ms**, held indefinitely; no travel or effects.
-Reuse only Meridian's fixed background placement convention. No scene files changed.
+Deliverables: [morning-sky.lua](morning-sky.lua) and [morning-sky.png](morning-sky.png).
+Native size **640×360**. Screen anchor **(0,0)**. Parallax **0% on both axes**.
+One static frame: **MorningSky**, **1000 ms**, held indefinitely. No host travel,
+contact poses or overlays. Reuses only the Meridian fixed-placement convention.
 
-## Native-scale review
+## Round 2 visual review
 
-Compared the supplied `glasswater-yard-v1.png` and the actual rendered PNG at 1×.
-The supplied Yard image is the morning-light benchmark; no separately named Yard 01
-reference was present. The warm cream sun remains centered at (179,31), peach
-highlights crown the cloud banks around x290–380 and x420–550, and the blue sky
-lightens toward the horizon. Cloud shadows stay lavender and highlights face
-upper left. Golden hat rendering was inspected for compact directional highlights;
-this distant sky intentionally has softer edges and no dark sprite outline.
+Compared the actual PNG and supplied `glasswater-yard-v1.png` at native 1×.
+The supplied image serves as Yard 01; no separately named Yard 01 was supplied.
+Inspected the golden hat PNG and directional highlight technique for reference.
+The distant clouds retain soft colored edges rather than foreground outlines.
 
-The target's intricate cloud texture is simplified into joined lobes, irregular
-lit shoulders and small horizontal shreds. The isolated sky leaves its lower area
-empty, where the target has separate landscape layers. It contains no hills,
-water, vegetation, machinery or station geometry. Compared with Meridian's
-existing sunset backdrop, this is a full 640×360 blue morning sky with a higher
-sun and peach cumulus, without the sunset's terrain or platform guide. There was
-no earlier Glasswater sky study in this workspace.
+Preserved cues:
+- Warm cream sun centered near (179,31), with its existing smooth aureole unchanged.
+- Peach illumination over lavender cloud shadows, with the principal banks still
+  around x290–380 and x420–550.
+- Blue sky fading toward the pale horizon; sky and sun pixels outside the cloud
+  revision are unchanged.
 
-First visual pass found a hard aureole boundary near (147,31) and overly regular
-cloud lobes at x330 and x465. Revised the glow to blend against each sky row and
-added small irregular upper cloud shoulders. Inspected the revised PNG at 1×:
-the glow no longer has a hard circular rim; cloud banks remain readable.
-Cloud detail is still broader and simpler than the target's painterly pixel texture.
-Study-local colors are registered in memory; the shared palette file is unchanged.
+Addressed the carried finding at (315–375,13–44) and (438–535,5–44): replaced
+broad nested lobes with smaller uneven cloudlets and short staggered tails.
+At 1×, peach facets now interrupt the upper contours and lavender gaps separate
+lower cloudlets instead of long straight bases. The initial revision had too many
+similarly small cells; the second pass varied widths and heights and reduced dark
+underside accents. Both banks remain connected and readable. The right-hand bank
+uses the same revised drawing function for consistent texture.
+
+Compared with the retained round-1 PNG, the rounded stacks have finer broken
+edges and more internal depth. Changed pixels are confined to x279–639, y2–48.
+The target still has finer painterly shading; this study simplifies it into discrete
+pixel clusters. No tracing, resampling or embedded reference imagery is used.
+No hills, water, vegetation, machinery or station geometry is included.
 
 ## Verification
 
-Commands use the launcher-supplied art runner and workspace root:
+Ran the supplied runner with the workspace root:
 
 ```text
 <art> study docs/art/studies/glasswater-morning-sky/morning-sky.lua
 <art> lint
 ```
 
-After the final revision, rerendered twice and compared complete PNG bytes.
-All three SHA-256 values matched:
-`fcd45150c764f39cbd7a7f09d06f616fb5f000550c650fee7590e082762c5a25`.
-Pillow verified 640×360 and alpha extrema (255,255): all 230400 pixels opaque.
-At camera (0,62), (304,62), and (640,62), zero parallax leaves the same
-screen rectangle (0,0)–(639,359) fully covered. This is a fixed-layer coverage
-check, not scene assembly or gallery playback. Host must honor screen anchoring
-on both axes. Focal detail ends at y68; the reserved HUD strip y306–359 contains
-one uniform opaque sky color.
+After the final visual revision, rerendered twice and compared complete PNG bytes.
+All three outputs match SHA-256:
+`e86240442583394fb1b8eb335ed4efd3a4531e54354808d2b07b804717a21168`.
+Pillow verified dimensions 640×360 and alpha extrema (255,255): 230400 opaque pixels.
+At camera (0,62), (304,62), and (640,62), fixed screen anchoring and zero parallax
+retain full coverage of (0,0)–(639,359). This checks the layer contract; no scene
+assembly or gallery playback was performed. Focal detail ends at y68. The reserved
+HUD area y306–359 contains one uniform opaque sky color.
 
 Final lint passed: **4 assets, 25 studies**.
+The existing study-local palette registration is retained; shared files are unchanged.

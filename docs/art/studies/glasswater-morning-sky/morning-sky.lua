@@ -30,17 +30,40 @@ c:circle(179,30,9,'#fff5cf',true)
 c:ellipse(177,27,6,5,'#fff9df',true)
 local cloud=s:cel('peach-clouds',1)
 local shade,middle,rose,peach,cream='#b4bde9','#d6c9eb','#efd2e7','#ffdfce','#fff0d6'
--- Unequal lobes, shaded underneath and lit from their upper left.
-local function puff(x,y,rx,ry)
- cloud:ellipse(x,y,rx,ry,shade,true)
- cloud:ellipse(x-1,y-2,rx-1,math.max(1,ry-2),middle,true)
- cloud:ellipse(x-2,y-3,math.max(1,rx-3),math.max(1,ry-3),rose,true)
- cloud:ellipse(x-3,y-4,math.max(1,rx-4),math.max(1,ry-5),peach,true)
- cloud:ellipse(x-4,y-5,math.max(1,rx-6),math.max(1,ry-7),cream,true)
-end
+-- Small cloudlets retain the bank envelopes with broken, wind-torn edges.
+local function hash(x,y) return (x*73+y*137+x*y*19)%101 end
 local function bank(lobes,base)
- for _,p in ipairs(lobes) do puff(p[1],p[2],p[3],p[4]) end
- for _,p in ipairs(base) do cloud:fill(p[1],p[2],p[3],1,p[4] or middle) end
+ local points={}
+ for _,p in ipairs(lobes) do
+  for dy=-p[4]+2,p[4]-1,5 do
+   for dx=-p[3]+2,p[3]-1,6 do
+    if (dx/p[3])^2+(dy/p[4])^2 < .83 then
+     local x,y=p[1]+dx,p[2]+dy
+     local n=hash(x,y)
+     points[#points+1]={x+(n%3)-1,y+(math.floor(n/3)%3)-1,4+n%4,2+math.floor(n/7)%4,n}
+    end
+   end
+  end
+ end
+ table.sort(points,function(a,b) if a[2]==b[2] then return a[1]<b[1] end return a[2]>b[2] end)
+ for _,p in ipairs(points) do
+  local x,y,rx,ry,n=table.unpack(p)
+  cloud:ellipse(x,y,rx,ry,middle,true)
+  if n%3==0 then cloud:line(x,y+ry,x+rx-1,y+ry-1,shade) end
+  cloud:ellipse(x-1,y-1,rx-1,math.max(1,ry-1),rose,true)
+  cloud:ellipse(x-2,y-2,math.max(1,rx-2),math.max(1,ry-2),peach,true)
+  if n%4==0 then cloud:line(x-3,y-ry,x-1,y-ry,cream) end
+ end
+ -- Short staggered tails replace long horizontal bases.
+ for i,p in ipairs(base) do
+  for dx=0,p[3]-4,7 do
+   local x=p[1]+dx
+   local y=p[2]+hash(x,i)%3-1
+   local width=3+hash(i,x)%4
+   cloud:line(x,y,x+width,y-1,middle)
+   if dx%3==0 then cloud:line(x+1,y-1,x+width-1,y-2,rose) end
+  end
+ end
 end
 bank({{292,39,12,5},{306,34,13,7},{320,29,12,9},{333,22,12,10},
  {345,22,14,9},{357,30,13,8},{370,35,13,5},{335,35,20,7},{312,40,19,4}},
@@ -51,13 +74,6 @@ bank({{424,39,13,5},{438,31,13,8},{450,23,13,11},{463,14,14,11},
  {{413,44,35},{435,46,53},{482,44,36},{518,43,35},{461,36,16,peach},{492,39,15,rose}})
 bank({{567,40,13,5},{580,34,12,7},{594,30,10,8},{607,36,14,7},{627,41,17,5}},
  {{556,45,28},{587,46,32},{619,47,21}})
--- Small irregular lit shoulders break the broad oval lobes at native scale.
-for _,p in ipairs({{317,24,4,3},{326,16,5,3},{336,13,4,2},{345,16,4,3},
- {358,26,5,3},{442,24,4,3},{451,13,5,4},{460,5,4,3},{472,6,5,3},
- {482,11,3,3},{499,15,4,3},{513,20,5,3},{589,25,4,3},{602,30,4,2}}) do
- cloud:ellipse(p[1],p[2],p[3],p[4],peach,true)
- cloud:line(p[1]-p[3]+1,p[2]-1,p[1],p[2]-p[4],cream)
-end
 local function wisp(x,y,w)
  cloud:fill(x,y+3,w,1,shade)
  cloud:fill(x+3,y+1,w-6,2,middle)
