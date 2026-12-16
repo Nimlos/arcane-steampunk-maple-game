@@ -1,16 +1,16 @@
 -- Glasswater distant wetland: original side-on landscape, 800x360.
 -- Anchor (0,0), 25% horizontal parallax; water begins at y100.
 -- Study-local atmospheric colours, following the Meridian skyline precedent.
-local palette = require('palette')
+local palette = {table.unpack((require('palette')))}
 local colors = {
  {'mist_blue','#91b8d7'}, {'mist_light','#a4c6df'},
  {'hill_blue','#7ca8cd'}, {'hill_light','#8bb4d3'},
  {'ridge_blue','#6697bf'}, {'ridge_light','#77a5c7'},
- {'bank_blue','#588ca9'}, {'bank_light','#689db5'},
- {'bank_haze','#709fb9'},
+ {'bank_blue','#417e91'}, {'bank_light','#639da9'},
+ {'bank_haze','#5e91ae'},
 }
 for _,v in ipairs(colors) do palette[#palette+1]=v end
-local s = px.sprite{w=800,h=360,palette=require('palette')}
+local s = px.sprite{w=800,h=360,palette=palette}
 local c=s:cel('wetland',1)
 local function poly(points,color) c:poly(points,color) end
 local function ridge(points,color)
@@ -86,23 +86,31 @@ poly({{494,99},{513,97},{525,94},{537,93},{550,94},{558,96},
  {571,97},{585,98},{600,99}},'bank_blue')
 poly({{563,99},{578,96},{587,93},{598,94},{605,96},{614,98},{630,99}},'bank_blue')
 poly({{738,97},{774,92},{799,93},{799,99},{716,99}},'bank_blue')
--- Uneven rooted reed clusters, 6-9 px tall, distinct from the distant ridges.
-local function reeds(x,y,h)
- c:line(x-6,y,x-9,y-h+3,'bank_blue')
- c:line(x-3,y,x-5,y-h+1,'bank_blue')
- c:line(x,y,x-1,y-h,'bank_blue')
- c:line(x+2,y,x+4,y-h+2,'bank_blue')
- c:line(x+5,y,x+8,y-h+4,'bank_blue')
- c:fill(x-1,y-h,2,2,'bank_blue')
- poly({{x-7,y},{x-4,y-3},{x,y-2},{x+3,y-4},{x+7,y},{x+9,y+1},{x-8,y+1}},'bank_blue')
- c:line(x-3,y-1,x-4,y-h+3,'bank_haze')
- c:line(x+2,y,x+3,y-3,'bank_haze')
+-- Fans bend out from a common root. Only the tallest stalks carry seed heads.
+local function fan(x,y,h,lean)
+ local ink='rune_d'
+ for _,v in ipairs({{-9,4},{-6,7},{-2,10},{2,6},{5,9},{9,5},{12,3}}) do
+  local dx=math.floor(v[1]*h/12)*lean
+  local dy=math.floor(v[2]*h/10)
+  local tip=x+dx
+  c:line(x,y,tip,y-dy,ink)
+  if v[2]>=9 and h>=10 then
+   c:fill(tip-1,y-dy-2,2,3,ink)
+  else
+   c:line(tip,y-dy,tip+lean*2,y-dy+1,ink)
+  end
+ end
+ poly({{x-10,y+1},{x-5,y-2},{x-2,y-1},{x+2,y-4},{x+5,y-2},
+       {x+12,y+1},{x+4,y+2},{x-3,y+1}},ink)
+ c:line(x-4,y,x-5,y-4,'bank_light')
+ c:line(x+1,y,x+4,y-4,'bank_light')
 end
-for _,v in ipairs({{25,94,7},{138,94,6},{326,94,9},{375,95,6},
- {536,95,8},{590,94,6},{778,94,8}}) do reeds(v[1],v[2],v[3]) end
--- Small interior light masses, never a rim running along a bank top.
-for _,v in ipairs({{13,97,8},{133,97,6},{320,97,7},{331,98,5},
- {372,97,5},{529,97,7},{540,98,5},{587,97,5},{770,97,8}}) do
+for _,v in ipairs({{21,95,9,1},{131,95,7,-1},{143,96,11,1},
+ {313,97,6,-1},{326,95,13,1},{336,96,8,1},{378,96,7,-1},
+ {523,97,8,1},{536,96,12,-1},{548,96,6,1},{591,95,8,1},
+ {766,96,6,-1},{780,95,10,1}}) do fan(table.unpack(v)) end
+for _,v in ipairs({{13,97,8},{133,98,6},{320,97,7},{331,98,5},
+ {372,97,5},{529,98,7},{540,98,5},{587,97,5},{770,97,8}}) do
  c:fill(v[1],v[2],v[3],1,'bank_light')
 end
 s:tag('DistantWetland',1,1)
