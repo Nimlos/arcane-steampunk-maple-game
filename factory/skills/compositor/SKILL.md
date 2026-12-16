@@ -15,9 +15,12 @@ Keep approved inputs unchanged. Reuse an existing layout on retries.
 Set target to the approved slug. Order layers back to front and align using
 scaled anchors. Set cameraStops for the requested views. Check parallax,
 occlusion, negative space, HUD clearance, distinct landing edges and silhouettes.
-Run <scene> --html .tmp/view.html --png .tmp/home.png and inspect at 1×.
-The gate captures the committed camera stops for independent review.
-If Chromium cannot launch, validate with --html alone and report the limitation.
+Run <scene> --html .tmp/view.html to validate. Read internal/hud/hud.go for
+bar placement and check the map and contact anchors. Never launch Chromium
+or request escalation. DONE hands a validated layout to mandatory gate
+capture, review and verification. Explicitly list pending visual checks for
+both reviewers, including any from owner feedback. Do not claim visual
+acceptance from coordinates or block on capture assigned to the gate.
 
 Start with DONE on completion. Cite the file and observations against the
 original, layer origins, scroll ratios, motion, and any limits of the preview.

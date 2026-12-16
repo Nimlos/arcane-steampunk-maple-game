@@ -155,9 +155,36 @@ The launcher checks the inventory and imports only
 `docs/art/scenes/<slug>/scene.json` on DONE. Missing or unsuitable artwork
 goes back to its artist. A blocked compositor publishes no partial layout.
 
-The sandboxed gallery packs the committed scene and captures native views in
-`factory/jobs/<issue>/round-<n>/frames/gallery.out/`. Both reviewers see the
-same captures. Sampled frames cannot prove uninterrupted motion or gameplay.
+The compositor validates the HTML and lists visual checks for review.
+Only the gate launches Chromium. See the [decision record](../docs/architecture/scene-capture.md).
+The gallery saves native PNGs in
+`factory/jobs/<issue>/round-<n>/frames/gallery.out/` with an ordered
+`scene-<slug>-motion.md` index. Its first line identifies the layout by
+SHA-256. Remaining lines give each PNG digest and filename. The launcher
+checks the index against capture.md, the layout and every frame before
+supplying the same evidence to both reviewers.
+
+Inspect the images in order at native scale. Compare stop loops and both
+pan directions, including the turnaround and return. Check the raw frames
+for seams, depth and occlusion. Inspect details with a crop that follows
+the layer. Compare the expedition strip and wounded monster overlay with
+the raw frames at the camera Y in the brief. For example, from a review
+workspace with the trusted Python interpreter and tools directory set:
+
+```sh
+index=captures/scene-glasswater-station-motion.md
+"$python" "$tools/inspect_scene.py" "$index" .tmp/pipe --x 304 --hud-y 62 --crop 360 105 100 96
+for phase in out back; do
+  "$python" "$tools/inspect_scene.py" "$index" ".tmp/$phase" --phase "$phase" --crop 864 90 64 48 --follow 50
+done
+```
+
+The helper prints the source PNG for each cell in row order. Cite the
+first and last filename of every stop and pan leg under `## Motion evidence`
+in both reports. Describe what was visible, including loop wraps and
+clearance. Missing evidence prevents PASS. Game timing, live patrols and
+controller feel still need integration and playtesting.
+
 After merge, inspect the offline scene with `arcane_art` from a synced checkout.
 For new hunting grounds record the owner's pan and motion review on the
 [tracking epic](../docs/production/README.md). Withhold integration filing

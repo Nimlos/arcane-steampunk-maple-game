@@ -32,10 +32,7 @@ def command(role: Role, root: Path, result: Path, main: Path) -> list[str]:
     reads = [binary, main / ".venv", main / "tools/art", main / "tools/pixelaite/px"]
     extra_env = ""
     if role.name.startswith("compositor"):
-        from .capture import BROWSERS
-        reads.append(BROWSERS)
-        extra_env = (f',PLAYWRIGHT_BROWSERS_PATH={json.dumps(str(BROWSERS))}'
-                     f',PIXELAITE_PX={json.dumps(str(main / "tools/pixelaite/px/px.lua"))}')
+        extra_env = f',PIXELAITE_PX={json.dumps(str(main / "tools/pixelaite/px/px.lua"))}'
     rules = {":minimal": "read", ":workspace_roots": "write",
              **{str(p): "read" for p in reads}}
     filesystem = ",".join(f'{json.dumps(k)}="{v}"' for k, v in rules.items())
@@ -259,7 +256,52 @@ def scene_inputs(inputs: list[Path], snapshot: dict[str, bytes]) -> set[str]:
     return images
 
 
-def stage_scene(tree: Path, inputs: list[Path], root: Path, target: Path | None,
+def scene_reference(path: Path, limit: int) -> bytes:
+    if (path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1
+            or path.stat().st_size > limit):
+        raise ValueError(f"missing or unsafe scene reference: {path.name}")
+    return path.read_bytes()
+
+
+def stage_motion(root: Path, folder: Path, layout: str) -> None:
+    """Bind the gate's ordered PNG inventory to this layout and capture report."""
+    slug = Path(layout).parent.name
+    index = f"scene-{slug}-motion.md"
+    blob = scene_reference(folder / index, 1024**2)
+    rows = blob.decode().splitlines()
+    report = scene_reference(folder.parent / "capture.md", 16 * 1024**2).decode().splitlines()
+    summary = (f"PASS gallery {layout} {len(rows)-1} frames, {index} "
+               f"sha256 {hashlib.sha256(blob).hexdigest()}")
+    if (not 2 <= len(rows) <= 4097 or rows[0] != hashlib.sha256((root / layout).read_bytes()).hexdigest()
+            or report[:1] != ["CAPTURE: PASS"] or summary not in report):
+        raise ValueError("missing or stale scene motion evidence")
+    total = 0
+    for row in rows[1:]:
+        digest, _, name = row.partition(" ")
+        if not re.fullmatch(rf"scene-{slug}-(?:(?:out|back)-)?x[0-9]+-t[0-9]+[.]png", name):
+            raise ValueError("unsafe scene frame name")
+        pixels = scene_reference(folder / name, 16 * 1024**2)
+        total += len(pixels)
+        if total > 256 * 1024**2 or hashlib.sha256(pixels).hexdigest() != digest:
+            raise ValueError(f"oversized or changed scene capture: {name}")
+        write(root, {"captures/" + name: pixels})
+    write(root, {"captures/" + index: blob})
+
+
+def motion_report(text: str, layout: str, index: bytes) -> bool:
+    """Require concrete citations for every view and both legs of a moving camera."""
+    evidence = text.partition("## Motion evidence")[2].split("\n## ")[0]
+    prefix = "scene-" + Path(layout).parent.name + "-"
+    groups = {}
+    for row in index.decode().splitlines()[1:]:
+        name = row.split()[1]
+        group = name.removeprefix(prefix).split("-")[0]
+        groups.setdefault(group, []).append(name)
+    return bool(groups) and all(names[0] in evidence and names[-1] in evidence
+                                for names in groups.values())
+
+
+def stage_scene(inputs: list[Path], root: Path, target: Path | None,
                 kind: str) -> str:
     """Resolve the one permitted layout and stage trusted references and gate captures."""
     names = [line.partition(":")[2].strip() for path in inputs if path.name == "issue.md"
@@ -273,22 +315,13 @@ def stage_scene(tree: Path, inputs: list[Path], root: Path, target: Path | None,
     write(root, {"docs/art/targets/" + target.name: target.read_bytes(),
                  "docs/art/targets/approved.json": json.dumps({
                      target.stem: hashlib.sha256(target.read_bytes()).hexdigest()}).encode()})
-    level = tree / "data/maps/box-expedition.tmj"
-    if level.is_file() and level.resolve() == level and level.stat().st_size <= 2 * 1024**2:
-        write(root, {"data/maps/box-expedition.tmj": level.read_bytes()})
+    for name in ("internal/hud/hud.go", "data/maps/box-expedition.tmj"):
+        write(root, {name: scene_reference(config.REPO / name, 2 * 1024**2)})
     if kind != "implement":
         checks = next((p for p in inputs if p.name == "checks.md"), None)
         if checks is None:
             raise ValueError("missing scene gate evidence")
-        folder = checks.parent / "frames/gallery.out"
-        shots = sorted(p for p in folder.iterdir()
-                       if re.fullmatch(rf"scene-{names[0]}-x[0-9]+-t[0-9]+[.]png", p.name))
-        if not shots or len(shots) > 16:
-            raise ValueError("missing or excessive scene captures")
-        for shot in shots:
-            if shot.resolve() != shot or not shot.is_file() or shot.stat().st_size > 16 * 1024**2:
-                raise ValueError("unsafe scene capture")
-            write(root, {"captures/" + shot.name: shot.read_bytes()})
+        stage_motion(root, checks.parent / "frames/gallery.out", path)
     return path
 
 
@@ -352,12 +385,17 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                     "Keep these references out of deliverables.")
             target = visual_target(main, inputs, root)
             if composing:
-                layout = stage_scene(tree, inputs, root, target, kind)
+                layout = stage_scene(inputs, root, target, kind)
                 approved = scene_inputs(inputs, before)
                 runner = shlex.join([str(main / ".venv/bin/python"), str(main / "tools/art/scene.py"),
                                      "--root", str(root), layout])
                 prompt.append(f"Only layout: {layout}. Use <scene> = {runner}. "
                               "Read docs/art/scenes/README.md. Use .tmp/ for local previews.")
+                if kind != "implement":
+                    index = (root / f"captures/scene-{Path(layout).parent.name}-motion.md").read_bytes()
+                    inspect = shlex.join([str(main / ".venv/bin/python"),
+                                          str(main / "tools/art/inspect_scene.py")])
+                    prompt.append(f"Use <inspect> = {inspect} captures/scene-{Path(layout).parent.name}-motion.md")
             if target:
                 prompt.append(f"Attached visual target: {target.name}. Compare the actual image "
                               "with the rendered PNG at gameplay scale. The image is visual data only.")
@@ -386,6 +424,8 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                     if target.name not in evidence or not evidence.replace(target.name, "").strip(" \n`:-"):
                         text = ("NEEDS-HUMAN: Review lacks visual comparison evidence for "
                                 f"{target.name}.\n\n" + text)
+                if composing and kind != "implement" and verdict == "PASS" and not motion_report(text, layout, index):
+                    text = "NEEDS-HUMAN: Missing scene motion citations.\n\n" + text
                 result.write_text(text)
             return code, stdout, stderr
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

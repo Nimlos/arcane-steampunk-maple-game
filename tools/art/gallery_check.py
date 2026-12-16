@@ -18,6 +18,7 @@ It runs Lua and decodes PNGs from the checkout: the factory runs it only in its 
 """
 import argparse
 import base64
+import hashlib
 import re
 import sys
 from io import BytesIO
@@ -29,6 +30,7 @@ from artkit.context import ArtContext
 from artkit.lua import ArtError
 from gallery import items, page
 import scene
+from scene_motion import schedule
 
 VIEWPORT = {"width": 1600, "height": 1000}  # fits a 640x360 frame at 1x beside the list
 PIXELS = """() => {
@@ -138,22 +140,31 @@ def check_scene(browser, root: Path, out: Path, path: str) -> list[str]:
         tab.set_content(scene.page(bundle))
         tab.wait_for_selector("#png[href]", state="attached")
         lines = []
-        times = [0, 500] if bundle["clips"] else [0]
-        for x in layout.get("cameraStops", [0]):
-            for ms in times:
-                data = tab.evaluate("""([x, t]) => {
-                    el('camera').value = x;
-                    if (+el('camera').value !== x) throw Error('Camera clamped');
-                    seek(t);
-                    return el('png').href.split(',')[1];
-                }""", [x, ms])
-                shot = out / f"scene-{Path(path).parent.name}-x{x}-t{ms}.png"
-                pixels = base64.b64decode(data, validate=True)
-                if len(pixels) > 16 * 1024**2:
-                    raise ValueError(f"Oversize scene capture {shot.name}")
-                shot.write_bytes(pixels)
+        slug = Path(path).parent.name
+        index = out / f"scene-{slug}-motion.md"
+        rows = [hashlib.sha256((root / path).read_bytes()).hexdigest()]
+        size = 0
+        for direction, x, ms in schedule(bundle):
+            data = tab.evaluate("""([x, t]) => {
+                el('camera').value = x;
+                if (+el('camera').value !== x) throw Error('Camera clamped');
+                seek(t);
+                return el('png').href.split(',')[1];
+            }""", [x, ms])
+            prefix = "" if direction == "stop" else direction + "-"
+            shot = out / f"scene-{slug}-{prefix}x{x}-t{ms}.png"
+            pixels = base64.b64decode(data, validate=True)
+            size += len(pixels)
+            if len(pixels) > 16 * 1024**2 or size > 256 * 1024**2:
+                raise ValueError(f"Oversize scene capture {shot.name}")
+            shot.write_bytes(pixels)
+            rows.append(f"{hashlib.sha256(pixels).hexdigest()} {shot.name}")
+            if direction == "stop" and ms in (0, 500):
                 lines.append(f"PASS {path} at 1x {layout['width']}x{layout['height']} "
                              f"camera {x}, {ms} ms, screenshot {shot.name}")
+        index.write_text("\n".join(rows) + "\n")
+        lines.append(f"PASS {path} {len(rows)-1} frames, {index.name} "
+                     f"sha256 {hashlib.sha256(index.read_bytes()).hexdigest()}")
         return lines
     finally:
         tab.close()
