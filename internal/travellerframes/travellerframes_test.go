@@ -86,12 +86,20 @@ func TestTagsAndDurationsMatchOriginal(t *testing.T) {
 		{"Jump", 52, 57, false, []int{50, 50, 50, 67, 66, 67}},
 		{"Fall", 58, 62, false, []int{67, 66, 67, 67, 66}},
 		{"Land", 63, 67, false, []int{50, 50, 67, 83, 300}},
+		{"BasicAttack", 68, 79, false, []int{33, 33, 50, 34, 50, 33, 34, 33, 50, 50, 50, 50}},
+		{"Impact", 80, 84, false, []int{50, 33, 34, 33, 50}},
+		{"Hurt", 85, 94, false, []int{33, 34, 50, 50, 33, 50, 50, 67, 66, 67}},
+		{"Guard", 95, 99, false, rep(100, 5)},
+		{"Splatter", 100, 107, false, rep(50, 8)},
+		{"HeavyStrike", 108, 123, false, nil},
+		{"Sweep", 124, 139, false, nil},
+		{"PalmWave", 140, 155, false, nil},
 	}
 	if len(a.Tags) != len(want) {
 		t.Fatalf("%d tags, want %d", len(a.Tags), len(want))
 	}
-	if len(a.Frames) != 67 {
-		t.Fatalf("%d frames, want 67", len(a.Frames))
+	if len(a.Frames) != 155 {
+		t.Fatalf("%d frames, want 155", len(a.Frames))
 	}
 	for _, w := range want {
 		tg, ok := a.Tag(w.name)
@@ -102,13 +110,13 @@ func TestTagsAndDurationsMatchOriginal(t *testing.T) {
 			t.Errorf("%s = %+v, want %d-%d loop %v", w.name, tg, w.from-1, w.to-1, w.loop)
 		}
 		for i := tg.First; i <= tg.Last; i++ {
-			if a.Frames[i].DurationMs != w.durationsMs[i-tg.First] || a.Frames[i].Strip != i+1 {
+			if a.Frames[i].Strip != i+1 || (w.durationsMs != nil && a.Frames[i].DurationMs != w.durationsMs[i-tg.First]) {
 				t.Errorf("%s frame %d: %+v", w.name, i, a.Frames[i])
 			}
 		}
 	}
 	// Whole-tag totals from the README.
-	totals := map[string]int{"Idle": 2400, "Walk": 840, "Run": 600, "StartJump": 117, "Jump": 350, "Fall": 333, "Land": 550}
+	totals := map[string]int{"Idle": 2400, "Walk": 840, "Run": 600, "StartJump": 117, "Jump": 350, "Fall": 333, "Land": 550, "BasicAttack": 500, "Impact": 200, "Hurt": 500, "Guard": 500, "Splatter": 400, "HeavyStrike": 800, "Sweep": 750, "PalmWave": 750}
 	for name, ms := range totals {
 		tg, _ := a.Tag(name)
 		sum := 0
@@ -119,7 +127,7 @@ func TestTagsAndDurationsMatchOriginal(t *testing.T) {
 			t.Errorf("%s lasts %d ms, want %d", name, sum, ms)
 		}
 	}
-	if a.AnchorX != 32 || a.AnchorY != 56 || a.Width != 512 || a.Height != 576 {
+	if a.AnchorX != 32 || a.AnchorY != 56 || a.Width != 512 || a.Height != 1280 {
 		t.Errorf("atlas %dx%d anchor (%d,%d)", a.Width, a.Height, a.AnchorX, a.AnchorY)
 	}
 }

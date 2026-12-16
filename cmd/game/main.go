@@ -326,7 +326,7 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame, look *traveller, ro
 
 	if look.mode != lookBox {
 		feet := image.Pt(pixels(p.X)-camX, pixels(p.Y)-camY)
-		look.draw(dst, room, feet)
+		look.draw(dst, room, feet, image.Pt(camX, camY))
 		if look.mode == lookTravellerBox {
 			left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
 			outline(dst, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), impactColor)
