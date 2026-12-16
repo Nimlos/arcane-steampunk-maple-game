@@ -6,33 +6,23 @@ local c=s:cel('terrain',1)
 s:tag('Static',1,1)
 s:duration(1,1000)
 local function hash(x,y) return (x*37+y*71+x*y*3)%97 end
--- Shared irregular stone tile, lit on the upper left. Tiles are assembled
--- here because the scene renderer consumes a complete surface, not an atlas.
-local function stone(x,y,w,h,seed)
- local cut=2+seed%3
- local tone=seed%4==0 and 'iron_d' or 'pants'
- c:poly({{x+cut,y},{x+w-4,y},{x+w-1,y+3},{x+w-2,y+h-4},
-  {x+w-5,y+h-1},{x+2,y+h-2},{x,y+5}},tone)
- c:poly({{x+2,y+5},{x+cut,y+1},{x+w-5,y+1},{x+w-9,y+3},
-  {x+7,y+4},{x+3,y+h-8}},seed%3==0 and 'iron_d' or 'pants_l')
- c:path({{x+3,y+h-3},{x+w-5,y+h-2},{x+w-2,y+h-5}},'pants_d',false)
- if seed%3==0 then
-  c:path({{x+w-9,y+4},{x+w-12,y+8},{x+w-10,y+11}},'pants_d',false)
- end
- if seed%4==0 then c:line(x+cut+1,y+1,x+cut+5,y+1,'iron') end
-end
 local function root(x,y,length,side)
  local path=curves.cubic({x,y},{x-3,y+10},{x+side*12,y+length-8},{x+side*16,y+length},24)
  c:path(path,'leather_d',false)
  c:path(curves.cubic({x-1,y},{x-4,y+10},{x+side*12-1,y+length-8},{x+side*16-1,y+length},24),'leather_l',false)
- c:path({{x+side*3,y+12},{x-side*6,y+20},{x-side*9,y+28}},'brass_d',false)
+  c:path({{x+side*3,y+12},{x-side*6,y+20},{x-side*(9+length%13),y+28+length%9}},'leather_l',false)
  c:path({{x+side*10,y+length-12},{x+side*19,y+length-11},{x+side*24,y+length-6}},'leather',false)
+ c:path({{x-side*6,y+20},{x-side*14,y+23},{x-side*19,y+33}},'leather_l',false)
+ c:path({{x+side*12,y+length-8},{x+side*6,y+length+1},{x+side*8,y+length+8}},'leather',false)
+ c:path({{x+side*19,y+length-11},{x+side*23,y+length-19},{x+side*30,y+length-23}},'leather_l',false)
 end
 local function rim(x,y,w,depth)
- c:fill(x,y,w,1,'brass_l')
- c:fill(x,y+1,w,3,'brass')
- c:fill(x,y+4,w,3,'brass_d')
- c:line(x,y+7,x+w-1,y+7,'outline')
+ for u=x,x+w-1 do
+  local n=hash(math.floor(u/3),y)
+  local drop=2+n%6
+  c:line(u,y,u,y+drop,'brass_d')
+  c:line(u,y,u,y+math.max(0,drop-3),n%3==0 and 'brass' or 'brass_l')
+ end
  for u=x+2,x+w-4,5 do
   local n=hash(u,y)
   c:line(u,y+1,u+2,y+1,n%3==0 and 'linen_l' or 'brass_l')
@@ -42,35 +32,73 @@ local function rim(x,y,w,depth)
   end
  end
  -- Small attached moss fans hang into the face; never above the collision top.
- for u=x+9,x+w-12,31 do
+ local u=x+9
+ while u<x+w-6 do
   local n=hash(u,y)
-  local drop=math.min(depth-3,8+n%9)
+  local drop=math.min(depth-3,8+n%20)
+  c:poly({{u-4,y+3},{u+5,y+2},{u+3,y+drop-4},{u,y+drop},{u-2,y+9}},'brass_d')
   c:path({{u,y+5},{u+2,y+drop},{u-1,y+drop+1}},'brass_d',false)
   for j=7,drop-1,3 do
    c:line(u,j+y,u-3,j+y-1,'brass')
    c:line(u+1,j+y+1,u+4,j+y,'brass_d')
   end
+  u=u+12+n%23
+ end
+end
+-- Jittered Voronoi fractures replace horizontal masonry courses.
+local function rockfield(x,y,w,h)
+ local seeds={}
+ for v=y-16,y+h+24,22 do
+  for u=x-20,x+w+24,26 do
+   seeds[#seeds+1]={u+hash(u+13,v)%23,v+hash(u,v)%21,hash(u,v)}
+  end
+ end
+ for i,a in ipairs(seeds) do
+  local poly={{a[1]-45,a[2]-40},{a[1]+45,a[2]-40},{a[1]+45,a[2]+40},{a[1]-45,a[2]+40}}
+  for j,b in ipairs(seeds) do
+   local dx,dy=b[1]-a[1],b[2]-a[2]
+   if i~=j and dx*dx+dy*dy<7500 then
+    local limit=(b[1]^2+b[2]^2-a[1]^2-a[2]^2)/2
+    local out={}
+    for k,q in ipairs(poly) do
+     local r=poly[k%#poly+1]
+     local dq=q[1]*dx+q[2]*dy-limit
+     local dr=r[1]*dx+r[2]*dy-limit
+     if dq<=0 then out[#out+1]=q end
+     if (dq<=0)~=(dr<=0) then
+      local t=dq/(dq-dr)
+      out[#out+1]={q[1]+t*(r[1]-q[1]),q[2]+t*(r[2]-q[2])}
+     end
+    end
+    poly=out
+   end
+  end
+  local points={}
+  for _,q in ipairs(poly) do
+   points[#points+1]={math.floor(a[1]+(q[1]-a[1])*0.9),math.floor(a[2]+(q[2]-a[2])*0.9)}
+  end
+  if #points>=3 then
+   c:poly(points,a[3]%3==0 and 'iron_d' or 'pants')
+   for k,q in ipairs(points) do
+    local r=points[k%#points+1]
+    local mx,my=(q[1]+r[1])/2,(q[2]+r[2])/2
+    if my<a[2]-3 and mx<a[1]+5 then
+     c:poly({q,r,{math.floor(mx+(a[1]-mx)*0.60),math.floor(my+(a[2]-my)*0.60)}},a[3]%4==0 and 'iron' or 'pants_l')
+    elseif my>a[2]+4 then c:line(q[1],q[2],r[1],r[2],'pants_d') end
+   end
+  end
  end
 end
 local function surface(x,y,w,h,grassy)
  c:fill(x,y,w,h,'outline')
- -- Staggered widths avoid a repeated rectangular brick pattern.
- local row=0
- local v=y+1
- while v<y+h do
-  local rh=({17,24,18,23})[row%4+1]
-  local u=x-((row%2)*13)
-  while u<x+w do
-   local n=hash(u,v)
-   local tw=23+n%17
-   stone(u,v,tw,rh-1,n)
-   u=u+tw
-  end
-  row=row+1
-  v=v+rh
- end
+ rockfield(x,y,w,h)
  if h>=64 and grassy then
-  for u=x+38,x+w-35,91 do root(u,y+5,35+hash(u,y)%24,hash(u,y)%2==0 and 1 or -1) end
+  local u=x+43
+  while u<x+w-30 do
+   local n=hash(u,y)
+   root(u,y+3,25+n%35,n%2==0 and 1 or -1)
+   u=u+49+n%45
+  end
  end
  if grassy then rim(x,y,w,h) end
  -- Clip procedural tile overhangs to this rectangle before assembling.
