@@ -4,7 +4,7 @@
 
 **First playable outcome** — In the real menu, reduce all three players’ skill effects to zero. Identify the unchanged landing zone on the illustrated ground, tell whether the draft has been applied and recover the last applied values. Do this comfortably on a handheld using only the controller.
 
-[Proposed issue bodies](proposed-issues.md) · [Candidate and review checklist](review-checklist.md) · [Visual comparison](review.html) · [Palette B](palette-v1.html)
+[Implementation handoff](implementation-handoff.md) · [Proposed issue bodies](proposed-issues.md) · [Candidate and review checklist](review-checklist.md) · [Visual comparison](review.html) · [Palette B](palette-v1.html)
 
 ## Owner approval · 16 December 2026
 

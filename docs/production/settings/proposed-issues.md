@@ -10,11 +10,11 @@ All artist drafts also include this requirement.
 
 > Deliver one original deterministic asset with editable Pixelaite source, regenerated PNG and README under docs/art/studies/settings-01-<asset>/ using the basename below. Document rights, palette, native bounds, frame rectangles, pivots, timing, safe insets and hashes as applicable. Verify regeneration, permitted source colours, transparency and the stated 1× comparison. Keep reference images out of runtime. No code integration or shared README edits.
 
-Target names below are proposed reservations only. Art Direction must confirm approved inputs, dimensions and registered names before filing. The separate issues for assembly use code to render a live menu with moving layers. This proof has no hunting-ground compositor assignment.
+S06–S10 share one proposed native reference to preserve their spatial relationship. Use the [implementation handoff](implementation-handoff.md) for staging evidence. Require registration before filing. F01 remains conditional. The separate issues for assembly use code to render a live menu with moving layers. This proof has no hunting-ground compositor assignment.
 
 ## S01 · Settings — Restore the applied draft baseline
 
-**implementer:coder** · Requires no issue · Hold for #119 source reconciliation.
+**implementer:coder** · Requires no issue · Use the [portable #119 vectors](implementation-handoff.md).
 
 Port the useful #119 model and fixture cases into an isolated Settings package on main. Keep the existing menu dispatch untouched.
 
@@ -39,11 +39,11 @@ Exclude device polling, final Nintendo glyph certification and edits to shared m
 
 ## S03 · Settings — Package Liberation Serif Bold and native metrics
 
-**implementer:coder** · Requires no issue · Hold for pinned binary, rights and dependency check.
+**implementer:coder** · Requires no issue · Include all four indirect requirements in the dependency decision.
 
 Embed the Technical 1 font in internal/uiparts/fonts with reproducible run measurement and rendering samples.
 
-**Dependency decision** — Liberation Serif Bold from fonts-liberation 1:2.1.5-3build1, OFL 1.1. Use existing Ebitengine v2.10.6 text/v2. Verify required module changes against its graph before filing, including go-text/typesetting v0.3.5, x/image v0.45.0 and x/text v0.41.0. Return any additional dependency for review.
+**Dependency decision** — Liberation Serif Bold from fonts-liberation 1:2.1.5-3build1, OFL 1.1. Use existing Ebitengine v2.10.6 text/v2. The offline probe resolved go-text/typesetting v0.3.5, srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef, x/image v0.45.0 and x/text v0.41.0. See [verified inputs](implementation-handoff.md). Return any additional dependency for review.
 
 - [ ] Match the recorded SHA-256, include full licence and copyright in distribution, pin module sums and verify offline rendering without host fonts.
 - [ ] Compare 12 and 11.5 px at one baseline with actual ink bounds, accents, descenders, percentages, missing glyph reporting, all tabs and ZR keycap fit.
@@ -79,7 +79,7 @@ Exclude adopting a lossy mapping, skin tint, editing the shared atlas and commis
 
 **implementer:artist** · Requires no issue · Asset and basename plate.
 
-Visual target: settings-01-plate-v1
+Visual target: settings-01-interface-v1
 
 Paint the world-palette environment behind all lanes.
 
@@ -92,7 +92,7 @@ Exclude actors, player light, warnings, text, baked HUD and camera motion.
 
 **implementer:artist** · Requires no issue · Asset and basename wave.
 
-Visual target: settings-01-wave-v1
+Visual target: settings-01-interface-v1
 
 Draw one tintable attack gesture aligned with the approved existing pose contract.
 
@@ -105,9 +105,9 @@ Exclude the independent orbit, actors and danger.
 
 **implementer:artist** · Requires no issue · Asset and basename orbit.
 
-Visual target: settings-01-orbit-v1
+Visual target: settings-01-interface-v1
 
-Supply a reusable transparent tint mask for the orbit. Proposed frame 64 × 72 centred at (32,36), subject to target registration.
+Supply a reusable transparent tint mask for the orbit. Use 64 × 72 frames centred at (32,36). Pack twelve frames left to right in a 768 × 72 strip.
 
 - [ ] Supply masks for integer horizontal radii 15–26, vertical radius five greater, with eight glints and a 600 ms growth guide.
 - [ ] Inspect both extremes at 1× with approved gold, mint and lilac role tints. Verify transparent padding and no clipped glints.
@@ -118,7 +118,7 @@ Exclude baked lane colours, wave frames and runtime animation.
 
 **implementer:artist** · Requires no issue · Asset and basename warning.
 
-Visual target: settings-01-warning-v1
+Visual target: settings-01-interface-v1
 
 Deliver one registered danger graphic in a transparent 246 × 122 local canvas for direct overlay.
 
@@ -131,9 +131,9 @@ Exclude pulses, skill effects, people and background pixels.
 
 **implementer:artist** · Requires no issue · Asset and basename trim.
 
-Visual target: settings-01-trim-v1
+Visual target: settings-01-interface-v1
 
-Supply one native trim atlas for the cabinet skin. Proposed 256 × 128 sheet with top-left slice origins. Confirm packing and slice map with Art before filing.
+Supply one native trim atlas for the cabinet skin. Use a transparent 256 × 128 sheet with top-left slice origins. Reserve y 0–31 for the four fixed corners and tileable rules, 32–63 for stars, diamonds, separators and keycap edges, 64–95 for the paired shoulder mounts and 96–127 for the footer ends and repeating centre. Record exact non-overlapping slice rectangles for the S11 packer.
 
 - [ ] Show fixed 11 px outer and 9 px inner corners with 3 px inset, 1 px rules, 7 px diamonds, small stationary stars, shoulder mounts, separators, keycap edges and separately lit footer curls.
 - [ ] Provide transparent interiors, tile boundaries and safe insets. At 1× demonstrate joins at 129/214/279 widths and correct upper-left highlights at both ends.
