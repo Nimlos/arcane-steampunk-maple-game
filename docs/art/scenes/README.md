@@ -99,3 +99,74 @@ The sunset, hills and flat platform are a temporary fixed guide. Open
 regenerate `sunset.png`. The canopy, platform and guide each span one screen.
 Panning exposes their edges. Production scrolling needs wider artwork and
 map anchors. The parallax values are exploratory.
+
+## Engine study: Meridian Gateway in Ebitengine
+
+`cmd/game` renders the same `scene.json` in an isolated view. Press **4** to
+open it and **1**, **2** or **3** to return to the rooms. Nothing in the study
+reads or changes the world, and it changes no scene, art or collision. The
+layout logic is `internal/scenestudy`, which never imports Ebitengine. The
+PNGs and the scene are embedded by `docs/art/embed.go`.
+
+| Key | Action |
+|---|---|
+| Left / Right, d-pad, stick | Pan the camera 2 px per tick, clamped to ±64 |
+| V | Cycle the view: whole scene 1×, crop 2×, reference, split |
+| T | Show frame time and allocations |
+
+### Mapping 336×189 onto 640×360
+
+The scene is 336×189 and 640/336 is 1.905, so no whole-number scale fills the
+picture: 2× would need 672×378. The study never stretches. It offers two
+mappings, both drawn with nearest-neighbour sampling:
+
+| View | Scale | Scene pixels shown | Placement in 640×360 |
+|---|---|---|---|
+| Whole (default) | 1× | all 336×189 | x152–487, y85–273, centred on a border |
+| Crop | 2× | x8–327, y4–183 (320×180) | fills the picture; 16 columns and 9 rows are off screen |
+
+Scene pixel (x, y) lands at `dst + (x − src) × scale`. A larger display gets
+the largest whole scale that fits in Whole (672×378 gives 2× with no crop).
+The Reference view resamples the approved
+[meridian-sunset-v2](../targets/meridian-sunset-v2.png) (1671×941) to 336×189
+by box averaging and places it exactly as Whole does, so flipping V compares
+frames pixel for pixel. Split shows the reference left of the gold divider
+and the live scene right of it.
+
+### What the study checks
+
+Scene time is `floor(tick × 1000 / 60)` ms, so every frame is repeatable.
+Parallax is `round(camera × percent / 100)`, halves rounding up, as the
+offline renderer does. Tests in `internal/scenestudy` cover:
+
+- pan in both directions and the ±64 clamp;
+- the shift of each layer at both limits (skyline 16 px, koi 22 px, station 64 px);
+- anchors: platform floor, trunk ground and carriage rail at y148, and the
+  station layers keeping their spacing at any camera;
+- occlusion: draw order, and the koi never showing through an opaque canopy pixel;
+- loops: the koi repeats every 216 ticks (3.6 s), its crossing after 2880
+  ticks (48 s), swim and crossing together after 8640 ticks; the trunk
+  repeats after 768 ticks (five 2.56 s loops); the koi wraps only once it is
+  fully off screen.
+
+### Performance
+
+Placing the layers for a tick, with the camera step, takes about 40 ns and
+makes no allocations (`go test -bench . -benchmem ./internal/scenestudy`;
+`TestPlaceAndStepDoNotAllocate` enforces zero). The CPU reference
+compositor used by tests takes about 2.4 ms and 19 allocations; the game
+draws with the GPU instead. Press **T** in the study for frame time and
+allocations of the real draw (composition and presentation, without the
+text overlay) averaged over the last 120 frames. The factory sandbox has no
+GPU, so the on-device figures are the values the `study-stats` snapshot
+shows; this README does not quote any.
+
+### Findings
+
+- The temporary sunset guide, canopy and platform each span exactly one
+  screen, so panning exposes their edges. A real scroll needs wider art.
+- Only the skyline has margin for parallax (16 px each side covers its 25%
+  share of ±64). The koi is an animated crossing, so its 35% shift only moves
+  its entry point. The values stay exploratory.
+- The 65% koi is resampled once at load, so its drawing costs the same as a
+  full-size sprite.

@@ -1,6 +1,6 @@
 {
-  "card": 76,
-  "criterion": "Check camera limits and small-map centering against the new world height. Test full and nearly empty bars, long HP values, screen edges and an empty encounter. Nothing in the world spills into the strip.",
+  "card": 140,
+  "criterion": "Check camera limits and small-map centering against the new world height. Test full and nearly empty bars, long HP values, screen edges and an empty encounter. Nothing in the world spills into the strip. | #140: Compare reference frames at 336\u00d7189 and show a documented mapping onto 640\u00d7360. Avoid stretching the study to fit. Pan in both directions. Check occlusion, anchors, parallax and animation loops on repeatable ticks. Record frame time and allocations.",
   "screen": [
     640,
     360
@@ -44,6 +44,174 @@
     },
     {
       "snapshot": "left-edge-landed"
+    },
+    {
+      "press": "key:Digit4"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit4"
+    },
+    {
+      "advance": 59
+    },
+    {
+      "snapshot": "study-cam0-whole"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "snapshot": "study-cam0-crop2x"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "snapshot": "study-reference"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "snapshot": "study-split"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 32
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "study-pan-right-whole"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "snapshot": "study-pan-right-crop"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 64
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "study-pan-left-crop"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "snapshot": "study-pan-left-whole"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 32
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "study-loop-a"
+    },
+    {
+      "advance": 216
+    },
+    {
+      "snapshot": "study-loop-b"
+    },
+    {
+      "press": "key:T"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:T"
+    },
+    {
+      "advance": 130
+    },
+    {
+      "snapshot": "study-stats"
     }
   ]
 }

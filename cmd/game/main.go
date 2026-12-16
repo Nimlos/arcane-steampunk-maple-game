@@ -40,6 +40,9 @@
 // progress: a square that fills at level 1, an XP bar toward level 1, and one
 // small square per unspent skill point and attribute point.
 //
+// 4 opens the Meridian Gateway scene study, an isolated view that pans a
+// layered scene with parallax. See scenestudy.go.
+//
 // Tab or Back opens the menu study. While open, LB and RB move between
 // tabs and the current room stays paused.
 package main
@@ -164,6 +167,7 @@ type game struct {
 	session    *playtest.Session
 	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
+	study      studyScreen
 }
 
 func (g *game) Update() error {
@@ -172,6 +176,9 @@ func (g *game) Update() error {
 	// including opening and closing, before checking for room switches.
 	c, play := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs))
 	if !play {
+		return nil
+	}
+	if g.study.update(c.Move) {
 		return nil
 	}
 	room := g.roomInput()
@@ -239,6 +246,10 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 func (g *game) Draw(screen *ebiten.Image) {
 	if g.gate.Menu.Open {
 		drawMenu(screen, g.gate.Menu)
+		return
+	}
+	if g.study.open {
+		g.study.draw(screen)
 		return
 	}
 	w := g.session.World()
