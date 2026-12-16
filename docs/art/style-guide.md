@@ -96,11 +96,40 @@ Canvas sizes per kind live in `assets/kinds.json`. The art lint checks them.
 
 ## The palette
 
-Every colour lives in `assets/palette.lua`, in named ramps. Sprites load it with
+Every world colour lives in `assets/palette.lua`, in named ramps. Sprites load it with
 `require("palette")`, and the art lint rejects any colour outside it.
 
 The palette is seeded from spike 1. The verdigris, rust, and corrupted rune ramps are
 added in the first art direction session.
+
+### Settings 01 UI palette B
+
+Owner approved 16 December 2026 for the [Settings 01 proof](../production/settings/production-plan.md).
+This table is the authoritative source for the generated Settings role table.
+Keep the keys stable and preserve exact sRGB bytes. Use these solids only for
+Settings surfaces, labels, player skill identifiers and preview warnings.
+Gradients, tinting, coverage and alpha are derived rendering operations.
+The preview environment and travellers use the world palette above.
+Keep all 16 UI roles out of world sprite validation and shared combat art.
+
+| Key | Role | sRGB |
+|---|---|---|
+| `top` | Enamel top | `#2C1E40` |
+| `mid` | Enamel middle | `#171530` |
+| `base` | Enamel foot | `#0E0E24` |
+| `field` | Recess | `#101029` |
+| `shade` | Brass shadow | `#835739` |
+| `light` | Brass edge | `#F1AE4E` |
+| `focus` | Focus fill | `#49304B` |
+| `gold` | Focus and You | `#FFDA87` |
+| `text` | Ivory | `#FFF1D2` |
+| `muted` | Supporting copy | `#CCBEDF` |
+| `mint` | Party and Applied | `#84E7D0` |
+| `lilac` | Others | `#DFAFFF` |
+| `red` | Warning ground | `#A01935` |
+| `rim` | Warning rim | `#FFCB81` |
+| `badge` | Warning badge | `#9B192A` |
+| `mark` | Warning symbol | `#FFF3B7` |
 
 ## Golden set
 
