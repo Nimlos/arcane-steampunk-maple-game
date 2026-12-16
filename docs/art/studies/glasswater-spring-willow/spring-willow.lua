@@ -13,12 +13,12 @@ local wood=s:cel('branching-trunk',1)
 local leaf=s:cel('sunlit-leaves',1)
 local root=s:cel('violet-root-veins',1)
 local strands={
- {9,20,45,-4},{16,12,53,-5},{23,9,38,-3},{30,5,49,-6},
- {38,4,36,-4},{46,5,56,-7},{54,8,35,-2},{62,4,46,-4},
- {70,3,33,1},{77,5,49,-3},{85,7,30,3},{93,7,40,4},
- {101,9,36,5},{109,13,48,4},{118,18,36,5},{128,24,46,3},
- {135,29,30,2},{35,21,49,-8},{58,24,44,-4},{82,26,38,1},
- {105,30,40,5},{121,34,43,3}}
+ {9,20,45,-4},{16,12,53,-5},{23,9,24,-3},{30,5,15,-3},
+ {38,4,13,-2},{46,5,13,-4},{54,8,26,-2},{62,4,12,-2},
+ {70,3,10,1},{77,5,25,-1},{85,7,17,3},{96,7,26,2},
+ {105,11,11,3},{114,16,24,4},{123,22,44,3},{133,29,30,2},
+ {35,29,40,-8},{49,29,29,-5},{65,37,29,-3},{108,34,36,4},
+ {121,34,43,3}}
 local function curtain(c,v,i,rear)
  local x,y,len,bend=table.unpack(v)
  c:path(curves.cubic({x,y},{x+bend,y+len*.28},{x+bend-2,y+len*.78},{x+bend,y+len},32),'brass_d',false)
@@ -28,7 +28,7 @@ local function curtain(c,v,i,rear)
   local cy=y+j*6+2+((i+j*2)%3-1)
   local side=((j+i)%2==0) and -1 or 1
   local shade=rear and 'brass_d' or ((i+j)%3==0 and 'brass' or 'brass_l')
-  local reach=((i+j)%3==0) and 2 or 3
+  local reach=((i+j)%3==0) and 3 or 2
   c:poly({{cx,cy},{cx+side*reach,cy-2},{cx+side*reach,cy+2},{cx+side,cy+6}},shade)
   c:line(cx+side,cy+1,cx+side,cy+4,rear and 'leather' or 'brass')
   if not rear and (i+j)%4==0 then c:px(cx+side*3,cy-1,'linen_l') end
@@ -42,8 +42,11 @@ wood:path({{85,106},{87,96},{85,81},{81,68}},'leather_l',false)
 wood:path({{79,47},{70,37},{60,32},{49,29}},'leather_l',false)
 wood:path({{77,29},{70,21},{67,17}},'leather_l',false)
 wood:path({{91,44},{101,35},{110,32}},'leather',false)
-curve(wood,{68,29},{54,12},{28,12},{12,24},'leather_d',3)
-curve(wood,{81,36},{88,16},{113,14},{133,29},'leather_d',3)
+-- Connected dark boughs remain visible between irregular leaf curtains.
+curve(wood,{68,29},{54,12},{28,12},{12,24},'outline',4)
+curve(wood,{68,28},{54,11},{28,11},{12,23},'leather_d',2)
+curve(wood,{81,36},{88,16},{113,14},{133,29},'outline',4)
+curve(wood,{81,35},{88,15},{113,13},{133,28},'leather_d',2)
 curve(wood,{73,25},{79,9},{86,8},{96,9},'leather_d',2)
 curve(wood,{36,23},{34,16},{38,8},{44,5},'leather',2)
 for i,v in ipairs(strands) do curtain(leaf,v,i,false) end
