@@ -5,6 +5,7 @@ package settings
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // Kind is how a row is edited.
@@ -195,7 +196,7 @@ func (m *Model) Dirty() bool {
 // DirtyCategory reports whether any row of one category differs.
 func (m *Model) DirtyCategory(catID string) bool {
 	for i, r := range m.rows {
-		if r.ID[:len(catID)+1] == catID+"." && m.draft[i] != m.baseline[i] {
+		if strings.HasPrefix(r.ID, catID+".") && m.draft[i] != m.baseline[i] {
 			return true
 		}
 	}

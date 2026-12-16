@@ -167,3 +167,22 @@ func TestSliderClampAndUnknownRow(t *testing.T) {
 		t.Fatal("unknown row")
 	}
 }
+
+func TestDirtyCategoryEveryCategoryAndUnknown(t *testing.T) {
+	m := New()
+	for _, c := range m.Categories() {
+		if m.DirtyCategory(c.ID) {
+			t.Fatalf("%s dirty on a clean model", c.ID)
+		}
+	}
+	if m.DirtyCategory("nope") || m.DirtyCategory("") {
+		t.Fatal("unknown category must be clean")
+	}
+	step(t, m, self, -1, 1)
+	for _, c := range m.Categories() {
+		_ = m.DirtyCategory(c.ID)
+	}
+	if !m.DirtyCategory("interface") || m.DirtyCategory("accessibility") || m.DirtyCategory("controls") {
+		t.Fatal("only interface should be dirty")
+	}
+}
