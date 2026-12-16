@@ -17,6 +17,16 @@ For status reports, lead with the milestone outlook, current blocker, and next d
 
 ## Hand off to a department lead
 
-When the owner has agreed on a direction that needs further refinement, turn it into a GitHub issue. Capture the goal and why it matters, the decisions already made, scope and constraints, and the questions the lead should resolve. Name the recommended Tier 2 skill and link the relevant project documents.
+Pass a repository brief and a suggested skill invocation to the next lead.
+Keep open questions, constraints and approved decisions in the brief. Follow
+[studio production](../../../docs/production/README.md) for hunting grounds.
+Do not create a GitHub assignment for a design conversation.
 
-In Arcane Steampunk, use $file-card to file the issue in Backlog. Give the owner the issue URL and the suggested invocation, such as `$game-designer #42`, for their next session. The owner starts that session and controls the move to Ready after refinement.
+## Track production
+
+For `$producer ground <ground>` and when briefing on an active ground, follow
+the production guide. Refresh the epic checklist from the studio record and
+live linked issues, flag differences and recommend the next executable batch
+and the next studio decision separately. Keep the tracking epic, legacy reviews
+and design conversations out of the Ready recommendations. Preserve the owner's
+approval record. Never infer visual acceptance from a merged compositor PR.

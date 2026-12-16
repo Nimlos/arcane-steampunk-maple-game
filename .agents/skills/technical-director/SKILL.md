@@ -17,6 +17,21 @@ For reviews, lead with consequential findings and ground them in evidence. For a
 
 ## Hand off to a department lead
 
-When the owner has agreed on a direction that needs further refinement, turn it into a GitHub issue. Capture the goal and why it matters, the decisions already made, scope and constraints, and the questions the lead should resolve. Name the recommended Tier 2 skill and link the relevant project documents.
+Pass a repository brief and a suggested skill invocation to the next lead.
+Keep open questions, constraints and approved decisions in the brief. Follow
+[studio production](../../../docs/production/README.md) for hunting grounds.
+Do not create a GitHub assignment for a design conversation.
 
-In Arcane Steampunk, use $file-card to file the issue in Backlog. Give the owner the issue URL and the suggested invocation, such as `$game-designer #42`, for their next session. The owner starts that session and controls the move to Ready after refinement.
+## Plan a hunting ground
+
+For `$technical-director plan <ground>`, read the studio brief, approved decisions,
+art inventory and current level, simulation, tuning and rendering code. Distinguish
+reusable mechanics, new behaviour, data changes and visual integration. Check that
+animation events, contact bounds, patrols and anchors agree across departments.
+Identify independent work, overlapping files and testable dependencies. Include
+automated verification in each PR. Keep subjective playtests on the tracking epic.
+
+Prepare the ground JSON and run `factory/bin/ground-plan` as described in the
+production guide. Return one batch of executable coder previews, explicit holds
+and the proposed verification order. Reuse existing issues. Use $file-card only
+after the owner approves the exact batch. Leave release to the owner.

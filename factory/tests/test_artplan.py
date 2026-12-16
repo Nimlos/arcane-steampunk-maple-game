@@ -44,6 +44,21 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "share a study folder"):
             self.build()
 
+    def test_new_ground_reviews_on_epic_without_human_issue(self):
+        del self.plan["review"]
+        self.plan["review_checks"] = ["Check <bridge> clearance"]
+        plan = self.build()
+        self.assertEqual([c["label"] for c in plan["cards"]],
+                         ["implementer:artist", "implementer:compositor"])
+        self.assertIn("Check <bridge> clearance", plan["epic_checks"])
+        stamp = artplan.render(plan, self.root, self.root)
+        self.assertIn("Check &lt;bridge&gt;", (self.root / "review.html").read_text())
+        self.plan["review_checks"] = ["Check new view"]
+        self.assertNotEqual(stamp, artplan.fingerprint(self.build()))
+        self.plan["review_blockers"] = [143]
+        with self.assertRaisesRegex(ValueError, "existing review"):
+            self.build()
+
     def test_graph_keeps_existing_cards_and_paths(self):
         plan = self.build()
         artist, compositor, review = plan["cards"]
