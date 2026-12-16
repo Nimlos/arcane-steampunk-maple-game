@@ -4,7 +4,7 @@
  *
  * Source of truth for the factory: docs/superpowers/specs/2026-11-27-factory-roles-design.md
  * and docs/superpowers/specs/2026-11-30-game-direction-design.md. When they change, change
- * this file too.
+ * this file too. Hunting ground workflow: docs/production/README.md and docs/art/plans/README.md.
  *
  * Tags:
  *   Planned  designed, not built yet (dashed border)
@@ -21,7 +21,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
 
         group "GitHub" {
             githubRepo = softwareSystem "GitHub repository" "Nimlos/arcane-steampunk-maple-game: issues, main, factory/<issue>-<slug> branches, and pull requests." "External"
-            projectBoard = softwareSystem "Project board" "Project 1. Status: Backlog, Ready, In progress, Merging, Needs human, Done. Fields: Step, Round, Priority, Size. The single source of truth for where work stands." "External"
+            projectBoard = softwareSystem "Project board" "Project 1. Status: Backlog, Ready, In progress, Merging, Needs human, Done. Fields: Step, Round, Priority, Size. Tracks factory execution. Studio decisions live in versioned briefs." "External"
         }
 
         group "Agent runtimes" {
@@ -36,18 +36,24 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
 
             group "Direction: the owner's session" {
                 gameDirection = container "Game director" "Owns docs/vision.md, the game flow rules, and docs/design/ with the owner. Proposes with reasons; the owner decides." "Skill: /game-direction" "Skill"
-                artDirection = container "Art director" "Owns the art lock with the owner: style guide, palette, skeleton, golden set, and concept sheets. Briefs new art." "Skill: /art-direction" "Skill"
+                artDirection = container "Art director" "Owns the art lock with the owner: style guide, palette, skeleton, golden set, and concept sheets. Prepares the artist and compositor batch with factory/bin/art-plan." "Skills: art-director, art-direction" "Skill"
                 artSkills = container "Art skills" "sprite, character-design, background-generator, and foreground-generator. Draw art with pixelaite's render and critique loop." "Skills" "Skill"
                 fileCard = container "File card" "Writes an issue with a summary, a design link, and acceptance criteria, then adds it to Backlog as the owner. One implementer per card." "Skill: file-card" "Skill"
-                po = container "PO" "Turns the owner's goals into one-implementer issues with blocked-by links. Replaces the legacy intake and spec-writer." "Skill" "Skill,Planned"
+                creative = container "Creative Director" "Develops the hunting ground concept, landmarks and creature sheets with the owner." "Skill: creative-director" "Skill"
+                gameplay = container "Game Designer" "Defines encounters, combat rules, rewards and playtest expectations." "Skill: game-designer" "Skill"
+                layout = container "Level Designer" "Defines traversal, geometry, camera stops, patrol bounds, spawns and exits." "Skill: level-designer" "Skill"
+                technical = container "Technical Director" "Checks existing systems, splits executable coder work and previews dependencies with factory/bin/ground-plan. Holds open questions and unapproved integration." "Skill: technical-director" "Skill"
+                producer = container "Producer" "On demand, reconciles one tracking epic per commissioned ground with the studio brief and live children. Recommends batches and the next design decision." "Skill: producer" "Skill"
+                brief = container "Hunting ground brief and plans" "docs/production/<slug>/brief.md and plan.json, linked references and the art inventory. Records open questions, decisions and approval evidence." "Markdown, JSON" "Data"
             }
 
             group "Factory control" {
-                pm = container "PM session" "One interactive session. Reads the queue, starts runs in the background, moves cards, and tells the owner what needs them. Never writes code and never touches GitHub directly." "Skill: /pm, started by factory/bin/pm" "Agent"
+                pm = container "PM session" "Explains queue status and records the owner's explicit feedback through board commands." "Skill: pm, factory/bin/pm" "Agent"
+                coordinator = container "Coordinator" "Watches the board, schedules eligible work within capacity, and handles retries, stops and merges." "Python: make factory up"
 
                 scripts = container "Factory scripts" "board, run, and gate. The only holders of the factory GitHub login. They enforce the trust rules in code, whatever model runs a step." "Python: factory/bin, factory/lib/factorykit" {
-                    boardCmd = component "board" "The board's only writer. Checks the evidence for every move and prints the PM's queue." "factorykit/board.py"
-                    rules = component "Board rules" "Pure functions: which moves are allowed and what the PM does with each card." "factorykit/rules.py"
+                    boardCmd = component "board" "Applies factory status changes. Checks the evidence for every move and prints the PM's queue." "factorykit/board.py"
+                    rules = component "Board rules" "Pure functions: which moves are allowed and which action the coordinator takes." "factorykit/rules.py"
                     loop = component "Implementer loop" "run implement: implement, gate, review, and verify, up to max_rounds. On PASS, records evidence and opens the PR." "factorykit/loop.py"
                     devops = component "DevOps pass" "run devops: syncs a Merging card's branch, gates it, and merges only the checked head." "factorykit/devops.py"
                     gate = component "Gate" "Runs the main checkout's checks.sh in a worktree, so a branch can't change the checks that judge it. Fails any diff that touches forbidden_paths." "factory/bin/gate"
@@ -80,7 +86,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
                 artLock = container "Art lock" "docs/art/style-guide.md, assets/palette.lua, skeleton.lua, kinds.json, golden/, and concept/. Changes only through /art-direction, with the owner." "Lua, JSON, PNG" "Data"
                 assets = container "Assets" "assets/sprites/ and assets/gear/: sprite.lua, asset.json, and the committed render.png." "Lua, PNG" "Data"
                 artRunner = container "Art runner" "tools/art/art.py: render, lint, preview sheets, and watercolor concept sheets. gallery.py exports the offline gallery; gallery_check.py plays it in Chromium." "Python"
-                game = container "Game" "The side-scrolling grind RPG. Today it is spikes/, throwaway builds that each answer one question." "Go, Ebitengine"
+                game = container "Game" "The playable expedition combines simulation, map data, rendered art and animation." "Go, Ebitengine"
             }
         }
 
@@ -89,28 +95,43 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         owner -> artDirection "Decides the look with"
         owner -> artSkills "Asks for art studies from"
         owner -> projectBoard "Moves approved cards to Ready; benches or answers Needs human cards"
-        owner -> pm "Asks for status, gives feedback, and asks for releases"
+        owner -> pm "Asks for status and gives feedback"
+        owner -> creative "Develops and approves the concept with"
+        owner -> producer "Commissions a ground and reviews recommendations"
+        owner -> brief "Records decisions, visual approval and playtest evidence"
+        owner -> fileCard "Approves exact titles, briefs and dependencies"
+        owner -> game "Playtests the integrated build"
         owner -> claudeCode "Works in"
         owner -> codex "Works in"
 
         # Direction
         gameDirection -> designDocs "Writes"
-        gameDirection -> fileCard "Files design cards with"
+        gameDirection -> fileCard "Submits approved standalone implementation work"
         artDirection -> artLock "Writes"
         artDirection -> artSkills "Draws golden and concept art with"
         artDirection -> fileCard "Files art cards with"
         artSkills -> artLock "Follows"
         artSkills -> assets "Writes"
         artSkills -> artRunner "Renders and lints with"
-        po -> designDocs "Reads"
-        po -> fileCard "Files cards with"
+        creative -> brief "Saves the concept and references"
+        gameplay -> brief "Records mechanics and open questions"
+        layout -> brief "Records the route and placements"
+        artDirection -> brief "Plans assets and assembly"
+        technical -> brief "Checks decisions and previews gameplay and integration work"
+        technical -> fileCard "Hands off approved coder briefs"
+        producer -> brief "Checks decisions and outstanding questions"
+        producer -> githubRepo "Maintains one tracking epic with authorization and checks linked PRs"
+        producer -> projectBoard "Reads current assignments and dependencies"
+        producer -> cardFolders "Checks the latest stop note and pending feedback"
+        producer -> owner "Recommends work and surfaces decisions"
         fileCard -> githubRepo "Opens issues in, as the owner"
         fileCard -> projectBoard "Adds cards to Backlog, as the owner"
 
         # Factory control, container level. Defined before the component relationships,
         # so these descriptions are the ones the container view shows.
         pm -> claudeCode "Runs in"
-        pm -> scripts "Runs board queue and board move; starts run implement and run devops in the background"
+        pm -> scripts "Reads status and records authorized feedback"
+        coordinator -> scripts "Checks the queue and schedules eligible transitions, implementation and merges"
         scripts -> projectBoard "Checks the owner's Ready move; writes Status, Step, and Round, as the factory account"
         scripts -> githubRepo "Snapshots issues, pushes branches, and opens and merges PRs, as the factory account"
         scripts -> config "Reads"
@@ -153,9 +174,10 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         game -> ebitengine "Is built on"
 
         # Inside the factory scripts
-        pm -> boardCmd "board queue, board move"
-        pm -> loop "run implement <issue>"
-        pm -> devops "run devops <issue>"
+        pm -> boardCmd "Reads queue and summary, records feedback"
+        coordinator -> boardCmd "Evaluates the queue and applies transitions"
+        coordinator -> loop "run implement <issue>"
+        coordinator -> devops "run devops <issue>"
         boardCmd -> rules "Asks which moves are allowed"
         boardCmd -> ghClient "Reads status events and edit times; writes Status"
         boardCmd -> cardFolders "Snapshots the issue; checks the evidence for each move"
@@ -194,15 +216,22 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
                 ghOwner = infrastructureNode "Owner gh login" "The owner's own gh config. File card uses it." "gh config" "Secret"
 
                 deploymentNode "Owner's sessions" "" "Claude Code or Codex" {
+                    containerInstance creative
+                    containerInstance gameplay
+                    containerInstance layout
+                    containerInstance technical
+                    containerInstance producer
                     containerInstance gameDirection
                     containerInstance artDirection
                     containerInstance artSkills
                     fileCardInstance = containerInstance fileCard
                 }
-                deploymentNode "PM session" "Permission rules allow board and run; deny gh and git push." "Claude Code, factory/runtime/claude-pm.json" {
+                deploymentNode "PM session" "Restricted to board status and feedback commands." "Claude Code, factory/runtime/claude-pm.json" {
                     containerInstance pm
                 }
                 deploymentNode "Main checkout" "" "git" {
+                    containerInstance coordinator
+                    containerInstance brief
                     scriptsInstance = containerInstance scripts
                     containerInstance config
                     containerInstance cardFolders
@@ -243,12 +272,12 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         }
 
         container studio "Factory" "The factory alone: the PM, the scripts, the workers, and their state." {
-            include pm scripts implementer reviewer verifier devopsWorker config cardFolders worktrees checks githubRepo projectBoard owner codex claudeCode artRunner artLock
+            include pm coordinator scripts implementer reviewer verifier devopsWorker config cardFolders worktrees checks githubRepo projectBoard owner codex claudeCode artRunner artLock
             autoLayout lr
         }
 
-        container studio "Direction" "How the owner's sessions turn ideas into design documents, the art lock, and cards." {
-            include owner gameDirection artDirection artSkills fileCard po designDocs artLock assets artRunner githubRepo projectBoard pixelaite
+        container studio "Direction" "Studio sessions share decisions through briefs. Directors submit approved implementation work." {
+            include owner creative gameplay layout technical producer brief gameDirection artDirection fileCard designDocs artLock githubRepo projectBoard
             autoLayout lr
         }
 
@@ -257,28 +286,90 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             autoLayout lr
         }
 
-        dynamic studio "CardLifecycle" "A card from idea to merge." {
-            owner -> gameDirection "Agrees on a system design"
-            gameDirection -> designDocs "Writes docs/design/<system>.md"
-            gameDirection -> fileCard "Files a card for it"
-            fileCard -> projectBoard "Adds the card to Backlog"
-            owner -> projectBoard "Moves the card to Ready: the trust boundary"
-            pm -> scripts "board queue finds it; board move In progress"
-            scripts -> projectBoard "Checks the owner made the Ready move and the body is unedited"
-            pm -> scripts "run implement <issue>, in the background"
+        dynamic studio "GroundPlanning" "1. Studio decisions stay in the brief. Commissioning creates or reuses one tracking epic, which never goes to Ready." {
+            owner -> creative "Agree on the player experience, habitat and creatures"
+            creative -> brief "Save the concept, approved references and open questions"
+            owner -> producer "Commit the ground to production"
+            producer -> githubRepo "Create or reuse one tracking epic with authorization"
+            {
+                artDirection -> brief "Plan assets, anchors, animation and composition"
+            }
+            {
+                gameplay -> brief "Specify encounters, damage and rewards"
+            }
+            layout -> brief "Specify routes, patrols, camera stops and exits"
+            technical -> brief "Preview coder tasks and hold unresolved decisions"
+            producer -> brief "Check readiness across both plans"
+            producer -> owner "Separate executable batches from remaining design questions"
+            autoLayout lr
+        }
+
+        dynamic studio "GroundProduction" "2. Repeat for each approved batch. Independent gameplay can run alongside art. The compositor waits for its inputs." {
+            owner -> fileCard "Approve exact proposals for filing"
+            artDirection -> fileCard "Supply one artist task per asset and a separate assembly task"
+            technical -> fileCard "Supply independently testable gameplay tasks"
+            fileCard -> githubRepo "Reuse or file one issue per PR and link real blockers"
+            fileCard -> projectBoard "Add approved assignments to Backlog"
+            producer -> projectBoard "Check existing work, blockers and capacity"
+            producer -> owner "Recommend the next batch"
+            owner -> projectBoard "Separately authorize release to Ready"
+            coordinator -> scripts "Run each eligible card through CardLifecycle"
+            scripts -> githubRepo "Merge verified work as blockers clear"
+            producer -> githubRepo "Reconcile the epic with linked issues and merged PRs on demand"
+            autoLayout lr
+        }
+
+        dynamic studio "GroundAcceptance" "3. Visual sign-off precedes integration filing. A failed review stays open for corrections and another review." {
+            producer -> githubRepo "Confirm assembly merged and locate the scene revision"
+            producer -> owner "Request a native-scale review of motion, placement and camera extremes"
+            owner -> brief "Record acceptance of the specific scene revision"
+            technical -> brief "Check current approval and preview integration and automated checks"
+            owner -> fileCard "Approve the integration brief"
+            technical -> fileCard "Submit the integration task"
+            fileCard -> projectBoard "File in Backlog with dependencies"
+            owner -> projectBoard "Release the reviewed task to Ready"
+            coordinator -> scripts "Run CardLifecycle for integration"
+            scripts -> githubRepo "Merge the verified integration PR"
+            owner -> game "Playtest the integrated route and encounters on controller"
+            owner -> brief "Record the playtest outcome and outstanding fixes"
+            producer -> githubRepo "Refresh the epic with review evidence"
+            autoLayout lr
+        }
+
+        dynamic studio "CardLifecycle" "One executable assignment from filing to merge. The coordinator handles dispatch and the PM relays feedback on stops." {
+            owner -> fileCard "Approve one implementer, deliverable and verifiable checks"
+            fileCard -> githubRepo "File the issue and link dependencies"
+            fileCard -> projectBoard "Add to Backlog"
+            owner -> projectBoard "Move the reviewed card to Ready"
+            coordinator -> scripts "Evaluate the queue"
+            scripts -> projectBoard "Check owner, edits, role, blockers and capacity before In progress"
+            coordinator -> scripts "Start implementation"
             scripts -> implementer "Round 1: builds and commits"
             scripts -> reviewer "Reviews the diff"
             scripts -> verifier "Verifies each acceptance criterion"
             scripts -> githubRepo "Pushes the branch and opens the PR"
-            pm -> scripts "board move Merging; run devops <issue>"
+            coordinator -> scripts "Move to Merging and run the DevOps pass"
             scripts -> githubRepo "Merges the checked head"
-            pm -> scripts "board move Done"
             scripts -> projectBoard "Sets Status to Done"
             autoLayout lr
         }
 
-        dynamic scripts "ImplementerLoop" "One round of run implement. CHANGES or FAIL starts another round, up to max_rounds; NEEDS-HUMAN stops the loop. A usage or rate limit stops it with WAITING, the round unfinished, until the PM resumes it." {
-            pm -> loop "run implement <issue>"
+        dynamic studio "NeedsHuman" "A factory stop on an existing card. This path shows an owner answer via the PM. A changed brief needs a fresh owner Ready move." {
+            coordinator -> scripts "Handle a worker stop"
+            scripts -> cardFolders "Save the stop reason and questions"
+            scripts -> projectBoard "Move the existing assignment to Needs human"
+            producer -> projectBoard "Check stopped work during the next briefing"
+            producer -> cardFolders "Check the latest note and whether feedback is pending"
+            producer -> brief "Look for prior decisions and missing prerequisites"
+            producer -> owner "Explain the blocker and recommend a resolution"
+            owner -> pm "Give explicit feedback for this issue"
+            pm -> scripts "Record the owner's words through board feedback"
+            coordinator -> scripts "Resume when feedback is pending and capacity allows"
+            autoLayout lr
+        }
+
+        dynamic scripts "ImplementerLoop" "One round of run implement. CHANGES or FAIL starts another round, up to max_rounds; NEEDS-HUMAN stops the loop. A usage or rate limit stops it with WAITING, the round unfinished, until the coordinator resumes it." {
+            coordinator -> loop "run implement <issue>"
             loop -> worktrees "Creates or reuses the card's worktree"
             loop -> workerLauncher "Starts the implementer"
             workerLauncher -> implementer "Builds the card and commits locally"
@@ -295,8 +386,8 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             autoLayout lr
         }
 
-        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. A usage or rate limit pauses the round, and every card on that provider, until the PM resumes it. NEEDS-HUMAN stops the run." {
-            pm -> loop "run implement <issue> after the owner moves the card to Ready"
+        dynamic scripts "ArtistLoop" "One round for implementer:artist. A failed gate, CHANGES or FAIL sends findings back to the artist. A usage or rate limit pauses the round, and every card on that provider, until the coordinator resumes it. NEEDS-HUMAN stops the run." {
+            coordinator -> loop "run implement <issue> after the owner moves the card to Ready"
             loop -> worktrees "Prepares the card worktree"
             loop -> workerLauncher "Selects artist from the label"
             workerLauncher -> codex "Attaches the selected approved concept when present, then draws and renders in a disposable copy"
@@ -315,7 +406,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         }
 
         dynamic scripts "CompositorLoop" "One round for implementer:compositor after asset approval. A separate owner review blocks game integration." {
-            pm -> loop "Starts the Ready card once the asset blockers clear"
+            coordinator -> loop "Starts the Ready card once the asset blockers clear"
             loop -> workerLauncher "Selects compositor from the label"
             workerLauncher -> codex "Supplies the original approved target, inventory and scene format"
             workerLauncher -> implementer "Imports only the assigned scene.json on DONE"
@@ -332,7 +423,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         }
 
         dynamic scripts "DevOpsPass" "One run devops pass on a Merging card. Prints MERGED, WAITING, RECHECK, or NEEDS-HUMAN." {
-            pm -> devops "run devops <issue>"
+            coordinator -> devops "run devops <issue>"
             devops -> gitFacts "Merges main in; is the patch id unchanged?"
             devops -> gate "Gates the synced head"
             devops -> workerLauncher "Only on a conflict or failure: starts a DevOps worker"
