@@ -20,8 +20,8 @@ const (
 	CellW      = 64
 	CellH      = 64
 	Columns    = 8
-	LastStrip  = 67 // the movement frames: strip frames 1..LastStrip
-	AnchorX    = 32 // foot anchor in a frame
+	LastStrip  = 155 // every strip frame: movement and combat
+	AnchorX    = 32  // foot anchor in a frame
 	AnchorY    = 56
 	TicksPerMs = 60 // ticks per 1000 ms
 )
@@ -100,7 +100,7 @@ func Pack(strip image.Image, t Timing) (*image.NRGBA, *Atlas, error) {
 	}
 	for _, tg := range t.Tags {
 		if tg.To > LastStrip {
-			continue // later tags are combat art, packed by a later card
+			continue // a tag past the packed frames
 		}
 		if tg.From < 1 || tg.From > tg.To {
 			return nil, nil, fmt.Errorf("tag %s has range %d-%d", tg.Name, tg.From, tg.To)
