@@ -1,13 +1,25 @@
 {
   "card": 76,
-  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss.",
+  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots.",
   "screen": [
     640,
     360
   ],
   "steps": [
     {
-      "advance": 30
+      "advance": 28
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
     },
     {
       "snapshot": "yard"

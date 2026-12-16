@@ -18,17 +18,20 @@ Use local workflows for specialist areas. In Arcane Steampunk, use $game-directi
 
 ## Hand off to a department lead
 
-When the owner has agreed on a direction that needs further refinement, turn it into a GitHub issue. Capture the goal and why it matters, the decisions already made, scope and constraints, and the questions the lead should resolve. Name the recommended Tier 2 skill and link the relevant project documents.
-
-In Arcane Steampunk, use $file-card to file the issue in Backlog. Give the owner the issue URL and the suggested invocation, such as `$game-designer #42`, for their next session. The owner starts that session and controls the move to Ready after refinement.
+Pass a repository brief and a suggested skill invocation to the next lead.
+Keep open questions, constraints and approved decisions in the brief. Follow
+[studio production](../../../docs/production/README.md) for hunting grounds.
+Do not create a GitHub assignment for a design conversation.
 
 ## Create a hunting ground
 
 Lead one conversation from the location concept through creature selection
 and individual monster sheets. Agree on the gameplay view with the owner
-first. Use the art director's GitHub review workflow for versioned images.
+first. Start in the studio brief. Use the existing epic for versioned images once commissioned.
 After explicit approval, register the chosen references and verify offline
-availability. Keep one epic per ground and reuse its existing issues.
+availability. At production commitment, have the Producer create or reuse one tracking epic.
+Hand gameplay and layout questions to $game-designer and $level-designer in the brief.
+Have $technical-director plan gameplay work alongside art production.
 When the owner requests production planning, continue directly with the
 $art-director hunting ground epic workflow, including parallel asset
 refinement. Bring back one complete production plan for approval before

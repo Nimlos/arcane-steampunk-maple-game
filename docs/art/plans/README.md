@@ -22,8 +22,9 @@ art. Save a version of the inventory for each review. Keep previews outside
 the checkout.
 
 Give the inventory an epic number, name, scene slug, registered environment
-target and shared view. Supply an existing human review issue in `review`
-or omit it to generate a new review. Preserve any direct links from the
+target and shared view. For [new grounds](../../production/README.md), omit `review` and
+`review_blockers`. Copy the generated `epic_checks` onto the tracking epic.
+Only supply `review` for an existing human review issue. Preserve any direct links from the
 review to numbered artist inputs in `review_blockers`. Include camera stops
 and shared placement notes as an array of lines in `assembly` so offline
 compositors see them. Carry site-specific owner checks into the final
@@ -52,8 +53,9 @@ Concept approval alone does not release work. Once the owner approves the
 complete batch for production, the director uses the file-card skill to
 file the exact plan in Backlog. Check for duplicate issues first. Preserve
 prior decisions and stop on conflicting edits. Add real GitHub dependencies.
-The compositor waits for every artist assignment. The human review waits
-for the compositor. Link game integration to the human review separately.
+The compositor waits for every artist assignment. Record the owner's visual
+review after assembly and withhold new integration cards until acceptance.
+For legacy plans retain the existing review and its integration dependencies.
 Keep existing unrelated blockers and revise the plan if they differ.
 
 For new issues save a JSON object mapping each new card key from plan.json

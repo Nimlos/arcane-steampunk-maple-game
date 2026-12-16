@@ -1,75 +1,226 @@
 {
   "card": 79,
-  "criterion": "Exercise restart during combat and during skill selection. Check the ticks before, on and after restart. A pending swing, contact or selection must not leak into the new run. Replaying identical commands after a fresh start produces the same outcome.",
-  "screen": [640, 360],
+  "criterion": "Exercise restart during combat and during skill selection. Check the ticks before, on and after restart. A pending swing, contact or selection must not leak into the new run. Replaying identical commands after a fresh start produces the same outcome. Card 142: the traveller view (V key, on from the first tick) shows no attack pose or flash in combat-restarted and after-restart.",
+  "screen": [
+    640,
+    360
+  ],
   "steps": [
-    {"advance": 30},
-    {"snapshot": "spawn"},
-    {"press": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 33},
-    {"press": "key:R"},
-    {"advance": 30},
-    {"snapshot": "combat-hold"},
-    {"advance": 29},
-    {"snapshot": "combat-before-restart"},
-    {"release": "key:ArrowRight"},
-    {"release": "key:J"},
-    {"advance": 1},
-    {"snapshot": "combat-restarted"},
-    {"release": "key:R"},
-    {"advance": 10},
-    {"snapshot": "after-restart"},
-    {"advance": 20},
-    {"press": "key:ArrowRight"},
-    {"advance": 76},
-    {"release": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 120},
-    {"release": "key:J"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 30},
-    {"release": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 141},
-    {"release": "key:J"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 5},
-    {"press": "key:Space"},
-    {"advance": 1},
-    {"release": "key:Space"},
-    {"advance": 51},
-    {"release": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 56},
-    {"advance": 1},
-    {"release": "key:J"},
-    {"advance": 1},
-    {"snapshot": "level-1"},
-    {"press": "gamepad:Start"},
-    {"advance": 1},
-    {"snapshot": "choice-open"},
-    {"advance": 39},
-    {"snapshot": "choice-hold"},
-    {"advance": 20},
-    {"snapshot": "choice-restarted"},
-    {"release": "gamepad:Start"},
-    {"advance": 30},
-    {"press": "key:ArrowRight"},
-    {"advance": 90},
-    {"press": "key:Space"},
-    {"advance": 1},
-    {"release": "key:Space"},
-    {"advance": 84},
-    {"press": "key:Space"},
-    {"advance": 1},
-    {"release": "key:Space"},
-    {"advance": 162},
-    {"snapshot": "spring-arrival"},
-    {"release": "key:ArrowRight"},
-    {"advance": 20},
-    {"snapshot": "spring-cue"}
+    {
+      "advance": 28
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "spawn"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 33
+    },
+    {
+      "press": "key:R"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "combat-hold"
+    },
+    {
+      "advance": 29
+    },
+    {
+      "snapshot": "combat-before-restart"
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "combat-restarted"
+    },
+    {
+      "release": "key:R"
+    },
+    {
+      "advance": 10
+    },
+    {
+      "snapshot": "after-restart"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 76
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 120
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 141
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 5
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 51
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 56
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "level-1"
+    },
+    {
+      "press": "gamepad:Start"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "choice-open"
+    },
+    {
+      "advance": 39
+    },
+    {
+      "snapshot": "choice-hold"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "choice-restarted"
+    },
+    {
+      "release": "gamepad:Start"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 90
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 84
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 162
+    },
+    {
+      "snapshot": "spring-arrival"
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "spring-cue"
+    }
   ]
 }

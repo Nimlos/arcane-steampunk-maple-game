@@ -1,6 +1,7 @@
 .venv/
 spikes/*/previews/
 /factory/jobs/
+/factory/producer-plan.md
 /.worktrees/
 /assets/**/preview.png
 __pycache__/
