@@ -1,59 +1,60 @@
-# Glasswater distant wetland
+# Glasswater distant wetland — round 2
 
-[distant-wetland.lua](distant-wetland.lua) renders
-[distant-wetland.png](distant-wetland.png), an original transparent **800×360**
-orthographic landscape layer. Anchor and placement: **(0,0)** at camera X0.
-Horizontal parallax: **25%**. The host samples source x0, x76 and x160 for
-camera X0, X304 and X640 respectively. The specified screen waterline is y100;
-do not add the camera Y62 to these authored screen coordinates.
+[distant-wetland.lua](distant-wetland.lua) and [distant-wetland.png](distant-wetland.png)
+are the original procedural study, revised from the retained round-1 files.
 
-Static tag **DistantWetland**, frame 1, **1600 ms**, held indefinitely. No host
-travel, contacts, animation or effects. One cel contains all overlapping ranges.
+Native canvas: **800×360**, transparent. Anchor **(0,0)**, horizontal parallax
+**25%**. Screen waterline **y100**; camera Y62 is not added to these authored
+coordinates. Camera X0 / X304 / X640 samples source x0 / x76 / x160.
+Static tag **DistantWetland**, frame 1, **1600 ms**, held indefinitely.
+No host travel, contact poses, or effect overlays apply.
 
-## Native-size critique
+## Review findings addressed
 
-Inspected the supplied `glasswater-yard-v1.png`, the rendered 800×360 PNG and
-each 640×360 crop at 1×. Three reference cues survive:
+- Banks at x290–410 and x494–630 now have paired shallow tongues and narrow
+  tips. Uneven rooted reed groups at (326,85), (375,89), (536,87), and (590,88)
+  rise 6–9 pixels above their bases. At 1× these read as vegetation rather than
+  ridge-edge ticks. Interior accents are shorter and stay below the silhouettes.
+- Hills at x245–414 have secondary shoulders around x280, x342, x365, and x403.
+  Broken upper-left light clusters at x257–307 and x344–405 interrupt the broad
+  fills without outlining each crest. Far shoulders also vary around x300–408.
 
-- Blue hills overlap in three ranges at y56–89. Broad shoulders and unequal
-  valleys preserve the target's open horizon without introducing buildings.
-- The far range is pale and low contrast; nearer ridges deepen toward blue teal.
-  Small left-facing light masses at (312,61), (365,73) and (530,84) describe
-  illumination without outlining every crest.
-- Low bank tongues and grouped sedges occupy y89–99. At (337,94) and (555,92),
-  their irregular tops and subdued interior accents read as distant marsh,
-  without the bright cap and dark face of a landing platform.
+## Native-size comparison
 
-The target's intricate foliage and many tiny ridge highlights are simplified
-to broad clusters and nine study-local atmospheric colors. The result is softer
-and less saturated than the original. No concept pixels were embedded, traced
-or resampled. The master palette and shared library files are unchanged.
+Inspected the original glasswater-yard-v1.png, the revised PNG, the retained
+round-1 PNG, and all three 640×360 crops at 1×. Preserved reference cues:
 
-Compared with `meridian-skyline/skyline.png`, this borrows soft overlapping
-depth and quiet lower masses, replacing architectural silhouettes and warm
-mauves with organic blue ridges. There was no prior wetland study to revise.
-The golden body and drifting-stone-valley PNGs informed compact pixel clusters
-and broad distant shapes; foreground outlines would be too strong here.
+1. Overlapping blue ranges keep the target mountain height, with visible pixels
+   beginning at y56 and an open sky above.
+2. Pale far hills and deeper blue nearer hills retain atmospheric separation and
+   upper-left light. The central shoulders now have more of the target variation.
+3. Low wetland tongues now carry recognizable compact reed fans. They remain
+   soft scenery, with no bright continuous caps suggesting landings.
 
-All three crops retain uninterrupted hills and banks to both edges. Crop x160
-ends exactly at source x799. No bright landing-like edges were found. The first
-render required no local revision after this inspection.
+Compared with round 1, reeds are taller and less uniform, the two reviewed banks
+have distinct lobes, and central hill faces have broken light patches. The target
+still has much denser foliage and rock texture; distant scenery simplifies those
+into nine atmospheric colors and grouped shapes. Meridian Skyline supplies the
+subdued depth benchmark, while the golden body supplies a foreground scale and
+contrast check. No target pixels were embedded, traced, or resampled.
+
+Crops at x0, x76, and x160 retain continuous hill coverage to both edges. The last
+crop ends exactly at x799. Reed tips remain subordinate to the hill silhouettes.
+All rows 100–359, including the bottom 54-pixel HUD reserve, are transparent.
 
 ## Verification
 
-Using the launcher-supplied art command:
+Using the exact launcher-supplied art command prefix:
 
 ```text
 <art> study docs/art/studies/glasswater-distant-wetland/distant-wetland.lua
 <art> lint
 ```
 
-Rendered once and rerendered twice. Both rerenders matched the first PNG byte
-for byte using `cmp` (exit 0). SHA-256:
-`c66cfb1a32d820778162c679664c746e8a36c3a8d283404619c6a3c79af9fe26`.
-
-Pixel checks: exactly 800×360; nontransparent bounding box is x0–799/y56–99;
-all 800 pixels of row 99 are opaque. Rows **100–359 are fully transparent**,
-including the HUD reserve. The transparent sky remains unpainted.
+Rendered the revision, then rerendered twice. Python byte comparisons passed for
+both rerenders. SHA-256:
+`acad2c04fae41a75449aa4c61d3bd140b527223d5e4b0bdc72b3de7efa1c4c5a`.
+Pillow assertions confirm 800×360, nontransparent bounds x0–799/y56–99,
+continuous opaque row 99, and completely transparent rows 100–359.
 
 Global art lint passed: **4 assets, 25 studies**.
