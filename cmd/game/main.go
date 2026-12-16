@@ -40,6 +40,9 @@
 // progress: a square that fills at level 1, an XP bar toward level 1, and one
 // small square per unspent skill point and attribute point.
 //
+// V cycles the player's look: the grey box (the default), the animated
+// traveller, and the traveller over the collision box. It changes drawing only.
+//
 // 4 opens the Meridian Gateway scene study, an isolated view that pans a
 // layered scene with parallax. See scenestudy.go.
 //
@@ -168,6 +171,7 @@ type game struct {
 	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
 	study      studyScreen
+	look       *traveller
 }
 
 func (g *game) Update() error {
@@ -181,12 +185,16 @@ func (g *game) Update() error {
 	if g.study.update(c.Move) {
 		return nil
 	}
+	if inpututil.IsKeyJustPressed(viewKey) {
+		g.look.mode = (g.look.mode + 1) % lookCount
+	}
 	room := g.roomInput()
 	if room != g.session.Current {
 		g.session.Current = room
 		return nil
 	}
 	g.session.Step(c)
+	g.look.observe(room, g.session.World(), c)
 	return nil
 }
 
@@ -256,7 +264,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 	f := hud.Build(w)
 	// The world and its feedback draw only into the viewport above the strip.
 	world := screen.SubImage(hud.World).(*ebiten.Image)
-	drawWorld(world, w, f)
+	drawWorld(world, w, f, g.look, g.session.Current)
 	drawFeedback(world, f)
 	drawRooms(world, g.session.Current)
 	if g.session.Current != playtest.Platform {
@@ -275,7 +283,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 
 // drawWorld draws the terrain, the monsters, and the player into dst, the
 // world viewport, with the camera at (f.CamX, f.CamY).
-func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
+func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame, look *traveller, room playtest.Room) {
 	dst.Fill(backgroundColor)
 	m, p, b := w.Map, w.Player, w.Body
 	camX, camY := f.CamX, f.CamY
@@ -314,6 +322,16 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame) {
 			face.Min.X = face.Max.X - band
 		}
 		fillRect(dst, face, facingColor)
+	}
+
+	if look.mode != lookBox {
+		feet := image.Pt(pixels(p.X)-camX, pixels(p.Y)-camY)
+		look.draw(dst, room, feet)
+		if look.mode == lookTravellerBox {
+			left, top := pixels(p.X-b.Width/2)-camX, pixels(p.Y-b.Height)-camY
+			outline(dst, image.Rect(left, top, left+pixels(b.Width), top+pixels(b.Height)), impactColor)
+		}
+		return
 	}
 
 	// The player's box turns red while a contact hit protects them.
@@ -595,6 +613,12 @@ func main() {
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	g := &game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}
+	if g.look, err = newTraveller(g.session); err != nil {
+		log.Fatal(err)
+	}
+	if os.Getenv(travellerEnv) == "1" {
+		g.look.mode = lookTraveller
+	}
 	var app ebiten.Game = g
 	if len(os.Args) == 3 && os.Args[1] == "--release-screenshots" {
 		ebiten.SetRunnableOnUnfocused(true)
