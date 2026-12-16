@@ -5,7 +5,32 @@ Native size **640×360**. Screen anchor **(0,0)**. Parallax **0% on both axes**.
 One static frame: **MorningSky**, **1000 ms**, held indefinitely. No host travel,
 contact poses or overlays. Reuses only the Meridian fixed-placement convention.
 
-## Round 2 visual review
+## Round 3 visual review
+
+Replaced the round-2 grid-generated cloudlets with hand-placed groups of unequal
+size, spacing and highlight coverage. Removed repeated lavender underside marks.
+Quiet rose shoulders and larger shadow clefts at (328–347,27–35),
+(469–492,24–31), and (497–514,28–34) interrupt the texture. Only two small
+deep shadow accents remain in the main banks. After inspecting the first pass,
+added asymmetric cuts and sparse contour fragments to break smooth peach patches.
+
+Compared the actual PNG at 1× against the supplied target and the retained round-2
+PNG. The banks no longer read as rows of equally shaded cells. They retain their
+positions, warm peach crowns and cool shadows. The sun at (179,31), aureole and
+blue horizon fade are unchanged. The target's fine painterly cloudlets are
+simplified into fewer pixel masses; some shoulders remain broader and smoother.
+Changes are confined to x279–639, y2–48. No excluded scene subjects were added.
+
+Final round-3 verification: rerendered twice and compared full PNG bytes against
+the inspected render; all three match SHA-256
+`75c29946774c37a649de9d796776f86f065aad563e85e208a28cfc0ab35e9366`.
+Pillow verified 640×360, alpha extrema (255,255), and one uniform HUD-strip color.
+At camera (0,62), (304,62), and (640,62), fixed screen anchor (0,0) and zero
+parallax give full opaque coverage. This is a layer-contract check, not an
+integrated scene test. Focal detail remains above y69. Ran `<art> study` for
+the source below and `<art> lint`; lint passed: **4 assets, 25 studies**.
+
+## Previous round 2 record
 
 Compared the actual PNG and supplied `glasswater-yard-v1.png` at native 1×.
 The supplied image serves as Yard 01; no separately named Yard 01 was supplied.
