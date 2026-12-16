@@ -1,0 +1,66 @@
+-- Glasswater violet current: one transparent 960x260 environmental light study.
+-- Side-on water light; origin (0,100), horizontal parallax 0.5.
+-- Original vector geometry, never sampled from the concept. Static, fixed willow join.
+-- Study-local RGBA light, following the shared lighting helper's study convention.
+-- Extend a copy; the shared master palette remains unchanged.
+local palette={}
+for _,v in ipairs(require("palette")) do palette[#palette+1]={v[1],v[2]} end
+for _,v in ipairs({
+  {"air", "#984BFF14"}, {"halo", "#984BFF20"},
+  {"bloom", "#B45FFF54"}, {"violet", "#CB82F5B0"},
+  {"crest", "#E5A8FFCC"}, {"spark", "#FFF0FFE0"},
+  {"echo", "#CB82F550"}, {"far", "#CB82F578"},
+}) do palette[#palette+1]=v end
+local s = px.sprite{w=960,h=260,palette=palette}
+local curves=require("arcane.curves")
+local lighting=require("arcane.lighting")
+local segments={
+  {{365,61},{292,54},{473,50},{452,38}},
+  {{452,38},{442,29},{374,30},{398,23}},
+  {{398,23},{423,15},{529,21},{559,13}},
+  {{559,13},{593,5},{629,8},{652,11}},
+  {{652,11},{703,18},{731,7},{774,11}},
+  {{774,11},{815,15},{851,14},{896,14}},
+}
+local path=curves.contour(segments,180)
+local halo=s:cel("halo",1)
+lighting.glow(halo,path,{{6,"air"},{4,"halo"},{2,"bloom"}})
+local reflections=s:cel("reflected-glints",1)
+-- Reflections sit on horizontal water ripples rather than scattered airborne dots.
+for _,g in ipairs({
+  {351,66,13},{376,63,8},{394,58,18},{425,54,10},
+  {448,49,6},{466,44,9},{434,35,12},{386,28,8},
+  {410,20,7},{449,26,13},{478,24,7},{514,23,11},
+  {550,21,5},{579,17,9},{614,16,6},{649,20,11},
+  {689,20,7},{724,17,10},{765,18,8},{805,20,10},
+  {844,21,6},{872,20,9},{890,23,11},{893,28,6},
+}) do
+  reflections:line(g[1],g[2],g[1]+g[3],g[2],"echo")
+  reflections:line(g[1]+2,g[2]+2,g[1]+math.floor(g[3]/2),g[2]+2,"halo")
+end
+local ribbons=s:cel("ribbons",1)
+-- Two fine banks widen the near bend; both converge before the distant willow.
+for _,offset in ipairs({-4,4}) do
+  local bank={}
+  for _,p in ipairs(path) do
+    local taper=math.max(0,math.min(1,(570-p[1])/160))
+    bank[#bank+1]={p[1]+offset*taper,p[2]+offset*taper*.6}
+  end
+  ribbons:path(bank,"far",false)
+end
+local core=s:cel("current-core",1)
+core:path(path,"violet",false)
+-- Intermittent upper-left crests leave violet visible between luminous glints.
+for i=1,3 do
+  local q=segments[i]
+  local points=curves.cubic(q[1],q[2],q[3],q[4],180)
+  for j=12,#points-12 do
+    if j%49<27 then core:px(points[j][1],points[j][2],"crest") end
+  end
+end
+for _,g in ipairs({{353,56,7},{405,49,8},{452,38,4},{400,23,5},{529,18,4},{895,14,2}}) do
+  core:line(g[1],g[2],g[1]+g[3],g[2],"spark")
+end
+s:duration(1000)
+s:tag("static",1,1)
+return s
