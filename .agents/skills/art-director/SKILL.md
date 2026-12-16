@@ -19,6 +19,33 @@ In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and r
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.
 - **Without an issue:** Start from the owner's brief and the relevant project context. Do the same domain work in the conversation or agreed project documents. Create a card only when the owner wants the work tracked. In Arcane Steampunk, use $file-card for a new card.
 
+## Publish proposals for owner review
+
+For issue-based art direction, put the review images directly in the GitHub
+issue before requesting a decision. A reviewer should be able to decide from
+the issue on a phone. Keep interactive playback in `arcane_art` and include
+representative stills in the issue.
+
+1. In a separate worktree based on the latest `origin/visual-reviews`, add
+   only the intended review PNGs under `reviews/<issue>/v<number>/`. Use a
+   fresh version for each revision. This repository is public. Exclude private
+   material, local paths and unrelated work. Validate, commit and push to
+   `visual-reviews`. Keep that branch separate from main and never rewrite it.
+2. Embed PNGs with descriptive alt text and commit-pinned URLs of the form
+   `https://raw.githubusercontent.com/Nimlos/arcane-steampunk-maple-game/<commit>/reviews/<issue>/v<number>/<file>.png`.
+   Confirm the published bytes match the reviewed files. Include the proposal,
+   original reference, and a gameplay-scale comparison. Label layout guides,
+   enlarged details and provisional lighting. Note what works, what needs
+   adjustment and which decisions are pending. Separate independent choices.
+3. Put the first review near the top of the existing issue, preserving its
+   brief, status, dependencies and checkboxes. Publish subsequent versions as
+   new comments with the changes and a link back to the prior review. Keep a
+   link to the latest revision in the issue. Verify the posted image links
+   and give the owner the direct issue or comment URL.
+4. Record explicit approval against a specific version. Only then register
+   approved targets on main through the existing art-lock workflow. Review
+   images on GitHub are unavailable to offline factory workers.
+
 ## Commission a scene
 
 1. Settle the look with the owner in one representative gameplay view first.
