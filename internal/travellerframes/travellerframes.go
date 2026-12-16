@@ -67,12 +67,17 @@ func (a *Atlas) Tag(name string) (Tag, bool) {
 // frame). Time is exact: ticks*1000/60 ms is compared in integers, never
 // rounded per tick. Looping tags wrap.
 func (a *Atlas) Pose(tag Tag, ticks int) (frame int, done bool) {
+	return a.PoseAt(tag, ticks*1000)
+}
+
+// PoseAt is Pose for a time t in milliseconds times TicksPerMs (so one tick is
+// 1000). A renderer that plays a stride by distance rather than by time
+// passes the exact time the distance stands for.
+func (a *Atlas) PoseAt(tag Tag, t int) (frame int, done bool) {
 	total := 0
 	for i := tag.First; i <= tag.Last; i++ {
 		total += a.Frames[i].DurationMs
 	}
-	// Work in ticks*1000 against durations*60, so 1 tick = 1000 units.
-	t := ticks * 1000
 	span := total * TicksPerMs
 	if tag.Loop {
 		t %= span

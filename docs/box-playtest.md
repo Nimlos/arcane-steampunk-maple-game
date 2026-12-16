@@ -18,6 +18,7 @@ Start the game with `make game`.
 | Open the skill choice at level 1 | Enter | Start (press) |
 | Choose an option, learn it, or close the choice | Left and right arrows, Enter, Escape | Left and right, A, B |
 | Switch rooms during play | 1, 2, 3 | LB and RB |
+| Cycle the look: grey box, traveller, traveller over the collision box (drawing only) | V | none |
 | Restart the current room | Hold R for one second | Hold Start for one second |
 | Open or close the UI study's menu (pauses the world) | Tab | Back |
 | Move in the menu, change tab | Arrows, Q and E | D-pad or left stick, LB and RB |

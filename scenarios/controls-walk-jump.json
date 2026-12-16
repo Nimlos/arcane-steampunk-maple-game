@@ -1,6 +1,6 @@
 {
   "card": 25,
-  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space.",
+  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space. The traveller view (V key) plays the animated traveller on the same body: idle facing left, a run to the right, a jump peak, a landing, and the collision box over it.",
   "screen": [
     640,
     360
@@ -132,6 +132,57 @@
     },
     {
       "snapshot": "space-landed"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "traveller-idle-left"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "traveller-run-right"
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 20
+    },
+    {
+      "snapshot": "traveller-jump-peak"
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 22
+    },
+    {
+      "snapshot": "traveller-landing"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "traveller-collision-box"
     }
   ]
 }
