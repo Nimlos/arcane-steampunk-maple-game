@@ -6,43 +6,56 @@ local c=s:cel('terrain',1)
 s:tag('Static',1,1)
 s:duration(1,1000)
 local function hash(x,y) return (x*37+y*71+x*y*3)%97 end
+-- Rounded tapered root trunks with unequal curved forks.
 local function root(x,y,length,side)
- local path=curves.cubic({x,y},{x-3,y+10},{x+side*12,y+length-8},{x+side*16,y+length},24)
- c:path(path,'leather_d',false)
- c:path(curves.cubic({x-1,y},{x-4,y+10},{x+side*12-1,y+length-8},{x+side*16-1,y+length},24),'leather_l',false)
-  c:path({{x+side*3,y+12},{x-side*6,y+20},{x-side*(9+length%13),y+28+length%9}},'leather_l',false)
- c:path({{x+side*10,y+length-12},{x+side*19,y+length-11},{x+side*24,y+length-6}},'leather',false)
- c:path({{x-side*6,y+20},{x-side*14,y+23},{x-side*19,y+33}},'leather_l',false)
- c:path({{x+side*12,y+length-8},{x+side*6,y+length+1},{x+side*8,y+length+8}},'leather',false)
- c:path({{x+side*19,y+length-11},{x+side*23,y+length-19},{x+side*30,y+length-23}},'leather_l',false)
+ local function limb(points,width)
+  local path=curves.cubic(points[1],points[2],points[3],points[4],40)
+  for i,q in ipairs(path) do
+   local r=math.max(0,math.floor(width*(1-(i-1)/#path)))
+   c:circle(q[1],q[2],r,'leather_d',true)
+   if r>0 then c:circle(q[1]-1,q[2]-1,math.max(0,r-1),'leather',true) end
+  end
+  for i=1,#path-7 do
+   local q=path[i]
+   c:px(q[1]-1,q[2]-1,'leather_l')
+  end
+ end
+ local function P(dx,dy) return {x+side*dx,y+dy} end
+ limb({P(0,0),P(-8,14),P(4,23),P(19,length)},3.8)
+ limb({P(-2,12),P(-13,19),P(-20,17),P(-32,34)},2.5)
+ limb({P(-16,22),P(-26,24),P(-33,23),P(-41,29)},1.5)
+ limb({P(-23,27),P(-20,35),P(-28,40),P(-29,46)},1.3)
+ limb({P(2,25),P(19,24),P(24,16),P(36,21)},2.2)
+ limb({P(20,23),P(25,28),P(32,27),P(40,34)},1.4)
+ limb({P(9,length-16),P(2,length-7),P(-6,length-6),P(-10,length+5)},1.8)
+ limb({P(15,length-7),P(25,length-4),P(23,length+3),P(30,length+9)},1.3)
 end
 local function rim(x,y,w,depth)
+ -- Level collision edge, broken colour and broad leaf lobes below.
  for u=x,x+w-1 do
-  local n=hash(math.floor(u/3),y)
-  local drop=2+n%6
-  c:line(u,y,u,y+drop,'brass_d')
-  c:line(u,y,u,y+math.max(0,drop-3),n%3==0 and 'brass' or 'brass_l')
+  local n=hash(math.floor(u/7),y)
+  c:px(u,y,n%5==0 and 'brass_d' or (n%3==0 and 'brass_l' or 'brass'))
  end
- for u=x+2,x+w-4,5 do
+ local u=x+2
+ while u<x+w do
   local n=hash(u,y)
-  c:line(u,y+1,u+2,y+1,n%3==0 and 'linen_l' or 'brass_l')
-  c:line(u+1,y+2,u+1,y+4+n%3,'brass_d')
-  if n%4==0 then
-   c:path({{u,y+5},{u-1,y+8},{u+1,y+10}},'brass',false)
+  local span=8+n%17
+  local drop=math.min(depth-3,4+n%14)
+  local lean=n%11-5
+  c:poly({{u,y},{u+span,y},{u+span-2,y+3},
+   {u+span+lean-5,y+drop-2},{u+span/2+lean,y+drop},
+   {u+span/2-3,y+5},{u-2,y+3}},'brass_d')
+  for j=0,span-2,3 do
+   local k=hash(u+j,y+3)
+   local v=y+1+k%math.max(2,drop-2)
+   local lx=u+j+math.floor(lean*(v-y)/drop)
+   c:poly({{lx-2,v},{lx+1,v-1},{lx+3,v},{lx+1,v+2},{lx-1,v+2}},
+    v<y+4 and 'brass' or 'brass_d')
+   if k%3~=0 then c:line(lx-1,v,lx+1,v,'brass') end
+   if v<y+4 and k%2==0 then c:line(lx-1,v,lx,v,'brass_l') end
   end
- end
- -- Small attached moss fans hang into the face; never above the collision top.
- local u=x+9
- while u<x+w-6 do
-  local n=hash(u,y)
-  local drop=math.min(depth-3,8+n%20)
-  c:poly({{u-4,y+3},{u+5,y+2},{u+3,y+drop-4},{u,y+drop},{u-2,y+9}},'brass_d')
-  c:path({{u,y+5},{u+2,y+drop},{u-1,y+drop+1}},'brass_d',false)
-  for j=7,drop-1,3 do
-   c:line(u,j+y,u-3,j+y-1,'brass')
-   c:line(u+1,j+y+1,u+4,j+y,'brass_d')
-  end
-  u=u+12+n%23
+  c:line(u+1,y,u+math.floor(span/3),y,'brass_l')
+  u=u+span+3+n%9
  end
 end
 -- Jittered Voronoi fractures replace horizontal masonry courses.
@@ -93,11 +106,11 @@ local function surface(x,y,w,h,grassy)
  c:fill(x,y,w,h,'outline')
  rockfield(x,y,w,h)
  if h>=64 and grassy then
-  local u=x+43
+  local u=x+65
   while u<x+w-30 do
    local n=hash(u,y)
-   root(u,y+3,25+n%35,n%2==0 and 1 or -1)
-   u=u+49+n%45
+   root(u,y+3,44+n%16,n%2==0 and 1 or -1)
+   u=u+155+n%55
   end
  end
  if grassy then rim(x,y,w,h) end

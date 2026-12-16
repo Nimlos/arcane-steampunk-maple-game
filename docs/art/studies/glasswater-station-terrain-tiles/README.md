@@ -1,6 +1,6 @@
 # Glasswater station terrain
 
-One original Lua terrain surface, built from reusable stone, root, rim and patch functions. No atlas cropping, scene assembly, pipe or supports. Round 3 continues the existing deliverables and addresses the three material findings; the footprint is unchanged.
+One original Lua terrain surface, built from reusable stone, root, rim and patch functions. No atlas cropping, scene assembly, pipe or supports. Round 4 continues the existing deliverables and addresses the two carried material findings; the footprint is unchanged.
 
 - Native PNG: **1280×368**, transparent outside terrain.
 - Anchor: upper-left world **(0,0)**. Draw at **(0,−62)** for camera Y=62; subtract camera X from its horizontal position.
@@ -27,13 +27,13 @@ Pit x560–879 is fully transparent. Under the spring ledge, x1024–1263/y208�
 
 Compared the attached `glasswater-yard-v1.png`, the rendered surface, and native 640×360 inspection crops at camera X=0, 304 and 640. Golden body and hat PNGs supplied outline and palette comparisons only.
 
-Preserved cues: a crisp golden walkable rim, cool shaded stone beneath it, and thin branching roots descending into the face. The block keeps the same material treatment as the ground. The ledge remains a shallow 16 px strip with unobstructed space below. Top-left facets and dark right/bottom joints give the stone directional shading consistent with the golden set.
+Preserved cues: a golden walkable rim, cool shaded stone beneath it, and spreading roots descending into the face. The block keeps the same material treatment as the ground. The ledge remains a shallow 16 px strip with unobstructed space below. Top-left facets and dark right/bottom joints retain the prior stone treatment.
 
-Round 3 revisions: replaced aligned courses with unequal polygonal rocks and nonaligned fractures, with upper-left facets and irregular dark pockets. Replaced the continuous gold rail with short clusters whose downward edges vary from roughly 3–27 px. Varied root spacing and lengths and added secondary forks and finer branches. The root near world x43/y291–330 has a lit curved trunk, a left fork and additional branching into nearby fractures. These changes directly address all three review findings.
+Round 4 revisions: replaced the bright continuous fringe and narrow vertical moss drops with broad, irregular overlapping leaf lobes, dark gaps, sideways growth and shorter isolated highlights. The walkable edge stays at exactly y288. Replaced thin angular roots with cubic trunks that taper from several pixels into fine tips, dividing into uneven lateral and descending branches. Selected root systems around world x24–105 and x364–445 now spread across several stones. Checked the trunk near x405/y291 and its forks around y313–337 at 1×: the thick upper section splits sideways across the face before tapering downward.
 
-Final 1× camera checks at X=0, 304 and 640 show legible platform ends at world x559 and x1024 and no roots escaping into the pit or ledge clearance. At camera X=304 the west ground ends at screen x255; at camera X=640 the ledge starts at screen x384, with its underside clear. Unlike the preceding study, the joints no longer form continuous horizontal masonry rows and the rim no longer has a straight gold underside.
+At native 640×360, camera X=0, 304 and 640, the ground, block and ledge tops read at screen y226, 194 and 130. The west edge ends at screen x255 with camera X=304; the spring ledge begins at screen x384 with camera X=640. Roots stay inside stone; the pit and space under the ledge remain clear. Compared with round 3, broader foliage patches replace the repeated metal-drip impression and fewer, larger root systems replace sparse angular strands. The reference remains richer and greener; the candidate preserves its warm organic rim over cool rock using the locked palette.
 
-Simplifications: the locked palette has no foliage green, so moss uses gold-brown tones. Stone facets are larger and simpler and roots sparser than the target's lush detail. Water, flowers, tall grasses, machinery and background scenery are outside this terrain deliverable. The exact collision footprint takes precedence over grass projecting above walkable tops. Boundary walls intentionally meet canvas edges.
+Simplifications: the locked palette has no foliage green, so moss uses gold-brown tones. Stone facets are larger and simpler and root systems sparser than the target's lush detail. Water, flowers, tall grasses, machinery and background scenery are outside this terrain deliverable. The exact collision footprint takes precedence over grass projecting above walkable tops. Boundary walls intentionally meet canvas edges.
 
 ## Verification
 
@@ -41,7 +41,7 @@ Using the supplied art runner with this workspace root:
 
 1. `study docs/art/studies/glasswater-station-terrain-tiles/station-terrain-tiles.lua`
 2. Visually inspect the native PNG and camera crops; revise and render.
-3. Rerender the final Lua twice; compare PNG bytes with the preceding render. All three SHA-256 values match: `51c5f60c5e38114beafadce4e7d00f658574f9050a52f12f792f5ee7dd604654`.
+3. Rerender the final Lua twice; compare PNG bytes with the preceding render. All three SHA-256 values match: `dd841024a084c1c947e35e480ae0923b2a91f5943e5461fdf799adbb964c12a2`.
 4. Exhaustive alpha bounds check: PASS.
 5. `lint` (without arguments): PASS, 4 assets and 26 studies.
 
