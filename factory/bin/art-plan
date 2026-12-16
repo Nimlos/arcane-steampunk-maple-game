@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Build a reviewable production plan in the owner's session."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from factorykit.artplan import main
+
+if __name__ == "__main__":
+    main()

@@ -92,6 +92,11 @@ Include each additional criterion it demonstrates and cite only the snapshots
 that actually exist at each resolution. The independent capture and verification
 steps still decide whether the evidence is sufficient.
 
+## Planning a hunting ground
+
+Use the [owner planning workflow](../docs/art/plans/README.md) for asset discovery,
+parallel refinement, one production decision and dependency-based dispatch.
+
 ## Running a compositor card
 
 Run `factory/bin/board setup` after updating the PM checkout to register
