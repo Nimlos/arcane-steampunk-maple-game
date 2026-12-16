@@ -6,6 +6,21 @@ or material cleared for this use. Keep third-party inspiration links in
 [Art references](../references.md). Record the source and permitted use for
 each new image here.
 
+## Settings 01 · Interface
+
+The owner authorised registration of the [native 640 × 360 study](settings-01-interface-v1.png)
+on 16 December 2026. This is the project's own [Settings 01 canvas](../../ui/previews/settings-01.html)
+from the #114 comparison set captured for #119, with reduced motion enabled.
+Use it to compare the plate, palm wave, orbit, warning and compact brass at 1×.
+The [interaction handoff](../../production/settings/implementation-handoff.md)
+supersedes the historical button prompts. Use the [Settings UI roles](../style-guide.md#settings-01-ui-palette-b)
+and keep the plate and people on the world palette. Draw original sources.
+Do not extract pixels or embed this reference in the game.
+
+```text
+Visual target: settings-01-interface-v1
+```
+
 ## Caelbridge
 
 The owner approved both views on 15 December 2026.
