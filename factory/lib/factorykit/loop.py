@@ -266,7 +266,7 @@ class _Attempt:
                 f"CAPTURE: FAIL\n\ncapture raised {type(e).__name__}: {e}\n")
         return _first_line(out_dir / "capture.md") == "CAPTURE: PASS"
 
-    def round(self, n: int, carry: list[Path], implement: bool) -> tuple[str | None, Path | None]:
+    def round(self, n: int, carry: list[Path], implement: bool, recovery=None) -> tuple[str | None, Path | None]:
         """Run round n: (status line, the worker's report or None) when the loop ends, else
         (None, the failing file)."""
         folder = self.card_dir / f"round-{n}"
@@ -283,13 +283,31 @@ class _Attempt:
         self.check_guard("gate")  # the gate ran branch code, if sandboxed
         if g.verdict != "PASS":
             return None, folder / "checks.md"
+        if recovery is not None:
+            original = gate_module().read_gate(recovery / "checks.md")
+            if g.head != original.head or g.patch_id != original.patch_id or not self.deps.clean():
+                return "NEEDS-HUMAN: compositor recovery head or patch changed", folder / "checks.md"
         captured = self.capture(folder)
         self.check_guard("capture")
         if not captured:
             return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
+        if recovery is not None:
+            def motion(source):
+                return [line for line in (source / "frames/capture.md").read_text().splitlines()
+                        if line.startswith("PASS gallery ") and "-motion.md sha256 " in line]
+            previous = motion(recovery)
+            if not previous or previous != motion(folder):
+                return "NEEDS-HUMAN: motion evidence changed during recovery", folder / "frames/capture.md"
+            # Keep the handoff with this round for replay and any later authorised recheck.
+            (folder / "implement.md").write_bytes((recovery / "implement.md").read_bytes())
+            if folder / "implement.md" not in own:
+                own.append(folder / "implement.md")
+        # A resumed compositor revalidates the evidence identity before using packet checkpoints.
+        if self.implementer == "compositor":
+            self.replay = False
         # The reviewer never reads the verifier's findings, nor the verifier the reviewer's.
-        # Only the verifier reads the captured frames. A carried checks.md or capture.md is
+        # Both compositor roles receive gallery frames. A carried checks.md or capture.md is
         # an earlier round's: only the implementer needs it.
         stale = {"checks.md", "capture.md"}
         for kind, other in (("review", {"verify.md", *stale}), ("verify", {"review.md", *stale})):
@@ -352,22 +370,39 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
     """
     path = card_dir / "loop.json"
     state = board._read_json(path)
-    if resume and state and state.get("first_round"):
+    replay = bool(resume and state and state.get("first_round"))
+    if replay:
         if state.get("result"):
             return state["result"]
         first = state["first_round"]
         start = state.get("start", start)
         extra = [card_dir / name for name in state.get("inputs", [])]
         n = max(first, _highest_round(card_dir))
-        attempt = _Attempt(card_dir, implementer, deps, replay=True)
     else:
         first = n = _highest_round(card_dir) + 1
         extra = _first_inputs(card_dir, (state or {}).get("started"))
+
+    recovery = None
+    if start == "compositor-review-only":
+        if implementer != "compositor":
+            raise Refused("review-only recovery requires a compositor")
+        recovery = card_dir / f"round-{first - 1}"
+        if (not _first_line(recovery / "implement.md").startswith("DONE")
+                or _first_line(recovery / "checks.md") != "GATE: PASS"
+                or _first_line(recovery / "frames/capture.md") != "CAPTURE: PASS"):
+            raise Refused("missing prior compositor handoff or gate evidence")
+        if not replay:
+            (card_dir / f"round-{first}").mkdir()
+            _write_json(card_dir / f"round-{first}/prior-loop.json", state)
+        max_rounds = 1
+
+    if not replay:
         state = {"started": _now(), "first_round": first, "result": None,
                  "start": start, "inputs": [p.name for p in extra]}
         (card_dir / "evidence.json").unlink(missing_ok=True)  # it was for an earlier attempt
         _write_json(path, state)
-        attempt = _Attempt(card_dir, implementer, deps, replay=False)
+    attempt = _Attempt(card_dir, implementer, deps, replay=replay)
+
     def wait(e: QuotaPause) -> str:
         before = state.get("waiting") or {}
         since = before.get("since") if before.get("provider") == e.provider else None
@@ -386,7 +421,7 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
     while True:
         try:
             line, failing = attempt.round(
-                n, carry, implement=not (n == first and start == "review"))
+                n, carry, implement=recovery is None and not (n == first and start == "review"), recovery=recovery)
         except QuotaPause as e:
             return wait(e)
         except (GuardTripped, ApiRefused, BudgetReached, ReferenceFailure) as e:
@@ -525,6 +560,14 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
 def pick_start(folder: Path) -> str:
     """Start at review for a requested review retry or a new DevOps RECHECK."""
     previous = board._read_json(folder / "loop.json") or {}
+    inputs = _first_inputs(folder, previous.get("started"))
+    if inputs and inputs[0].name.startswith("feedback-"):
+        request = inputs[0].read_text().strip().lower().removeprefix(f"#{folder.name}:").strip()
+        if request.rstrip(".!") == "retry compositor review only":
+            if not (previous.get("result") or "").startswith(
+                    ("NEEDS-HUMAN: compositor-review:", "NEEDS-HUMAN: compositor-verify:")):
+                raise Refused("review-only recovery requires a stopped compositor inspection")
+            return "compositor-review-only"
     if previous.get("result") == "NEEDS-HUMAN: artist-review gave no verdict":
         # Older PM versions treated an exhausted quota as a failed review.
         inputs = _first_inputs(folder, previous.get("started"))

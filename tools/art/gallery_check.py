@@ -31,6 +31,7 @@ from artkit.lua import ArtError
 from gallery import items, page
 import scene
 from scene_motion import schedule
+import scene_packets
 
 VIEWPORT = {"width": 1600, "height": 1000}  # fits a 640x360 frame at 1x beside the list
 PIXELS = """() => {
@@ -163,6 +164,8 @@ def check_scene(browser, root: Path, out: Path, path: str) -> list[str]:
                 lines.append(f"PASS {path} at 1x {layout['width']}x{layout['height']} "
                              f"camera {x}, {ms} ms, screenshot {shot.name}")
         index.write_text("\n".join(rows) + "\n")
+        sheets = scene_packets.build(out, slug, bundle, index)
+        lines.append(f"PASS {path} sheets sha256 {sheets}")
         lines.append(f"PASS {path} {len(rows)-1} frames, {index.name} "
                      f"sha256 {hashlib.sha256(index.read_bytes()).hexdigest()}")
         return lines

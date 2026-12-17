@@ -50,3 +50,41 @@ def schedule(bundle):
     for i in range(2 * steps + 1):
         x = min(i, 2 * steps - i) * end // steps
         yield "out" if i <= steps else "back", x, i * 1000 // 60
+
+
+# Trusted ground-specific contracts. An unrelated scene never inherits expedition bars.
+PROFILES = {
+    "glasswater-station": {
+        "hud": "expedition", "camera_y": 62, "stops": [0, 304, 640],
+        "layers": {"Water": (0, 100, 50), "Violet current": (0, 100, 50),
+                   "Spring willow": (800, 0, 50), "Map terrain": (0, -62, 100)},
+        "periods": {"Water": 2000, "Violet current": 2000},
+        "contacts": [("Spring willow", 96, 114), ("Violet current", 896, 14)],
+        "details": [(864, 90, 64, 48, 50), (664, 100, 112, 104, 100)],
+    },
+    "meridian-gateway": {"hud": "none"},
+}
+
+
+def validate_profile(profile, bundle):
+    scene = bundle["scene"]
+    layers = {layer["id"]: layer for layer in scene["layers"]}
+    if profile["hud"] not in ("none", "expedition"):
+        raise ValueError("unknown HUD fixture")
+    if profile.get("stops", scene.get("cameraStops")) != scene.get("cameraStops"):
+        raise ValueError("camera stops do not match approved ground")
+    for name, position in profile.get("layers", {}).items():
+        layer = layers.get(name, {})
+        if ((layer.get("x"), layer.get("y"), layer.get("parallax")) != position
+                or layer.get("scale", 100) != 100 or layer.get("animation", {}).get("travelMs")):
+            raise ValueError(f"{name}: placement differs from approved anchor contract")
+    for key, period in profile.get("periods", {}).items():
+        anim = layers[key].get("animation", {})
+        duration = sum(bundle["clips"].get(key, {}).get("ms", []))
+        if duration*100 != period*anim.get("speed", 100) or anim.get("offsetMs", 0):
+            raise ValueError(f"{key}: wrong animation period or phase")
+    for x in range(scene.get("cameraStops", [0])[-1]+1):
+        anchors = {(layers[key]["x"] + dx - (x*layers[key]["parallax"]+50)//100,
+                    layers[key]["y"] + dy) for key, dx, dy in profile.get("contacts", [])}
+        if len(anchors) > 1:
+            raise ValueError(f"contact separates at camera {x}")

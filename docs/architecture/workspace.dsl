@@ -412,12 +412,12 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
             workerLauncher -> implementer "Imports only the assigned scene.json on DONE"
             loop -> gate "Checks the new head"
             loop -> capture "Captures loops and bidirectional pans on the gated head"
-            capture -> artRunner "Runs the offline renderer under the checks sandbox and indexes native frames"
+            capture -> artRunner "Runs the offline renderer under the checks sandbox and indexes native frames and packet sheets"
             loop -> workerLauncher "Selects compositor-review"
-            workerLauncher -> codex "Compares indexed frames and HUD overlays to the approved original"
+            workerLauncher -> codex "Inspects ordered native packets and HUD overlays, then reconciles the complete sequence"
             loop -> workerLauncher "Selects compositor-verify"
-            workerLauncher -> codex "Checks anchors, timing, input files and camera evidence"
-            loop -> cardFolders "Records both verdicts"
+            workerLauncher -> codex "Independently inspects all packets, anchors, timing and input files"
+            loop -> cardFolders "Keeps separate packet checkpoints and both final verdicts"
             loop -> ghClient "On PASS, pushes and opens the PR"
             autoLayout lr
         }

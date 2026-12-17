@@ -140,6 +140,39 @@ class LoopTest(unittest.TestCase):
         self.assertIn(str(self.card / "round-1/frames/capture.md"), s.calls[1][3])
         self.assertEqual(s.published, 1)
 
+    def test_explicit_compositor_recovery_preserves_job_and_never_implements(self):
+        first = Script(implement=["DONE"], gate=[PASS], review=["NEEDS-HUMAN: incomplete"])
+        self.assertIn("NEEDS-HUMAN", loop.run_loop(self.card, "compositor", 3, first.deps()))
+        old = self.card / "round-1"
+        motion = "PASS gallery scene 1 frames, scene-motion.md sha256 digest\n"
+        (old / "frames/capture.md").write_text("CAPTURE: PASS\n" + motion)
+        feedback = self.card / "feedback-1.md"
+        feedback.write_text("#12: retry compositor review only")
+        start = loop.pick_start(self.card)
+        self.assertEqual(start, "compositor-review-only")
+        retry = Script(gate=[PASS], review=["CHANGES: bridge gap"])
+        deps = retry.deps()
+        def capture(folder):
+            retry.capture(folder)
+            (folder / "capture.md").write_text("CAPTURE: PASS\n" + motion)
+        deps.capture = capture
+        result = loop.run_loop(self.card, "compositor", 3, deps, start=start)
+        self.assertIn("bridge gap", result)
+        self.assertEqual(retry.kinds(), ["review"])
+        self.assertIn(str(self.card / "round-2/implement.md"), retry.inputs("review"))
+        self.assertEqual((self.card / "round-2/implement.md").read_bytes(), (old / "implement.md").read_bytes())
+        self.assertTrue((self.card / "round-2/prior-loop.json").is_file())
+        self.assertEqual(retry.published, 0)
+        self.assertTrue((old / "review.md").read_text().startswith("NEEDS-HUMAN"))
+
+    def test_compositor_review_only_blocks_capture_drift(self):
+        first = Script(implement=["DONE"], gate=[PASS], review=["NEEDS-HUMAN: incomplete"])
+        loop.run_loop(self.card, "compositor", 3, first.deps())
+        retry = Script(gate=[PASS])
+        result = loop.run_loop(self.card, "compositor", 3, retry.deps(), start="compositor-review-only")
+        self.assertIn("motion evidence changed", result)
+        self.assertEqual(retry.kinds(), [])
+
     def test_pass_first_round_publishes_and_writes_evidence(self):
         s = Script(implement=["DONE"], gate=[PASS], review=["PASS"], verify=["PASS"])
         line = self.loop(s)
