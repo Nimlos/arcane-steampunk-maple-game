@@ -122,7 +122,20 @@
       "scale": 100,
       "parallax": 100,
       "animation": {
-        "tag": "Static",
+        "tag": "BankIvy",
+        "speed": 100,
+        "offsetMs": 0
+      }
+    },
+    {
+      "id": "Waterline",
+      "image": "docs/art/studies/glasswater-waterline/waterline.png",
+      "x": 0,
+      "y": 274,
+      "scale": 100,
+      "parallax": 100,
+      "animation": {
+        "tag": "Waterline",
         "speed": 100,
         "offsetMs": 0
       }
@@ -279,6 +292,19 @@
       "parallax": 100,
       "animation": {
         "tag": "Rise",
+        "speed": 100,
+        "offsetMs": 0
+      }
+    },
+    {
+      "id": "Aether tank",
+      "image": "docs/art/studies/glasswater-aether-tank/aether-tank.png",
+      "x": 16,
+      "y": 66,
+      "scale": 100,
+      "parallax": 100,
+      "animation": {
+        "tag": "Tank",
         "speed": 100,
         "offsetMs": 0
       }
