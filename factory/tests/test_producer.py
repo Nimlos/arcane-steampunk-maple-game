@@ -10,7 +10,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from factorykit import config, producer
 
+from factorykit.art_intake import fingerprint
+
 CFG = config.load()
+CFG["art_intake"] = {
+    str(n): dict(role="coder", brief=fingerprint("Build", "Brief"), no_art="Synthetic test brief")
+    for n in (1, 2, 3)
+}
 REPO = CFG["github"]["repo"]
 
 

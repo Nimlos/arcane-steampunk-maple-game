@@ -46,26 +46,16 @@ the environment reference. Repeated placements share one inventory entry.
 Existing cards retain their previous release state. Record any previously
 unreleased work as create or adapt if it belongs in this batch.
 
-## One owner decision
+## Studio delivery
 
-Present all titles, bodies, blockers, existing assignments and the digest.
-Concept approval alone does not release work. Once the owner approves the
-complete batch for production, the director uses the file-card skill to
-file the exact plan in Backlog. Check for duplicate issues first. Preserve
-prior decisions and stop on conflicting edits. Add real GitHub dependencies.
-The compositor waits for every artist assignment. Record the owner's visual
-review after assembly and withhold new integration cards until acceptance.
-For legacy plans retain the existing review and its integration dependencies.
-Keep existing unrelated blockers and revise the plan if they differ.
+The inventory produces `studio:art` briefs. Keep the parent and any asset
+checklists on [Art Studio](../../production/art-studio.md). The Art Director
+prepares one assembled review for the owner. Use real issue dependencies for
+code or assembly consumers. Preserve existing review dependencies.
 
-For new issues save a JSON object mapping each new card key from plan.json
-to its GitHub number. Existing keys such as `#145` resolve directly.
-Run the following in the owner session using the owner's authenticated gh
-environment and the reviewed inventory and digest.
-
-```sh
-factory/bin/art-plan "$inventory" --out "$output" --bindings "$bindings" --release "$approved_sha256"
-```
+The release command refuses batches containing new or legacy artist cards.
+Only reviewed implementation work with already approved inputs can enter
+the factory. Prefer the Producer review and release flow for that work.
 
 The command checks the owner login, plan fingerprint, roles, Backlog status,
 exact text and GitHub dependencies before moving any work. The digest

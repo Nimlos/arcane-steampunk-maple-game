@@ -463,9 +463,10 @@ class LoopTest(unittest.TestCase):
         self.assertTrue(loop.run_loop(other, "coder", 3, s90.deps()).startswith("WAITING"))
         self.assertEqual(s90.kinds(), [])
         gh = FakeGitHub([issue_card(75, status="In progress"), issue_card(90, status="In progress"),
-                         issue_card(91), issue_card(59, labels=["implementer:artist"])])
+                         issue_card(91), issue_card(59, labels=["implementer:compositor"])])
         with mock.patch.object(config, "JOBS", self.jobs), \
-                mock.patch.object(board, "card_dir", side_effect=lambda n: self.jobs / str(n)):
+                mock.patch.object(board, "card_dir", side_effect=lambda n: self.jobs / str(n)), \
+                mock.patch.object(board.art_intake, "card_hold", return_value=""):
             actions = {int(line.split("  ")[1]): line.split("  ")[0] for line in board.queue(gh, CFG)}
         self.assertEqual(actions, {75: "hold", 90: "hold", 91: "hold", 59: "start"})
 

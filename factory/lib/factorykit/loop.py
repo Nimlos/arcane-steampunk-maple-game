@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import board, capacity, config, gitx, rules, spending, ui_refs, workers
+from . import art_intake, board, capacity, config, gitx, rules, spending, ui_refs, workers
 from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
@@ -491,6 +491,8 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
     references: dict[int, Path] = {}
 
     def work(role: str, kind: str, n: int, inputs: list[Path], out: Path) -> WorkerResult:
+        if kind == "implement":
+            check_launch(cfg, require_status(gh, card.issue, "In progress"), worktree)
         header = {
             "Card": f"#{card.issue} {card.title}",
             "Branch": card.branch,
@@ -619,6 +621,12 @@ def preflight(worktree: Path, branch: str, cfg: dict) -> None:
         raise Refused("preflight: worktree has uncommitted changes to protected files")
 
 
+def check_launch(cfg, found, worktree):
+    reason = art_intake.card_hold(cfg, found, worktree)
+    if reason or found.blocked_by_open:
+        raise Refused(f"#{found.number} {reason or 'open issue blockers'}")
+
+
 def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
     """run implement: take the lock, set up the worktree, run the loop, return its status line."""
     card = board.read_card(issue)
@@ -630,8 +638,10 @@ def implement(gh: GitHub, cfg: dict, issue: int, resume: bool = False) -> str:
         implementer = board._implementer(cfg, found.labels)
         if implementer is None:
             raise Refused(f"#{issue} needs exactly one implementer label (implementer:<name>)")
+        check_launch(cfg, found, None)
         guard_precheck(folder, issue)
         worktree = ensure_worktree(gh, cfg, card)
+        check_launch(cfg, found, worktree)
         if not (folder / "git-guard.json").exists():
             guard_baseline(folder, worktree)
         pin_worktree(folder)

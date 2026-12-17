@@ -73,6 +73,12 @@ Keep open questions, constraints and approved decisions in the brief. Follow
 [studio production](../../../docs/production/README.md) for hunting grounds.
 Do not create a GitHub assignment for a design conversation.
 
+## Art admission
+
+Use `factory/bin/producer art-audit` and the [Art Studio guide](../../../docs/production/art-studio.md).
+Keep artist issues in project 2. Verify scope, delivery files and approvals
+before recommending code. An audit pass never authorises release.
+
 ## Track production
 
 For `$producer ground <ground>` and when briefing on an active ground, follow
