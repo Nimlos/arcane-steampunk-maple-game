@@ -140,12 +140,22 @@ native dimensions and palette scope before commissioning any original assets.
    item confusion or obscured values. Check the linked symbol and wording
    first if players mistake the second hand for an available slot.
 
+## Owner decision · Assembled Character screen · 17 December 2026
+
+The owner approved the [three idle animations](review/character-120-idles.html)
+and the [assembled visual study](review/character-120-assembled.html).
+Use the [starting frame](review/character-120-assembled.png) for comparison
+at 640 × 360. The surrounding browser controls are review tools.
+
 ## Department handoff
 
-The next visual review covers the sword-and-shield idle in isolation.
-Use the approved pose and compare it with a reduced-motion still at 1×.
-Check the hands, shield rim, feet and cape through a full loop before
-adapting motion to the other two poses.
+`$ux-designer Review #120 using docs/production/character/brief.md and the approved Character assembly 01. Propose a controller focus path, point allocation and recovery behaviour, and a handheld test plan.`
+
+Start with the linked off hand and empty ring comparison above. Check
+where focus returns after inspection, how a player recognises uncommitted
+points and what happens on exit. Verify the live footer prompts and effects
+inspection in a playable build. Record controller and physical handheld
+results separately when available.
 
 Keep the owner review of Settings ahead of production expansion. Bring any
 new art assignments back for separate approval.

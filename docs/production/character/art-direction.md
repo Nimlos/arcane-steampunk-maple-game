@@ -322,3 +322,57 @@ Then compare the Aether Pendant and Leather Satchel individually at 1×.
 Check the pendant against the collar and the satchel against the resting
 hand. Keep ring selection independent in the interface. Accessory visibility
 still needs an owner decision. This plan commissions no production assets.
+
+## Sword and shield idle · Study 01 · Owner feedback 17 December 2026
+
+The owner liked the feel of this loop. Use its pace and movement range
+as the starting point for the other two poses. For dual wield, watch
+the downward knife tip against the leg during the weight shift. For the
+staff, keep both grips fixed to the shaft throughout the breath. Review
+both adaptations separately from the sword-and-shield study.
+
+[Play the 12-second study](review/character-120-idle.html) or
+[inspect the guard adjustment](review/character-120-idle.png).
+Compare the breath at 1.65 s, blink at 2.85 s, weight shift at 6.35 s
+and guard adjustment at 8.50 s. Watch the grip, planted soles and
+cape edge at native size. Reduced motion returns to the approved still.
+
+This browser study combines jointed sections of the portrait with drawn
+arms, weapons and secondary motion. The terrace behind the figure is
+partially reconstructed. Fine detail softens slightly during movement
+at 2×. Production layers and in-engine playback remain open.
+
+## Three idle poses · Study 02 · Approved 17 December 2026
+
+The owner approved all three idle animations. Preserve the dual-wield
+wrist movement and the staff’s coordinated two-handed adjustment alongside
+the sword-and-shield timing. Use the reduced-motion stills for comparison.
+
+[Compare the synchronized loops](review/character-120-idles.html) or
+[inspect the guard adjustments](review/character-120-idles.png). Select
+a portrait to keep the same phase in the full menu and 2× detail.
+Compare the reverse knife grip and leg clearance through the weight shift.
+Both staff gloves rotate with the shaft. Check the crystal pulse against
+the focus outline. Reduced motion returns all three poses to their stills.
+
+The sword-and-shield timing is unchanged. Browser checks sampled the
+boots at 0.1 s intervals and compared loop endpoints. Reconstructed
+terrace details behind the weapons look softer at 2×. These studies
+do not establish engine performance or handheld acceptance.
+
+## Character assembly 01 · Visual approval 17 December 2026
+
+The owner approved the combined appearance of the portrait, equipment,
+resource instruments and attributes in this browser study. Use this
+revision as the visual reference for UX review. Rarity assignments remain
+illustrative. This approval does not release work to the factory.
+
+[Open the offline review](review/character-120-assembled.html) or
+[inspect the starting frame](review/character-120-assembled.png).
+Compare all three loadouts. Inspect the linked hand and empty ring, then
+preview a point while the gauges and portrait are moving. Cancel and
+repeat with Apply. Repeat in reduced motion.
+
+The surrounding controls are review tools. The in-game footer is a
+visual reference. Audio, effects inspection, controller navigation and
+in-engine acceptance remain outside this browser study.
