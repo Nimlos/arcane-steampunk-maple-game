@@ -6,17 +6,29 @@
 from #195. Final owner art approval is pending.
 
 Open the [offline preview](review/settings-01-assembly.html) in a browser at
-100% zoom. Pause at 350 ms and switch between Revised valley and Previous valley.
+100% zoom. Pause at 350 ms and switch between Lake and Previous valley.
 Original concept remains available as a reference. Compare All off with Full power. The three travellers
 should remain distinct and the enemy strike should hold its ground.
 
 | Study | Review in context |
 | --- | --- |
-| [#197 Valley](../../art/studies/settings-01-plate/) | Asymmetric crags and layered banks replace the mirrored streaks. The mossy shelf sits above the actors. A broken grass edge grounds the boots without crossing the warning. |
+| [#197 Lake](../../art/studies/settings-01-plate/) | The surface ripples and the roots under the floating island follow the original landscape. Reeds and the grassy bank frame the three travellers. |
 | [#198 Wave](../../art/studies/settings-01-wave/) | Fourteen frames follow the forward palm. The faint lane keeps a visible arc at 30%. |
 | [#199 Orbit](../../art/studies/settings-01-orbit/) | Eight glints sit outside the ring. The twelve growth frames share one pivot per lane and hold frame six for the paused pose. |
 | [#200 Warning](../../art/studies/settings-01-warning/) | The raised badge, rim and five chevrons remain legible with all three player effects at full strength. |
 | [#201 Trim](../../art/studies/settings-01-trim/) | Fine twin edges and small light points keep the three different cabinet widths visually connected without filling the gutters. |
+
+## Landscape reference for #197
+
+Open **Artist references and daylight artwork** in the offline preview.
+Start with the unshaded crop. The [original study](../../ui/previews/settings-01.html)
+draws a 246 × 122 region of [the HUD illustration](../../ui/previews/images/hud-tracked.png)
+starting at (205, 151). The creature in that illustration is outside the brief.
+
+The review draws the artist’s original world-palette lake, then applies the
+study’s `#100B28A8` tint once before drawing actors, effects, labels and danger.
+The previous valley already contains its dusk shading. The tint is a browser
+comparison treatment. Any production palette change requires separate review.
 
 ## Browser checks
 
@@ -32,4 +44,4 @@ Its controls simulate drafts in memory. Game integration, device input and
 handheld review remain open under the [production plan](production-plan.md).
 This review leaves #119 and the board unchanged.
 
-Preview SHA-256 `9528ca2317392a1d5d6acd96d6eb3dfc0305d5a3bc3d6b3fd4a99d1acec6315c`.
+Preview SHA-256 `726a4b66f14dd09f97dd9b79db94d7695ab57093d8a6855c73e9a2649fe23bbf`.
