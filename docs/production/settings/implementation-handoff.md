@@ -4,6 +4,39 @@
 
 These contracts make independent assignments possible from a clean checkout. They preserve the six planning decisions. The first three packages can be built independently. No card needs to read a sibling worktree.
 
+## Approved Interface art · 17 December 2026
+
+Use the [Raised shore assembly and five source studies](art-review-2.md)
+at `27fff2e` for visual comparison. Regenerate the artwork from the Lua
+sources. Keep the turf at local y 106, the contact shadows under planted boots
+and the enemy warning above the player effects. Compare the daylight plate
+with its tinted appearance in the assembly before judging contrast.
+
+### Programming handoff for #115
+
+Once the art PR lands, check the worker checkout against the
+[approved source and render hashes](approved-art.sha256). From the repository
+root run `sha256sum -c docs/production/settings/approved-art.sha256`.
+Regenerate the required studies with the art runner and repeat the check.
+Each source directory contains the Lua, native PNG and slicing notes.
+The five studies already contain the approved art for #197–#201.
+
+| Consumer | Approved inputs | Runtime destination |
+| --- | --- | --- |
+| #202 · Cabinet | [#201 trim](../../art/studies/settings-01-trim/) and #196 roles | `internal/uiparts/settings/` |
+| #204 · Combat preview | [#197 plate](../../art/studies/settings-01-plate/), [#198 wave](../../art/studies/settings-01-wave/), [#199 orbit](../../art/studies/settings-01-orbit/), [#200 warning](../../art/studies/settings-01-warning/), [#195 mapped traveller](traveller-mapping/report.md) and #196 roles | `internal/uiparts/settings/preview/` |
+
+For #204, compare at 1× with the [approved assembly](review/settings-01-assembly.html).
+Start with effects off and verify footing through the 108-tick loop. Match
+the muted lake behind the actors, keeping the tint off the actors and effects.
+Draw the warning last. At tick 21 compare default, isolated and full effects
+with the same pose held under pause and either accessibility reduction.
+
+#203 combines #193 input, #194 metrics and #202 parts. #205 checks #203
+and #204 together before the #119 integration review. Keep #119 on its
+existing human hold. Record playable and handheld results separately in the
+[review checklist](review-checklist.md).
+
 ## S01 and S02 · Draft and input boundary
 
 Use internal/menu/settings for the pure model and action reducer. Leave internal/menu/menu.go, fixture.go, layout.go, scenario_test.go, cmd/game/menu.go and existing scenarios to the integration owner. S12 can add dedicated Settings layout files without activating the route. Keep one source of truth for the draft, current baseline, pending destination, modal return focus, dirty categories, input repeat and preview state. Do not copy the prototype's pre-Apply history.
@@ -66,7 +99,7 @@ At the check, origin/main was 4e64f69 and the preserved job tip was 9c3f9de. No 
 
 The factory reuses an existing worktree after fetch. Fetch alone does not integrate new main content. The PM cannot produce candidate evidence by recording a review retry. After S14, the integration owner must verify the latest base and reviewed package revisions, reconcile in the authorised candidate branch, run the real game and present an unmerged build. Preserve the human stop and use the review checklist before recording any outcome. Do not modify the job directory, supply feedback or move the card during preparation.
 
-## Artist handoff · One native Settings reference
+## Original artist brief · One native Settings reference
 
 Use the approved #114 Settings study in the original 640 × 360 Still pose for S06–S10. The registered ID is settings-01-interface-v1. The native canvas capture from the preserved second round of #119 has SHA-256 dce7e1004a74cd6351e3c1db4b50697f443aa79382cee4a6f3e8b59ac4e8bf7f. It is an original project comparison reference only. The footer bindings are historical. Never ship this image or source production pixels from it.
 

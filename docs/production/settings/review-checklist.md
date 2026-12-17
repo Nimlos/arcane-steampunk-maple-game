@@ -2,7 +2,7 @@
 
 [Production plan](production-plan.md) · [Approved technical detail](technical-review-1.md) · [Art specimens](review.html)
 
-**Current evidence** — Source provenance, type probe and historical prototype reports only. All candidate outcomes below are pending. Keep screenshots, recordings, builds and raw measurements outside the repo.
+**Current evidence** — The owner approved the [assembled Interface artwork](art-review-2.md) at `27fff2e` on 17 December 2026. This covers the offline art preview. All candidate outcomes below are pending. Keep screenshots, recordings, builds and raw measurements outside the repo.
 
 ## M0 · Producer confirms inputs
 
