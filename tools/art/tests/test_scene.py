@@ -5,6 +5,8 @@ from unittest.mock import patch
 from PIL import Image
 
 import scene
+from scene_motion import schedule
+from inspect_scene import hud
 from tests.helpers import TempRepoCase
 from tests.test_gallery_check import _chromium
 
@@ -26,6 +28,25 @@ class SceneTest(TempRepoCase):
         self.path.write_text(json.dumps(self.definition))
         return scene.pack(self.tmp, self.path)
 
+    def test_motion_loop_offset_speed_and_budget(self):
+        layer = dict(id="water", animation=dict(offsetMs=525, speed=200))
+        bundle = dict(scene=dict(layers=[layer]), clips={"water": dict(ms=[125, 125])})
+        self.assertEqual([ms for _, _, ms in schedule(bundle)], [0, 50, 113, 125, 500])
+        bundle["scene"]["cameraStops"] = [0, 65536]
+        with self.assertRaisesRegex(ValueError, "budget"):
+            list(schedule(bundle))
+
+    def test_spawn_overlay_at_pipe_and_strip(self):
+        frame = Image.new("RGBA", (640, 360))
+        hud(frame, 304, 62)
+        self.assertEqual(frame.getpixel((396, 153)), (8, 8, 8, 255))
+        self.assertEqual(frame.getpixel((415, 154)), (220, 110, 100, 255))
+        self.assertEqual(frame.getpixel((416, 154)), (60, 60, 60, 255))
+        self.assertEqual(frame.getpixel((435, 157)), (8, 8, 8, 255))
+        self.assertEqual(frame.getpixel((436, 157))[-1], 0)
+        self.assertEqual(frame.getpixel((0, 305))[-1], 0)
+        self.assertEqual(frame.getpixel((0, 306)), (150, 150, 150, 255))
+
     def test_camera_stop_limits(self):
         for stops in ([], [1], [0, 0], [0, -2], [0, True], [0, 70000], list(range(9))):
             self.definition["cameraStops"] = stops
@@ -42,7 +63,11 @@ class SceneTest(TempRepoCase):
         self.pack()
         lines = gallery_check.run(ArtContext.from_env(self.tmp), self.tmp,
                                   ["docs/art/scenes/test/scene.json"])
-        self.assertEqual(len(lines), 3)
+        self.assertEqual(len(lines), 5)
+        self.assertIn("1284 frames", lines[-1])
+        for name in ("out-x304-t5066", "back-x304-t16266"):
+            with Image.open(self.tmp / f"scene-test-{name}.png") as frame:
+                self.assertEqual(frame.getpixel((0, 0))[:3], (255, 0, 0))
         for x, expected in [(0, (0, 0, 255)), (304, (255, 0, 0)), (640, (0, 0, 255))]:
             with Image.open(self.tmp / f"scene-test-x{x}-t0.png") as frame:
                 self.assertEqual(frame.getpixel((0, 0))[:3], expected)

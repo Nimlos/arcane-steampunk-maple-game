@@ -155,9 +155,66 @@ The launcher checks the inventory and imports only
 `docs/art/scenes/<slug>/scene.json` on DONE. Missing or unsuitable artwork
 goes back to its artist. A blocked compositor publishes no partial layout.
 
-The sandboxed gallery packs the committed scene and captures native views in
-`factory/jobs/<issue>/round-<n>/frames/gallery.out/`. Both reviewers see the
-same captures. Sampled frames cannot prove uninterrupted motion or gameplay.
+The compositor validates the HTML and lists visual checks for review.
+Only the gate launches Chromium. See the [decision record](../docs/architecture/scene-capture.md).
+The gallery saves native PNGs in
+`factory/jobs/<issue>/round-<n>/frames/gallery.out/` with an ordered
+`scene-<slug>-motion.md` index. Its first line identifies the layout by
+SHA-256. Remaining lines give each PNG digest and filename. The launcher
+checks the index against capture.md, the layout and every frame before
+supplying the same evidence to both reviewers.
+
+The [inspection decision](../docs/architecture/compositor-review.md) describes
+bounded calls and qualification. Before commissioning an animated or
+multi-view ground, add its trusted profile to tools/art/scene_motion.py.
+Specify a tested HUD fixture or explicit none, map-specific anchors and
+camera stops. A new overlay requires its own parity test against the game.
+Never reuse the expedition fixture on another map.
+
+Compositor review and verification each use a fresh Terra medium session
+per packet. Cite the required scene frame prefix for every assigned sheet.
+A sheet filename cannot establish frame identity. Malformed INSPECTED rows
+get a targeted retry before subdivision. See the [round 6 findings and
+qualification](../docs/architecture/compositor-review.md#round-6-protocol-correction--17-december-2026).
+
+Each role consumes native packet attachments in order. Progress lives in
+round-<n>/inspection/<role>/<identity>/ with the budget, delivery hashes,
+call records and accepted observations. Keep those files with the round.
+Only the coordinator writes progress. A provider resume rechecks the gate
+and evidence, and continues completed packet work under the same identity.
+A technical stop identifies the failing packet or budget. A single still
+without a ground profile uses direct review.
+
+For an owner-authorised recovery of a stopped compositor review or
+verification, use the exact PM feedback `retry compositor review only`.
+This requires a prior DONE and successful gate and capture. The coordinator
+retains the old round, records the previous loop state and carries the
+implementation handoff into a new round. It checks the same head and patch,
+recaptures and compares the motion digest. Drift or failure stops recovery.
+There is no implementation fallback. Normal publication is possible only
+after both roles pass. Use separate offline fixtures for qualification.
+
+Inspect the images in order at native scale. Compare stop loops and both
+pan directions, including the turnaround and return. Check the raw frames
+for seams, depth and occlusion. Inspect details with a crop that follows
+the layer. Compare the expedition strip and wounded monster overlay with
+the raw frames at the camera Y in the brief. For example, from a review
+workspace with the trusted Python interpreter and tools directory set:
+
+```sh
+index=captures/scene-glasswater-station-motion.md
+"$python" "$tools/inspect_scene.py" "$index" .tmp/pipe --x 304 --hud-y 62 --crop 360 105 100 96
+for phase in out back; do
+  "$python" "$tools/inspect_scene.py" "$index" ".tmp/$phase" --phase "$phase" --crop 864 90 64 48 --follow 50
+done
+```
+
+The helper prints the source PNG for each cell in row order. Cite the
+first and last filename of every stop and pan leg under `## Motion evidence`
+in both reports. Describe what was visible, including loop wraps and
+clearance. Missing evidence prevents PASS. Game timing, live patrols and
+controller feel still need integration and playtesting.
+
 After merge, inspect the offline scene with `arcane_art` from a synced checkout.
 For new hunting grounds record the owner's pan and motion review on the
 [tracking epic](../docs/production/README.md). Withhold integration filing

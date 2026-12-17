@@ -408,16 +408,16 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         dynamic scripts "CompositorLoop" "One round for implementer:compositor after asset approval. A separate owner review blocks game integration." {
             coordinator -> loop "Starts the Ready card once the asset blockers clear"
             loop -> workerLauncher "Selects compositor from the label"
-            workerLauncher -> codex "Supplies the original approved target, inventory and scene format"
+            workerLauncher -> codex "Supplies approved target, inventory, scene format, map and HUD reference"
             workerLauncher -> implementer "Imports only the assigned scene.json on DONE"
             loop -> gate "Checks the new head"
-            loop -> capture "Captures camera stops on the gated head"
-            capture -> artRunner "Packs existing PNG layers and samples animation in the offline renderer"
+            loop -> capture "Captures loops and bidirectional pans on the gated head"
+            capture -> artRunner "Runs the offline renderer under the checks sandbox and indexes native frames and packet sheets"
             loop -> workerLauncher "Selects compositor-review"
-            workerLauncher -> codex "Compares captured views to the approved original"
+            workerLauncher -> codex "Inspects ordered native packets and HUD overlays, then reconciles the complete sequence"
             loop -> workerLauncher "Selects compositor-verify"
-            workerLauncher -> codex "Checks anchors, timing, input files and camera evidence"
-            loop -> cardFolders "Records both verdicts"
+            workerLauncher -> codex "Independently inspects all packets, anchors, timing and input files"
+            loop -> cardFolders "Keeps separate packet checkpoints and both final verdicts"
             loop -> ghClient "On PASS, pushes and opens the PR"
             autoLayout lr
         }

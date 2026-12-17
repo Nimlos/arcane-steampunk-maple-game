@@ -33,44 +33,34 @@ Pose 40 → 1 advances the same 9 degrees as every other interval; crank joint
 advances (110,49) → (110,54), piston y81 → y85, without a repeated pose or
 light reset. Playback itself is reserved for the launcher's offline gallery.
 
-The entire drawing starts at x35; the wheel starts at x38, leaving x0–34
-transparent throughout. This gives 10 px from the specified riser centre x25
-to the nearest support and 13 px to the rim. Against the reference's roughly
-16 px tube envelope (x17–33), x34 remains clear. The separate #160 asset was
-not supplied, so its eventual fittings must respect this reserved envelope.
+The pump starts at x35 and the wheel starts at x38. The upper collar of the
+left post starts at x37, flush against the glass riser's fitting at x36.
+Checked the alpha channels of #159 and #160 across all 40 frames. No opaque
+pixels overlap and the glass windows stay clear.
 
 ## Visual comparison and revision
 
-Compared the supplied `glasswater-yard-v1.png` and actual render at 1×.
-The open circular brass silhouette survives at the requested wheel centre;
-the teal diagonal linkage and bright brass pivot caps survive in the front
-layer; slender upright columns, collars and a level header preserve the
-reference's framed machine silhouette. Upper-left highlights and warmer
-lower-right shadows use the locked palette. Compared the golden body and
-sword PNGs for dark outline weight and brass/teal material separation.
+Compared the pump with the glass riser at native size against
+`glasswater-yard-v1.png`. On the earlier wheel the lower-right rim became a
+flat brown band and the long gold posts competed with the moving brass.
+The revised wheel has a recessed channel between two polished lips. The six
+rivets follow the spokes while the reflections stay fixed in the morning
+light. A stepped brass hub surrounds a teal bearing.
 
-Fine engraving and densely mottled photographic-scale glints are simplified
-to broad metal faces, six clear spokes, header rivets and isolated highlights.
-The specified 160 px canvas produces longer lower supports than the reference's
-visible machine. Mana glass belongs to #160 and is intentionally absent.
-No previous pump study was present. The first render's short guides and
-overlapping bottom collar were locally corrected; final extreme-pose inspection
-confirmed both fixes. The reference was viewed only, never traced or sampled
-into this original Lua drawing.
+The fluted iron columns carry brass collars and a carved header. Curved
+brackets support its corners and form an arch below the wheel. The opening
+keeps the landscape visible under the brace. The support legs remain longer
+than the visible legs in the reference to reach the specified ground row.
 
 ## Validation
 
-Commands use `<art>` for the exact factory runner supplied with this card:
+Use the repository art runner for `<art>` from the worktree root.
 
-```text
+```sh
 <art> study docs/art/studies/glasswater-pump-mechanism/pump-mechanism.lua
-<art> motion docs/art/studies/glasswater-pump-mechanism/pump-mechanism.lua Pump --floor 160 --travel 0 --out .tmp/pump-motion.png
-<art> motion docs/art/studies/glasswater-pump-mechanism/pump-mechanism.lua Pump --out .tmp/pump-final-motion.png
-<art> motion docs/art/studies/glasswater-pump-mechanism/pump-mechanism.lua Pump --scale 4 --out .tmp/pump-final-4x.png
+<art> motion docs/art/studies/glasswater-pump-mechanism/pump-mechanism.lua Pump --floor 160 --travel 0 --scale 1 --out /tmp/pump-review.png
 <art> lint
 ```
 
-Final source rendered twice; `cmp` returned 0 for the two PNGs.
-SHA-256: `7fa04a500fde57be5f32c24938e64cdb07d3575d97444286c988298a56f29390`.
-Global lint passed: **4 assets, 27 studies**. Motion sheets and inspection
-crops are scratch only; the Lua, native strip and this README are deliverables.
+Two renders matched byte for byte. The strip SHA-256 is
+`39e71582a838b81bcd5ccc693a2c525002b766a9b4ff0078b836701670927bd0`.
