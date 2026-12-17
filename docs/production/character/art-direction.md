@@ -97,9 +97,63 @@ the review images out of runtime assets.
 
 ## Equipment icons · Approved direction
 
+The owner approved the [combined study](review/character-120-icons-v3.html)
+on 17 December 2026. Use the Revision 03 row and the Quayside Blade
+reference. Preserve these thirteen drawings as visual references.
+
+| Source | Approved items |
+|---|---|
+| Blade 02 | Quayside Blade |
+| Study 02 | Harbour Shield, Tideknife, Aether Staff, Brass Goggles, Courier Jacket, Quayside Boots, Traveller’s Mantle, Aether Pendant |
+| Study 03 | Courier Gloves, Dockside Trousers, Leather Satchel, Violet Ring |
+
+Rarity examples remain provisional. Production assets and release require
+separate review.
+
 Build a shared library of handcrafted pixel icons with illustrative material
 detail. Keep the item drawing separate from the slot frame, focus treatment,
 quantity and state marks so each screen can reuse it.
+
+### One icon per artist session · 17 December 2026
+
+The owner requested another quality pass on [Icon study 01](review/character-120-icons.html).
+Keep the original sheet for comparison. Give each artist a fresh session
+with just one item. The Art Director assembles reviewed items and checks
+consistency across the set.
+
+Start with the Quayside Blade. Compare the original and revised drawing
+at 38 px and 35 px in identical frames before enlarging the detail. Check
+the steel edge, brass guard, grip and pommel in colour and greyscale.
+Keep focus and rarity marks separate. A stronger blade should still read
+as a sword with its name hidden. Review all remaining items together after each artist has checked their own work.
+
+### Quayside Blade · Revision 02 · 17 December 2026
+
+The owner preferred [Revision 02](review/character-120-blade-v2.png).
+Use it as the quality reference for individual icon studies. Check the
+[interactive comparison](review/character-120-blade-v2.html) at both
+native sizes. Look for distinct material edges, highlights that describe
+the form and clear space between the silhouette and rarity mark.
+Keep the steel bevel, wrapped grip and faceted pommel readable in greyscale.
+This feedback covers the icon study only.
+
+### Twelve individual redraws · Review history
+
+[Icon study 02](review/character-120-icons-v2.html) brings the twelve
+separate artist sessions together. The approved Quayside Blade stays fixed.
+Compare the original and revised rows at 38 px, then inspect the pairs at
+35 px and 4× detail. Toggle focus, greyscale, names and sample rarity.
+The [full sheet](review/character-120-icons-v2.png) records the default view.
+These are review drawings. The palette, tier assignments and runtime assets
+remain outside this comparison.
+
+### Four icon refinements · Approved 17 December 2026
+
+[Icon study 03](review/character-120-icons-v3.html) compares 06 Courier Gloves,
+07 Dockside Trousers, 11 Leather Satchel and 12 Violet Ring against revision
+02. The other eight icons are unchanged. Check the thumb and buckle,
+fabric folds, handle opening and ring setting at 35 and 38 px.
+The [still comparison](review/character-120-icons-v3.png) shows both passes.
 
 ### Proposed first comparison
 
@@ -173,6 +227,26 @@ at 1×. With labels temporarily covered and colour removed, check that
 the heart and clover remain distinct. Restore the names and preview a
 point change. Keep the new value and focused control easy to find.
 
+### Insignia study 01 · Review history
+
+The [interactive comparison](review/character-120-insignia.html) combines
+five independently drawn 20 × 20 symbols with the approved equipment icons,
+shield pose and still gauges. The [full sheet](review/character-120-insignia.png)
+pairs native originals and revisions beneath a 6× view. Try Greyscale and
+Hide names together, then restore names and spend the three sample points.
+Check focus and changed values. The point preview is local to this study.
+
+### Insignia study 02 · Approved 17 December 2026
+
+The owner approved all five 20 × 20 visual references. Use study 02 for
+Strength, Intelligence and Vitality. Keep the study 01 drawings for Dexterity
+and Luck as shown in the combined study. Approval covers the insignia only.
+
+[Compare the three revisions](review/character-120-insignia-v2.html) or
+[view the still](review/character-120-insignia-v2.png). Check the crossing
+thumb on Strength, the cut faces on Intelligence and the brass pivots on
+Vitality. Dexterity and Luck retain their study 01 drawings.
+
 ## Equipment feedback · Subtle feedback approved
 
 Proposed staging: place the glint on the changed slot so it works for
@@ -184,6 +258,22 @@ For the layered portrait review, switch from shield to knife, then change
 gloves. The first swap should change the off hand. The second should
 leave the job outfit intact. Repeat with sound muted and check that the
 updated slot is clear. Keep the static #120 proof separate.
+
+### Instrument study 01 · Approved 17 December 2026
+
+The owner approved both vessel designs and their visual motion in this study.
+Retain the ruby heart on the health gauge and the diamond fittings and
+exposed pipework on the mana gauge. Keep the two brass pointers aligned
+with their respective liquid levels.
+
+[Offline controls](review/character-120-vessels.html) and
+[paired stills](review/character-120-vessels.png) compare the two artists’
+instruments over the approved pose study. The background retains the earlier
+equipment icons. Start at HP 90/120 and MP 48/80. Try swapping the levels,
+setting one point, then emptying both. A small highlight helps distinguish
+the final few points from empty glass. The numeric values and brass pointers
+track the actual readings. Reduced motion stops the bubbles and glints.
+These controls are browser fixtures, separate from runtime integration.
 
 ## Regional backdrops · Approved direction
 

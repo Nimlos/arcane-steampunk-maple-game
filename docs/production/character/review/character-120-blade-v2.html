@@ -1,0 +1,95 @@
+<!doctype html><meta charset=utf-8><title>Quayside Blade · Character 120</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:760px;background:#110d22;color:#f8eaca;font:16px Georgia}header,section,article,div{display:flex;align-items:center;justify-content:space-between}header{border-bottom:1px solid #715037;padding:0 0 15px}h1{font-size:26px;font-weight:400;margin:4px 0}small,h2{font:600 11px system-ui;letter-spacing:2px;text-transform:uppercase;color:#efbc78}button{background:#251d39;color:#fae3c3;border:1px solid #b27b53;border-radius:4px;padding:8px;cursor:pointer}button[aria-pressed=true]{background:#77503a}article{width:49%;flex-direction:column}canvas{image-rendering:pixelated}.mono canvas{filter:grayscale(1)}article>canvas{width:100%;max-width:336px;background:radial-gradient(#35294f,#19152f)}div{width:100%;padding:8px 8%;border-bottom:1px solid #43334a;gap:6px}span{margin-right:auto;font:13px system-ui;color:#d9cbe8}h2{margin:18px}footer{margin-top:14px;color:#c5b9d8;font:13px system-ui}@media(max-width:550px){body{padding:10px}div{padding:8px 0}span{font-size:11px}h1{font-size:21px}}</style>
+<header><aside><small>Character · 120</small><h1>Quayside Blade</h1></aside><button aria-pressed="false">Greyscale</button></header><section></section>
+<footer>28 × 28 pixels · Enlarged above with nearest neighbour sampling. Each native pair shows resting and focused states.</footer><script>
+const titles={blade:'Quayside Blade · Original',v2:'Quayside Blade · Revision'}
+const palette={k:'#190f24',s:'#422137',m:'#743835',b:'#ae5c37',r:'#de8750',o:'#875024',g:'#d79337',y:'#ffcc65',l:'#ffedaa',w:'#fffbdf',i:'#31224e',v:'#543289',p:'#8b53d7',h:'#c38cff',a:'#f4d0ff',n:'#373450',d:'#505171',e:'#808ab3',t:'#a1cbec',f:'#cef5ff',u:'#4dc9d6',j:'#16769c'}
+const sprites={}
+function draw(id,fn){
+ let el=document.createElement('canvas');el.width=el.height=28
+ let ctx=el.getContext('2d')
+ function dot(col,x,y){ctx.fillStyle=palette[col];ctx.fillRect(Math.round(x),Math.round(y),1,1)}
+ function line(col,...a){for(let i=0;i<a.length-2;i+=2){let [x,y,X,Y]=a.slice(i,i+4),n=Math.max(Math.abs(x-X),Math.abs(y-Y),1);for(let t=0;t<=n;t++)dot(col,x+(X-x)*t/n,y+(Y-y)*t/n)}}
+ function poly(col,...a){let shape=new Path2D();shape.moveTo(...a.slice(0,2));for(let i=2;i<a.length;i+=2)shape.lineTo(a[i],a[i+1]);shape.closePath();for(let x=0;x<28;x++)for(let y=0;y<28;y++)if(ctx.isPointInPath(shape,x,y))dot(col,x,y);line(col,...a,...a.slice(0,2))}
+ function circ(col,X,Y,r){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<(r+.35)**2)dot(col,X+x,Y+y)}
+ function jewel(x,y){poly('k',x-4,y,x,y-4,x+4,y,x,y+4);poly('y',x-3,y,x,y-3,x+3,y,x,y+3);poly('v',x-2,y,x,y-2,x+2,y,x,y+2);line('h',x-2,y,x,y-2);dot('w',x-1,y-1);dot('p',x,y)}
+ fn(poly,line,dot,circ,jewel); sprites[id]=el
+}
+draw('blade',(P,L,D,C,J)=>{
+ P('k',1,24,7,17,4,13,9,13,11,11,23,1,27,0,26,6,14,19,15,23,10,21,4,27)
+ P('b',2,24,8,18,10,20,4,26);L('y',2,24,7,19);C('g',3,24,2);D('w',2,23)
+ P('e',8,14,22,2,26,1,25,6,13,19);P('f',8,14,22,2,26,1,11,17);L('w',9,14,22,2,26,1);L('t',14,17,24,6,25,4);L('d',14,16,22,8)
+ P('o',4,13,11,14,15,18,15,23,12,21,10,18,6,16);L('l',4,13,10,15,14,19,14,21);L('g',6,15,9,16,12,19);J(10,17)
+})
+function icon(id,size,focus=false,gem=''){
+ let el=document.createElement('canvas');el.width=el.height=size
+ let c=el.getContext('2d');c.imageSmoothingEnabled=false
+ el.setAttribute('aria-label',titles[id])
+ if(size===84){c.drawImage(sprites[id],0,0,size,size);return el}
+ function frame(inset,col,border){c.beginPath();c.roundRect(inset+.5,inset+.5,size-inset*2-1,size-inset*2-1,5-inset);c.fillStyle=col;c.fill();c.strokeStyle=border;c.stroke()}
+ frame(0,focus?'#6c4732':'#17132b',focus?'#ffe192':'#b67e46')
+ frame(2,focus?'#503044':'#19142e',focus?'#ffd36c':'#402941')
+ let pos=(size-28)>>1;c.drawImage(sprites[id],pos,pos)
+ if(gem){
+  if(id==='staff'||id==='knife')c.translate(0,14-size)
+  function mark(col,...pts){c.fillStyle=col;for(let i=0;i<pts.length;i+=2)c.fillRect(size-7+pts[i],size-7+pts[i+1],1,1)}
+  if(gem==='a'){
+   c.fillStyle='#160d24';c.fillRect(size-11,size-11,8,8)
+   c.fillStyle='#c98542';c.fillRect(size-10,size-10,6,6)
+   c.fillStyle='#60cdcb';c.fillRect(size-9,size-9,4,4);mark('#eeffff',-2,-2,-1,-2,-2,-1);mark('#197887',0,1,1,0,1,1)
+  }else{
+   for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){
+    let d=Math.abs(y)+Math.abs(x);if(d<=5)mark(d===5?'#150d22':d===4?'#ecb867':y<0?'#dca3ff':'#8c4ac9',x,y)
+   }
+   mark('#ffdc83',-6,-1,-5,0,-1,-6,0,-5,-7,-2,-2,-7)
+   mark('#fff3ff',-1,-1,0,-2,-2,0)
+  }
+ }
+ return el
+}
+
+draw('v2',(P,L,D)=>{
+const rows=`.........................kkk
+......................kkkfwk
+....................kkffwtk.
+..................kkfwftedk.
+.................kfwftedetk.
+................kwfftedetk..
+...............kwftedddtk...
+..............kftteddetk....
+.............kfttedetfk.....
+............kftteedtfk......
+...kk......kwfftedtfk.......
+...klkk...kwfftdetfk........
+...kglykkkwfteddetk.........
+...kogylyofteddetk..........
+....kmogyygoedetk...........
+.....kkoyllyodtk............
+......kgyahvyok.............
+......kyghpivylk............
+.....klyopvvogylk...........
+....krmggogygooyk...........
+...krsmokkkokkmgk...........
+..kybmkk.......kk...........
+.kogrok.....................
+klymgk......................
+kwygok......................
+klgomk......................
+.komk.......................
+..kk........................`.split('\n')
+rows.forEach((row,y)=>[...row].forEach((col,x)=>{if(col!=='.')D(col,x,y)}))
+})
+for(let id of ['blade','v2']){
+let card=document.createElement('article')
+card.innerHTML='<h2>'+(id==='blade'?'Original':'Revision 02')+'</h2>'
+card.append(sprites[id])
+for(let size of [38,35]){
+let row=document.createElement('div')
+row.innerHTML='<span>'+(size===38?'Equipment':'Picker')+' · '+size+'</span>'
+row.append(icon(id,size,false,'b'),icon(id,size,true,'b'))
+card.append(row)
+}
+document.querySelector('section').append(card)
+}
+document.querySelector('button').onclick=e=>e.target.setAttribute('aria-pressed',document.body.classList.toggle('mono'))
+</script>

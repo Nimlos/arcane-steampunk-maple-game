@@ -78,6 +78,11 @@ their respective values. Keep the numbers clear and steady. The instruments
 should feel like everyday Caelbridge machinery, drawing on the same glass
 and liquid mana players see aboard the koi ferry.
 
+The owner approved [Instrument study 01](review/character-120-vessels.html)
+as the visual reference for both vessels. Approval covers the instruments
+and their motion in the browser study. The assembled game screen still
+needs review.
+
 ## Owner decision · Attribute insignia · 17 December 2026
 
 Give the five attributes the look of handcrafted Meridian Commission
@@ -85,6 +90,10 @@ insignia. Use a heavy forged gauntlet for Strength, a delicate brass wing
 for Dexterity, a faceted violet arcane crystal for Intelligence, a heart
 enclosed in a brass mechanism for Vitality and a four-leaf clover set in
 a golden charm for Luck. Keep the names visible alongside the symbols.
+
+The owner approved the [five insignia in study 02](review/character-120-insignia-v2.html)
+on 17 December 2026. Preserve the revised gauntlet, crystal and heart
+alongside the original brass wing and clover charm.
 
 ## Owner decision · Equipment feedback · 17 December 2026
 
@@ -98,7 +107,14 @@ acquisition poses.
 
 The [revised guards](review/character-120-guard.png) are the approved
 three-pose reference. See the [art plan](art-direction.md) for the grip
-details. Next compare the equipment icons at native size.
+details.
+
+## Owner decision · Equipment icon study · 17 December 2026
+
+Use the [approved thirteen icon references](review/character-120-icons-v3.html).
+The final set combines the approved blade, eight unchanged drawings from
+study 02 and four refinements from study 03. See the [art plan](art-direction.md)
+for individual revisions. Sample rarity assignments remain open.
 
 ## Art inventory for review
 
@@ -126,7 +142,10 @@ native dimensions and palette scope before commissioning any original assets.
 
 ## Department handoff
 
-For the proposed first comparison, use
-`$art-director Prepare the three still loadouts in docs/production/character/art-direction.md for comparison against Character 03.`
+The next visual review covers the sword-and-shield idle in isolation.
+Use the approved pose and compare it with a reduced-motion still at 1×.
+Check the hands, shield rim, feet and cape through a full loop before
+adapting motion to the other two poses.
+
 Keep the owner review of Settings ahead of production expansion. Bring any
 new art assignments back for separate approval.
