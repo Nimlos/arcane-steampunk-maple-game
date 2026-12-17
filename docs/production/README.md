@@ -77,3 +77,17 @@ including Glasswater #163 before #146. Never automatically close a review.
 The planner runs on demand and writes only to stdout. The Producer maintains
 the epic during sessions. No background service or change to PM permissions
 is required.
+
+## Studio art reviews
+
+Once the owner settles the concept and scope, agree on shared dimensions,
+palette, placement and motion timing. Give each artist one asset in a fresh
+session. Run independent commissions in parallel. The Art Director reviews
+the pieces in context, sends specific corrections directly to artists and
+checks the revised assembly at native scale and in motion.
+
+Bring the owner one complete composition for final art approval. Include
+working preview controls where interaction affects readability. Escalate
+earlier only when the work needs a new direction or a decision reserved for
+the owner. Keep existing factory dependencies, integration reviews and
+physical playtests separate. See the [Settings example](settings/art-review-2.md).
