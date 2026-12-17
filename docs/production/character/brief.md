@@ -147,15 +147,40 @@ and the [assembled visual study](review/character-120-assembled.html).
 Use the [starting frame](review/character-120-assembled.png) for comparison
 at 640 × 360. The surrounding browser controls are review tools.
 
+## Owner decision · Controller navigation · 17 December 2026
+
+Keep directional equipment navigation within the two slot columns. X enters
+attribute editing. Preserve unfinished edits across Effects and restore
+focus on return. See the [approved controls and proposed recovery details](ux-review-1.md#owner-decision--controller-navigation--17-december-2026).
+
+## Owner decision · Shared hand picker · 17 December 2026
+
+Inspect either hand to open the same equipment picker. Explain linked
+occupancy with a chain and text. Preview both hands before confirmation.
+Update both together and return focus to the initiating hand. Cancelling
+keeps the previous pair and returns to that hand.
+
+## Owner decision · Attribute allocation and cancellation · 17 December 2026
+
+Show the original and proposed values. Left and Right adjust only the
+uncommitted points. A applies all changes. X cancels and asks first if
+multiple attributes changed. With pending edits, B offers Keep editing
+by default, Apply and leave or Discard and leave. Y opens Effects without
+losing the draft or focus. See the [UX review](ux-review-1.md) for checks.
+
+## Owner decision · Active effects · 17 December 2026
+
+Y opens the Effects overlay. Show the icon, name, source, remaining time
+or Permanent, and exact benefit or penalty. Identify buffs and debuffs
+without colour. Up and Down navigate. On expiry, move focus to the next
+available effect. Show “No active effects” when empty. B restores the
+invoking slot or row and preserves the draft.
+
 ## Department handoff
 
-`$ux-designer Review #120 using docs/production/character/brief.md and the approved Character assembly 01. Propose a controller focus path, point allocation and recovery behaviour, and a handheld test plan.`
+`$technical-director Review #120 using docs/production/character/brief.md and ux-review-1.md. Plan the controller proof, verify Settings reuse, and separate production art and animation dependencies.`
 
-Start with the linked off hand and empty ring comparison above. Check
-where focus returns after inspection, how a player recognises uncommitted
-points and what happens on exit. Verify the live footer prompts and effects
-inspection in a playable build. Record controller and physical handheld
-results separately when available.
-
-Keep the owner review of Settings ahead of production expansion. Bring any
-new art assignments back for separate approval.
+Preserve the four approved UX decisions. Distinguish the existing browser
+studies from the playable proof. Keep the owner review of Settings ahead
+of production expansion. Bring any new art assignments back for separate
+approval.
