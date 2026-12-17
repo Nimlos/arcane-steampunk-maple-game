@@ -1,0 +1,29 @@
+{
+  "canvas": [192, 208],
+  "menuOrigin": [72, 76],
+  "layersBackToFront": [
+    "Cape lining", "Cape sail", "Rear leg", "Forward leg",
+    "Rear boot", "Forward boot", "Boot fastenings",
+    "Tunic and vest", "Belt", "Satchel", "Vial",
+    "Ponytail", "Head", "Eye", "Swept fringe", "Mantle and collar",
+    "Shield arm", "Shield fingers", "Harbour Shield",
+    "Sword arm", "Quayside Blade", "Sword fingers"
+  ],
+  "localAnchors": {
+    "rearSole": [74, 198],
+    "forwardSole": [142, 194],
+    "rearKnee": [97, 131],
+    "forwardKnee": [138, 133],
+    "lining": [103, 57],
+    "sail": [98, 58],
+    "neck": [115, 34],
+    "ponytail": [108, 21],
+    "eye": [125, 24],
+    "shieldArm": [132, 61],
+    "shieldGrip": [159, 69],
+    "shieldCentre": [165, 69],
+    "swordElbow": [97, 76],
+    "swordGrip": [121, 82],
+    "swordTip": [159, 9]
+  }
+}
