@@ -167,42 +167,82 @@ shelf(114,24)
 shelf(205,-10)
 
 -- Near bank, with a split stone outcrop under the rightmost tuft.
-fan(57,114,46)
-fan(214,98,36)
+fan(60,106,39)
+fan(222,98,36)
 reed(233,91,16,24)
 reed(230,91,-6,19)
-flowers(5,113,24)
-flowers(84,114,22)
-flowers(171,113,31)
-rock(shadow,{180,115},{195,98},{217,91},{245,87},{245,115})
-rock(stone,{186,112},{201,97},{216,94},{200,112})
-rock(face,{191,107},{199,97},{211,95},{205,101},{198,103})
-rock(stone,{206,112},{225,95},{245,92},{236,104},{221,112})
-line("linen",{190,109},{198,99},{208,96},{204,100},{200,101},{195,108})
-line(face,{213,111},{226,99},{238,96},{229,102},{227,107})
-for x=182,245 do
-  local y=90+math.floor(22*((245-x)/63)^3)
+flowers(3,106,24)
+flowers(64,106,19)
+flowers(176,106,29)
+rock(shadow,{186,106},{211,96},{227,88},{245,85},{245,106})
+rock(stone,{202,106},{214,96},{229,92},{215,106})
+rock(face,{207,103},{216,96},{223,95},{218,100})
+rock(stone,{220,106},{233,94},{245,91},{239,104})
+line("linen",{211,101},{217,96},{222,96})
+line(face,{228,104},{235,98},{244,95},{238,102})
+for x=209,245 do
+  local y=87+math.floor(11*((245-x)/36)^2)
   turf(x,y+r(2))
   if r(3)==0 then c:fill(x,y+3+r(6),2,1,root) end
 end
-for x=0,245 do
-  local h=3+r(8)
-  if x>95 and x<166 then h=h//2 end
-  line(deep,{x,115},{x+r(10)-5,115-h})
-  line(r(2)==0 and amber or root,{x,115},{x+r(7)-3,116-h})
-end
-for _,x in ipairs({22,43,59,68,76,165,180,232,240}) do
+
+-- Keep tall blades in clumps beyond the soles and the warning rim.
+for _,x in ipairs({1,9,16,55,61,68,72,181,212,222,235,240}) do
   for i=1,7 do
-    local u,v=x+r(6),112
-    local a,b=u+r(22)-11,v-6-r(12)
+    local u,v=x+r(6),106
+    local a,b=u+r(15)-7,v-3-r(11)
     line(deep,{u,v},{(u+a)/2,b+3},{a,b})
     line(r(2)==0 and gold or amber,{u-1,v},{(u+a)/2-1,b+3},{a,b})
   end
 end
-c:fill(0,114,246,8,root)
+
+-- Exposed soil, split by slanting stones and roots beneath the sod.
+c:fill(0,106,246,16,"leather")
+local x=-8
+while x<246 do
+  local w,h=9+r(20),111+r(6)
+  rock("leather_d",{x,h},{x+w-1,h-3},{x+w-6,115},{x+1,117},{x-5,118})
+  rock(root,{x,h},{x+w-4,h-1},{x+w//2,h+2},{x-4,h+5})
+  if r(3)==0 then
+    rock(stone,{x-3,122},{x+4,h},{x+w,h-2},{x+w-6,122})
+    line(face,{x,120},{x+5,h},{x+w-5,h-1})
+  end
+  x=x+w
+end
 for x=0,245 do
-  turf(x,113+r(3))
-  c:fill(x,116+r(2),1+r(5),1,gold)
-  c:fill(x,118+r(4),1+r(4),1,r(2)==0 and amber or "linen_d")
+  local clump = x<23 or (x>51 and x<79) or (x>182 and x<187) or x>213
+  local y=110+math.floor(1.7*math.sin(x/6))+r(3)
+  c:fill(x,106,1,y-104,root)
+  c:fill(x,106,1,y-106,amber)
+  c:fill(x,106,1,2+r(2),gold)
+  if clump then
+    turf(x,104+r(3))
+    if r(3)==0 then line(root,{x,y},{x-2,y+3},{x-2,y+5}) end
+  end
+end
+for _,p in ipairs({{19,17},{39,10},{69,6},{104,21},{127,6},{186,17},{205,8},{232,10}}) do
+  c:fill(p[1],106,p[2],1,sun)
+end
+-- Broken soil seams and short runners on the exposed banks.
+for _,a in ipairs({{0,80},{183,245}}) do
+  for i=1,28 do
+    local x,y=a[1]+r(a[2]-a[1]),114+r(8)
+    c:fill(x,y,1+r(4),1,r(2)==0 and "leather_d" or root)
+  end
+end
+for _,x in ipairs({16,21,52,55,72,187,211,219,239}) do
+  local h=111+r(6)
+  line(root,{x,109},{x-2,h},{x-5,h+2},{x-5,h+4})
+  line(amber,{x-1,109},{x-3,h})
+end
+-- Foreground blades curl up from the bottom corners.
+for _,p in ipairs({{1,12},{10,8},{18,6},{37,4},{53,7},{65,11},{75,5},
+                   {188,5},{197,4},{217,8},{227,5},{239,12},{245,10}}) do
+  for i=1,16 do
+    local x,y=p[1]+r(11)-5,122-r(p[2])
+    local bend=r(11)-5
+    line(root,{x,121},{x+bend//2,y+2},{x+bend,y})
+    line(r(4)==0 and gold or amber,{x-1,121},{x+bend//2-1,y+2},{x+bend,y})
+  end
 end
 return s

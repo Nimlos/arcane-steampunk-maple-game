@@ -6,7 +6,7 @@
 from #195. Final owner art approval is pending.
 
 Open the [offline preview](review/settings-01-assembly.html) in a browser at
-100% zoom. Pause at 350 ms and switch between Lake and Previous valley.
+100% zoom. Pause at 350 ms and switch between Raised shore and Previous lake.
 Original concept remains available as a reference. Compare All off with Full power. The three travellers
 should remain distinct and the enemy strike should hold its ground.
 
@@ -27,8 +27,17 @@ starting at (205, 151). The creature in that illustration is outside the brief.
 
 The review draws the artist’s original world-palette lake, then applies the
 study’s `#100B28A8` tint once before drawing actors, effects, labels and danger.
-The previous valley already contains its dusk shading. The tint is a browser
+Both lake versions receive the same tint. The tint is a browser
 comparison treatment. Any production palette change requires separate review.
+
+## Ground contact
+
+The previous bank began around y 114. The new turf supports all three
+travellers at y 106, directly under the boots at y 105. The review reads
+the last opaque row of each boot pose once at load time and draws small
+contact shadows on the shore before compositing the actors. The shadows
+follow planted feet and stay independent of skill intensity. The warning
+still draws last. Actor, skill and warning anchors are unchanged.
 
 ## Browser checks
 
@@ -44,4 +53,4 @@ Its controls simulate drafts in memory. Game integration, device input and
 handheld review remain open under the [production plan](production-plan.md).
 This review leaves #119 and the board unchanged.
 
-Preview SHA-256 `726a4b66f14dd09f97dd9b79db94d7695ab57093d8a6855c73e9a2649fe23bbf`.
+Preview SHA-256 `d1a99fafc4dd220ca604723c63a31ebb256fda841f1c72f144b0c1ef2bd70db6`.
