@@ -114,3 +114,17 @@ Count fresh taps from the first focused frame, excluding opening the menu. Start
 2. Apply Strength 12 → 13, preview 14, inspect Effects, return and cancel to 13. Verify that Left cannot reduce the applied 13. Preview two points on one row and check that X cancels immediately. Edit two rows and check that X asks first. Try B with a draft and exercise all three choices, starting on Keep editing. Try zero points, tab changes, close, failure and reconnect. Test empty, one-row and overflowing effects lists. In greyscale, identify a buff and a debuff, their sources and exact effects. Compare a timer with Permanent. Let the selected effect expire in the middle, at the end and as the last remaining entry. Verify B restores the initiating slot or row, draft and point pool in each case.
 3. Repeat on a physical handheld at normal viewing distance. Read the plaque, chain, plus, before/after numbers and live prompts aloud. Check button positions, accidental repeats and obscured labels. Compare motion and reduced motion separately when available.
 4. Record build, device, actual taps, wrong turns and exact focus after B. Separate desktop controller results from physical handheld findings. Visual approval alone leaves playable acceptance and production release open.
+
+## Owner approval · Equipped item details · 17 December 2026
+
+[Try the inspection study](review/character-120-inspect.html). Click an item
+to open its stats over the attributes pane, keeping all equipment visible.
+Click a different slot to switch the details. Click the same slot again to
+close and clear the selection. This study leaves the gear equipped. B closes
+the popup and keeps keyboard focus on the slot.
+
+The approved browser study puts inspection before Change hands. It adds one
+action to the direct picker paths above. The linked off hand shows the
+staff and explains why its bonuses count once. Empty Ring 2 has no bonuses.
+All bonus values are illustrative. Verify the extra step on a controller
+before revising the direct picker tap counts.

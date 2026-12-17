@@ -3,8 +3,8 @@
 Planning for [#120](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/120)
 under [#115](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/115).
 Keep Character in Backlog behind the [Settings review](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/119).
-The existing issue excludes production art. This draft commissions no assets
-and leaves the art lock, gameplay rules and board unchanged.
+The existing issue excludes production art. The studio prepares art separately.
+The art lock, gameplay rules and board stay unchanged.
 
 ## First glance
 
@@ -12,7 +12,8 @@ Open [Character 03](../../ui/previews/character-03.html) at 640 × 360.
 Recognise Liora against Caelbridge, find the selected hand and see what
 occupies the other hand. Changing equipment should leave the adventurer
 recognisable. Keep the swept cape, face and planted stance clear of the
-focused slot label. Let the brightest interactive edge lead to the selection.
+focused slot label. Centre that label directly above the item name for
+both equipment columns. Let the brightest interactive edge lead to the selection.
 
 The [approved study](../../ui/README.md) uses a static portrait, six slots
 on each side and a separate attributes pane. Follow the [screen behaviour](../../ui/behaviour.md#character)
@@ -116,17 +117,13 @@ The final set combines the approved blade, eight unchanged drawings from
 study 02 and four refinements from study 03. See the [art plan](art-direction.md)
 for individual revisions. Sample rarity assignments remain open.
 
-## Art inventory for review
+## Art inventory and handoff
 
-| Element | Evidence and proposed next check |
-|---|---|
-| Portrait and setting | The browser study draws a flattened [reference](../../ui/previews/images/character.png). Identify the figure, terrace, city backdrop, nameplate and selected item plaque separately before planning original sources. |
-| Equipment | The study mixes crops with drawn emblems. Compare their detail and light at the native 38 × 38 slot size. Use one consistent treatment across equipment and [Inventory](../../ui/previews/inventory-02.html). Check the empty ring, occupied ring and linked hand as distinct states. |
-| Status and attributes | Inventory the two resource vessels, five attribute symbols, allocation controls and three combat summary symbols. Check draft versus applied values and the effects view. |
-| Shared interface | Compare the proven Settings type, focus, brass and prompt components after #119. Preserve Character's larger portrait opening. Settings palette approval is scoped to Settings. |
-
-Treat study imagery as reference only. Confirm reuse rights, source files,
-native dimensions and palette scope before commissioning any original assets.
+The owner approved the [independent assembly](review/character-120-assembly.html)
+on 17 December 2026. Use it as the screen reference. The [Art Director
+closeout](art-review-2.md) records the source inventory and Settings reuse.
+Confirm production palette scope and shared UI fit before programming.
+Playable and handheld acceptance remain open.
 
 ## Playable review
 
@@ -155,7 +152,13 @@ focus on return. See the [approved controls and proposed recovery details](ux-re
 
 ## Owner decision · Shared hand picker · 17 December 2026
 
-Inspect either hand to open the same equipment picker. Explain linked
+The owner approved the [hand equipment review](review/character-120-hand-equipment.html),
+including the centred slot label above the item plaque, picker panel and rows.
+
+In the approved [inspection study](review/character-120-inspect.html),
+clicking a slot shows its stats. Clicking it again clears the selection
+and leaves the gear equipped. From either hand, choose Change hands to
+open the shared picker. Explain linked
 occupancy with a chain and text. Preview both hands before confirmation.
 Update both together and return focus to the initiating hand. Cancelling
 keeps the previous pair and returns to that hand.
@@ -170,17 +173,22 @@ losing the draft or focus. See the [UX review](ux-review-1.md) for checks.
 
 ## Owner decision · Active effects · 17 December 2026
 
+The owner approved the [Active Effects artwork](review/character-120-effects.html).
 Y opens the Effects overlay. Show the icon, name, source, remaining time
 or Permanent, and exact benefit or penalty. Identify buffs and debuffs
 without colour. Up and Down navigate. On expiry, move focus to the next
 available effect. Show “No active effects” when empty. B restores the
 invoking slot or row and preserves the draft.
 
-## Department handoff
+## Owner decision · Studio art first · 17 December 2026
 
-`$technical-director Review #120 using docs/production/character/brief.md and ux-review-1.md. Plan the controller proof, verify Settings reuse, and separate production art and animation dependencies.`
+Finish and review the original art in the studio before filing dependent
+programming work. Give each artist one asset per session and bring related
+results together for review. Art needs no factory card. Technical planning
+can proceed alongside the artwork.
 
-Preserve the four approved UX decisions. Distinguish the existing browser
-studies from the playable proof. Keep the owner review of Settings ahead
-of production expansion. Bring any new art assignments back for separate
-approval.
+Use the [art inventory](art-review-2.md#source-inventory) to track remaining
+work. Once the assets are approved and Settings clears review, use the
+[technical review](technical-review-1.md) to scope programming cards. Preserve
+the four UX decisions and the existing scope of #120. The owner moves cards
+to Ready.

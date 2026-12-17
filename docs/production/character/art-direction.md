@@ -376,3 +376,231 @@ repeat with Apply. Repeat in reduced motion.
 The surrounding controls are review tools. The in-game footer is a
 visual reference. Audio, effects inspection, controller navigation and
 in-engine acceptance remain outside this browser study.
+
+## Studio art pass 1
+
+[Review the native studies together](review/character-120-art-pack.html).
+The owner approved the appearance of the native guard, HP and MP vessels
+and all 20 icons on 17 December 2026. Preserve the guard's face, cape and
+outfit across poses. Use the browser assembly for pose and motion reference.
+Keep study colours local pending palette approval.
+
+| Part | Studio status and next check |
+|---|---|
+| [Equipment, states and insignia](../../art/studies/character-icons/) | 20 transparent cells verified against the approved drawings. Decide Character UI palette scope. |
+| [HP](../../art/studies/character-hp/) and [MP](../../art/studies/character-mp/) | Six parts each. Recheck fill and pointer alignment in the final assembly. |
+| [Guard](../../art/studies/character-guard/) | Use this still for dual wield and staff. Keep the Tideknife pointed down and both staff grips aligned with the shaft. |
+| Setting and movement | Draw the Caelbridge backdrop, terrace and contact shadow separately. Finish pose layers, grip anchors, idle loops and reduced-motion stills. |
+| Interface | Check reuse after Settings review. Account for plaques, focus, rarity, allocation, summary and Effects symbols, panels and prompts. |
+
+Review the final assembly at 640 × 360 with each slot label visible in turn.
+Record approved sources, dimensions, palettes and anchors before handing off
+to programming. Keep the studio work outside the factory queue.
+
+### Guard label check
+
+At native size the assembly's 58 × 17 label rectangles intersect the guard
+at Gloves and Pants on the cape, Trinket on the shield and a single pixel
+at Necklace. The review offers a fixed lower position on the selected side
+at y = 266. Both positions clear this still. Check the other poses and idle
+extremes before choosing a placement. This option is for review only.
+
+## Studio art pass 2 · Caelbridge · 17 December 2026
+
+[Open the offline comparison](review/character-120-caelbridge.html).
+The three 232 × 232 portraits appear at native size. Choose one to see it
+inside the 640 × 360 study. Earlier portrait switches the menu portrait
+back to the browser reference. Terrace only and Plain background isolate
+the new layers. The surrounding frame, plaques and text are review fixtures.
+
+| Saved scene | Editable still | What to check |
+|---|---|---|
+| [Guard](../../art/scenes/character-guard/scene.json) | [Guard source](../../art/studies/character-guard/) | Compare the previously approved figure against the new skyline. |
+| [Dual wield](../../art/scenes/character-dual/scene.json) | [Dual source](../../art/studies/character-dual/) | Trace the Tideknife from the glove down to the point against the bridge. |
+| [Staff](../../art/scenes/character-staff/scene.json) | [Staff source](../../art/studies/character-staff/) | Follow the shaft through both grips. Check that the crystal reads against the rotunda. |
+
+The [Caelbridge flower walk](../../art/studies/character-caelbridge/) starts
+at (57, 54). The camera stays fixed. Each figure starts at (72, 76) with
+contact shadows behind the soles at (146, 274) and (214, 270). All three
+portraits in the comparison matched the gallery exports pixel for pixel.
+
+### Focus labels
+
+The original label rectangles intersect the guard in four slots, dual
+wield in five and staff in four. Compare Necklace and Trinket on dual wield,
+then Chest and Ring 1 on staff. The fixed lower option keeps the label on
+the selected side at y = 266. It clears the figure in all 36 still checks.
+Recheck clearance at idle extremes.
+
+### Owner approval · 17 December 2026
+
+The owner approved the dual-wield and staff stills, the Caelbridge terrace
+and the fixed lower label. Use the three approved stills as the reduced-motion
+poses and as references for the idle loops. The side placement tested here was superseded by the centred label in pass 5.
+
+Palette scope, runtime integration and handheld acceptance remain open.
+
+## Studio art pass 3 · Layered idle review · 17 December 2026
+
+[Compare the three loops offline](review/character-120-caelbridge-idles.html).
+Use 1–3 to change equipment without restarting the 12-second loop. Try the
+breath at 1.65 s, blink at 2.85 s, weight shift at 6.35 s and weapon lift at
+8.50 s. Watch the shield rim, the downward knife against the bridge and the
+staff moving in both gloves. Compare the cape in motion against the fixed
+lower labels. Reduced motion uses the approved stills.
+
+The [motion sources](review/motion/) use 22 Pixelaite layers per pose.
+The terrace and contact shadows stay fixed. The menu and gauges provide
+static context. The owner approved the smoothed idle motion on all three poses.
+
+In offline Chromium, the 720 samples per pose kept both grips aligned,
+the lower boots fixed and both label rectangles clear. The first frame
+and 12-second endpoint matched each approved foreground pixel for pixel.
+Engine performance and handheld readability remain open.
+
+### Owner decision · Idle rendering · 17 December 2026
+
+Use the smoothed figure in the offline review as the visual target. Keep
+the terrace, interface and reduced-motion stills at their original sharpness.
+Original mode is retained for comparison. Check the dual-wield cape from
+3.15 s at quarter speed for travelling horizontal and vertical lines.
+Repeat the comparison in the engine at native and handheld sizes before
+accepting runtime rendering.
+
+## Studio art pass 4 · Equipment frames · 17 December 2026
+
+[Compare the slots and hand picker](review/character-120-slot-frames.html).
+The [native frames](../../art/studies/character-slot/) use 38 × 38 pixels in
+the menu and 35 × 35 in the picker. Each holds an unscaled 28 × 28 symbol.
+The ordinary frame has a fine brass rim. The focused frame uses one continuous
+gold band and a plum interior. Rarity marks remain separate and illustrative.
+
+The review opens on Ring 2 with the staff equipped. Compare the empty plus
+with the off-hand chain in greyscale. Toggle Brighter plus to compare the
+approved tint with the original. Earlier frames restores the previous frame and symbol together.
+
+Open the picker from either hand. A single gold outline follows that hand
+within the selected row. The plum row groups the pair. Equipped stays with
+the current pair until confirmation. Check focus after cancellation and
+confirmation. The picker layout remains provisional.
+
+### Owner approval · 17 December 2026
+
+Keep both native frame sizes in ordinary and focused states. Use the brighter
+empty plus in both sizes, with #A1CBEC on violet and #FFEDAA on plum.
+Keep the original symbol mask and the linked-hand chain unchanged. This
+visual approval leaves the production palette and runtime integration open.
+
+## Studio art pass 5 · Item plaque and hand picker · 17 December 2026
+
+[Open the offline comparison](review/character-120-hand-equipment.html).
+The three original Pixelaite drawings keep lettering and equipment separate.
+
+| Drawing | Native placement and review |
+|---|---|
+| [Item plaque](../../art/studies/character-plaque/) | 146 × 24 at (105, 283). Read the centred slot label directly above the selected name. All 15 English samples fit the 112 × 14 text area at 12 px in the embedded Liberation Serif Bold. |
+| [Hand picker](../../art/studies/character-hands/) | 416 × 284 at (112, 38). The equipped pair stays above the list and the preview follows the selection below. |
+| [Comparison row](../../art/studies/character-hand-row/) | 382 × 50, starting at (129, 100) and repeating every 55 px. The plum bevel groups both items. Only the invoking hand gets the gold slot outline. |
+
+Open the picker from Main hand and Off hand. Browse to the staff and check
+the chain and two-hand explanation in greyscale. Cancel, then repeat and
+equip. Both paths should return to the same hand. Earlier artwork compares
+the previous plaque, panel and rows with the approved slot frames retained.
+
+The owner approved the item plaque, centred slot label, shared hand picker
+and comparison rows in this revision. Use the reviewed layout for both hands.
+Runtime integration, production palette and handheld checks remain open.
+
+### Owner decision · Centred slot label · 17 December 2026
+
+Keep all twelve slot labels centred above the item plaque. The previous
+side placement made Trinket look attached to the off hand. At 640 × 360,
+use a 48 × 16 label at (154, 269) with the same horizontal centre as the
+plaque at x = 178. The gold slot outline marks the selected equipment.
+The label cleared both boots across all three 720-frame loops.
+
+## Studio art pass 6 · Attribute allocation · 17 December 2026
+
+[Open the offline attribute review](review/character-120-attributes.html).
+It opens with Strength 12 → 13 pending and two points left. Fresh start
+restores the original three points. Try a single edit, several edited
+attributes and the zero-point example. Compare in greyscale at menu size.
+
+| Drawing | Native placement and review |
+|---|---|
+| [Adjustment keys](../../art/studies/character-adjust/) | Place the 17 × 17 minus and plus at x = 494 and 601, four pixels below the row top. A pressed key sinks. A broken rim and thin stroke distinguish a disabled key. |
+| [Attribute rows](../../art/studies/character-attribute-row/) | Place five 264 × 24 cells at (360, 130) with a 24 px step. Gold tracks focus. A mint inset and the old → new values mark each draft. |
+| [Confirmation panel](../../art/studies/character-confirm/) | Centre the 332 × 218 panel at origin (154, 71). Keep editing starts selected in both dialogs. Pending points and the number of edited attributes appear above the choices. |
+
+A applies the draft. X clears a single changed row immediately and asks
+before discarding multiple rows. B with pending points offers Keep editing,
+Apply and leave, or Discard and leave. Check that the selected row survives
+cancellation and that reopening after Apply uses the latest values.
+
+The owner approved the adjustment keys, preview rows and confirmation
+panel in this review. Dialog choices, the pool badge
+and footer prompts are browser layout samples. The review uses local data,
+fixed combat totals and static portraits. Effects, game integration and
+handheld verification remain separate.
+
+## Owner approval · Equipped item inspection · 17 December 2026
+
+The owner approved the [item details popup](review/character-120-inspect.html)
+with the [20 × 20 shield and crossed blades](../../art/studies/character-icons/combat.png)
+beside Defence and Attack. Keep the equipment visible while viewing bonuses.
+The linked off hand shows the staff's bonuses once. The empty ring shows no
+bonuses. The numbers are illustrative.
+
+## Studio art pass 7 · Active effects · 17 December 2026
+
+[Open the offline review](review/character-120-effects.html). The list opens
+over a pending Strength edit. B restores the row, draft and point pool.
+Y opens the same list from equipment or attributes. Try the linked off hand
+and both rings. Compare the direction of the arrows in greyscale.
+
+| Drawing | Native placement and review |
+|---|---|
+| [Panel](../../art/studies/character-effects/) | Place the 456 × 284 plate at (92, 38). Four 422 × 45 rows start at (108, 86) with a 49 px step. A scrollbar at x = 532 tracks overflow. |
+| [Status marks](../../art/studies/character-effect-marks/) | The 24 × 24 rising and falling marks accompany written Buff and Debuff labels. Each row also shows the affected stat, signed amount and source. |
+| [Duration](../../art/studies/character-duration/) | The 18 × 18 watch gains an exclamation mark at ten seconds or less. Infinity and Permanent identify untimed effects. |
+
+Start the sample timer or use Skip 10 seconds. Expire selected moves to
+the next surviving entry, then the previous one at the end. Last effect
+allows a check of the transition to No active effects. Unavailable offers
+a simulated retry. Switching lists preserves the underlying selection.
+
+The owner approved the panel, buff and debuff marks and all three duration
+indicators in this review. Effect names, sources, bonuses and timers remain
+illustrative. Gameplay timing, runtime integration and handheld verification
+remain open.
+
+## Studio art pass 8 · Independent assembly · 17 December 2026
+
+[Open Character 03](review/character-120-assembly.html). The owner approved
+the [closeout plan](art-review-2.md). The owner also approved the assembled
+screen, including the portrait surround, identity plaque and Crit star.
+Use this revision as the visual reference for the controller proof.
+
+Approved HTML SHA-256 `a03268b1f6568e811c2cad4126948f5fe6d607852b6efc99fbdf331c81039937`
+
+| New drawing | Native placement |
+|---|---|
+| [Portrait surround](../../art/studies/character-surround/) | (10, 38), 326 × 270. The opening exposes the terrace between the two equipment columns. |
+| [Identity plaque](../../art/studies/character-nameplate/) | (112, 31), 138 × 46. The name, level and job are live text. |
+| [Crit star](../../art/studies/character-crit/) | (549, 268), 20 × 20. The other summary symbols reuse Attack and Defence from inspection. |
+
+The offline assembly embeds 24 native Character PNGs and the shared
+[brass atlas](../../../internal/uiparts/brass-ui.png). Its assetPaths table
+maps every image to its source. All 25 files matched byte for byte. It
+also uses the approved layered motion and embedded Liberation Serif Bold.
+The previous mockup and label repair are absent. The shared panel pieces
+supply borders. The 7 px track holds a 5 px thumb with a full grey state
+when a short list fits. Tabs, prompts, meter readings, rules and summary
+values are drawn in the review. Tabs and shoulder hints are visual only.
+
+Check the sword and hair below the nameplate, Crit beside the live value,
+and both columns in motion and at rest. Repeat clicking a ring to clear
+selection. B closes its popup with focus retained. A on a hand opens details
+and a second A opens the picker. Try X, Right, Y and B to verify the draft.
+Review the short Effects list and the last expiry. Palette scope, final
+Settings reuse, runtime integration and handheld sign-off remain open.
