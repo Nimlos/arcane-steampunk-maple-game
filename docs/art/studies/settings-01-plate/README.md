@@ -16,7 +16,7 @@ The three 48 px figures stand on the line at local (33, 106), (114, 106) and (19
 
 ## Review and regeneration
 
-At native size the first shelf tapered to a single point at (110, 53). Split rock faces near x 90 and 124 now break that silhouette. Fir groves and short reflections separate the two banks around y 80. The locked palette gives the reeds an ochre and teal cast.
+Low blue mist separates the distant crags from the nearer fir banks. The shelf catches violet light on its left planes. Its moss hangs longest at x 80, in the gap between the first two travellers. A fine grass lip catches the light under the outer pairs of boots and fades into slate beneath the warning.
 
 From a session worktree under `.worktrees/`, run
 
@@ -25,4 +25,4 @@ PIXELAITE_PX="$PWD/../../tools/pixelaite/px/px.lua" ../../.venv/bin/python tools
 sha256sum docs/art/studies/settings-01-plate/plate.png
 ```
 
-Two renders matched SHA-256 `0184a70c95b7a33497dbe404279ba281fa43ec650905438f6c291cc3ce21ac28`. The output uses 11 world colours and alpha 255 throughout. All three pivots fall on the continuous turf edge.
+Two renders matched SHA-256 `7ca7f48b05a645469061a08d751874498444f59845e4f5c280b6b4cfcea3234d`. The output uses 10 world colours and alpha 255 throughout. All three pivots fall on the continuous turf edge.
