@@ -126,6 +126,7 @@ The owner approved [Character palette A](../../art/style-guide.md#character-03-p
 on 17 December 2026. Recheck shared UI fit after Settings approval and
 before programming.
 Playable and handheld acceptance remain open.
+See the [programming handoff](implementation-handoff.md) for the Settings controller review and shared UI checks.
 
 ## Playable review
 
