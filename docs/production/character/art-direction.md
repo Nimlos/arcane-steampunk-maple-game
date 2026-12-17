@@ -383,11 +383,11 @@ in-engine acceptance remain outside this browser study.
 The owner approved the appearance of the native guard, HP and MP vessels
 and all 20 icons on 17 December 2026. Preserve the guard's face, cape and
 outfit across poses. Use the browser assembly for pose and motion reference.
-Keep study colours local pending palette approval.
+Keep study colours local to Character under [palette A](#production-palette-a).
 
 | Part | Studio status and next check |
 |---|---|
-| [Equipment, states and insignia](../../art/studies/character-icons/) | 20 transparent cells verified against the approved drawings. Decide Character UI palette scope. |
+| [Equipment, states and insignia](../../art/studies/character-icons/) | 20 transparent cells verified against the approved drawings. Use Character palette A. |
 | [HP](../../art/studies/character-hp/) and [MP](../../art/studies/character-mp/) | Six parts each. Recheck fill and pointer alignment in the final assembly. |
 | [Guard](../../art/studies/character-guard/) | Use this still for dual wield and staff. Keep the Tideknife pointed down and both staff grips aligned with the shaft. |
 | Setting and movement | Draw the Caelbridge backdrop, terrace and contact shadow separately. Finish pose layers, grip anchors, idle loops and reduced-motion stills. |
@@ -438,7 +438,7 @@ The owner approved the dual-wield and staff stills, the Caelbridge terrace
 and the fixed lower label. Use the three approved stills as the reduced-motion
 poses and as references for the idle loops. The side placement tested here was superseded by the centred label in pass 5.
 
-Palette scope, runtime integration and handheld acceptance remain open.
+Runtime integration and handheld acceptance remain open.
 
 ## Studio art pass 3 · Layered idle review · 17 December 2026
 
@@ -488,8 +488,8 @@ confirmation. The picker layout remains provisional.
 
 Keep both native frame sizes in ordinary and focused states. Use the brighter
 empty plus in both sizes, with #A1CBEC on violet and #FFEDAA on plum.
-Keep the original symbol mask and the linked-hand chain unchanged. This
-visual approval leaves the production palette and runtime integration open.
+Keep the original symbol mask and the linked-hand chain unchanged. Runtime
+integration remains open.
 
 ## Studio art pass 5 · Item plaque and hand picker · 17 December 2026
 
@@ -509,7 +509,7 @@ the previous plaque, panel and rows with the approved slot frames retained.
 
 The owner approved the item plaque, centred slot label, shared hand picker
 and comparison rows in this revision. Use the reviewed layout for both hands.
-Runtime integration, production palette and handheld checks remain open.
+Runtime integration and handheld checks remain open.
 
 ### Owner decision · Centred slot label · 17 December 2026
 
@@ -602,5 +602,19 @@ Check the sword and hair below the nameplate, Crit beside the live value,
 and both columns in motion and at rest. Repeat clicking a ring to clear
 selection. B closes its popup with focus retained. A on a hand opens details
 and a second A opens the picker. Try X, Right, Y and B to verify the draft.
-Review the short Effects list and the last expiry. Palette scope, final
-Settings reuse, runtime integration and handheld sign-off remain open.
+Review the short Effects list and the last expiry. Final Settings
+reuse, runtime integration and handheld sign-off remain open.
+
+## Production palette A
+
+On 17 December 2026 the owner chose [Character palette A](../../art/style-guide.md#character-03-palette-a).
+The direct world-palette conversion looked too faded. Preserve the violet
+coat against the skyline, the gold shield rim and the cyan staff light.
+
+The pass 8 assembly identified by the SHA-256 above fixes the colours for
+the 20 interface sheets, three Liora poses and Caelbridge. Use the same
+source colours for the layered idles and reduced-motion stills. Compare
+all three loadouts at 640 × 360, including selection and inspection states.
+Keep text coverage and translucent shadows as rendering operations.
+This approval covers the Character screen only. It leaves gameplay art
+and the Settings palette unchanged.

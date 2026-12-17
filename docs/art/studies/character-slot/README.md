@@ -22,8 +22,8 @@ uses the approved lighter tint for that symbol alone, using #A1CBEC on violet an
 ## Local study colours
 
 The [interface guide](../../../ui/style-guide.md) supplies the focus gold
-and plum. The remaining colours come from the Caelbridge frame. Character
-palette approval is pending.
+and plum. The remaining colours come from the Caelbridge frame. The owner approved
+[Character palette A](../../style-guide.md#character-03-palette-a) on 17 December 2026.
 
 | Layer from outside in | Ordinary | Focused |
 |---|---|---|

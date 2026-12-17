@@ -122,7 +122,9 @@ for individual revisions. Sample rarity assignments remain open.
 The owner approved the [independent assembly](review/character-120-assembly.html)
 on 17 December 2026. Use it as the screen reference. The [Art Director
 closeout](art-review-2.md) records the source inventory and Settings reuse.
-Confirm production palette scope and shared UI fit before programming.
+The owner approved [Character palette A](../../art/style-guide.md#character-03-palette-a)
+on 17 December 2026. Recheck shared UI fit after Settings approval and
+before programming.
 Playable and handheld acceptance remain open.
 
 ## Playable review

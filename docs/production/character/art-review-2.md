@@ -2,7 +2,7 @@
 
 17 December 2026 · [#120](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/120) · Backlog behind [Settings #119](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/119) in Needs human
 
-**Retain the approved art.** The visual references cover the static controller proof. Visual sign-off is complete. Confirm production palette scope and recheck shared components after the owner accepts Settings before handing off programming. The existing issue excludes production art, new gameplay rules, external services and Pumping Station changes.
+**Retain the approved art.** The visual references cover the static controller proof. Visual sign-off is complete. The owner approved [Character palette A](../../art/style-guide.md#character-03-palette-a) on 17 December 2026. Recheck shared components after the owner accepts Settings before handing off programming. The existing issue excludes production art, new gameplay rules, external services and Pumping Station changes.
 
 ## Follow-up · Independent assembly
 
@@ -35,7 +35,7 @@ All 21 rendered PNGs in the 17 Character study folders matched the bytes embedde
 1. **Rebuild the base at 640 × 360 with the earlier composite disabled.** Check the shared brass frame first. The upper portrait opening and the crest behind Liora, level and job disappear. Give one artist the remaining portrait surround and crest, leaving the lettering live. Verify the sword tip, hair and staff crystal at the top edge across poses.
 2. **Restore the combat summary from separate inputs.** Compare the existing Attack and Defence icons at summary size. Draw the missing Crit star separately and test the three symbols with live text and changing values. Keep the totals fixed during draft allocation.
 3. **Check the shared UI and reconcile the review states.** Tabs, dividers, plate surrounds and footer trim need the reuse pass below. Keep the slot label, value plates, pool badge, dialog choices and Effects rows as layout elements where the result matches. The inspection study clears selection on a repeated click. The combined Effects study retains the plaque and can show Inspect while A closes an open ring. Align the two and verify B restores focus. Preserve a full grey scrollbar when a short list fits. Compare the extra inspection action before Change hands against the earlier direct-picker tap counts.
-4. **Review the clean assembly and palette with the owner.** Confirm which study colours may ship for Character, including how to handle the figure and terrace. Record approved sources, geometry and palette scope before integration. Keep the studio work outside the factory queue.
+4. **Completed in pass 8.** The owner approved the assembly and retained its interface, figure and terrace colours for Character. Keep the studio work outside the factory queue.
 
 ## Settings and shared UI
 
@@ -43,7 +43,7 @@ Checked against [main e933cd0](https://github.com/Nimlos/arcane-steampunk-maple-
 
 - **Available.** The embedded Liberation Serif Bold in the Effects review matches the SHA-256 declared by [the font package](https://github.com/Nimlos/arcane-steampunk-maple-game/blob/e933cd03713f17c88bcc5d984cdd26a645edecfe/internal/uiparts/fonts/fonts.go). Use its metrics and verify ink at native size. The [shared brass pieces](../../../internal/uiparts/uiparts.go) include fixed 20 px panel corners. The scrollbar uses a 7 px track and a 5 px thumb. The Effects study draws a 4 px bar. Try the shared track within the outer margin and verify clearance. Keep the approved Character vessels separate from the shared three-level globes.
 - **Pending.** [Trim #201](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/201), [skin #202](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/202) and [layout and prompts #203](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/203) were open at review. Check corners, rules, keycaps, shoulder prompts and footer ends after delivery. Reuse depends on fit. Character still needs its own portrait opening and label geometry.
-- **Palette.** [Settings palette B](../../art/style-guide.md#settings-01-ui-palette-b) applies to Settings. Approval of the Character studies leaves the art lock unchanged.
+- **Palette.** [Settings palette B](../../art/style-guide.md#settings-01-ui-palette-b) applies to Settings. The subsequent [palette decision](art-direction.md#production-palette-a) covers Character only.
 
 ## Later integration
 
