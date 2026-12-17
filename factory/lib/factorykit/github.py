@@ -14,8 +14,8 @@ query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     issue(number: $number) {
       number title state body lastEditedAt
-      labels(first: 50) { nodes { name } }
-      blockedBy(first: 50) { nodes { number state } }
+      labels(first: 50) { totalCount nodes { name } }
+      blockedBy(first: 50) { totalCount nodes { number state } }
       timelineItems(itemTypes: [PROJECT_V2_ITEM_STATUS_CHANGED_EVENT], last: 50) {
         nodes { ... on ProjectV2ItemStatusChangedEvent {
           actor { login } status createdAt wasAutomated
@@ -112,6 +112,7 @@ class IssueCard:
     round: int | None
     moves: list[StatusMove] = field(default_factory=list)
     blocked_by_open: list[int] = field(default_factory=list)
+    truncated: bool = False
 
 
 @dataclass
@@ -158,6 +159,8 @@ def parse_issue(data: dict, project_number: int, project_owner: str) -> IssueCar
         step=((item or {}).get("step") or {}).get("name"),
         round=int(rnd) if rnd is not None else None,
         moves=moves,
+        truncated=any(group.get("totalCount", len(group["nodes"])) != len(group["nodes"])
+                      for group in (issue["labels"], issue["blockedBy"])),
         blocked_by_open=[n["number"] for n in issue["blockedBy"]["nodes"] if n["state"] == "OPEN"],
     )
 

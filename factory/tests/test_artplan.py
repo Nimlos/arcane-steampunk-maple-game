@@ -49,7 +49,7 @@ class PlanTest(unittest.TestCase):
         self.plan["review_checks"] = ["Check <bridge> clearance"]
         plan = self.build()
         self.assertEqual([c["label"] for c in plan["cards"]],
-                         ["implementer:artist", "implementer:compositor"])
+                         ["studio:art", "implementer:compositor"])
         self.assertIn("Check <bridge> clearance", plan["epic_checks"])
         stamp = artplan.render(plan, self.root, self.root)
         self.assertIn("Check &lt;bridge&gt;", (self.root / "review.html").read_text())
@@ -129,11 +129,14 @@ class PlanTest(unittest.TestCase):
         gh.blockers.side_effect = {20: set(), 21: {20, 143}, 163: {21}}.__getitem__
         return plan, gh, live, {"Clouds": 20, "Compose Harbour": 21}
 
-    def test_only_approved_workers_move(self):
+    def test_legacy_artist_release_stops_before_any_move(self):
         plan, gh, _, ids = self.batch()
-        artplan.release(plan, artplan.fingerprint(plan), ids, gh)
-        self.assertEqual([x.args for x in gh.set_status.call_args_list],
-                         [("id20", "Ready"), ("id21", "Ready")])
+        with self.assertRaisesRegex(ValueError, "Art Studio"):
+            artplan.release(plan, artplan.fingerprint(plan), ids, gh)
+        plan["cards"][0]["label"] = "implementer:artist"
+        with self.assertRaisesRegex(ValueError, "Art Studio"):
+            artplan.release(plan, artplan.fingerprint(plan), ids, gh)
+        gh.set_status.assert_not_called()
 
     def test_preflight_has_no_partial_writes(self):
         for problem in ("owner", "edited", "wrong label", "wrong dependency", "digest", "started"):

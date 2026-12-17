@@ -28,7 +28,7 @@ def preview(data):
             keys[key] = ref
             rows.append(f"- [ ] {ref} {title}")
             continue
-        require(kind in ("gameplay", "integration"), "use art-plan for new artwork and assembly")
+        require(kind in ("gameplay", "integration"), "plan artwork in Art Studio and use approved inputs for assembly")
         needs = ["concept", "gameplay", "layout"]
         if kind == "integration":
             needs.append("scene")

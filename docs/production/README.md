@@ -6,6 +6,11 @@ and its open questions off the project board. Save the handoff in
 session. Link existing decisions and approved references. Use the existing
 game and art direction workflows for changes to system documents or the art lock.
 
+## Art Studio
+
+Use [Art Studio](art-studio.md) for visual work. One human-owned delivery
+blocks its programming consumers until the accepted sources reach main.
+
 ## Studio brief
 
 | Lead | What the next person needs |
@@ -27,7 +32,7 @@ Work on art and gameplay can proceed independently as their inputs settle.
 
 1. The Art Director runs `factory/bin/art-plan` with the commissioned epic.
    Review the generated artist and compositor proposals together. Put
-   `epic_checks` on the epic. Use the existing art release procedure.
+   `epic_checks` on the epic. Keep art assignments on the studio board.
 2. Ask `$technical-director plan <slug>` to prepare
    `docs/production/<slug>/plan.json`. Copy the structure of
    [the fictional example](example.json). Run this offline example to see

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import capacity, config, gitx, questions, rules, sandbox, spending
+from . import art_intake, capacity, config, gitx, questions, rules, sandbox, spending
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 
 POLL_SECONDS = 60
@@ -216,6 +216,8 @@ def gather(gh: GitHub, cfg: dict, issue: int, reason_given: bool = False,
         implementer=_implementer(cfg, card.labels),
         legacy_label=cfg["labels"]["queue"] in card.labels,
         blocked_by=list(card.blocked_by_open),
+        art_hold=art_intake.card_hold(cfg, card, saved.worktree if saved else None)
+        if _implementer(cfg, card.labels) or saved else "",
         slots_free=cfg["concurrency"] - in_progress,
         lock_alive=lock_alive(folder / "run.lock"),
         loop_result=next((w for w in [_first_word(loop.get("result") or "")]
