@@ -1,0 +1,18 @@
+INSPECTED
+0000 sheet-glasswater-station-x0-0000-raw.png | Motion: Wheel begins turning across the four cells; water and violet highlights shift. | Contact: Pump and front glass remain aligned; actors and raised landing remain distinct. The willow–current contact is outside this view. | HUD: Wounded bars clear the visible actors; the bottom 54 pixels are masked.
+0004 sheet-glasswater-station-x0-0004-raw.png | Motion: Wheel and linkage continue rotating smoothly; water highlights change. | Contact: Pump stays grounded and the raised landing remains separate from the bank and bridge. | HUD: Bars remain clear of the actors and visible glow; bottom reservation is masked.
+0008 sheet-glasswater-station-x0-0008-raw.png | Motion: Wheel and linkage continue through the lower part of their rotation. | Contact: Glass remains in front of the pump; actor feet meet their visible surfaces. | HUD: Wounded bars remain unobscured; bottom reservation is masked.
+0012 sheet-glasswater-station-x0-0012-raw.png | Motion: Wheel and linkage continue turning while the current highlights shift. | Contact: Pump base, actors and raised landing retain their visible contacts; the gap beneath the bridge remains open. | HUD: Bars remain clear and the bottom reservation is masked.
+0016 sheet-glasswater-station-x0-0016-raw.png | Motion: Wheel advances through the next positions without a visible jump. | Contact: Pump and glass stay aligned; terrain and bridge silhouettes remain separate. | HUD: Wounded bars remain legible and clear of the visible glow; bottom reservation is masked.
+0020 sheet-glasswater-station-x0-0020-raw.png | Motion: Wheel continues rotating and water highlights shift through the last supplied frame. | Contact: Pump base and actor contacts remain stable; the willow–current joint is outside this view. | HUD: Bars remain unobscured; the bottom 54 pixels are masked.
+
+INSPECTED
+0000 sheet-glasswater-station-x0-0000-raw.png | Motion: Water highlights and pump details vary subtly across the four frames | Contact: Traveller stands on terrain beside the pump; the raised landing and pipe remain distinct | HUD: All three spawn bars clear their silhouettes; the bottom 54 pixels are masked in the HUD sheet
+0004 sheet-glasswater-station-x0-0004-raw.png | Motion: Pump crank advances across the four frames while water highlights change | Contact: Pump remains grounded and the raised landing remains separate from the pipe | HUD: Spawn bars remain above the creatures and clear the reserved bottom area
+0008 sheet-glasswater-station-x0-0008-raw.png | Motion: Pump crank continues downward and water highlights change; no loop wrap is shown | Contact: Foreground placements remain stable, with the pit open beneath the pipe | HUD: Spawn bars remain clear of the creatures; the reserved bottom area is masked
+
+INSPECTED
+0000 sheet-glasswater-station-x0-0000-raw.png | Motion: Four frames show subtle water and current changes; the pump and actors remain visually stationary. | Contact: The pump and traveller meet the terrain, the raised landing remains distinct, and the pipe spans the open water. The supplied detail sheet is black. | HUD: In all four masked frames, the visible health bars clear their creatures, and the bottom 54 pixels are reserved.
+
+INSPECTED
+0000 sheet-glasswater-station-x0-0000-raw.png | Motion: Four frames show subtle water and current animation at the fixed camera stop; the detail sheet is black because its requested crops are outside this view. | Contact: The pump and front glass overlap, actors stand on the terrain, and the pipe landing remains separate from the raised stone landing. | HUD: The masked cells reserve the bottom 54 pixels; the visible wounded-spawn bars clear their silhouettes.

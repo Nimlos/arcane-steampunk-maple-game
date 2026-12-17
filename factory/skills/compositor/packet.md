@@ -18,9 +18,11 @@ missing art or a decision only the owner can make use NEEDS-HUMAN: with a
 specific question. If inspection is unfinished return INCOMPLETE with a
 technical reason. A later worker can inspect a smaller packet.
 
-On complete inspection of every assigned cell, return exactly INSPECTED on
-the first line and one line per numbered sheet in order (omit previous
-context). Begin with the four-digit ID, a space and an exact PNG basename
-from that sheet. Include all three fields with concrete visible findings.
-Example format using placeholders:
-NNNN filename.png | Motion: observed transition or still detail | Contact: visible layer relationship | HUD: observed clearance or why no fixture applies
+Only after viewing every assigned cell, write INSPECTED on a line by itself.
+Copy each required output prefix exactly once in order, followed on that
+same line by Motion: ... | Contact: ... | HUD: ... with specific visible
+observations. The prefix uses the first scene- source frame as the citation
+for the whole sheet. Never cite sheet- attachment names. Omit context rows.
+Use 8 or more characters per finding and at most 700 characters per line.
+No markdown, extra lines, placeholders or invented observations. Identify
+offscreen contacts and explain when a HUD fixture does not apply.

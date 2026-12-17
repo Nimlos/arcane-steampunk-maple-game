@@ -171,6 +171,12 @@ Specify a tested HUD fixture or explicit none, map-specific anchors and
 camera stops. A new overlay requires its own parity test against the game.
 Never reuse the expedition fixture on another map.
 
+Compositor review and verification each use a fresh Terra medium session
+per packet. Cite the required scene frame prefix for every assigned sheet.
+A sheet filename cannot establish frame identity. Malformed INSPECTED rows
+get a targeted retry before subdivision. See the [round 6 findings and
+qualification](../docs/architecture/compositor-review.md#round-6-protocol-correction--17-december-2026).
+
 Each role consumes native packet attachments in order. Progress lives in
 round-<n>/inspection/<role>/<identity>/ with the budget, delivery hashes,
 call records and accepted observations. Keep those files with the round.
