@@ -145,7 +145,8 @@ class ArtistTest(unittest.TestCase):
         shots = ["scene-port-" + n + ".png" for n in names]
         index = ("layout\n" + "".join("hash " + s + "\n" for s in shots)).encode()
         for missing in shots + [None]:
-            report = "## Motion evidence\n" + " ".join(s for s in shots if s != missing)
+            report = ("## Motion evidence\nContinuity: smooth return pan\nContact: roots stay together"
+                      "\nHUD: clear of bars at both ends\n" + " ".join(s for s in shots if s != missing))
             self.assertEqual(artist.motion_report(report, "port/scene.json", index), missing is None)
 
     def test_compositor_cannot_redraw_switch_targets_or_publish_partial_work(self):

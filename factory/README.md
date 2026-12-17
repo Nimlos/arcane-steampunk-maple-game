@@ -164,6 +164,30 @@ SHA-256. Remaining lines give each PNG digest and filename. The launcher
 checks the index against capture.md, the layout and every frame before
 supplying the same evidence to both reviewers.
 
+The [inspection decision](../docs/architecture/compositor-review.md) describes
+bounded calls and qualification. Before commissioning an animated or
+multi-view ground, add its trusted profile to tools/art/scene_motion.py.
+Specify a tested HUD fixture or explicit none, map-specific anchors and
+camera stops. A new overlay requires its own parity test against the game.
+Never reuse the expedition fixture on another map.
+
+Each role consumes native packet attachments in order. Progress lives in
+round-<n>/inspection/<role>/<identity>/ with the budget, delivery hashes,
+call records and accepted observations. Keep those files with the round.
+Only the coordinator writes progress. A provider resume rechecks the gate
+and evidence, and continues completed packet work under the same identity.
+A technical stop identifies the failing packet or budget. A single still
+without a ground profile uses direct review.
+
+For an owner-authorised recovery of a stopped compositor review or
+verification, use the exact PM feedback `retry compositor review only`.
+This requires a prior DONE and successful gate and capture. The coordinator
+retains the old round, records the previous loop state and carries the
+implementation handoff into a new round. It checks the same head and patch,
+recaptures and compares the motion digest. Drift or failure stops recovery.
+There is no implementation fallback. Normal publication is possible only
+after both roles pass. Use separate offline fixtures for qualification.
+
 Inspect the images in order at native scale. Compare stop loops and both
 pan directions, including the turnaround and return. Check the raw frames
 for seams, depth and occlusion. Inspect details with a crop that follows

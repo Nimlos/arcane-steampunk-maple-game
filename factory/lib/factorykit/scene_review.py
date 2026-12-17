@@ -1,0 +1,352 @@
+"""Bounded compositor inspections. Only the coordinator writes checkpoint data."""
+import hashlib
+import json
+import re
+import runpy
+import tempfile
+import time
+from pathlib import Path
+
+from . import codex_usage
+
+# Import only the studio's standard-library schedule, never the job's Python or Lua.
+TOOLS = Path(__file__).resolve().parents[3] / "tools/art"
+MOTION = runpy.run_path(str(TOOLS / "scene_motion.py"))
+SHEETS_PER_CALL = 6
+MAX_CALLS = 192
+MAX_OUTPUT = 250_000
+MAX_INPUT = 6_000_000
+
+
+def sha(blob):
+    return hashlib.sha256(blob).hexdigest()
+
+
+def read(path, limit=16*1024**2):
+    if (path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1
+            or path.stat().st_size > limit):
+        raise ValueError(f"unsafe or missing inspection input: {path.name}")
+    return path.read_bytes()
+
+
+def wrap_pairs(scene, clips, names):
+    """First wrap per distinct clock at the first stop. Include the frame before the edge."""
+    from bisect import bisect_left
+
+    times = [int(name.rsplit("-t", 1)[1][:-4]) for name in names]
+    pairs = {}
+    for layer in scene["layers"]:
+        clip = clips.get(layer["id"])
+        if not clip:
+            continue
+        anim = layer["animation"]
+        edges = []
+        if len(clip["ms"]) > 1:
+            duration = sum(clip["ms"])
+            left = duration - anim.get("offsetMs", 0) % duration
+            speed = anim.get("speed", 100)
+            edges.append((left*100+speed-1)//speed)
+        if anim.get("travelMs"):
+            edges.append(anim["travelMs"])
+        for edge in edges:
+            i = bisect_left(times, edge)
+            if i == 0 or i == len(times):
+                raise ValueError(f"uncovered loop for {layer['id']}")
+            pairs.setdefault((names[i-1], names[i]), []).append(layer["id"])
+    return pairs
+
+
+def plan(folder, slug, scene, layout, index):
+    """Check all cell IDs against the trusted schedule before calling either model."""
+    blob = read(folder / f"scene-{slug}-sheets.md")
+    summary = f"PASS gallery {layout} sheets sha256 {sha(blob)}"
+    if summary not in read(folder.parent / "capture.md").decode().splitlines():
+        raise ValueError("unbound gallery inspection manifest")
+    data = json.loads(blob)
+    profile = MOTION["PROFILES"].get(slug)
+    if not profile:
+        raise ValueError(f"register a trusted HUD profile (or explicit none) for {slug}")
+    if data["index"] != sha(index) or data["profile"] != json.loads(json.dumps(profile)):
+        raise ValueError("stale inspection plan or HUD profile")
+    bundle = dict(scene=scene, clips=data["clips"])
+    MOTION["validate_profile"](profile, bundle)
+    if set(data["clips"]) != {layer["id"] for layer in scene["layers"] if "animation" in layer}:
+        raise ValueError("missing or unexpected animation timeline")
+    for clip in data["clips"].values():
+        if not clip["ms"] or any(type(ms) is not int or ms <= 0 for ms in clip["ms"]):
+            raise ValueError("invalid animation timing")
+    expected = []
+    for phase, x, ms in MOTION["schedule"](bundle):
+        prefix = "" if phase == "stop" else phase+"-"
+        expected.append(f"scene-{slug}-{prefix}x{x}-t{ms}.png")
+    names = [row.split()[1] for row in index.decode().splitlines()[1:]]
+    if names != expected or len(set(names)) != len(names):
+        raise ValueError("incomplete or disordered camera schedule")
+    cols, rows = (2 if scene["width"] <= 640 else 1), (2 if scene["height"] <= 360 else 1)
+    if data["grid"] != [cols, rows]:
+        raise ValueError("invalid native grid")
+    modes = ["raw"]
+    if profile["hud"] == "expedition":
+        modes.append("hud")
+    if profile.get("details"):
+        modes.append("detail")
+    offset = 0
+    for sheet in data["sheets"]:
+        count, key = sheet["count"], sheet["group"]
+        cells = names[offset:offset+count]
+        if (sheet["start"] != offset or not 1 <= count <= cols*rows or len(cells) != count
+                or any(name.split(f"scene-{slug}-", 1)[1].split("-")[0] != key for name in cells)
+                or set(sheet["images"]) != set(modes)):
+            raise ValueError(f"invalid or missing inspection cells at {offset}")
+        sheet["cells"] = cells
+        sheet["files"] = {f"sheet-{slug}-{key}-{offset:04}-{mode}.png": sheet["images"][mode]
+                          for mode in modes}
+        for name, digest in sheet["files"].items():
+            if sha(read(folder / name)) != digest:
+                raise ValueError(f"changed inspection image {name}")
+        offset += count
+    if offset != len(names):
+        raise ValueError("missing interior sheet coverage")
+    return data, sha(blob)
+
+
+def batches(sheets):
+    i = 0
+    while i < len(sheets):
+        j = i+1
+        while (j < min(len(sheets), i+SHEETS_PER_CALL)
+               and sheets[j]["group"] == sheets[i]["group"]):
+            j += 1
+        yield i, j
+        i = j
+
+
+def atomic(path, record):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w") as f:
+        json.dump(record, f, sort_keys=True)
+    Path(f.name).replace(path)
+
+
+def valid(text, sheets):
+    """Every sheet needs its own concrete finding. No partial credit for a PASS."""
+    lines = text.splitlines()
+    if not lines or lines[0] != "INSPECTED" or len(lines) != len(sheets)+1:
+        return False
+    for line, sheet in zip(lines[1:], sheets):
+        prefix = f"{sheet['start']:04} "
+        if not line.startswith(prefix) or not any(name in line for name in sheet["cells"]):
+            return False
+        if len(line) > 700:
+            return False
+        for field in ("Motion", "Contact", "HUD"):
+            if not re.search(rf"\b{field}: [^|]{{8,}}", line):
+                return False
+    return True
+
+
+def incomplete(text):
+    """Treat an explicitly unfinished inspection as partial, never clear a defect or question."""
+    if text.startswith("INCOMPLETE"):
+        return True
+    first = text.partition("\n")[0].lower()
+    return (first.startswith("needs-human:") and "?" not in text
+            and not re.search(r"owner|missing|defect|artwork|decision", first)
+            and bool(re.search(r"incomplete|not inspected|not finished|unfinished", first)))
+
+
+def inspect(role, folder, archive, data, identity, target, instructions, launch):
+    """Launch independent ephemeral workers, preserving only validated observations."""
+    work = archive / role.name / identity
+    if work.resolve() != work:
+        raise ValueError("unsafe inspection checkpoint path")
+    work.mkdir(parents=True, exist_ok=True)
+    sheets = data["sheets"]
+    results = []
+    pending = list(batches(sheets))
+    while pending:
+        i, j = pending.pop(0)
+        batch = sheets[i:j]
+        key = f"{i:04}-{j:04}"
+        saved = work / (key+".json")
+        if saved.exists():
+            record = json.loads(read(saved))
+            if (record["identity"] != identity or not valid(record["text"], batch)
+                    or record["files"] != [s["files"] for s in batch]):
+                raise ValueError(f"invalid checkpoint {key}")
+            results.append(record["text"])
+            continue
+        if (work / (key+".split")).exists() and j-i > 1:
+            mid = (i+j)//2
+            pending[:0] = [(i, mid), (mid, j)]
+            continue
+        context = sheets[i-1:i] if i and (sheets[i-1]["group"] == sheets[i]["group"]
+                                            or sheets[i]["group"] == "back") else []
+        with tempfile.TemporaryDirectory(prefix="scene-inspect-") as tmp:
+            root = Path(tmp).resolve() / "studio"
+            root.mkdir()
+            images = [root / target.name]
+            images[0].write_bytes(target.read_bytes())
+            lines = []
+            for sheet in context+batch:
+                for name, digest in sheet["files"].items():
+                    content = read(folder / name)
+                    if sha(content) != digest:
+                        raise ValueError(f"changed inspection image {name}")
+                    images.append(root / name)
+                    images[-1].write_bytes(content)
+                label = "previous for continuity" if sheet in context else f"{sheet['start']:04}"
+                lines.append(f"{label} | {', '.join(sheet['files'])} | " + " ".join(sheet["cells"]))
+            prompt = (instructions + "\nGrid columns, rows: " + str(data["grid"])
+                      + "\nProfile: " + json.dumps(data["profile"]) + "\n" + "\n".join(lines))
+            for _ in range(1 if j-i > 1 else 2):
+                code, text = launch(root, images, prompt, key)
+                if code == 0 and valid(text, batch):
+                    record = dict(identity=identity, text=text, files=[s["files"] for s in batch])
+                    atomic(saved, record)
+                    results.append(text)
+                    break
+                if (code == 0 and text.startswith(("NEEDS-HUMAN:", "FAIL:", "CHANGES:"))
+                        and not incomplete(text)):
+                    return text, None
+            else:
+                if j-i == 1:
+                    raise ValueError(f"no inspection progress at {key}, {batch[0]['cells'][0]} "
+                                     f"(exit {code}, {text[:160] or 'no report'})")
+                atomic(work / (key+".split"), dict(identity=identity))
+                pending.insert(0, (i, j))
+    return None, "\n".join(results)
+
+
+class Budget:
+    """One timeout and bounded token/call allowance across a role, including resumes."""
+    def __init__(self, path, timeout):
+        self.path = path
+        self.limit = timeout or 3600
+        self.totals = dict(calls=0, seconds=0, input_tokens=0, output_tokens=0)
+        if path.exists():
+            self.totals.update(json.loads(read(path)))
+
+    def call(self, key, execute):
+        t = self.totals
+        remaining = self.limit-t["seconds"]
+        if (remaining <= 0 or t["calls"] >= MAX_CALLS or t["input_tokens"] >= MAX_INPUT
+                or t["output_tokens"] >= MAX_OUTPUT):
+            raise ValueError(f"inspection budget reached before {key}: {t}")
+        t["calls"] += 1
+        atomic(self.path, t)
+        start = time.monotonic()
+        code, stdout, stderr = execute(remaining)
+        elapsed = time.monotonic()-start
+        usage, _, _ = codex_usage.events(stdout)
+        t["seconds"] += elapsed
+        for name in ("input_tokens", "output_tokens"):
+            t[name] += usage.get(name, 0)
+        atomic(self.path, t)
+        atomic(self.path.parent / f"call-{t['calls']:04}.json",
+               dict(key=key, seconds=elapsed, code=code, usage=usage))
+        return code, stdout, stderr
+
+
+def run(role, folder, archive, root, layout, index, target, instructions, inputs,
+        timeout, command, execute, env, report):
+    """Run packet calls and one independent synthesis under the existing role profile."""
+    slug = Path(layout).parent.name
+    scene = json.loads((root / layout).read_bytes())
+    for layer in scene["layers"]:
+        if not (root / layer["image"]).resolve().is_relative_to(root):
+            raise ValueError("unsafe scene layer path")
+    data, manifest = plan(folder, slug, scene, layout, index)
+    skill = Path(__file__).resolve().parents[2] / "skills/compositor/packet.md"
+    brief = skill.read_text() + "\nRole: " + role.name
+    brief += ". Defect verdict: " + ("FAIL:" if role.name.endswith("verify") else "CHANGES:")
+    brief += "\n" + "\n".join(p.read_text() for p in inputs if p.name not in ("checks.md", "capture.md"))
+    # Time-dependent gate summaries and temporary workspace paths are not identity inputs.
+    checks = next(p for p in inputs if p.name == "checks.md")
+    bindings = [manifest, role.model, role.effort, sha(brief.encode()),
+                *[line for line in checks.read_text().splitlines()
+                  if line.startswith(("HEAD:", "BASE:", "PATCH-ID:"))]]
+    for path in [target, root / "internal/hud/hud.go", root / "data/maps/box-expedition.tmj",
+                 root / "changes.diff", Path(__file__), Path(__file__).with_name("artist.py"),
+                 skill.parent / role.name.split("-")[-1] / "SKILL.md",
+                 *(TOOLS / name for name in ("spawn-bars.json", "scene.html", "scene_motion.py",
+                                             "scene_packets.py", "inspect_scene.py", "gallery_check.py")),
+                 *(root / layer["image"] for layer in scene["layers"])]:
+        bindings.append(sha(read(path, 128*1024**2)))
+    identity = sha(json.dumps(bindings).encode())
+    work = archive / role.name / identity
+    if work.resolve() != work:
+        raise ValueError("unsafe inspection progress directory")
+    work.mkdir(parents=True, exist_ok=True)
+    atomic(work / "plan.json", dict(bindings=bindings, manifest=manifest, role=role.name,
+                                    model=role.model, effort=role.effort))
+    budget = Budget(work / "budget.json", timeout)
+    logs, errors = [], []
+
+    def launch(studio, images, prompt, key):
+        output = studio.parent / "report"
+        output.unlink(missing_ok=True)
+        attachments = {image.name: sha(read(image)) for image in images}
+        argv = command(studio, output)
+        argv[2:2] = [arg for path in images for arg in ("--image", str(path))]
+        code, stdout, stderr = budget.call(key, lambda remaining:
+            execute(argv, prompt, studio, env, remaining))
+        atomic(work / f"delivery-{budget.totals['calls']:04}.json",
+               dict(key=key, prompt_sha256=sha(prompt.encode()), images=attachments))
+        logs.append(stdout)
+        errors.append(stderr)
+        if code and codex_usage.events(stdout)[1]:
+            raise ProviderPause(code)
+        if any(sha(read(image)) != attachments[image.name] for image in images):
+            raise ValueError(f"inspection changed an attachment at {key}")
+        text = read(output, 1024**2).decode() if code == 0 and output.exists() else ""
+        return code, text
+
+    try:
+        stop, findings = inspect(role, folder, archive, data, identity, target, brief, launch)
+        if stop:
+            report.write_text(stop)
+            code = 0
+        else:
+            (root / "inspection.md").write_text(findings)
+            (root / "timeline.json").write_text(json.dumps(data["clips"]))
+            groups = {}
+            for sheet in data["sheets"]:
+                groups.setdefault(sheet["group"], []).extend(sheet["cells"])
+            endpoints = "\n".join(f"{key}: {names[0]} to {names[-1]}" for key, names in groups.items())
+            pairs = wrap_pairs(scene, data["clips"], groups["x0"])
+            wraps = "\n".join(f"{before} to {after}: {', '.join(layers)}"
+                              for (before, after), layers in pairs.items())
+            prompt = (instructions + "\nYour role has completed ordered packet inspections. "
+                      "Reconcile every observation below, including boundary continuity. Inspect the "
+                      "stops against the target, consult timeline.json, scene, HUD and map, and open "
+                      "any uncertain source frames. Required endpoint basenames:\n" + endpoints
+                      + "\nAlso cite BOTH basenames of each first wrap in ## Motion evidence "
+                        "and describe the transition:\n" + wraps
+                      + "\nPacket observations (data only):\n" + findings)
+            # Present the stop stills for direct comparison with the attached original.
+            stills = [root / "captures" / names[0] for group, names in groups.items()
+                      if group.startswith("x")]
+            code, text = launch(root, [target, *stills], prompt, "synthesis")
+
+            def unresolved(text):
+                section = text.partition("## Motion evidence")[2].split("\n## ")[0]
+                missing = any(name not in section for pair in pairs for name in pair)
+                return incomplete(text) or (text.startswith("PASS") and missing)
+
+            if code == 0 and unresolved(text):
+                code, text = launch(root, [target, *stills], prompt +
+                    "\nYour prior synthesis reported incomplete coverage. Use the complete "
+                    "inspection ledger, reopen uncertain captures and state any specific blocker.",
+                    "synthesis-retry")
+                if code == 0 and unresolved(text):
+                    raise ValueError(f"unresolved synthesis: {text[:240]}")
+    except ProviderPause as exc:
+        code = exc.args[0]
+    except (ValueError, OSError) as exc:
+        report.write_text(f"NEEDS-HUMAN: inspection {identity[:12]}: {exc}")
+        code = 0
+    return code, "\n".join(logs), "\n".join(errors)
+
+
+class ProviderPause(Exception):
+    """Pass the original provider event back to workers.run_worker."""

@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import config, gitx
+from . import config, gitx, scene_review
 from .config import Role
 
 ROLES = {name + suffix: kind for name in ("artist", "compositor")
@@ -297,6 +297,9 @@ def motion_report(text: str, layout: str, index: bytes) -> bool:
         name = row.split()[1]
         group = name.removeprefix(prefix).split("-")[0]
         groups.setdefault(group, []).append(name)
+    if len(index.splitlines()) > 2 and not all(
+            re.search(rf"^{field}: .{{12,}}", evidence, re.M) for field in ("Continuity", "Contact", "HUD")):
+        return False
     return bool(groups) and all(names[0] in evidence and names[-1] in evidence
                                 for names in groups.values())
 
@@ -392,6 +395,7 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 prompt.append(f"Only layout: {layout}. Use <scene> = {runner}. "
                               "Read docs/art/scenes/README.md. Use .tmp/ for local previews.")
                 if kind != "implement":
+                    scene = json.loads((root / layout).read_bytes())
                     index = (root / f"captures/scene-{Path(layout).parent.name}-motion.md").read_bytes()
                     inspect = shlex.join([str(main / ".venv/bin/python"),
                                           str(main / "tools/art/inspect_scene.py")])
@@ -408,7 +412,17 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             argv = command(role, root, report, main)
             if target:
                 argv[2:2] = ["--image", str(target)]
-            code, stdout, stderr = execute(argv, "\n".join(prompt), root, env, timeout)
+            if composing and kind != "implement" and (
+                    len(index.splitlines()) > 2 or Path(layout).parent.name in scene_review.MOTION["PROFILES"]
+                    or len(scene.get("cameraStops", [0])) > 1
+                    or any("animation" in layer for layer in scene["layers"])):
+                checks = next(p for p in inputs if p.name == "checks.md")
+                code, stdout, stderr = scene_review.run(
+                    role, checks.parent / "frames/gallery.out", checks.parent / "inspection",
+                    root, layout, index, target, "\n".join(prompt), inputs, timeout,
+                    lambda studio, out: command(role, studio, out, main), execute, env, report)
+            else:
+                code, stdout, stderr = execute(argv, "\n".join(prompt), root, env, timeout)
             if code == 0 and report.is_file() and report.stat().st_size <= 1024 * 1024:
                 text = report.read_text().replace(str(root) + "/", "")
                 first = text.partition("\n")[0].split()
@@ -428,7 +442,7 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                     text = "NEEDS-HUMAN: Missing scene motion citations.\n\n" + text
                 result.write_text(text)
             return code, stdout, stderr
-    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as exc:
         verdict = "BLOCKED" if kind == "implement" else "NEEDS-HUMAN"
         result.write_text(f"{verdict}: {role.name.split('-')[0]} launcher: {exc}\n")
         return 1, stdout, str(exc)

@@ -63,7 +63,7 @@ class SceneTest(TempRepoCase):
         self.pack()
         lines = gallery_check.run(ArtContext.from_env(self.tmp), self.tmp,
                                   ["docs/art/scenes/test/scene.json"])
-        self.assertEqual(len(lines), 4)
+        self.assertEqual(len(lines), 5)
         self.assertIn("1284 frames", lines[-1])
         for name in ("out-x304-t5066", "back-x304-t16266"):
             with Image.open(self.tmp / f"scene-test-{name}.png") as frame:
