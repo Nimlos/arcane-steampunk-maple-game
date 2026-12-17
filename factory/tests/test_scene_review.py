@@ -85,7 +85,7 @@ class ReviewTest(unittest.TestCase):
             if j-i > 2:
                 return 0, "INCOMPLETE"
             if i >= 3:
-                self.assertIn("previous for continuity", prompt)
+                self.assertIn("CONTEXT ONLY", prompt)
             return self.launch(studio, images, prompt, key)
         _, evidence = self.inspect(limit)
         self.assertEqual(evidence.count("Motion:"), len(self.sheets))
@@ -186,3 +186,70 @@ class ReviewTest(unittest.TestCase):
         checks.write_text("HEAD: newer")
         self.assertEqual(run()[0], 0)
         self.assertEqual(len(seen), 2*len(list(review.batches(self.sheets))))
+
+
+class RoundSixTest(unittest.TestCase):
+    def setUp(self):
+        # Actual final messages from the four Codex turns, including both one-sheet retries.
+        fixture = Path(__file__).parent / "fixtures/compositor-round6.txt"
+        self.responses = fixture.read_text().strip().split("\n\n")
+        times = [0, 50, 100, 125, 150, 200, 250, 300, 350, 375, 400, 450,
+                 500, 550, 600, 625, 650, 700, 750, 800, 850, 875, 900, 950]
+        self.sheets = []
+        for i in range(0, 24, 4):
+            names = [f"scene-glasswater-station-x0-t{t}.png" for t in times[i:i+4]]
+            self.sheets.append(dict(start=i, group="x0", cells=names, files={}))
+
+    def test_exact_round_six_replies_have_wrong_citation(self):
+        self.assertEqual(len(self.responses), 4)
+        for response, size in zip(self.responses, [6, 3, 1, 1]):
+            batch = self.sheets[:size]
+            self.assertEqual(len(response.splitlines()), size+1)
+            self.assertFalse(review.valid(response, batch))
+            error = review.rejection(response, batch)
+            self.assertIn("expected source citation 0000 scene-glasswater-station-x0-t0.png", error)
+            self.assertIn("sheet-glasswater-station-x0-0000-raw.png", error)
+
+    def test_rejection_is_actionable_without_awarding_credit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            target = root / "target.png"
+            target.write_bytes(b"test")
+            role = config.role(config.load(), "compositor-review")
+            prompts = []
+
+            def launch(studio, images, prompt, key):
+                self.assertTrue((studio / ".tmp").is_dir())
+                prompts.append(prompt)
+                return 0, self.responses[-2 if len(prompts) == 1 else -1]
+
+            data = dict(sheets=self.sheets[:1], grid=[2, 2], size=[640, 360],
+                        profile=review.MOTION["PROFILES"]["glasswater-station"])
+            with self.assertRaisesRegex(ValueError, "expected source citation"):
+                review.inspect(role, root, root, data, "fixture", target, "", launch)
+            self.assertEqual(len(prompts), 2)
+            self.assertIn("offscreen / offscreen", prompts[0])
+            self.assertIn("0000 scene-glasswater-station-x0-t0.png |", prompts[0])
+            self.assertIn("Prior response rejected", prompts[1])
+            work = root / role.name / "fixture"
+            self.assertFalse((work / "0000-0001.json").exists())
+            for i in range(2):
+                record = json.loads((work / f"0000-0001.rejected-{i}.json").read_text())
+                self.assertEqual(record["response"], self.responses[2+i])
+
+    def test_exact_row_order_and_evidence_fields(self):
+        batch = self.sheets[:2]
+        fields = " | Motion: rotating wheel | Contact: boots on stone | HUD: strip below feet"
+        lines = [review.citation(s)+fields for s in batch]
+        text = "INSPECTED\n"+"\n".join(lines)
+        self.assertTrue(review.valid(text, batch))
+        for bad in (text.replace("t0.png", "t150.png"), text.replace("0004", "0000"),
+                    text.replace("t0.png", "t0.png.fake"), text.replace("Contact:", "Motion:"),
+                    text.replace("strip below feet", "not inspected"), text.replace("rotating wheel", "        "),
+                    text+" invented.png", text+"\n"+lines[-1], text.splitlines()[0]):
+            self.assertFalse(review.valid(bad, batch), bad)
+
+    def test_detail_crop_visibility_at_camera_edges(self):
+        data = dict(size=[640, 360], profile=review.MOTION["PROFILES"]["glasswater-station"])
+        sheet = dict(cells=[f"scene-yard-out-x{x}-t0.png" for x in (0, 304, 640)])
+        self.assertIn("rows 3 / rows 2,3", review.detail_coverage(sheet, data))

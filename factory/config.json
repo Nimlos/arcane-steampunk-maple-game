@@ -55,7 +55,7 @@
     "artist-verify":  { "runtime": "codex", "tier": "low",    "effort": "low" },
     "compositor":        { "runtime": "codex", "tier": "high",   "effort": "medium" },
     "compositor-review": { "runtime": "codex", "tier": "medium", "effort": "medium" },
-    "compositor-verify": { "runtime": "codex", "tier": "low",    "effort": "low" },
+    "compositor-verify": { "runtime": "codex", "tier": "medium", "effort": "medium" },
     "devops":         { "runtime": "claude", "tier": "low",    "effort": "low" },
     "devops-release": { "runtime": "claude", "tier": "medium", "effort": "medium" }
   },

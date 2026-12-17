@@ -107,6 +107,7 @@ def plan(folder, slug, scene, layout, index):
         offset += count
     if offset != len(names):
         raise ValueError("missing interior sheet coverage")
+    data["size"] = [scene["width"], scene["height"]]
     return data, sha(blob)
 
 
@@ -127,21 +128,58 @@ def atomic(path, record):
     Path(f.name).replace(path)
 
 
-def valid(text, sheets):
-    """Every sheet needs its own concrete finding. No partial credit for a PASS."""
+def detail_coverage(sheet, data):
+    """Report only crop geometry. Blank padding is expected outside the camera."""
+    details = data["profile"].get("details", [])
+    if not details:
+        return ""
+    width, height = data["size"]
+    columns = []
+    for left, top, w, h, follow in details:
+        visible = []
+        for i, name in enumerate(sheet["cells"], 1):
+            x = int(name.rsplit("-x", 1)[1].split("-")[0])
+            screen = left - (x*follow+50)//100
+            if screen < width and screen+w > 0 and top < height and top+h > 0:
+                visible.append(str(i))
+        columns.append("rows " + ",".join(visible) if visible else "offscreen")
+    return " | detail columns left to right: " + " / ".join(columns)
+
+
+def citation(sheet):
+    """The first source frame identifies the sheet, including partial tail sheets."""
+    return f"{sheet['start']:04} {sheet['cells'][0]}"
+
+
+def rejection(text, sheets):
+    """A sheet attachment is never a substitute for an indexed source citation."""
     lines = text.splitlines()
-    if not lines or lines[0] != "INSPECTED" or len(lines) != len(sheets)+1:
-        return False
+    if not lines or lines[0] != "INSPECTED":
+        return "expected INSPECTED on its own first line"
+    if len(lines) != len(sheets)+1:
+        return f"expected {len(sheets)} finding lines, received {len(lines)-1}"
     for line, sheet in zip(lines[1:], sheets):
-        prefix = f"{sheet['start']:04} "
-        if not line.startswith(prefix) or not any(name in line for name in sheet["cells"]):
-            return False
-        if len(line) > 700:
-            return False
-        for field in ("Motion", "Contact", "HUD"):
-            if not re.search(rf"\b{field}: [^|]{{8,}}", line):
-                return False
-    return True
+        expected = citation(sheet)
+        parts = [part.strip() for part in line.split("|")]
+        if parts[0] != expected:
+            return f"expected source citation {expected}, received {parts[0][:120]!r}"
+        if len(parts) != 4 or len(line) > 700:
+            return f"{expected}: expected three pipe-separated fields within 700 characters"
+        for field, part in zip(("Motion", "Contact", "HUD"), parts[1:]):
+            label, _, value = part.partition(":")
+            if label != field or len(value.strip()) < 8 or not re.search(r"[a-zA-Z]", value):
+                return f"{expected}: missing or insufficient {field} observation"
+            if re.search(r"(?i)\b(?:unverified|uninspected|incomplete|not (?:inspected|reviewed|verified))\b",
+                         value):
+                return f"{expected}: {field} reports incomplete inspection"
+            for name in re.findall(r"[\w.-]+\.png", value):
+                if name not in sheet["cells"]:
+                    return f"{expected}: unexpected image citation {name}"
+    return ""
+
+
+def valid(text, sheets):
+    return not rejection(text, sheets)
 
 
 def incomplete(text):
@@ -183,7 +221,7 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
                                             or sheets[i]["group"] == "back") else []
         with tempfile.TemporaryDirectory(prefix="scene-inspect-") as tmp:
             root = Path(tmp).resolve() / "studio"
-            root.mkdir()
+            (root / ".tmp").mkdir(parents=True)
             images = [root / target.name]
             images[0].write_bytes(target.read_bytes())
             lines = []
@@ -194,13 +232,28 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
                         raise ValueError(f"changed inspection image {name}")
                     images.append(root / name)
                     images[-1].write_bytes(content)
-                label = "previous for continuity" if sheet in context else f"{sheet['start']:04}"
-                lines.append(f"{label} | {', '.join(sheet['files'])} | " + " ".join(sheet["cells"]))
-            prompt = (instructions + "\nGrid columns, rows: " + str(data["grid"])
-                      + "\nProfile: " + json.dumps(data["profile"]) + "\n" + "\n".join(lines))
-            for _ in range(1 if j-i > 1 else 2):
+                label = "CONTEXT ONLY" if sheet in context else f"Sheet {sheet['start']:04}"
+                lines.append(f"{label} | sources in cell order: " + " ".join(sheet["cells"])
+                             + " | attachments: " + ", ".join(sheet["files"])
+                             + detail_coverage(sheet, data))
+            prompt = (instructions + "\nEnd of reference data. Your entire assignment is the packet below. "
+                      "Do not judge a whole loop or pan from a fragment. Inspect native raw and "
+                      "HUD cells, and compare the prior sheet only if marked CONTEXT ONLY. "
+                      "Detail crops outside the viewport have transparent padding that may appear "
+                      "black. They provide no evidence for offscreen objects. Inspect visible "
+                      "regions and state what is offscreen. Use view_image on the supplied local "
+                      "files for native detail if needed. If the assigned cells cannot be inspected "
+                      "at 1x, return INCOMPLETE with the exact problem."
+                      "\nNative cell size: " + str(data["size"]) + " Grid columns, rows: " + str(data["grid"])
+                      + "\nProfile: " + json.dumps(data["profile"]) + "\n" + "\n".join(lines)
+                      + "\nRequired output prefixes in order. Append findings after each pipe.\n"
+                      + "\n".join(citation(sheet)+" |" for sheet in batch))
+            for attempt in range(2):
                 code, text = launch(root, images, prompt, key)
-                if code == 0 and valid(text, batch):
+                reason = rejection(text, batch) if code == 0 else f"exit {code}"
+                if code == 0 and incomplete(text):
+                    reason = " ".join(text.split())[:300]
+                if not reason:
                     record = dict(identity=identity, text=text, files=[s["files"] for s in batch])
                     atomic(saved, record)
                     results.append(text)
@@ -208,10 +261,15 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
                 if (code == 0 and text.startswith(("NEEDS-HUMAN:", "FAIL:", "CHANGES:"))
                         and not incomplete(text)):
                     return text, None
-            else:
+                atomic(work / f"{key}.rejected-{attempt}.json",
+                       dict(key=key, code=code, reason=reason, response=text))
+                if j-i > 1 and (code or not text.startswith("INSPECTED")):
+                    break
+                prompt += (f"\nPrior response rejected: {reason}. Inspect again and use the exact "
+                           "required prefixes. Report incomplete coverage or defects honestly.")
+            if reason:
                 if j-i == 1:
-                    raise ValueError(f"no inspection progress at {key}, {batch[0]['cells'][0]} "
-                                     f"(exit {code}, {text[:160] or 'no report'})")
+                    raise ValueError(f"no inspection progress at {key}: {reason}")
                 atomic(work / (key+".split"), dict(identity=identity))
                 pending.insert(0, (i, j))
     return None, "\n".join(results)
@@ -247,6 +305,36 @@ class Budget:
         return code, stdout, stderr
 
 
+def packet_instructions(role, inputs):
+    skill = Path(__file__).resolve().parents[2] / "skills/compositor/packet.md"
+    brief = skill.read_text() + "\nRole: " + role.name
+    brief += ". Defect verdict: " + ("FAIL:" if role.name.endswith("verify") else "CHANGES:")
+    brief += "\n" + "\n".join(p.read_text() for p in inputs if p.name not in ("checks.md", "capture.md"))
+    return skill, brief
+
+
+def packet_launcher(work, budget, command, execute, env, logs, errors):
+    def launch(studio, images, prompt, key):
+        output = studio.parent / "report"
+        output.unlink(missing_ok=True)
+        attachments = {image.name: sha(read(image)) for image in images}
+        argv = command(studio, output)
+        argv[2:2] = [arg for path in images for arg in ("--image", str(path))]
+        code, stdout, stderr = budget.call(key, lambda remaining:
+            execute(argv, prompt, studio, env, remaining))
+        atomic(work / f"delivery-{budget.totals['calls']:04}.json",
+               dict(key=key, prompt_sha256=sha(prompt.encode()), images=attachments))
+        logs.append(stdout)
+        errors.append(stderr)
+        if code and codex_usage.events(stdout)[1]:
+            raise ProviderPause(code)
+        if any(sha(read(image)) != attachments[image.name] for image in images):
+            raise ValueError(f"inspection changed an attachment at {key}")
+        text = read(output, 1024**2).decode() if code == 0 and output.exists() else ""
+        return code, text
+    return launch
+
+
 def run(role, folder, archive, root, layout, index, target, instructions, inputs,
         timeout, command, execute, env, report):
     """Run packet calls and one independent synthesis under the existing role profile."""
@@ -256,10 +344,7 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
         if not (root / layer["image"]).resolve().is_relative_to(root):
             raise ValueError("unsafe scene layer path")
     data, manifest = plan(folder, slug, scene, layout, index)
-    skill = Path(__file__).resolve().parents[2] / "skills/compositor/packet.md"
-    brief = skill.read_text() + "\nRole: " + role.name
-    brief += ". Defect verdict: " + ("FAIL:" if role.name.endswith("verify") else "CHANGES:")
-    brief += "\n" + "\n".join(p.read_text() for p in inputs if p.name not in ("checks.md", "capture.md"))
+    skill, brief = packet_instructions(role, inputs)
     # Time-dependent gate summaries and temporary workspace paths are not identity inputs.
     checks = next(p for p in inputs if p.name == "checks.md")
     bindings = [manifest, role.model, role.effort, sha(brief.encode()),
@@ -282,25 +367,7 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
     budget = Budget(work / "budget.json", timeout)
     logs, errors = [], []
 
-    def launch(studio, images, prompt, key):
-        output = studio.parent / "report"
-        output.unlink(missing_ok=True)
-        attachments = {image.name: sha(read(image)) for image in images}
-        argv = command(studio, output)
-        argv[2:2] = [arg for path in images for arg in ("--image", str(path))]
-        code, stdout, stderr = budget.call(key, lambda remaining:
-            execute(argv, prompt, studio, env, remaining))
-        atomic(work / f"delivery-{budget.totals['calls']:04}.json",
-               dict(key=key, prompt_sha256=sha(prompt.encode()), images=attachments))
-        logs.append(stdout)
-        errors.append(stderr)
-        if code and codex_usage.events(stdout)[1]:
-            raise ProviderPause(code)
-        if any(sha(read(image)) != attachments[image.name] for image in images):
-            raise ValueError(f"inspection changed an attachment at {key}")
-        text = read(output, 1024**2).decode() if code == 0 and output.exists() else ""
-        return code, text
-
+    launch = packet_launcher(work, budget, command, execute, env, logs, errors)
     try:
         stop, findings = inspect(role, folder, archive, data, identity, target, brief, launch)
         if stop:
