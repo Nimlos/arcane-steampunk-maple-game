@@ -2,8 +2,11 @@
 
 17 December 2026 · [Production plan](production-plan.md) · [Art direction](art-direction.md)
 
-**Studio recommendation** — Retain all five studies with the mapped traveller
-from #195. Final owner art approval is pending.
+**Owner approved the Raised shore version on 17 December 2026.**
+The approved Settings 01 Interface composition combines the five studies
+(#197–#201) with the mapped traveller from #195 at revision
+`27fff2e93460d329c2efa13b29710da41428b935`. Previous lake and Original concept
+remain available for comparison only.
 
 Open the [offline preview](review/settings-01-assembly.html) in a browser at
 100% zoom. Pause at 350 ms and switch between Raised shore and Previous lake.

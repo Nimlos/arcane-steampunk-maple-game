@@ -4,6 +4,14 @@
 
 These contracts make independent assignments possible from a clean checkout. They preserve the six planning decisions. The first three packages can be built independently. No card needs to read a sibling worktree.
 
+## Approved Interface art · 17 December 2026
+
+Use the [Raised shore assembly and five source studies](art-review-2.md)
+at `27fff2e` for visual comparison. Regenerate the artwork from the Lua
+sources. Keep the turf at local y 106, the contact shadows under planted boots
+and the enemy warning above the player effects. Compare the daylight plate
+with its tinted appearance in the assembly before judging contrast.
+
 ## S01 and S02 · Draft and input boundary
 
 Use internal/menu/settings for the pure model and action reducer. Leave internal/menu/menu.go, fixture.go, layout.go, scenario_test.go, cmd/game/menu.go and existing scenarios to the integration owner. S12 can add dedicated Settings layout files without activating the route. Keep one source of truth for the draft, current baseline, pending destination, modal return focus, dirty categories, input repeat and preview state. Do not copy the prototype's pre-Apply history.
