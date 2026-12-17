@@ -1,0 +1,8 @@
+@font-face{font-family:Cabinet;font-weight:700;src:url(FONTDATA)}
+body{margin:0 auto;padding:0;max-width:none;font-size:14px}
+header>div:first-child,#native,#size{display:none}
+header{margin:0 0 8px;justify-content:center}
+canvas{width:100%;image-rendering:pixelated}
+button{padding:4px 10px}
+p{margin:8px auto;max-width:90ch}
+footer,nav{justify-content:center}
