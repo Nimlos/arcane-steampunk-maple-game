@@ -131,6 +131,21 @@ Keep all 16 UI roles out of world sprite validation and shared combat art.
 | `badge` | Warning badge | `#9B192A` |
 | `mark` | Warning symbol | `#FFF3B7` |
 
+### Character 03 palette A
+
+Owner approved 17 December 2026 for the Character screen (#120) only.
+Use the [approved assembly](../production/character/review/character-120-assembly.html)
+as the colour reference for the interface, Liora in all three equipment
+poses and the Caelbridge backdrop and terrace. Preserve the source sRGB
+values and alpha in the 24 Character PNGs listed in its `assetPaths` table.
+Keep the shared brass atlas unchanged. Match the assembly's text, focus,
+effects, shadows and idle colours in motion and at rest.
+
+This exception applies only inside Character. Gameplay travellers, gear
+and scenery still use the world palette. Settings retains its own 16 roles.
+See the [production decision](../production/character/art-direction.md#production-palette-a)
+for the reference checksum and review criteria.
+
 ## Golden set
 
 The golden set is the primary reference: the art reviewer compares new sprites with it,

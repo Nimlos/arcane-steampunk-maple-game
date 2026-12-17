@@ -1,0 +1,29 @@
+{
+  "canvas": [192, 208],
+  "menuOrigin": [72, 76],
+  "layersBackToFront": [
+    "Cape lining", "Cape sail", "Rear leg", "Forward leg",
+    "Rear boot", "Forward boot", "Boot fastenings",
+    "Tunic and vest", "Belt", "Satchel", "Vial",
+    "Ponytail", "Head", "Eye", "Swept fringe", "Mantle and collar",
+    "Far arm", "Near arm", "Aether Staff", "Aether crystal",
+    "Upper glove", "Lower glove"
+  ],
+  "localAnchors": {
+    "rearSole": [74, 198],
+    "forwardSole": [142, 194],
+    "rearKnee": [91, 131],
+    "forwardKnee": [128, 133],
+    "lining": [99, 51],
+    "sail": [94, 52],
+    "neck": [108, 29],
+    "ponytail": [101, 16],
+    "eye": [118, 19],
+    "nearElbow": [90, 69],
+    "farElbow": [125, 68],
+    "upperGrip": [107, 82],
+    "lowerGrip": [139, 101],
+    "crystal": [37, 40],
+    "ferrule": [183, 127]
+  }
+}
