@@ -8,7 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import codex_usage, config
+from . import art_scratch, codex_usage, config
 
 # Import only the studio's standard-library schedule, never the job's Python or Lua.
 TOOLS = Path(__file__).resolve().parents[3] / "tools/art"
@@ -349,7 +349,7 @@ def coverage(root, work, data, index, findings):
             + "\n".join(entries))
 
 
-def inspect(role, folder, archive, data, identity, target, instructions, launch):
+def inspect(role, folder, archive, data, identity, target, instructions, launch, *, scratch=None):
     """Launch independent ephemeral workers, preserving only validated observations."""
     work = archive / role.name / identity
     if work.resolve() != work:
@@ -375,7 +375,7 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
             pending[:0] = [(i, mid), (mid, j)]
             continue
         context = prior_context(sheets, i)
-        with tempfile.TemporaryDirectory(prefix="scene-inspect-") as tmp:
+        with tempfile.TemporaryDirectory(dir=scratch or work, prefix="scene-inspect-") as tmp:
             root = Path(tmp).resolve() / "studio"
             (root / ".tmp").mkdir(parents=True)
             images = [root / target.name]
@@ -479,7 +479,7 @@ def packet_launcher(work, budget, command, execute, env, logs, errors):
         argv = command(studio, output)
         argv[2:2] = [arg for path in images for arg in ("--image", str(path))]
         code, stdout, stderr = budget.call(key, lambda remaining:
-            execute(argv, prompt, studio, env, remaining))
+            execute(argv, prompt, studio, dict(env, TMPDIR=str(studio.parent)), remaining))
         atomic(work / f"delivery-{budget.totals['calls']:04}.json",
                dict(key=key, prompt_sha256=sha(prompt.encode()), images=attachments))
         logs.append(stdout)
@@ -559,7 +559,8 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
 
     launch = packet_launcher(work, budget, command, execute, env, logs, errors)
     try:
-        stop, findings = inspect(role, folder, archive, data, identity, target, brief, launch)
+        stop, findings = inspect(role, folder, archive, data, identity, target, brief, launch,
+                                 scratch=root.parent)
         if stop:
             report.write_text(stop)
             code = 0
@@ -612,7 +613,7 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
     except ProviderPause as exc:
         code = exc.args[0]
     except (ValueError, OSError) as exc:
-        report.write_text(f"NEEDS-HUMAN: inspection {identity[:12]}: {exc}")
+        report.write_text(f"NEEDS-HUMAN: inspection {identity[:12]}: {art_scratch.failure(exc)}")
         code = 0
     return code, "\n".join(logs), "\n".join(errors)
 

@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import config, gitx, scene_review
+from . import art_scratch, config, gitx, scene_review
 from .config import Role
 
 ROLES = {name + suffix: kind for name in ("artist", "compositor")
@@ -358,7 +358,11 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
     main = config.REPO
     stdout = ""  # Preserve usage even if delivery fails after the CLI exits.
     try:
-        with tempfile.TemporaryDirectory(prefix="factory-art-") as tmp:
+        # 128 MiB art tree, plus up to 256 MiB native frames for scene
+        # review. Leave room for references, one packet and tool output.
+        review = role.name.startswith("compositor") and kind != "implement"
+        art_scratch.preflight(result.parent, (512 if review else 256) * 1024**2)
+        with tempfile.TemporaryDirectory(dir=result.parent, prefix="factory-art-") as tmp:
             root = Path(tmp).resolve() / "studio"
             before = files(tree)
             write(root, before)
@@ -422,7 +426,7 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                     root, layout, index, target, "\n".join(prompt), inputs, timeout,
                     lambda studio, out: command(role, studio, out, main), execute, env, report)
             else:
-                code, stdout, stderr = execute(argv, "\n".join(prompt), root, env, timeout)
+                code, stdout, stderr = execute(argv, "\n".join(prompt), root, dict(env, TMPDIR=tmp), timeout)
             if code == 0 and report.is_file() and report.stat().st_size <= 1024 * 1024:
                 text = report.read_text().replace(str(root) + "/", "")
                 first = text.partition("\n")[0].split()
@@ -444,5 +448,5 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             return code, stdout, stderr
     except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as exc:
         verdict = "BLOCKED" if kind == "implement" else "NEEDS-HUMAN"
-        result.write_text(f"{verdict}: {role.name.split('-')[0]} launcher: {exc}\n")
+        result.write_text(f"{verdict}: {role.name.split('-')[0]} launcher: {art_scratch.failure(exc)}\n")
         return 1, stdout, str(exc)

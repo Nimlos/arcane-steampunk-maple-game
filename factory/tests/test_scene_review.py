@@ -263,6 +263,10 @@ class ReviewTest(unittest.TestCase):
 
         def execute(argv, prompt, root, env, timeout):
             nonlocal paused
+            self.assertEqual(Path(env["TMPDIR"]), root.parent)
+            if root != studio:
+                self.assertEqual(root.parent.parent, studio.parent)
+                self.assertFalse(root.is_relative_to(studio))
             output = root.parent / "report"
             if root == studio:
                 findings = (root / "inspection.md").read_text()
