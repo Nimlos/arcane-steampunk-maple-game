@@ -33,9 +33,8 @@
     },
     "146": {
       "role": "coder",
-      "brief": "feb2f96b601bce2b8329ddd8d7260ef9211d2dd43fd35248324a674b995a6e0e",
-      "delivery": "glasswater-expedition",
-      "hold": "Pending owner scene approval #163 and correction of the Meridian scene link on #146"
+      "brief": "616f2b7d015cd284082aeeb38265a41730d2a07fb620a2b085b5314c47ed59f0",
+      "delivery": "glasswater-expedition"
     },
     "226": {
       "role": "coder",
@@ -206,7 +205,7 @@
       }
     },
     "glasswater-expedition": {
-      "approval": "Inputs approved in #211 at 93fc812. Scene and timing sources from #248 at ee6a56e. Owner scene review #163 remains open.",
+      "approval": "Inputs approved in #211 at 93fc812. Scene and timing sources from #248 at ee6a56e. Owner approved the assembled Glasswater scene in #163 on 18 December 2026.",
       "files": {
         "docs/art/scenes/glasswater-station/scene.json": "dd3f81c7475c404f186d3686e0ba87d26a7dde70e9ce3e9a5615ad3c063f17ca",
         "docs/art/studies/first-crossing-motion/traveller.lua": "405d3f82840fc3c048c2eeec35f36d3cf564b9034c0ca08102c582e3527373a9",
