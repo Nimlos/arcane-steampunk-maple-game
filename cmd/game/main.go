@@ -174,7 +174,7 @@ const debugRemoveKey = ebiten.KeyK
 type game struct {
 	session    *playtest.Session
 	gate       *menu.Router
-	padsWanted int
+	pads       menu.PadWatch
 	gamepadIDs []ebiten.GamepadID
 	pad        *padInput
 	study      studyScreen
@@ -197,11 +197,7 @@ func (g *game) Update() error {
 		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
 	}
 	g.settingsUI.pads = len(g.gamepadIDs)
-	connected := len(g.gamepadIDs) >= g.padsWanted
-	g.padsWanted = max(g.padsWanted, len(g.gamepadIDs))
-	if connected {
-		g.padsWanted = len(g.gamepadIDs)
-	}
+	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
 	if g.gate.Menu.SettingsActive() {

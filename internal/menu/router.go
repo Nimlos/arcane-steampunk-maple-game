@@ -44,7 +44,6 @@ type Owner struct {
 // and every button, stick and key is released.
 type Router struct {
 	*Gate
-	lost    bool
 	hold    bool
 	profile *settings.Profile
 }
@@ -55,15 +54,16 @@ func NewRouter(m *Menu) *Router { return &Router{Gate: NewGate(m), profile: sett
 // Holding reports whether a reconnect hold is in force.
 func (r *Router) Holding() bool { return r.hold }
 
-// neutral reports that nothing is pressed or tilted.
+// neutral reports that nothing is pressed or tilted. The pointer is ignored:
+// a mouse hover is not a held button.
 func neutral(c sim.Command, b Buttons) bool {
 	s := b.SettingsInput
 	tilt := func(v float64) bool { return v >= settings.StickThreshold || v <= -settings.StickThreshold }
 	return c == sim.Command{} && s.Held == 0 && !tilt(s.StickX) && !tilt(s.StickY) &&
-		b.Pointer == nil && (Buttons{
-		Toggle: b.Toggle, Up: b.Up, Down: b.Down, Left: b.Left, Right: b.Right,
-		PrevTab: b.PrevTab, NextTab: b.NextTab, Confirm: b.Confirm, Cancel: b.Cancel,
-	}) == Buttons{}
+		(Buttons{
+			Toggle: b.Toggle, Up: b.Up, Down: b.Down, Left: b.Left, Right: b.Right,
+			PrevTab: b.PrevTab, NextTab: b.NextTab, Confirm: b.Confirm, Cancel: b.Cancel,
+		}) == Buttons{}
 }
 
 // Route takes one tick's command and buttons and whether the controller is
@@ -75,7 +75,7 @@ func (r *Router) Route(c sim.Command, b Buttons, connected bool) (sim.Command, b
 		r.profile = b.Device
 	}
 	if !connected {
-		r.lost, r.hold = true, true
+		r.hold = true
 		if r.Menu.SettingsActive() {
 			r.Menu.Step(Buttons{SettingsInput: settings.Input{Disconnected: true}})
 		}
@@ -88,7 +88,7 @@ func (r *Router) Route(c sim.Command, b Buttons, connected bool) (sim.Command, b
 			}
 			return sim.Command{}, false
 		}
-		r.lost, r.hold = false, false
+		r.hold = false
 	}
 	return r.Gate.Route(c, b)
 }
