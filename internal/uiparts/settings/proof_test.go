@@ -62,7 +62,7 @@ func TestContentStaysInsideEveryPanelFrame(t *testing.T) {
 	}
 }
 
-func TestProofSheetsHaveOneOutlineOnTheirKind(t *testing.T) {
+func TestControlSheetsHaveExactlyOneOutline(t *testing.T) {
 	for i := 0; i < settings.SheetCount; i++ {
 		sh, err := settings.ProofSheet(i)
 		if err != nil || sh == nil {
@@ -74,8 +74,58 @@ func TestProofSheetsHaveOneOutlineOnTheirKind(t *testing.T) {
 		if len(sh.Labels) == 0 {
 			t.Errorf("sheet %d has no captions", i)
 		}
+		want := 0
+		if i >= 1 && i <= int(settings.KindCount) {
+			want = 1
+		}
+		if len(sh.Outlines) != want {
+			t.Errorf("sheet %d has outlines %v, want %d", i, sh.Outlines, want)
+		}
 	}
 	if sh, _ := settings.ProofSheet(settings.SheetCount); sh != nil {
 		t.Error("a sheet past the last must be nil")
+	}
+}
+
+// The debug font draws 6 px wide cells whose ink sits in rows 2 to 13 of 16.
+// Nothing but the flat backdrop may lie under a caption.
+func TestCaptionsStayClearOfArt(t *testing.T) {
+	for i := 0; i < settings.SheetCount; i++ {
+		sh, err := settings.ProofSheet(i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, l := range sh.Labels {
+			box := image.Rect(l.X, l.Y+2, l.X+6*len(l.Text)+2, l.Y+14)
+			if !box.In(sh.Img.Bounds()) {
+				t.Errorf("sheet %d: caption %q at %v leaves the screen", i, l.Text, box)
+				continue
+			}
+			bg := sh.Img.NRGBAAt(box.Min.X, box.Min.Y)
+		scan:
+			for y := box.Min.Y; y < box.Max.Y; y++ {
+				for x := box.Min.X; x < box.Max.X; x++ {
+					if c := sh.Img.NRGBAAt(x, y); c != bg {
+						t.Errorf("sheet %d: caption %q has art %v under it at (%d,%d)", i, l.Text, c, x, y)
+						break scan
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestSliderSheetKeepsEverySliderOnScreen(t *testing.T) {
+	sh, err := settings.ProofSheet(settings.SheetCount - 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bg := sh.Img.NRGBAAt(639, 30)
+	for y := 24; y < 174; y++ {
+		for x := 632; x < 640; x++ {
+			if c := sh.Img.NRGBAAt(x, y); c != bg {
+				t.Fatalf("slider art %v at (%d,%d) is inside the right margin", c, x, y)
+			}
+		}
 	}
 }

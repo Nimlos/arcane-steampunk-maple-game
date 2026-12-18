@@ -5,8 +5,8 @@ import (
 	"image/color"
 )
 
-// Gutter is the clear space between neighbouring panels and the screen edge
-// rule of the native layout contract, in logical pixels.
+// Gutter is the clear space between neighbouring panels, in logical pixels. The
+// outer screen margins are 4 px; see Panels.
 const Gutter = 5
 
 // Panels are the three cabinet panels from the layout contract: top-left at
@@ -29,6 +29,8 @@ type Label struct {
 type Sheet struct {
 	Img    *image.NRGBA
 	Labels []Label
+	// Outlines are the active outlines drawn on the sheet.
+	Outlines []image.Rectangle
 }
 
 // SheetCount is how many proof sheets ProofSheet builds: the layout, one per
@@ -92,16 +94,13 @@ var stateOrder = []struct {
 	{"applied", State{Draft: Applied}},
 }
 
-// kindSize is the size each control kind is drawn at.
-func kindSize(k Kind) (int, int) {
-	return [...][2]int{{107, 29}, {175, 39}, {70, 21}, {30, 14}, {120, 21}, {200, 100}}[k][0],
-		[...][2]int{{107, 29}, {175, 39}, {70, 21}, {30, 14}, {120, 21}, {200, 100}}[k][1]
-}
+// kindSizes is the size each control kind is drawn at.
+var kindSizes = [KindCount]image.Point{{107, 29}, {175, 39}, {70, 21}, {30, 14}, {120, 21}, {200, 100}}
 
 func stateSheet(k Kind) (*Sheet, error) {
 	s := backdrop(sheetW, sheetH, role("field"))
 	sh := &Sheet{Labels: []Label{{k.String() + ": one active outline, on focused only", 8, 4}}}
-	w, h := kindSize(k)
+	w, h := kindSizes[k].X, kindSizes[k].Y
 	for n, e := range stateOrder {
 		x, y := 10+(n%3)*cellPitchX, 40+(n/3)*(h+50)
 		r := image.Rect(x, y, x+w, y+h)
@@ -112,14 +111,16 @@ func stateSheet(k Kind) (*Sheet, error) {
 		}
 		sh.Labels = append(sh.Labels, Label{e.name, x, y - 14})
 	}
-	sh.Img = s.Img
+	sh.Img, sh.Outlines = s.Img, s.Outlines()
 	return sh, nil
 }
 
 func sliderSheet() *Sheet {
 	s := backdrop(sheetW, sheetH, role("focus"))
 	sh := &Sheet{Labels: []Label{{"slider edges 0 5 70 100: colour, then grey", 8, 4}}}
-	const rowH, x0, pitch = 30, 64, 145
+	// x0 keeps the grip at the 0 stop clear of the longest caption, which ends
+	// at x=62.
+	const rowH, x0, pitch = 30, 76, 145
 	for ei := Edge(0); ei < EdgeCount; ei++ {
 		y := 24 + int(ei)*rowH
 		for pi, p := range []int{0, 5, 70, 100} {
