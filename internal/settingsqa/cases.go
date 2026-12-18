@@ -167,11 +167,19 @@ func Capture() []Case {
 			Steps: seq(
 				Wait(2), Down, Down, Mark("wrapped-label", "focus", others, "labellines", "2"),
 			)},
+		{ID: "alternatives", Set: "capture", Steps: seq(
+			Wait(2), Left, B,
+			At("original-alongside", "focus", "category:interface", "dirty:interface", "true"),
+			At("m1-pairs", "focus", "category:interface"),
+			At("greyscale", "focus", "category:interface"),
+		)},
 		{ID: "recovery", Set: "capture", Steps: seq(
 			Wait(2), Left, Left, A, Mark("applied-90", w(vals(90, 70, 30), applied(90, 70, 30))...),
 			Left, B, Down, A, Down, Right, Mark("two-dirty", w(vals(85, 70, 30), []string{"value:" + flash, "1"})...),
 			X, Mark("undo-dialog", "modal", itoa(int(ModalUndo)), "modalsel", "0"),
 			B, Y, Mark("defaults-dialog", "modal", itoa(int(ModalDefaults)), "modalsel", "0"),
+			Right, A, Mark("defaults-confirmed", w(vals(85, 70, 30), []string{"modal", "0", "focus", flash, "value:" + flash, "0", "dirty:interface", "true", "dirty:accessibility", "false"})...),
+			Right, Y,
 			B, Hold(Close, 1), Wait(1), Mark("leave-dialog", "modal", itoa(int(ModalLeave)), "modalsel", "0"),
 			B, Mark("leave-cancelled", w(vals(85, 70, 30), []string{"modal", "0", "focus", flash, "dirty", "true"})...),
 			X, Right, A, Mark("restored-90", w(vals(90, 70, 30), []string{"modal", "0", "dirty", "false", "value:" + flash, "0"})...),

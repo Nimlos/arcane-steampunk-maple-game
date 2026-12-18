@@ -74,8 +74,7 @@ func TestCaptureSetCoversEveryScaleAndProfile(t *testing.T) {
 	}
 }
 
-// Every state the review checklist's capture matrix names has a replayed mark,
-// apart from the Alternatives row, which qa-driver.md lists as not covered.
+// Every state the review checklist's capture matrix names has a replayed mark.
 func TestCaptureSetReplaysEveryMatrixState(t *testing.T) {
 	got := map[string]bool{}
 	for _, o := range Run(Capture(), Options{Rev: "x", Scales: []int{1}}).Observations {
@@ -91,7 +90,8 @@ func TestCaptureSetReplaysEveryMatrixState(t *testing.T) {
 		"navigation": {"navigation/chat-after-five-downs", "navigation/remembered-offset",
 			"navigation/clean-category-edits-elsewhere", "navigation-unavailable/unavailable-focused",
 			"navigation-empty/empty-keeps-category-focus", "navigation-stress-label/wrapped-label"},
-		"recovery": {"recovery/defaults-dialog", "recovery/undo-dialog", "recovery/leave-dialog",
+		"alternatives": {"alternatives/m1-pairs", "alternatives/greyscale", "alternatives/original-alongside"},
+		"recovery": {"recovery/defaults-confirmed", "recovery/defaults-dialog", "recovery/undo-dialog", "recovery/leave-dialog",
 			"failed-apply-then-retry/failed-apply", "recovery/leave-cancelled", "recovery/restored-90"},
 	} {
 		for _, s := range states {
@@ -177,6 +177,39 @@ func TestClippedGripCaught(t *testing.T) {
 		}
 		if f := CheckFrame(ClipGrip(fr)); len(f) == 0 {
 			t.Fatalf("value %d: clipped grip not caught", v)
+		}
+	}
+}
+
+func TestMatchedAlternatives(t *testing.T) {
+	for _, o := range Run(Capture(), Options{Rev: "pairs", Scales: []int{1, 2}}).Observations {
+		if o.Key.Case != "alternatives" {
+			continue
+		}
+		f := o.Facts
+		if f["diamond"] == f["no-diamond"] {
+			t.Fatal("missing edited plate contrast")
+		}
+		for _, label := range []string{"Other players’ effects", stressLabel} {
+			if f["label-12-"+label] == "" || f["label-11.5-"+label] == "" {
+				t.Fatal("missing font comparison", label)
+			}
+		}
+		seen := map[string]bool{"": true}
+		for _, mode := range []string{"colour", "grey"} {
+			for _, edge := range []string{"original", "separator", "ticks", "both", "continuous"} {
+				if o.Key.State == "original-alongside" && edge != "original" {
+					continue
+				}
+				if o.Key.State == "m1-pairs" && mode == "grey" || o.Key.State == "greyscale" && mode == "colour" {
+					continue
+				}
+				h := f[mode+"-"+edge]
+				if seen[h] {
+					t.Fatal("missing or duplicate slider row", mode, edge)
+				}
+				seen[h] = true
+			}
 		}
 	}
 }

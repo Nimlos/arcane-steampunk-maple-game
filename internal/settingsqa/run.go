@@ -7,11 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"image/draw"
 	"sort"
 
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/uiparts/fonts"
+	uis "arcanesteampunk/internal/uiparts/settings"
 	"arcanesteampunk/internal/uiparts/settings/preview"
 )
 
@@ -246,9 +248,17 @@ func runCase(rep *Report, c Case, p *settings.Profile, o Options) {
 		phase := fmt.Sprintf("t%03d", pi.VisibleTick())
 		layout := hashJSON(frame)
 		for _, sc := range o.Scales {
+			facts := f
+			if c.ID == "alternatives" {
+				facts, err = alternativeFacts(f, frame, sc, st.Mark)
+				if err != nil {
+					rep.Failures = append(rep.Failures, Failure{"alternatives", where, err.Error()})
+					continue
+				}
+			}
 			rep.Observations = append(rep.Observations, Observation{
 				Key:   Key{Rev: o.Rev, Case: c.ID, State: st.Mark, Phase: phase, Scale: sc, Profile: p.Name},
-				Facts: f, LayoutHash: layout, PreviewHash: imageHash(Scale(native, sc)),
+				Facts: facts, LayoutHash: layout, PreviewHash: imageHash(Scale(native, sc)),
 			})
 		}
 	}
@@ -267,4 +277,53 @@ func defaultOf(id string) int {
 
 func previewRender(s *settings.Session) (*image.NRGBA, error) {
 	return preview.Render(PreviewInputs(s))
+}
+
+// alternativeFacts keeps the original beside every trial at identical focus,
+// phase and scale. The production slider sheet has five rows of four stops,
+// followed by the same pixels in greyscale.
+func alternativeFacts(base map[string]string, frame *menu.SettingsFrame, scale int, mark string) (map[string]string, error) {
+	f := make(map[string]string)
+	for k, v := range base {
+		f[k] = v
+	}
+	for _, plate := range frame.Plates {
+		if !plate.State.Focused || !plate.Edited {
+			continue
+		}
+		f["diamond"] = hashJSON(plate)
+		plate.Diamond = image.Point{}
+		f["no-diamond"] = hashJSON(plate)
+	}
+	for _, size := range []float64{fonts.SizeLabel, fonts.SizeLabelAlt} {
+		for _, label := range []string{"Other players’ effects", stressLabel} {
+			ink, origin, err := fonts.Render(label, size)
+			if err != nil {
+				return nil, err
+			}
+			sample := image.NewNRGBA(image.Rect(0, 0, 200, 24))
+			draw.DrawMask(sample, ink.Bounds().Add(image.Pt(4, 16).Sub(origin)), image.White, image.Point{}, ink, image.Point{}, draw.Src)
+			f[fmt.Sprintf("label-%g-%s", size, label)] = fmt.Sprintf("%s %.2f %v", imageHash(Scale(sample, scale)), Metrics{}.Advance(label, size), fonts.Wrap(Metrics{}, label, size, fonts.LabelWidth))
+		}
+	}
+	sheet, err := uis.ProofSheet(uis.SheetCount - 1)
+	if err != nil || sheet == nil {
+		return nil, fmt.Errorf("slider proof unavailable: %v", err)
+	}
+	for edge := uis.EdgeOriginal; edge < uis.EdgeCount; edge++ {
+		for i, name := range []string{"colour", "grey"} {
+			if mark == "original-alongside" && edge != uis.EdgeOriginal {
+				continue
+			}
+			if mark == "m1-pairs" && i == 1 || mark == "greyscale" && i == 0 {
+				continue
+			}
+			y := 24 + int(edge)*30 + i*(int(uis.EdgeCount)*30+4)
+			row := sheet.Img.SubImage(image.Rect(70, y, 640, y+30)).(*image.NRGBA)
+			copyRow := image.NewNRGBA(image.Rect(0, 0, 570, 30))
+			draw.Draw(copyRow, copyRow.Bounds(), row, row.Bounds().Min, draw.Src)
+			f[name+"-"+edge.String()] = imageHash(Scale(copyRow, scale))
+		}
+	}
+	return f, nil
 }
