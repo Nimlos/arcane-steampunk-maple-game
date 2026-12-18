@@ -49,6 +49,8 @@
 // 6 opens the Settings combat preview study, an isolated view of the
 // preview's compositor. See previewscreen.go.
 //
+// 7 opens and advances the Settings cabinet proof. See settingsproof.go.
+//
 // Tab or Back opens the menu study. While open, LB and RB move between
 // tabs and the current room stays paused.
 package main
@@ -176,6 +178,7 @@ type game struct {
 	study      studyScreen
 	proof      proofScreen
 	preview    previewScreen
+	cabinet    settingsProof
 	look       *traveller
 }
 
@@ -194,6 +197,9 @@ func (g *game) Update() error {
 		return nil
 	}
 	if g.proof.update() {
+		return nil
+	}
+	if g.cabinet.update() {
 		return nil
 	}
 	if inpututil.IsKeyJustPressed(viewKey) {
@@ -277,6 +283,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	if g.proof.open {
 		g.proof.draw(screen)
+		return
+	}
+	if g.cabinet.open {
+		g.cabinet.draw(screen)
 		return
 	}
 	w := g.session.World()
