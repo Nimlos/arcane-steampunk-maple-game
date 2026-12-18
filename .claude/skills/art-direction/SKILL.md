@@ -91,3 +91,15 @@ the owner, in order:
 
 This is spike 3 ("style test") from `docs/pre-production.md`. When it's done, update that
 checklist.
+
+## Share previews with the owner
+
+In an interactive studio session, publish the proposed render or assembly
+through the [private review desk](../../../docs/production/art-previews.md) with
+`tools/art/review publish`. Include the artist, issue when available and
+one review question. Use `director` for an internal handoff and `owner`
+when ready for the owner's decision. Verify the printed revision link and
+share it privately in the session. Reuse the slug for corrections. After
+explicit feedback, update the exact local revision with `tools/art/review stage`.
+Keep public evidence and formal approvals separate. Factory workers and
+read-only sessions leave publication to the supervising artist.

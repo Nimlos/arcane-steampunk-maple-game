@@ -29,7 +29,8 @@ They remain experiments outside the art lock. Open each study for source and ren
    Save the first complete drawing early. Keep each successful pass before
    starting another so an interrupted run cannot lose the previous version.
 5. Run `make -s gallery > /tmp/study.html` in the study worktree and open the resulting HTML
-   locally. Over SSH, copy the worktree gallery to the viewing machine.
+   locally. Publish the selected study on the [review desk](../../production/art-previews.md)
+   for the owner. Use `--strip` for animation playback.
    Review the silhouette at 1× on light and dark backgrounds, then inspect
    edges at 2× or 4×. Compare with the target and the previous pass. Ask the
    owner which specific change to keep before expanding the scene.

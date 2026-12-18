@@ -105,6 +105,10 @@ asset is a folder under `assets/` with an `asset.json` (`{"kind": ..., "pole": "
 `preview.png` is the comparison sheet: the new sprite next to the golden set, or gear
 worn on the golden body. It is gitignored.
 
+For owner-facing previews, use the [private review desk](docs/production/art-previews.md).
+Publish from the artist worktree with `tools/art/review publish` and share the
+revision link and review question privately. Factory jobs leave this to the studio.
+
 ## Validate
 
 ```sh

@@ -25,3 +25,15 @@ For a registered body or swappable equipment, follow the sibling `sprite` skill.
 Render with `<art> study docs/art/studies/<name>/<stem>.lua` using the project Python and `tools/art/art.py`. In a worktree use the main checkout's runner with `--root` pointing to the worktree. Inspect the adjacent transparent PNG at 1× and check the feet and silhouette against available scenery. For animation follow `assets/arcane/animation.md`, inspect each tag with `<art> motion`, and document transitions and timing in the study README. Deliver the Lua and PNG together and run `<art> lint`.
 
 When scenery is available use the foreground generator's 640×360 preview. Include the scene or a comparison sheet in the handoff so the role and footing can be judged beside the player.
+
+## Share previews with the owner
+
+In an interactive studio session, publish the character in context and any motion study
+through the [private review desk](../../../docs/production/art-previews.md) with
+`tools/art/review publish`. Include the artist, issue when available and
+one review question. Use `director` for an internal handoff and `owner`
+when ready for the owner's decision. Verify the printed revision link and
+share it privately in the session. Reuse the slug for corrections. After
+explicit feedback, update the exact local revision with `tools/art/review stage`.
+Keep public evidence and formal approvals separate. Factory workers and
+read-only sessions leave publication to the supervising artist.

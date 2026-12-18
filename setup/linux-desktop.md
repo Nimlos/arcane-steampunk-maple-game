@@ -319,6 +319,12 @@ on the desktop instead.
 
 ### Review art from the laptop
 
+Bookmark the [private review desk](../docs/production/art-previews.md)
+after desktop setup. Artists publish individual revisions there, including
+interactive previews from unmerged worktrees.
+
+#### Optional offline gallery
+
 On the laptop, open a local terminal outside the desktop SSH session. Add this
 function to your laptop's `~/.zshrc`. Use the desktop checkout path and the
 SSH host alias configured above. On Linux replace `open` with `xdg-open`.

@@ -13,9 +13,9 @@ export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
 ```
 
 Omit `--png` to skip Playwright and Chromium. With no flags the command
-prints the self-contained HTML. The Mac shortcut `arcane_art` lists layouts
-under **Scenes** when the desktop checkout contains them. For an unmerged
-worktree use `scp home:/tmp/scene.html ~/Downloads/ && open ~/Downloads/scene.html`.
+prints the self-contained HTML. Publish the HTML and PNG to the
+[private review desk](../../production/art-previews.md) from the worktree.
+Use the printed revision link for the Mac review.
 
 ## Version 1
 

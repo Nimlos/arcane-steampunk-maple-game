@@ -6,6 +6,9 @@ Nimlos project 2 tracks visual work. The overview omits individual assets.
 Project 1 tracks implementation. The studio project is private, but the
 repository, images and issues are public. Use project-owned references only.
 
+Use the [private review desk](art-previews.md) for interactive previews and
+revision links in the owner session. Publish only public evidence on GitHub.
+
 ## Delivery workflow
 
 1. **Ideas and Concept** — Creative Director checks for an existing delivery
