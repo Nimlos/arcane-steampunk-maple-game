@@ -7,7 +7,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import codex_usage
+from . import codex_usage, config
 
 # Import only the studio's standard-library schedule, never the job's Python or Lua.
 TOOLS = Path(__file__).resolve().parents[3] / "tools/art"
@@ -30,7 +30,7 @@ def read(path, limit=16*1024**2):
 
 
 def wrap_pairs(scene, clips, names):
-    """First wrap per distinct clock at the first stop. Include the frame before the edge."""
+    """First wrap per distinct clock at one stop. Include the frame before the edge."""
     from bisect import bisect_left
 
     times = [int(name.rsplit("-t", 1)[1][:-4]) for name in names]
@@ -53,6 +53,53 @@ def wrap_pairs(scene, clips, names):
             if i == 0 or i == len(times):
                 raise ValueError(f"uncovered loop for {layer['id']}")
             pairs.setdefault((names[i-1], names[i]), []).append(layer["id"])
+    return pairs
+
+
+GLASSWATER_REFERENCE = "docs/production/glasswater/review/approved-layout.json"
+CONTACT_CHECK = (
+    "Glasswater: the approved glow is intermittent. Inspect the willow root against "
+    "the current when illuminated, including entry, turnaround and return. Distinguish "
+    "dark phases and viewport clipping from visible displacement. Report any separation. "
+    "Anchor registration alone cannot establish visual contact."
+)
+
+
+def stage_glasswater(root, scene):
+    """Compare against the trusted delivery independently of the compositor's tree."""
+    reference = read(config.REPO / GLASSWATER_REFERENCE)
+    expected = config.load()["art_deliveries"]["glasswater-inputs"]["files"][GLASSWATER_REFERENCE]
+    if sha(reference) != expected or json.loads(reference) != scene:
+        raise ValueError("Glasswater reference hash or parsed layout mismatch")
+    path = root / GLASSWATER_REFERENCE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(reference)
+    return (f"Parsed scene equals {GLASSWATER_REFERENCE} (approved SHA-256 {expected}). "
+            "Compare the staged files independently. " + CONTACT_CHECK)
+
+
+def review_pairs(scene, data, slug):
+    """Use a stop showing each Glasswater layer, including the far bank reeds."""
+    stops = {}
+    for sheet in data["sheets"]:
+        if sheet["group"].startswith("x"):
+            stops.setdefault(sheet["group"], []).extend(sheet["cells"])
+    if slug != "glasswater-station":
+        return wrap_pairs(scene, data["clips"], stops["x0"])
+    pairs = {}
+    for layer in scene["layers"]:
+        clip = data["clips"][layer["id"]]
+        if len(clip["ms"]) == 1:
+            continue
+        def visible(x):
+            left = layer["x"] - (x * layer["parallax"] + 50) // 100
+            return min(scene["width"], left + clip["width"]) - max(0, left)
+
+        x = max(scene["cameraStops"], key=visible)
+        if visible(x) <= 0:
+            raise ValueError(f"no visible wrap for {layer['id']}")
+        for pair, ids in wrap_pairs({"layers": [layer]}, data["clips"], stops[f"x{x}"]).items():
+            pairs.setdefault(pair, []).extend(ids)
     return pairs
 
 
@@ -236,6 +283,8 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
                 lines.append(f"{label} | sources in cell order: " + " ".join(sheet["cells"])
                              + " | attachments: " + ", ".join(sheet["files"])
                              + detail_coverage(sheet, data))
+                if sheet in batch:
+                    lines.extend(sheet.get("wraps", []))
             prompt = (instructions + "\nEnd of reference data. Your entire assignment is the packet below. "
                       "Do not judge a whole loop or pan from a fragment. Inspect native raw and "
                       "HUD cells, and compare the prior sheet only if marked CONTEXT ONLY. "
@@ -345,6 +394,23 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
             raise ValueError("unsafe scene layer path")
     data, manifest = plan(folder, slug, scene, layout, index)
     skill, brief = packet_instructions(role, inputs)
+    pairs = review_pairs(scene, data, slug)
+    boundary_frames = []
+    if slug == "glasswater-station":
+        instructions += "\n" + stage_glasswater(root, scene)
+        brief += "\n" + CONTACT_CHECK
+        # The previous sheet is included even at packet boundaries.
+        for (before, after), layers in pairs.items():
+            sheet = next(s for s in data["sheets"] if after in s["cells"])
+            sheet.setdefault("wraps", []).append(
+                f"Compare {before} to {after} at 1x. Describe the wrap of "
+                f"{', '.join(layers)} in Motion using layer names, without extra filenames.")
+        boundary_frames = [root / "captures" / name for name in
+                           dict.fromkeys(name for pair in pairs for name in pair)]
+        instructions += ("\nAfter the stop stills, native wrap pairs are attached in the "
+                         "order listed below. Inspect each directly even if a packet summary "
+                         "is silent. Name every listed layer exactly in Motion evidence with "
+                         "its transition. Report illuminated, dark and clipped contact separately.")
     # Time-dependent gate summaries and temporary workspace paths are not identity inputs.
     checks = next(p for p in inputs if p.name == "checks.md")
     bindings = [manifest, role.model, role.effort, sha(brief.encode()),
@@ -380,7 +446,6 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
             for sheet in data["sheets"]:
                 groups.setdefault(sheet["group"], []).extend(sheet["cells"])
             endpoints = "\n".join(f"{key}: {names[0]} to {names[-1]}" for key, names in groups.items())
-            pairs = wrap_pairs(scene, data["clips"], groups["x0"])
             wraps = "\n".join(f"{before} to {after}: {', '.join(layers)}"
                               for (before, after), layers in pairs.items())
             prompt = (instructions + "\nYour role has completed ordered packet inspections. "
@@ -393,15 +458,17 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
             # Present the stop stills for direct comparison with the attached original.
             stills = [root / "captures" / names[0] for group, names in groups.items()
                       if group.startswith("x")]
-            code, text = launch(root, [target, *stills], prompt, "synthesis")
+            code, text = launch(root, [target, *stills, *boundary_frames], prompt, "synthesis")
 
             def unresolved(text):
                 section = text.partition("## Motion evidence")[2].split("\n## ")[0]
                 missing = any(name not in section for pair in pairs for name in pair)
+                if boundary_frames:
+                    missing |= any(layer not in section for ids in pairs.values() for layer in ids)
                 return incomplete(text) or (text.startswith("PASS") and missing)
 
             if code == 0 and unresolved(text):
-                code, text = launch(root, [target, *stills], prompt +
+                code, text = launch(root, [target, *stills, *boundary_frames], prompt +
                     "\nYour prior synthesis reported incomplete coverage. Use the complete "
                     "inspection ledger, reopen uncertain captures and state any specific blocker.",
                     "synthesis-retry")
