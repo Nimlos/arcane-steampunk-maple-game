@@ -107,8 +107,12 @@ type Model struct {
 var ErrUnknownRow = errors.New("settings: unknown row")
 
 // New starts a fresh session at the fixture defaults, applied and clean.
-func New() *Model {
-	m := &Model{cats: Fixture(), index: map[string]int{}, Focus: "interface.self"}
+func New() *Model { return NewWith(Fixture()) }
+
+// NewWith starts a session on custom categories, such as an empty one. Focus
+// is interface.self when it exists, otherwise the first row.
+func NewWith(cats []Category) *Model {
+	m := &Model{cats: cats, index: map[string]int{}}
 	for _, c := range m.cats {
 		for _, r := range c.Rows {
 			m.index[r.ID] = len(m.rows)
@@ -117,7 +121,26 @@ func New() *Model {
 		}
 	}
 	m.baseline = append([]int(nil), m.draft...)
+	if _, ok := m.index["interface.self"]; ok {
+		m.Focus = "interface.self"
+	} else if len(m.rows) > 0 {
+		m.Focus = m.rows[0].ID
+	}
 	return m
+}
+
+// AtDefaults reports whether every draft row of a category is at its default.
+func (m *Model) AtDefaults(catID string) bool {
+	for _, c := range m.cats {
+		if c.ID == catID {
+			for _, r := range c.Rows {
+				if m.draft[m.index[r.ID]] != r.Default {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 // Categories returns the fixture categories in order.
