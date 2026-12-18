@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import runpy
+import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -68,6 +69,30 @@ CONTACT_CHECK = (
     "drift. Report any separation. Coordinates alone cannot establish continuity. "
     "This decision covers only the appearance of the junction. #163 remains open."
 )
+
+
+# #172 round 11, 580641f. Sorted native filenames plus the two RGBA
+# samples per frame bind each approved dim phase to its exact camera and time.
+EDGE_REFERENCE = "408 aa76e59638cad0abb386dd96ad2c2cd4364811e27039d52c70dbbb2b2d8eb34f"
+
+
+def glasswater_edge(root):
+    main = config.REPO
+    if main.parent.name == ".worktrees":
+        main = main.parents[1]
+    result = subprocess.run(
+        [main / ".venv/bin/python", "-I", TOOLS / "glasswater_edge.py", root / "captures"],
+        capture_output=True, text=True, timeout=60)
+    if result.returncode or result.stdout.strip() != EDGE_REFERENCE:
+        raise ValueError("Glasswater current/root samples differ or are incomplete: "
+                         + result.stdout[:100] + result.stderr[:300])
+    return ("Native pixel check matched the owner-retained junction at 580641f in all "
+            "408 in-view frames including turnaround and return. Adjacent current and "
+            "opaque root RGBA at y114, x882-ceil(camera/2)-1 and the next pixel, "
+            "including dim phases, match by filename and time. Evidence " + EDGE_REFERENCE +
+            ". Use this for continuity where sheets are inconclusive. Inspect independently "
+            "for contrary evidence including gaps or drift nearby. Report any conflict. "
+            "This check covers only this boundary and confers no scene approval.")
 
 
 def stage_glasswater(root, scene):
@@ -403,7 +428,9 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
     boundary_frames = []
     if slug == "glasswater-station":
         instructions += "\n" + stage_glasswater(root, scene)
-        brief += "\n" + CONTACT_CHECK
+        evidence = glasswater_edge(root)
+        instructions += "\n" + evidence
+        brief += "\n" + CONTACT_CHECK + "\n" + evidence
         # The previous sheet is included even at packet boundaries.
         for (before, after), layers in pairs.items():
             sheet = next(s for s in data["sheets"] if after in s["cells"])
