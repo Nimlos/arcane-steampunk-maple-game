@@ -180,6 +180,7 @@ type game struct {
 	proof      proofScreen
 	preview    previewScreen
 	cabinet    settingsProof
+	settingsUI settingsScreen
 	look       *traveller
 }
 
@@ -187,10 +188,23 @@ func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
 	// Room shortcuts are edge-triggered. Consume the entire menu tick,
 	// including opening and closing, before checking for room switches.
-	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs)
-	g.pad.tick(g.gamepadIDs, &cmd, &buttons)
+	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
+	wasSettings := g.gate.Menu.SettingsActive()
+	g.pad.tick(g.gamepadIDs, &cmd, &buttons, wasSettings)
+	if wasSettings {
+		g.settingsUI.pointer(&buttons)
+		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
+	}
+	g.settingsUI.pads = len(g.gamepadIDs)
 	c, play := g.gate.Route(cmd, buttons)
 	g.pad.routed(c, g.gate.Menu.Open)
+	if g.gate.Menu.SettingsActive() {
+		if !wasSettings {
+			g.settingsUI.view = menu.NewSettingsView(engineMetrics{})
+			g.settingsUI.slider = nil
+		}
+		return g.settingsUI.update(g.gate.Menu.Settings)
+	}
 	if !play {
 		return nil
 	}
@@ -273,6 +287,10 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.gate.Menu.SettingsActive() {
+		g.settingsUI.draw(screen)
+		return
+	}
 	if g.gate.Menu.Open {
 		drawMenu(screen, g.gate.Menu)
 		return

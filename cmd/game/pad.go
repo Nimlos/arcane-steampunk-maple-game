@@ -9,6 +9,7 @@ import (
 
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/sim"
 )
 
@@ -65,7 +66,7 @@ func ownership(ids []ebiten.GamepadID, focused bool) licpad.Ownership {
 
 // tick samples the pad once and adds its actions to c and b, before the menu
 // gate sees them. It never forces window focus.
-func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons) {
+func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons, inSettings bool) {
 	if p == nil {
 		return
 	}
@@ -85,7 +86,7 @@ func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons)
 		p.status = status
 	}
 	if licpad.Ready(status) {
-		applyPad(s, c, b)
+		applyPad(s, c, b, inSettings)
 	}
 }
 
@@ -101,11 +102,8 @@ func (p *padInput) routed(c sim.Command, open bool) {
 	}
 }
 
-// applyPad adds the pad's left stick, bottom face button, right face button
-// and minus to c and b. Other devices keep what they set: a tilted stick or
-// key already in c.Move wins, and every button is an OR, so holding the same
-// action on two devices is one action. Final labels are out of scope.
-func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons) {
+// applyPad routes native controls through the same gate as standard pads.
+func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons, inSettings bool) {
 	x, y := s.Axis()
 	move := 0
 	if x >= stickDeadZone {
@@ -122,10 +120,36 @@ func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons) {
 	c.Jump = c.Jump || bottom
 	c.Confirm = c.Confirm || bottom
 	c.Cancel = c.Cancel || right
-	b.Left = b.Left || move < 0
-	b.Right = b.Right || move > 0
-	b.Up = b.Up || y >= stickDeadZone
-	b.Down = b.Down || y <= -stickDeadZone
+	if inSettings {
+		b.SettingsInput.StickX, b.SettingsInput.StickY = x, -y
+	} else {
+		b.Left = b.Left || move < 0
+		b.Right = b.Right || move > 0
+		b.Up = b.Up || y >= stickDeadZone
+		b.Down = b.Down || y <= -stickDeadZone
+	}
+	held := func(mask uint32) bool { return s.Buttons&mask != 0 }
+	b.PrevTab = b.PrevTab || held(licpad.ButtonL)
+	b.NextTab = b.NextTab || held(licpad.ButtonR)
+	b.Up = b.Up || held(licpad.ButtonUp)
+	b.Down = b.Down || held(licpad.ButtonDown)
+	b.Left = b.Left || held(licpad.ButtonWest)
+	b.Right = b.Right || held(licpad.ButtonEast)
+	if held(licpad.ButtonLeftFace) {
+		b.SettingsInput.Held |= settings.X
+	}
+	if held(licpad.ButtonTop) {
+		b.SettingsInput.Held |= settings.Y
+	}
+	if held(licpad.ButtonZR) {
+		b.SettingsInput.Held |= settings.ZR
+	}
+	if held(licpad.ButtonPlus) {
+		b.SettingsInput.Held |= settings.Close
+	}
+	if s.Buttons != 0 || move != 0 || y >= stickDeadZone || y <= -stickDeadZone {
+		b.Device = settings.Controller
+	}
 	b.Toggle = b.Toggle || minus
 	b.Confirm = b.Confirm || bottom
 	b.Cancel = b.Cancel || right

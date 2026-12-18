@@ -9,6 +9,8 @@
 // nothing pressed in the menu reaches gameplay.
 package menu
 
+import "arcanesteampunk/internal/menu/settings"
+
 // Buttons is one tick of the menu's buttons, each down or up. The menu acts
 // when a button goes down; Up and Down also repeat while held.
 type Buttons struct {
@@ -21,6 +23,11 @@ type Buttons struct {
 	// Confirm opens the focused entry or picks the focused option; Cancel
 	// backs out of a dialog, then out of the list, then out of the menu.
 	Confirm, Cancel bool
+	// Extra controls are consumed only on the Settings tab.
+	SettingsInput settings.Input
+	Device        *settings.Profile
+	Pointer       *SettingsHit
+	PointerX      int
 }
 
 // Column is the part of a tab that has the focus.
@@ -74,6 +81,8 @@ const (
 
 // Menu is the menu's state.
 type Menu struct {
+	Settings   *settings.Session
+	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
 	// Open reports whether the menu is on screen.
@@ -142,6 +151,21 @@ func (m *Menu) FocusNow() Focus {
 func (m *Menu) Step(b Buttons) {
 	prev := m.prev
 	m.prev = b
+	if m.SettingsActive() {
+		m.stepSettings(b)
+		return
+	}
+	defer func() {
+		if m.SettingsActive() {
+			if m.Settings == nil {
+				m.Settings = settings.NewSession(b.Device)
+			} else {
+				m.Settings.Reopen()
+			}
+			m.pointerTab = -1
+			m.stepSettings(b)
+		}
+	}()
 	pressed := func(now, before bool) bool { return now && !before }
 
 	if pressed(b.Toggle, prev.Toggle) {

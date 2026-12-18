@@ -12,7 +12,7 @@ import (
 func route(g *menu.Gate, s licpad.Sample) (sim.Command, bool) {
 	var c sim.Command
 	var b menu.Buttons
-	applyPad(s, &c, &b)
+	applyPad(s, &c, &b, g.Menu.SettingsActive())
 	return g.Route(c, b)
 }
 
@@ -52,8 +52,49 @@ func TestPadMenuOpenConfirmCancelDoesNotLeakIntoGameplay(t *testing.T) {
 func TestPadAddsToOtherDevicesWithoutDuplicates(t *testing.T) {
 	c := sim.Command{Move: -1, Jump: true}
 	var b menu.Buttons
-	applyPad(licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom}, &c, &b)
+	applyPad(licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom}, &c, &b, false)
 	if c.Move != -1 || !c.Jump || !b.Confirm || !b.Right {
 		t.Fatalf("pad should not override an existing move: %+v %+v", c, b)
+	}
+}
+
+func TestNativeSettingsRoundTrip(t *testing.T) {
+	g := menu.NewGate(menu.New(menu.Fixture()))
+	tap := func(mask uint32) {
+		t.Helper()
+		for _, bits := range []uint32{mask, 0} {
+			if c, play := route(g, licpad.Sample{X: 2048, Y: 2048, Buttons: bits}); play || c != (sim.Command{}) {
+				t.Fatalf("pad %x leaked into gameplay", bits)
+			}
+		}
+	}
+	tap(licpad.ButtonMinus)
+	tap(licpad.ButtonL)
+	if !g.Menu.SettingsActive() {
+		t.Fatal("Settings did not open")
+	}
+	s := g.Menu.Settings
+	tap(licpad.ButtonZR)
+	if !s.M.ManualPause {
+		t.Fatal("ZR did not pause")
+	}
+	tap(licpad.ButtonWest)
+	tap(licpad.ButtonWest)
+	tap(licpad.ButtonBottom)
+	tap(licpad.ButtonWest)
+	tap(licpad.ButtonLeftFace)
+	if s.M.Value("interface.self") != 90 || s.M.Dirty() {
+		t.Fatal("Undo lost the applied value")
+	}
+	tap(licpad.ButtonWest)
+	tap(licpad.ButtonTop)
+	if len(s.Modal().Options) == 0 {
+		t.Fatal("Defaults did not open")
+	}
+	tap(licpad.ButtonRight)
+	tap(licpad.ButtonLeftFace)
+	tap(licpad.ButtonR)
+	if g.Menu.Tab != 0 {
+		t.Fatal("R did not return to Character")
 	}
 }
