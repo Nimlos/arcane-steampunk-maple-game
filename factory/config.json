@@ -24,6 +24,16 @@
       "brief": "eef61b3f35be9c9e1b237dc7b7ec5445145085aa49a58607c74ad583ca391246",
       "delivery": "glasswater-inputs"
     },
+    "225": {
+      "role": "coder",
+      "brief": "7d53c0c388bfd1e0a21484c67d9b2f6288c30ee3cffd2919271e83d90219e205",
+      "no_art": "Controller routing with existing prompts only"
+    },
+    "232": {
+      "role": "coder",
+      "brief": "9f47c458fd71a41a9ebdd08e906269ecd6439330c8b8acd1080aa3108414569f",
+      "no_art": "Native macOS controller input and normalization"
+    },
     "193": {
       "role": "coder",
       "brief": "65ee181f04a05467ba0bd4febb86637f020698112f27cf42b163fff87dec8497",
