@@ -306,3 +306,19 @@ func TestRoutesSameOutcomeWithBothRenderers(t *testing.T) {
 		})
 	}
 }
+
+func BenchmarkPlace(b *testing.B) {
+	bd, err := Load(art.FS)
+	if err != nil {
+		b.Fatal(err)
+	}
+	buf := make([]Placement, 0, len(bd.Layers))
+	for _, x := range []int{0, 304, 640} {
+		b.Run(strconv.Itoa(x), func(b *testing.B) {
+			b.ReportAllocs()
+			for range b.N {
+				buf = bd.Place(buf, x, SceneCamY, view.WorldWidth, view.WorldHeight, 1234)
+			}
+		})
+	}
+}

@@ -51,8 +51,19 @@ The binary reads everything it draws from its embedded files, so it needs no che
 
 ## Measurements
 
-No measurement has been recorded yet: the card was built on a machine with no GPU,
-window server or Mac, where the game can't run. Fill this table in on the Mac.
+Headless placement cost, recorded with `go test ./internal/glasswater -run xxx
+-bench Place -benchtime 200000x` (Intel i7-13700K, linux/amd64, Go 1.27.5, revision
+9dc3600). This times only the scene placement step, not drawing:
+
+| Camera X | ns/op | Allocs/frame |
+|---|---|---|
+| 0 | 127.9 | 0 |
+| 304 | 99.7 | 0 |
+| 640 | 106.3 | 0 |
+
+Draw frame times with a GPU and the packaged Mac build are not recorded: the card
+was built on a machine with no GPU, window server or Mac. Run the game with
+`ARCANE_FRAMESTATS=1` on the Mac and fill this table in.
 
 | Machine | Revision | Camera X | Avg draw (us) | Max draw (us) | Allocs/frame |
 |---|---|---|---|---|---|
