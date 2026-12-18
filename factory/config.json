@@ -11,6 +11,32 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "121": {
+      "role": "coder",
+      "brief": "e0b539698e9e2df34f23b1b4fd818a43022d17f80f82c94e5c558501f6c65c7c",
+      "delivery": "inventory-02"
+    },
+    "122": {
+      "role": "coder",
+      "brief": "bb047a2ac3ffad73d9f29fb94c4b58ee2e0b8d1cc4c82f383d419d920bcda62a",
+      "delivery": "skills-03"
+    },
+    "123": {
+      "role": "coder",
+      "brief": "60c446a21d4cde461b5f91ff71b25d95e8e363a0cc23c516db56b04ab01f701e",
+      "delivery": "journal-03"
+    },
+    "124": {
+      "role": "coder",
+      "brief": "68d388560bc4ff88f7ae5d18b27ba4d610aa8b1100cb4d900552a6348d507d8e",
+      "delivery": "hud-06"
+    },
+    "146": {
+      "role": "coder",
+      "brief": "feb2f96b601bce2b8329ddd8d7260ef9211d2dd43fd35248324a674b995a6e0e",
+      "delivery": "glasswater-expedition",
+      "hold": "Pending owner scene approval #163 and correction of the Meridian scene link on #146"
+    },
     "226": {
       "role": "coder",
       "brief": "b538d91f3ddd00a3792ed5069e1ea27d40434d41a7c428ad668000bff6bfdc57",
@@ -71,6 +97,153 @@
     }
   },
   "art_deliveries": {
+    "inventory-02": {
+      "approval": "PR #224 b937cf41daa582e20e3da9de800adae08233733f, owner-approved inventory-02 assembly",
+      "files": {
+        "docs/art/studies/character-icons/equipment.png": "9c1b6b2b1525bd11f636c477c491c1c32afad05ade4c69e71e5fe420e595aab1",
+        "docs/art/studies/inventory-02-goods/README.md": "ee4e51b3e041a1d1dad3fd651690b5f03aadab2ad8e914dba2ee919ea51128bf",
+        "docs/art/studies/inventory-02-goods/goods.lua": "9a55d4da669858729e1c578dd040f1c35d1459ae0f57969a03ad9a7ad3c4001c",
+        "docs/art/studies/inventory-02-goods/goods.png": "132c7d035d95412af859df0ccd0c3ecbfc8de22d682a4f5228a034dcfd7d3eda",
+        "docs/art/studies/settings-01-trim/trim.png": "daa9aea2a194c4e7b507d05777bea9a473659cabe2cc7c4a4d49e88a654aaba7",
+        "docs/production/art-studio-seven/README.md": "b2cfe38b616cfcf015698366b667b0d49b179a94bcb1605c3d81224a969bdf62",
+        "docs/production/art-studio-seven/assembly.js": "61cdea687d6c9cbbe30d6ec462c7a8a3a42adbc173622156a3e6b643bd25852c",
+        "docs/production/art-studio-seven/build.py": "4530219c8bc27fc9ee659027f902b7c373d2b26d662c68b4884b37b5ca7c39a1",
+        "docs/production/art-studio-seven/frame.css": "6d69a2106819cfa4fc5864cd94ddbd6994b8e9369cfe0349f64c443591a7cfb7",
+        "docs/production/art-studio-seven/gallery.html": "daa34e9064a2886b87f819950f3ebdb3da056c31dc942723af2e4e67403b657d",
+        "docs/production/art-studio-seven/inputs.sha256": "defdd58dc0b87edaa18dd48b783ed5d52e87722eb7ee9e52eb22c6bed674efb3",
+        "docs/ui/previews/inventory-02.html": "a4a669a973ac9c3e6649419157557fb3cbdb839ba6e9859e7522fba21c766df8",
+        "internal/uiparts/fonts/COPYRIGHT-fonts-liberation.txt": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9",
+        "internal/uiparts/fonts/LiberationSerif-Bold.ttf": "bb033fae52dcbf67a55494a08829aaa788324624d72a195af7f93da3061c928f"
+      }
+    },
+    "skills-03": {
+      "approval": "PR #224 b937cf41daa582e20e3da9de800adae08233733f, owner-approved skills-03 assembly",
+      "files": {
+        "docs/art/studies/first-crossing-motion/heavy-aether.png": "2b139c5051aae9da290e171eae9859af7582c96fa8a6bba5a74af07d0a187a11",
+        "docs/art/studies/first-crossing-motion/palm-wave.png": "de726fcf2c62e9490e8929cdb3cff4a26b2f3cd33ddd1997872e6d637f158051",
+        "docs/art/studies/first-crossing-motion/traveller.png": "be823ca687d4ca325d3c6ff1f703a04bc20841f36d5f5855a9fd6aae2d01adeb",
+        "docs/art/studies/hud-06-reedbank/README.md": "72c0f701a27634cf3dd2330a5a4f388f74eae94a57238f903e9b58d08e7abc13",
+        "docs/art/studies/hud-06-reedbank/reedbank.lua": "2529c72fe6398642b315cfa6161649475b04ad2415e71cdc4c0f2680d9bc8b22",
+        "docs/art/studies/hud-06-reedbank/reedbank.png": "90bab36bede60787c9d9a34df9068fc4df636b27911a90017a804d37163746db",
+        "docs/art/studies/settings-01-trim/trim.png": "daa9aea2a194c4e7b507d05777bea9a473659cabe2cc7c4a4d49e88a654aaba7",
+        "docs/art/studies/skills-03-actions/README.md": "ee639df87599fa3a166e94f67f86c11bdb39bac4f2ece66b0de7f436db2e86d8",
+        "docs/art/studies/skills-03-actions/actions.lua": "daa249c78621e697b0aa8aa9c99b388b9825a11759a1903b342f30256a204cee",
+        "docs/art/studies/skills-03-actions/actions.png": "2c54acaffb78c5903c37914d76b2bf8c811e25ec2a6f357fa32e8b2e55c03daa",
+        "docs/production/art-studio-seven/README.md": "b2cfe38b616cfcf015698366b667b0d49b179a94bcb1605c3d81224a969bdf62",
+        "docs/production/art-studio-seven/assembly.js": "61cdea687d6c9cbbe30d6ec462c7a8a3a42adbc173622156a3e6b643bd25852c",
+        "docs/production/art-studio-seven/build.py": "4530219c8bc27fc9ee659027f902b7c373d2b26d662c68b4884b37b5ca7c39a1",
+        "docs/production/art-studio-seven/frame.css": "6d69a2106819cfa4fc5864cd94ddbd6994b8e9369cfe0349f64c443591a7cfb7",
+        "docs/production/art-studio-seven/gallery.html": "daa34e9064a2886b87f819950f3ebdb3da056c31dc942723af2e4e67403b657d",
+        "docs/production/art-studio-seven/inputs.sha256": "defdd58dc0b87edaa18dd48b783ed5d52e87722eb7ee9e52eb22c6bed674efb3",
+        "docs/ui/previews/skills-03.html": "5d753ff2ca3d3c4c3280245e48c45abc2b6d6b9159ff66cadee1056804c6119a",
+        "internal/uiparts/fonts/COPYRIGHT-fonts-liberation.txt": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9",
+        "internal/uiparts/fonts/LiberationSerif-Bold.ttf": "bb033fae52dcbf67a55494a08829aaa788324624d72a195af7f93da3061c928f"
+      }
+    },
+    "journal-03": {
+      "approval": "PR #224 b937cf41daa582e20e3da9de800adae08233733f, owner-approved journal-03 assembly",
+      "files": {
+        "docs/art/studies/first-crossing-motion/traveller.png": "be823ca687d4ca325d3c6ff1f703a04bc20841f36d5f5855a9fd6aae2d01adeb",
+        "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.png": "d38c2041549c1eb5f9de4f1cfd65bcbf9082ec0ba60faf637800fb877419e6fe",
+        "docs/art/studies/hud-06-console/README.md": "30ff25e379eec33a48a242b1a0fa26702b2d919554da03009ebf2e3d394e751a",
+        "docs/art/studies/hud-06-console/console.lua": "9d64131e027d74928e8b75a77da97446c00dde334f62a2e0e282eaf41e1ea8d4",
+        "docs/art/studies/hud-06-console/console.png": "b433b91c45c27dea43103803d527d1c08f31a529edb210082b6c45440825803d",
+        "docs/art/studies/hud-06-reedbank/README.md": "72c0f701a27634cf3dd2330a5a4f388f74eae94a57238f903e9b58d08e7abc13",
+        "docs/art/studies/hud-06-reedbank/reedbank.lua": "2529c72fe6398642b315cfa6161649475b04ad2415e71cdc4c0f2680d9bc8b22",
+        "docs/art/studies/hud-06-reedbank/reedbank.png": "90bab36bede60787c9d9a34df9068fc4df636b27911a90017a804d37163746db",
+        "docs/art/studies/inventory-02-goods/README.md": "ee4e51b3e041a1d1dad3fd651690b5f03aadab2ad8e914dba2ee919ea51128bf",
+        "docs/art/studies/inventory-02-goods/goods.lua": "9a55d4da669858729e1c578dd040f1c35d1459ae0f57969a03ad9a7ad3c4001c",
+        "docs/art/studies/inventory-02-goods/goods.png": "132c7d035d95412af859df0ccd0c3ecbfc8de22d682a4f5228a034dcfd7d3eda",
+        "docs/art/studies/journal-03-marks/README.md": "8bce1b7ebdfb69362b1f4901927cac2f1917df600b358dce999dc635da87e2f6",
+        "docs/art/studies/journal-03-marks/marks.lua": "369210f837064d63464e1d06895396039c598752641556fd0ee319932ddd0783",
+        "docs/art/studies/journal-03-marks/marks.png": "d71d76dd8aba46de8d6f8a3a685d9f02e744b433c73d9d1e7a788464fa0ed985",
+        "docs/art/studies/settings-01-trim/trim.png": "daa9aea2a194c4e7b507d05777bea9a473659cabe2cc7c4a4d49e88a654aaba7",
+        "docs/art/studies/settings-01-warning/warning.png": "a4ff5adde53f6f50d7a448d4b8925b90837b296ff01d1732ec9017539b7bb839",
+        "docs/art/studies/skills-03-actions/README.md": "ee639df87599fa3a166e94f67f86c11bdb39bac4f2ece66b0de7f436db2e86d8",
+        "docs/art/studies/skills-03-actions/actions.lua": "daa249c78621e697b0aa8aa9c99b388b9825a11759a1903b342f30256a204cee",
+        "docs/art/studies/skills-03-actions/actions.png": "2c54acaffb78c5903c37914d76b2bf8c811e25ec2a6f357fa32e8b2e55c03daa",
+        "docs/production/art-studio-seven/README.md": "b2cfe38b616cfcf015698366b667b0d49b179a94bcb1605c3d81224a969bdf62",
+        "docs/production/art-studio-seven/assembly.js": "61cdea687d6c9cbbe30d6ec462c7a8a3a42adbc173622156a3e6b643bd25852c",
+        "docs/production/art-studio-seven/build.py": "4530219c8bc27fc9ee659027f902b7c373d2b26d662c68b4884b37b5ca7c39a1",
+        "docs/production/art-studio-seven/frame.css": "6d69a2106819cfa4fc5864cd94ddbd6994b8e9369cfe0349f64c443591a7cfb7",
+        "docs/production/art-studio-seven/gallery.html": "daa34e9064a2886b87f819950f3ebdb3da056c31dc942723af2e4e67403b657d",
+        "docs/production/art-studio-seven/inputs.sha256": "defdd58dc0b87edaa18dd48b783ed5d52e87722eb7ee9e52eb22c6bed674efb3",
+        "docs/ui/previews/journal-03.html": "422941124f55fd51126c310f25085092b2e3f69465a442f072a9b168b41e2552",
+        "internal/uiparts/fonts/COPYRIGHT-fonts-liberation.txt": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9",
+        "internal/uiparts/fonts/LiberationSerif-Bold.ttf": "bb033fae52dcbf67a55494a08829aaa788324624d72a195af7f93da3061c928f"
+      }
+    },
+    "hud-06": {
+      "approval": "PR #224 b937cf41daa582e20e3da9de800adae08233733f, owner-approved hud-06 assembly",
+      "files": {
+        "docs/art/studies/first-crossing-motion/traveller.png": "be823ca687d4ca325d3c6ff1f703a04bc20841f36d5f5855a9fd6aae2d01adeb",
+        "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.png": "d38c2041549c1eb5f9de4f1cfd65bcbf9082ec0ba60faf637800fb877419e6fe",
+        "docs/art/studies/hud-06-console/README.md": "30ff25e379eec33a48a242b1a0fa26702b2d919554da03009ebf2e3d394e751a",
+        "docs/art/studies/hud-06-console/console.lua": "9d64131e027d74928e8b75a77da97446c00dde334f62a2e0e282eaf41e1ea8d4",
+        "docs/art/studies/hud-06-console/console.png": "b433b91c45c27dea43103803d527d1c08f31a529edb210082b6c45440825803d",
+        "docs/art/studies/hud-06-reedbank/README.md": "72c0f701a27634cf3dd2330a5a4f388f74eae94a57238f903e9b58d08e7abc13",
+        "docs/art/studies/hud-06-reedbank/reedbank.lua": "2529c72fe6398642b315cfa6161649475b04ad2415e71cdc4c0f2680d9bc8b22",
+        "docs/art/studies/hud-06-reedbank/reedbank.png": "90bab36bede60787c9d9a34df9068fc4df636b27911a90017a804d37163746db",
+        "docs/art/studies/inventory-02-goods/README.md": "ee4e51b3e041a1d1dad3fd651690b5f03aadab2ad8e914dba2ee919ea51128bf",
+        "docs/art/studies/inventory-02-goods/goods.lua": "9a55d4da669858729e1c578dd040f1c35d1459ae0f57969a03ad9a7ad3c4001c",
+        "docs/art/studies/inventory-02-goods/goods.png": "132c7d035d95412af859df0ccd0c3ecbfc8de22d682a4f5228a034dcfd7d3eda",
+        "docs/art/studies/journal-03-marks/README.md": "8bce1b7ebdfb69362b1f4901927cac2f1917df600b358dce999dc635da87e2f6",
+        "docs/art/studies/journal-03-marks/marks.lua": "369210f837064d63464e1d06895396039c598752641556fd0ee319932ddd0783",
+        "docs/art/studies/journal-03-marks/marks.png": "d71d76dd8aba46de8d6f8a3a685d9f02e744b433c73d9d1e7a788464fa0ed985",
+        "docs/art/studies/settings-01-warning/warning.png": "a4ff5adde53f6f50d7a448d4b8925b90837b296ff01d1732ec9017539b7bb839",
+        "docs/art/studies/skills-03-actions/README.md": "ee639df87599fa3a166e94f67f86c11bdb39bac4f2ece66b0de7f436db2e86d8",
+        "docs/art/studies/skills-03-actions/actions.lua": "daa249c78621e697b0aa8aa9c99b388b9825a11759a1903b342f30256a204cee",
+        "docs/art/studies/skills-03-actions/actions.png": "2c54acaffb78c5903c37914d76b2bf8c811e25ec2a6f357fa32e8b2e55c03daa",
+        "docs/production/art-studio-seven/README.md": "b2cfe38b616cfcf015698366b667b0d49b179a94bcb1605c3d81224a969bdf62",
+        "docs/production/art-studio-seven/assembly.js": "61cdea687d6c9cbbe30d6ec462c7a8a3a42adbc173622156a3e6b643bd25852c",
+        "docs/production/art-studio-seven/build.py": "4530219c8bc27fc9ee659027f902b7c373d2b26d662c68b4884b37b5ca7c39a1",
+        "docs/production/art-studio-seven/frame.css": "6d69a2106819cfa4fc5864cd94ddbd6994b8e9369cfe0349f64c443591a7cfb7",
+        "docs/production/art-studio-seven/gallery.html": "daa34e9064a2886b87f819950f3ebdb3da056c31dc942723af2e4e67403b657d",
+        "docs/production/art-studio-seven/inputs.sha256": "defdd58dc0b87edaa18dd48b783ed5d52e87722eb7ee9e52eb22c6bed674efb3",
+        "docs/ui/previews/hud-06.html": "d598458d58d8aecb39d4fecf0f9070b0cde575c3bce82fa7f4b36e6bfb894921",
+        "internal/uiparts/fonts/COPYRIGHT-fonts-liberation.txt": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9",
+        "internal/uiparts/fonts/LiberationSerif-Bold.ttf": "bb033fae52dcbf67a55494a08829aaa788324624d72a195af7f93da3061c928f"
+      }
+    },
+    "glasswater-expedition": {
+      "approval": "Inputs approved in #211 at 93fc812. Scene and timing sources from #248 at ee6a56e. Owner scene review #163 remains open.",
+      "files": {
+        "docs/art/scenes/glasswater-station/scene.json": "dd3f81c7475c404f186d3686e0ba87d26a7dde70e9ce3e9a5615ad3c063f17ca",
+        "docs/art/studies/first-crossing-motion/traveller.lua": "405d3f82840fc3c048c2eeec35f36d3cf564b9034c0ca08102c582e3527373a9",
+        "docs/art/studies/first-crossing-motion/traveller.png": "be823ca687d4ca325d3c6ff1f703a04bc20841f36d5f5855a9fd6aae2d01adeb",
+        "docs/art/studies/glasswater-aether-tank/aether-tank.lua": "24d7b12f640122a8808e66779da9d9b08911fb7cb9ed8144c7be5bf64a1dc2b3",
+        "docs/art/studies/glasswater-aether-tank/aether-tank.png": "39540c86e8e0153b2bf70bed9adeac28787a1ddc93f9730cb05298e8b536b84d",
+        "docs/art/studies/glasswater-bank-vegetation-cluster/bank-vegetation-cluster.lua": "02632113f8e6853da8d7aa1624e659e8217657bb10889d20ca1e1899e2c4aa1f",
+        "docs/art/studies/glasswater-bank-vegetation-cluster/bank-vegetation-cluster.png": "702995a116b8dff069eb233c3fdeda30a3eada961a0cc7f7542398654a6b9677",
+        "docs/art/studies/glasswater-distant-wetland/distant-wetland.lua": "9e937ba8f64a718588ef609e974fa37569718898f9e2065b73e35c8c611e250f",
+        "docs/art/studies/glasswater-distant-wetland/distant-wetland.png": "72f148c249b143d30930c86202a7d0f7fa146c56a16ddc9360f83d8dda0c5619",
+        "docs/art/studies/glasswater-floating-reed-island/floating-reed-island.lua": "3efa15745f2035cc42c789d56e3ce518fcfb2241f7b993421f67823c70dc2eb9",
+        "docs/art/studies/glasswater-floating-reed-island/floating-reed-island.png": "388b245280891b6efa613a98a061e8834aff4fd7165e8bf999f5c1e2ccab68e9",
+        "docs/art/studies/glasswater-glass-riser/glass-riser.lua": "618c304ac2764fd45b6c7a42a8583e96277f20692003a70a4999fc041f78acd7",
+        "docs/art/studies/glasswater-glass-riser/glass-riser.png": "bdae716431ac92e8bc3ec9b5d88a15cce01ad5088e31c57544a56a752cebdff0",
+        "docs/art/studies/glasswater-morning-sky/morning-sky.lua": "edab812b336981d2fa9550da2488938cfb8cafc66de8282b0e23dfc8dc281727",
+        "docs/art/studies/glasswater-morning-sky/morning-sky.png": "75c29946774c37a649de9d796776f86f065aad563e85e208a28cfc0ab35e9366",
+        "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.lua": "12b12859760615ae102b8a2a1d720458d15f33d65664425674e73f3cad28adda",
+        "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.png": "d38c2041549c1eb5f9de4f1cfd65bcbf9082ec0ba60faf637800fb877419e6fe",
+        "docs/art/studies/glasswater-pipe-bridge/pipe-bridge.lua": "549b882637c7214c1120532618e37a2ba1a365964b0bdd4aa9942f5acb0c9dd7",
+        "docs/art/studies/glasswater-pipe-bridge/pipe-bridge.png": "68bd4da948f56ca485531188f8e2158081d2d6e0140ff960b49b933516ecc56e",
+        "docs/art/studies/glasswater-pump-mechanism/pump-mechanism.lua": "3ac734cbb071be44609c6e5f1ab5abe67f81621061d934860557a433507c7aa3",
+        "docs/art/studies/glasswater-pump-mechanism/pump-mechanism.png": "39e71582a838b81bcd5ccc693a2c525002b766a9b4ff0078b836701670927bd0",
+        "docs/art/studies/glasswater-spring-willow/spring-willow.lua": "4b08a2ac5220752e9797aa49a80461a236fbed506cef857be280483497a59e8a",
+        "docs/art/studies/glasswater-spring-willow/spring-willow.png": "e8cde8ee1eabace2dcb4217a4f6a3117d9e06da328bb2209743019110d6b32f7",
+        "docs/art/studies/glasswater-station-terrain-tiles/station-terrain-tiles.lua": "5c3f4b84ff7a5bbb7219095b6a57cdf49ab69ff4c82e5e7ee3d62c294b5a4823",
+        "docs/art/studies/glasswater-station-terrain-tiles/station-terrain-tiles.png": "c752981fb2958a2155da2800161d747dcfb043ea0284ec5559bafa5259232c52",
+        "docs/art/studies/glasswater-tough-Dewclaw/dewclaw.lua": "f805adb038620ef5521684659f6d3593af5cfb15db233b29474f053d00c2912f",
+        "docs/art/studies/glasswater-tough-Dewclaw/dewclaw.png": "0fdd1ff5643ff1a790be6df46c49d77e75d17d650b98bb3bb07fe6f6836885af",
+        "docs/art/studies/glasswater-violet-current/violet-current.lua": "12b368eb474815c64f6316725165656d2e6d9511928c42396af567ef2f407f4b",
+        "docs/art/studies/glasswater-violet-current/violet-current.png": "c485bb68d8ccbd44ba723507cab429663b68d59af150e14c6faa08cad260eb60",
+        "docs/art/studies/glasswater-water-surface/water-surface.lua": "bbebdd87fa93ea255be7f7c10b07da59ab409e39f9c8a79fc8cdaa8106e39ce2",
+        "docs/art/studies/glasswater-water-surface/water-surface.png": "f38ecd191a7a6574f884d19dcbf7017a6819a81087c8c8a568acf45da731c488",
+        "docs/art/studies/glasswater-waterline/waterline.lua": "fb97da2bbc21dfc74148ca8bdcee085ab1231d17709ab278abb114ab2a133567",
+        "docs/art/studies/glasswater-waterline/waterline.png": "9a9e08bebf7ca138f40b4da959062a5b4188c833778c375ab24e1719940f86b6",
+        "docs/production/glasswater/review/approved-layout.json": "dd3f81c7475c404f186d3686e0ba87d26a7dde70e9ce3e9a5615ad3c063f17ca"
+      }
+    },
     "first-crossing-motion": {
       "approval": "First Crossing approved motion #97\u2013101 at 6ddbb76, shared Lua helpers #108 b114a37, identical PNGs",
       "files": {
