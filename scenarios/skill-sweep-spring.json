@@ -1,6 +1,6 @@
 {
   "card": 78,
-  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target.",
+  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 146: with the Glasswater scene behind the traveller, V cycles to the collision look and glasswater-spring-outlines shows the spring ledge with outlined terrain and a feet anchor cross on the traveller and each monster, and glasswater-pipe-outlines the pipe bridge after panning back left, all at 640x360.",
   "screen": [
     640,
     360
@@ -293,6 +293,36 @@
     },
     {
       "snapshot": "after-second-sweep"
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "glasswater-spring-outlines"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 150
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "glasswater-pipe-outlines"
     }
   ]
 }

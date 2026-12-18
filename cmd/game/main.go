@@ -42,6 +42,8 @@
 //
 // V cycles the player's look: the grey box (the default), the animated
 // traveller, and the traveller over the collision box. It changes drawing only.
+// In the two traveller looks the expedition draws the approved Glasswater
+// scene behind the monsters and the player; see glasswater.go.
 //
 // 4 opens the Meridian Gateway scene study, an isolated view that pans a
 // layered scene with parallax. See scenestudy.go.
@@ -231,6 +233,9 @@ func (g *game) Update() error {
 		return nil
 	}
 	g.session.Step(c)
+	if room == playtest.Expedition {
+		g.look.scene.step()
+	}
 	g.look.observe(room, g.session.World(), c)
 	return nil
 }
@@ -341,11 +346,17 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame, look *traveller, ro
 	m, p, b := w.Map, w.Player, w.Body
 	camX, camY := f.CamX, f.CamY
 
+	// The Glasswater scene's art replaces the grey terrain.
+	art := look.sceneActive(room, m)
+	if art {
+		look.scene.draw(dst, camX, camY)
+	}
+
 	// Draw only the tiles in the viewport.
 	ts := m.TileSize
 	for ty := max(0, camY/ts); ty <= min(m.H-1, (camY+view.WorldHeight)/ts); ty++ {
 		for tx := max(0, camX/ts); tx <= min(m.W-1, (camX+view.WorldWidth)/ts); tx++ {
-			if m.SolidAt(tx, ty) {
+			if !art && m.SolidAt(tx, ty) {
 				x, y := tx*ts-camX, ty*ts-camY
 				fillRect(dst, image.Rect(x, y, x+ts, y+ts), groundColor)
 			}
@@ -389,6 +400,10 @@ func drawWorld(dst *ebiten.Image, w *sim.World, f hud.Frame, look *traveller, ro
 		fillRect(dst, face, facingColor)
 	}
 
+	if art && look.mode == lookTravellerBox {
+		outlineTerrain(dst, m, camX, camY)
+		defer drawAnchors(dst, w, camX, camY)
+	}
 	if look.mode != lookBox {
 		feet := image.Pt(pixels(p.X)-camX, pixels(p.Y)-camY)
 		look.draw(dst, room, feet, image.Pt(camX, camY))

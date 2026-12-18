@@ -45,6 +45,8 @@ type traveller struct {
 	// per monster kind.
 	herds  [playtest.Count]*creatureview.Herd
 	sheets map[string]*ebiten.Image
+	// scene is the expedition's Glasswater backdrop.
+	scene *sceneView
 }
 
 func newTraveller(s *playtest.Session) (*traveller, error) {
@@ -67,6 +69,9 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 			return nil, err
 		}
 		t.sheets[kind] = ebiten.NewImageFromImage(sh)
+	}
+	if t.scene, err = newSceneView(); err != nil {
+		return nil, err
 	}
 	cur := s.Current
 	for r := range playtest.Count {
