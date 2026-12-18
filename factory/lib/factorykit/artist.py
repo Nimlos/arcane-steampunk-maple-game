@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import config, gitx, scene_review
 from .config import Role
+from .scene_delivery import Delivery, valid_pass
 
 ROLES = {name + suffix: kind for name in ("artist", "compositor")
          for suffix, kind in (("", "implement"), ("-review", "review"), ("-verify", "verify"))}
@@ -350,6 +351,11 @@ def deliver_scene(tree: Path, before: dict, root: Path, path: str, target: Path,
     collect(tree, before, after, "Compose approved scene layers", scene=path)
 
 
+def verdict_word(line: str) -> str | None:
+    words = line.split()
+    return words[0].rstrip(":") if words else None
+
+
 def technical_review(role, tree, root, header, inputs, layout, target, approved, before,
                      result, timeout, execute):
     """Two independent text-only scope checks after a registered pixel match."""
@@ -379,18 +385,19 @@ def technical_review(role, tree, root, header, inputs, layout, target, approved,
     report = root.parent / "report"
     env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
     code, stdout, stderr = execute(command(role, root, report, config.REPO),
-                                   "\n".join(prompt), root, env, timeout)
+                                   "\n".join(prompt), root, dict(env, TMPDIR=str(root.parent)), timeout)
     if code == 0:
         text = scene_review.read(report, 1024**2).decode().replace(str(root) + "/", "")
-        if text.startswith("PASS") and (proof["pin"] not in text
-                or not re.search(rf"\b{proof['frames']}\b", text)):
-            text = "NEEDS-HUMAN: missing studio digest or frame count in technical report."
+        lines = text.splitlines()
+        if lines and verdict_word(lines[0]) == "PASS" and not valid_pass(text, proof):
+            text = "NEEDS-HUMAN: invalid studio technical report, check manifest, frame count and findings."
         result.write_text(text)
     return code, stdout, stderr
 
 
 def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
-        result: Path, timeout: float | None, execute) -> tuple[int, str, str]:
+        result: Path, timeout: float | None, execute, *,
+        delivery: Delivery | None = None) -> tuple[int, str, str]:
     """Run one role. Only a successful implementation may publish edits to the worktree."""
     if ROLES.get(role.name) != kind:
         raise ValueError("Codex is restricted to artist and compositor roles")
@@ -429,6 +436,15 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             if composing:
                 layout = stage_scene(inputs, root, target, kind)
                 approved = scene_inputs(inputs, before)
+                if delivery is not None:
+                    scene = delivery.record["layout"]
+                    if (kind != "implement" or layout != delivery.layout
+                            or scene.get("target") != target.stem
+                            or {layer["image"] for layer in scene["layers"]} != approved):
+                        raise ValueError("card does not match the approved studio layout")
+                    write(root, {layout: delivery.layout_bytes})
+                    prompt.append("The approved studio JSON is already at the required layout path. "
+                                  "Validate it unchanged. Report BLOCKED for any conflict.")
                 runner = shlex.join([str(main / ".venv/bin/python"), str(main / "tools/art/scene.py"),
                                      "--root", str(root), layout])
                 prompt.append(f"Only layout: {layout}. Use <scene> = {runner}. "
@@ -467,11 +483,13 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 code, stdout, stderr = execute(argv, "\n".join(prompt), root, env, timeout)
             if code == 0 and report.is_file() and report.stat().st_size <= 1024 * 1024:
                 text = report.read_text().replace(str(root) + "/", "")
-                first = text.partition("\n")[0].split()
-                verdict = first[0].rstrip(":") if first else ""
+                verdict = verdict_word(text.partition("\n")[0])
                 if kind == "implement" and verdict in ("DONE", "BLOCKED"):
                     if composing:
                         if verdict == "DONE":
+                            if (delivery is not None and
+                                    scene_reference(root / layout, 256 * 1024) != delivery.layout_bytes):
+                                raise ValueError("approved studio layout was modified")
                             deliver_scene(tree, before, root, layout, target, approved)
                     else:
                         text = deliver(tree, before, root, verdict, text)

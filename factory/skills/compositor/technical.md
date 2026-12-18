@@ -12,8 +12,16 @@ reconcile the target, image inventory, timing, layout, schedule and
 applicable HUD constraints with the supplied capture evidence. The proof
 covers only the scheduled views. Do not infer in-game playability.
 
-Start with PASS on its own line only if the technical criteria are satisfied.
-Include the exact studio manifest SHA-256, frame count and concrete findings.
+Only when the technical criteria are satisfied, return exactly four lines in
+this format. Replace the bracketed values. Keep all findings on one line.
+
+```text
+PASS
+Manifest SHA-256: <64 lowercase hex characters from the studio pin>
+Frame count: <decimal count of original frames without commas>
+Findings: <concrete checks and observations>
+```
+
 For a reproducible defect give the affected layer and criterion. Start with
 CHANGES for review or FAIL for verification. Use NEEDS-HUMAN for missing
 evidence, conflicting requirements, tool failure or unapproved visual work.

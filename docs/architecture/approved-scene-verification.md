@@ -140,6 +140,11 @@ outside Git for use by the offline difference tool.
 - Register the ground profile first. A card cannot select a reference path
   or enable this mode through its instructions. Art intake rechecks the
   trusted files, manifest dependencies, base and candidate checkout.
+- For a registered implementation, the coordinator copies the exact pinned
+  JSON to the designated scene path in the disposable workspace. The brief
+  supplies the slug, target and image inventory. The compositor validates
+  the staged layout. Changes to its bytes block delivery. No studio file
+  path or layer values need to be transcribed into the brief.
 - Only a compositor card consuming a registered delivery uses the new
   comparison. Its trusted gallery runs with `--attest-scene` inside the
   checks sandbox. It records browser version, renderer and fixture identity,
@@ -154,7 +159,10 @@ outside Git for use by the offline difference tool.
 - A match still requires two independent technical verdicts on the gated
   revision. Each role receives the technical brief, patch, candidate data
   and evidence summary without image attachments or the other role's
-  report. Neither role can replace an owner decision. Target and scope checks
+  report. A PASS requires the exact manifest SHA-256, frame count and
+  findings on separate labelled lines. The coordinator checks the fields
+  again before granting or restoring credit. An unrelated number in prose
+  cannot establish the count. Target and scope checks
   still apply. The model calls are text-only. Unregistered cards keep their
   existing independent visual inspection procedure.
 - The coordinator records the review digest after approval and guard checks.
@@ -164,7 +172,10 @@ outside Git for use by the offline difference tool.
   and tooling inputs still match. No review receipt can stand in for
   verification. A damaged receipt forces a fresh review. A failed capture
   can only be retried against the independently pinned reference, on the same
-  candidate, using the existing explicit review-only recovery. No automatic
+  candidate, using the existing explicit review-only recovery. This also
+  applies if the previous motion summary is absent and the coordinator
+  recorded an EVIDENCE hold. Both roles must then run again. A changed
+  motion digest from an intact capture still stops recovery. No automatic
   extra implementation or paid retry is scheduled by the comparison.
 
 ## Qualification and release

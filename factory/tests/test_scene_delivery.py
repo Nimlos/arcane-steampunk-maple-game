@@ -67,6 +67,7 @@ class DeliveryTest(unittest.TestCase):
 
     def test_registered_comparison_requires_current_pin_inputs_and_preview(self):
         self.assertEqual(self.compare()["images"], 2)
+        self.assertEqual(self.record.layout_bytes, (self.root / self.spec["layout"]).read_bytes())
         (self.root / "lamp.png").write_bytes(b"stale")
         with self.assertRaises(sd.IntakeError):
             self.compare()
@@ -128,16 +129,26 @@ class RecoveryTest(unittest.TestCase):
         self.card = Path(tmp.name).resolve() / "12"
         self.card.mkdir()
         (self.card / "issue.md").write_text("Approved layout")
-        self.proof = dict(pin="digest", evidence="gallery")
+        self.proof = dict(pin="a" * 64, frames=1, evidence="gallery")
 
-    def attempt(self, script, start="implement", failure=None, resume=False):
+    def attempt(self, script, start="implement", failure=None, resume=False, summary=True):
         deps = script.deps()
+        work = deps.work
+        def technical(role, kind, rnd, inputs, out):
+            result = work(role, kind, rnd, inputs, out)
+            if result.verdict == "PASS":
+                out.write_text(f"PASS\nManifest SHA-256: {self.proof['pin']}\n"
+                               "Frame count: 1\nFindings: Lamp placement matches.")
+            return result
+        deps.work = technical
         def compare(folder):
             if failure:
                 raise failure
             return self.proof
         def capture(folder):
             script.capture(folder)
+            if not summary:
+                return
             with (folder / "capture.md").open("a") as out:
                 out.write("PASS gallery scene 1 frames, scene-motion.md sha256 digest\n")
         deps.capture, deps.scene_check = capture, compare
@@ -150,6 +161,31 @@ class RecoveryTest(unittest.TestCase):
         retry = Script(gate=[PASS], review=["PASS"], verify=["PASS"])
         self.assertEqual(self.attempt(retry, "compositor-review-only"), "READY #7")
         self.assertEqual(retry.kinds(), ["review", "verify"])
+
+    def test_repaired_summary_requires_fresh_comparison_and_both_roles(self):
+        first = Script(implement=["DONE"], gate=[PASS])
+        self.assertIn("EVIDENCE", self.attempt(first, failure=ValueError("summary"), summary=False))
+        retry = Script(gate=[PASS], review=["PASS"], verify=["PASS"])
+        with patch.object(sd, "restore_review", side_effect=AssertionError("no prior credit")):
+            self.assertEqual(self.attempt(retry, "compositor-review-only"), "READY #7")
+        self.assertEqual(retry.kinds(), ["review", "verify"])
+
+    def test_missing_summary_cannot_bypass_the_pinned_reference(self):
+        first = Script(implement=["DONE"], gate=[PASS])
+        self.assertIn("EVIDENCE", self.attempt(first, failure=ValueError("summary"), summary=False))
+        retry = Script(gate=[PASS])
+        self.assertIn("DIFFERENCE", self.attempt(retry, "compositor-review-only", sd.Difference()))
+        self.assertFalse(retry.published or retry.kinds())
+
+    def test_changed_or_unexplained_missing_prior_motion_still_holds(self):
+        for summary, failure in ((True, ValueError()), (False, sd.IntakeError())):
+            first = Script(implement=["DONE"], gate=[PASS])
+            self.attempt(first, failure=failure, summary=summary)
+            old = self.card / f"round-{loop._highest_round(self.card)}/frames/capture.md"
+            old.write_text(old.read_text().replace("digest", "changed"))
+            retry = Script(gate=[PASS])
+            self.assertIn("motion evidence changed", self.attempt(retry, "compositor-review-only"))
+            self.assertFalse(retry.published or retry.kinds())
 
     def test_holds_never_publish_or_reimplement(self):
         for failure, route in [(sd.IntakeError(), "INTAKE"), (sd.Difference(), "DIFFERENCE"),
@@ -187,7 +223,7 @@ class RecoveryTest(unittest.TestCase):
         self.assertFalse(retry.published)
 
     def test_drift_or_corrupt_receipt_requires_fresh_review(self):
-        for field in ("evidence", "base", "report", "receipt", "issue"):
+        for field in ("evidence", "base", "report", "receipt", "issue", "invalid-pass"):
             self.stopped()
             folder = self.card / f"round-{loop._highest_round(self.card)}"
             gate = PASS
@@ -197,6 +233,10 @@ class RecoveryTest(unittest.TestCase):
                 gate = GateResult("PASS", PASS.head, "b2", PASS.patch_id, [])
             if field == "report":
                 (folder / "review.md").write_text("PASS\nsubstituted")
+            if field == "invalid-pass":
+                (folder / "review.md").write_text("PASS\nmissing proof")
+                key = json.loads((folder / "scene-review.json").read_text())["key"]
+                sd.record_review(folder, key)
             if field == "receipt":
                 (folder / "scene-review.json").write_text("broken")
             if field == "issue":

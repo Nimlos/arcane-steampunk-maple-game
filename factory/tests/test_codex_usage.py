@@ -58,7 +58,8 @@ class UsageTest(unittest.TestCase):
         (self.jobs / ".git").touch()
         folder = self.jobs / "direct"
         folder.mkdir()
-        def execute(role, kind, tree, header, inputs, result, timeout, runner):
+        def execute(role, kind, tree, header, inputs, result, timeout, runner, *, delivery):
+            self.assertIsNone(delivery)
             self.assertEqual(inputs[0].read_text(), "storyboard")
             result.write_text("DONE: study")
             return 0, json.dumps({"type": "turn.completed", "usage": {

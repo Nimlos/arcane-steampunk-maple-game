@@ -297,15 +297,20 @@ class _Attempt:
                 return "NEEDS-HUMAN: compositor-review: capture failure, inspect tooling", folder / "frames/capture.md"
             return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
+        fresh_roles = False
         if recovery is not None:
             def motion(source):
                 return [line for line in (source / "frames/capture.md").read_text().splitlines()
                         if line.startswith("PASS gallery ") and "-motion.md sha256 " in line]
             previous = motion(recovery)
-            # A failed capture has no valid previous motion index. Only the opt-in
-            # route can recover against a pinned independent reference instead.
+            # A missing baseline is recoverable only after a recorded evidence
+            # failure and only against the independent studio reference. Never
+            # credit earlier roles or waive a changed successful motion index.
             failed = _first_line(recovery / "frames/capture.md") == "CAPTURE: FAIL"
-            if not (failed and self.deps.scene_check) and (not previous or previous != motion(folder)):
+            prior = board._read_json(recovery / "scene-proof.json")
+            missing = not previous and isinstance(prior, dict) and prior.get("route") == "EVIDENCE"
+            fresh_roles = bool(self.deps.scene_check and (failed or missing))
+            if not fresh_roles and (not previous or previous != motion(folder)):
                 return "NEEDS-HUMAN: motion evidence changed during recovery", folder / "frames/capture.md"
             # Keep the handoff with this round for replay and any later authorised recheck.
             if not self.deps.scene_check:
@@ -322,8 +327,8 @@ class _Attempt:
                 _write_json(proof_file, proof)
                 if self.deps.head() != g.head or not self.deps.clean():
                     raise ValueError("candidate changed since gate")
-                if recovery or self.replay:
-                    restored = scene_delivery.restore_review(recovery or folder, folder, review_key)
+                if (recovery or self.replay) and not fresh_roles:
+                    restored = scene_delivery.restore_review(recovery or folder, folder, review_key, proof)
                 own.append(proof_file)
             except (OSError, KeyError, TypeError, IndexError, AttributeError, ValueError) as exc:
                 route = ("INTAKE" if isinstance(exc, scene_delivery.IntakeError) else
@@ -373,8 +378,11 @@ class _Attempt:
                 return None, out
             if r.verdict != "PASS":
                 return None, out
-            if review_key and kind == "review":
-                scene_delivery.record_review(folder, review_key)
+            if review_key:
+                if not scene_delivery.valid_pass(out.read_text(), proof):
+                    return f"NEEDS-HUMAN: {role}: invalid technical report", out
+                if kind == "review":
+                    scene_delivery.record_review(folder, review_key)
         pr = self.deps.publish(g.head)
         if pr.head != g.head:
             return "NEEDS-HUMAN: the PR head isn't the gated commit", None
@@ -563,7 +571,8 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
                     ) from e
             inputs = [*inputs, references[n]]
         return workers.run_worker(selected, kind, worktree, folder, header,
-                                  inputs, out, timeout=timeout, remaining_usd=remaining)
+                                  inputs, out, timeout=timeout, remaining_usd=remaining,
+                                  delivery=delivery if kind == "implement" else None)
 
     def step(name: str, n: int) -> None:
         try:

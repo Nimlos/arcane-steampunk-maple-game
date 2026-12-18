@@ -353,6 +353,7 @@ def run_worker(
     out: Path,
     timeout: float | None = None,
     remaining_usd: float | None = None,
+    *, delivery: artist.Delivery | None = None,
 ) -> WorkerResult:
     """Run one worker to the end, log it, and read its verdict from out.
 
@@ -374,7 +375,7 @@ def run_worker(
     t0 = time.monotonic()
     if role.runtime == "codex":
         code, stdout, stderr = artist.run(
-            role, kind, worktree, header, inputs, result, timeout, _run)
+            role, kind, worktree, header, inputs, result, timeout, _run, delivery=delivery)
     else:
         checkpoint = out.with_name("checkpoint.md")
         if role.name == "coder" and checkpoint.is_file():
@@ -403,7 +404,7 @@ def run_worker(
     if out.is_file():
         lines = out.read_text().splitlines()
         first_line = lines[0].strip() if lines else ""
-    verdict = first_line.split()[0].rstrip(":") if first_line else None
+    verdict = artist.verdict_word(first_line)
     cost = parse_cost(role.runtime, stdout)
     run = {
         "role": role.name, "runtime": role.runtime, "model": role.model, "effort": role.effort,

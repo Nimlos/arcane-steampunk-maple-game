@@ -28,6 +28,7 @@ class Delivery:
     pin: str
     record: dict
     approval: str
+    layout_bytes: bytes
 
     @property
     def layout(self):
@@ -51,7 +52,10 @@ def registered(delivery):
 
     manifest = pinned("manifest")
     record = json.loads(manifest)
-    layout = json.loads(pinned("layout"))
+    layout_bytes = pinned("layout")
+    if len(layout_bytes) > 256 * 1024:
+        raise IntakeError("oversized approved scene layout")
+    layout = json.loads(layout_bytes)
     pinned("preview")
     slug = spec["slug"]
     if (not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", slug)
@@ -70,7 +74,7 @@ def registered(delivery):
             raise IntakeError("invalid source path or hash")
         if path in pins and pins[path] != digest:
             raise IntakeError(f"conflicting scene digest for {path}")
-    return Delivery(slug, sha(manifest), record, delivery["approval"])
+    return Delivery(slug, sha(manifest), record, delivery["approval"], layout_bytes)
 
 
 def for_card(cfg, issue):
@@ -146,19 +150,32 @@ def review_key(proof, gate, folder, issue):
     return sha(canonical(bindings).encode())
 
 
+def valid_pass(text, proof):
+    """Match the entire receipt. Numbers in prose cannot supply missing fields."""
+    lines = text.splitlines()
+    pin, frames = proof["pin"], proof["frames"]
+    return (re.fullmatch(r"[a-f0-9]{64}", pin) is not None
+            and type(frames) is int and frames > 0
+            and len(lines) == 4
+            and lines[:3] == ["PASS", f"Manifest SHA-256: {pin}", f"Frame count: {frames}"]
+            and lines[3].startswith("Findings: ") and bool(lines[3][10:].strip()))
+
+
 def record_review(folder, key):
     """Written outside the worker workspace, only after PASS and the branch guards."""
     report = read(folder / "review.md")
     scene_review.atomic(folder / "scene-review.json", dict(key=key, report=sha(report)))
 
 
-def restore_review(previous, folder, key):
+def restore_review(previous, folder, key, proof):
     try:
         receipt = json.loads(read(previous / "scene-review.json"))
         report = read(previous / "review.md")
+        if not valid_pass(report.decode(), proof):
+            return False
     except (OSError, ValueError):
         return False
-    if receipt != dict(key=key, report=sha(report)) or report.splitlines()[:1] != [b"PASS"]:
+    if receipt != dict(key=key, report=sha(report)):
         return False
     if previous != folder:
         (folder / "review.md").write_bytes(report)
