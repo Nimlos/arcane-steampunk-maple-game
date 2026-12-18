@@ -269,6 +269,65 @@ def incomplete(text):
             and bool(re.search(r"incomplete|not inspected|not finished|unfinished", first)))
 
 
+def prior_context(sheets, start):
+    """Continue a pan through the turnaround, but never join separate stops."""
+    if start and (sheets[start-1]["group"] == sheets[start]["group"]
+                  or sheets[start]["group"] == "back"):
+        return sheets[start-1:start]
+    return []
+
+
+def coverage(root, work, data, index, findings):
+    """Reconcile the role's accepted findings with the actual delivered sheet hashes."""
+    sheets = data["sheets"]
+    rows = index.decode().splitlines()[1:]
+    names = [name for sheet in sheets for name in sheet["cells"]]
+    if len(names) != len(rows):
+        raise ValueError("inspection frame count mismatch")
+    for row, name in zip(rows, names):
+        if row != f"{sha(read(root / 'captures' / name))} {name}":
+            raise ValueError(f"staged frame differs from index: {name}")
+
+    receipts = {}
+    for path in sorted(work.glob("delivery-*.json")):
+        record = json.loads(read(path))
+        receipts[record.get("key")] = record.get("images")
+    ledger = []
+    cursor = 0
+    boundaries = 0
+    for part in findings.splitlines():
+        if part == "INSPECTED":
+            ledger.append([])
+        elif not ledger:
+            raise ValueError("missing inspection packet header")
+        else:
+            ledger[-1].append(part)
+    entries = []
+    for lines in ledger:
+        end = cursor + len(lines)
+        batch = sheets[cursor:end]
+        key = f"{cursor:04}-{end:04}"
+        if not batch or not valid("INSPECTED\n" + "\n".join(lines), batch):
+            raise ValueError(f"invalid findings for {key}")
+        context = prior_context(sheets, cursor)
+        images = receipts.get(key)
+        if not isinstance(images, dict) or any(
+                images.get(name) != digest for sheet in context + batch
+                for name, digest in sheet["files"].items()):
+            raise ValueError(f"missing or changed packet delivery or context at {key}")
+        previous = context[0]["cells"][-1] if context else "new sequence"
+        boundaries += bool(context)
+        entries.append(f"{key} | {previous} -> {batch[0]['cells'][0]} .. {batch[-1]['cells'][-1]}")
+        cursor = end
+    if cursor != len(sheets):
+        raise ValueError("incomplete packet ledger")
+    return (f"{len(names)} native PNG hashes checked against motion index SHA-256 {sha(index)}. "
+            f"{cursor} sheets, {len(entries)} accepted packets, {boundaries} cross-packet "
+            "transitions with previous-sheet context. Raw, HUD and detail attachments "
+            "matched the plan. Packet ranges below use zero-based sheet numbers, end exclusive.\n"
+            + "\n".join(entries))
+
+
 def inspect(role, folder, archive, data, identity, target, instructions, launch):
     """Launch independent ephemeral workers, preserving only validated observations."""
     work = archive / role.name / identity
@@ -294,8 +353,7 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
             mid = (i+j)//2
             pending[:0] = [(i, mid), (mid, j)]
             continue
-        context = sheets[i-1:i] if i and (sheets[i-1]["group"] == sheets[i]["group"]
-                                            or sheets[i]["group"] == "back") else []
+        context = prior_context(sheets, i)
         with tempfile.TemporaryDirectory(prefix="scene-inspect-") as tmp:
             root = Path(tmp).resolve() / "studio"
             (root / ".tmp").mkdir(parents=True)
@@ -475,6 +533,17 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
         else:
             (root / "inspection.md").write_text(findings)
             (root / "timeline.json").write_text(json.dumps(data["clips"]))
+            if slug == "glasswater-station":
+                ledger = coverage(root, work, data, index, findings)
+                (root / "coverage.md").write_text(ledger)
+                instructions += (
+                    "\nYour own role's packet observations are included in full below. "
+                    "coverage.md maps each INSPECTED block in order to its native frame range "
+                    "and preceding context. Use the checked inventory for counts and delivery, "
+                    "and the observations for visual evidence. Reconcile all transitions and "
+                    "inspect each attached wrap pair. Reopen doubtful frames. Delivery alone "
+                    "cannot establish visual quality. Identify any missing evidence by packet "
+                    "and filename. Read inspection.md in bounded ranges if needed.\n" + ledger)
             groups = {}
             for sheet in data["sheets"]:
                 groups.setdefault(sheet["group"], []).extend(sheet["cells"])
