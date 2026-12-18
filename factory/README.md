@@ -185,6 +185,15 @@ and evidence, and continues completed packet work under the same identity.
 A technical stop identifies the failing packet or budget. A single still
 without a ground profile uses direct review.
 
+Art and compositor workers stage disposable copies in the job's worker
+outbox. Each packet has its own sandbox. Only validated reports and inspection
+checkpoints survive normal cleanup. Before launching a role, the coordinator
+checks the job volume for 512 MiB for compositor review or verification and
+256 MiB otherwise. Where supported it also tests the account's allocation.
+This is a preflight, not a reservation. On a storage hold check both free
+space and the account quota on the jobs volume. Preserve the captures and
+inspection records. No job should be resumed automatically.
+
 For an owner-authorised recovery of a stopped compositor review or
 verification, use the exact PM feedback `retry compositor review only`.
 This requires a prior DONE and successful gate and capture. The coordinator

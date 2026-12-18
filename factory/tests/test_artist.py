@@ -1,3 +1,4 @@
+import errno
 import hashlib
 import json
 import os
@@ -45,6 +46,8 @@ class ArtistTest(unittest.TestCase):
             self.assertIn("permissions.factory_artist.network.enabled=false", argv)
             self.assertIn('default_permissions="factory_artist"', argv)
             self.assertNotIn("GH_TOKEN", env)
+            self.assertEqual(Path(env["TMPDIR"]), root.parent)
+            self.assertEqual(root.parent.parent, workers.worker_dir(self.card) / "out")
             self.assertNotIn("ms-playwright", " ".join(argv))
             self.assertNotIn(str(self.tree), " ".join(argv))
             self.assertFalse((root / ".git").exists())
@@ -419,6 +422,25 @@ class ArtistTest(unittest.TestCase):
 
         self.assertEqual(self.launch("artist", draw, "DONE").verdict, "DONE")
         self.assertEqual(gitx.head(self.tree), self.head)  # the temp folder is never imported
+
+        self.assertFalse(seen["root"].parent.exists())
+
+    def test_storage_shortage_stops_before_launch(self):
+        for error in (errno.EDQUOT, errno.ENOSPC):
+            with self.subTest(error=error), mock.patch.object(
+                    os, "posix_fallocate", create=True, side_effect=OSError(error, "full")):
+                result = self.launch("artist-review", lambda root: self.fail(), "PASS")
+                self.assertEqual(result.verdict, "NEEDS-HUMAN")
+                self.assertIn("user quota", result.first_line)
+        with mock.patch.object(artist.shutil, "disk_usage", return_value=mock.Mock(free=0)):
+            result = self.launch("compositor", lambda root: self.fail(), "DONE")
+            self.assertEqual(result.verdict, "BLOCKED")
+            self.assertIn("storage exhausted", result.first_line)
+
+    def test_unsupported_allocation_probe_uses_free_space_check(self):
+        with mock.patch.object(os, "posix_fallocate", create=True,
+                               side_effect=OSError(errno.EOPNOTSUPP, "unsupported")):
+            self.assertEqual(self.launch("artist", lambda root: None, "DONE").verdict, "DONE")
 
     def test_command_points_tmpdir_into_the_workspace(self):
         role = config.role(config.load(), "artist")
