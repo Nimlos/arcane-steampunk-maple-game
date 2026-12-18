@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots. Card 195: Show the collar, profile, palm, cape and boots against a subdued field. Supply reproducible comparisons and report any lost detail. Snapshot traveller-proof-146 at 640x360 shows the isolated proof view (key 5): original above and world-palette mapped below for each region, plus pose 146 at 2x and 1x.",
+  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots. Card 195: Show the collar, profile, palm, cape and boots against a subdued field. Supply reproducible comparisons and report any lost detail. Snapshot traveller-proof-146 at 640x360 shows the isolated proof view (key 5): original above and world-palette mapped below for each region, plus pose 146 at 2x and 1x. Card 202, snapshots cabinet-layout (5 px gutters between panels 129/214/279), cabinet-category, cabinet-card, cabinet-action, cabinet-toggle, cabinet-choice and cabinet-modal (retained, focused, disabled, edited and applied states with exactly one active outline) and cabinet-slider-edges (115x4 track and 6x12 grip at 0/5/70/100 for original, separator, ticks, both and continuous edges in colour and greyscale), all at 640x360.",
   "screen": [
     640,
     360
@@ -68,6 +68,138 @@
     },
     {
       "snapshot": "traveller-proof-146"
+    },
+    {
+      "press": "key:Digit1"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit1"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-layout"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-category"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-card"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-action"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-toggle"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-choice"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-modal"
+    },
+    {
+      "press": "key:Digit6"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "cabinet-slider-edges"
     }
   ]
 }

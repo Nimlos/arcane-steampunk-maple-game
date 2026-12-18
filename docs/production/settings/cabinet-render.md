@@ -55,3 +55,7 @@ lower, so both original pairs fail the 3:1 essential-edge target.
 
 Nothing here changes the art lock or the shared `uiparts` geometry, whose
 Track and Thumb grips are guarded by `TestOriginalTrackAndThumbGripsAreUnchanged`.
+
+## Capture evidence
+
+The isolated proof view (key 6 in `cmd/game`, 1-3 close it, not the live menu) draws `settings.ProofSheet` pages. The `hud-contact` scenario snapshots them at 640x360: `cabinet-layout` (panels 129/214/279 with 5 px gutters), `cabinet-category`, `cabinet-card`, `cabinet-action`, `cabinet-toggle`, `cabinet-choice`, `cabinet-modal` (every state, one outline) and `cabinet-slider-edges` (five edges at 0/5/70/100, colour and grey). `TestFivePixelGuttersBetweenPanels` and `TestGutterColumnsStayClearOfFramesAndWash` measure the gutters.
