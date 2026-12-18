@@ -6,6 +6,7 @@ import (
 
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/travellerframes"
 )
 
 var (
@@ -430,5 +431,193 @@ func TestFlashPlaysImpactFromTheResolvedTick(t *testing.T) {
 	}
 	if shown != 12 {
 		t.Errorf("flash showed %d ticks, want 12 (200 ms)", shown)
+	}
+}
+
+// fxRun swings skill at a monster in reach (hit) or far away (miss) and
+// records the overlay seen on each tick.
+type fxTick struct {
+	fx   *travellerframes.Effect
+	pose int
+}
+
+func fxRun(t *testing.T, sk sim.Skill, hit bool, dir int) (ticks []fxTick, r *rig) {
+	t.Helper()
+	r = newRig(t, arena(500))
+	r.w.Progress.Skill = sk
+	r.step(sim.Command{Move: dir}, 1)
+	r.step(none, 1)
+	x := r.edgeX(0, r.frontEdge(sk, dir)-dir*sim.Unit, dir)
+	if !hit {
+		x = 500 * sim.Unit
+	}
+	for tick := range 60 {
+		r.pin(0, x)
+		if tick == 0 {
+			r.step(skill, 1)
+		} else {
+			r.step(none, 1)
+		}
+		e, p := r.a.Effect()
+		ticks = append(ticks, fxTick{e, p})
+	}
+	return ticks, r
+}
+
+// TestHeavyChargeOnPosesOneToSixBurstOnSevenToFourteen: the charge plays on
+// poses 1-6 on a hit or a miss; poses 7-14 play only after a confirmed hit.
+func TestHeavyChargeOnPosesOneToSixBurstOnSevenToFourteen(t *testing.T) {
+	for _, dir := range []int{1, -1} {
+		for _, hit := range []bool{true, false} {
+			ticks, r := fxRun(t, sim.HeavyStrike, hit, dir)
+			seen := map[int]bool{}
+			last := -1
+			for i, f := range ticks {
+				if f.fx == nil {
+					continue
+				}
+				if f.fx != &travellerframes.Heavy {
+					t.Fatalf("tick %d: wrong effect", i)
+				}
+				if f.pose < last {
+					t.Fatalf("dir %d hit %v tick %d: pose went back", dir, hit, i)
+				}
+				last = f.pose
+				seen[f.pose] = true
+			}
+			for p := range 6 {
+				if !seen[p] {
+					t.Errorf("dir %d hit %v: charge pose %d never showed", dir, hit, p+1)
+				}
+			}
+			for p := 6; p < 14; p++ {
+				if seen[p] != hit {
+					t.Errorf("dir %d hit %v: burst pose %d shown = %v", dir, hit, p+1, seen[p])
+				}
+			}
+			if hit && r.w.Player.Swing.Hit == false && r.a.FlashesStarted() == 0 {
+				t.Errorf("dir %d: no confirmed hit", dir)
+			}
+			if r.a.Facing() != dir {
+				t.Errorf("dir %d: facing %d", dir, r.a.Facing())
+			}
+			if e, _ := r.a.Effect(); e != nil {
+				t.Errorf("dir %d hit %v: overlay still showing after the swing", dir, hit)
+			}
+		}
+	}
+}
+
+// TestPalmWaveOnPosesOneToFourteenIncludingMisses: the wave plays all 14
+// poses on a hit and on a miss.
+func TestPalmWaveOnPosesOneToFourteenIncludingMisses(t *testing.T) {
+	for _, dir := range []int{1, -1} {
+		for _, hit := range []bool{true, false} {
+			ticks, r := fxRun(t, sim.Sweep, hit, dir)
+			seen := map[int]bool{}
+			for _, f := range ticks {
+				if f.fx != nil {
+					if f.fx != &travellerframes.Palm {
+						t.Fatal("wrong effect")
+					}
+					seen[f.pose] = true
+				}
+			}
+			for p := range 14 {
+				if !seen[p] {
+					t.Errorf("dir %d hit %v: wave pose %d never showed", dir, hit, p+1)
+				}
+			}
+			if r.a.Facing() != dir {
+				t.Errorf("dir %d: facing %d", dir, r.a.Facing())
+			}
+		}
+	}
+}
+
+// TestOverlaysClearOnDefeatFallAndRestart: a charge in progress is gone after
+// a defeat, a fall that respawns and a restart, and never comes back.
+func TestOverlaysClearOnDefeatFallAndRestart(t *testing.T) {
+	for _, how := range []string{"defeat", "fall", "restart"} {
+		r := newRig(t, arena(500, 500))
+		r.w.Progress.Skill = sim.HeavyStrike
+		r.step(skill, 4)
+		if e, _ := r.a.Effect(); e == nil {
+			t.Fatalf("%s: setup shows no overlay", how)
+		}
+		switch how {
+		case "defeat":
+			r.w.Player.HP, r.w.Player.Protected = 1, 0
+			r.w.Monsters[1].Stagger = 0
+			r.pin(1, r.w.Player.X)
+			r.step(none, 1)
+			if r.w.Defeats != 1 {
+				t.Fatal("the player should be defeated")
+			}
+		case "fall":
+			r.w.Player.Y += (r.w.Map.PixelH() + 100) * sim.Unit
+			r.step(none, 1)
+			if r.w.Respawns != 1 {
+				t.Fatal("the player should have respawned")
+			}
+		case "restart":
+			for range sim.RestartHoldTicks {
+				r.step(sim.Command{Restart: true}, 1)
+			}
+			r.step(none, 1)
+		}
+		r.w.Monsters[0].Removed, r.w.Monsters[1].Removed = true, true
+		for i := range 60 {
+			if e, _ := r.a.Effect(); e != nil {
+				t.Fatalf("%s: overlay at tick %d", how, i)
+			}
+			r.step(none, 1)
+		}
+	}
+}
+
+// TestReplayOutcomesMatchWithAndWithoutOverlays: one command script through
+// a defeat, a fall and a restart ends in the same world with the view off
+// and on, tick by tick.
+func TestReplayOutcomesMatchWithAndWithoutOverlays(t *testing.T) {
+	var script []sim.Command
+	add := func(c sim.Command, n int) {
+		for range n {
+			script = append(script, c)
+		}
+	}
+	add(none, 3)
+	add(skill, 1)
+	add(none, 40)
+	add(sim.Command{Move: 1}, 30)
+	add(skill, 1)
+	add(none, 40)
+	add(sim.Command{Move: 1}, 400) // off the edge of the arena
+	add(sim.Command{Restart: true}, sim.RestartHoldTicks+2)
+	add(skill, 1)
+	add(none, 60)
+	for _, sk := range []sim.Skill{sim.HeavyStrike, sim.Sweep} {
+		build := func() *sim.World {
+			w := sim.New(tune(t), arena(200, 230, 260))
+			w.Progress.Skill = sk
+			return w
+		}
+		plain, seen := build(), build()
+		a := New(atlas(t), seen)
+		effects := 0
+		for i, c := range script {
+			plain.Step(c)
+			seen.Step(c)
+			a.Observe(seen, c)
+			if e, _ := a.Effect(); e != nil {
+				effects++
+			}
+			if !reflect.DeepEqual(plain, seen) {
+				t.Fatalf("skill %v tick %d: the worlds differ", sk, i)
+			}
+		}
+		if effects == 0 {
+			t.Fatalf("skill %v: no overlay played", sk)
+		}
 	}
 }

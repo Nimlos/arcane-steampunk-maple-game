@@ -32,6 +32,7 @@ class Facts:
     pending_feedback: bool        # a feedback file newer than the last loop start
     devops_verdict: str | None    # verb of the latest devops-<k>.md, if newer than the loop
     reason_given: bool            # the move came with a reason on stdin
+    art_hold: str = ""
     pr_number: int | None = None  # the card's PR number, if it has one
 
 
@@ -56,6 +57,8 @@ def _start_failures(f):
         out.append("edited after it was moved to Ready")
     if not f.implementer:
         out.append("needs exactly one implementer label")
+    if f.art_hold:
+        out.append(f.art_hold)
     if f.blocked_by:
         out.append(_blocked(f))
     if f.slots_free <= 0:
@@ -76,6 +79,10 @@ def _requirements(f, target):
         return _start_failures(f)
     if src in ("Merging", "Needs human") and target == "In progress":
         out = []
+        if f.art_hold:
+            out.append(f.art_hold)
+        if f.blocked_by:
+            out.append(_blocked(f))
         if f.slots_free <= 0:
             out.append("no free slot")
         if not (f.pending_feedback
@@ -144,6 +151,8 @@ def classify(f):
             return line("blocked", _blocked(f))
         if f.slots_free <= 0:
             return line("hold", "no free slot")
+        if f.art_hold:
+            return line("hold", f.art_hold)
         return line("start", f"implementer:{f.implementer}")
     if f.status == "In progress":
         if f.lock_alive:
@@ -152,15 +161,21 @@ def classify(f):
             return line("ready", f"PR #{f.pr_number}" if f.pr_number is not None else "")
         if f.loop_result == "NEEDS-HUMAN":
             return line("needs-human")
+        if f.art_hold or f.blocked_by:
+            return line("hold", f.art_hold or _blocked(f))
         return line("resume")
     if f.status == "Merging":
         if f.pr_state == "CLOSED":
             return line("needs-human", "PR closed without merging")
         if f.lock_alive:
             return line("running")
+        if f.devops_verdict in FEEDBACK_VERDICTS and (f.art_hold or f.blocked_by):
+            return line("hold", f.art_hold or _blocked(f))
         return line("babysit")
     if f.status == "Needs human":
         if f.pending_feedback:
+            if f.art_hold or f.blocked_by:
+                return line("hold", f.art_hold or _blocked(f))
             return line("feedback") if f.slots_free > 0 else line("hold", "no free slot")
         return line("wait")
     return None

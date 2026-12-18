@@ -90,10 +90,12 @@ class UsageTest(unittest.TestCase):
         limit = capacity.Limit("codex", "usage", "no reset yet", None)
         self.assertEqual(capacity.wait_until(limit, 0, now), now + 1800)
 
-    def test_queue_holds_artist_only_and_wakes_on_expiry(self):
-        gh = FakeGitHub([issue_card(1), issue_card(2, labels=["implementer:artist"]),
-                         issue_card(3, labels=["implementer:artist"], status="In progress")])
-        with mock.patch.object(config, "JOBS", self.jobs):
+    def test_queue_holds_codex_assembly_only_and_wakes_on_expiry(self):
+        gh = FakeGitHub([issue_card(1), issue_card(2, labels=["implementer:compositor"]),
+                         issue_card(3, labels=["implementer:compositor"], status="In progress")])
+        # These fixture jobs have already passed the separate art admission check.
+        with mock.patch.object(config, "JOBS", self.jobs), \
+                mock.patch.object(board.art_intake, "card_hold", return_value=""):
             capacity.record(self.jobs, capacity.Limit("codex", "usage", LIMIT, time.time() + 60),
                             50, time.time())
             lines = board.queue(gh, CFG)

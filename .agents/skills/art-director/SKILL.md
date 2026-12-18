@@ -56,9 +56,9 @@ representative stills in the issue.
    anchor, lighting, transparency, motion or seam requirements and output path.
    Give each creature its own sheet. Agree shared attachment points before
    parallel work, for example where a piston meets a separately drawn riser.
-3. Use $file-card for one artist assignment per asset. One subject can include
-   its animation clips and inseparable moving parts. Review each at 1× against
-   its original target. Record approval or send corrections to that artist.
+3. Track the deliverable on [Art Studio](../../../docs/production/art-studio.md).
+   Assign one independent asset to each fresh studio artist session. Keep
+   inseparable frames together. Review at 1× and send corrections directly.
 4. Once every input is approved and available, use an `implementer:compositor`
    card for automated assembly or $scene-compositor for interactive work.
    Keep the owner review separate. Compare the assembled views to the original
@@ -92,12 +92,10 @@ second pass if a plan or child cards already exist. Reconcile those first.
    Share the inventory, exact card previews and outstanding decisions with
    the owner in one review. Offer the offline HTML via SCP. An incomplete
    plan is a progress report. Resolve held views with the owner and regenerate.
-4. After the owner approves the complete plan, use $file-card to publish the
-   entire approved batch, update matching Backlog cards in place and verify
-   the dependencies. Use the approved digest for the owner release described
-   in the guide. Never infer release permission from concept approval. The
-   coordinator can then start each eligible assignment as blockers close.
-   Leave visual sign-off to the owner and return art defects to their artist.
+4. Keep artist briefs in Art Studio. Record owner approval of the assembled
+   revision and verify the merged inputs before closing the studio delivery.
+   Use $file-card only for authorised programming or assembly of approved
+   inputs. Preserve all outstanding human reviews and dependencies.
 
 ## Planning a hunting ground
 

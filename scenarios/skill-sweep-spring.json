@@ -1,6 +1,6 @@
 {
   "card": 78,
-  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact.",
+  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target.",
   "screen": [
     640,
     360

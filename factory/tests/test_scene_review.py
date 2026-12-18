@@ -10,6 +10,76 @@ from factorykit import config, scene_review as review  # noqa: E402
 
 
 class ReviewTest(unittest.TestCase):
+    def test_packet_coverage_binds_turnaround_and_capture_bytes(self):
+        captures = self.root / "captures"
+        captures.mkdir()
+        sheets, lines, rows = [], [], ["layout"]
+        for i, group in enumerate(("out", "back")):
+            name = f"scene-test-{group}-x1-t{i}.png"
+            blob = group.encode()
+            (captures / name).write_bytes(blob)
+            rows.append(f"{review.sha(blob)} {name}")
+            files = {f"{group}-{mode}": group for mode in ("raw", "hud", "detail")}
+            sheet = dict(group=group, cells=[name], files=files, start=i)
+            sheets.append(sheet)
+            lines.append(f"INSPECTED\n{review.citation(sheet)} | Motion: smooth pan "
+                         "| Contact: feet planted | HUD: bar visible")
+        index = "\n".join(rows).encode()
+        findings = "\n".join(lines)
+
+        def audit(text=findings):
+            return review.coverage(self.root, self.root, {"sheets": sheets}, index, text)
+
+        review.atomic(self.root / "delivery-0001.json",
+                      dict(key="0000-0001", images=sheets[0]["files"]))
+        second = self.root / "delivery-0002.json"
+        with self.assertRaisesRegex(ValueError, "incomplete packet"):
+            audit(lines[0])
+        with self.assertRaisesRegex(ValueError, "invalid findings"):
+            audit("\n".join(reversed(lines)))
+        for missing in ("out-hud", "back-raw", "back-detail", None):
+            images = sheets[0]["files"] | sheets[1]["files"]
+            images.pop(missing, None)
+            review.atomic(second, dict(key="0001-0002", images=images))
+            if missing:
+                with self.assertRaisesRegex(ValueError, "delivery or context"):
+                    audit()
+        self.assertIn("1 cross-packet", audit())
+        self.assertIn("out-x1-t0.png -> scene-test-back-x1-t1.png", audit())
+        (captures / name).write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "differs from index"):
+            audit()
+
+    def test_junction_distinguishes_crop_entry_and_root_entry(self):
+        def sheet(group, xs):
+            return dict(group=group, cells=[f"scene-glasswater-station-{group}-x{x}-t0.png"
+                                           for x in xs])
+        data = dict(sheets=[sheet("out", [448, 484, 485, 640]),
+                            sheet("back", [639, 571, 567, 485, 484]), sheet("x640", [640])])
+        views = review.junction_views(data)
+        self.assertEqual(list(views.values()), [
+            "X448 edge 658 outside right", "X484 edge 640 outside right",
+            "X485 edge 639 in view", "X640 edge 562 in view", "X639 edge 562 in view",
+            "X571 edge 596 in view", "X567 edge 598 in view", "X485 edge 639 in view",
+            "X484 edge 640 outside right"])
+        self.assertIn("X640 edge 562 in view", data["sheets"][-1]["junction"])
+        data["sheets"][1]["cells"].pop()
+        with self.assertRaisesRegex(ValueError, "missing Glasswater"):
+            review.junction_views(data)
+
+    def test_glasswater_edge_requires_complete_matching_sequence(self):
+        with patch.object(review.subprocess, "run") as run:
+            result = run.return_value
+            result.returncode, result.stderr = 0, ""
+            result.stdout = review.EDGE_REFERENCE + "\n"
+            self.assertIn("408 in-view", review.glasswater_edge(self.root))
+            for result.stdout in ("", "407 " + review.EDGE_REFERENCE[4:], "408 " + "0"*64):
+                with self.assertRaises(ValueError):
+                    review.glasswater_edge(self.root)
+            result.stdout, result.returncode = review.EDGE_REFERENCE, 1
+            with self.assertRaises(ValueError):
+                review.glasswater_edge(self.root)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -131,6 +201,42 @@ class ReviewTest(unittest.TestCase):
         pairs = review.wrap_pairs(scene, {"water": dict(ms=[125, 125])}, names)
         self.assertEqual(list(pairs), [(names[1], names[2]), (names[3], names[4])])
 
+    def test_glasswater_uses_pinned_reference_and_checks_parsed_scene(self):
+        blob = (config.REPO / review.GLASSWATER_REFERENCE).read_bytes()
+        scene = json.loads(blob)
+        message = review.stage_glasswater(self.root, scene)
+        self.assertIn(review.sha(blob), message)
+        self.assertIn("behind the opaque willow", message)
+        self.assertIn("(561,114) and (562,114)", message)
+        self.assertIn("Report any separation", message)
+        self.assertEqual((self.root / review.GLASSWATER_REFERENCE).read_bytes(), blob)
+        scene["layers"][0]["x"] += 1
+        with self.assertRaisesRegex(ValueError, "layout mismatch"):
+            review.stage_glasswater(self.root, scene)
+        with patch.object(review, "read", return_value=json.dumps(scene).encode()):
+            with self.assertRaisesRegex(ValueError, "reference hash"):
+                review.stage_glasswater(self.root, scene)
+
+    def test_glasswater_wraps_follow_visible_reeds(self):
+        scene = json.loads((config.REPO / review.GLASSWATER_REFERENCE).read_bytes())
+        reeds = [layer for layer in scene["layers"] if layer["id"].startswith("Bank vegetation")]
+        clips = {layer["id"]: dict(ms=[125]*32, width=48) for layer in reeds}
+        scene["layers"] = reeds
+        sheets = [dict(group=f"x{x}", cells=[f"scene-yard-x{x}-t{t}.png"
+                                             for t in range(0, 4001, 125)])
+                  for x in scene["cameraStops"]]
+        data = dict(sheets=sheets, clips=clips)
+        pairs = review.review_pairs(scene, data, "glasswater-station")
+        self.assertEqual(len(pairs), 9)
+        for i, layer in enumerate(reeds):
+            x = [0, 0, 0, 0, 0, 304, 640, 640, 640][i]
+            end = 4000 - i*375
+            pair = tuple(f"scene-yard-x{x}-t{t}.png" for t in (end-125, end))
+            self.assertEqual(pairs[pair], [layer["id"]])
+        scene["cameraStops"] = [0]
+        with self.assertRaisesRegex(ValueError, "no visible wrap"):
+            review.review_pairs(scene, data, "glasswater-station")
+
     def test_budget_survives_restart(self):
         path = self.root / "budget.json"
         with patch.object(review, "MAX_CALLS", 1):
@@ -157,6 +263,10 @@ class ReviewTest(unittest.TestCase):
 
         def execute(argv, prompt, root, env, timeout):
             nonlocal paused
+            self.assertEqual(Path(env["TMPDIR"]), root.parent)
+            if root != studio:
+                self.assertEqual(root.parent.parent, studio.parent)
+                self.assertFalse(root.is_relative_to(studio))
             output = root.parent / "report"
             if root == studio:
                 findings = (root / "inspection.md").read_text()

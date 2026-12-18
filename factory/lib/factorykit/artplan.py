@@ -9,7 +9,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from . import artist, config
+from . import art_intake, artist, config
 from .github import GitHub, GitHubError
 
 
@@ -100,7 +100,7 @@ def compile_plan(data, root):
                   "Record native dimensions, anchor, motion tags or static timing and parallax. "
                   "Check at 1× against the original. Rerender twice, compare bytes and lint.\n\n"
                   "## Out of scope\nOther assets, scene assembly and game code.")
-        cards.append(dict(key=key, title=line(a["title"]), label="implementer:artist",
+        cards.append(dict(key=key, title=line(a["title"]), label="studio:art",
                           blockers=blockers, body=body))
     require(len(paths) <= 128, "scene exceeds the layer limit")
     for c in cards:
@@ -171,10 +171,8 @@ def release(plan, stamp, bindings, gh):
     require(int(plan["epic"][1:]) not in numbers, "cannot release the epic")
     external = {resolve(i["key"]) for i in plan["inventory"] if i["mode"] == "existing"}
     require(not external.intersection(numbers), "cannot reassign existing work")
-    for card in plan["cards"]:
-        if card["label"] == "implementer:artist":
-            require(not set(numbers).intersection(map(resolve, card["blockers"])),
-                    "artist depends on its own batch")
+    require(not any(c["label"] in ("studio:art", "implementer:artist") for c in plan["cards"]),
+            "Art Studio owns artwork. Publish the inventory there and release code separately.")
     pending = []
     for c, number in zip(plan["cards"], numbers):
         actual = gh.issue(number)
@@ -189,6 +187,8 @@ def release(plan, stamp, bindings, gh):
         require(number not in needs, "self dependency")
         require(gh.blockers(number) == needs, f"#{number} dependency mismatch")
         if c["label"] != "for human":
+            reason = art_intake.card_hold(gh.cfg, actual)
+            require(not reason, f"#{number} {reason}")
             pending.append(actual)
     # Validate the whole graph before moving anything. The coordinator checks
     # actual owner attribution, edits and open blockers again at dispatch.

@@ -3,11 +3,12 @@ import hashlib
 import json
 import re
 import runpy
+import subprocess
 import tempfile
 import time
 from pathlib import Path
 
-from . import codex_usage
+from . import art_scratch, codex_usage, config
 
 # Import only the studio's standard-library schedule, never the job's Python or Lua.
 TOOLS = Path(__file__).resolve().parents[3] / "tools/art"
@@ -30,7 +31,7 @@ def read(path, limit=16*1024**2):
 
 
 def wrap_pairs(scene, clips, names):
-    """First wrap per distinct clock at the first stop. Include the frame before the edge."""
+    """First wrap per distinct clock at one stop. Include the frame before the edge."""
     from bisect import bisect_left
 
     times = [int(name.rsplit("-t", 1)[1][:-4]) for name in names]
@@ -53,6 +54,103 @@ def wrap_pairs(scene, clips, names):
             if i == 0 or i == len(times):
                 raise ValueError(f"uncovered loop for {layer['id']}")
             pairs.setdefault((names[i-1], names[i]), []).append(layer["id"])
+    return pairs
+
+
+GLASSWATER_REFERENCE = "docs/production/glasswater/review/approved-layout.json"
+CONTACT_CHECK = (
+    "Glasswater owner decision, 18 December 2026, #172 round 11 at 580641f: "
+    "keep the violet current passing behind the opaque willow. Interpret the brief's "
+    "joined glow as continuity up to the visible left edge of the root. The root "
+    "itself need not glow. The registered anchor (576,114) at X640 is covered. "
+    "Inspect adjacent pixels (561,114) and (562,114) and their surroundings at X640. "
+    "Follow this boundary at 50% parallax during the pan, including turnaround and "
+    "return. Distinguish dim phases, occlusion and clipping from a visible gap or "
+    "drift. Report any separation. Coordinates alone cannot establish continuity. "
+    "This decision covers only the appearance of the junction. #163 remains open."
+)
+
+
+# #172 round 11, 580641f. Sorted native filenames plus the two RGBA
+# samples per frame bind each approved dim phase to its exact camera and time.
+EDGE_REFERENCE = "408 aa76e59638cad0abb386dd96ad2c2cd4364811e27039d52c70dbbb2b2d8eb34f"
+
+
+def glasswater_edge(root):
+    main = config.REPO
+    if main.parent.name == ".worktrees":
+        main = main.parents[1]
+    result = subprocess.run(
+        [main / ".venv/bin/python", "-I", TOOLS / "glasswater_edge.py", root / "captures"],
+        capture_output=True, text=True, timeout=60)
+    if result.returncode or result.stdout.strip() != EDGE_REFERENCE:
+        raise ValueError("Glasswater current/root samples differ or are incomplete: "
+                         + result.stdout[:100] + result.stderr[:300])
+    return ("Native pixel check matched the owner-retained junction at 580641f in all "
+            "408 in-view frames including turnaround and return. Adjacent current and "
+            "opaque root RGBA at y114, x882-ceil(camera/2)-1 and the next pixel, "
+            "including dim phases, match by filename and time. Evidence " + EDGE_REFERENCE +
+            ". Use this for continuity where sheets are inconclusive. Inspect independently "
+            "for contrary evidence including gaps or drift nearby. Report any conflict. "
+            "This check covers only this boundary and confers no scene approval.")
+
+
+def junction_views(data):
+    """Annotate checked cells, including context sheets, using native viewport coordinates."""
+    column = runpy.run_path(str(TOOLS / "glasswater_edge.py"))["column"]
+    # Entry/exit, turnaround and the three disputed positions from round 14.
+    points = {"out": (448, 484, 485, 640), "back": (639, 571, 567, 485, 484)}
+    views = {}
+    for sheet in data["sheets"]:
+        positions = []
+        for name in sheet["cells"]:
+            x = int(name.rsplit("-x", 1)[1].split("-")[0])
+            edge = column(x)
+            position = f"X{x} edge {edge} " + ("in view" if edge < 640 else "outside right")
+            positions.append(position)
+            if x in points.get(sheet["group"], ()):
+                views[name] = position
+        sheet["junction"] = " | root at row 114 in source order: " + ", ".join(positions)
+    if len(views) != sum(map(len, points.values())):
+        raise ValueError("missing Glasswater junction views")
+    return views
+
+
+def stage_glasswater(root, scene):
+    """Compare against the trusted delivery independently of the compositor's tree."""
+    reference = read(config.REPO / GLASSWATER_REFERENCE)
+    expected = config.load()["art_deliveries"]["glasswater-inputs"]["files"][GLASSWATER_REFERENCE]
+    if sha(reference) != expected or json.loads(reference) != scene:
+        raise ValueError("Glasswater reference hash or parsed layout mismatch")
+    path = root / GLASSWATER_REFERENCE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(reference)
+    return (f"Parsed scene equals {GLASSWATER_REFERENCE} (approved SHA-256 {expected}). "
+            "Compare the staged files independently. " + CONTACT_CHECK)
+
+
+def review_pairs(scene, data, slug):
+    """Use a stop showing each Glasswater layer, including the far bank reeds."""
+    stops = {}
+    for sheet in data["sheets"]:
+        if sheet["group"].startswith("x"):
+            stops.setdefault(sheet["group"], []).extend(sheet["cells"])
+    if slug != "glasswater-station":
+        return wrap_pairs(scene, data["clips"], stops["x0"])
+    pairs = {}
+    for layer in scene["layers"]:
+        clip = data["clips"][layer["id"]]
+        if len(clip["ms"]) == 1:
+            continue
+        def visible(x):
+            left = layer["x"] - (x * layer["parallax"] + 50) // 100
+            return min(scene["width"], left + clip["width"]) - max(0, left)
+
+        x = max(scene["cameraStops"], key=visible)
+        if visible(x) <= 0:
+            raise ValueError(f"no visible wrap for {layer['id']}")
+        for pair, ids in wrap_pairs({"layers": [layer]}, data["clips"], stops[f"x{x}"]).items():
+            pairs.setdefault(pair, []).extend(ids)
     return pairs
 
 
@@ -192,7 +290,66 @@ def incomplete(text):
             and bool(re.search(r"incomplete|not inspected|not finished|unfinished", first)))
 
 
-def inspect(role, folder, archive, data, identity, target, instructions, launch):
+def prior_context(sheets, start):
+    """Continue a pan through the turnaround, but never join separate stops."""
+    if start and (sheets[start-1]["group"] == sheets[start]["group"]
+                  or sheets[start]["group"] == "back"):
+        return sheets[start-1:start]
+    return []
+
+
+def coverage(root, work, data, index, findings):
+    """Reconcile the role's accepted findings with the actual delivered sheet hashes."""
+    sheets = data["sheets"]
+    rows = index.decode().splitlines()[1:]
+    names = [name for sheet in sheets for name in sheet["cells"]]
+    if len(names) != len(rows):
+        raise ValueError("inspection frame count mismatch")
+    for row, name in zip(rows, names):
+        if row != f"{sha(read(root / 'captures' / name))} {name}":
+            raise ValueError(f"staged frame differs from index: {name}")
+
+    receipts = {}
+    for path in sorted(work.glob("delivery-*.json")):
+        record = json.loads(read(path))
+        receipts[record.get("key")] = record.get("images")
+    ledger = []
+    cursor = 0
+    boundaries = 0
+    for part in findings.splitlines():
+        if part == "INSPECTED":
+            ledger.append([])
+        elif not ledger:
+            raise ValueError("missing inspection packet header")
+        else:
+            ledger[-1].append(part)
+    entries = []
+    for lines in ledger:
+        end = cursor + len(lines)
+        batch = sheets[cursor:end]
+        key = f"{cursor:04}-{end:04}"
+        if not batch or not valid("INSPECTED\n" + "\n".join(lines), batch):
+            raise ValueError(f"invalid findings for {key}")
+        context = prior_context(sheets, cursor)
+        images = receipts.get(key)
+        if not isinstance(images, dict) or any(
+                images.get(name) != digest for sheet in context + batch
+                for name, digest in sheet["files"].items()):
+            raise ValueError(f"missing or changed packet delivery or context at {key}")
+        previous = context[0]["cells"][-1] if context else "new sequence"
+        boundaries += bool(context)
+        entries.append(f"{key} | {previous} -> {batch[0]['cells'][0]} .. {batch[-1]['cells'][-1]}")
+        cursor = end
+    if cursor != len(sheets):
+        raise ValueError("incomplete packet ledger")
+    return (f"{len(names)} native PNG hashes checked against motion index SHA-256 {sha(index)}. "
+            f"{cursor} sheets, {len(entries)} accepted packets, {boundaries} cross-packet "
+            "transitions with previous-sheet context. Raw, HUD and detail attachments "
+            "matched the plan. Packet ranges below use zero-based sheet numbers, end exclusive.\n"
+            + "\n".join(entries))
+
+
+def inspect(role, folder, archive, data, identity, target, instructions, launch, *, scratch=None):
     """Launch independent ephemeral workers, preserving only validated observations."""
     work = archive / role.name / identity
     if work.resolve() != work:
@@ -217,9 +374,8 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
             mid = (i+j)//2
             pending[:0] = [(i, mid), (mid, j)]
             continue
-        context = sheets[i-1:i] if i and (sheets[i-1]["group"] == sheets[i]["group"]
-                                            or sheets[i]["group"] == "back") else []
-        with tempfile.TemporaryDirectory(prefix="scene-inspect-") as tmp:
+        context = prior_context(sheets, i)
+        with tempfile.TemporaryDirectory(dir=scratch or work, prefix="scene-inspect-") as tmp:
             root = Path(tmp).resolve() / "studio"
             (root / ".tmp").mkdir(parents=True)
             images = [root / target.name]
@@ -235,7 +391,9 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
                 label = "CONTEXT ONLY" if sheet in context else f"Sheet {sheet['start']:04}"
                 lines.append(f"{label} | sources in cell order: " + " ".join(sheet["cells"])
                              + " | attachments: " + ", ".join(sheet["files"])
-                             + detail_coverage(sheet, data))
+                             + detail_coverage(sheet, data) + sheet.get("junction", ""))
+                if sheet in batch:
+                    lines.extend(sheet.get("wraps", []))
             prompt = (instructions + "\nEnd of reference data. Your entire assignment is the packet below. "
                       "Do not judge a whole loop or pan from a fragment. Inspect native raw and "
                       "HUD cells, and compare the prior sheet only if marked CONTEXT ONLY. "
@@ -321,7 +479,7 @@ def packet_launcher(work, budget, command, execute, env, logs, errors):
         argv = command(studio, output)
         argv[2:2] = [arg for path in images for arg in ("--image", str(path))]
         code, stdout, stderr = budget.call(key, lambda remaining:
-            execute(argv, prompt, studio, env, remaining))
+            execute(argv, prompt, studio, dict(env, TMPDIR=str(studio.parent)), remaining))
         atomic(work / f"delivery-{budget.totals['calls']:04}.json",
                dict(key=key, prompt_sha256=sha(prompt.encode()), images=attachments))
         logs.append(stdout)
@@ -345,11 +503,43 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
             raise ValueError("unsafe scene layer path")
     data, manifest = plan(folder, slug, scene, layout, index)
     skill, brief = packet_instructions(role, inputs)
+    pairs = review_pairs(scene, data, slug)
+    boundary_frames = []
+    if slug == "glasswater-station":
+        instructions += "\n" + stage_glasswater(root, scene)
+        evidence = glasswater_edge(root)
+        instructions += "\n" + evidence
+        brief += "\n" + CONTACT_CHECK + "\n" + evidence
+        views = junction_views(data)
+        brief += ("\nRoot columns are native screen positions, not crop positions. The detail "
+                  "crop and tree can enter before the junction. Judge contact only where "
+                  "both pixels are in view. Flag any disagreement with the actual pixels.")
+        # The previous sheet is included even at packet boundaries.
+        for (before, after), layers in pairs.items():
+            sheet = next(s for s in data["sheets"] if after in s["cells"])
+            sheet.setdefault("wraps", []).append(
+                f"Compare {before} to {after} at 1x. Describe the wrap of "
+                f"{', '.join(layers)} in Motion using layer names, without extra filenames.")
+        boundary_frames = [root / "captures" / name for name in
+                           dict.fromkeys(name for pair in pairs for name in pair)]
+        instructions += ("\nAfter the stop stills, native wrap pairs are attached in the "
+                         "order listed below. Inspect each directly even if a packet summary "
+                         "is silent. Name every listed layer exactly in Motion evidence with "
+                         "its transition. Report visible edge contact, dim phases and clipping "
+                         "separately. Cite the X640 view and pan evidence.")
+        boundary_frames.extend(root / "captures" / name for name in views)
+        instructions += (
+            "\nAfter the wraps, inspect these native views in order. Resolve conflicting "
+            "packet descriptions against the original pixels and these viewport coordinates. "
+            "Report any remaining mismatch. Partial tree or crop visibility does not imply "
+            "junction visibility.\n" + "\n".join(f"{n} {v}" for n, v in views.items()))
     # Time-dependent gate summaries and temporary workspace paths are not identity inputs.
     checks = next(p for p in inputs if p.name == "checks.md")
     bindings = [manifest, role.model, role.effort, sha(brief.encode()),
                 *[line for line in checks.read_text().splitlines()
                   if line.startswith(("HEAD:", "BASE:", "PATCH-ID:"))]]
+    if slug == "glasswater-station":
+        bindings.append(sha(read(TOOLS / "glasswater_edge.py")))
     for path in [target, root / "internal/hud/hud.go", root / "data/maps/box-expedition.tmj",
                  root / "changes.diff", Path(__file__), Path(__file__).with_name("artist.py"),
                  skill.parent / role.name.split("-")[-1] / "SKILL.md",
@@ -369,18 +559,29 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
 
     launch = packet_launcher(work, budget, command, execute, env, logs, errors)
     try:
-        stop, findings = inspect(role, folder, archive, data, identity, target, brief, launch)
+        stop, findings = inspect(role, folder, archive, data, identity, target, brief, launch,
+                                 scratch=root.parent)
         if stop:
             report.write_text(stop)
             code = 0
         else:
             (root / "inspection.md").write_text(findings)
             (root / "timeline.json").write_text(json.dumps(data["clips"]))
+            if slug == "glasswater-station":
+                ledger = coverage(root, work, data, index, findings)
+                (root / "coverage.md").write_text(ledger)
+                instructions += (
+                    "\nYour own role's packet observations are included in full below. "
+                    "coverage.md maps each INSPECTED block in order to its native frame range "
+                    "and preceding context. Use the checked inventory for counts and delivery, "
+                    "and the observations for visual evidence. Reconcile all transitions and "
+                    "inspect each attached wrap pair. Reopen doubtful frames. Delivery alone "
+                    "cannot establish visual quality. Identify any missing evidence by packet "
+                    "and filename. Read inspection.md in bounded ranges if needed.\n" + ledger)
             groups = {}
             for sheet in data["sheets"]:
                 groups.setdefault(sheet["group"], []).extend(sheet["cells"])
             endpoints = "\n".join(f"{key}: {names[0]} to {names[-1]}" for key, names in groups.items())
-            pairs = wrap_pairs(scene, data["clips"], groups["x0"])
             wraps = "\n".join(f"{before} to {after}: {', '.join(layers)}"
                               for (before, after), layers in pairs.items())
             prompt = (instructions + "\nYour role has completed ordered packet inspections. "
@@ -393,15 +594,17 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
             # Present the stop stills for direct comparison with the attached original.
             stills = [root / "captures" / names[0] for group, names in groups.items()
                       if group.startswith("x")]
-            code, text = launch(root, [target, *stills], prompt, "synthesis")
+            code, text = launch(root, [target, *stills, *boundary_frames], prompt, "synthesis")
 
             def unresolved(text):
                 section = text.partition("## Motion evidence")[2].split("\n## ")[0]
                 missing = any(name not in section for pair in pairs for name in pair)
+                if boundary_frames:
+                    missing |= any(layer not in section for ids in pairs.values() for layer in ids)
                 return incomplete(text) or (text.startswith("PASS") and missing)
 
             if code == 0 and unresolved(text):
-                code, text = launch(root, [target, *stills], prompt +
+                code, text = launch(root, [target, *stills, *boundary_frames], prompt +
                     "\nYour prior synthesis reported incomplete coverage. Use the complete "
                     "inspection ledger, reopen uncertain captures and state any specific blocker.",
                     "synthesis-retry")
@@ -410,7 +613,7 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
     except ProviderPause as exc:
         code = exc.args[0]
     except (ValueError, OSError) as exc:
-        report.write_text(f"NEEDS-HUMAN: inspection {identity[:12]}: {exc}")
+        report.write_text(f"NEEDS-HUMAN: inspection {identity[:12]}: {art_scratch.failure(exc)}")
         code = 0
     return code, "\n".join(logs), "\n".join(errors)
 

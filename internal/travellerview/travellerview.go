@@ -83,8 +83,9 @@ const (
 
 // Anim is the traveller's animation state for one world.
 type Anim struct {
-	atlas *travellerframes.Atlas
-	tags  [Land + 1]travellerframes.Tag
+	atlas     *travellerframes.Atlas
+	tags      [Land + 1]travellerframes.Tag
+	startJump travellerframes.Tag
 
 	state State
 	// ticks counts the ticks spent in the state, for Idle and the airborne
@@ -117,6 +118,11 @@ type Anim struct {
 	// didn't step is not read twice.
 	sActive bool
 	sTick   int
+	// fx is the overlay playing over the swing, or nil, and fxPose its
+	// zero-based pose. burst says a confirmed hit released Heavy's burst.
+	fx     *travellerframes.Effect
+	fxPose int
+	burst  bool
 	// hurts counts Hurt reactions and flashed counts flashes started.
 	hurts, flashed int
 
@@ -147,6 +153,7 @@ func New(atlas *travellerframes.Atlas, w *sim.World) *Anim {
 		}
 	}
 	a.flashTag, _ = atlas.Tag("Impact")
+	a.startJump, _ = atlas.Tag("StartJump")
 	a.reset(w)
 	return a
 }
@@ -159,6 +166,7 @@ func (a *Anim) reset(w *sim.World) {
 	a.state, a.ticks, a.phase = Idle, 0, 0
 	a.react, a.reactTicks, a.reactFrame, a.contactAt = ReactNone, 0, 0, -1
 	a.flashes, a.flashing, a.flashTicks = nil, false, 0
+	a.fx, a.fxPose, a.burst = nil, 0, false
 	a.sActive, a.sTick = p.Swing.Active, p.Swing.Tick
 	if !p.Grounded {
 		a.state = Fall
@@ -295,10 +303,24 @@ func (a *Anim) pick() {
 		// The distance travelled, over the stride, is the share of the loop
 		// played; phase over stride units is the time it stands for.
 		a.frame, _ = a.atlas.PoseAt(t, int(a.phase/a.strideUnits(a.state)))
+	case Jump:
+		// The jump itself starts on the input tick; the anticipation poses
+		// are compressed into its first ticks, one tick each, and the rise
+		// plays after them, so the crest pose lands near the apex.
+		if n := a.startJump.Last - a.startJump.First + 1; a.ticks < n {
+			a.frame = a.startJump.First + a.ticks
+		} else {
+			a.frame, _ = a.atlas.Pose(t, a.ticks-n)
+		}
 	default:
 		a.frame, _ = a.atlas.Pose(t, a.ticks)
 	}
 }
+
+// Effect is the overlay strip playing over the traveller, nil for none, and
+// EffectPose is its zero-based pose. The caller draws it at the foot anchor
+// plus the effect's offset, mirrored around the anchor when facing left.
+func (a *Anim) Effect() (e *travellerframes.Effect, pose int) { return a.fx, a.fxPose }
 
 // Frame is the atlas frame to draw: the combat pose while one plays, and the
 // movement pose otherwise.
@@ -373,6 +395,7 @@ func (a *Anim) combat(w *sim.World, moved int) {
 		if s.Tick == 0 {
 			a.react, a.reactTicks = reactionOf(s.Skill), 0
 			a.swingDir, a.contactAt = facing(s.Dir, a.facing), -1
+			a.burst = false
 		}
 		if s.Resolved && s.Tick == s.ResolvedAt {
 			if a.attacking() && a.contactAt < 0 {
@@ -386,6 +409,7 @@ func (a *Anim) combat(w *sim.World, moved int) {
 					a.flashes = append(a.flashes, Flash{Frame: a.flashTag.First, X: h.X, Y: h.Y})
 				}
 				a.flashing, a.flashTicks = true, 0
+				a.burst = a.burst || a.react == ReactHeavy
 				a.flashed += len(s.Hits)
 			}
 		}
@@ -418,6 +442,39 @@ func (a *Anim) combat(w *sim.World, moved int) {
 	if done {
 		a.react = ReactNone
 	}
+	a.effect(w)
+}
+
+// effect picks the overlay for the swing, on the swing's own clock. Heavy's
+// charge plays on poses 1-6 even on a miss, its burst on 7-14 only after the
+// simulation confirmed a hit; the Palm Wave plays poses 1-14 hit or miss.
+func (a *Anim) effect(w *sim.World) {
+	a.fx = nil
+	if a.react != ReactHeavy && a.react != ReactPalm {
+		return
+	}
+	e := &travellerframes.Palm
+	if a.react == ReactHeavy {
+		e = &travellerframes.Heavy
+	}
+	lead := e.Lead()
+	var pose int
+	if a.contactAt < 0 {
+		// Before the simulation resolves the swing, spread the lead poses
+		// over the swing's own wind-up ticks so each one shows.
+		impact := max(1, w.Move(w.Player.Swing.Skill).Impact)
+		pose = min(lead-1, a.reactTicks*lead/impact)
+	} else {
+		if a.react == ReactHeavy && !a.burst {
+			return // a miss: the charge stops, no burst
+		}
+		var done bool
+		pose, done = e.PoseAt(e.StartAt(lead) + (a.reactTicks-a.contactAt)*1000)
+		if done {
+			return
+		}
+	}
+	a.fx, a.fxPose = e, pose
 }
 
 // swingTime is the art time, in ms times TicksPerMs, of the swing. Before the

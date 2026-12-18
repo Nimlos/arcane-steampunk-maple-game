@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caelbridge · Liora at rest</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% 20%,#2d2047,#100d1c 76%);color:#e6d9cd;font:14px/1.5 system-ui;text-align:center;padding:20px 10px 40px;margin:auto;min-height:100vh}
+small{letter-spacing:.18em;font-size:11px;color:#dab178}
+h1{font:normal 32px Georgia;color:#ffdea3;margin:4px auto 13px}
+canvas{display:block;image-rendering:pixelated;max-width:100%;margin:auto}
+#game{box-shadow:0 12px 38px #090713;cursor:pointer}body.large #game{width:1280px}
+nav,section{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:12px auto;align-items:center}
+button,select{font:inherit;background:#211832;color:#fce5cc;border:1px solid #816141;padding:5px 10px;border-radius:6px;cursor:pointer}
+button[aria-pressed=true],button:hover{border-color:#ffce7e;background:#462f42;color:#ffdf97}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #defaff;outline-offset:3px}
+section button{padding:5px;font:17px Georgia}section span{display:block;margin:9px auto 6px}
+input{accent-color:#ffc462;vertical-align:middle}p{margin:8px auto;color:#c6b6d2;max-width:735px}
+#time{width:min(300px,76vw)}output{font-variant-numeric:tabular-nums;width:55px}
+#play{min-width:76px}#events button{background:transparent;border-color:#554360;color:#e3cce4}
+#events button:hover{border-color:#ffce7e}
+@media(max-width:770px){section button{width:31%;font-size:13px}}
+</style>
+<small>CHARACTER 03　 /　 CAELBRIDGE　 /　 MOTION REVIEW</small>
+<h1>Liora at rest</h1>
+<section id="choices" aria-label="Choose equipment"></section>
+<nav>
+<button id="play">Play</button>
+<input id="time" type="range" min="0" max="720" step="1" value="0" aria-label="Loop position">
+<output id="clock" for="time"></output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<label><input id="still" type="checkbox"> Reduced motion</label>
+</nav>
+<nav><label>Moving layers <select id="filter">
+<option value="soft" selected>Smoothed</option><option value="pixel">Original</option>
+</select></label></nav>
+<nav id="events" aria-label="Pause at a key moment">
+<button data-time="0">Rest</button><button data-time="1.65">Breath</button><button data-time="2.85">Blink</button>
+<button data-time="3.15">Cape</button><button data-time="6.35">Weight shift</button><button data-time="8.5">Weapon lift</button><button data-time="11.75">Loop end</button>
+</nav>
+<canvas id="game" width="640" height="360" aria-label="Character menu preview"></canvas>
+<p id="info"></p>
+<nav><label>Slot <select id="slot"></select></label>
+<label><input type="checkbox" id="dock" checked> Centred label</label>
+<label><input id="plain" type="checkbox"> Plain background</label>
+<button id="zoom" aria-pressed="false">2× menu</button></nav>
+<input hidden id="ref" type="checkbox"><input hidden id="solo" type="checkbox">
+<p>Press 1–3 to change pose at the same point in the loop. Click a slot to check its label.
+Pause at a key moment, then use the timeline’s arrow keys to step through the motion.</p>
+<p>Reduced motion holds the approved stills. The menu and gauges are static review fixtures.</p>
+<script>
+/*MENU*/
+/*POSES*/
+const data=/*DRAWINGS*/
+const motion=[guardIdle,dualIdle,staffIdle]
+const layers=data.map(({size:[w,h],layers,colors})=>{
+ const result={}
+ for(const [name,runs] of Object.entries(layers)){
+  const c=canvas(w,h)
+  for(let i=0;i<runs.length;i+=3){
+   let p=runs[i],n=runs[i+1]
+   c.fillStyle=colors[runs[i+2]]
+   while(n){
+    const len=Math.min(n,w-p%w)
+    c.fillRect(p%w,Math.floor(p/w),len,1)
+    n-=len;p+=len
+   }
+  }
+  result[name]=c.canvas
+ }
+ return result
+})
+const boards=scenes.map(s=>canvas(s.width,s.height))
+let tick=0,playing=false,previous=null
+function figure(i,c,seconds){
+ const [x,y]=data[i].origin
+ c.save()
+ c.translate(-57,-54)
+ c.imageSmoothingEnabled=$('filter').value==='soft'
+ motion[i](c,key=>c.drawImage(layers[i][key],x,y),seconds)
+ c.restore()
+}
+function portrait(i){
+ const s=scenes[i],c=boards[i],front=s.layers[1]
+ if($('plain').checked){c.fillStyle='#b9a2bb';c.fillRect(0,0,s.width,s.height)}
+ else c.drawImage(images[s.layers[0].image],0,0)
+ for(const [x,y,w,h,colour] of front.shadows){
+  c.fillStyle=colour;c.fillRect(front.x+x,front.y+y,w,h)
+ }
+ if($('still').checked)c.drawImage(images[front.image],front.x,front.y)
+ else figure(i,c,tick/60)
+ return c.canvas
+}
+/*CONTROLS*/
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ $('still').checked=reduce.matches
+ function sync(){
+  const still=$('still').checked
+  $('play').textContent=playing&&!still?'Pause':'Play'
+  for(const control of document.querySelectorAll('#play,#time,#speed,#filter,#events button'))control.disabled=still
+  previous=null
+  paint()
+ }
+ // During playback only the portrait changes. Repaint the full menu for
+ // floating labels because they can overlap the moving figure.
+ function paint(advance=false){
+  const n=$('still').checked?0:tick
+  $('time').value=n
+  $('clock').value=(n/60).toFixed(2)+' s'
+  if(!advance||!$('dock').checked){render();return}
+  for(let i=0;i<3;i++){
+   const img=portrait(i)
+   buttons[i].firstChild.getContext('2d').drawImage(img,0,0)
+   if(i===pose){
+    // Leave the label and the fixed boot contacts below y=264 untouched.
+    g.drawImage(img,9,22,214,188,66,76,214,188)
+   }
+  }
+ }
+ function seek(n){playing=false;tick=n;sync()}
+ $('play').onclick=()=>{playing=!playing;sync()}
+ $('time').oninput=()=>seek(+$('time').value)
+ for(const b of document.querySelectorAll('[data-time]'))b.onclick=()=>seek(Math.round(+b.dataset.time*60))
+ $('filter').onchange=sync
+ $('still').onchange=sync
+ reduce.onchange=()=>{$('still').checked=reduce.matches;sync()}
+ document.onvisibilitychange=()=>{previous=null}
+ function frame(now){
+  if(playing&&!$('still').checked&&!document.hidden){
+   if(previous===null)previous=now
+   const rate=.06*Number($('speed').value),delta=Math.floor((now-previous)*rate)
+   if(delta>0){
+    previous+=delta/rate
+    tick=(tick+delta)%720
+    paint(true)
+   }
+  }
+  requestAnimationFrame(frame)
+ }
+ playing=true;sync();window.ready=true;requestAnimationFrame(frame)
+}
+start()
+</script></html>

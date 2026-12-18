@@ -16,15 +16,11 @@ decisions and checkable acceptance criteria for one PR. Keep questions, human
 playtests and taste reviews in the studio brief or tracking epic. Return an
 incomplete proposal to its director. Check existing issues before creating any.
 
-- **One implementer per card.** The implementers are `coder`, `artist` and `compositor`. Work that needs
-  both code and art becomes two cards. Link the one that waits to the one it needs, as
-  in [Link a card that waits](#link-a-card-that-waits).
-- **One artist card per asset.** Split independently placeable layers, props
-  and creatures before filing. Keep one subject's poses, frames and inseparable
-  parts together. Include the approved original target for new production art
-  (`Visual target: slug` on its own line), visual cues, dimensions, anchor,
-  output path and a 1× check. Keep drafts in the brief until references and
-  shared dimensions are settled and the factory can read the target offline.
+- **One implementer per card.** Use coder or compositor. Follow the
+  [Art Studio guide](../../../docs/production/art-studio.md) for visual work.
+  Never assign an artist to the factory. Link the studio delivery as a
+  blocker on the programming issue. Keep both out of Ready until the
+  approved assets have merged and the issue has passed intake.
 - **Separate assembly, owner review and integration.** Give the
   `implementer:compositor` card a single `Scene: slug`, one registered
   `Visual target: slug` and one `Scene input: repo/path.png` line per approved
@@ -74,7 +70,7 @@ block needs network access: if your sandbox blocks it, ask the owner to approve 
 ```sh
 gh() { env -u GITHUB_TOKEN -u GH_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-nimlos" gh "$@"; }   # env runs the gh binary, not this function
 REPO=Nimlos/arcane-steampunk-maple-game
-LABEL=implementer:coder            # or implementer:artist or implementer:compositor
+LABEL=implementer:coder            # or implementer:compositor
 TITLE='<title>'
 BODY=<body file>
 

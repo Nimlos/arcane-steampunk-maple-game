@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/uiparts"
 )
 
@@ -25,10 +26,10 @@ const (
 )
 
 // readMenu reads the menu's buttons from the devices.
-func readMenu(gamepads []ebiten.GamepadID) menu.Buttons {
+func readMenu(gamepads []ebiten.GamepadID, inSettings bool) menu.Buttons {
 	key := func(k ebiten.Key) bool { return ebiten.IsKeyPressed(k) || inpututil.IsKeyJustPressed(k) }
 	b := menu.Buttons{
-		Toggle:  key(menuToggleKey),
+		Toggle:  inpututil.IsKeyJustPressed(menuToggleKey),
 		Up:      key(ebiten.KeyArrowUp),
 		Down:    key(ebiten.KeyArrowDown),
 		Left:    key(ebiten.KeyArrowLeft),
@@ -38,12 +39,36 @@ func readMenu(gamepads []ebiten.GamepadID) menu.Buttons {
 		Confirm: key(menuKey),
 		Cancel:  key(cancelKey) || key(ebiten.KeyBackspace),
 	}
+	if inSettings && b.Toggle {
+		b.Toggle = false
+		b.NextTab = true
+	}
+	if key(ebiten.KeyX) {
+		b.SettingsInput.Held |= settings.X
+	}
+	if key(ebiten.KeyY) {
+		b.SettingsInput.Held |= settings.Y
+	}
+	if key(ebiten.KeySpace) {
+		b.SettingsInput.Held |= settings.ZR
+	}
+	if key(ebiten.KeyF1) {
+		b.SettingsInput.Held |= settings.Close
+	}
+	if b != (menu.Buttons{}) {
+		b.Device = settings.Keyboard
+	}
 	for _, id := range gamepads {
+		prior := b
 		button := func(bt ebiten.StandardGamepadButton) bool {
 			return ebiten.IsStandardGamepadButtonPressed(id, bt) || inpututil.IsStandardGamepadButtonJustPressed(id, bt)
 		}
 		x := ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal)
 		y := ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical)
+		if inSettings && (x >= settings.StickThreshold || x <= -settings.StickThreshold || y >= settings.StickThreshold || y <= -settings.StickThreshold) {
+			b.SettingsInput.StickX, b.SettingsInput.StickY = x, y
+			x, y = 0, 0
+		}
 		b.Toggle = b.Toggle || button(menuToggleButton)
 		b.Up = b.Up || button(ebiten.StandardGamepadButtonLeftTop) || y <= -stickDeadZone
 		b.Down = b.Down || button(ebiten.StandardGamepadButtonLeftBottom) || y >= stickDeadZone
@@ -53,6 +78,21 @@ func readMenu(gamepads []ebiten.GamepadID) menu.Buttons {
 		b.NextTab = b.NextTab || button(nextTabButton)
 		b.Confirm = b.Confirm || button(confirmButton)
 		b.Cancel = b.Cancel || button(cancelButton)
+		if button(attackButton) {
+			b.SettingsInput.Held |= settings.X
+		}
+		if button(skillButton) {
+			b.SettingsInput.Held |= settings.Y
+		}
+		if button(ebiten.StandardGamepadButtonFrontBottomRight) {
+			b.SettingsInput.Held |= settings.ZR
+		}
+		if button(menuButton) {
+			b.SettingsInput.Held |= settings.Close
+		}
+		if b != prior {
+			b.Device = settings.Controller
+		}
 	}
 	return b
 }

@@ -8,7 +8,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import board, config
+from . import art_intake, board, config
 from .github import GitHub, GitHubError
 
 PROJECT = """
@@ -81,7 +81,7 @@ def problem(cfg, card):
         return "needs one supported implementer"
     if not (card["body"] or "").strip():
         return "missing brief"
-    return ""
+    return art_intake.check(cfg, card["number"], card["title"], card["body"], card["labels"])
 
 
 def jobs_dir():
@@ -161,7 +161,7 @@ def release(gh, numbers, token):
     for c in selected:
         # A previous move can start the coordinator. Stop on any intervening edit.
         n = c["number"]
-        if snapshot(gh).get(n) != c:
+        if snapshot(gh).get(n) != c or problem(gh.cfg, c):
             raise ValueError(f"#{n} changed during release, review remaining cards")
         gh.set_status(c["item"], "Ready")
         print(f"Released #{n}", flush=True)
@@ -171,6 +171,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("briefing")
+    commands.add_parser("art-audit")
     commands.add_parser("show").add_argument("numbers", type=int, nargs="+")
     commands.add_parser("review").add_argument("numbers", type=int, nargs="+")
     approve = commands.add_parser("approve", allow_abbrev=False)
@@ -185,7 +186,12 @@ def main():
             return 0
         gh = GitHub(cfg)
         cards = snapshot(gh)
-        if args.action == "briefing":
+        if args.action == "art-audit":
+            for n, card in sorted(cards.items()):
+                reason = problem(cfg, card)
+                digest = art_intake.fingerprint(card["title"], card["body"])
+                print(f"#{n} {card['status']} | {reason or 'art check passed'} | {card['title']} | {digest}")
+        elif args.action == "briefing":
             briefing(cfg, cards, jobs_dir())
         elif args.action == "show":
             for n in args.numbers:

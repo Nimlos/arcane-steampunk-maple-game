@@ -13,7 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from factorykit import board, config, gitx, rules  # noqa: E402
 from factorykit.github import GitHubError, IssueCard, PullRequest, StatusMove  # noqa: E402
 
+from factorykit.art_intake import fingerprint
+
 CFG = config.load()
+CFG["art_intake"] = {
+    str(n): dict(role="coder", brief=fingerprint("Add the Step field", "Do X"), no_art="Synthetic test brief")
+    for n in (12, 20, 21, 22, 75, 90, 91)
+}
 REAL_REPO = config.REPO
 OWNER = CFG["github"]["owner_login"]
 

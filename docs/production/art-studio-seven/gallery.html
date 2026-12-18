@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Seven screens · Art Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{background:#121220;color:#fcefd6;font:15px/1.5 system-ui;text-align:center;margin:14px auto}
+header,nav{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:8px}
+strong{font:23px Georgia;color:#ffdd99;margin-right:22px}
+button{color:inherit;background:#262338;padding:6px 12px;border:1px solid #554960;border-radius:6px;cursor:pointer;font:inherit}
+button:hover,button[aria-pressed=true]{color:#ffdc92;background:#44303a;border-color:#dea45f}
+iframe,img{border:none;margin:auto;display:block}img{image-rendering:pixelated}
+[hidden]{display:none}p{color:#d8cbdd;margin:6px}pre{white-space:pre-wrap;text-align:left}details{color:#a397ae}
+</style>
+<header><strong>Caelbridge  /  Art Studio</strong><nav id="tabs"></nav></header>
+<nav id="zoom"><button>1×</button><button>2×</button><button>3×</button><button id="compare">Show concept</button></nav>
+<p id="note">Loading the native studies…</p>
+<iframe title="Interactive study"></iframe><img hidden alt="Original concept">
+<script>
+const [sources,frames,refs]=/*DATA*/
+window.art={}
+const frame=document.querySelector('iframe'),ref=document.querySelector('img')
+let index=0,scale=Math.max(1,Math.min(3,Math.floor(innerWidth/640)))
+const labels=['Inventory','Skills','Journal','HUD','Map','Professions','Social']
+const hints=['Browse all five categories and mark a favourite.','Compare the first two attacks and try the binding panel. Other effects are illustrative.','Try tracking a quest, then open the HUD.','Switch layers and run the timers. The scene and fluid levels are fixed.','Zoom out to World and in to Local. Local views reuse the landscape studies.','Compare Gathering and Crafting, then visit the trainer.','Check the friends list, party and blocked states. All names are samples.']
+function resize(){
+ frame.width=ref.width=640*scale
+ frame.height=360*scale+400
+ ;[...zoom.children].slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',j+1===scale))
+}
+function compareMode(on){
+ frame.hidden=on;ref.hidden=!on;compare.textContent=on?'Show assembly':'Show concept'
+ note.textContent=on?'Original concept · #'+(121+index):'Studio #'+(216+index)+'   ·   '+hints[index]
+ if(!on)frame.contentWindow.focus()
+}
+function show(){
+ index=Math.max(0,labels.findIndex(l=>l.toLowerCase()===location.hash.slice(1)))
+ ;[...tabs.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===index))
+ frame.srcdoc=frames[index];ref.src=refs[index];compareMode(false)
+}
+labels.forEach((s,i)=>{
+ const b=document.createElement('button');b.textContent=s;b.onclick=()=>location.hash=s.toLowerCase();tabs.append(b)
+})
+;[...zoom.children].slice(0,3).forEach((b,j)=>b.onclick=()=>{scale=j+1;resize();frame.contentWindow.focus()})
+compare.onclick=()=>compareMode(ref.hidden)
+frame.onload=()=>frame.contentWindow.focus()
+resize()
+Promise.all(Object.entries(sources).map(([k,url])=>{
+ const im=art[k]=new Image();im.src=url;return im.decode()
+})).then(()=>{onhashchange=show;show()}).catch(e=>note.textContent=e.message)
+</script>

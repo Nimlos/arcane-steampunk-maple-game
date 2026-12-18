@@ -37,6 +37,8 @@ const (
 type traveller struct {
 	atlas *travellerframes.Atlas
 	sheet *ebiten.Image
+	// fx is the overlay strip texture of each effect.
+	fx    map[*travellerframes.Effect]*ebiten.Image
 	anims [playtest.Count]*travellerview.Anim
 	mode  lookMode
 	// herds is one creature animation set per room, and sheets one texture
@@ -51,6 +53,14 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 		return nil, err
 	}
 	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}}
+	heavy, palm, err := travellerframes.LoadEffects()
+	if err != nil {
+		return nil, err
+	}
+	t.fx = map[*travellerframes.Effect]*ebiten.Image{
+		&travellerframes.Heavy: ebiten.NewImageFromImage(heavy),
+		&travellerframes.Palm:  ebiten.NewImageFromImage(palm),
+	}
 	for _, kind := range level.MonsterKinds {
 		sh, err := creatureview.Sheet(kind)
 		if err != nil {
@@ -104,6 +114,17 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 	}
 	op.GeoM.Translate(float64(feet.X), float64(feet.Y))
 	dst.DrawImage(src, op)
+	if e, pose := a.Effect(); e != nil {
+		// The overlay sits at its approved offset from the foot anchor and
+		// mirrors around the same anchor as the traveller.
+		eo := &ebiten.DrawImageOptions{}
+		eo.GeoM.Translate(float64(e.OffX), float64(e.OffY))
+		if a.Facing() < 0 {
+			eo.GeoM.Scale(-1, 1)
+		}
+		eo.GeoM.Translate(float64(feet.X), float64(feet.Y))
+		dst.DrawImage(t.fx[e].SubImage(e.Rect(pose)).(*ebiten.Image), eo)
+	}
 	for _, f := range a.Flashes() {
 		img := t.sheet.SubImage(t.atlas.Rect(f.Frame)).(*ebiten.Image)
 		fo := &ebiten.DrawImageOptions{}

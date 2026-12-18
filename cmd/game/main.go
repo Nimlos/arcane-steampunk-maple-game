@@ -46,6 +46,11 @@
 // 4 opens the Meridian Gateway scene study, an isolated view that pans a
 // layered scene with parallax. See scenestudy.go.
 //
+// 6 opens the Settings combat preview study, an isolated view of the
+// preview's compositor. See previewscreen.go.
+//
+// 7 opens and advances the Settings cabinet proof. See settingsproof.go.
+//
 // Tab or Back opens the menu study. While open, LB and RB move between
 // tabs and the current room stays paused.
 package main
@@ -168,10 +173,15 @@ const debugRemoveKey = ebiten.KeyK
 
 type game struct {
 	session    *playtest.Session
-	gate       *menu.Gate
+	gate       *menu.Router
+	pads       menu.PadWatch
 	gamepadIDs []ebiten.GamepadID
+	pad        *padInput
 	study      studyScreen
 	proof      proofScreen
+	preview    previewScreen
+	cabinet    settingsProof
+	settingsUI settingsScreen
 	look       *traveller
 }
 
@@ -179,14 +189,37 @@ func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
 	// Room shortcuts are edge-triggered. Consume the entire menu tick,
 	// including opening and closing, before checking for room switches.
-	c, play := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs))
+	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
+	wasSettings := g.gate.Menu.SettingsActive()
+	g.pad.tick(g.gamepadIDs, &cmd, &buttons, wasSettings)
+	if wasSettings {
+		g.settingsUI.pointer(&buttons)
+		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
+	}
+	g.settingsUI.pads = len(g.gamepadIDs)
+	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
+	c, play := g.gate.Route(cmd, buttons, connected)
+	g.pad.routed(c, g.gate.Menu.Open)
+	if g.gate.Menu.SettingsActive() {
+		if !wasSettings {
+			g.settingsUI.view = menu.NewSettingsView(engineMetrics{})
+			g.settingsUI.slider = nil
+		}
+		return g.settingsUI.update(g.gate.Menu.Settings)
+	}
 	if !play {
+		return nil
+	}
+	if g.preview.update() {
 		return nil
 	}
 	if g.study.update(c.Move) {
 		return nil
 	}
 	if g.proof.update() {
+		return nil
+	}
+	if g.cabinet.update() {
 		return nil
 	}
 	if inpututil.IsKeyJustPressed(viewKey) {
@@ -256,8 +289,16 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.gate.Menu.SettingsActive() {
+		g.settingsUI.draw(screen)
+		return
+	}
 	if g.gate.Menu.Open {
 		drawMenu(screen, g.gate.Menu)
+		return
+	}
+	if g.preview.open {
+		g.preview.draw(screen)
 		return
 	}
 	if g.study.open {
@@ -266,6 +307,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	if g.proof.open {
 		g.proof.draw(screen)
+		return
+	}
+	if g.cabinet.open {
+		g.cabinet.draw(screen)
 		return
 	}
 	w := g.session.World()
@@ -632,7 +677,7 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	g := &game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}
+	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(menu.New(menu.Fixture())), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
 	}
