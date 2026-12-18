@@ -148,9 +148,45 @@ func TestJumpStartsOnInputTick(t *testing.T) {
 	if r.w.Player.Grounded || r.a.State() != Jump {
 		t.Fatalf("grounded %v state %v on the input tick", r.w.Player.Grounded, r.a.State())
 	}
-	r.frameIs("Jump", 0)
+	r.frameIs("StartJump", 0)
 	r.step(jump, 1)
-	r.frameIs("Jump", 1)
+	if sj, _ := atlas(r.t).Tag("StartJump"); r.a.Frame() != sj.First+1 {
+		t.Fatalf("frame %d, want the second StartJump pose", r.a.Frame())
+	}
+}
+
+// TestAnticipationWithoutDelayedJump: the simulation lifts the traveller on
+// the input tick, facing either way and standing or moving, and the three
+// StartJump poses play one tick each over the first rising ticks, then Jump.
+func TestAnticipationWithoutDelayedJump(t *testing.T) {
+	for _, dir := range []int{1, -1, 0} {
+		r := newRig(t, mapOf(floor))
+		r.step(sim.Command{Move: dir}, 5)
+		y := r.w.Player.Y
+		c := sim.Command{Move: dir, Jump: true}
+		r.step(c, 1)
+		if r.w.Player.Y >= y || r.w.Player.VY >= 0 {
+			t.Fatalf("dir %d: no lift on the input tick", dir)
+		}
+		sj, _ := atlas(t).Tag("StartJump")
+		jp, _ := atlas(t).Tag("Jump")
+		if dir != 0 && r.a.Facing() != dir {
+			t.Fatalf("dir %d: facing %d", dir, r.a.Facing())
+		}
+		for i := range 3 {
+			if r.a.State() != Jump || r.a.Frame() != sj.First+i {
+				t.Fatalf("dir %d tick %d: frame %d state %v, want StartJump pose %d", dir, i, r.a.Frame(), r.a.State(), i)
+			}
+			if r.w.Player.Y >= y {
+				t.Fatalf("dir %d tick %d: the traveller sank", dir, i)
+			}
+			y = r.w.Player.Y
+			r.step(c, 1)
+		}
+		if f := r.a.Frame(); f != jp.First {
+			t.Fatalf("dir %d: frame %d after the anticipation, want Jump pose 1 (%d)", dir, f, jp.First)
+		}
+	}
 }
 
 func TestJumpArcPlaysJumpThenFallThenLand(t *testing.T) {
@@ -238,7 +274,7 @@ func TestConsecutiveJumps(t *testing.T) {
 		if r.a.State() != Jump {
 			t.Fatalf("jump %d plays %v", i, r.a.State())
 		}
-		r.frameIs("Jump", 0)
+		r.frameIs("StartJump", 0)
 		for !r.w.Player.Grounded {
 			r.step(none, 1)
 		}
