@@ -175,6 +175,7 @@ type game struct {
 	session    *playtest.Session
 	gate       *menu.Gate
 	gamepadIDs []ebiten.GamepadID
+	pad        *padInput
 	study      studyScreen
 	proof      proofScreen
 	preview    previewScreen
@@ -186,7 +187,10 @@ func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
 	// Room shortcuts are edge-triggered. Consume the entire menu tick,
 	// including opening and closing, before checking for room switches.
-	c, play := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs))
+	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs)
+	g.pad.tick(g.gamepadIDs, &cmd, &buttons)
+	c, play := g.gate.Route(cmd, buttons)
+	g.pad.routed(c, g.gate.Menu.Open)
 	if !play {
 		return nil
 	}
@@ -653,7 +657,7 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	g := &game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture()))}
+	g := &game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture())), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
 	}

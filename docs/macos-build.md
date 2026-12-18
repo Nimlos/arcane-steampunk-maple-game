@@ -143,3 +143,27 @@ git rev-parse origin/main                                    # equals "revision"
 
 On the Mac, `lipo -archs game-darwin-arm64` prints `arm64` and
 `codesign -v game-darwin-arm64` passes.
+
+## Lic Pro Controller on the Mac (#232, retest for #91)
+
+The `arcane_play` build reads the Bluetooth `Lic Pro Controller` natively through
+a nonexclusive IOHID report reader (`internal/licpad`, Darwin only, using purego
+so the build stays cgo-free). Keyboard and standard gamepads keep working at the
+same time. Left stick moves, the bottom face button jumps and confirms, the right
+face button cancels, and minus opens the menu. Labels are not final.
+
+Set `ARCANE_PAD_DEBUG=1` to print `FOCUS`, `DISCOVER`, `RAW`, `SOURCE`, `STATE` and `ROUTE`
+lines to standard error. They are off by default.
+
+Retest on the Mac, writing down what you see for each step:
+
+1. Cold start: connect the pad first, then launch `arcane_play`. Input stays off
+   until the window is focused and the controls are neutral.
+2. Focus recovery: connect the pad while another app has focus, click the game,
+   release everything, then move and jump on the same connection.
+3. Keyboard: play with the keyboard, then with both devices at once.
+4. Menu: minus opens it, stick moves, bottom confirms, right cancels, and no jump
+   or room switch leaks back into play.
+5. Focused disconnect: hold right, switch the pad off, and note the seconds until
+   the character stops.
+6. Reconnect: switch the pad on again, wait for neutral, and check there is no drift.
