@@ -136,6 +136,9 @@ class ReviewTest(unittest.TestCase):
         scene = json.loads(blob)
         message = review.stage_glasswater(self.root, scene)
         self.assertIn(review.sha(blob), message)
+        self.assertIn("behind the opaque willow", message)
+        self.assertIn("(561,114) and (562,114)", message)
+        self.assertIn("Report any separation", message)
         self.assertEqual((self.root / review.GLASSWATER_REFERENCE).read_bytes(), blob)
         scene["layers"][0]["x"] += 1
         with self.assertRaisesRegex(ValueError, "layout mismatch"):

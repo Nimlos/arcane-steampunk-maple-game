@@ -58,10 +58,15 @@ def wrap_pairs(scene, clips, names):
 
 GLASSWATER_REFERENCE = "docs/production/glasswater/review/approved-layout.json"
 CONTACT_CHECK = (
-    "Glasswater: the approved glow is intermittent. Inspect the willow root against "
-    "the current when illuminated, including entry, turnaround and return. Distinguish "
-    "dark phases and viewport clipping from visible displacement. Report any separation. "
-    "Anchor registration alone cannot establish visual contact."
+    "Glasswater owner decision, 18 December 2026, #172 round 11 at 580641f: "
+    "keep the violet current passing behind the opaque willow. Interpret the brief's "
+    "joined glow as continuity up to the visible left edge of the root. The root "
+    "itself need not glow. The registered anchor (576,114) at X640 is covered. "
+    "Inspect adjacent pixels (561,114) and (562,114) and their surroundings at X640. "
+    "Follow this boundary at 50% parallax during the pan, including turnaround and "
+    "return. Distinguish dim phases, occlusion and clipping from a visible gap or "
+    "drift. Report any separation. Coordinates alone cannot establish continuity. "
+    "This decision covers only the appearance of the junction. #163 remains open."
 )
 
 
@@ -410,7 +415,8 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
         instructions += ("\nAfter the stop stills, native wrap pairs are attached in the "
                          "order listed below. Inspect each directly even if a packet summary "
                          "is silent. Name every listed layer exactly in Motion evidence with "
-                         "its transition. Report illuminated, dark and clipped contact separately.")
+                         "its transition. Report visible edge contact, dim phases and clipping "
+                         "separately. Cite the X640 view and pan evidence.")
     # Time-dependent gate summaries and temporary workspace paths are not identity inputs.
     checks = next(p for p in inputs if p.name == "checks.md")
     bindings = [manifest, role.model, role.effort, sha(brief.encode()),
