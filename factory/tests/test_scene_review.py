@@ -131,6 +131,39 @@ class ReviewTest(unittest.TestCase):
         pairs = review.wrap_pairs(scene, {"water": dict(ms=[125, 125])}, names)
         self.assertEqual(list(pairs), [(names[1], names[2]), (names[3], names[4])])
 
+    def test_glasswater_uses_pinned_reference_and_checks_parsed_scene(self):
+        blob = (config.REPO / review.GLASSWATER_REFERENCE).read_bytes()
+        scene = json.loads(blob)
+        message = review.stage_glasswater(self.root, scene)
+        self.assertIn(review.sha(blob), message)
+        self.assertEqual((self.root / review.GLASSWATER_REFERENCE).read_bytes(), blob)
+        scene["layers"][0]["x"] += 1
+        with self.assertRaisesRegex(ValueError, "layout mismatch"):
+            review.stage_glasswater(self.root, scene)
+        with patch.object(review, "read", return_value=json.dumps(scene).encode()):
+            with self.assertRaisesRegex(ValueError, "reference hash"):
+                review.stage_glasswater(self.root, scene)
+
+    def test_glasswater_wraps_follow_visible_reeds(self):
+        scene = json.loads((config.REPO / review.GLASSWATER_REFERENCE).read_bytes())
+        reeds = [layer for layer in scene["layers"] if layer["id"].startswith("Bank vegetation")]
+        clips = {layer["id"]: dict(ms=[125]*32, width=48) for layer in reeds}
+        scene["layers"] = reeds
+        sheets = [dict(group=f"x{x}", cells=[f"scene-yard-x{x}-t{t}.png"
+                                             for t in range(0, 4001, 125)])
+                  for x in scene["cameraStops"]]
+        data = dict(sheets=sheets, clips=clips)
+        pairs = review.review_pairs(scene, data, "glasswater-station")
+        self.assertEqual(len(pairs), 9)
+        for i, layer in enumerate(reeds):
+            x = [0, 0, 0, 0, 0, 304, 640, 640, 640][i]
+            end = 4000 - i*375
+            pair = tuple(f"scene-yard-x{x}-t{t}.png" for t in (end-125, end))
+            self.assertEqual(pairs[pair], [layer["id"]])
+        scene["cameraStops"] = [0]
+        with self.assertRaisesRegex(ValueError, "no visible wrap"):
+            review.review_pairs(scene, data, "glasswater-station")
+
     def test_budget_survives_restart(self):
         path = self.root / "budget.json"
         with patch.object(review, "MAX_CALLS", 1):
