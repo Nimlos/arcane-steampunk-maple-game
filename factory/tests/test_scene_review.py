@@ -50,6 +50,23 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from index"):
             audit()
 
+    def test_junction_distinguishes_crop_entry_and_root_entry(self):
+        def sheet(group, xs):
+            return dict(group=group, cells=[f"scene-glasswater-station-{group}-x{x}-t0.png"
+                                           for x in xs])
+        data = dict(sheets=[sheet("out", [448, 484, 485, 640]),
+                            sheet("back", [639, 571, 567, 485, 484]), sheet("x640", [640])])
+        views = review.junction_views(data)
+        self.assertEqual(list(views.values()), [
+            "X448 edge 658 outside right", "X484 edge 640 outside right",
+            "X485 edge 639 in view", "X640 edge 562 in view", "X639 edge 562 in view",
+            "X571 edge 596 in view", "X567 edge 598 in view", "X485 edge 639 in view",
+            "X484 edge 640 outside right"])
+        self.assertIn("X640 edge 562 in view", data["sheets"][-1]["junction"])
+        data["sheets"][1]["cells"].pop()
+        with self.assertRaisesRegex(ValueError, "missing Glasswater"):
+            review.junction_views(data)
+
     def test_glasswater_edge_requires_complete_matching_sequence(self):
         with patch.object(review.subprocess, "run") as run:
             result = run.return_value

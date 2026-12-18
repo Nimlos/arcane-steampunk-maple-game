@@ -4,18 +4,21 @@ from pathlib import Path
 import re
 import sys
 
-from PIL import Image
+def column(camera):
+    # First opaque willow pixel on row 114, local x82. Match Math.round.
+    return 800 + 82 - (camera + 1) // 2
 
 
 def fingerprint(folder):
+    from PIL import Image
+
     digest = hashlib.sha256()
     count = 0
     for path in sorted(folder.glob("scene-glasswater-station-*.png")):
         match = re.fullmatch(r"scene-glasswater-station-(?:out-|back-)?x(\d+)-t\d+\.png", path.name)
         if not match:
             continue
-        # Root ink begins at willow-local x82 on row 114, half-speed pan.
-        edge = 800 + 82 - (int(match[1]) + 1) // 2
+        edge = column(int(match[1]))
         if not 0 < edge < 640:
             continue
         with Image.open(path) as frame:
