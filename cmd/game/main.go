@@ -173,7 +173,8 @@ const debugRemoveKey = ebiten.KeyK
 
 type game struct {
 	session    *playtest.Session
-	gate       *menu.Gate
+	gate       *menu.Router
+	padsWanted int
 	gamepadIDs []ebiten.GamepadID
 	pad        *padInput
 	study      studyScreen
@@ -196,7 +197,12 @@ func (g *game) Update() error {
 		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
 	}
 	g.settingsUI.pads = len(g.gamepadIDs)
-	c, play := g.gate.Route(cmd, buttons)
+	connected := len(g.gamepadIDs) >= g.padsWanted
+	g.padsWanted = max(g.padsWanted, len(g.gamepadIDs))
+	if connected {
+		g.padsWanted = len(g.gamepadIDs)
+	}
+	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
 	if g.gate.Menu.SettingsActive() {
 		if !wasSettings {
@@ -675,7 +681,7 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	g := &game{session: playtest.New(t, m), gate: menu.NewGate(menu.New(menu.Fixture())), pad: newPadInput()}
+	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(menu.New(menu.Fixture())), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
 	}
