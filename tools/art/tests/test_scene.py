@@ -72,6 +72,27 @@ class SceneTest(TempRepoCase):
             with Image.open(self.tmp / f"scene-test-x{x}-t0.png") as frame:
                 self.assertEqual(frame.getpixel((0, 0))[:3], expected)
 
+    @unittest.skipUnless(_chromium(), "needs Playwright and its Chromium")
+    def test_gallery_attests_only_on_request(self):
+        import gallery_check
+        from artkit.context import ArtContext
+        from scene_motion import PROFILES
+        from scene_proof import sha
+        self.pack()
+        path = "docs/art/scenes/test/scene.json"
+        report = self.tmp / "scene-test-evidence.md"
+        with patch.dict(PROFILES, {"test": {"hud": "none"}}):
+            lines = gallery_check.run(ArtContext.from_env(self.tmp), self.tmp, [path], attest=True)
+        self.assertIn(f"PASS {path} evidence sha256 {sha(report.read_bytes())}", lines)
+        proof = json.loads(report.read_bytes())
+        self.assertTrue(proof["chromium"])
+        self.assertEqual(proof["layout"], self.definition)
+        self.assertEqual(len(proof["images"]), 2)
+        for name, (digest, rgba) in proof["images"].items():
+            self.assertEqual(digest, sha((self.tmp / name).read_bytes()))
+            with Image.open(self.tmp / name) as image:
+                self.assertEqual(rgba, sha(image.convert("RGBA").tobytes()))
+
     def test_self_contained_and_repeatable(self):
         self.definition["title"] = "</script><script>unexpected()</script>"
         html = scene.page(self.pack())

@@ -350,6 +350,45 @@ def deliver_scene(tree: Path, before: dict, root: Path, path: str, target: Path,
     collect(tree, before, after, "Compose approved scene layers", scene=path)
 
 
+def technical_review(role, tree, root, header, inputs, layout, target, approved, before,
+                     result, timeout, execute):
+    """Two independent text-only scope checks after a registered pixel match."""
+    proof_file = next((p for p in inputs if p.name == "scene-proof.json"), None)
+    if proof_file is None:
+        raise ValueError("missing studio proof")
+    proof = json.loads(scene_review.read(proof_file))
+    scene = json.loads(before[layout])
+    if (proof["pin"] != header["SceneProof"] or proof["slug"] != Path(layout).parent.name
+            or proof["layout"] != scene_review.sha(before[layout])
+            or scene["target"] != target.stem
+            or {layer["image"] for layer in scene["layers"]} != approved
+            or gitx.changed_paths(tree, header["Base"], "HEAD") != [layout]):
+        raise ValueError("studio proof does not match the card or changed files")
+    gallery = proof_file.parent / "frames/gallery.out"
+    slug = proof["slug"]
+    evidence = scene_review.read(gallery / f"scene-{slug}-evidence.md")
+    if scene_review.sha(evidence) != proof["evidence"]:
+        raise ValueError("stale studio evidence")
+    info = json.loads(evidence)
+    write(root, {"timeline.json": json.dumps(info["clips"]).encode(),
+                 "profile.json": json.dumps(info["profile"]).encode()})
+    instructions = (config.SKILLS / "compositor/technical.md").read_text()
+    prompt = [instructions, f"Role: {role.name}. Layout: {layout}. See timeline.json and profile.json.",
+              manifest(tree, header["Base"], root, before)]
+    prompt.extend(f"--- {p.name} ---\n{card_input(p)}" for p in inputs)
+    report = root.parent / "report"
+    env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+    code, stdout, stderr = execute(command(role, root, report, config.REPO),
+                                   "\n".join(prompt), root, env, timeout)
+    if code == 0:
+        text = scene_review.read(report, 1024**2).decode().replace(str(root) + "/", "")
+        if text.startswith("PASS") and (proof["pin"] not in text
+                or not re.search(rf"\b{proof['frames']}\b", text)):
+            text = "NEEDS-HUMAN: missing studio digest or frame count in technical report."
+        result.write_text(text)
+    return code, stdout, stderr
+
+
 def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
         result: Path, timeout: float | None, execute) -> tuple[int, str, str]:
     """Run one role. Only a successful implementation may publish edits to the worktree."""
@@ -395,6 +434,9 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 prompt.append(f"Only layout: {layout}. Use <scene> = {runner}. "
                               "Read docs/art/scenes/README.md. Use .tmp/ for local previews.")
                 if kind != "implement":
+                    if "SceneProof" in header:
+                        return technical_review(role, tree, root, header, inputs, layout, target,
+                                                approved, before, result, timeout, execute)
                     scene = json.loads((root / layout).read_bytes())
                     index = (root / f"captures/scene-{Path(layout).parent.name}-motion.md").read_bytes()
                     inspect = shlex.join([str(main / ".venv/bin/python"),

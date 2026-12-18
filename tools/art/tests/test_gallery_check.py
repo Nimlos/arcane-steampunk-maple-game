@@ -134,7 +134,8 @@ class GalleryCheckCliTest(TempRepoCase):
         make_repo(self.tmp)
         out = self.tmp / "out"
 
-        def missing(*args):
+        def missing(*args, attest=False):
+            self.assertFalse(attest)
             raise RuntimeError("BrowserType.launch: Executable doesn't exist at /x/chrome")
         with mock.patch.object(gallery_check, "run", missing), redirect_stdout(io.StringIO()):
             self.assertEqual(gallery_check.main(["--out", str(out)]), 1)

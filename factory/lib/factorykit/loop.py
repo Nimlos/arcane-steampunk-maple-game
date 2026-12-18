@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import art_intake, board, capacity, config, gitx, rules, spending, ui_refs, workers
+from . import art_intake, board, capacity, config, gitx, rules, scene_delivery, spending, ui_refs, workers
 from . import capture as capture_mod
 from .github import GitHub, GitHubError, IssueCard, PullRequest
 from .workers import VERDICTS, WorkerResult
@@ -86,6 +86,7 @@ class Deps:
     guard: Callable[[], list[str]]  # guarded git paths changed since the baseline; runs no git
     capture: Callable[[Path], Any]  # (round-<n>/frames) writes capture.md, returns a CaptureResult
     runtime: Callable[[str], str] = lambda role: config.role(config.load(), role).runtime
+    scene_check: Callable[[Path], dict] | None = None
 
 
 @functools.cache
@@ -287,9 +288,13 @@ class _Attempt:
             original = gate_module().read_gate(recovery / "checks.md")
             if g.head != original.head or g.patch_id != original.patch_id or not self.deps.clean():
                 return "NEEDS-HUMAN: compositor recovery head or patch changed", folder / "checks.md"
+            if self.deps.scene_check:
+                (folder / "implement.md").write_bytes((recovery / "implement.md").read_bytes())
         captured = self.capture(folder)
         self.check_guard("capture")
         if not captured:
+            if self.deps.scene_check:
+                return "NEEDS-HUMAN: compositor-review: capture failure, inspect tooling", folder / "frames/capture.md"
             return None, folder / "frames" / "capture.md"
         own = [p for p in (folder / "implement.md", folder / "checks.md") if p.exists()]
         if recovery is not None:
@@ -297,12 +302,35 @@ class _Attempt:
                 return [line for line in (source / "frames/capture.md").read_text().splitlines()
                         if line.startswith("PASS gallery ") and "-motion.md sha256 " in line]
             previous = motion(recovery)
-            if not previous or previous != motion(folder):
+            # A failed capture has no valid previous motion index. Only the opt-in
+            # route can recover against a pinned independent reference instead.
+            failed = _first_line(recovery / "frames/capture.md") == "CAPTURE: FAIL"
+            if not (failed and self.deps.scene_check) and (not previous or previous != motion(folder)):
                 return "NEEDS-HUMAN: motion evidence changed during recovery", folder / "frames/capture.md"
             # Keep the handoff with this round for replay and any later authorised recheck.
-            (folder / "implement.md").write_bytes((recovery / "implement.md").read_bytes())
-            if folder / "implement.md" not in own:
-                own.append(folder / "implement.md")
+            if not self.deps.scene_check:
+                (folder / "implement.md").write_bytes((recovery / "implement.md").read_bytes())
+                if folder / "implement.md" not in own:
+                    own.append(folder / "implement.md")
+        review_key = None
+        restored = False
+        if self.deps.scene_check:
+            proof_file = folder / "scene-proof.json"
+            try:
+                proof = self.deps.scene_check(folder)
+                review_key = scene_delivery.review_key(proof, g, folder, issue)
+                _write_json(proof_file, proof)
+                if self.deps.head() != g.head or not self.deps.clean():
+                    raise ValueError("candidate changed since gate")
+                if recovery or self.replay:
+                    restored = scene_delivery.restore_review(recovery or folder, folder, review_key)
+                own.append(proof_file)
+            except (OSError, KeyError, TypeError, IndexError, AttributeError, ValueError) as exc:
+                route = ("INTAKE" if isinstance(exc, scene_delivery.IntakeError) else
+                         "DIFFERENCE" if isinstance(exc, scene_delivery.Difference) else "EVIDENCE")
+                reason = " ".join(str(exc).split())[:300]
+                _write_json(proof_file, dict(route=route, reason=reason))
+                return f"NEEDS-HUMAN: compositor-review: {route} {reason}", proof_file
         # A resumed compositor revalidates the evidence identity before using packet checkpoints.
         if self.implementer == "compositor":
             self.replay = False
@@ -311,6 +339,8 @@ class _Attempt:
         # an earlier round's: only the implementer needs it.
         stale = {"checks.md", "capture.md"}
         for kind, other in (("review", {"verify.md", *stale}), ("verify", {"review.md", *stale})):
+            if restored and kind == "review":
+                continue
             role = self.role(kind)
             out = folder / f"{kind}.md"
             extra = [folder / "frames" / "capture.md"] if kind == "verify" else []
@@ -343,6 +373,8 @@ class _Attempt:
                 return None, out
             if r.verdict != "PASS":
                 return None, out
+            if review_key and kind == "review":
+                scene_delivery.record_review(folder, review_key)
         pr = self.deps.publish(g.head)
         if pr.head != g.head:
             return "NEEDS-HUMAN: the PR head isn't the gated commit", None
@@ -387,9 +419,10 @@ def run_loop(card_dir: Path, implementer: str, max_rounds: int, deps: Deps,
         if implementer != "compositor":
             raise Refused("review-only recovery requires a compositor")
         recovery = card_dir / f"round-{first - 1}"
+        status = _first_line(recovery / "frames/capture.md")
         if (not _first_line(recovery / "implement.md").startswith("DONE")
                 or _first_line(recovery / "checks.md") != "GATE: PASS"
-                or _first_line(recovery / "frames/capture.md") != "CAPTURE: PASS"):
+                or (status != "CAPTURE: PASS" and not (deps.scene_check and status == "CAPTURE: FAIL"))):
             raise Refused("missing prior compositor handoff or gate evidence")
         if not replay:
             (card_dir / f"round-{first}").mkdir()
@@ -489,6 +522,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
     folder = board.card_dir(card.issue)
     timeout = cfg["worker_timeout_minutes"] * 60
     references: dict[int, Path] = {}
+    delivery = scene_delivery.for_card(cfg, card.issue)
 
     def work(role: str, kind: str, n: int, inputs: list[Path], out: Path) -> WorkerResult:
         if kind == "implement":
@@ -501,6 +535,8 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
             "Round": str(n),
             "Port": str(config.port(cfg, card.issue)),
         }
+        if delivery and kind in ("review", "verify"):
+            header["SceneProof"] = delivery.pin
         selected = config.role(cfg, role)
         remaining = None
         if selected.runtime == "claude":
@@ -555,7 +591,9 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
         guard=lambda: guard_changes(folder),
         # round-<n>/frames captures with the judge/round-<n> its gate just filled.
         capture=lambda out: capture_mod.capture(
-            worktree, out, board.judge_dir(card.issue) / out.parent.name),
+            worktree, out, board.judge_dir(card.issue) / out.parent.name,
+            **({"attest": True} if delivery else {})),
+        scene_check=(lambda folder: scene_delivery.compare(delivery, worktree, folder)) if delivery else None,
     )
 
 

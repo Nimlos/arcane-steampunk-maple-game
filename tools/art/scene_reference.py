@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 import scene
 import scene_packets
 from scene_motion import PROFILES, schedule, validate_profile
-from scene_proof import inventory, renderer, pixels, sha
+from scene_proof import evidence, sha
 
 
 def source_files(layout, profile):
@@ -148,15 +148,11 @@ def export(root, slug, layout_path, revision, out, dependencies):
         samples = render(browser, out, slug, bundle, sha(layout_path.read_bytes()))
         version = browser.version
         browser.close()
-    record = dict(version=1, revision=revision, slug=slug, layout=layout,
-                  clips=bundle["clips"], files=files, profile=json.loads(json.dumps(profile)),
-                  renderer=renderer(root), chromium=version, samples=samples)
-    rows = inventory(out, record, sha(layout_path.read_bytes()))
-    record["images"] = {name: [digest, pixels(out / name, size)]
-                        for name, (digest, size) in rows.items()}
+    record = evidence(root, out, slug, bundle, sha(layout_path.read_bytes()), version)
+    record.update(version=1, revision=revision, files=files, samples=samples)
     manifest = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
     (out / "reference.json").write_bytes(manifest)
-    print(f"{slug} revision={revision} poses={samples} images={len(rows)} sha256={sha(manifest)}")
+    print(f"{slug} revision={revision} poses={samples} images={len(record['images'])} sha256={sha(manifest)}")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Approved scene verification
 
-18 December 2026 · Proposed decision · Offline pilot for [#243](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/243)
+18 December 2026 · Proposed decision · Unreleased pilot for [#243](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/243)
 
 ## Context
 
@@ -55,7 +55,7 @@ The printed digest identifies a **proposed** reference. An owner decision
 must bind the delivery revision, preview and digest outside the candidate.
 The pilot takes the digest explicitly. Never read a replacement pin from the
 job, automatically bless an export or infer approval from a matching render.
-Until production support exists, keep the current admission checks and gates.
+Keep the existing gates for every delivery without an approved registration.
 
 Run the comparison using trusted tools against immutable, staged data.
 LAYOUT is relative to the candidate root. GALLERY is the retained gallery.out
@@ -111,23 +111,82 @@ and the repository checks. The fixtures cover altered inputs and ordering,
 wrap and timing errors, one changed pixel, lossless re-encoding, broken
 coverage, interruption, recovery and invalidation.
 
-## Before live use
+## Factory integration in the pilot
 
-1. Bind the approved digest to a trusted Art Studio delivery and its reviewed
-   revision in the existing intake registry. Enforce that binding before
-   programming and independently at verification. Verify source dependencies
-   for each new profile. The pilot conservatively pins the shared Lua tree.
-2. Record the candidate capture environment, including Chromium, alongside
-   the trusted judge evidence. Legacy indexes lack browser identity. Treat
-   unexplained environment drift as a tooling hold. Use controlled comparison
-   and explicit approval to rebaseline.
-3. Have QA challenge negative fixtures independently. Present results for
-   owner approval before changing either role, the coordinator or admission.
-   Keep the existing path for unsupported profiles. Verify moving patrols,
-   live HUD clipping and controls in game. Offline pixel comparisons apply
-   only within the same renderer.
-4. For a future opt-in path, bind recovery to current head, patch, base,
-   policy, fixture, tool and evidence identities. Recheck all guards. Resume
-   the failed stage only. Permit at most one retry for a transient tooling
-   failure. Never share role opinions. Disable the path on any missed defect,
-   stale reuse or unexplained drift and return to existing checks.
+The draft branch adds one optional `scene_proof` object to a trusted
+`art_deliveries` entry. **No production delivery is enrolled.** The following
+illustrates the shape only. Keep the decision, artwork, layout, preview and
+manifest under review before registration. Store the large reference PNGs
+outside Git for use by the offline difference tool.
+
+```json
+{
+  "approval": "Owner decision and immutable studio revision",
+  "files": {
+    "docs/production/example/layout.json": "<approved SHA-256>",
+    "docs/production/example/preview.html": "<approved SHA-256>",
+    "docs/production/example/reference.json": "<approved SHA-256>"
+  },
+  "scene_proof": {
+    "slug": "example",
+    "revision": "<studio revision>",
+    "layout": "docs/production/example/layout.json",
+    "preview": "docs/production/example/preview.html",
+    "manifest": "docs/production/example/reference.json"
+  }
+}
+```
+
+- Register the ground profile first. A card cannot select a reference path
+  or enable this mode through its instructions. Art intake rechecks the
+  trusted files, manifest dependencies, base and candidate checkout.
+- Only a compositor card consuming a registered delivery uses the new
+  comparison. Its trusted gallery runs with `--attest-scene` inside the
+  checks sandbox. It records browser version, renderer and fixture identity,
+  clips, ordered layout, PNG hashes and decoded RGBA hashes. The gallery
+  report binds the additional evidence to the same capture. Old captures
+  without these fields qualify for offline research only.
+- The coordinator rehashes the original frames and sheets and validates the
+  evidence against the manifest. A proof mismatch, incomplete capture or
+  intake problem stops the attempt before image inspection or a new
+  implementation. Inspect the attached report for the cause. The offline
+  comparison can produce a crop from the retained reference images.
+- A match still requires two independent technical verdicts on the gated
+  revision. Each role receives the technical brief, patch, candidate data
+  and evidence summary without image attachments or the other role's
+  report. Neither role can replace an owner decision. Target and scope checks
+  still apply. The model calls are text-only. Unregistered cards keep their
+  existing independent visual inspection procedure.
+- The coordinator records the review digest after approval and guard checks.
+  A resumed or explicitly authorised review-only attempt repeats the gate,
+  capture and comparison. It reuses that role's PASS only when the prior
+  report, head, base, patch, issue, handoff, evidence, approval, role policy
+  and tooling inputs still match. No review receipt can stand in for
+  verification. A damaged receipt forces a fresh review. A failed capture
+  can only be retried against the independently pinned reference, on the same
+  candidate, using the existing explicit review-only recovery. No automatic
+  extra implementation or paid retry is scheduled by the comparison.
+
+## Qualification and release
+
+The trusted gallery captured both scenes in the factory sandbox in separate
+fixture directories. It matched 2,760 Glasswater images and 4,202 Meridian
+images including sheet variants. A stale layout, Lua-only and PNG-only
+changes, damaged raw frame and changed browser identity all blocked the
+comparison. Restoring the raw frame restored the match. Automated recovery
+tests used isolated fake workers, reviews and publication. They exercised
+an interrupted verifier, independent verdicts, a failed capture, changed
+base, input drift, altered reports and invalid receipts.
+
+Run the repository checks, including `test_scene_delivery.py`, the compositor
+role tests in `test_artist.py` and the real gallery tests. Before rollout,
+obtain an independent QA review of the proposed controls and run a separately
+authorised supervised trial of the technical roles. No paid candidate review
+was part of this qualification. Record the owner's decision before enrolling
+any delivery. Do not enrol #172 retroactively.
+
+To roll back, remove the opt-in from the trusted delivery in a reviewed
+change, retaining the pinned art files and decision. The old gate remains
+available. Investigate any missed defect or unexplained environment drift
+before resuming use. Test moving actors, live HUD and controls separately
+in the game.

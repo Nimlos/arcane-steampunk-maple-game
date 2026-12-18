@@ -285,7 +285,7 @@ def _printable(line: str) -> str:
 
 
 def _gallery(worktree: Path, out_dir: Path, judge: Path, images: list[str],
-             timeout: float) -> list[str]:
+             timeout: float, *, attest=False) -> list[str]:
     """Play the branch's changed gallery images in the offline gallery; capture.md lines.
 
     gallery_check.py runs worker-written Lua and opens worker PNGs in Chromium, so it runs
@@ -305,7 +305,7 @@ def _gallery(worktree: Path, out_dir: Path, judge: Path, images: list[str],
         "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH", str(BROWSERS)),
     })
     argv = sandbox.wrap([str(VENV_PYTHON), str(GALLERY_CHECK),
-                         "--out", str(work), *images],
+                         "--out", str(work), *(["--attest-scene"] if attest else []), *images],
                         "checks", sandbox.params(worktree, judge), cwd=worktree)
     code, log, _ = sandbox.run_bounded(argv, worktree, env, timeout)
     report = work / "gallery.md"
@@ -330,7 +330,7 @@ def _gallery(worktree: Path, out_dir: Path, judge: Path, images: list[str],
 
 
 def capture(worktree: Path, out_dir: Path, judge: Path, timeout: float = 120.0,
-            build_timeout: float | None = None) -> CaptureResult:
+            build_timeout: float | None = None, *, attest=False) -> CaptureResult:
     """Run every scenarios/*.json of worktree into out_dir, play the branch's changed gallery
     images (see _gallery), and write out_dir/capture.md.
 
@@ -347,7 +347,7 @@ def capture(worktree: Path, out_dir: Path, judge: Path, timeout: float = 120.0,
     except (subprocess.CalledProcessError, OSError) as e:
         images, result = [], CaptureResult("FAIL", [*result.lines, f"FAIL gallery: {e}"])
     if images:
-        lines = _gallery(worktree, out_dir, judge, images, GALLERY_BUDGET)
+        lines = _gallery(worktree, out_dir, judge, images, GALLERY_BUDGET, attest=attest)
         game = [] if result.lines == ["no scenarios"] else result.lines
         ok = result.verdict == "PASS" and not any(line.startswith("FAIL ") for line in lines)
         result = CaptureResult("PASS" if ok else "FAIL", [*game, *lines])

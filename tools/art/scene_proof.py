@@ -31,7 +31,7 @@ def renderer(root):
     tools = Path(__file__).resolve().parent
     files = {name: sha((tools / name).read_bytes()) for name in (
         "scene.py", "scene.html", "artkit/timeline.py", "artkit/lua.py", "scene_motion.py",
-        "scene_packets.py", "inspect_scene.py", "gallery_check.py")}
+        "scene_packets.py", "inspect_scene.py", "gallery_check.py", "scene_proof.py")}
     return dict(tools=files, pillow=PIL.__version__, px=sha(ArtContext.from_env(root).px_lua.read_bytes()))
 
 
@@ -118,6 +118,18 @@ def inventory(folder, record, layout_digest):
         if sha(read(folder, name)) != digest:
             raise ValueError(f"corrupt evidence {name}")
     return expected
+
+
+def evidence(root, folder, slug, bundle, layout_digest, chromium):
+    """Measure gallery outputs inside the judge sandbox, never decode job images on the host."""
+    from scene_motion import PROFILES
+    data = dict(slug=slug, layout=bundle["scene"], clips=bundle["clips"],
+                profile=json.loads(json.dumps(PROFILES[slug])),
+                renderer=renderer(root), chromium=chromium)
+    rows = inventory(folder, data, layout_digest)
+    data["images"] = {name: [digest, pixels(folder / name, size)]
+                      for name, (digest, size) in rows.items()}
+    return data
 
 
 def report_difference(reference, name, data, size, wanted, out, neighbours):

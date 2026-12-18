@@ -31,7 +31,15 @@ def check(cfg, number, title, body, labels, worktree=None):
     if not delivery or not delivery.get("approval") or not delivery.get("files"):
         return "missing approved art delivery"
     base = "origin/" + cfg["base_branch"]
-    for path, digest in delivery["files"].items():
+    files = delivery["files"]
+    if "scene_proof" in delivery:
+        from . import scene_delivery
+        try:
+            proof = scene_delivery.registered(delivery)
+            files = {**files, **proof.record["files"]}
+        except (OSError, KeyError, TypeError, AttributeError, ValueError) as exc:
+            return f"invalid approved scene: {exc}"
+    for path, digest in files.items():
         if (Path(path).is_absolute() or ".." in Path(path).parts
                 or not re.fullmatch(r"[a-f0-9]{64}", digest)):
             return "invalid approved art path or hash"
