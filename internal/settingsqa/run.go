@@ -56,7 +56,7 @@ type Observation struct {
 	Key         Key
 	Facts       map[string]string
 	LayoutHash  string // the SettingsFrame in native pixels
-	PreviewHash string // the 246x122 preview window scaled by Key.Scale
+	PreviewHash string // the 246x122 preview window, or its warning pass, scaled by Key.Scale
 }
 
 // Failure is one failed check.
@@ -182,7 +182,7 @@ func Run(cases []Case, o Options) Report {
 }
 
 func runCase(rep *Report, c Case, p *settings.Profile, o Options) {
-	s := settings.NewSession(p)
+	s := c.session(p)
 	v := menu.NewSettingsView(Metrics{})
 	var prev settings.Buttons
 	leaves := 0
@@ -220,11 +220,18 @@ func runCase(rep *Report, c Case, p *settings.Profile, o Options) {
 		f["leaves"] = itoa(leaves)
 		f["error"] = btoa(s.Err() != nil)
 		frame := v.Layout(s)
+		addFrameFacts(f, frame)
 		pi := PreviewInputs(s)
 		native, err := preview.Render(pi)
 		if err != nil {
 			rep.Failures = append(rep.Failures, Failure{"preview-render", c.ID + "/" + st.Mark, err.Error()})
 			continue
+		}
+		if st.DangerOnly {
+			if native, err = WarningPass(native); err != nil {
+				rep.Failures = append(rep.Failures, Failure{"warning-pass", c.ID + "/" + st.Mark, err.Error()})
+				continue
+			}
 		}
 		where := joinKey(o.Rev, c.ID, st.Mark, p.Name)
 		for k, want := range st.Want {

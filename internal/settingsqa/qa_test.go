@@ -74,6 +74,57 @@ func TestCaptureSetCoversEveryScaleAndProfile(t *testing.T) {
 	}
 }
 
+// Every state the review checklist's capture matrix names has a replayed mark,
+// apart from the Alternatives row, which qa-driver.md lists as not covered.
+func TestCaptureSetReplaysEveryMatrixState(t *testing.T) {
+	got := map[string]bool{}
+	for _, o := range Run(Capture(), Options{Rev: "x", Scales: []int{1}}).Observations {
+		got[o.Key.Case+"/"+o.Key.State] = true
+	}
+	for set, states := range map[string][]string{
+		"baseline and draft": {"baseline-and-draft/applied-100-70-30", "baseline-and-draft/edited-90-70-30",
+			"baseline-and-draft/draft-0-0-0", "baseline-and-draft/draft-100-100-100"},
+		"isolation": {"isolation/only-self", "isolation/only-party", "isolation/only-others",
+			"isolation/warning-only-zero", "isolation/warning-only-full", "brightest-crossing/all-100-at-crossing"},
+		"playback": {"playback/playing-t21", "playback/manual-pause", "playback/reduce-motion-only",
+			"playback/reduce-flashing-only", "playback/both-reductions", "playback/resumed"},
+		"navigation": {"navigation/chat-after-five-downs", "navigation/remembered-offset",
+			"navigation/clean-category-edits-elsewhere", "navigation-unavailable/unavailable-focused",
+			"navigation-empty/empty-keeps-category-focus", "navigation-stress-label/wrapped-label"},
+		"recovery": {"recovery/defaults-dialog", "recovery/undo-dialog", "recovery/leave-dialog",
+			"failed-apply-then-retry/failed-apply", "recovery/leave-cancelled", "recovery/restored-90"},
+	} {
+		for _, s := range states {
+			if !got[s] {
+				t.Errorf("%s: no capture of %s", set, s)
+			}
+		}
+	}
+}
+
+// The isolated warning is the same at zero and full effects, and the held poses
+// equal the playing frame at tick 21.
+func TestCapturePairsMatch(t *testing.T) {
+	hash := map[string]string{}
+	for _, o := range Run(Capture(), Options{Rev: "x", Scales: []int{1}, Profiles: []*settings.Profile{settings.Controller}}).Observations {
+		hash[o.Key.Case+"/"+o.Key.State] = o.PreviewHash
+	}
+	for _, p := range [][2]string{
+		{"isolation/warning-only-zero", "isolation/warning-only-full"},
+		{"playback/playing-t21", "playback/manual-pause"},
+		{"playback/playing-t21", "playback/reduce-flashing-only"},
+		{"playback/playing-t21", "playback/reduce-motion-only"},
+		{"playback/playing-t21", "playback/both-reductions"},
+	} {
+		if hash[p[0]] == "" || hash[p[0]] != hash[p[1]] {
+			t.Errorf("%s and %s differ: %.8s %.8s", p[0], p[1], hash[p[0]], hash[p[1]])
+		}
+	}
+	if hash["isolation/warning-only-full"] == hash["baseline-and-draft/draft-100-100-100"] {
+		t.Error("the warning pass still holds the scene")
+	}
+}
+
 func TestWrongUndoFails(t *testing.T) {
 	r := Run(Functional(), Options{Rev: "x", Fault: FaultWrongUndo})
 	if !hasFailure(r, "undone-90") {

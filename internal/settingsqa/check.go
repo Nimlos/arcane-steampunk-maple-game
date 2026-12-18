@@ -115,6 +115,24 @@ func checkWarning(mutate func(*image.NRGBA), ticks []int) ([]Failure, WarningRes
 	return out, res, nil
 }
 
+// WarningPass returns the isolated warning of a render: its pixels where the
+// warning art is fully opaque, and transparent everywhere else.
+func WarningPass(img *image.NRGBA) (*image.NRGBA, error) {
+	art, err := preview.Load()
+	if err != nil {
+		return nil, err
+	}
+	out := image.NewNRGBA(img.Rect)
+	for y := 0; y < preview.Height; y++ {
+		for x := 0; x < preview.Width; x++ {
+			if preview.Inside(x, y) && art.Warning.Pix[art.Warning.PixOffset(x, y)+3] == 255 {
+				out.SetNRGBA(x, y, img.NRGBAAt(x, y))
+			}
+		}
+	}
+	return out, nil
+}
+
 // ChangeWarning is the defect CheckWarning must catch: it repaints one opaque
 // warning pixel of a render, as if the warning were drawn under another layer.
 func ChangeWarning(img *image.NRGBA) {

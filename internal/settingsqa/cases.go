@@ -2,6 +2,7 @@ package settingsqa
 
 import (
 	. "arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/uiparts/settings/preview"
 )
 
 const (
@@ -80,8 +81,17 @@ func Functional() []Case {
 	}
 }
 
-// phaseSteps replays 21 ticks of play so the loop is at the held pose.
-func phaseSteps() []Step { return []Step{Wait(21)} }
+// stressLabel is the review's long label: it wraps to two lines at 159 px.
+const stressLabel = "Other players’ skill effect intensity"
+
+// fixtureWith is the standard fixture after edit has changed each category.
+func fixtureWith(edit func(*Category)) []Category {
+	cats := Fixture()
+	for i := range cats {
+		edit(&cats[i])
+	}
+	return cats
+}
 
 // Capture are the states of the review-checklist capture matrix. Each Mark is a
 // frame the matrix names; the driver emits it at every scale and profile.
@@ -104,9 +114,16 @@ func Capture() []Case {
 			Mark("only-party", vals(0, 100, 0)...),
 			Hold(Left, toZero), Wait(1), Down, Hold(Right, toZero), Wait(1),
 			Mark("only-others", vals(0, 0, 100)...),
+			Hold(Left, toZero), Wait(1), DangerOnly(Mark("warning-only-zero", vals(0, 0, 0)...)),
+			Hold(Right, toZero), Wait(1), Up, Hold(Right, toZero), Wait(1), Up, Hold(Right, toZero), Wait(1),
+			DangerOnly(Mark("warning-only-full", vals(100, 100, 100)...)),
+		)},
+		{ID: "brightest-crossing", Set: "capture", Steps: seq(
+			toPhase(preview.BrightestTick, seq(Wait(2), Down, Hold(Right, toZero), Wait(1), Down, Hold(Right, toZero), Wait(1))),
+			Mark("all-100-at-crossing", w(vals(100, 100, 100), []string{"phase", itoa(preview.BrightestTick), "still", "false", "paused", "false"})...),
 		)},
 		{ID: "playback", Set: "capture", Steps: seq(
-			phaseSteps(), Mark("playing-t21", "paused", "false", "still", "false"),
+			toPhase(PreviewHold, nil), Mark("playing-t21", "phase", itoa(PreviewHold), "paused", "false", "still", "false"),
 			ZR, Mark("manual-pause", "paused", "true", "manual", "true", "still", "false"),
 			ZR, Wait(5), Mark("resumed", "paused", "false", "manual", "false"),
 			ZR, toAccess, Right, Mark("reduce-flashing-only", "value:"+flash, "1", "value:"+motion, "0", "still", "true", "paused", "true", "manual", "true"),
@@ -117,17 +134,47 @@ func Capture() []Case {
 			Left, Mark("held-by-motion-alone", "value:"+flash, "0", "value:"+motion, "1", "still", "true"),
 		)},
 		{ID: "navigation", Set: "capture", Steps: seq(
-			Wait(2), Down, Down, Down, Down, Down, Mark("chat-after-five-downs", "focus", "interface.chat"),
-			B, Mark("category-level", "level", itoa(int(LevelCategory))),
-			Left, Left, A, B, Mark("clean-category-edits-elsewhere", "level", itoa(int(LevelCategory))),
+			Wait(2), Down, Down, Down, Down, Down, Mark("chat-after-five-downs", "focus", "interface.chat", "offset", "43"),
+			B, Mark("category-level", "level", itoa(int(LevelCategory)), "focus", "category:interface"),
+			Down, A, Mark("other-category", "focus", "accessibility.colour_cues", "offset", "0"),
+			B, Up, A, Mark("remembered-offset", "focus", "interface.chat", "offset", "43"),
+			Left, B, Down, Mark("clean-category-edits-elsewhere", "focus", "category:accessibility", "value:interface.chat", "0",
+				"dirty", "true", "dirty:interface", "true", "dirty:accessibility", "false"),
 		)},
+		{ID: "navigation-unavailable", Set: "capture",
+			Unavailable: map[string]string{"interface.minimap": "Minimap needs a larger window than this one provides today."},
+			Steps: seq(
+				Wait(2), Down, Down, Down, Left, Mark("unavailable-focused", "focus", "interface.minimap", "unavailable", "true",
+					"adjust", "false", "value:interface.minimap", "1", "dirty", "false"),
+			)},
+		{ID: "navigation-empty", Set: "capture",
+			Categories: fixtureWith(func(c *Category) {
+				if c.ID == "accessibility" {
+					c.Rows = nil
+				}
+			}),
+			Steps: seq(
+				Wait(2), B, Down, A, Right, Mark("empty-keeps-category-focus", "focus", "category:accessibility", "empty", "true", "leaves", "0"),
+			)},
+		{ID: "navigation-stress-label", Set: "capture",
+			Categories: fixtureWith(func(c *Category) {
+				for i := range c.Rows {
+					if c.Rows[i].ID == others {
+						c.Rows[i].Label = stressLabel
+					}
+				}
+			}),
+			Steps: seq(
+				Wait(2), Down, Down, Mark("wrapped-label", "focus", others, "labellines", "2"),
+			)},
 		{ID: "recovery", Set: "capture", Steps: seq(
 			Wait(2), Left, Left, A, Mark("applied-90", w(vals(90, 70, 30), applied(90, 70, 30))...),
 			Left, B, Down, A, Down, Right, Mark("two-dirty", w(vals(85, 70, 30), []string{"value:" + flash, "1"})...),
 			X, Mark("undo-dialog", "modal", itoa(int(ModalUndo)), "modalsel", "0"),
 			B, Y, Mark("defaults-dialog", "modal", itoa(int(ModalDefaults)), "modalsel", "0"),
 			B, Hold(Close, 1), Wait(1), Mark("leave-dialog", "modal", itoa(int(ModalLeave)), "modalsel", "0"),
-			B, X, Right, A, Mark("restored-90", w(vals(90, 70, 30), []string{"modal", "0", "dirty", "false", "value:" + flash, "0"})...),
+			B, Mark("leave-cancelled", w(vals(85, 70, 30), []string{"modal", "0", "focus", flash, "dirty", "true"})...),
+			X, Right, A, Mark("restored-90", w(vals(90, 70, 30), []string{"modal", "0", "dirty", "false", "value:" + flash, "0"})...),
 		)},
 		{ID: "failed-apply-then-retry", Set: "capture", Steps: seq(
 			Wait(2), Left, ApplyIs(ApplyFail), R, Mark("leave-dialog", "modal", itoa(int(ModalLeave)), "pending", itoa(int(DestNextTab)), "leaves", "0"),

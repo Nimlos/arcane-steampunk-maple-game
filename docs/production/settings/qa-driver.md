@@ -7,11 +7,11 @@ An isolated driver replays the [review checklist](review-checklist.md) cases thr
 `internal/settingsqa` drives `settings.Session`, lays out with `menu.SettingsView` and composites with `preview.Render`. Inputs are recorded Steps in semantic buttons and go through `Profile.Mask`, so the Controller and Keyboard profiles both run. Nothing reads a clock or random source.
 
 - `Functional()`: the portable vectors in the [handoff](implementation-handoff.md), repeat timing 0/21/27, cross-category Still, dialogs that start on Cancel, failed Apply then retry, and the held-input boundary after device loss.
-- `Capture()`: the baseline and draft, isolation, playback, navigation and recovery sets of the capture matrix.
+- `Capture()`: the baseline and draft, isolation, playback, navigation and recovery sets of the capture matrix. The unavailable, empty and wrapped stress-label states need a custom setup, which the Case carries in `Unavailable` and `Categories`. The warning-only pass hashes just the opaque warning pixels of the composite, at 0/0/0 and 100/100/100, and the two must match. The brightest crossing is 100/100/100 at tick 35 (`preview.BrightestTick`).
 
 Each mark yields one output keyed `revision/case/state/phase/xScale/profile`, with its facts, the layout hash and the hash of the preview window enlarged by 1, 2 or 3 (640x360, 1280x720, 1920x1080). Equal runs give equal `Digest()`s.
 
-Not covered: the wrapped stress-label frames, greyscale, M1 alternatives and the full 640x360 compositing, which need the game. Stills of the capture matrix come from the existing scenarios.
+Not covered: greyscale, M1 alternatives and the full 640x360 compositing, which need the game. Stills of the capture matrix come from the existing scenarios.
 
 ## Defects it must catch
 

@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/menu/settings"
 )
 
@@ -23,6 +24,7 @@ type Step struct {
 	Apply        ApplyMode // changes how the next Apply behaves, before the ticks run
 	Mark         string
 	Want         map[string]string
+	DangerOnly   bool // hash only the opaque warning pixels of the mark's preview
 }
 
 // ApplyMode simulates the platform write behind Apply.
@@ -38,10 +40,26 @@ const (
 func ApplyIs(m ApplyMode) Step { return Step{Apply: m} }
 
 // Case is one named replayable sequence. Set is "functional" or "capture".
+// Categories and Unavailable set up states the standard fixture never reaches.
 type Case struct {
-	ID    string
-	Set   string
-	Steps []Step
+	ID          string
+	Set         string
+	Steps       []Step
+	Categories  []settings.Category // nil is the standard fixture
+	Unavailable map[string]string   // row ID to the reason shown
+}
+
+// session opens the case's Settings under profile p.
+func (c Case) session(p *settings.Profile) *settings.Session {
+	cats := c.Categories
+	if cats == nil {
+		cats = settings.Fixture()
+	}
+	s := settings.NewSessionWith(settings.NewWith(cats), p)
+	for id, why := range c.Unavailable {
+		s.SetUnavailable(id, why)
+	}
+	return s
 }
 
 // Wait is n neutral ticks, Hold holds b for n ticks, Tap presses b for one tick
@@ -66,6 +84,24 @@ func At(name string, want ...string) Step {
 	m := Mark(name, want...)
 	m.Ticks = 0
 	return m
+}
+
+// DangerOnly makes a mark the isolated warning pass: its preview hash covers
+// only the opaque warning pixels of the composite.
+func DangerOnly(s Step) Step {
+	s.DangerOnly = true
+	return s
+}
+
+// toPhase appends the wait that puts a following Mark on preview phase p. The
+// steps must never pause the preview, and start from a fresh session.
+func toPhase(p int, steps []Step) []Step {
+	n := 2 // the idle tick Run opens with, and the Mark's own tick
+	for _, s := range steps {
+		n += s.Ticks
+	}
+	wait := ((p-n)%settings.PreviewLoop + settings.PreviewLoop) % settings.PreviewLoop
+	return append(steps, Wait(wait))
 }
 
 func seq(parts ...any) []Step {
@@ -126,6 +162,7 @@ func Facts(s *settings.Session) map[string]string {
 		"still":    btoa(s.M.Still()),
 		"pending":  itoa(int(s.Pending())),
 		"manual":   btoa(s.M.ManualPause),
+		"phase":    itoa(s.Preview().Phase),
 	}
 	for _, c := range s.M.Categories() {
 		f["dirty:"+c.ID] = btoa(s.M.DirtyCategory(c.ID))
@@ -135,6 +172,20 @@ func Facts(s *settings.Session) map[string]string {
 		}
 	}
 	return f
+}
+
+// addFrameFacts adds what only the layout shows: the list offset, the empty
+// plate, the Adjust prompt, and the focused card's label lines and reason.
+func addFrameFacts(f map[string]string, fr *menu.SettingsFrame) {
+	f["offset"] = itoa(fr.Scroll.Offset)
+	f["empty"] = btoa(fr.Empty && len(fr.EmptyText) > 0)
+	f["adjust"] = btoa(fr.Dialog == nil && len(fr.Footer) > 1 && fr.Footer[1].Enabled)
+	for _, c := range fr.Cards {
+		if c.ID == f["focus"] {
+			f["labellines"] = itoa(len(c.Labels))
+			f["unavailable"] = btoa(c.Unavailable && len(c.Reason) > 0)
+		}
+	}
 }
 
 func btoa(b bool) string {
