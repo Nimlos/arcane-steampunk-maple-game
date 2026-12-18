@@ -19,9 +19,19 @@ const (
 
 // Physical button bits in a Sample, in the full report's layout.
 const (
-	ButtonBottom = 1 << 2 // bottom face button
-	ButtonRight  = 1 << 3 // right face button
-	ButtonMinus  = 1 << 8 // minus
+	ButtonLeftFace = 1 << 0
+	ButtonTop      = 1 << 1
+	ButtonR        = 1 << 6
+	ButtonZR       = 1 << 7
+	ButtonPlus     = 1 << 9
+	ButtonDown     = 1 << 16
+	ButtonUp       = 1 << 17
+	ButtonEast     = 1 << 18
+	ButtonWest     = 1 << 19
+	ButtonL        = 1 << 22
+	ButtonBottom   = 1 << 2 // bottom face button
+	ButtonRight    = 1 << 3 // right face button
+	ButtonMinus    = 1 << 8 // minus
 )
 
 // Matches reports whether a HID device is the Lic Pro Controller: exact
