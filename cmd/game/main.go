@@ -46,6 +46,9 @@
 // 4 opens the Meridian Gateway scene study, an isolated view that pans a
 // layered scene with parallax. See scenestudy.go.
 //
+// 6 opens the Settings combat preview study, an isolated view of the
+// preview's compositor. See previewscreen.go.
+//
 // Tab or Back opens the menu study. While open, LB and RB move between
 // tabs and the current room stays paused.
 package main
@@ -172,6 +175,7 @@ type game struct {
 	gamepadIDs []ebiten.GamepadID
 	study      studyScreen
 	proof      proofScreen
+	preview    previewScreen
 	look       *traveller
 }
 
@@ -181,6 +185,9 @@ func (g *game) Update() error {
 	// including opening and closing, before checking for room switches.
 	c, play := g.gate.Route(readCommand(g.gamepadIDs), readMenu(g.gamepadIDs))
 	if !play {
+		return nil
+	}
+	if g.preview.update() {
 		return nil
 	}
 	if g.study.update(c.Move) {
@@ -258,6 +265,10 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 func (g *game) Draw(screen *ebiten.Image) {
 	if g.gate.Menu.Open {
 		drawMenu(screen, g.gate.Menu)
+		return
+	}
+	if g.preview.open {
+		g.preview.draw(screen)
 		return
 	}
 	if g.study.open {
