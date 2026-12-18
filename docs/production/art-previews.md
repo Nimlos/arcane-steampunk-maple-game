@@ -1,0 +1,114 @@
+# Private Art Studio previews
+
+Open the desktop's review desk in a browser on the tailnet. The desktop
+setup below uses `http://<desktop-name>:8765/`. Bookmark it once.
+
+**Needs your review** holds the latest version of each explicit request.
+**With the artists** shows work in progress, director checks and requested
+changes. Search by title, artist, question, issue number or revision across
+all collections. **Library** has reference material and completed work.
+**History** retains previous versions. Use Refresh after a handoff.
+
+Open a card, then its full preview in another tab. Compare earlier versions
+from the same card. Select a response, add frame or camera details, and
+copy the draft into the artist session. Reloading discards drafts. The site
+is read-only. Only the owner can approve a specific revision in session.
+The index reflects local publications and stage updates. Check the
+[studio board](art-studio.md) for official issue status and blockers.
+
+## Publish from the artist session
+
+From the trusted worktree root on the desktop, run `tools/art/review`. It
+uses the main checkout's Python environment. The desktop user owns the
+shared export outside Git. Only publish project-owned material that is
+safe to show on the tailnet. Never serve a checkout or factory jobs folder.
+HTML runs code in the browser. Inspect it first and use a self-contained
+export with embedded assets. Factory workers and read-only refiners do
+not publish. The supervising studio session handles those handoffs.
+
+For a new review, pick a stable, distinctive slug. Search first so you
+reuse the correct entry. Give independent decisions separate slugs.
+Include the studio issue when one exists. Give the artist's role or name
+and one specific question. Use the existing scene or assembly exporter
+for interactive work. Example commands follow.
+
+```sh
+tools/art/review publish willow-crossing /tmp/scene.html --cover /tmp/scene.png \
+  --issue 163 --title "Willow crossing" --kind Scene --artist "Scene compositor" \
+  --stage director --ask "At X 640, does the current stay behind the willow as you pan?"
+
+tools/art/review publish koi-flight docs/art/studies/aether-koi/koi.png --strip \
+  --title "Koi flight" --kind Motion --artist "Character artist" \
+  --stage owner --ask "Does the tail settle before the loop repeats?"
+```
+
+- For a still, pass the PNG directly and omit `--strip`. For a timed
+  Pixelaite strip, `--strip` reads trusted Lua and builds a single-item
+  player. For HTML, supply a matching PNG cover. Use `--tab inventory`
+  to select a screen in an assembly that supports URL fragments.
+- Publish with `working`, `director`, `owner` or `library`. Reserve `owner` for
+  work ready for the owner's decision. When working under a director, hand
+  off pieces for director review and publish one complete owner assembly.
+- Open the printed link. Check the actual preview at native scale, its
+  controls and the question. Send the revision link and question privately
+  in the session. Keep public issue stills and existing approval records
+  separate. Never post a private URL or local machine details to GitHub.
+- Repeat with the same slug and issue for a revision. The publisher keeps
+  older links and deduplicates identical submissions. A retry preserves the
+  stage. Use the exact ID printed after the hash to change a stage, e.g.
+  `tools/art/review stage willow-crossing.1 owner`. Superseded IDs fail.
+- After an explicit decision, confirm the revision, tab and SHA-256 against
+  the owner's feedback. Update the local stage to `changes`, `rejected` or
+  `approved` as appropriate. Record the decision under the existing
+  [delivery workflow](art-studio.md). The base commit identifies the
+  worktree starting point. The digest identifies the exported bytes,
+  including uncommitted changes. Verify actual inputs separately at delivery.
+  No command changes GitHub, the art lock, factory admission or release.
+
+If publication fails, report the error and keep the last working link.
+When a sandbox blocks the shared directory, request access for the specific
+publisher command. Do not silently substitute a stale preview.
+
+## Install on the Linux desktop
+
+The supplied user service serves the index, manifest and content-addressed
+HTML and PNG files. It defaults to loopback. For direct private access,
+the following configuration binds to the Tailscale IPv4 address and
+Linux `tailscale0` interface. Use the desktop's actual MagicDNS name.
+Restrict tailnet access to intended reviewers. Anyone allowed to reach
+this port can view all published versions. The browser sees HTTP over
+the encrypted Tailscale connection. See [Tailscale HTTPS](https://tailscale.com/docs/how-to/set-up-https-certificates)
+for browser limitations. No public Funnel or administrator access is needed.
+
+```sh
+set -eu
+state="$HOME/.local/share/arcane-art"
+install -d -m 700 "$state"
+mkdir -p "$HOME/.config/systemd/user"
+install -m 600 tools/art/review_server.py "$state/review_server.py"
+install -m 644 tools/art/arcane-art.service "$HOME/.config/systemd/user/"
+ip="$(tailscale ip -4)"
+printf 'ART_BIND=%s\n' "$ip" > "$state/listener"
+host="$(tailscale status --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].split(".")[0])')"
+printf 'http://%s:8765/\n' "$host" > "$state/url"
+tools/art/review index
+systemctl --user daemon-reload
+systemctl --user enable --now arcane-art.service
+systemctl --user restart arcane-art.service
+curl -fsS "http://$ip:8765/reviews.json" >/dev/null
+tools/art/review library
+```
+
+Run `tools/art/review library` from trusted main to refresh the searchable
+asset collection. It executes gallery Lua. It adds or revises assets and
+preserves historical previews. Publish assembled scenes and interactive
+studies individually with their own review context. Run
+`tools/art/review index` to refresh only the front end. Back up the entire
+state directory together to preserve revision links.
+
+The service runs while the desktop user manager is active. Check
+`systemctl --user status arcane-art.service` after reboot or sign-in.
+If the Tailscale IP changes, update the listener and restart the service.
+For a laptop with conflicting DNS, use the desktop's Tailscale IPv4 address.
+To stop serving without deleting reviews, run
+`systemctl --user disable --now arcane-art.service`.

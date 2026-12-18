@@ -67,5 +67,6 @@ PM process. If interrupted after a move, inspect live status before continuing.
 Do not reset running jobs or file duplicate cards.
 
 After assembly, use the saved layout and the approved references to review
-the scene with the owner. Check motion and camera extremes in `arcane_art`.
+the scene with the owner. Check motion and camera extremes on the
+[review desk](../../production/art-previews.md).
 Keep integration blocked until the owner accepts the scene.

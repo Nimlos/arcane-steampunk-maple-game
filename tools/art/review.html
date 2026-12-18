@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Review desk · Arcane Art Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#11151e;--ink:#f7ecd9;--soft:#b6bccb;--panel:#1b2130;--line:#343c4c;--gold:#ffce85;--mint:#84ddc8}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);background:#161b26}
+.wrap{max-width:1392px;margin:auto;padding:0 clamp(16px,5vw,80px)}
+header .wrap,.line,nav,.tools,.actions,.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap,.line{justify-content:space-between}
+header .wrap{padding-block:18px}.brand{display:flex;align-items:center;gap:13px;font:24px Georgia,serif}
+.brand small{display:block;color:var(--gold);font:600 10px system-ui;letter-spacing:2px;margin-bottom:1px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea,.btn{font:inherit;color:inherit;background:#1a2130;border:1px solid #485263;border-radius:6px;padding:9px 14px;max-width:100%}
+button,select,.btn{cursor:pointer}button:hover,select:hover,.btn:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+nav{gap:4px}nav button{background:none;border-color:transparent;font-size:14px;color:var(--soft)}
+nav button[aria-pressed=true]{color:var(--gold);background:#32303a}
+.count{font-size:12px;font-variant-numeric:tabular-nums;margin-left:6px}
+.tools{margin:30px 0 22px;gap:10px}
+input[type=search]{flex:1 1 270px;background:#0f121a;padding-left:16px}
+input::placeholder,textarea::placeholder{color:#a7afc0}
+h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(27px,3vw,37px)/1.15 Georgia,serif}
+h2{font-size:25px}h3{font-size:18px;font-weight:580}
+section{margin-bottom:30px}.line{margin:0 0 15px}
+.meta,footer,small,.muted,time{color:var(--soft);font-size:13px}
+.meta{gap:7px 12px}.meta strong,.quiet{color:var(--gold)}
+.quiet{padding:0;border:0;background:none;font-size:14px}.quiet:hover{text-decoration:underline}
+.empty{padding:18px 22px;background:#17232a;border-left:3px solid var(--mint);color:#c7e9df;border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(252px,100%),1fr));gap:22px 18px}
+.card,.feature,.proof{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card:hover,.feature:hover{border-color:#b19873}
+.art{display:block;aspect-ratio:16/9;width:100%;object-fit:contain;image-rendering:pixelated;background-color:#10121c;background-image:repeating-conic-gradient(#191e2a 0 25%,#151a24 0 50%);background-size:22px 22px}
+.info{padding:15px;display:grid;align-content:center;gap:8px;overflow-wrap:anywhere}
+.card{display:flex;flex-direction:column}
+.card h3{line-height:1.3}.card .info{gap:7px}
+.feature{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;margin-bottom:15px}
+.feature .info{padding:clamp(18px,2.4vw,36px);gap:14px}
+.feature h3{font:normal clamp(24px,2.4vw,36px)/1.12 Georgia,serif}
+.feature p{max-width:54ch}
+.badge{color:var(--mint);font-size:11px;font-weight:650;letter-spacing:1.35px;text-transform:uppercase}
+.owner,.changes{color:var(--gold)}.rejected{color:#ffb6a4}
+.btn{display:inline-block;width:fit-content;font-weight:600;font-size:14px}
+.primary{color:#201910;background:var(--gold);border-color:var(--gold)}.primary:hover,.feature:hover .primary{background:#ffdeaa}
+footer{padding:20px 0 38px;border-top:1px solid var(--line)}
+dialog{background:var(--base);color:inherit;border:1px solid #53586a;width:min(1140px,96vw);max-height:93dvh;padding:24px;border-radius:12px}
+dialog::backdrop{background:#060911cf}
+#content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(295px,1fr);gap:24px;align-items:start}
+#content .info{padding:0;gap:14px}#content .art{max-height:52vh}
+#content h2{font-size:31px}.actions{margin-top:12px}
+#versions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#versions a{border-bottom:1px solid var(--line);font-size:14px;padding:4px}
+#versions [aria-current=true]{border-color:var(--gold);color:var(--gold)}
+label{display:block;font-weight:550;margin-bottom:6px}
+textarea{width:100%;resize:vertical;font-size:14px;min-height:84px;display:block;margin:10px 0}
+#manual{min-height:115px}#manual[hidden],[hidden]{display:none}
+#message{font-size:14px;color:var(--mint);margin-top:8px}
+#failure{color:#ffbdab}hr{border:none;border-top:1px solid var(--line);width:100%;margin:2px 0}
+@media(max-width:850px){.feature,#content{grid-template-columns:1fr}header .wrap{gap:15px}.tools{margin-top:18px}.feature .info{gap:10px}dialog{padding:16px}}
+@media(max-width:550px){nav button{padding:7px 8px}select,button,input{font-size:16px}.tools select{flex:1 1 40%;min-width:0}input[type=search]{flex-basis:100%}.grid{gap:14px}}
+</style>
+<header><div class="wrap">
+<a class="brand" href="./">
+<svg width="40" height="44" viewBox="0 0 40 44" fill="none" aria-hidden="true">
+<path stroke="#ffce85" stroke-width="2" d="M20 2 37 12v20L20 42 3 32V12zM3 12l17 10 17-10M20 22v20"/>
+<path fill="#84ddc8" d="m20 7 11 6-11 6-11-6z"/><path fill="#d19556" d="m7 18 10 6v12L7 30z"/>
+</svg><span><small>ARCANE STEAMPUNK</small>Art Studio</span></a>
+<nav aria-label="Collections" id="nav"></nav>
+<button id="refresh" title="Check for new previews">↻ Refresh</button>
+</div></header>
+<main class="wrap">
+<div class="tools">
+<input type="search" id="search" placeholder="Search title, artist, issue, or review question" aria-label="Search all previews">
+<select id="stage" aria-label="Filter by stage"></select>
+<select id="kind" aria-label="Filter by artwork type"></select>
+<select id="artist" aria-label="Filter by artist"></select>
+<button id="clear" hidden>Clear</button>
+</div>
+<p role="alert" id="failure"></p>
+<div id="list" aria-live="polite">Loading previews…</div>
+<footer>Private studio previews · Stages reflect artist updates here. Confirm decisions in your session.</footer>
+</main>
+<dialog id="detail" aria-labelledby="title">
+<div class="line"><button class="quiet" id="back">← Back to index</button><button id="link">Copy review link</button></div>
+<div id="content">
+<div><a id="open" class="proof" style="display:block" target="_blank" rel="noopener"><img class="art" id="cover" alt="Open full preview"></a>
+<div class="actions"><a id="launch" target="_blank" rel="noopener" class="btn primary"></a>
+<a id="issue" class="btn" target="_blank" rel="noopener noreferrer"></a></div>
+<div id="versions"></div>
+<div id="compare"></div></div>
+<div class="info"><div id="status" class="badge"></div><h2 id="title"></h2>
+<div class="meta" id="byline"></div><p id="question"></p><small id="identity"></small><hr>
+<div><label for="choice">Session feedback</label>
+<select id="choice"><option>Comment</option><option>Request changes</option><option>Approve</option><option>Reject</option></select>
+<textarea id="notes" placeholder="Which detail, frame or state should the artist look at?" aria-label="Notes"></textarea>
+<button id="copy">Copy feedback</button></div>
+<small>Paste into the artist session to confirm. Drafts stay in this tab until reload.</small>
+</div></div>
+<p role="status" id="message"></p><textarea id="manual" hidden readonly aria-label="Copy manually"></textarea>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function node(tag,text,cls=''){
+  const n=document.createElement(tag); n.className=cls; n.textContent=text; return n;
+}
+const stages={owner:'Needs your review',director:'Director review',working:'In progress',changes:'Changes requested',approved:'Approved',rejected:'Rejected',library:'Library'};
+const groups={desk:'Review desk',library:'Library',history:'History'};
+const filters=['stage','kind','artist'], notes=new Map(), dialog=$('detail');
+let rows=[], current=[], view='desk', selected, loading=false;
+const stamp=r=>new Date(r.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const archived=r=>['library','approved','rejected'].includes(r.stage);
+const label=r=>[r.issue?'#'+r.issue:'',r.artist,'v'+r.version,stamp(r)].filter(Boolean).join(' · ');
+const url=r=>'files/'+r.file+(r.tab?'#'+r.tab:'');
+function reset(){
+  $('search').value='';for(const f of filters)$(f).value='';render();
+}
+function go(name){view=name;reset();window.scrollTo(0,0)}
+function card(r,large){
+  const a=node('a','',large?'feature':'card');a.href='#'+r.id;
+  const img=node('img','','art');img.alt='';img.loading='lazy';img.src='files/'+r.cover;
+  const info=node('div','','info');
+  info.append(node('span',stages[r.stage]+' · '+r.kind,'badge '+r.stage),node('h3',r.title),node('div',label(r),'meta'));
+  if(!archived(r))info.append(node('p',r.question));
+  if(large)info.append(node('span',r.stage==='owner'?'Review artwork →':'Inspect preview →','btn primary'));
+  a.append(img,info);return a;
+}
+function section(title,items,empty='',featured=false,more=false){
+  if(!items.length&&!empty)return;
+  const s=node('section',''),h=node('div','','line');
+  h.append(node(featured?'h1':'h2',title+(more?'':' · '+items.length)));
+  if(more){const b=node('button','View library →','quiet');b.onclick=()=>go('library');h.append(b)}
+  s.append(h);
+  if(!items.length)s.append(node('p',empty,'empty'));
+  const grid=node('div','','grid');
+  items.forEach((r,i)=>{const big=featured&&i===0;(big?s:grid).append(card(r,big))});
+  s.append(grid);$('list').append(s);
+}
+function render(){
+  const q=$('search').value.toLowerCase().trim(), filtered=!!q||filters.some(f=>$(f).value);
+  const library=current.filter(archived), owner=current.filter(r=>r.stage==='owner');
+  const latest=new Set(current), history=rows.filter(r=>!latest.has(r));
+  $('clear').hidden=!filtered;$('list').replaceChildren();$('nav').replaceChildren();
+  for(const [key,name] of Object.entries(groups)){
+    const b=node('button',name);
+    b.append(node('span',({desk:owner,library,history})[key].length,'count'));
+    b.setAttribute('aria-pressed',!filtered&&view===key);b.onclick=()=>go(key);$('nav').append(b);
+  }
+  if(filtered){
+    const hits=rows.filter(r=>filters.every(f=>!$(f).value||$(f).value===r[f])&&
+      q.split(/\s+/).every(word=>[r.id,r.title,r.artist,r.kind,r.question,stages[r.stage],r.issue?'#'+r.issue:'',r.source]
+      .join(' ').toLowerCase().includes(word)));
+    section('Matching previews',hits.filter(r=>latest.has(r)),hits.length?'':'No results. Try an issue number or clear the filters.');
+    section('Previous revisions',hits.filter(r=>!latest.has(r)));
+  }else if(view==='desk'){
+    section('Needs your review',owner,'You’re caught up. New requests from artists will appear here.',true);
+    section('With the artists',current.filter(r=>!archived(r)&&r.stage!=='owner'),'No work in progress.',true);
+    section('Recently added',library.slice(0,4),'',false,true);
+  }else if(view==='library'){
+    section('Art library',library,'No library previews published yet.');
+  }else section('Previous revisions',history,'Earlier versions appear here when an artist publishes a revision.');
+}
+function show(){
+  const id=location.hash.slice(1);
+  selected=rows.find(r=>r.id===id);
+  if(!selected){
+    if(dialog.open)dialog.close();
+    $('failure').textContent=id?'Review unavailable. Refresh to check for a new publication.':'';
+    return;
+  }
+  $('failure').textContent='';
+  const r=selected, versions=rows.filter(v=>v.slug===r.slug);
+  $('title').textContent=r.title;
+  $('byline').textContent=label(r);
+  $('status').textContent=(r===versions[0]?'':'Previous revision · ')+stages[r.stage]+' · '+r.kind;
+  $('question').textContent=r.question;
+  $('cover').src='files/'+r.cover;
+  $('open').href=$('launch').href=url(r);
+  $('launch').textContent=r.file.endsWith('.html')?'Open interactive preview ↗':'Open original PNG ↗';
+  $('issue').hidden=!r.issue;$('issue').textContent='Issue #'+r.issue+' ↗';
+  $('issue').href='https://github.com/Nimlos/arcane-steampunk-maple-game/issues/'+r.issue;
+  $('identity').textContent='Base '+r.source.slice(0,9)+' · SHA-256 '+r.file.slice(0,12)+'…';
+  $('versions').replaceChildren();$('compare').replaceChildren();
+  if(versions.length>1){
+    for(const v of versions){
+      const a=node('a','v'+v.version+(v===versions[0]?' · latest':''));a.href='#'+v.id;
+      a.setAttribute('aria-current',v===r);$('versions').append(a);
+    }
+    const previous=versions[versions.indexOf(r)+1];
+    if(previous){
+      const a=node('a','Open previous preview · v'+previous.version+' ↗','quiet');
+      a.href=url(previous);a.target='_blank';a.rel='noopener';
+      const img=node('img','','art');img.alt='Previous version';img.src='files/'+previous.cover;
+      a.prepend(img);$('compare').append(a);
+    }
+  }
+  [$('choice').value,$('notes').value]=notes.get(id)||['Comment',''];
+  $('message').textContent='';$('manual').hidden=true;
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+}
+async function copy(value){
+  $('manual').hidden=true;
+  try{await navigator.clipboard.writeText(value);$('message').textContent='Copied.'}
+  catch{
+    const field=$('manual');field.hidden=false;field.value=value;field.focus();field.select();
+    let copied=false;
+    try{copied=document.execCommand('copy')}catch{}
+    $('message').textContent=copied?'Copied.':'Press ⌘C or Ctrl+C to copy the selection.';
+    field.hidden=copied;
+  }
+}
+$('copy').onclick=()=>copy([$('choice').value+' · '+selected.title+' · '+selected.id,
+  selected.issue?'#'+selected.issue:'',location.href,'SHA-256 '+selected.file.split('.')[0],
+  $('notes').value.trim()].filter(Boolean).join('\n'));
+$('link').onclick=()=>copy(location.href);
+$('choice').onchange=$('notes').oninput=()=>notes.set(selected.id,[$('choice').value,$('notes').value]);
+$('back').onclick=()=>dialog.close();
+dialog.onclose=()=>{if(selected){history.replaceState(null,'',location.pathname);selected=null}};
+async function refresh(){
+  if(loading)return;
+  loading=true;
+  try{
+    const response=await fetch('reviews.json',{cache:'no-store'});
+    if(!response.ok)throw Error(response.status);
+    rows=(await response.json()).reverse();
+    const seen=new Set();
+    current=rows.filter(r=>!seen.has(r.slug)&&seen.add(r.slug));
+    for(const f of filters){
+      const sel=$(f), old=sel.value;
+      sel.replaceChildren(new Option(({kind:'All types',artist:'All artists',stage:'All stages'})[f],''));
+      const values=f==='stage'?Object.keys(stages):[...new Set(rows.map(r=>r[f]))].sort();
+      for(const value of values)sel.add(new Option(f==='stage'?stages[value]:value,value));
+      sel.value=old;
+    }
+    render();show();
+  }catch{$('failure').textContent='Could not refresh the index. Check your connection and retry.'}
+  finally{loading=false}
+}
+$('search').oninput=render;for(const f of filters)$(f).onchange=render;
+$('clear').onclick=reset;$('refresh').onclick=refresh;
+window.onhashchange=show;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dialog.open)refresh()});
+refresh();
+</script>
+</html>

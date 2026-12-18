@@ -33,3 +33,15 @@ Render using the project's Python environment. In a factory worktree use the mai
 ```
 
 The exporter saves the named layers and `preview.png`. For a scene preview, pass `--background` with the matching 640×360 background composite. Pass `--view X Y` with its camera position when reviewing farther into a map. To verify scale and occlusion, also pass `--player` with a transparent sprite at game scale and `--feet X Y` for its ground contact in world coordinates. Review the route at native size, revise the Lua, and show the preview with links to the source and layer PNGs.
+
+## Share previews with the owner
+
+In an interactive studio session, publish the route with the player in place
+through the [private review desk](../../../docs/production/art-previews.md) with
+`tools/art/review publish`. Include the artist, issue when available and
+one review question. Use `director` for an internal handoff and `owner`
+when ready for the owner's decision. Verify the printed revision link and
+share it privately in the session. Reuse the slug for corrections. After
+explicit feedback, update the exact local revision with `tools/art/review stage`.
+Keep public evidence and formal approvals separate. Factory workers and
+read-only sessions leave publication to the supervising artist.

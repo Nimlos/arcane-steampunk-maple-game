@@ -1,0 +1,15 @@
+[Unit]
+Description=Private Arcane Art Studio previews
+After=network.target
+
+[Service]
+Environment=ART_BIND=127.0.0.1
+EnvironmentFile=-%h/.local/share/arcane-art/listener
+ExecStart=/usr/bin/python3 -I %h/.local/share/arcane-art/review_server.py --bind ${ART_BIND}
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

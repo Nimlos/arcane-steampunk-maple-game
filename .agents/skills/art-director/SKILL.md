@@ -23,7 +23,7 @@ In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and r
 
 For issue-based art direction, put the review images directly in the GitHub
 issue before requesting a decision. A reviewer should be able to decide from
-the issue on a phone. Keep interactive playback in `arcane_art` and include
+the issue on a phone. Share interactive playback privately and include
 representative stills in the issue.
 
 1. In a separate worktree based on the latest `origin/visual-reviews`, add
@@ -90,7 +90,7 @@ second pass if a plan or child cards already exist. Reconcile those first.
    [production planning](../../../docs/art/plans/README.md). Run
    `factory/bin/art-plan INVENTORY --out OUTPUT`. Review the complete output.
    Share the inventory, exact card previews and outstanding decisions with
-   the owner in one review. Offer the offline HTML via SCP. An incomplete
+   the owner in one review. Publish the HTML on the review desk. An incomplete
    plan is a progress report. Resolve held views with the owner and regenerate.
 4. Keep artist briefs in Art Studio. Record owner approval of the assembled
    revision and verify the merged inputs before closing the studio delivery.
@@ -123,3 +123,15 @@ review concepts in the session and save approved references. Use the tracking ep
 for versioned reviews once it exists. For new grounds omit `review` and
 `review_blockers` from the inventory. Give the Producer the generated `epic_checks`
 and child issue IDs. Record the approved scene revision before integration.
+
+## Share previews with the owner
+
+In an interactive studio session, publish the assembled preview for each independent decision
+through the [private review desk](../../../docs/production/art-previews.md) with
+`tools/art/review publish`. Include the artist, issue when available and
+one review question. Use `director` for an internal handoff and `owner`
+when ready for the owner's decision. Verify the printed revision link and
+share it privately in the session. Reuse the slug for corrections. After
+explicit feedback, update the exact local revision with `tools/art/review stage`.
+Keep public evidence and formal approvals separate. Factory workers and
+read-only sessions leave publication to the supervising artist.

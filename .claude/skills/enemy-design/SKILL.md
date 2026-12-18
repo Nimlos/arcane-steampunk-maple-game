@@ -22,3 +22,15 @@ For animation follow `assets/arcane/animation.md`. Compare the Lantern Moth in `
 Compose a 640×360 preview beside the player on the intended floor. Use a shared ground line for scale if the scenery is still open. Check footing, facing, and the encounter's important sightlines. For the pumping-station patrol, check how the enemy's height reads against the space above the pipe and whether the intended landing area stays clear.
 
 Deliver the editable Lua, transparent render, and preview. Identify any visual assumptions that matter to the encounter.
+
+## Share previews with the owner
+
+In an interactive studio session, publish the encounter at gameplay scale and any motion study
+through the [private review desk](../../../docs/production/art-previews.md) with
+`tools/art/review publish`. Include the artist, issue when available and
+one review question. Use `director` for an internal handoff and `owner`
+when ready for the owner's decision. Verify the printed revision link and
+share it privately in the session. Reuse the slug for corrections. After
+explicit feedback, update the exact local revision with `tools/art/review stage`.
+Keep public evidence and formal approvals separate. Factory workers and
+read-only sessions leave publication to the supervising artist.

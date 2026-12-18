@@ -42,9 +42,8 @@ export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
 Open the PNG and review the offline page at 1×. Compare with the registered
 target, toggle overlapping layers and check parallax at the camera extremes.
 When revising an existing layout, keep a before frame for comparison.
-Re-render any saved layout to verify the changes. Share a portable HTML
-preview, findings and any missing assets. For a remote Mac give the actual
-SCP path. The gallery discovers saved scenes via `make -s gallery`.
+Re-render any saved layout to verify the changes. Publish the interactive preview
+and share findings and any missing assets. The gallery discovers saved scenes via `make -s gallery`.
 
 Before production assembly, verify each input against the approved inventory,
 including source path, dimensions, timing and anchor. If an asset is missing or
@@ -53,3 +52,15 @@ in layout studies only. Assemble approved art without painting replacements.
 Compare the saved scene against the original concept at native scale with the
 HUD area reserved. Record layer origins, scroll ratios and timing. Obtain owner
 approval before handing the scene definition and preview to integration.
+
+## Share previews with the owner
+
+In an interactive studio session, publish the interactive scene with its native PNG cover
+through the [private review desk](../../../docs/production/art-previews.md) with
+`tools/art/review publish`. Include the artist, issue when available and
+one review question. Use `director` for an internal handoff and `owner`
+when ready for the owner's decision. Verify the printed revision link and
+share it privately in the session. Reuse the slug for corrections. After
+explicit feedback, update the exact local revision with `tools/art/review stage`.
+Keep public evidence and formal approvals separate. Factory workers and
+read-only sessions leave publication to the supervising artist.

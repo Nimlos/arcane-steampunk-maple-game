@@ -1,0 +1,6 @@
+#!/bin/sh
+# Use the main checkout's environment even in an artist worktree.
+set -eu
+main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
+exec "$main/.venv/bin/python" "$(dirname "$0")/review.py" "$@"
