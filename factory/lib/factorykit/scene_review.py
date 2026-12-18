@@ -95,6 +95,27 @@ def glasswater_edge(root):
             "This check covers only this boundary and confers no scene approval.")
 
 
+def junction_views(data):
+    """Annotate checked cells, including context sheets, using native viewport coordinates."""
+    column = runpy.run_path(str(TOOLS / "glasswater_edge.py"))["column"]
+    # Entry/exit, turnaround and the three disputed positions from round 14.
+    points = {"out": (448, 484, 485, 640), "back": (639, 571, 567, 485, 484)}
+    views = {}
+    for sheet in data["sheets"]:
+        positions = []
+        for name in sheet["cells"]:
+            x = int(name.rsplit("-x", 1)[1].split("-")[0])
+            edge = column(x)
+            position = f"X{x} edge {edge} " + ("in view" if edge < 640 else "outside right")
+            positions.append(position)
+            if x in points.get(sheet["group"], ()):
+                views[name] = position
+        sheet["junction"] = " | root at row 114 in source order: " + ", ".join(positions)
+    if len(views) != sum(map(len, points.values())):
+        raise ValueError("missing Glasswater junction views")
+    return views
+
+
 def stage_glasswater(root, scene):
     """Compare against the trusted delivery independently of the compositor's tree."""
     reference = read(config.REPO / GLASSWATER_REFERENCE)
@@ -370,7 +391,7 @@ def inspect(role, folder, archive, data, identity, target, instructions, launch)
                 label = "CONTEXT ONLY" if sheet in context else f"Sheet {sheet['start']:04}"
                 lines.append(f"{label} | sources in cell order: " + " ".join(sheet["cells"])
                              + " | attachments: " + ", ".join(sheet["files"])
-                             + detail_coverage(sheet, data))
+                             + detail_coverage(sheet, data) + sheet.get("junction", ""))
                 if sheet in batch:
                     lines.extend(sheet.get("wraps", []))
             prompt = (instructions + "\nEnd of reference data. Your entire assignment is the packet below. "
@@ -489,6 +510,10 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
         evidence = glasswater_edge(root)
         instructions += "\n" + evidence
         brief += "\n" + CONTACT_CHECK + "\n" + evidence
+        views = junction_views(data)
+        brief += ("\nRoot columns are native screen positions, not crop positions. The detail "
+                  "crop and tree can enter before the junction. Judge contact only where "
+                  "both pixels are in view. Flag any disagreement with the actual pixels.")
         # The previous sheet is included even at packet boundaries.
         for (before, after), layers in pairs.items():
             sheet = next(s for s in data["sheets"] if after in s["cells"])
@@ -502,11 +527,19 @@ def run(role, folder, archive, root, layout, index, target, instructions, inputs
                          "is silent. Name every listed layer exactly in Motion evidence with "
                          "its transition. Report visible edge contact, dim phases and clipping "
                          "separately. Cite the X640 view and pan evidence.")
+        boundary_frames.extend(root / "captures" / name for name in views)
+        instructions += (
+            "\nAfter the wraps, inspect these native views in order. Resolve conflicting "
+            "packet descriptions against the original pixels and these viewport coordinates. "
+            "Report any remaining mismatch. Partial tree or crop visibility does not imply "
+            "junction visibility.\n" + "\n".join(f"{n} {v}" for n, v in views.items()))
     # Time-dependent gate summaries and temporary workspace paths are not identity inputs.
     checks = next(p for p in inputs if p.name == "checks.md")
     bindings = [manifest, role.model, role.effort, sha(brief.encode()),
                 *[line for line in checks.read_text().splitlines()
                   if line.startswith(("HEAD:", "BASE:", "PATCH-ID:"))]]
+    if slug == "glasswater-station":
+        bindings.append(sha(read(TOOLS / "glasswater_edge.py")))
     for path in [target, root / "internal/hud/hud.go", root / "data/maps/box-expedition.tmj",
                  root / "changes.diff", Path(__file__), Path(__file__).with_name("artist.py"),
                  skill.parent / role.name.split("-")[-1] / "SKILL.md",
