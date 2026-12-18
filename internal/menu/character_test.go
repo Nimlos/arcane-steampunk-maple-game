@@ -49,6 +49,9 @@ func TestCharacterScenario(t *testing.T) {
 	if rowText(pv.Frame, 0) != "Strength 14 (was 12)" {
 		t.Errorf("preview row %q", rowText(pv.Frame, 0))
 	}
+	if CharModalRect.Overlaps(DetailPane) || !CharModalRect.In(ListPane) {
+		t.Errorf("attribute dialog %v covers the effect lines in %v", CharModalRect, DetailPane)
+	}
 	c := s["char-attr-cancelled"]
 	if c.Menu.Modal != nil || rowText(c.Frame, 0) != "Strength 12" || !hasLine(c.Frame, "Points left: 3 of 3") || !hasLine(c.Frame, "Applied") {
 		t.Errorf("cancelled: %q %v", rowText(c.Frame, 0), c.Frame.Detail)
