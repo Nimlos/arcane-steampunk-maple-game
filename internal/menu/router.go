@@ -1,0 +1,149 @@
+package menu
+
+import (
+	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/sim"
+)
+
+// OwnerKind names the one screen or modal that receives device actions.
+type OwnerKind int
+
+// The owners, from the world up to a reconnect hold.
+const (
+	// OwnerGame is the world: the menu is closed.
+	OwnerGame OwnerKind = iota
+	// OwnerTab is a tab's category or list column.
+	OwnerTab
+	// OwnerModal is a tab entry's dialog.
+	OwnerModal
+	// OwnerSettings is the Settings tab, below any dialog.
+	OwnerSettings
+	// OwnerSettingsModal is a Settings dialog, such as the dirty-exit one.
+	OwnerSettingsModal
+	// OwnerReconnect holds every action until the controller is back and
+	// every button is released.
+	OwnerReconnect
+)
+
+// Owner is the contract every screen and modal exposes: who is active, what
+// the prompts say, and where the focus returns when it closes.
+type Owner struct {
+	Kind OwnerKind
+	// Tab is the menu tab, meaningful while the menu is open.
+	Tab int
+	// Return names the control that regains focus when this owner closes,
+	// or "" when nothing is waiting (the world, a tab, a reconnect hold).
+	Return string
+	// Prompts are the footer prompts for the active device.
+	Prompts []settings.Prompt
+}
+
+// Router sends each tick's device actions to exactly one owner. It wraps Gate,
+// so the world is paused while the menu is open, and adds the reconnect hold:
+// after the controller drops out, no action reaches any owner until it is back
+// and every button, stick and key is released.
+type Router struct {
+	*Gate
+	hold    bool
+	profile *settings.Profile
+}
+
+// NewRouter returns a router over a closed menu.
+func NewRouter(m *Menu) *Router { return &Router{Gate: NewGate(m), profile: settings.Controller} }
+
+// Holding reports whether a reconnect hold is in force.
+func (r *Router) Holding() bool { return r.hold }
+
+// neutral reports that nothing is pressed or tilted. The pointer is ignored:
+// a mouse hover is not a held button.
+func neutral(c sim.Command, b Buttons) bool {
+	s := b.SettingsInput
+	tilt := func(v float64) bool { return v >= settings.StickThreshold || v <= -settings.StickThreshold }
+	return c == sim.Command{} && s.Held == 0 && !tilt(s.StickX) && !tilt(s.StickY) &&
+		(Buttons{
+			Toggle: b.Toggle, Up: b.Up, Down: b.Down, Left: b.Left, Right: b.Right,
+			PrevTab: b.PrevTab, NextTab: b.NextTab, Confirm: b.Confirm, Cancel: b.Cancel,
+		}) == Buttons{}
+}
+
+// Route takes one tick's command and buttons and whether the controller is
+// connected. It returns the command for the world and whether the world
+// steps. Nothing but the active owner sees an action, and nothing at all
+// sees one during a reconnect hold.
+func (r *Router) Route(c sim.Command, b Buttons, connected bool) (sim.Command, bool) {
+	if b.Device != nil {
+		r.profile = b.Device
+	}
+	if !connected {
+		r.hold = true
+		if r.Menu.SettingsActive() {
+			r.Menu.Step(Buttons{SettingsInput: settings.Input{Disconnected: true}})
+		}
+		return sim.Command{}, false
+	}
+	if r.hold {
+		if !neutral(c, b) {
+			if r.Menu.SettingsActive() {
+				r.Menu.Step(Buttons{SettingsInput: settings.Input{Disconnected: true}})
+			}
+			return sim.Command{}, false
+		}
+		r.hold = false
+	}
+	return r.Gate.Route(c, b)
+}
+
+// Owner returns the active owner with its prompts for the active device.
+func (r *Router) Owner() Owner {
+	m := r.Menu
+	o := Owner{Tab: m.Tab}
+	g := func(b settings.Buttons) string { return r.profile.Glyph[b] }
+	toggle := "Tab"
+	if r.profile == settings.Controller {
+		toggle = "Back"
+	}
+	pr := func(slot int, glyph, label string, on bool) settings.Prompt {
+		return settings.Prompt{Slot: slot, Glyph: glyph, Label: label, Enabled: on}
+	}
+	on := func(glyph, label string) settings.Prompt { return pr(0, glyph, label, true) }
+	switch {
+	case r.hold:
+		o.Kind = OwnerReconnect
+		o.Prompts = []settings.Prompt{on("", "Reconnect the controller and release every button")}
+	case !m.Open:
+		o.Kind = OwnerGame
+		o.Prompts = []settings.Prompt{on(toggle, "Menu")}
+	case m.SettingsActive():
+		s := m.Settings
+		o.Kind = OwnerSettings
+		if s.Modal().Kind != settings.ModalNone {
+			o.Kind = OwnerSettingsModal
+			o.Return = s.FocusID()
+		}
+		o.Prompts = s.Footer()
+	case m.Modal != nil:
+		o.Kind = OwnerModal
+		o.Return = returnName(m.Modal.Return)
+		o.Prompts = []settings.Prompt{pr(0, g(settings.B), OptionClose, true), pr(1, g(settings.A), "Choose", true)}
+	default:
+		o.Kind = OwnerTab
+		sel := m.Focus == List
+		back := "Close"
+		if sel {
+			back = "Categories"
+		}
+		o.Prompts = []settings.Prompt{
+			pr(0, g(settings.B), back, true),
+			pr(1, g(settings.A), "Select", len(m.Current().Items) > 0),
+			pr(2, g(settings.L)+"/"+g(settings.R), "Tab", true),
+		}
+	}
+	return o
+}
+
+func returnName(f Focus) string {
+	if f.Column == Categories {
+		return "categories"
+	}
+	return "list row " + itoa(f.Row)
+}
