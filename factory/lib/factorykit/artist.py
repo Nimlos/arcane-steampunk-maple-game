@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import art_scratch, config, gitx, scene_review
 from .config import Role
+from .scene_delivery import Delivery, valid_pass
 
 ROLES = {name + suffix: kind for name in ("artist", "compositor")
          for suffix, kind in (("", "implement"), ("-review", "review"), ("-verify", "verify"))}
@@ -350,8 +351,53 @@ def deliver_scene(tree: Path, before: dict, root: Path, path: str, target: Path,
     collect(tree, before, after, "Compose approved scene layers", scene=path)
 
 
+def verdict_word(line: str) -> str | None:
+    words = line.split()
+    return words[0].rstrip(":") if words else None
+
+
+def technical_review(role, tree, root, header, inputs, layout, target, approved, before,
+                     result, timeout, execute):
+    """Two independent text-only scope checks after a registered pixel match."""
+    proof_file = next((p for p in inputs if p.name == "scene-proof.json"), None)
+    if proof_file is None:
+        raise ValueError("missing studio proof")
+    proof = json.loads(scene_review.read(proof_file))
+    scene = json.loads(before[layout])
+    if (proof["pin"] != header["SceneProof"] or proof["slug"] != Path(layout).parent.name
+            or proof["layout"] != scene_review.sha(before[layout])
+            or scene["target"] != target.stem
+            or {layer["image"] for layer in scene["layers"]} != approved
+            or gitx.changed_paths(tree, header["Base"], "HEAD") != [layout]):
+        raise ValueError("studio proof does not match the card or changed files")
+    gallery = proof_file.parent / "frames/gallery.out"
+    slug = proof["slug"]
+    evidence = scene_review.read(gallery / f"scene-{slug}-evidence.md")
+    if scene_review.sha(evidence) != proof["evidence"]:
+        raise ValueError("stale studio evidence")
+    info = json.loads(evidence)
+    write(root, {"timeline.json": json.dumps(info["clips"]).encode(),
+                 "profile.json": json.dumps(info["profile"]).encode()})
+    instructions = (config.SKILLS / "compositor/technical.md").read_text()
+    prompt = [instructions, f"Role: {role.name}. Layout: {layout}. See timeline.json and profile.json.",
+              manifest(tree, header["Base"], root, before)]
+    prompt.extend(f"--- {p.name} ---\n{card_input(p)}" for p in inputs)
+    report = root.parent / "report"
+    env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+    code, stdout, stderr = execute(command(role, root, report, config.REPO),
+                                   "\n".join(prompt), root, dict(env, TMPDIR=str(root.parent)), timeout)
+    if code == 0:
+        text = scene_review.read(report, 1024**2).decode().replace(str(root) + "/", "")
+        lines = text.splitlines()
+        if lines and verdict_word(lines[0]) == "PASS" and not valid_pass(text, proof):
+            text = "NEEDS-HUMAN: invalid studio technical report, check manifest, frame count and findings."
+        result.write_text(text)
+    return code, stdout, stderr
+
+
 def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[Path],
-        result: Path, timeout: float | None, execute) -> tuple[int, str, str]:
+        result: Path, timeout: float | None, execute, *,
+        delivery: Delivery | None = None) -> tuple[int, str, str]:
     """Run one role. Only a successful implementation may publish edits to the worktree."""
     if ROLES.get(role.name) != kind:
         raise ValueError("Codex is restricted to artist and compositor roles")
@@ -394,11 +440,23 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
             if composing:
                 layout = stage_scene(inputs, root, target, kind)
                 approved = scene_inputs(inputs, before)
+                if delivery is not None:
+                    scene = delivery.record["layout"]
+                    if (kind != "implement" or layout != delivery.layout
+                            or scene.get("target") != target.stem
+                            or {layer["image"] for layer in scene["layers"]} != approved):
+                        raise ValueError("card does not match the approved studio layout")
+                    write(root, {layout: delivery.layout_bytes})
+                    prompt.append("The approved studio JSON is already at the required layout path. "
+                                  "Validate it unchanged. Report BLOCKED for any conflict.")
                 runner = shlex.join([str(main / ".venv/bin/python"), str(main / "tools/art/scene.py"),
                                      "--root", str(root), layout])
                 prompt.append(f"Only layout: {layout}. Use <scene> = {runner}. "
                               "Read docs/art/scenes/README.md. Use .tmp/ for local previews.")
                 if kind != "implement":
+                    if "SceneProof" in header:
+                        return technical_review(role, tree, root, header, inputs, layout, target,
+                                                approved, before, result, timeout, execute)
                     scene = json.loads((root / layout).read_bytes())
                     index = (root / f"captures/scene-{Path(layout).parent.name}-motion.md").read_bytes()
                     inspect = shlex.join([str(main / ".venv/bin/python"),
@@ -429,11 +487,13 @@ def run(role: Role, kind: str, tree: Path, header: dict[str, str], inputs: list[
                 code, stdout, stderr = execute(argv, "\n".join(prompt), root, dict(env, TMPDIR=tmp), timeout)
             if code == 0 and report.is_file() and report.stat().st_size <= 1024 * 1024:
                 text = report.read_text().replace(str(root) + "/", "")
-                first = text.partition("\n")[0].split()
-                verdict = first[0].rstrip(":") if first else ""
+                verdict = verdict_word(text.partition("\n")[0])
                 if kind == "implement" and verdict in ("DONE", "BLOCKED"):
                     if composing:
                         if verdict == "DONE":
+                            if (delivery is not None and
+                                    scene_reference(root / layout, 256 * 1024) != delivery.layout_bytes):
+                                raise ValueError("approved studio layout was modified")
                             deliver_scene(tree, before, root, layout, target, approved)
                     else:
                         text = deliver(tree, before, root, verdict, text)

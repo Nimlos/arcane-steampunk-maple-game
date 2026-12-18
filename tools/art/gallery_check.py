@@ -19,6 +19,7 @@ It runs Lua and decodes PNGs from the checkout: the factory runs it only in its 
 import argparse
 import base64
 import hashlib
+import json
 import re
 import sys
 from io import BytesIO
@@ -132,7 +133,7 @@ def _play(pg, strip: Image.Image, w: int, h: int, ms: list[int], start: int, end
     return ""
 
 
-def check_scene(browser, root: Path, out: Path, path: str) -> list[str]:
+def check_scene(browser, root: Path, out: Path, path: str, *, attest=False) -> list[str]:
     """Capture the committed layout with the same renderer as the offline preview."""
     bundle = scene.pack(root, root / path)
     layout = bundle["scene"]
@@ -165,6 +166,12 @@ def check_scene(browser, root: Path, out: Path, path: str) -> list[str]:
                              f"camera {x}, {ms} ms, screenshot {shot.name}")
         index.write_text("\n".join(rows) + "\n")
         sheets = scene_packets.build(out, slug, bundle, index)
+        if attest:
+            from scene_proof import evidence
+            data = evidence(root, out, slug, bundle, rows[0], browser.version)
+            blob = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+            (out / f"scene-{slug}-evidence.md").write_bytes(blob)
+            lines.append(f"PASS {path} evidence sha256 {hashlib.sha256(blob).hexdigest()}")
         lines.append(f"PASS {path} sheets sha256 {sheets}")
         lines.append(f"PASS {path} {len(rows)-1} frames, {index.name} "
                      f"sha256 {hashlib.sha256(index.read_bytes()).hexdigest()}")
@@ -173,7 +180,7 @@ def check_scene(browser, root: Path, out: Path, path: str) -> list[str]:
         tab.close()
 
 
-def run(ctx: ArtContext, out: Path, paths: list[str]) -> list[str]:
+def run(ctx: ArtContext, out: Path, paths: list[str], *, attest=False) -> list[str]:
     """Check paths (default: every study) and return the result lines."""
     from playwright.sync_api import sync_playwright
 
@@ -192,7 +199,7 @@ def run(ctx: ArtContext, out: Path, paths: list[str]) -> list[str]:
         browser = p.chromium.launch(headless=True)
         try:
             for path in layouts:
-                lines += check_scene(browser, ctx.root, out, path)
+                lines += check_scene(browser, ctx.root, out, path, attest=attest)
             if not targets:
                 return lines
             pg = browser.new_page(viewport=VIEWPORT, reduced_motion="no-preference")
@@ -209,13 +216,14 @@ def run(ctx: ArtContext, out: Path, paths: list[str]) -> list[str]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--attest-scene", action="store_true")
     parser.add_argument("--out", required=True, help="folder for gallery.md and screenshots")
     parser.add_argument("paths", nargs="*", help="images to check, relative to the repo root")
     args = parser.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     try:
-        lines = run(ArtContext.from_env(Path.cwd()), out, args.paths)
+        lines = run(ArtContext.from_env(Path.cwd()), out, args.paths, attest=args.attest_scene)
     except ImportError as error:
         lines = [f"FAIL gallery: Playwright is missing ({error}): run "
                  "`.venv/bin/pip install -r tools/art/requirements.txt`"]

@@ -34,7 +34,7 @@ class ArtistTest(unittest.TestCase):
         self.issue = self.card / "issue.md"
         self.issue.write_text("Make a hat")
 
-    def launch(self, name, draw, verdict, code=0, extra=()):
+    def launch(self, name, draw, verdict, code=0, extra=(), *, delivery=None):
         role = config.role(config.load(), name)
         self.assertEqual(role.runtime, "codex")
         kind = artist.ROLES[name]
@@ -66,7 +66,7 @@ class ArtistTest(unittest.TestCase):
                 mock.patch.object(workers, "_run", side_effect=execute), \
                 mock.patch.dict(os.environ, {"GH_TOKEN": "private"}):
             return workers.run_worker(role, kind, self.tree, self.card, {"Base": "origin/main"},
-                                      [self.issue, *extra], self.card / f"{kind}.md")
+                                      [self.issue, *extra], self.card / f"{kind}.md", delivery=delivery)
 
     def scene_fixture(self):
         blob = b"\x89PNG\r\n\x1a\nfixture"
@@ -86,6 +86,75 @@ class ArtistTest(unittest.TestCase):
 
     def assemble(self, root):
         artist.write(root, {self.layout: json.dumps(self.definition).encode()})
+
+    def test_pinned_layout_is_staged_without_inline_json_and_delivered_unchanged(self):
+        self.scene_fixture()
+        raw = json.dumps(self.definition, indent=2).encode() + b"\n"
+        delivery = artist.Delivery("port", "a" * 64, {"layout": self.definition}, "approved", raw)
+        def inspect(root):
+            self.assertIn("Validate it unchanged", self.prompt)
+            self.assertNotIn('"layers"', self.prompt)
+            self.assertEqual((root / self.layout).read_bytes(), raw)
+        def change(root):
+            inspect(root)
+            self.assemble(root)  # even reformatting the approved file is unnecessary
+        self.assertEqual(self.launch("compositor", change, "DONE", delivery=delivery).verdict, "BLOCKED")
+        self.assertFalse((self.tree / self.layout).exists())
+        self.assertEqual(self.launch("compositor", inspect, "DONE", delivery=delivery).verdict, "DONE")
+        self.assertEqual((self.tree / self.layout).read_bytes(), raw)
+        self.issue.write_text(self.issue.read_text().replace("Scene: port", "Scene: other"))
+        result = self.launch("compositor", lambda _: self.fail(), "DONE", delivery=delivery)
+        self.assertEqual(result.verdict, "BLOCKED")
+
+    def test_matched_scene_technical_roles_only_receive_their_own_text_prompt(self):
+        self.scene_fixture()
+        base = gitx.head(self.tree)
+        self.assertEqual(self.launch("compositor", self.assemble, "DONE").verdict, "DONE")
+        checks = self.card / "checks.md"
+        checks.write_text("GATE: PASS")
+        sha = lambda blob: hashlib.sha256(blob).hexdigest()
+        pin = sha(b"studio")
+        layout = sha((self.tree / self.layout).read_bytes())
+        shot = "scene-port-x0-t0.png"
+        index = f"{layout}\n{sha(b'frame')} {shot}\n".encode()
+        evidence = json.dumps(dict(clips={}, profile=dict(hud="none"))).encode()
+        artist.write(self.card, {"frames/gallery.out/" + shot: b"frame",
+                                 "frames/gallery.out/scene-port-motion.md": index,
+                                 "frames/gallery.out/scene-port-evidence.md": evidence,
+                                 "frames/capture.md": (f"CAPTURE: PASS\nPASS gallery {self.layout} "
+                                     f"1 frames, scene-port-motion.md sha256 {sha(index)}\n").encode()})
+        proof = self.card / "scene-proof.json"
+        proof.write_text(json.dumps(dict(pin=pin, slug="port", frames=1, layout=layout,
+                                         evidence=sha(evidence))))
+
+        def run(kind, verdict, digest=pin):
+            def execute(argv, prompt, root, env, timeout):
+                self.assertNotIn("--image", argv)
+                self.assertIn(f"Role: compositor-{kind}", prompt)
+                self.assertTrue((root / "timeline.json").is_file())
+                self.assertFalse((root / "review.md").exists())
+                Path(argv[argv.index("--output-last-message") + 1]).write_text(verdict)
+                return 0, "", ""
+
+            with mock.patch.object(config, "REPO", self.main), \
+                    mock.patch.object(artist.shutil, "which", return_value=sys.executable), \
+                    mock.patch.object(workers, "_run", side_effect=execute):
+                role = config.role(config.load(), "compositor-" + kind)
+                result = workers.run_worker(role, kind, self.tree, self.card,
+                    {"Base": base, "SceneProof": digest}, [self.issue, checks, proof],
+                    self.card / f"{kind}.md")
+                return result.verdict
+        for kind in ("review", "verify"):
+            valid = f"PASS\nManifest SHA-256: {pin}\nFrame count: 1\nFindings: Hat at x=1."
+            self.assertEqual(run(kind, valid), "PASS")
+            for bad in ("PASS", "  PASS", "  PASS\nwrong pin", "  " + valid,
+                        valid.replace("PASS", "PASS:"), valid.replace(pin, "0" * 64),
+                        valid.replace("count: 1", "count: 99"), valid + "\nFrame count: 2",
+                        valid + "\nManifest SHA-256: " + pin, valid.split("Hat")[0],
+                        f"PASS\n{pin}, 99 frames, 1 layer"):
+                with self.subTest(role=kind, report=bad):
+                    self.assertEqual(run(kind, bad), "NEEDS-HUMAN")
+            self.assertEqual(run(kind, "PASS", "other"), "NEEDS-HUMAN")
 
     def test_compositor_handoff_and_independent_capture_review(self):
         self.scene_fixture()

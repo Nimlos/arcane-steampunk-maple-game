@@ -868,6 +868,21 @@ class RunTest(unittest.TestCase):
         deps.step("Reviewing", 2)
         self.assertEqual(self.gh.steps, [("PVTI_12", "Reviewing", 2)])
 
+    def test_registered_compositor_gets_trusted_layout_only_for_implementation(self):
+        card = self.pick_up()
+        with mock.patch.object(loop.scene_delivery, "for_card") as registered:
+            deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
+        with mock.patch.object(loop.workers, "run_worker") as worker:
+            for kind in ("implement", "review", "verify"):
+                role = "compositor" if kind == "implement" else f"compositor-{kind}"
+                deps.work(role, kind, 1, [self.folder / "issue.md"], self.folder / f"{kind}.md")
+                delivery = worker.call_args.kwargs["delivery"]
+                if kind == "implement":
+                    self.assertIs(delivery, registered.return_value)
+                else:
+                    self.assertIsNone(delivery)
+                    self.assertIs(worker.call_args.args[4]["SceneProof"], registered.return_value.pin)
+
     def test_gate_dep_fetches_before_judging(self):
         card = self.pick_up()
         deps = loop.make_deps(self.gh, CFG, card, card.worktree, "PVTI_12")
