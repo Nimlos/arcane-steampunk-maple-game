@@ -565,6 +565,9 @@ func TestPipeScenarioFrames(t *testing.T) {
 			first = shots
 		} else {
 			for snap, s := range shots {
+				if _, ok := first[snap]; !ok {
+					continue // a snapshot only one size takes, such as the cabinet frames
+				}
 				if !reflect.DeepEqual(s.Frame, first[snap].Frame) || s.Tick != first[snap].Tick {
 					t.Errorf("%s %s: differs from the other sizes", name, snap)
 				}
