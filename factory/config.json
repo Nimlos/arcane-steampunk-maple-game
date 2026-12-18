@@ -11,6 +11,11 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "226": {
+      "role": "coder",
+      "brief": "b538d91f3ddd00a3792ed5069e1ea27d40434d41a7c428ad668000bff6bfdc57",
+      "delivery": "first-crossing-motion"
+    },
     "119": {
       "hold": "Settings integration awaits #205 and the owner review path"
     },
@@ -66,6 +71,22 @@
     }
   },
   "art_deliveries": {
+    "first-crossing-motion": {
+      "approval": "First Crossing approved motion #97\u2013101 at 6ddbb76, shared Lua helpers #108 b114a37, identical PNGs",
+      "files": {
+        "assets/arcane/motion.lua": "4db0ca823c1fb80eafd519032eaa279e4671637d9eee81018fe02b8b1da2b54b",
+        "assets/arcane/pose.lua": "3f4fdbf8439de76353b2369d6c58bf8bde05c5b63241bac67cb69a4a99667417",
+        "assets/palette.lua": "2520e4f1ccfb0a4dac94e2806a18ff043a865598f35b05abff626471d864cb3a",
+        "docs/art/studies/first-crossing-motion/INTEGRATION.md": "63acbdc2cceb49b0b39a7328c0b5de8fc9e2d6d1e4af6c297b1bc404c13e3422",
+        "docs/art/studies/first-crossing-motion/README.md": "cfbac3cad4aecf5ac828acd33617ca58068d39d84fecb18e6bdf06fc6163d7ba",
+        "docs/art/studies/first-crossing-motion/heavy-aether.lua": "39261bcaeb88cc79d92b3d2943beadd2471528b408651863a8303602552dad0d",
+        "docs/art/studies/first-crossing-motion/heavy-aether.png": "2b139c5051aae9da290e171eae9859af7582c96fa8a6bba5a74af07d0a187a11",
+        "docs/art/studies/first-crossing-motion/palm-wave.lua": "95f54356c6737eaf38601bbf32d2ebd024d752b2d218e87415e37e92f6c99940",
+        "docs/art/studies/first-crossing-motion/palm-wave.png": "de726fcf2c62e9490e8929cdb3cff4a26b2f3cd33ddd1997872e6d637f158051",
+        "docs/art/studies/first-crossing-motion/traveller.lua": "405d3f82840fc3c048c2eeec35f36d3cf564b9034c0ca08102c582e3527373a9",
+        "docs/art/studies/first-crossing-motion/traveller.png": "be823ca687d4ca325d3c6ff1f703a04bc20841f36d5f5855a9fd6aae2d01adeb"
+      }
+    },
     "settings-01": {
       "approval": "PR #212, b71247c, docs/production/settings/art-review-2.md",
       "files": {
