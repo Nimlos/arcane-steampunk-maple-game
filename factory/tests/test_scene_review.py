@@ -10,6 +10,46 @@ from factorykit import config, scene_review as review  # noqa: E402
 
 
 class ReviewTest(unittest.TestCase):
+    def test_packet_coverage_binds_turnaround_and_capture_bytes(self):
+        captures = self.root / "captures"
+        captures.mkdir()
+        sheets, lines, rows = [], [], ["layout"]
+        for i, group in enumerate(("out", "back")):
+            name = f"scene-test-{group}-x1-t{i}.png"
+            blob = group.encode()
+            (captures / name).write_bytes(blob)
+            rows.append(f"{review.sha(blob)} {name}")
+            files = {f"{group}-{mode}": group for mode in ("raw", "hud", "detail")}
+            sheet = dict(group=group, cells=[name], files=files, start=i)
+            sheets.append(sheet)
+            lines.append(f"INSPECTED\n{review.citation(sheet)} | Motion: smooth pan "
+                         "| Contact: feet planted | HUD: bar visible")
+        index = "\n".join(rows).encode()
+        findings = "\n".join(lines)
+
+        def audit(text=findings):
+            return review.coverage(self.root, self.root, {"sheets": sheets}, index, text)
+
+        review.atomic(self.root / "delivery-0001.json",
+                      dict(key="0000-0001", images=sheets[0]["files"]))
+        second = self.root / "delivery-0002.json"
+        with self.assertRaisesRegex(ValueError, "incomplete packet"):
+            audit(lines[0])
+        with self.assertRaisesRegex(ValueError, "invalid findings"):
+            audit("\n".join(reversed(lines)))
+        for missing in ("out-hud", "back-raw", "back-detail", None):
+            images = sheets[0]["files"] | sheets[1]["files"]
+            images.pop(missing, None)
+            review.atomic(second, dict(key="0001-0002", images=images))
+            if missing:
+                with self.assertRaisesRegex(ValueError, "delivery or context"):
+                    audit()
+        self.assertIn("1 cross-packet", audit())
+        self.assertIn("out-x1-t0.png -> scene-test-back-x1-t1.png", audit())
+        (captures / name).write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "differs from index"):
+            audit()
+
     def test_glasswater_edge_requires_complete_matching_sequence(self):
         with patch.object(review.subprocess, "run") as run:
             result = run.return_value
