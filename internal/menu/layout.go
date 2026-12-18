@@ -382,7 +382,9 @@ func Layout(m *Menu) Frame {
 	// The dialog, over everything, with the focus on its option.
 	if modal {
 		d := m.Modal
-		pane(ModalRect)
+		mr := ModalRect
+		mr.Max.Y = max(mr.Max.Y, mr.Min.Y+44+len(d.Options)*RowH)
+		pane(mr)
 		text(Fit(d.Title, ModalChars), ModalRect.Min.X+headX, ModalRect.Min.Y+8, RoleText)
 		fill(image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+28, ModalRect.Max.X-8, ModalRect.Min.Y+29), RoleEdge)
 		for i, o := range d.Options {

@@ -9,7 +9,10 @@
 // nothing pressed in the menu reaches gameplay.
 package menu
 
-import "arcanesteampunk/internal/menu/settings"
+import (
+	"arcanesteampunk/internal/character"
+	"arcanesteampunk/internal/menu/settings"
+)
 
 // Buttons is one tick of the menu's buttons, each down or up. The menu acts
 // when a button goes down; Up and Down also repeat while held.
@@ -81,7 +84,9 @@ const (
 
 // Menu is the menu's state.
 type Menu struct {
-	Settings   *settings.Session
+	Settings *settings.Session
+	// Sheet is the Character tab's equipment and attribute draft.
+	Sheet      *character.Sheet
 	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
@@ -106,10 +111,11 @@ type Menu struct {
 // New returns a closed menu over tabs, on the first tab with every list at
 // its top.
 func New(tabs []Tab) *Menu {
-	m := &Menu{Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
+	m := &Menu{Sheet: character.New(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
 	for i, t := range tabs {
 		m.places[i] = make([]Place, len(t.Categories))
 	}
+	m.refreshCharacter()
 	return m
 }
 
@@ -268,6 +274,9 @@ func (m *Menu) openModal() {
 	if it == nil {
 		return
 	}
+	if m.openCharacter() {
+		return
+	}
 	mark := OptionMark
 	if it.Marked {
 		mark = OptionUnmark
@@ -280,6 +289,17 @@ func (m *Menu) openModal() {
 // that opened the dialog.
 func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 	d := m.Modal
+	if m.charModal() {
+		if !cancel && !confirm {
+			d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
+			return
+		}
+		if confirm && m.stepCharacterModal() {
+			return
+		}
+		m.closeModal()
+		return
+	}
 	switch {
 	case cancel:
 	case confirm:
@@ -292,6 +312,13 @@ func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 		d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
 		return
 	}
+	m.closeModal()
+}
+
+// closeModal closes the dialog and returns the focus to the control that
+// opened it.
+func (m *Menu) closeModal() {
+	d := m.Modal
 	m.Focus = d.Return.Column
 	if d.Return.Column == List {
 		p := m.place()

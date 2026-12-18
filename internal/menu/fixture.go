@@ -3,6 +3,7 @@ package menu
 import (
 	"fmt"
 
+	"arcanesteampunk/internal/character"
 	"arcanesteampunk/internal/uiparts"
 )
 
@@ -75,13 +76,9 @@ func Fixture() []Tab {
 
 	return []Tab{
 		{Name: TabNames[0], Categories: []Category{
-			{Name: "Equipment", Items: items(
-				"Head: Riveted Goggles", "Chest: Canvas Coat", "Gloves: Oiled Mitts",
-				"Pants: Patched Trousers", "Boots: Hobnail Boots", "Main hand: Pipe Wrench",
-				"Cape: (empty)", "Necklace: (empty)", "Trinket: Pocket Gauge",
-				"Ring 1: (empty)", "Ring 2: (empty)", "Off hand: Lantern")},
-			{Name: "Attributes", Items: items("Strength", "Dexterity", "Intelligence", "Vitality", "Luck")},
-			{Name: "Effects"},
+			{Name: "Equipment", Items: EquipmentItems(character.New())},
+			{Name: "Attributes", Items: AttributeItems(character.New())},
+			{Name: "Effects", Items: EffectItems(character.New())},
 			{Name: "Meters", Items: items("HP and MP frames"), Meters: []Meter{
 				{uiparts.HP, 0, 120}, {uiparts.HP, 60, 120}, {uiparts.HP, 120, 120},
 				{uiparts.MP, 0, 80}, {uiparts.MP, 40, 80}, {uiparts.MP, 80, 80},
