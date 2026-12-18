@@ -1,6 +1,6 @@
 {
   "card": 77,
-  "criterion": "Replay fixed inputs on the shipped map. Defeat ordinary monsters in the yard with the basic attack alone and reach level 1 without fighting the tough monster or using debug removal. Card 226: after level 1 the traveller view (V key) learns Heavy Strike and plays the charge overlay on poses 1-6 in heavy-charge-start, heavy-charge-mid and heavy-charge-end, the contact tick in heavy-contact (the burst appears only if the swing confirmed a hit) and heavy-recovery with the overlay cleared; jump-anticipation-right-1, jump-anticipation-right-2 and jump-anticipation-left show the StartJump poses with the traveller already rising, facing each way, all at 640x360.",
+  "criterion": "Replay fixed inputs on the shipped map. Defeat ordinary monsters in the yard with the basic attack alone and reach level 1 without fighting the tough monster or using debug removal. Card 226: after level 1 the traveller view (V key) learns Heavy Strike and plays the charge overlay on poses 1-6 in heavy-charge-start, heavy-charge-mid and heavy-charge-end, the contact tick of a miss in heavy-contact (no burst) and heavy-recovery with the overlay cleared; jump-anticipation-right-1, jump-anticipation-right-2 and jump-anticipation-left show the StartJump poses with the traveller already rising, facing each way, all at 640x360.",
   "screen": [
     640,
     360
@@ -140,6 +140,9 @@
     },
     {
       "advance": 1
+    },
+    {
+      "advance": 60
     },
     {
       "press": "key:L"
