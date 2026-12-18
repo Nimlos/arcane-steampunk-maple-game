@@ -37,7 +37,11 @@ func TestYardTrainingReachesLevel1(t *testing.T) {
 	w := sim.New(tu, m)
 	at := map[int]sim.Progress{0: w.Progress}
 	levelTick := 0
-	for tick, c := range s.Commands {
+	// The scenario goes on after "after-level-1" with the traveller view's
+	// Heavy Strike and jump anticipation snapshots (card 226). The training
+	// ends there.
+	training := s.Commands[:s.Snapshots["after-level-1"]]
+	for tick, c := range training {
 		if c.RemoveNearest {
 			t.Fatalf("tick %d uses the debug removal", tick+1)
 		}

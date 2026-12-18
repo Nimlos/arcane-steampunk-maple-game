@@ -1,40 +1,235 @@
 {
   "card": 77,
-  "criterion": "Replay fixed inputs on the shipped map. Defeat ordinary monsters in the yard with the basic attack alone and reach level 1 without fighting the tough monster or using debug removal.",
-  "screen": [640, 360],
+  "criterion": "Replay fixed inputs on the shipped map. Defeat ordinary monsters in the yard with the basic attack alone and reach level 1 without fighting the tough monster or using debug removal. Card 226: after level 1 the traveller view (V key) learns Heavy Strike and plays the charge overlay on poses 1-6 in heavy-charge-start, heavy-charge-mid and heavy-charge-end, the contact tick of a miss in heavy-contact (no burst) and heavy-recovery with the overlay cleared; jump-anticipation-right-1, jump-anticipation-right-2 and jump-anticipation-left show the StartJump poses with the traveller already rising, facing each way, all at 640x360.",
+  "screen": [
+    640,
+    360
+  ],
   "steps": [
-    {"advance": 30},
-    {"snapshot": "start-level-0"},
-    {"press": "key:ArrowRight"},
-    {"advance": 76},
-    {"release": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 120},
-    {"release": "key:J"},
-    {"snapshot": "first-defeat"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 30},
-    {"release": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 141},
-    {"release": "key:J"},
-    {"snapshot": "second-defeat"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 5},
-    {"press": "key:Space"},
-    {"advance": 1},
-    {"release": "key:Space"},
-    {"advance": 51},
-    {"release": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 56},
-    {"snapshot": "before-level-1"},
-    {"advance": 1},
-    {"snapshot": "level-1"},
-    {"release": "key:J"},
-    {"advance": 1},
-    {"snapshot": "after-level-1"}
+    {
+      "advance": 30
+    },
+    {
+      "snapshot": "start-level-0"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 76
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 120
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "snapshot": "first-defeat"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 141
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "snapshot": "second-defeat"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 5
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 51
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 56
+    },
+    {
+      "snapshot": "before-level-1"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "level-1"
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "after-level-1"
+    },
+    {
+      "press": "gamepad:Start"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Start"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "advance": 60
+    },
+    {
+      "press": "key:L"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:L"
+    },
+    {
+      "snapshot": "heavy-charge-start"
+    },
+    {
+      "advance": 3
+    },
+    {
+      "snapshot": "heavy-charge-mid"
+    },
+    {
+      "advance": 4
+    },
+    {
+      "snapshot": "heavy-charge-end"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "heavy-contact"
+    },
+    {
+      "advance": 6
+    },
+    {
+      "snapshot": "heavy-recovery"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "snapshot": "jump-anticipation-right-1"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "jump-anticipation-right-2"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 3
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 40
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "snapshot": "jump-anticipation-left"
+    },
+    {
+      "advance": 60
+    }
   ]
 }
