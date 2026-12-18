@@ -113,6 +113,7 @@ func LookOf(k Kind, s State) Look {
 		l.Edge = role("light")
 	case Applied:
 		l.Value = role("mint")
+		l.Edge = role("mint")
 	}
 	if s.Focused && !s.Disabled {
 		l.Fill = role("focus")
@@ -188,6 +189,13 @@ func (s *Scene) Control(k Kind, r image.Rectangle, st State) error {
 		Wash(s.Img, r)
 		if err := Paint(s.Img, Frame(r)); err != nil {
 			return err
+		}
+		if st.Draft == Applied && !st.Disabled {
+			// The frame art ignores Edge, so applied shows as a mint ring
+			// just outside the clear content inset.
+			if in := FrameContent(r); !in.Empty() {
+				ring(s.Img, in.Inset(-1), l.Edge)
+			}
 		}
 	} else {
 		fill(s.Img, r.Inset(1), l.Fill)

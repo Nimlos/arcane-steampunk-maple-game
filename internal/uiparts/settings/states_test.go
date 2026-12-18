@@ -1,6 +1,7 @@
 package settings_test
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"image"
@@ -400,4 +401,28 @@ func sliderPixelsAt(p int, e settings.Edge, x, y int) (*image.NRGBA, settings.Sl
 		s.Img.Pix[i], s.Img.Pix[i+1], s.Img.Pix[i+2], s.Img.Pix[i+3] = c.R, c.G, c.B, 255
 	}
 	return s.Img, s.Slider(x, y, p, e, true)
+}
+
+func TestAppliedShowsMintEdgeOnEveryKind(t *testing.T) {
+	for k := settings.Category; k <= settings.Modal; k++ {
+		a := settings.LookOf(k, settings.State{Draft: settings.Applied})
+		c := settings.LookOf(k, settings.State{})
+		if a.Edge != role("mint") || a.Edge == c.Edge {
+			t.Errorf("%v: applied edge %v, clean %v", k, a.Edge, c.Edge)
+		}
+	}
+}
+
+func TestAppliedModalDrawsMintRing(t *testing.T) {
+	r := image.Rect(10, 10, 210, 110)
+	a, b := settings.NewScene(220, 120), settings.NewScene(220, 120)
+	if err := a.Control(settings.Modal, r, settings.State{Draft: settings.Applied}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Control(settings.Modal, r, settings.State{}); err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Equal(a.Img.Pix, b.Img.Pix) {
+		t.Fatal("applied modal looks the same as clean")
+	}
 }
