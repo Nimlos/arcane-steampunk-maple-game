@@ -10,6 +10,19 @@ from factorykit import config, scene_review as review  # noqa: E402
 
 
 class ReviewTest(unittest.TestCase):
+    def test_glasswater_edge_requires_complete_matching_sequence(self):
+        with patch.object(review.subprocess, "run") as run:
+            result = run.return_value
+            result.returncode, result.stderr = 0, ""
+            result.stdout = review.EDGE_REFERENCE + "\n"
+            self.assertIn("408 in-view", review.glasswater_edge(self.root))
+            for result.stdout in ("", "407 " + review.EDGE_REFERENCE[4:], "408 " + "0"*64):
+                with self.assertRaises(ValueError):
+                    review.glasswater_edge(self.root)
+            result.stdout, result.returncode = review.EDGE_REFERENCE, 1
+            with self.assertRaises(ValueError):
+                review.glasswater_edge(self.root)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
