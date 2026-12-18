@@ -25,6 +25,8 @@ var (
 	ListPane   = image.Rect(146, 36, 402, 316)
 	DetailPane = image.Rect(408, DetailTop, 632, 316)
 	ModalRect  = image.Rect(180, 118, 460, 222)
+	// CharModalRect is the Attributes dialog, inside the list pane.
+	CharModalRect = image.Rect(ListPane.Min.X+4, 118, ListPane.Max.X-4, 222)
 )
 
 // MeterTop is the top of the first row of globes in the detail pane.
@@ -382,11 +384,18 @@ func Layout(m *Menu) Frame {
 	// The dialog, over everything, with the focus on its option.
 	if modal {
 		d := m.Modal
-		pane(ModalRect)
-		text(Fit(d.Title, ModalChars), ModalRect.Min.X+headX, ModalRect.Min.Y+8, RoleText)
-		fill(image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+28, ModalRect.Max.X-8, ModalRect.Min.Y+29), RoleEdge)
+		base := ModalRect
+		if m.charModal() {
+			// Over the list only, so the detail pane's effect lines stay readable.
+			base = CharModalRect
+		}
+		mr := base
+		mr.Max.Y = max(mr.Max.Y, mr.Min.Y+44+len(d.Options)*RowH)
+		pane(mr)
+		text(Fit(d.Title, (base.Dx()-2*headX)/GlyphW), base.Min.X+headX, base.Min.Y+8, RoleText)
+		fill(image.Rect(base.Min.X+8, base.Min.Y+28, base.Max.X-8, base.Min.Y+29), RoleEdge)
 		for i, o := range d.Options {
-			r := image.Rect(ModalRect.Min.X+8, ModalRect.Min.Y+36+i*RowH, ModalRect.Max.X-8, ModalRect.Min.Y+36+(i+1)*RowH)
+			r := image.Rect(base.Min.X+8, base.Min.Y+36+i*RowH, base.Max.X-8, base.Min.Y+36+(i+1)*RowH)
 			role := RoleText
 			if i == d.Selected {
 				focus(r)
