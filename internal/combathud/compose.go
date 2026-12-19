@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"math"
 	"slices"
 	"strconv"
 
@@ -281,15 +282,14 @@ func (c *composer) effects(s *State) {
 		}
 		spent := float64(e.Left) / float64(e.Total)
 		sector(c.dst, fx, fy, 0, 8, spent, 1, rgba(0x09051e, 0xb3))
-		sector(c.dst, fx, fy, 7, 8.4, 0, spent, ring)
+		sector(c.dst, fx, fy, 7.35, 8.65, 0, spent, ring)
 		if e.Debuff {
-			for row := range 3 {
-				fill(c.dst, image.Rect(x-3+row, y+8+row, x+3-row, y+9+row), rgb(0xff7366))
-			}
+			paint(c.dst, image.Rect(x-3, y+8, x+3, y+11), rgb(0xff7366), func(px, py float64) bool {
+				return py >= fy+8 && math.Abs(px-fx) <= fy+11-py
+			})
 		}
-		plate := image.Rect(x-10, y+10, x+11, y+20)
-		panel(c.dst, plate, 2, rgba(0x130d24, 0xea), none)
-		c.element(outer.Union(plate))
+		plate(c.dst, fx-10.5, fy+10, 21, 10, 2, rgba(0x130d24, 0xea), none)
+		c.element(outer.Union(image.Rect(x-11, y+10, x+11, y+20)))
 		c.label(TimeLeft(e.Left), fx, fy+15.2, 9, ink, none)
 	}
 }

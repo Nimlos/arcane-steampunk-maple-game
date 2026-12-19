@@ -6,8 +6,9 @@ import (
 	"math"
 )
 
-// The pixel drawing the assembly needs beyond blitting its sheets. It paints
-// whole logical pixels, testing each pixel's centre, with source-over.
+// The pixel drawing the assembly needs beyond blitting its sheets. Shapes are
+// smoothed by how much of each logical pixel they cover, with source-over, as
+// the assembly's canvas smooths its plates.
 
 func rgb(v uint32) color.NRGBA {
 	return color.NRGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 255}
@@ -30,40 +31,61 @@ func over(dst *image.RGBA, x, y int, src color.RGBA) {
 	dst.SetRGBA(x, y, color.RGBA{mix(src.R, d.R), mix(src.G, d.G), mix(src.B, d.B), mix(src.A, d.A)})
 }
 
-// paint colours every pixel of r whose centre in reports.
+// samples is the number of points tested along each side of a pixel.
+const samples = 4
+
+// paint colours the pixels of r by the share of each that in covers.
 func paint(dst *image.RGBA, r image.Rectangle, c color.NRGBA, in func(x, y float64) bool) {
 	src := color.RGBAModel.Convert(c).(color.RGBA)
+	const all = samples * samples
 	for y := r.Min.Y; y < r.Max.Y; y++ {
 		for x := r.Min.X; x < r.Max.X; x++ {
-			if in == nil || in(float64(x)+0.5, float64(y)+0.5) {
-				over(dst, x, y, src)
+			n := all
+			if in != nil {
+				n = 0
+				for k := range all {
+					if in(float64(x)+(float64(k%samples)+0.5)/samples, float64(y)+(float64(k/samples)+0.5)/samples) {
+						n++
+					}
+				}
 			}
+			part := func(v uint8) uint8 { return uint8((int(v)*n + all/2) / all) }
+			over(dst, x, y, color.RGBA{part(src.R), part(src.G), part(src.B), part(src.A)})
 		}
 	}
 }
 
 func fill(dst *image.RGBA, r image.Rectangle, c color.NRGBA) { paint(dst, r, c, nil) }
 
-// rounded reports whether (x, y) is inside r with corners of the radius.
-func rounded(r image.Rectangle, radius float64) func(x, y float64) bool {
+// rounded reports whether (x, y) is inside the w by h rectangle at (left, top)
+// with corners of the radius.
+func rounded(left, top, w, h, radius float64) func(x, y float64) bool {
+	radius = max(0, min(radius, w/2, h/2))
 	return func(x, y float64) bool {
-		if x < float64(r.Min.X) || x > float64(r.Max.X) || y < float64(r.Min.Y) || y > float64(r.Max.Y) {
+		if x < left || x > left+w || y < top || y > top+h {
 			return false
 		}
-		dx := max(float64(r.Min.X)+radius-x, x-(float64(r.Max.X)-radius), 0)
-		dy := max(float64(r.Min.Y)+radius-y, y-(float64(r.Max.Y)-radius), 0)
+		dx := max(left+radius-x, x-(left+w-radius), 0)
+		dy := max(top+radius-y, y-(top+h-radius), 0)
 		return dx*dx+dy*dy <= radius*radius
 	}
 }
 
-// panel fills a rounded rectangle and, unless border is clear, its one-pixel
-// edge.
-func panel(dst *image.RGBA, r image.Rectangle, radius float64, back, border color.NRGBA) {
-	outer, inner := rounded(r, radius), rounded(r.Inset(1), max(radius-1, 0))
-	paint(dst, r, back, outer)
+// plate fills a rounded rectangle and, unless border is clear, strokes its
+// edge one pixel wide, half inside and half outside.
+func plate(dst *image.RGBA, left, top, w, h, radius float64, back, border color.NRGBA) {
+	area := image.Rect(int(math.Floor(left-0.5)), int(math.Floor(top-0.5)), int(math.Ceil(left+w+0.5)), int(math.Ceil(top+h+0.5)))
+	paint(dst, area, back, rounded(left, top, w, h, radius))
 	if border.A > 0 {
-		paint(dst, r, border, func(x, y float64) bool { return outer(x, y) && !inner(x, y) })
+		outer := rounded(left-0.5, top-0.5, w+1, h+1, radius+0.5)
+		inner := rounded(left+0.5, top+0.5, w-1, h-1, radius-0.5)
+		paint(dst, area, border, func(x, y float64) bool { return outer(x, y) && !inner(x, y) })
 	}
+}
+
+// panel is plate on whole pixels.
+func panel(dst *image.RGBA, r image.Rectangle, radius float64, back, border color.NRGBA) {
+	plate(dst, float64(r.Min.X), float64(r.Min.Y), float64(r.Dx()), float64(r.Dy()), radius, back, border)
 }
 
 // around is the square of pixels within radius of (cx, cy).

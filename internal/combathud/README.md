@@ -17,12 +17,11 @@ effects and X steps the player effects through 100, 50 and 0%.
 - Tracker counts are the Journal's own (1/3, 2/5, 1/2 as seeded), not 2/5, 1/3, 0/1.
 - The busy case adds a second debuff, Poisoned.
 - An effect in its last 5 seconds has a steady glow, without the pulse.
-- Rounded plates and time sweeps have hard pixel edges, without smoothing.
+- Smoothed edges of the plates, time sweeps and portal dots can differ by a
+  shade from the browser's.
 - Arrows on the goods keycaps are drawn pixels, not font glyphs.
 - Live text is rasterised by the game, so glyph edges, outlines and baselines
   differ by a pixel or so from the browser's.
-- The corners of the plates, the enemy's health bar and the map's portal dots
-  are smoothed in the assembly and hard here.
 - One row of pixels in each quick good is sampled differently: the browser does
   not round every half-way case the same way.
 - The study's on-screen control hints are gone; the controls are listed above.
