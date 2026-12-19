@@ -45,6 +45,10 @@ type traveller struct {
 	// per monster kind.
 	herds  [playtest.Count]*creatureview.Herd
 	sheets map[string]*ebiten.Image
+	// selfEffects is the committed "Your effects" intensity, 0 to 100. It
+	// scales the opacity of the player's Heavy Strike and Palm Wave overlays
+	// only, never the body, the monsters or the hit flashes.
+	selfEffects int
 }
 
 func newTraveller(s *playtest.Session) (*traveller, error) {
@@ -52,7 +56,7 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	if err != nil {
 		return nil, err
 	}
-	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}}
+	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}, selfEffects: 100}
 	heavy, palm, err := travellerframes.LoadEffects()
 	if err != nil {
 		return nil, err
@@ -114,7 +118,7 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 	}
 	op.GeoM.Translate(float64(feet.X), float64(feet.Y))
 	dst.DrawImage(src, op)
-	if e, pose := a.Effect(); e != nil {
+	if e, pose := a.Effect(); e != nil && t.selfEffects > 0 {
 		// The overlay sits at its approved offset from the foot anchor and
 		// mirrors around the same anchor as the traveller.
 		eo := &ebiten.DrawImageOptions{}
@@ -123,6 +127,7 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 			eo.GeoM.Scale(-1, 1)
 		}
 		eo.GeoM.Translate(float64(feet.X), float64(feet.Y))
+		eo.ColorScale.ScaleAlpha(float32(t.selfEffects) / 100)
 		dst.DrawImage(t.fx[e].SubImage(e.Rect(pose)).(*ebiten.Image), eo)
 	}
 	for _, f := range a.Flashes() {

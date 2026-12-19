@@ -208,6 +208,7 @@ func (g *game) Update() error {
 	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
+	g.look.selfEffects = g.gate.Menu.SelfEffects()
 	var hudIn combathud.Input
 	if g.combat.open || inpututil.IsKeyJustPressed(hudStudyKey) {
 		hudIn = g.combat.input(buttons, g.gamepadIDs)
