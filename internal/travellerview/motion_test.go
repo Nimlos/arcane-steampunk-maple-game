@@ -24,6 +24,9 @@ func TestStudySheet(t *testing.T) {
 			}
 		}
 		key := i % poseCount
+		if i >= relaxedStart {
+			key = (i - relaxedStart) % runKeys
+		}
 		grounded := key < 12 && key%6 < 4 || key >= launch && key < vertical
 		if bottom < 0 || bottom >= travellerframes.AnchorY || (bottom == travellerframes.AnchorY-1) != grounded {
 			t.Errorf("cell %d bottom %d, grounded %t", i, bottom, grounded)
@@ -77,7 +80,7 @@ func TestStudySwitch(t *testing.T) {
 }
 
 func TestStudyDistance(t *testing.T) {
-	for s, stride := range map[Study]int{Agile: 60, Expressive: 72, Relaxed: 72} {
+	for s, stride := range map[Study]int{Agile: 60, Expressive: 72, Relaxed: 72, Compact: 72} {
 		r := newRig(t, mapOf(floor))
 		r.w.Body.WalkSpeed = 2 * sim.Unit
 		r.step(right, 6)
@@ -94,8 +97,8 @@ func TestStudyDistance(t *testing.T) {
 	}
 }
 
-// A and D must change feet together, even across a reversal or landing.
-func TestRelaxedMatchesCurrentRun(t *testing.T) {
+// A, D and E must change feet together, even across a reversal or landing.
+func TestRunVariantsMatchCurrentRun(t *testing.T) {
 	r := newRig(t, mapOf(floor))
 	run, _ := atlas(t).Tag("Run")
 	if run.Last-run.First+1 != runKeys {
@@ -110,11 +113,38 @@ func TestRelaxedMatchesCurrentRun(t *testing.T) {
 		for range segment.n {
 			r.step(segment.c, 1)
 			frame := r.a.Frame()
-			cell, ok := r.a.StudyCell(Relaxed)
 			running := frame >= run.First && frame <= run.Last
-			if ok != running || ok && cell-relaxedStart != frame-run.First {
-				t.Fatalf("original frame %d, relaxed cell %d active %t", frame, cell, ok)
+			for study, start := range map[Study]int{Relaxed: relaxedStart, Compact: compactStart} {
+				cell, ok := r.a.StudyCell(study)
+				if ok != running || ok && cell-start != frame-run.First {
+					t.Fatalf("original frame %d, %s cell %d active %t", frame, study, cell, ok)
+				}
 			}
+		}
+	}
+}
+
+func TestCompactKeepsUpperBodyAndFootContact(t *testing.T) {
+	img, err := StudySheet()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range runKeys {
+		d, e := StudyRect(relaxedStart+i).Min, StudyRect(compactStart+i).Min
+		changed := false
+		for y := range travellerframes.CellH {
+			for x := range travellerframes.CellW {
+				if img.At(d.X+x, d.Y+y) == img.At(e.X+x, e.Y+y) {
+					continue
+				}
+				if y < 29 || y == travellerframes.AnchorY-1 {
+					t.Fatalf("pose %d changed upper body or planted sole at %d,%d", i, x, y)
+				}
+				changed = true
+			}
+		}
+		if !changed {
+			t.Errorf("pose %d has identical legs", i)
 		}
 	}
 }

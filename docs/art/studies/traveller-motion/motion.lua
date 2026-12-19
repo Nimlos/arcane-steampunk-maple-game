@@ -224,10 +224,23 @@ local function relaxedArm(k,shoulder)
  return {shoulder+ex,ey,shoulder+hx,hy}
 end
 local dip={0,1,1,0,-1,-1}
-for k=0,11 do
- local u,m,t=pose.folds(dip,k+1)
- draw({dip[k%6+1],3,m,21+u,24+m,11,30+t},
-  relaxedArm(k,34),relaxedArm(k+6,38),relaxedLegs[k+1],relaxedLegs[(k+6)%12+1])
+local function relaxedRun(name,legs)
+ for k=0,11 do
+  local u,m,t=pose.folds(dip,k+1)
+  draw({dip[k%6+1],3,m,21+u,24+m,11,30+t},
+   relaxedArm(k,34),relaxedArm(k+6,38),legs[k+1],legs[(k+6)%12+1])
+ end
+ s:tag(name,count-11,count)
 end
-s:tag('RelaxedRun',count-11,count)
+relaxedRun('RelaxedRun',relaxedLegs)
+
+-- E keeps D's four support keys. Once the toe lifts, recover under
+-- the hip with a lower heel, then bring the boot forward close to the floor.
+relaxedRun('CompactRun',{
+ relaxedLegs[1],relaxedLegs[2],relaxedLegs[3],relaxedLegs[4],
+ {21,48,28,39,'trail'},{22,46,30,40,'hang'},
+ {25,46,33,41,'hang'},{29,47,36,41,'trail'},
+ {33,47,38,40,'skim'},{37,47,40,39,'skim'},
+ {40,48,40,38,'air'},{41,50,39,40,'reach'},
+})
 return s

@@ -12,7 +12,7 @@ import (
 	"arcanesteampunk/internal/travellerframes"
 )
 
-// Study selects a drawing in the platform room. All four views follow the
+// Study selects a drawing in the platform room. All five views follow the
 // same Anim, including its combat layer and its original distance clock.
 type Study int
 
@@ -21,11 +21,12 @@ const (
 	Agile
 	Expressive
 	Relaxed
+	Compact
 	StudyCount
 )
 
 func (s Study) String() string {
-	return [...]string{"A  CURRENT", "B  AGILE", "C  EXPRESSIVE", "D  RELAXED"}[s]
+	return [...]string{"A  CURRENT", "B  AGILE", "C  EXPRESSIVE", "D  RELAXED", "E  COMPACT"}[s]
 }
 
 // Each of B and C in the Lua source has twelve running keys, four changes of
@@ -38,10 +39,11 @@ const (
 	vertical  = 18
 	leap      = 24
 	poseCount = 30
-	// D has only a run, in the same order as the original atlas.
+	// D and E each supply a run in the same order as the original atlas.
 	relaxedStart = 2 * poseCount
 	runKeys      = 12
-	studyCells   = relaxedStart + runKeys
+	compactStart = relaxedStart + runKeys
+	studyCells   = compactStart + runKeys
 )
 
 func StudySheet() (image.Image, error) {
@@ -131,11 +133,15 @@ func (a *Anim) StudyCell(s Study) (int, bool) {
 	if s == Current || a.react != ReactNone || a.state == Walk {
 		return 0, false
 	}
-	if s == Relaxed {
+	if s == Relaxed || s == Compact {
 		if a.state != Run {
 			return 0, false
 		}
-		return relaxedStart + (a.frame - a.tags[Run].First), true
+		start := relaxedStart
+		if s == Compact {
+			start = compactStart
+		}
+		return start + (a.frame - a.tags[Run].First), true
 	}
 	base := (int(s) - 1) * poseCount
 	if a.state == Jump || a.state == Fall {
