@@ -22,3 +22,19 @@ effects and X steps the player effects through 100, 50 and 0%.
 - The study's on-screen control hints are gone; the controls are listed above.
 - On the ZL, ZR and ZL + ZR layers the face sockets show the skills bound in
   the Skills tab, not the assembly's sample cells. An unbound socket is empty.
+
+## Captures
+
+| Scale | Screen | Scenario | Snapshot |
+|---|---|---|---|
+| 1x | 640x360 | `restart-combat-choice` | `hud-study` |
+| 2x | 1280x720 | `ui-menu-lists` | `hud-study-2x` |
+| 3x | 1920x1080 | `ui-menu-sizes` | `hud-study-3x` |
+
+All three show the same state: the first tracker row focused, the main layer,
+the quiet effects and player effects at 100%, 16 ticks after opening. The 2x and 3x scripts press X
+three times, because their earlier Settings steps leave player effects at 90%.
+
+The browser preview `docs/ui/previews/hud-06.html` is the older interaction
+reference. Its painted landscape, actors, icons, plain tracker rows and sample
+numbers are not the assembly's, so the study differs from it there.

@@ -1,6 +1,6 @@
 {
   "card": 116,
-  "criterion": "Verify 640\u00d7360, 1280\u00d7720 and 1920\u00d71080 with long names. Confirm menu input cannot leak into gameplay. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 3x (1920x1080), and the long-name snapshots: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. Card 119 checks Settings controls, warning visibility, recovery and keyboard return. Card 258, snapshot hud-study-3x: the approved HUD 06 study nearest-scaled 3x.",
+  "criterion": "Verify 640\u00d7360, 1280\u00d7720 and 1920\u00d71080 with long names. Confirm menu input cannot leak into gameplay. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 3x (1920x1080), and the long-name snapshots: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. Card 119 checks Settings controls, warning visibility, recovery and keyboard return. Card 258, snapshot hud-study-3x: the approved HUD 06 study nearest-scaled 3x, with the first tracker row focused, the main layer and player effects at 100%.",
   "screen": [
     1920,
     1080
@@ -651,6 +651,18 @@
     {"press": "key:Digit8"},
     {"advance": 2},
     {"release": "key:Digit8"},
+    {"advance": 2},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
+    {"advance": 2},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
+    {"advance": 2},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
     {"advance": 2},
     {"snapshot": "hud-study-3x"}
   ]

@@ -225,7 +225,7 @@
     {"press": "key:Digit8"},
     {"advance": 2},
     {"release": "key:Digit8"},
-    {"advance": 2},
+    {"advance": 14},
     {"snapshot": "hud-study"},
     {"press": "gamepad:A"},
     {"advance": 2},
