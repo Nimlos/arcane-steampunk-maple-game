@@ -91,7 +91,7 @@ func (s *hudStudy) draw(dst *ebiten.Image, m *menu.Menu) {
 		s.pix = image.NewRGBA(combathud.Screen)
 		s.canvas = ebiten.NewImage(combathud.Screen.Dx(), combathud.Screen.Dy())
 	}
-	f := combathud.Compose(s.pix, s.state, m.Quests)
+	f := combathud.Compose(s.pix, s.state, m.Quests, m.Skills)
 	s.canvas.WritePixels(s.pix.Pix)
 	dst.DrawImage(s.canvas, nil)
 	for _, l := range f.Labels {

@@ -34,7 +34,7 @@ type view struct {
 
 func compose(m *menu.Menu, s *combathud.State) view {
 	pix := image.NewRGBA(combathud.Screen)
-	return view{pix, combathud.Compose(pix, s, m.Quests)}
+	return view{pix, combathud.Compose(pix, s, m.Quests, m.Skills)}
 }
 
 func (v view) texts(p combathud.Part) []string {
@@ -134,8 +134,8 @@ func TestEmbeddedArtMatchesApprovedStudies(t *testing.T) {
 	}
 }
 
-// Criterion 1: the console, seals and icon cells are on screen.
-func TestShowsTheApprovedConsoleSealsAndCells(t *testing.T) {
+// Criterion 1: the console and seals are on screen.
+func TestShowsTheApprovedConsoleAndSeals(t *testing.T) {
 	m, s := setup()
 	v := compose(m, s)
 	// The two globes, clear of their labels.
@@ -349,5 +349,70 @@ func TestReconnectAndHeldButtonRelease(t *testing.T) {
 	s.Step(combathud.Input{}, tracker)
 	if got := s.Step(combathud.Input{Confirm: true}, tracker); got.Open != tracker[0] {
 		t.Fatalf("a new press opened %q", got.Open)
+	}
+}
+
+// socket compares socket i with cell n of the approved action strip, scaled
+// from 24 to 18 pixels, over the middle of the cell. It reports how many of
+// the cell's opaque pixels match, and how many there are.
+func (v view) socket(strip image.Image, i, n int) (same, all int) {
+	corner := combathud.SocketAt[i].Sub(image.Pt(9, 9))
+	for y := 3; y < 15; y++ {
+		for x := 3; x < 15; x++ {
+			want := color.RGBAModel.Convert(strip.At(n*24+(2*x+1)*24/36, (2*y+1)*24/36)).(color.RGBA)
+			if want.A != 255 {
+				continue
+			}
+			all++
+			if v.pix.RGBAAt(corner.X+x, corner.Y+y) == want {
+				same++
+			}
+		}
+	}
+	return same, all
+}
+
+// Criteria 1 and 2: the main layer keeps the assembly's cells, and a modifier
+// layer shows the skills bound in the Skills tab, following a rebind. An
+// unbound socket is empty.
+func TestSocketsShowTheBoundSkillsCells(t *testing.T) {
+	m, s := setup()
+	strip := sheet(t, "skills-03-actions/actions.png")
+	check := func(v view, socket, cell int) {
+		t.Helper()
+		if same, all := v.socket(strip, socket, cell); all == 0 || same != all {
+			t.Errorf("layer %v socket %d, cell %d: %d of %d pixels", s.Layer, socket, cell, same, all)
+		}
+	}
+	main := compose(m, s)
+	for i, cell := range []int{0, 4, 2} {
+		check(main, i, cell)
+	}
+	s.Step(combathud.Input{ZL: true}, m.Quests.Tracker())
+	bound := compose(m, s)
+	check(bound, 0, 0) // Palm Wave
+	check(bound, 1, 1) // Heavy Strike
+	// The goods also use 18 pixel cells, so count only those centred on a
+	// socket.
+	socketCells := func(v view) (n int) {
+		for _, e := range v.Elements {
+			for _, at := range combathud.SocketAt {
+				if e.Part == combathud.Action && e.Rect == image.Rect(at.X-9, at.Y-9, at.X+9, at.Y+9) {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if n := socketCells(bound); n != 2 {
+		t.Fatalf("ZL shows %d cells, want 2 and an empty socket", n)
+	}
+	if err := m.Skills.Bind("rally", 2); err != nil {
+		t.Fatal(err)
+	}
+	rebound := compose(m, s)
+	check(rebound, 2, 6) // Rally
+	if n := socketCells(rebound); n != 3 {
+		t.Fatalf("ZL shows %d cells after the rebind", n)
 	}
 }

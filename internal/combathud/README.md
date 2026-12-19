@@ -20,5 +20,5 @@ effects and X steps the player effects through 100, 50 and 0%.
 - Arrows on the goods keycaps are drawn pixels, not font glyphs.
 - Text outlines and baselines can differ by a pixel from the browser's.
 - The study's on-screen control hints are gone; the controls are listed above.
-- The face sockets show the assembly's cells on each layer, not the skills
-  bound in the Skills tab.
+- On the ZL, ZR and ZL + ZR layers the face sockets show the skills bound in
+  the Skills tab, not the assembly's sample cells. An unbound socket is empty.

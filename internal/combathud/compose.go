@@ -4,9 +4,11 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"slices"
 	"strconv"
 
 	"arcanesteampunk/internal/quest"
+	"arcanesteampunk/internal/skills"
 )
 
 func itoa(n int) string { return strconv.Itoa(n) }
@@ -43,9 +45,28 @@ const (
 	palmFrame      = 8
 )
 
-// layerCells are the action cells the assembly shows in the X, Y and A
-// sockets on each layer.
-var layerCells = [...][3]int{Main: {0, 4, 2}, ZL: {1, 2, 5}, ZR: {2, 0, 1}, Both: {5, 1, 0}}
+// mainCells are the action cells the assembly shows in the X, Y and A
+// sockets on the main layer.
+var mainCells = [3]int{0, 4, 2}
+
+// socketCell is the action cell in socket i on layer l, and whether there is
+// one. A modifier layer shows the skills bound to it in the Skills tab. The
+// strip holds four cells a job, in the order of the jobs and their skills.
+func socketCell(l Layer, i int, sk *skills.State) (int, bool) {
+	if l == Main {
+		return mainCells[i], true
+	}
+	slot := (int(l)-1)*len(mainCells) + i
+	if slot >= len(sk.Slots) {
+		return 0, false
+	}
+	s, job, err := sk.Find(sk.Slots[slot])
+	if err != nil {
+		return 0, false
+	}
+	n := slices.IndexFunc(sk.Jobs[job].Skills, func(o skills.Skill) bool { return o.ID == s.ID })
+	return job*len(sk.Jobs[job].Skills) + n, true
+}
 
 var accents = [...]color.NRGBA{Main: rgb(0xffda78), ZL: rgb(0x78f7ff), ZR: rgb(0xffad54), Both: rgb(0xe7a1ff)}
 
@@ -109,14 +130,15 @@ func (c *composer) cell(sheet *image.RGBA, i, w int, at image.Point, size int, c
 }
 
 // Compose paints the study's picture into dst, which is Screen sized, and
-// returns the live text to draw over it. The order is the approved
+// returns the live text to draw over it. sk gives the skills bound to the
+// modifier layers. The order is the approved
 // assembly's: backdrop, actors, warning, enemy, console, then the live
 // interface. The player's effect goes under the warning.
-func Compose(dst *image.RGBA, s *State, j *quest.Journal) Frame {
+func Compose(dst *image.RGBA, s *State, j *quest.Journal, sk *skills.State) Frame {
 	c := &composer{dst: dst, art: art()}
 	c.scene(s.Effects)
 	c.minimap()
-	c.actions(s.Layer)
+	c.actions(s.Layer, sk)
 	c.meters()
 	c.effects(s)
 	c.damage()
@@ -183,8 +205,9 @@ func (c *composer) arrow(at image.Point, dx, dy int) {
 }
 
 // actions draws the quick goods, the face buttons' sockets and the layer
-// plate. Modifier layers cover the sockets with their own cells.
-func (c *composer) actions(l Layer) {
+// plate. Modifier layers cover the sockets with their bound skills' cells,
+// leaving an unbound socket empty.
+func (c *composer) actions(l Layer, sk *skills.State) {
 	c.part = Action
 	for i, at := range GoodsAt {
 		c.cell(c.art.goods, i, 28, at, 18, nil)
@@ -200,7 +223,9 @@ func (c *composer) actions(l Layer) {
 			disc(c.dst, x, y, 9.5, rgb(0x171329))
 			clip = func(px, py float64) bool { return (px-x)*(px-x)+(py-y)*(py-y) <= 90 }
 		}
-		c.cell(c.art.actions, layerCells[l][i], 24, at, 18, clip)
+		if n, ok := socketCell(l, i, sk); ok {
+			c.cell(c.art.actions, n, 24, at, 18, clip)
+		}
 	}
 	for _, k := range []struct {
 		s       string
