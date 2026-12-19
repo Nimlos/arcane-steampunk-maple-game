@@ -566,7 +566,7 @@ def make_deps(gh: GitHub, cfg: dict, card: board.Card, worktree: Path, item_id: 
                     references[n] = ui_refs.prepare(config.REPO, out.parent)
                 except (OSError, subprocess.SubprocessError) as e:
                     raise ReferenceFailure(
-                        "NEEDS-HUMAN: factory could not render approved #114 references. "
+                        "NEEDS-HUMAN: factory could not render approved UI references. "
                         "Check the main checkout UI archive, .venv and Chromium before retrying."
                     ) from e
             inputs = [*inputs, references[n]]

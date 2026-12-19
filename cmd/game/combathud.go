@@ -59,11 +59,7 @@ func (s *hudStudy) update(m *menu.Menu, in combathud.Input, play bool) bool {
 			combathud.Seed(m.Quests)
 			s.seeded = true
 		}
-		effects := 100
-		if m.Settings != nil {
-			effects = m.Settings.M.AppliedValue("interface.self")
-		}
-		s.open, s.state = true, combathud.New(effects)
+		s.open, s.state = true, combathud.New(m.SelfEffects())
 		s.state.Hold(in)
 	} else if inpututil.IsKeyJustPressed(hudStudyKey) {
 		s.open = false

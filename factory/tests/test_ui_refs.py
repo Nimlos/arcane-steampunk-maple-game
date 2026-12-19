@@ -2,6 +2,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -22,15 +23,42 @@ class EvidenceTest(unittest.TestCase):
     def test_only_ui_cards_request_the_archive(self):
         issue = self.root / "issue.md"
         for text, expected in [("Compare against #114", True), ("docs/ui/style-guide.md", True),
+                               ("Use #224", True), ("See #219", True), ("#2240", False),
+                               ("docs/production/art-studio-seven/README.md", True),
                                ("Fix #1142", False), ("Add a platform", False)]:
             issue.write_text(text)
             self.assertEqual(ui_refs.requested(issue), expected)
+
+    def test_assembly_fails_closed_on_missing_or_changed_reference(self):
+        studio = self.root / "docs/production/art-studio-seven"
+        studio.mkdir(parents=True)
+        shutil.copy(config.REPO / studio.relative_to(self.root) / "inputs.sha256", studio)
+        refs = self.root / "factory/references"
+        shutil.copytree(config.REPO / "factory/references", refs)
+        self.assertEqual(len(list(ui_refs.assembly_images(self.root))), 7)
+        hud = refs / "hud-06.png"
+        hud.write_bytes(b"old preview")
+        with self.assertRaisesRegex(ValueError, "hud-06"):
+            list(ui_refs.assembly_images(self.root))
+        hud.unlink()
+        with self.assertRaises(FileNotFoundError):
+            list(ui_refs.assembly_images(self.root))
 
     @unittest.skipUnless(importlib.util.find_spec("playwright"), "run with the art venv")
     def test_real_native_and_integer_references(self):
         from PIL import Image
         ui_refs.render(config.REPO, self.root)
         index = (self.root / "references.md").read_text()
+        for name in ui_refs.ASSEMBLIES:
+            self.assertIn(f"#224 assembly factory/references/{name}.png", index)
+            self.assertNotIn(f"previews/{name}.html", index)
+            source = config.REPO / "factory/references" / f"{name}.png"
+            self.assertEqual((self.root / f"{name}-1x.png").read_bytes(), source.read_bytes())
+            with Image.open(source) as native:
+                for scale in (2, 3):
+                    with Image.open(self.root / f"{name}-{scale}x.png") as scaled:
+                        expected = native.resize(scaled.size, Image.Resampling.NEAREST)
+                        self.assertEqual(expected.tobytes(), scaled.tobytes())
         for study in ui_refs.STUDIES:
             for scale in (1, 2, 3):
                 path = self.root / f"{study}-{scale}x.png"
@@ -52,9 +80,11 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn("found 17", next(scenario_check.check(self.root, None)))
         path = self.scenario(16)
         self.assertEqual(list(scenario_check.check(self.root, None)), [])
-        for i in range(16):
+        for i in range(17):
             path.with_name(f"other-{i}.json").write_text(path.read_text())
-        self.assertIn("17 scenarios", next(scenario_check.check(self.root, None)))
+        self.assertEqual(list(scenario_check.check(self.root, None)), [])
+        path.with_name("overflow.json").write_text(path.read_text())
+        self.assertIn("19 scenarios", next(scenario_check.check(self.root, None)))
 
     def test_unchanged_criterion_warning_only_when_new_snapshots_are_added(self):
         old = self.scenario(1).read_text()

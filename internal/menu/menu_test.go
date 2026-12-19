@@ -597,13 +597,13 @@ func TestPanelsAreBrassFrames(t *testing.T) {
 }
 
 // Criterion 2: both meter frames at three fill levels show together in the
-// Character tab's Meters category, with their values on the plates.
+// Professions tab's Meters category, with their values on the plates.
 func TestMeterFramesAtThreeLevels(t *testing.T) {
 	m := New(Fixture())
-	m.Tab = 0
-	m.category[0] = slices.IndexFunc(m.Tabs[0].Categories, func(c Category) bool { return c.Name == "Meters" })
+	m.Tab = 5
+	m.category[5] = slices.IndexFunc(m.Tabs[5].Categories, func(c Category) bool { return c.Name == "Meters" })
 	if m.Category() < 0 {
-		t.Fatal("the Character tab has no Meters category")
+		t.Fatal("the Professions tab has no Meters category")
 	}
 	f := Layout(m)
 	if len(f.Meters) != 6 {

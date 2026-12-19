@@ -11,6 +11,7 @@ package menu
 
 import (
 	"arcanesteampunk/internal/character"
+	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/quest"
@@ -34,6 +35,10 @@ type Buttons struct {
 	Device        *settings.Profile
 	Pointer       *SettingsHit
 	PointerX      int
+	// The pointer press and review fixtures of the Character screen.
+	Click                         bool
+	ClickX, ClickY                int
+	FailNext, SkipTime, CycleList bool
 }
 
 // Column is the part of a tab that has the focus.
@@ -97,6 +102,10 @@ type Menu struct {
 	Settings *settings.Session
 	// Sheet is the Character tab's equipment and attribute draft.
 	Sheet *character.Sheet
+	// Char is the Character 03 screen, or nil for the plain lists, and
+	// profile the device whose prompts it shows.
+	Char    *charscreen.State
+	profile *settings.Profile
 	// Quests is the Journal tab's quest state.
 	Quests *quest.Journal
 	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
@@ -201,11 +210,22 @@ func (m *Menu) Step(b Buttons) {
 	}()
 	pressed := func(now, before bool) bool { return now && !before }
 
+	if b.Device != nil {
+		m.profile = b.Device
+	}
+	if m.CharacterActive() {
+		m.stepCharacter(b, prev)
+		return
+	}
+
 	if pressed(b.Toggle, prev.Toggle) {
 		m.Open = !m.Open
 		m.direct = false
 		m.Modal = nil
 		m.held = 0
+		if m.Char != nil {
+			m.Char.Reopen()
+		}
 		return
 	}
 	if !m.Open {
