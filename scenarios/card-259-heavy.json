@@ -6,6 +6,10 @@
     360
   ],
   "steps": [
+    {"press": "key:V"},
+    {"advance": 1},
+    {"release": "key:V"},
+    {"advance": 1},
     {"press": "key:Digit3"},
     {"advance": 1},
     {"release": "key:Digit3"},

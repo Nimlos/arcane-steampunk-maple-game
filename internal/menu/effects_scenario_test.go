@@ -96,6 +96,9 @@ func TestCard259ScenariosAreMatched(t *testing.T) {
 		shots := map[string]shot{}
 		prev := map[string]bool{}
 		want, checked := "", 0
+		// cmd/game starts on the grey box; each V press moves to the next
+		// of its three looks, and only the two others draw the overlay.
+		look := 0
 		for i, down := range held(t, b) {
 			buttons := menu.Buttons{
 				Toggle: down["gamepad:Back"] && !prev["gamepad:Back"], PrevTab: down["gamepad:LB"],
@@ -103,6 +106,9 @@ func TestCard259ScenariosAreMatched(t *testing.T) {
 				Confirm: down["gamepad:A"], Device: settings.Controller,
 			}
 			cmd, play := router.Route(script.Commands[i], buttons, true)
+			if play && down["key:V"] && !prev["key:V"] {
+				look = (look + 1) % 3
+			}
 			if play && down["key:Digit3"] && !prev["key:Digit3"] {
 				session.Current = playtest.Arena
 				anim = travellerview.New(atlas, session.World())
@@ -123,6 +129,9 @@ func TestCard259ScenariosAreMatched(t *testing.T) {
 			name, ok := snaps[i+1]
 			if !ok {
 				continue
+			}
+			if look == 0 {
+				t.Errorf("%s: grey box view, which draws no overlay", name)
 			}
 			w := session.World()
 			parts := strings.Split(name, "-") // skill, hit or miss, side, level
@@ -146,6 +155,13 @@ func TestCard259ScenariosAreMatched(t *testing.T) {
 			}
 			snapped := *w
 			snapped.Monsters = slices.Clone(w.Monsters)
+			fx := &travellerframes.Heavy
+			if skill == "palm" {
+				fx = &travellerframes.Palm
+			}
+			if e != fx {
+				t.Errorf("%s: not the %s overlay", name, skill)
+			}
 			shots[name] = shot{snapped, []any{e, pose, anim.Frame(), anim.Flashes()}}
 		}
 		if len(shots) != 12 || checked != 12 {
