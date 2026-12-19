@@ -35,8 +35,12 @@ const (
 // traveller holds what drawing the traveller needs: the atlas texture, built
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
-	atlas *travellerframes.Atlas
-	sheet *ebiten.Image
+	studySheet *ebiten.Image
+	comparing  bool
+	study      travellerview.Study
+	switchHeld bool
+	atlas      *travellerframes.Atlas
+	sheet      *ebiten.Image
 	// fx is the overlay strip texture of each effect.
 	fx    map[*travellerframes.Effect]*ebiten.Image
 	anims [playtest.Count]*travellerview.Anim
@@ -56,7 +60,18 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	if err != nil {
 		return nil, err
 	}
-	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}, selfEffects: 100}
+	motion, err := travellerview.StudySheet()
+	if err != nil {
+		return nil, err
+	}
+	t := &traveller{
+		atlas:       atlas,
+		sheet:       ebiten.NewImageFromImage(img),
+		sheets:      map[string]*ebiten.Image{},
+		studySheet:  ebiten.NewImageFromImage(motion),
+		study:       travellerview.Relaxed,
+		selfEffects: 100,
+	}
 	heavy, palm, err := travellerframes.LoadEffects()
 	if err != nil {
 		return nil, err
@@ -110,7 +125,11 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 // confirmed, its spark on the monster's center, on top of the traveller.
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
 	a := t.anims[room]
-	src := t.sheet.SubImage(t.atlas.Rect(a.Frame())).(*ebiten.Image)
+	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
+	if cell, ok := a.StudyCell(t.movement(room)); ok {
+		sheet, rect = t.studySheet, travellerview.StudyRect(cell)
+	}
+	src := sheet.SubImage(rect).(*ebiten.Image)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(float64(-t.atlas.AnchorX), float64(-t.atlas.AnchorY))
 	if a.Facing() < 0 {
@@ -140,4 +159,21 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 		fo.GeoM.Translate(float64(hud.Pixels(f.X)-cam.X), float64(hud.Pixels(f.Y)-cam.Y))
 		dst.DrawImage(img, fo)
 	}
+}
+
+// The study uses the routed right face button, including the native pad.
+// Leave the three drawing modes (V) and all simulation commands intact.
+func (t *traveller) cycleStudy(held bool) {
+	if held && !t.switchHeld {
+		t.study = (t.study + 1) % travellerview.StudyCount
+	}
+	t.switchHeld = held
+}
+
+// The owner chose D for the Traveller. Comparisons stay in room 2.
+func (t *traveller) movement(room playtest.Room) travellerview.Study {
+	if t.comparing && room == playtest.Platform {
+		return t.study
+	}
+	return travellerview.Relaxed
 }

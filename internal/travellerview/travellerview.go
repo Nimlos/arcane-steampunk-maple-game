@@ -83,6 +83,7 @@ const (
 
 // Anim is the traveller's animation state for one world.
 type Anim struct {
+	motion    motion
 	atlas     *travellerframes.Atlas
 	tags      [Land + 1]travellerframes.Tag
 	startJump travellerframes.Tag
@@ -163,6 +164,7 @@ func (a *Anim) reset(w *sim.World) {
 	a.prevX, a.prevGround, a.prevKnock = p.X, p.Grounded, p.Knockback
 	a.respawns, a.defeats = w.Respawns, w.Defeats
 	a.facing = facing(p.Facing, 1)
+	a.motion = motion{arc: vertical}
 	a.state, a.ticks, a.phase = Idle, 0, 0
 	a.react, a.reactTicks, a.reactFrame, a.contactAt = ReactNone, 0, 0, -1
 	a.flashes, a.flashing, a.flashTicks = nil, false, 0
@@ -235,6 +237,7 @@ func (a *Anim) Observe(w *sim.World, c sim.Command) {
 	}
 	a.pick()
 	a.combat(w, moved)
+	a.motion.observe(a, moved, wasGround, p.VY, w.Body.JumpSpeed)
 }
 
 func abs(n int) int {

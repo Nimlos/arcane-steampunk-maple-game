@@ -5,7 +5,9 @@ import (
 
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/travellerview"
 )
 
 // route applies one pad sample ahead of the shared gate, as Update does.
@@ -96,5 +98,33 @@ func TestNativeSettingsRoundTrip(t *testing.T) {
 	tap(licpad.ButtonR)
 	if g.Menu.Tab != 0 {
 		t.Fatal("R did not return to Character")
+	}
+}
+
+func TestMotionCycleOnPress(t *testing.T) {
+	var look traveller
+	for _, want := range []int{1, 2, 3, 4, 0} {
+		for _, held := range []bool{true, true, false} {
+			look.cycleStudy(held)
+			if int(look.study) != want {
+				t.Fatalf("want %d, got %v", want, look.study)
+			}
+		}
+	}
+}
+
+func TestRelaxedRunOutsideComparison(t *testing.T) {
+	look := traveller{study: travellerview.Compact}
+	for _, comparing := range []bool{false, true} {
+		look.comparing = comparing
+		for room := range playtest.Count {
+			want := travellerview.Relaxed
+			if comparing && room == playtest.Platform {
+				want = travellerview.Compact
+			}
+			if got := look.movement(room); got != want {
+				t.Errorf("room %d comparing %v: got %v want %v", room, comparing, got, want)
+			}
+		}
 	}
 }
