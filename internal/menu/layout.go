@@ -390,7 +390,7 @@ func Layout(m *Menu) Frame {
 			base = CharModalRect
 		}
 		mr := base
-		mr.Max.Y = max(mr.Max.Y, mr.Min.Y+44+len(d.Options)*RowH)
+		mr.Max.Y = max(mr.Max.Y, mr.Min.Y+44+len(d.Options)*RowH+len(d.Lines)*GlyphH)
 		pane(mr)
 		text(Fit(d.Title, (base.Dx()-2*headX)/GlyphW), base.Min.X+headX, base.Min.Y+8, RoleText)
 		fill(image.Rect(base.Min.X+8, base.Min.Y+28, base.Max.X-8, base.Min.Y+29), RoleEdge)
@@ -402,6 +402,9 @@ func Layout(m *Menu) Frame {
 				role = RoleGold
 			}
 			text(o, r.Min.X+4, r.Min.Y+1, role)
+		}
+		for i, l := range d.Lines {
+			text(Fit(l, (base.Dx()-2*headX)/GlyphW), base.Min.X+headX, base.Min.Y+40+len(d.Options)*RowH+i*GlyphH, RoleText)
 		}
 	}
 

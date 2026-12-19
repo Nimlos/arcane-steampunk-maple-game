@@ -12,6 +12,7 @@ package menu
 import (
 	"arcanesteampunk/internal/character"
 	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/quest"
 )
 
 // Buttons is one tick of the menu's buttons, each down or up. The menu acts
@@ -73,6 +74,9 @@ type Modal struct {
 	Selected int
 	// Return is where the focus goes back to when the dialog closes.
 	Return Focus
+	// Kind is which dialog this is, and Lines the text under its options.
+	Kind  ModalKind
+	Lines []string
 }
 
 // The modal's options.
@@ -86,7 +90,9 @@ const (
 type Menu struct {
 	Settings *settings.Session
 	// Sheet is the Character tab's equipment and attribute draft.
-	Sheet      *character.Sheet
+	Sheet *character.Sheet
+	// Quests is the Journal tab's quest state.
+	Quests     *quest.Journal
 	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
@@ -111,11 +117,12 @@ type Menu struct {
 // New returns a closed menu over tabs, on the first tab with every list at
 // its top.
 func New(tabs []Tab) *Menu {
-	m := &Menu{Sheet: character.New(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
+	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
 	for i, t := range tabs {
 		m.places[i] = make([]Place, len(t.Categories))
 	}
 	m.refreshCharacter()
+	m.refreshJournal()
 	return m
 }
 
@@ -274,7 +281,7 @@ func (m *Menu) openModal() {
 	if it == nil {
 		return
 	}
-	if m.openCharacter() {
+	if m.openCharacter() || m.openJournal() {
 		return
 	}
 	mark := OptionMark
@@ -289,6 +296,20 @@ func (m *Menu) openModal() {
 // that opened the dialog.
 func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 	d := m.Modal
+	if d.Kind != ModalList {
+		switch {
+		case cancel:
+		case confirm:
+			if m.stepJournalModal() {
+				return
+			}
+		default:
+			d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
+			return
+		}
+		m.closeModal()
+		return
+	}
 	if m.charModal() {
 		if !cancel && !confirm {
 			d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
