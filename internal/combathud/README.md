@@ -30,19 +30,22 @@ effects and X steps the player effects through 100, 50 and 0%.
 
 ## Captures
 
-| Scale | Screen | Scenario | Snapshot |
-|---|---|---|---|
-| 1x | 640x360 | `restart-combat-choice` | `hud-study` |
-| 2x | 1280x720 | `ui-menu-lists` | `hud-study-2x` |
-| 3x | 1920x1080 | `ui-menu-sizes` | `hud-study-3x` |
+The game capture is `restart-combat-choice`, snapshot `hud-study` (640x360):
+the first tracker row focused, the main layer, the quiet effects and player
+effects at zero.
 
-All three show the same state: the first tracker row focused, the main layer,
-the quiet effects and player effects at zero, 16 ticks after opening. The 1x
-script presses X twice from 100%. The 2x and 3x scripts also press it twice,
-from the 90% their earlier Settings steps leave.
+No 1280x720 or 1920x1080 scenario has a free snapshot slot, and all 18
+scenario files are used, so 2x and 3x are a separate
+review test, not game captures. The game presents its 640x360 picture at whole
+scales with nearest filtering, so enlarging `hud-study` by 2 or 3 gives the
+1280x720 or 1920x1080 picture. `TestReviewScales` replays that capture's
+buttons, checks the scales and, with `HUD_REVIEW_DIR` set, writes the plates
+without live text as `hud-study-1x.png` to `-3x.png`:
 
-Compare them with `factory/references/hud-06.png`, the assembly's own 640x360
-picture. The backdrop, actors, warning, enemy, console and action icons match
+    HUD_REVIEW_DIR=/some/dir go test ./internal/combathud -run TestReviewScales
+
+Compare the capture with `factory/references/hud-06.png`, the assembly's own 640x360
+picture, or an enlargement of both. The backdrop, actors, warning, enemy, console and action icons match
 it pixel for pixel apart from the differences listed above.
 
 The browser preview `docs/ui/previews/hud-06.html` is the older interaction
