@@ -165,6 +165,10 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
     files across the whole game. Check the counts before adding snapshots.
     When reusing a scenario for another card, keep its existing coverage and
     extend `criterion` with the exact additional criteria it demonstrates.
+    On retries, compare snapshot names and sizes with the base branch.
+    Restore any displaced snapshots at their original scales. If a scenario
+    is full and the card calls for separate review tests, put the new checks
+    in those tests and supply reproducible evidence at each requested scale.
     Map each claim to the actual snapshot name and screen size in implement.md.
     Never claim an empty state at a scale where it was not captured.
 - **Input takes effect from the next tick** and stays until you release it or set
