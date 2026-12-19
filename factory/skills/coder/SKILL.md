@@ -51,7 +51,9 @@ Use targeted searches and small excerpts before reading whole files.
    marked **Decided**.
 4. On a later round, the failing file from the last round (see below).
 5. When supplied, read `references.md` and inspect the relevant approved
-   PNGs before laying out controls. Keep text and focus bounds clear of frame
+   PNGs before laying out controls. Use the #224 assembly for appearance
+   wherever supplied. Record differences against matching game captures.
+   Keep text and focus bounds clear of frame
    corners and seams at the smallest size. Test content insets and stretching.
    The factory supplies the same index to verification. Never run study HTML.
 6. The branch so far: `git log --oneline <Base>..HEAD`.
