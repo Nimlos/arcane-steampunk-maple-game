@@ -3,6 +3,7 @@ package menu
 import (
 	"testing"
 
+	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/sim"
 )
@@ -57,5 +58,32 @@ func TestCharacterLeavesToOtherTabs(t *testing.T) {
 	tap(Buttons{PrevTab: true})
 	if !m.SettingsActive() {
 		t.Fatal("LB from Character must reach Settings")
+	}
+}
+
+// Criterion 3, through the two Effects snapshots: hud-camera-limits shows the
+// list before any time passes, and hud-contact shows it after F6 passes 10 s,
+// with Dented armour (8 s) expired and the other timers moved.
+func TestEffectExpiryScenarios(t *testing.T) {
+	_, s := replayScenario(t, "hud-camera-limits")
+	before := s["character-effects-before-expiry"].Char
+	_, s = replayScenario(t, "hud-contact")
+	after := s["character-effect-expired"].Char
+	if before == nil || after == nil || !before.Effects || !after.Effects {
+		t.Fatal("both snapshots must show the Effects list")
+	}
+	left := func(c *charscreen.State) map[string]int {
+		m := map[string]int{}
+		for _, e := range c.Entries {
+			m[e.Name] = e.Seconds
+		}
+		return m
+	}
+	b, a := left(before), left(after)
+	if len(b) != 7 || b["Dented armour"] != 8 || b["Steady hand"] != 840 {
+		t.Errorf("before expiry: %v", b)
+	}
+	if _, ok := a["Dented armour"]; ok || len(a) != 6 || a["Steady hand"] != 830 {
+		t.Errorf("after expiry: %v", a)
 	}
 }

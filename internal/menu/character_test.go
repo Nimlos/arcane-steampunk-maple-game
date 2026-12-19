@@ -46,7 +46,7 @@ func TestCharacterScenario(t *testing.T) {
 	check("hud-contact", "character-effect-expired", func(c *charscreen.State) bool {
 		return c.Effects && len(c.Entries) == 6 && c.Entries[c.Focused].Name == "Steady hand"
 	})
-	check("hud-camera-limits", "character-effects", func(c *charscreen.State) bool { return c.Effects && c.Spent() == 1 })
+	check("hud-camera-limits", "character-effects-before-expiry", func(c *charscreen.State) bool { return c.Effects && c.Spent() == 1 })
 	check("skill-sweep-spring", "character-staff-picker", func(c *charscreen.State) bool { return c.Picking && c.Pick == 2 && c.Pair == 0 })
 	check("yard-training", "character-linked-detail-2x", func(c *charscreen.State) bool { return c.Pair == 2 && c.Slot == 11 && c.Detail })
 	check("yard-training", "character-discard-2x", func(c *charscreen.State) bool { return c.Dialog == charscreen.CancelDialog })
