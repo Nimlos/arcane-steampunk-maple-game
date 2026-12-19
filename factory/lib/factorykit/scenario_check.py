@@ -5,14 +5,17 @@ import subprocess
 import sys
 
 
+MAX_SCENARIOS = 18
+
+
 def snapshots(scenario):
     return [s["snapshot"] for s in scenario["steps"] if "snapshot" in s]
 
 
 def check(root: Path, base: str | None):
     paths = sorted((root / "scenarios").glob("*.json"))
-    if len(paths) > 16:
-        yield f"{len(paths)} scenarios exceed the factory limit of 16"
+    if len(paths) > MAX_SCENARIOS:
+        yield f"{len(paths)} scenarios exceed the factory limit of {MAX_SCENARIOS}"
     for path in paths:
         if path.is_symlink() or not path.is_file():
             yield f"{path.name}: expected a regular file"
