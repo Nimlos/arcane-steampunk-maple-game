@@ -319,13 +319,49 @@
       "snapshot": "gear-remembered"
     },
     {
-      "press": "key:Q"
+      "press": "key:E"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:Q"
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
     },
     {
       "advance": 1
@@ -370,13 +406,49 @@
       "snapshot": "brass-meters"
     },
     {
-      "press": "key:E"
+      "press": "key:Q"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:E"
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
     },
     {
       "advance": 1
@@ -459,217 +531,641 @@
     {
       "snapshot": "brass-empty"
     },
-    {"press": "gamepad:LB"},
-    {"advance": 1},
-    {"release": "gamepad:LB"},
-    {"advance": 1},
-    {"press": "gamepad:LB"},
-    {"advance": 1},
-    {"release": "gamepad:LB"},
-    {"advance": 1},
-    {"snapshot": "settings-interface-start"},
-    {"advance": 19},
-    {"press": "gamepad:RT"},
-    {"advance": 1},
-    {"release": "gamepad:RT"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 1},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 1},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:A"},
-    {"advance": 1},
-    {"release": "gamepad:A"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 1},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 1},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:X"},
-    {"advance": 1},
-    {"release": "gamepad:X"},
-    {"advance": 1},
-    {"snapshot": "settings-undo-90"},
-    {"press": "gamepad:Left"},
-    {"advance": 145},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 120},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 65},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"snapshot": "settings-all-zero"},
-    {"press": "gamepad:Right"},
-    {"advance": 145},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 145},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Up"},
-    {"advance": 1},
-    {"release": "gamepad:Up"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 145},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 145},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Up"},
-    {"advance": 1},
-    {"release": "gamepad:Up"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 145},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 145},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 145},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:Y"},
-    {"advance": 1},
-    {"release": "gamepad:Y"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 1},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:A"},
-    {"advance": 1},
-    {"release": "gamepad:A"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:B"},
-    {"advance": 1},
-    {"release": "gamepad:B"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:A"},
-    {"advance": 1},
-    {"release": "gamepad:A"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 1},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 1},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Down"},
-    {"advance": 1},
-    {"release": "gamepad:Down"},
-    {"advance": 1},
-    {"press": "gamepad:Right"},
-    {"advance": 1},
-    {"release": "gamepad:Right"},
-    {"advance": 1},
-    {"advance": 30},
-    {"press": "gamepad:RB"},
-    {"advance": 1},
-    {"release": "gamepad:RB"},
-    {"advance": 1},
-    {"snapshot": "settings-dirty-leave"},
-    {"press": "gamepad:B"},
-    {"advance": 1},
-    {"release": "gamepad:B"},
-    {"advance": 1},
-    {"press": "gamepad:Left"},
-    {"advance": 1},
-    {"release": "gamepad:Left"},
-    {"advance": 1},
-    {"press": "gamepad:X"},
-    {"advance": 1},
-    {"release": "gamepad:X"},
-    {"advance": 1},
-    {"press": "gamepad:RT"},
-    {"advance": 1},
-    {"release": "gamepad:RT"},
-    {"advance": 1},
-    {"press": "gamepad:B"},
-    {"advance": 1},
-    {"release": "gamepad:B"},
-    {"advance": 1},
-    {"press": "gamepad:Up"},
-    {"advance": 1},
-    {"release": "gamepad:Up"},
-    {"advance": 1},
-    {"press": "gamepad:A"},
-    {"advance": 1},
-    {"release": "gamepad:A"},
-    {"advance": 1},
-    {"snapshot": "settings-restored"},
-    {"press": "key:Q"},
-    {"advance": 1},
-    {"release": "key:Q"},
-    {"advance": 1},
-    {"press": "key:E"},
-    {"advance": 1},
-    {"release": "key:E"},
-    {"advance": 1},
-    {"snapshot": "settings-keyboard"}
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "settings-interface-start"
+    },
+    {
+      "advance": 19
+    },
+    {
+      "press": "gamepad:RT"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RT"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "settings-undo-90"
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 120
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 65
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "settings-all-zero"
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Up"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Up"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Up"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Up"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 145
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "settings-dirty-leave"
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Left"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RT"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RT"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Up"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Up"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "settings-restored"
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "settings-keyboard"
+    }
   ]
 }

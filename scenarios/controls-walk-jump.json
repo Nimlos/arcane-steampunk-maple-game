@@ -1,6 +1,6 @@
 {
   "card": 25,
-  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space. The traveller view (V key) plays the animated traveller on the same body: idle facing left, a run to the right, a jump peak, a landing, and the collision box over it.",
+  "criterion": "The player walks with the left stick or the arrow keys, and jumps with gamepad A or Space. The traveller view (V key) plays the animated traveller on the same body: idle facing left, a run to the right, a jump peak, a landing, and the collision box over it. | #257: Apply 12 to 13, preview 14, visit Effects, cancel back to 13 and check the remaining point pool. Capture the dirty exit, failed commit and effect expiry.",
   "screen": [
     640,
     360
@@ -183,6 +183,57 @@
     },
     {
       "snapshot": "traveller-collision-box"
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-dirty-exit"
     }
   ]
 }

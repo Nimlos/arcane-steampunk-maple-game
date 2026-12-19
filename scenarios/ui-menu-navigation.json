@@ -342,13 +342,49 @@
       "advance": 1
     },
     {
-      "press": "key:Q"
+      "press": "key:E"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:Q"
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
     },
     {
       "advance": 1
@@ -393,13 +429,49 @@
       "snapshot": "brass-meters"
     },
     {
-      "press": "key:E"
+      "press": "key:Q"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:E"
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
     },
     {
       "advance": 1

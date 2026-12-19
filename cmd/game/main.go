@@ -197,6 +197,9 @@ func (g *game) Update() error {
 	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
 	wasSettings := g.gate.Menu.SettingsActive()
 	g.pad.tick(g.gamepadIDs, &cmd, &buttons, wasSettings)
+	if g.gate.Menu.CharacterActive() {
+		readCharacter(&buttons)
+	}
 	if wasSettings {
 		g.settingsUI.pointer(&buttons)
 		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
@@ -694,7 +697,9 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(menu.New(menu.Fixture())), pad: newPadInput()}
+	mm := menu.New(menu.Fixture())
+	mm.UseCharacterScreen()
+	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
 	}
