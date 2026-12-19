@@ -51,6 +51,9 @@
 //
 // 7 opens and advances the Settings cabinet proof. See settingsproof.go.
 //
+// 8 opens the full-game combat overlay study, apart from the playtest HUD.
+// See combathud.go.
+//
 // Tab or Back opens the menu study. While open, LB and RB move between
 // tabs and the current room stays paused.
 package main
@@ -65,6 +68,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
+	"arcanesteampunk/internal/combathud"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/menu"
@@ -181,6 +185,7 @@ type game struct {
 	proof      proofScreen
 	preview    previewScreen
 	cabinet    settingsProof
+	combat     hudStudy
 	settingsUI settingsScreen
 	look       *traveller
 }
@@ -200,6 +205,10 @@ func (g *game) Update() error {
 	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
+	var hudIn combathud.Input
+	if g.combat.open || inpututil.IsKeyJustPressed(hudStudyKey) {
+		hudIn = g.combat.input(buttons, g.gamepadIDs)
+	}
 	if g.gate.Menu.SettingsActive() {
 		if !wasSettings {
 			g.settingsUI.view = menu.NewSettingsView(engineMetrics{})
@@ -208,6 +217,10 @@ func (g *game) Update() error {
 		return g.settingsUI.update(g.gate.Menu.Settings)
 	}
 	if !play {
+		g.combat.update(g.gate.Menu, hudIn, false)
+		return nil
+	}
+	if g.combat.update(g.gate.Menu, hudIn, true) {
 		return nil
 	}
 	if g.preview.update() {
@@ -295,6 +308,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	if g.gate.Menu.Open {
 		drawMenu(screen, g.gate.Menu)
+		return
+	}
+	if g.combat.open {
+		g.combat.draw(screen, g.gate.Menu)
 		return
 	}
 	if g.preview.open {
