@@ -91,7 +91,8 @@ read, and the path of your result file.
 5. Frames are in physical pixels, and may be 2x the logical screen: a scenario with
    `"screen": [640, 360]` can give a 1280x720 PNG. That is correct. Check that the
    aspect ratio matches the screen, and that pixels show as crisp blocks.
-6. For #114 comparisons, read this round's `references.md` input. Open the
+6. For UI comparisons, read this round's `references.md` input. Use the #224
+   assembly for visual checks wherever supplied. Open the
    relevant approved PNGs and the corresponding game captures at native size
    and each requested integer scale. Use Settings for active scrollbars,
    Skills for inactive ones. Cite both paths, sizes and specific differences.
