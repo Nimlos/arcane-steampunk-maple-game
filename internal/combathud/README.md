@@ -35,14 +35,15 @@ the first tracker row focused, the main layer, the quiet effects and player
 effects at zero.
 
 No 1280x720 or 1920x1080 scenario has a free snapshot slot, and all 18
-scenario files are used, so 2x and 3x are a separate
-review test, not game captures. The game presents its 640x360 picture at whole
-scales with nearest filtering, so enlarging `hud-study` by 2 or 3 gives the
-1280x720 or 1920x1080 picture. `TestReviewScales` replays that capture's
-buttons, checks the scales and, with `HUD_REVIEW_DIR` set, writes the plates
-without live text as `hud-study-1x.png` to `-3x.png`:
+scenario files are used, so there is no separate 2x or 3x capture run. The game
+draws everything, live text included, on its 640x360 screen and presents it at
+whole scales with nearest filtering. `TestReviewScales` checks those scales and
+enlarges the 1x game capture into `hud-study-1x.png` to `-3x.png`:
 
-    HUD_REVIEW_DIR=/some/dir go test ./internal/combathud -run TestReviewScales
+    HUD_CAPTURE=/frames/restart-combat-choice/hud-study.png HUD_REVIEW_DIR=/some/dir \
+      go test ./internal/combathud -run TestReviewScales -count=1
+
+Both paths must be absolute.
 
 Compare the capture with `factory/references/hud-06.png`, the assembly's own 640x360
 picture, or an enlargement of both. The backdrop, actors, warning, enemy, console and action icons match
