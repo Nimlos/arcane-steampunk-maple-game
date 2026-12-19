@@ -1,6 +1,7 @@
 package menu
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"strings"
@@ -158,7 +159,19 @@ type Frame struct {
 	Empty bool
 	// Meters are the globes the category shows in its detail pane.
 	Meters []MeterView
+	// Jobs are the visible rows of the Skills tab's job history, and JobBar
+	// its scrollbar. Both are empty on other tabs.
+	Jobs   []Row
+	JobBar Scrollbar
 }
+
+// The Skills tab's job history: its rows start at JobTop in the category
+// pane, with a scrollbar to their right.
+var (
+	JobTop   = CatPane.Min.Y + headY + 8
+	JobTrack = image.Rect(CatPane.Max.X-14, JobTop, CatPane.Max.X-7, JobTop+JobRows*RowH)
+	JobChars = (CatPane.Dx() - 28) / GlyphW
+)
 
 // MeterView is one globe laid out in the detail pane.
 type MeterView struct {
@@ -211,9 +224,12 @@ func Wrap(s string, n int) []string {
 
 // ScrollbarFor lays out the scrollbar of an n-entry list showing rows rows
 // from scroll.
-func ScrollbarFor(n, rows, scroll int) Scrollbar {
-	inner := Track.Inset(1)
-	s := Scrollbar{Track: Track, Thumb: inner}
+func ScrollbarFor(n, rows, scroll int) Scrollbar { return scrollbarIn(Track, n, rows, scroll) }
+
+// scrollbarIn lays out a scrollbar in track.
+func scrollbarIn(track image.Rectangle, n, rows, scroll int) Scrollbar {
+	inner := track.Inset(1)
+	s := Scrollbar{Track: track, Thumb: inner}
 	if n <= rows {
 		return s
 	}
@@ -277,19 +293,23 @@ func Layout(m *Menu) Frame {
 
 	// Categories.
 	pane(CatPane)
-	for i, c := range tab.Categories {
-		r := image.Rect(CatPane.Min.X+6, CatPane.Min.Y+headY+i*RowH, CatPane.Max.X-6, CatPane.Min.Y+headY+(i+1)*RowH)
-		role := RoleSecondary
-		if i == m.Category() {
-			role = RoleText
-			if m.Focus == Categories && !modal {
-				focus(r)
-				role = RoleGold
-			} else {
-				line(r, RoleSecondary)
+	if m.onSkills() {
+		layoutJobs(m, &f, focus, line, fill, text, modal)
+	} else {
+		for i, c := range tab.Categories {
+			r := image.Rect(CatPane.Min.X+6, CatPane.Min.Y+headY+i*RowH, CatPane.Max.X-6, CatPane.Min.Y+headY+(i+1)*RowH)
+			role := RoleSecondary
+			if i == m.Category() {
+				role = RoleText
+				if m.Focus == Categories && !modal {
+					focus(r)
+					role = RoleGold
+				} else {
+					line(r, RoleSecondary)
+				}
 			}
+			text(Fit(c.Name, CatChars), r.Min.X+3, r.Min.Y+1, role)
 		}
-		text(Fit(c.Name, CatChars), r.Min.X+3, r.Min.Y+1, role)
 	}
 
 	// The list: the category's name over a brass rule, the visible rows,
@@ -389,8 +409,13 @@ func Layout(m *Menu) Frame {
 			// Over the list only, so the detail pane's effect lines stay readable.
 			base = CharModalRect
 		}
+		h := max(base.Dy(), 44+len(d.Options)*RowH+len(d.Lines)*GlyphH)
+		if d.Kind >= ModalSkill {
+			// A tall Skills dialog grows both ways from the centre.
+			base.Min.Y = ModalRect.Min.Y + ModalRect.Dy()/2 - h/2
+		}
 		mr := base
-		mr.Max.Y = max(mr.Max.Y, mr.Min.Y+44+len(d.Options)*RowH+len(d.Lines)*GlyphH)
+		mr.Max.Y = mr.Min.Y + h
 		pane(mr)
 		text(Fit(d.Title, (base.Dx()-2*headX)/GlyphW), base.Min.X+headX, base.Min.Y+8, RoleText)
 		fill(image.Rect(base.Min.X+8, base.Min.Y+28, base.Max.X-8, base.Min.Y+29), RoleEdge)
@@ -421,6 +446,9 @@ func footer(m *Menu) string {
 	case m.Modal != nil:
 		return "A/Enter Choose   B/Esc Cancel   Back/Tab Close menu"
 	case m.Focus == List:
+		if m.onSkills() {
+			return "A/Enter Skill   X Bindings   B/Esc Back   LB RB/Q E Tab"
+		}
 		if m.onInventory() {
 			return "A/Enter Favourite   X Sort   Y Ring   B/Esc Back   LB RB/Q E Tab"
 		}
@@ -430,4 +458,46 @@ func footer(m *Menu) string {
 	default:
 		return "A/Enter Open   B/Esc Close   LB RB/Q E Tab   Back/Tab Close"
 	}
+}
+
+// layoutJobs lays out the Skills tab's job history in the category pane:
+// a heading, up to JobRows jobs oldest first with no position counter, a
+// scrollbar that is grey when every job fits, and the points left.
+func layoutJobs(m *Menu, f *Frame, focus func(image.Rectangle), line func(image.Rectangle, Role), fill func(image.Rectangle, Role), text func(string, int, int, Role), modal bool) {
+	head := "JOB HISTORY"
+	text(head, CatPane.Min.X+(CatPane.Dx()-len(head)*GlyphW)/2, CatPane.Min.Y+headTextY, RoleGold)
+	fill(image.Rect(CatPane.Min.X+8, JobTop-4, CatPane.Max.X-8, JobTop-3), RoleEdge)
+	cats := m.Tabs[m.Tab].Categories
+	for i := m.jobScroll; i < min(len(cats), m.jobScroll+JobRows); i++ {
+		y := JobTop + (i-m.jobScroll)*RowH
+		r := image.Rect(CatPane.Min.X+6, y, CatPane.Max.X-18, y+RowH)
+		role := RoleSecondary
+		row := Row{Index: i, Rect: r, Text: Fit(cats[i].Name, JobChars)}
+		if i == m.Category() {
+			role = RoleText
+			if m.Focus == Categories && !modal {
+				focus(r)
+				role = RoleGold
+				row.Focused = true
+			} else {
+				line(r, RoleSecondary)
+				row.Kept = true
+			}
+		}
+		text(row.Text, r.Min.X+3, r.Min.Y+1, role)
+		f.Jobs = append(f.Jobs, row)
+	}
+	f.JobBar = scrollbarIn(JobTrack, len(cats), JobRows, m.jobScroll)
+	f.Ops = append(f.Ops, Op{Kind: OpTrack, Role: RoleTrack, Rect: f.JobBar.Track})
+	thumb := RoleGrey
+	if f.JobBar.Active {
+		thumb = RoleGold
+	}
+	f.Ops = append(f.Ops, Op{Kind: OpThumb, Role: thumb, Rect: f.JobBar.Thumb})
+	label := "SKILL POINTS"
+	by := CatPane.Max.Y - 60
+	fill(image.Rect(CatPane.Min.X+8, by-4, CatPane.Max.X-8, by-3), RoleEdge)
+	text(label, CatPane.Min.X+(CatPane.Dx()-len(label)*GlyphW)/2, by, RoleSecondary)
+	pts := fmt.Sprint(m.Skills.Points)
+	text(pts, CatPane.Min.X+(CatPane.Dx()-len(pts)*GlyphW)/2, by+GlyphH+2, RoleText)
 }
