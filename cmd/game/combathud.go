@@ -1,30 +1,30 @@
 package main
 
 import (
+	"image"
 	"image/color"
 	"log"
+	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 
 	"arcanesteampunk/internal/combathud"
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/menu/settings"
-	"arcanesteampunk/internal/uiparts"
 )
 
 // hudStudyKey opens the combat overlay study. The study reads the menu's
 // buttons, ZL on Z or LT and ZR on C or RT, and assigns nothing outside it.
 const hudStudyKey = ebiten.KeyDigit8
 
-// pixel asks icon for one white pixel.
-const pixel combathud.Icon = -1
-
 type hudStudy struct {
 	open   bool
 	seeded bool
 	state  *combathud.State
-	icons  map[combathud.Icon]*ebiten.Image
+	pix    *image.RGBA
+	canvas *ebiten.Image
 }
 
 // input turns this tick's buttons into the study's.
@@ -65,6 +65,9 @@ func (s *hudStudy) update(m *menu.Menu, in combathud.Input, play bool) bool {
 		}
 		s.open, s.state = true, combathud.New(effects)
 		s.state.Hold(in)
+	} else if inpututil.IsKeyJustPressed(hudStudyKey) {
+		s.open = false
+		return true
 	}
 	for _, k := range []ebiten.Key{ebiten.KeyDigit1, ebiten.KeyDigit2, ebiten.KeyDigit3} {
 		if inpututil.IsKeyJustPressed(k) {
@@ -82,70 +85,36 @@ func (s *hudStudy) update(m *menu.Menu, in combathud.Input, play bool) bool {
 	return true
 }
 
+// draw uploads the composed picture and draws its live text over it.
 func (s *hudStudy) draw(dst *ebiten.Image, m *menu.Menu) {
-	for _, op := range combathud.Layout(s.state, m.Quests, m.Skills) {
-		r := op.Rect
-		switch op.Kind {
-		case combathud.OpFill:
-			// Fill replaces pixels, so see-through fills are blended.
-			if op.Color.A == 255 {
-				fillRect(dst, r, op.Color)
-				break
-			}
-			o := &ebiten.DrawImageOptions{}
-			o.GeoM.Scale(float64(r.Dx()), float64(r.Dy()))
-			o.GeoM.Translate(float64(r.Min.X), float64(r.Min.Y))
-			o.ColorScale.ScaleWithColor(op.Color)
-			dst.DrawImage(s.icon(pixel), o)
-		case combathud.OpOutline:
-			if op.Color.A == 255 {
-				outline(dst, r, op.Color)
-				break
-			}
-			for _, side := range [4][4]int{{r.Min.X, r.Min.Y, r.Max.X, r.Min.Y + 1}, {r.Min.X, r.Max.Y - 1, r.Max.X, r.Max.Y}, {r.Min.X, r.Min.Y, r.Min.X + 1, r.Max.Y}, {r.Max.X - 1, r.Min.Y, r.Max.X, r.Max.Y}} {
-				o := &ebiten.DrawImageOptions{}
-				o.GeoM.Scale(float64(side[2]-side[0]), float64(side[3]-side[1]))
-				o.GeoM.Translate(float64(side[0]), float64(side[1]))
-				o.ColorScale.ScaleWithColor(op.Color)
-				dst.DrawImage(s.icon(pixel), o)
-			}
-		case combathud.OpText:
-			printColor(dst, op.Text, r.Min.X, r.Min.Y, op.Color)
-		case combathud.OpIcon:
-			o := &ebiten.DrawImageOptions{}
-			o.GeoM.Scale(float64(r.Dx()/combathud.IconSize), float64(r.Dy()/combathud.IconSize))
-			o.GeoM.Translate(float64(r.Min.X), float64(r.Min.Y))
-			o.ColorScale.ScaleWithColor(op.Color)
-			dst.DrawImage(s.icon(op.Icon), o)
-		case combathud.OpGlobe:
-			drawPieces(dst, []uiparts.Piece{uiparts.Globe(op.Meter, uiparts.Half, r.Min)})
-		}
+	if s.canvas == nil {
+		s.pix = image.NewRGBA(combathud.Screen)
+		s.canvas = ebiten.NewImage(combathud.Screen.Dx(), combathud.Screen.Dy())
+	}
+	f := combathud.Compose(s.pix, s.state, m.Quests)
+	s.canvas.WritePixels(s.pix.Pix)
+	dst.DrawImage(s.canvas, nil)
+	for _, l := range f.Labels {
+		drawHUDLabel(dst, l)
 	}
 }
 
-// icon returns the white image of i, built once. A negative icon is one
-// white pixel.
-func (s *hudStudy) icon(i combathud.Icon) *ebiten.Image {
-	if img := s.icons[i]; img != nil {
-		return img
+// drawHUDLabel draws l centred on its point, its corner on a whole pixel.
+func drawHUDLabel(dst *ebiten.Image, l combathud.Label) {
+	face := mustFace(l.Size)
+	m := face.Metrics()
+	x := math.Round(l.X - text.Advance(l.Text, face)/2)
+	y := math.Round(l.Y - (m.HAscent+m.HDescent)/2)
+	at := func(dx, dy float64, c color.NRGBA) {
+		o := &text.DrawOptions{}
+		o.GeoM.Translate(x+dx, y+dy)
+		o.ColorScale.ScaleWithColor(c)
+		text.Draw(dst, l.Text, face, o)
 	}
-	if s.icons == nil {
-		s.icons = map[combathud.Icon]*ebiten.Image{}
-	}
-	var img *ebiten.Image
-	if i < 0 {
-		img = ebiten.NewImage(1, 1)
-		img.Fill(color.White)
-	} else {
-		img = ebiten.NewImage(combathud.IconSize, combathud.IconSize)
-		for y, row := range i.Bitmap() {
-			for x, c := range row {
-				if c == '#' {
-					img.Set(x, y, color.White)
-				}
-			}
+	if l.Edge.A > 0 {
+		for _, d := range [8][2]float64{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}} {
+			at(d[0], d[1], l.Edge)
 		}
 	}
-	s.icons[i] = img
-	return img
+	at(0, 0, l.Color)
 }

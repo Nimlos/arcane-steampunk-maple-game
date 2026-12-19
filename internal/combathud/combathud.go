@@ -1,12 +1,16 @@
-// Package combathud is the isolated study of the full-game combat overlay:
-// health and mana globes, action layers, a minimap, timed effects and the
-// Quest Journal's three numbered tracker rows over a still combat picture.
-// It never imports Ebitengine and reads no device or clock: Step takes one
+// Package combathud is the isolated study of the full-game combat overlay,
+// the approved HUD 06 assembly: the winged console, action layers, a minimap,
+// timed effects and the Quest Journal's three numbered tracker rows over a
+// still combat picture. It never imports Ebitengine and reads no device or clock: Step takes one
 // Input per tick. Its values are sample data; it changes no simulation,
 // travel rule or controller assignment.
 package combathud
 
-import "arcanesteampunk/internal/quest"
+import (
+	"image"
+
+	"arcanesteampunk/internal/quest"
+)
 
 // Input is the study's buttons for one tick, each down or up. Actions happen
 // when a button goes down; ZL and ZR select the action layer while held.
@@ -30,29 +34,32 @@ const (
 
 func (l Layer) String() string { return [...]string{"MAIN", "ZL", "ZR", "ZL + ZR"}[l] }
 
-// Timed is one timed effect. Total is its length in ticks.
+// Timed is one timed effect. Start is the ticks it has left when the timers
+// start and Total its whole length. Cell is its action icon and At its
+// centre on the screen.
 type Timed struct {
-	Name   string
-	Icon   Icon
-	Total  int
-	Debuff bool
+	Name         string
+	Cell         int
+	Start, Total int
+	At           image.Point
+	Debuff       bool
 }
 
 const second = 60
 
 var (
 	quietEffects = []Timed{
-		{"Reed Tonic", Potion, 14 * 60 * second, false},
-		{"Aether Guard", Shield, 45 * second, false},
-		{"Quickstep", Boot, 8 * second, false},
-		{"Slowed", Chain, 12 * second, true},
+		{"Reed Tonic", 0, 840 * second, 900 * second, image.Pt(572, 16), false},
+		{"Aether Guard", 1, 45 * second, 60 * second, image.Pt(598, 16), false},
+		{"Quickstep", 2, 8 * second, 15 * second, image.Pt(624, 16), false},
+		{"Slowed", 3, 12 * second, 18 * second, image.Pt(624, 50), true},
 	}
 	busyEffects = []Timed{
-		{"Rally", Banner, 90 * second, false},
-		{"Second Wind", Leaf, 60 * second, false},
-		{"Keen Eye", Star, 3 * 60 * second, false},
-		{"Spark Charge", Spark, 25 * second, false},
-		{"Poisoned", Drop, 20 * second, true},
+		{"Rally", 4, 260 * second, 325 * second, image.Pt(468, 16), false},
+		{"Second Wind", 5, 165 * second, 206 * second, image.Pt(494, 16), false},
+		{"Keen Eye", 6, 80 * second, 100 * second, image.Pt(520, 16), false},
+		{"Spark Charge", 7, 25 * second, 31 * second, image.Pt(546, 16), false},
+		{"Poisoned", 11, 20 * second, 24 * second, image.Pt(598, 50), true},
 	}
 )
 
@@ -171,8 +178,8 @@ func (s *State) Running() []Active {
 	var out []Active
 	for _, debuff := range []bool{false, true} {
 		for _, e := range all {
-			if e.Debuff == debuff && e.Total > s.Elapsed {
-				out = append(out, Active{e, e.Total - s.Elapsed})
+			if e.Debuff == debuff && e.Start > s.Elapsed {
+				out = append(out, Active{e, e.Start - s.Elapsed})
 			}
 		}
 	}
