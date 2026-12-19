@@ -14,6 +14,7 @@ import (
 	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/quest"
+	"arcanesteampunk/internal/skills"
 )
 
 // Buttons is one tick of the menu's buttons, each down or up. The menu acts
@@ -78,6 +79,10 @@ type Modal struct {
 	// Kind is which dialog this is, and Lines the text under its options.
 	Kind  ModalKind
 	Lines []string
+	// Skill is the skill a Skills dialog acts on, and Pick the slot being
+	// moved in the bindings dialog, or -1.
+	Skill string
+	Pick  int
 }
 
 // The modal's options.
@@ -96,8 +101,12 @@ type Menu struct {
 	Quests *quest.Journal
 	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
 	// for Ring 1 and 1 for Ring 2.
-	Bag        *inventory.Bag
-	Compare    int
+	Bag     *inventory.Bag
+	Compare int
+	// Skills is the Skills tab's jobs, ranks and bindings, and jobScroll
+	// the first visible job in the job history.
+	Skills     *skills.State
+	jobScroll  int
 	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
@@ -122,13 +131,14 @@ type Menu struct {
 // New returns a closed menu over tabs, on the first tab with every list at
 // its top.
 func New(tabs []Tab) *Menu {
-	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Bag: inventory.Sample(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
+	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Bag: inventory.Sample(), Skills: skills.Sample(6), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
 	for i, t := range tabs {
 		m.places[i] = make([]Place, len(t.Categories))
 	}
 	m.refreshCharacter()
 	m.refreshJournal()
 	m.refreshInventory()
+	m.refreshSkills()
 	return m
 }
 
@@ -218,6 +228,7 @@ func (m *Menu) Step(b Buttons) {
 
 	if m.Modal == nil {
 		m.stepInventory(b, prev)
+		m.stepSkills(b, prev)
 	}
 	switch {
 	case m.Modal != nil:
@@ -241,6 +252,7 @@ func (m *Menu) Step(b Buttons) {
 		case dir != 0:
 			n := len(m.Tabs[m.Tab].Categories)
 			m.category[m.Tab] = max(0, min(m.Category()+dir, n-1))
+			m.syncJobScroll()
 		}
 	case m.Focus == List:
 		switch {
@@ -290,7 +302,7 @@ func (m *Menu) openModal() {
 	if it == nil {
 		return
 	}
-	if m.openCharacter() || m.openJournal() || m.openInventory() {
+	if m.openCharacter() || m.openJournal() || m.openInventory() || m.openSkills() {
 		return
 	}
 	mark := OptionMark
@@ -305,6 +317,10 @@ func (m *Menu) openModal() {
 // that opened the dialog.
 func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 	d := m.Modal
+	if d.Kind >= ModalSkill {
+		m.stepSkillModal(dir, confirm, cancel)
+		return
+	}
 	if d.Kind != ModalList {
 		switch {
 		case cancel:
