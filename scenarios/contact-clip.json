@@ -1,6 +1,6 @@
 {
   "card": 74,
-  "criterion": "Repeat the same clipped jump with neutral input, then steer left and right after impact. Verify a short shove away on either approach, a landing shifted toward the input, and no movement through solid terrain. Card 124, snapshots busy-main, busy-zl, busy-zr, busy-effects-zero: Inspect busy buffs, debuffs and modifier changes at handheld size. Enemy warnings remain visible with player effects at zero.",
+  "criterion": "Repeat the same clipped jump with neutral input, then steer left and right after impact. Verify a short shove away on either approach, a landing shifted toward the input, and no movement through solid terrain. Card 124, snapshots busy-main, busy-zl, busy-zr, busy-effects-zero: Inspect busy buffs, debuffs and modifier changes at handheld size. Enemy warnings remain visible with player effects at zero. Card 258, snapshots busy-main, busy-zl, busy-zr, busy-effects-zero: busy buffs and debuffs on the Main, ZL and ZR layers, and the warning with player effects at full and at zero.",
   "screen": [
     640,
     360
