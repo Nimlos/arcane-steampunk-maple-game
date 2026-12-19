@@ -105,16 +105,20 @@ only the remaining cards. The coordinator can pick up each Ready card immediatel
 
 ## UI comparisons for coder cards
 
-Mention `#114` or `docs/ui/` in a card that needs the approved interface.
-A title starting with UI also selects the archive. The factory uses the main
-checkout's Playwright installation to render the nine approved studies offline.
-It gives the coder and verifier an index in
-`factory/jobs/<issue>/round-<n>/ui-114-*/references.md`. These PNGs show
-the native 640×360 canvas and nearest-neighbour enlargements at 2× and 3×.
-Settings shows an active gold scrollbar and Skills shows a disabled grey one.
+Cards citing #114, #216–222, #224, `docs/ui/`, the Art Studio seven-screen
+handoff or a UI title receive `factory/jobs/<issue>/round-<n>/ui-refs-*/references.md`.
+Coder and verifier share the same index. Settings and Character use the
+offline browser studies. The seven #224 screens use checksum-verified native
+exports from the approved assemblies, with nearest-neighbour 2× and 3× copies.
+Use the earlier interaction previews only for behaviour.
+
+To refresh exports after an approved delivery, fetch `origin visual-reviews`
+in a trusted checkout and run `.venv/bin/python -I factory/references/export.py`.
+Review the seven PNGs and their manifest together. Jobs never run the gallery
+or need the review branch.
 
 Game captures stay in `frames/`. Compare those with the corresponding
-reference PNGs. Reference images never count against the 16-scenario or
+reference PNGs. Reference images never count against the 18-scenario or
 16-snapshot limits. If the archive cannot render, the job stops before starting
 a worker. Check Chromium and the archive with
 `.venv/bin/python -m unittest discover -s factory/tests -p test_ui_refs.py`.

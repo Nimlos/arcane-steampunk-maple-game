@@ -142,6 +142,10 @@ func drawPieces(dst *ebiten.Image, ps []uiparts.Piece) {
 
 // drawMenu draws the open menu over the whole picture.
 func drawMenu(dst *ebiten.Image, m *menu.Menu) {
+	if m.CharacterActive() {
+		drawCharacter(dst, m)
+		return
+	}
 	for _, op := range menu.Layout(m).Ops {
 		c := menu.Palette[op.Role]
 		switch op.Kind {

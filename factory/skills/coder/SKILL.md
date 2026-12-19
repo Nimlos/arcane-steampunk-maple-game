@@ -51,7 +51,9 @@ Use targeted searches and small excerpts before reading whole files.
    marked **Decided**.
 4. On a later round, the failing file from the last round (see below).
 5. When supplied, read `references.md` and inspect the relevant approved
-   PNGs before laying out controls. Keep text and focus bounds clear of frame
+   PNGs before laying out controls. Use the #224 assembly for appearance
+   wherever supplied. Record differences against matching game captures.
+   Keep text and focus bounds clear of frame
    corners and seams at the smallest size. Test content insets and stretching.
    The factory supplies the same index to verification. Never run study HTML.
 6. The branch so far: `git log --oneline <Base>..HEAD`.
@@ -159,7 +161,7 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
     is `"left"` or `"right"`, and `x` and `y` are each from -1 to 1.
   - `{"snapshot": "<name>"}` draws the current frame and saves it as
     `<name>.png`. A name matches `^[a-z0-9-]+$` and appears once per file. Every
-    scenario needs 1 to 16 snapshots. The factory runs at most 16 scenario
+    scenario needs 1 to 16 snapshots. The factory runs at most 18 scenario
     files across the whole game. Check the counts before adding snapshots.
     When reusing a scenario for another card, keep its existing coverage and
     extend `criterion` with the exact additional criteria it demonstrates.

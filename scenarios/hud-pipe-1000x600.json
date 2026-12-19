@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Replay fixed inputs and save frames outside the repo for approach, jump apex, miss, hit and defeat. Check 640\u00d7360, 1280\u00d7720 and letterboxing at 1000\u00d7600. On a gamepad at handheld size, identify the landing during the jump and read both health bars while deciding whether to retreat. Card 120, snapshots char-shield, char-dual-wield, char-two-handed-linked, char-ring-2, char-ring-1, char-attr-preview, char-attr-cancelled and char-attr-applied at 1000x600: Inspect both hands with shield, dual wield and a linked two-handed sample. Select either ring independently. Apply and cancel a point allocation and inspect effects.",
+  "criterion": "Replay fixed inputs and save frames outside the repo for approach, jump apex, miss, hit and defeat. Check 640×360, 1280×720 and letterboxing at 1000×600. On a gamepad at handheld size, identify the landing during the jump and read both health bars while deciding whether to retreat. Card 120, snapshots char-shield, char-dual-wield, char-two-handed-linked, char-ring-2, char-ring-1, char-attr-preview, char-attr-cancelled and char-attr-applied at 1000x600: Inspect both hands with shield, dual wield and a linked two-handed sample. Select either ring independently. Apply and cancel a point allocation and inspect effects. | #257: Verify all 26 inputs. Show the Caelbridge terrace, figure, slot frames and icons, resource vessels, stat summary and focus treatment. Check all 12 slots and both ring selections. Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Apply 12 to 13, preview 14, visit Effects, cancel back to 13 and check the remaining point pool. Capture the dirty exit, failed commit and effect expiry.",
   "screen": [
     1000,
     600
@@ -186,424 +186,280 @@
       "advance": 2
     },
     {
-      "press": "key:Tab"
+      "press": "gamepad:Back"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:Tab"
+      "release": "gamepad:Back"
     },
     {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
+      "advance": 2
     },
     {
       "snapshot": "char-shield"
     },
     {
-      "press": "key:Enter"
+      "press": "gamepad:A"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:Enter"
+      "release": "gamepad:A"
     },
     {
-      "advance": 1
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
     },
     {
       "snapshot": "char-dual-wield"
     },
     {
-      "press": "key:Enter"
+      "press": "gamepad:A"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:Enter"
+      "release": "gamepad:A"
     },
     {
-      "advance": 1
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
     },
     {
       "snapshot": "char-two-handed-linked"
     },
     {
-      "press": "key:ArrowUp"
+      "press": "gamepad:Up"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowUp"
+      "release": "gamepad:Up"
     },
     {
-      "advance": 1
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
     },
     {
       "snapshot": "char-ring-2"
     },
     {
-      "press": "key:ArrowUp"
+      "press": "gamepad:Up"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowUp"
+      "release": "gamepad:Up"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
       "snapshot": "char-ring-1"
     },
     {
-      "press": "key:ArrowLeft"
+      "press": "gamepad:B"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowLeft"
+      "release": "gamepad:B"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "press": "key:ArrowDown"
+      "press": "gamepad:X"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowDown"
+      "release": "gamepad:X"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "press": "key:ArrowRight"
+      "press": "gamepad:Right"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowRight"
+      "release": "gamepad:Right"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "press": "key:Enter"
+      "press": "gamepad:A"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:Enter"
+      "release": "gamepad:A"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "press": "key:Enter"
+      "snapshot": "char-attr-applied"
     },
     {
-      "advance": 1
+      "press": "gamepad:Right"
     },
     {
-      "release": "key:Enter"
+      "advance": 2
     },
     {
-      "advance": 1
+      "release": "gamepad:Right"
     },
     {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
+      "advance": 2
     },
     {
       "snapshot": "char-attr-preview"
     },
     {
-      "press": "key:ArrowDown"
+      "press": "gamepad:Y"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowDown"
+      "release": "gamepad:Y"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "press": "key:ArrowDown"
+      "press": "gamepad:Y"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowDown"
+      "release": "gamepad:Y"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "press": "key:ArrowDown"
+      "press": "gamepad:X"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:ArrowDown"
+      "release": "gamepad:X"
     },
     {
-      "advance": 1
-    },
-    {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
+      "advance": 2
     },
     {
       "snapshot": "char-attr-cancelled"
-    },
-    {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "snapshot": "char-attr-applied"
     }
   ]
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/replay"
@@ -22,6 +23,7 @@ const stickDeadZone = 0.3
 // shot is the game as a scenario snapshots it.
 type shot struct {
 	Menu   view
+	Char   *charscreen.State
 	Place  Place
 	Frame  Frame
 	Player sim.Player
@@ -67,7 +69,9 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 		t.Fatal(err)
 	}
 	w := sim.New(tu, lv)
-	g := NewGate(New(Fixture()))
+	mm := New(Fixture())
+	mm.UseCharacterScreen()
+	g := NewGate(mm)
 	held := map[string]bool{}
 	var sx, sy float64
 	tick := 0
@@ -89,7 +93,12 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 				d := *m.Modal
 				v.Modal = &d
 			}
-			shots[st.Snapshot] = shot{Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player}
+			var ch *charscreen.State
+			if m.Char != nil {
+				c := *m.Char
+				ch = &c
+			}
+			shots[st.Snapshot] = shot{Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player}
 		case st.Advance > 0:
 			for range st.Advance {
 				if c, ok := g.Route(script.Commands[tick], menuButtons(held, sx, sy)); ok {
@@ -124,14 +133,16 @@ func norm(in string) string {
 // readMenu reads the devices.
 func menuButtons(h map[string]bool, x, y float64) Buttons {
 	var held settings.Buttons
-	if h["key:x"] {
+	if h["key:x"] || h["gamepad:X"] {
 		held |= settings.X
 	}
-	if h["key:y"] {
+	if h["key:y"] || h["gamepad:Y"] {
 		held |= settings.Y
 	}
 	return Buttons{
 		SettingsInput: settings.Input{Held: held},
+		FailNext:      h["key:f5"],
+		SkipTime:      h["key:f6"],
 		Toggle:        h["key:tab"] || h["gamepad:Back"],
 		Up:            h["key:arrowup"] || h["gamepad:Up"] || y <= -stickDeadZone,
 		Down:          h["key:arrowdown"] || h["gamepad:Down"] || y >= stickDeadZone,
@@ -280,7 +291,7 @@ func TestBrassSnapshots(t *testing.T) {
 		if got != screen {
 			t.Errorf("%s: screen %v, want %v", name, got, screen)
 		}
-		if m := s["brass-meters"]; !m.Menu.Open || m.Frame.Tab != "Character" || len(m.Frame.Meters) != 6 {
+		if m := s["brass-meters"]; !m.Menu.Open || m.Frame.Tab != "Professions" || len(m.Frame.Meters) != 6 {
 			t.Errorf("%s brass-meters: tab %q, %d globes", name, m.Frame.Tab, len(m.Frame.Meters))
 		} else {
 			for k := 0; k < 6; k += 3 {
