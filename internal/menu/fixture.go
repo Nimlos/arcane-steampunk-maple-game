@@ -81,10 +81,6 @@ func Fixture() []Tab {
 			{Name: "Equipment", Items: EquipmentItems(character.New())},
 			{Name: "Attributes", Items: AttributeItems(character.New())},
 			{Name: "Effects", Items: EffectItems(character.New())},
-			{Name: "Meters", Items: items("HP and MP frames"), Meters: []Meter{
-				{uiparts.HP, 0, 120}, {uiparts.HP, 60, 120}, {uiparts.HP, 120, 120},
-				{uiparts.MP, 0, 80}, {uiparts.MP, 40, 80}, {uiparts.MP, 80, 80},
-			}},
 		}},
 		{Name: TabNames[1], Categories: []Category{
 			{Name: "Gear", Items: []Item{
@@ -118,6 +114,10 @@ func Fixture() []Tab {
 			{Name: "Gathering", Items: items("Reed Cutting", "Ore Picking")},
 			{Name: "Alchemist", Items: items("Mint Tonic")},
 			{Name: "Artificer"},
+			{Name: "Meters", Items: items("HP and MP frames"), Meters: []Meter{
+				{uiparts.HP, 0, 120}, {uiparts.HP, 60, 120}, {uiparts.HP, 120, 120},
+				{uiparts.MP, 0, 80}, {uiparts.MP, 40, 80}, {uiparts.MP, 80, 80},
+			}},
 		}},
 		{Name: TabNames[6], Categories: []Category{
 			{Name: "Friends", Items: items("Sora", "Wren Ashcombe-Thistlewood-Vanderhoven of Glasswater")},

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"arcanesteampunk/internal/charscreen"
 )
 
 func rowText(f Frame, i int) string { return f.Rows[i].Text }
@@ -12,54 +14,43 @@ func hasLine(f Frame, prefix string) bool {
 	return slices.ContainsFunc(f.Detail, func(s string) bool { return strings.HasPrefix(s, prefix) })
 }
 
-// Criterion 1 and 2, through scenarios/hud-pipe-1000x600.json: both hands with
-// a shield, dual wield and a linked two-handed item; either ring on its own;
-// a point draft that is cancelled and one that is applied.
+// The #257 captures reach the states they are named for, through the same
+// gate the game uses.
 func TestCharacterScenario(t *testing.T) {
-	_, s := replayScenario(t, "hud-pipe-1000x600")
-	const main, off, ring1, ring2 = 5, 11, 9, 10
-
-	f := s["char-shield"].Frame
-	if rowText(f, main) != "Main hand: Pipe Wrench" || rowText(f, off) != "Off hand: Brass Buckler" || !hasLine(f, "Shield") {
-		t.Errorf("shield: %q / %q %v", rowText(f, main), rowText(f, off), f.Detail)
+	get := func(scenario, shot string) *charscreen.State {
+		t.Helper()
+		_, s := replayScenario(t, scenario)
+		c := s[shot].Char
+		if c == nil || !s[shot].Menu.Open || s[shot].Menu.Tab != 0 {
+			t.Fatalf("%s %s: not on the Character screen", scenario, shot)
+		}
+		return c
 	}
-	f = s["char-dual-wield"].Frame
-	if rowText(f, main) != "Main hand: Pipe Wrench" || rowText(f, off) != "Off hand: Spanner" {
-		t.Errorf("dual wield: %q / %q", rowText(f, main), rowText(f, off))
+	check := func(scenario, shot string, ok func(*charscreen.State) bool) {
+		t.Helper()
+		if c := get(scenario, shot); !ok(c) {
+			t.Errorf("%s %s: %+v", scenario, shot, *c)
+		}
 	}
-	f = s["char-two-handed-linked"].Frame
-	if rowText(f, main) != "Main hand: Quayside Greatwrench" || rowText(f, off) != "Off hand: (linked)" ||
-		!hasLine(f, "Occupied") {
-		t.Errorf("two-handed: %q / %q %v", rowText(f, main), rowText(f, off), f.Detail)
-	}
-
-	if p := s["char-ring-2"].Place.Selected; p != ring2 || !hasLine(s["char-ring-2"].Frame, "Copper Ring") {
-		t.Errorf("ring 2: selected %d %v", p, s["char-ring-2"].Frame.Detail)
-	}
-	if p := s["char-ring-1"].Place.Selected; p != ring1 || !hasLine(s["char-ring-1"].Frame, "Empty") {
-		t.Errorf("ring 1: selected %d %v", p, s["char-ring-1"].Frame.Detail)
-	}
-
-	// Two points into Strength: a draft, with the effects previewed.
-	pv := s["char-attr-preview"]
-	if pv.Menu.Modal == nil || !hasLine(pv.Frame, "Strength 12 -> 14") || !hasLine(pv.Frame, "Points left: 1 of 3") ||
-		!hasLine(pv.Frame, "Draft: not applied yet") || !hasLine(pv.Frame, "Attack 32 -> 36") {
-		t.Errorf("preview: %+v %v", pv.Menu.Modal, pv.Frame.Detail)
-	}
-	if rowText(pv.Frame, 0) != "Strength 14 (was 12)" {
-		t.Errorf("preview row %q", rowText(pv.Frame, 0))
-	}
-	if CharModalRect.Overlaps(DetailPane) || !CharModalRect.In(ListPane) {
-		t.Errorf("attribute dialog %v covers the effect lines in %v", CharModalRect, DetailPane)
-	}
-	c := s["char-attr-cancelled"]
-	if c.Menu.Modal != nil || rowText(c.Frame, 0) != "Strength 12" || !hasLine(c.Frame, "Points left: 3 of 3") || !hasLine(c.Frame, "Applied") {
-		t.Errorf("cancelled: %q %v", rowText(c.Frame, 0), c.Frame.Detail)
-	}
-	a := s["char-attr-applied"]
-	if a.Menu.Modal != nil || rowText(a.Frame, 0) != "Strength 13" || !hasLine(a.Frame, "Points left: 2 of 2") || !hasLine(a.Frame, "Attack 34") {
-		t.Errorf("applied: %q %v", rowText(a.Frame, 0), a.Frame.Detail)
-	}
+	const pipe = "hud-pipe-1000x600"
+	check(pipe, "char-shield", func(c *charscreen.State) bool { return c.Pair == 0 && c.Slot == 5 })
+	check(pipe, "char-dual-wield", func(c *charscreen.State) bool { return c.Pair == 1 && c.Slot == 5 && !c.Picking })
+	check(pipe, "char-two-handed-linked", func(c *charscreen.State) bool { return c.Pair == 2 && c.Slot == 11 })
+	check(pipe, "char-ring-2", func(c *charscreen.State) bool { return c.Slot == 10 && c.Detail && c.Item(10) == charscreen.Empty })
+	check(pipe, "char-ring-1", func(c *charscreen.State) bool { return c.Slot == 9 && c.Detail && c.Item(9) == "ring" })
+	check(pipe, "char-attr-applied", func(c *charscreen.State) bool { return c.Base[0] == 13 && c.Delta[0] == 0 && c.Left() == 2 })
+	check(pipe, "char-attr-preview", func(c *charscreen.State) bool { return c.Base[0] == 13 && c.Delta[0] == 1 && c.Left() == 1 })
+	check(pipe, "char-attr-cancelled", func(c *charscreen.State) bool { return c.Base[0] == 13 && c.Delta[0] == 0 && c.Left() == 2 })
+	check("controls-walk-jump", "character-dirty-exit", func(c *charscreen.State) bool { return c.Dialog == charscreen.LeaveDialog && c.Choice == 0 })
+	check("hud-contact", "character-failed-commit", func(c *charscreen.State) bool { return c.Failed && c.Base[0] == 12 && c.Delta[0] == 1 })
+	check("hud-contact", "character-effect-expired", func(c *charscreen.State) bool {
+		return c.Effects && len(c.Entries) == 6 && c.Entries[c.Focused].Name == "Steady hand"
+	})
+	check("hud-camera-limits", "character-effects", func(c *charscreen.State) bool { return c.Effects && c.Spent() == 1 })
+	check("skill-sweep-spring", "character-staff-picker", func(c *charscreen.State) bool { return c.Picking && c.Pick == 2 && c.Pair == 0 })
+	check("yard-training", "character-linked-detail-2x", func(c *charscreen.State) bool { return c.Pair == 2 && c.Slot == 11 && c.Detail })
+	check("yard-training", "character-discard-2x", func(c *charscreen.State) bool { return c.Dialog == charscreen.CancelDialog })
+	check("ui-menu-sizes", "character-3x", func(c *charscreen.State) bool { return c.Slot == 5 && !c.Detail })
 }
 
 func TestAttributeDialogKeepsDraftUntilChosen(t *testing.T) {

@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots. Card 195: Show the collar, profile, palm, cape and boots against a subdued field. Supply reproducible comparisons and report any lost detail. Snapshot traveller-proof-146 at 640x360 shows the isolated proof view (key 5): original above and world-palette mapped below for each region, plus pose 146 at 2x and 1x. Card 204: Check one lane at a time, zero and full, opaque labels, warning-only pixel equality, composite overlap and no bleed. Provide the brightest crossing render. Also card 204: Run the Technical 1 clock tests and paired idle transition. At tick 21 show 146/7 and freeze every moving layer for Pause or either reduction. Redraw intensity changes while held. Key 6 opens the isolated combat preview study, all at 640x360. preview-live-21 and preview-live-60 show the running clock at the gesture and at idle; preview-paused, paused from tick 60, shows tick 21 again; preview-paused-full is the same held pose after an intensity change. preview-lanes lights You, Party and Others alone, then none, with a count of pixels changed outside the lit lane. preview-warning shows zero and full, and the opaque warning pixels cut from each, with a count of those that differ. preview-held shows Pause, each reduction and an edit while held. preview-crossing is the brightest crossing, tick 35, at 2x.",
+  "criterion": "Walk from the yard to the pipe. Take contact damage before attacking. Only player health drops. Protected contact does not show another loss. Card 142: the traveller view (V key, on from the first tick) plays Hurt once on the contact snapshot and stays fully opaque in the protected and next-hit snapshots. Card 195: Show the collar, profile, palm, cape and boots against a subdued field. Supply reproducible comparisons and report any lost detail. Snapshot traveller-proof-146 at 640x360 shows the isolated proof view (key 5): original above and world-palette mapped below for each region, plus pose 146 at 2x and 1x. Card 204: Check one lane at a time, zero and full, opaque labels, warning-only pixel equality, composite overlap and no bleed. Provide the brightest crossing render. Also card 204: Run the Technical 1 clock tests and paired idle transition. At tick 21 show 146/7 and freeze every moving layer for Pause or either reduction. Redraw intensity changes while held. Key 6 opens the isolated combat preview study, all at 640x360. preview-live-21 and preview-live-60 show the running clock at the gesture and at idle; preview-paused, paused from tick 60, shows tick 21 again; preview-paused-full is the same held pose after an intensity change. preview-lanes lights You, Party and Others alone, then none, with a count of pixels changed outside the lit lane. preview-warning shows zero and full, and the opaque warning pixels cut from each, with a count of those that differ. preview-held shows Pause, each reduction and an edit while held. preview-crossing is the brightest crossing, tick 35, at 2x. | #257: Apply 12 to 13, preview 14, visit Effects, cancel back to 13 and check the remaining point pool. Capture the dirty exit, failed commit and effect expiry.",
   "screen": [
     640,
     360
@@ -179,6 +179,108 @@
     },
     {
       "snapshot": "preview-crossing"
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "key:F5"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "key:F5"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-failed-commit"
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "key:F6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "key:F6"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-effect-expired"
     }
   ]
 }

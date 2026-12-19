@@ -1,0 +1,105 @@
+package main
+
+import (
+	"image/color"
+	"log"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/colorm"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+
+	"arcanesteampunk/internal/charscreen"
+	"arcanesteampunk/internal/menu"
+)
+
+// The Character review fixtures: fail the next commit, pass ten seconds of
+// effect time, and show the next sample Effects list.
+const (
+	failNextKey  = ebiten.KeyF5
+	skipTimeKey  = ebiten.KeyF6
+	cycleListKey = ebiten.KeyF7
+)
+
+// readCharacter adds the pointer and review fixtures for the Character tab.
+func readCharacter(b *menu.Buttons) {
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		b.Click = true
+		b.ClickX, b.ClickY = ebiten.CursorPosition()
+	}
+	b.FailNext = inpututil.IsKeyJustPressed(failNextKey)
+	b.SkipTime = inpututil.IsKeyJustPressed(skipTimeKey)
+	b.CycleList = inpututil.IsKeyJustPressed(cycleListKey)
+}
+
+var characterSheets map[string]*ebiten.Image
+
+func characterSheet(name string) *ebiten.Image {
+	if characterSheets == nil {
+		all, err := charscreen.Sheets()
+		if err != nil {
+			log.Fatalf("character art: %v", err)
+		}
+		characterSheets = map[string]*ebiten.Image{}
+		for n, img := range all {
+			characterSheets[n] = ebiten.NewImageFromImage(img)
+		}
+	}
+	return characterSheets[name]
+}
+
+// whitePixel is stretched and tinted to blend a fill over the picture.
+var whitePixel *ebiten.Image
+
+func blendRect(dst *ebiten.Image, op charscreen.Op) {
+	if whitePixel == nil {
+		whitePixel = ebiten.NewImage(1, 1)
+		whitePixel.Fill(color.White)
+	}
+	o := &ebiten.DrawImageOptions{}
+	o.GeoM.Scale(float64(op.At.Dx()), float64(op.At.Dy()))
+	o.GeoM.Translate(float64(op.At.Min.X), float64(op.At.Min.Y))
+	o.ColorScale.ScaleWithColor(op.Color)
+	dst.DrawImage(whitePixel, o)
+}
+
+// drawCharacter draws the Character screen's display list.
+func drawCharacter(dst *ebiten.Image, m *menu.Menu) {
+	for _, op := range m.CharacterOps() {
+		x, y := float64(op.At.Min.X), float64(op.At.Min.Y)
+		switch op.Kind {
+		case charscreen.Fill:
+			blendRect(dst, op)
+		case charscreen.Sprite:
+			img := characterSheet(op.Sheet).SubImage(op.Src.Add(characterSheet(op.Sheet).Bounds().Min)).(*ebiten.Image)
+			if op.Color.A == 0 {
+				o := &ebiten.DrawImageOptions{}
+				o.GeoM.Translate(x, y)
+				dst.DrawImage(img, o)
+				continue
+			}
+			var cm colorm.ColorM
+			cm.Scale(0, 0, 0, 1)
+			cm.Translate(float64(op.Color.R)/255, float64(op.Color.G)/255, float64(op.Color.B)/255, 0)
+			o := &colorm.DrawImageOptions{}
+			o.GeoM.Translate(x, y)
+			colorm.DrawImage(dst, img, cm, o)
+		case charscreen.Text:
+			face := mustFace(op.Size)
+			o := &text.DrawOptions{}
+			o.SecondaryAlign = text.AlignCenter
+			w, limit := text.Advance(op.Text, face), float64(op.At.Dx())
+			squeeze := min(1, limit/max(w, 1))
+			o.GeoM.Scale(squeeze, 1)
+			switch op.Align {
+			case charscreen.Centre:
+				x -= w * squeeze / 2
+			case charscreen.Right:
+				x -= w * squeeze
+			}
+			o.GeoM.Translate(float64(int(x+.5)), y)
+			o.ColorScale.ScaleWithColor(op.Color)
+			text.Draw(dst, op.Text, face, o)
+		}
+	}
+}

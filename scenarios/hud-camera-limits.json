@@ -1,6 +1,6 @@
 {
   "card": 140,
-  "criterion": "Check camera limits and small-map centering against the new world height. Test full and nearly empty bars, long HP values, screen edges and an empty encounter. Nothing in the world spills into the strip. | #140: Compare reference frames at 336\u00d7189 and show a documented mapping onto 640\u00d7360. Avoid stretching the study to fit. Pan in both directions. Check occlusion, anchors, parallax and animation loops on repeatable ticks. Record frame time and allocations.",
+  "criterion": "Check camera limits and small-map centering against the new world height. Test full and nearly empty bars, long HP values, screen edges and an empty encounter. Nothing in the world spills into the strip. | #140: Compare reference frames at 336×189 and show a documented mapping onto 640×360. Avoid stretching the study to fit. Pan in both directions. Check occlusion, anchors, parallax and animation loops on repeatable ticks. Record frame time and allocations. | #257: Apply 12 to 13, preview 14, visit Effects, cancel back to 13 and check the remaining point pool. Capture the dirty exit, failed commit and effect expiry.",
   "screen": [
     640,
     360
@@ -212,6 +212,57 @@
     },
     {
       "snapshot": "study-stats"
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-effects"
     }
   ]
 }

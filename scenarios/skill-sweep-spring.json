@@ -1,6 +1,6 @@
 {
   "card": 78,
-  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 124, snapshots busy-zl-zr: Inspect busy buffs, debuffs and modifier changes at handheld size.",
+  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 124, snapshots busy-zl-zr: Inspect busy buffs, debuffs and modifier changes at handheld size. | #257: Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping.",
   "screen": [
     640,
     360
@@ -294,18 +294,116 @@
     {
       "snapshot": "after-second-sweep"
     },
-    {"press": "key:Digit8"},
-    {"advance": 2},
-    {"release": "key:Digit8"},
-    {"advance": 2},
-    {"press": "gamepad:Y"},
-    {"advance": 2},
-    {"release": "gamepad:Y"},
-    {"advance": 2},
-    {"press": "gamepad:LT"},
-    {"advance": 2},
-    {"press": "gamepad:RT"},
-    {"advance": 2},
-    {"snapshot": "busy-zl-zr"}
+    {
+      "press": "key:Digit8"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "key:Digit8"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:LT"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:RT"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "busy-zl-zr"
+    },
+    {
+      "release": "gamepad:RT"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "advance": 120
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-staff-picker"
+    }
   ]
 }

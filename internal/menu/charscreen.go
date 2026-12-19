@@ -1,0 +1,57 @@
+package menu
+
+import (
+	"image"
+
+	"arcanesteampunk/internal/charscreen"
+	"arcanesteampunk/internal/menu/settings"
+)
+
+// UseCharacterScreen replaces the Character tab's lists with the Character 03
+// screen. The game turns it on; its state lasts as long as the menu.
+func (m *Menu) UseCharacterScreen() {
+	m.Char = charscreen.New()
+	m.profile = settings.Controller
+}
+
+// CharacterActive reports whether the Character 03 screen has the menu.
+func (m *Menu) CharacterActive() bool { return m.Open && m.Char != nil && m.Tab == 0 }
+
+// CharacterOps is the Character screen's display list, with the prompts of
+// the device last used.
+func (m *Menu) CharacterOps() []charscreen.Op {
+	g := m.profile.Glyph
+	return charscreen.Layout(m.Char, TabNames[:], charscreen.Prompts{
+		A: g[settings.A], B: g[settings.B], X: g[settings.X], Y: g[settings.Y], L: g[settings.L], R: g[settings.R],
+	})
+}
+
+// stepCharacter passes the tick's fresh presses to the Character screen and
+// leaves it as the screen says.
+func (m *Menu) stepCharacter(b, prev Buttons) {
+	now := func(n, p bool) bool { return n && !p }
+	held := func(x settings.Buttons) bool {
+		return b.SettingsInput.Held&x != 0 && prev.SettingsInput.Held&x == 0
+	}
+	in := charscreen.Input{
+		Up: now(b.Up, prev.Up), Down: now(b.Down, prev.Down),
+		Left: now(b.Left, prev.Left), Right: now(b.Right, prev.Right),
+		A: now(b.Confirm, prev.Confirm), B: now(b.Cancel, prev.Cancel),
+		X: held(settings.X), Y: held(settings.Y),
+		PrevTab: now(b.PrevTab, prev.PrevTab), NextTab: now(b.NextTab, prev.NextTab),
+		Toggle:   now(b.Toggle, prev.Toggle),
+		FailNext: now(b.FailNext, prev.FailNext), Skip: now(b.SkipTime, prev.SkipTime),
+		CycleList: now(b.CycleList, prev.CycleList),
+	}
+	if now(b.Click, prev.Click) {
+		in.Click = &image.Point{X: b.ClickX, Y: b.ClickY}
+	}
+	switch m.Char.Step(in) {
+	case charscreen.Close:
+		m.Open, m.direct, m.held = false, false, 0
+	case charscreen.PrevTab:
+		m.switchTab(-1)
+	case charscreen.NextTab:
+		m.switchTab(1)
+	}
+}
