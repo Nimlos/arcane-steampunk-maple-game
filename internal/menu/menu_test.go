@@ -214,8 +214,8 @@ func TestConfirmModalOptionMarksAndRestoresFocus(t *testing.T) {
 	if !m.Selected().Marked {
 		t.Error("Mark did not mark the entry")
 	}
-	if f := Layout(m); !strings.HasPrefix(f.Rows[1].Text, "* ") || !slices.Contains(f.Detail, "+ Marked") {
-		t.Errorf("a marked row reads %q with detail %v, want a * and + Marked", f.Rows[1].Text, f.Detail)
+	if f := Layout(m); !strings.HasPrefix(f.Rows[1].Text, "* ") || !slices.Contains(f.Detail, "+ Favourite") {
+		t.Errorf("a marked row reads %q with detail %v, want a * and + Favourite", f.Rows[1].Text, f.Detail)
 	}
 }
 

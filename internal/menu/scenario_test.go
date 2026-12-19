@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/replay"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -122,16 +123,24 @@ func norm(in string) string {
 // menuButtons builds the menu's buttons from the held inputs as cmd/game's
 // readMenu reads the devices.
 func menuButtons(h map[string]bool, x, y float64) Buttons {
+	var held settings.Buttons
+	if h["key:x"] {
+		held |= settings.X
+	}
+	if h["key:y"] {
+		held |= settings.Y
+	}
 	return Buttons{
-		Toggle:  h["key:tab"] || h["gamepad:Back"],
-		Up:      h["key:arrowup"] || h["gamepad:Up"] || y <= -stickDeadZone,
-		Down:    h["key:arrowdown"] || h["gamepad:Down"] || y >= stickDeadZone,
-		Left:    h["key:arrowleft"] || h["gamepad:Left"] || x <= -stickDeadZone,
-		Right:   h["key:arrowright"] || h["gamepad:Right"] || x >= stickDeadZone,
-		PrevTab: h["key:q"] || h["gamepad:LB"],
-		NextTab: h["key:e"] || h["gamepad:RB"],
-		Confirm: h["key:enter"] || h["gamepad:A"],
-		Cancel:  h["key:escape"] || h["key:backspace"] || h["gamepad:B"],
+		SettingsInput: settings.Input{Held: held},
+		Toggle:        h["key:tab"] || h["gamepad:Back"],
+		Up:            h["key:arrowup"] || h["gamepad:Up"] || y <= -stickDeadZone,
+		Down:          h["key:arrowdown"] || h["gamepad:Down"] || y >= stickDeadZone,
+		Left:          h["key:arrowleft"] || h["gamepad:Left"] || x <= -stickDeadZone,
+		Right:         h["key:arrowright"] || h["gamepad:Right"] || x >= stickDeadZone,
+		PrevTab:       h["key:q"] || h["gamepad:LB"],
+		NextTab:       h["key:e"] || h["gamepad:RB"],
+		Confirm:       h["key:enter"] || h["gamepad:A"],
+		Cancel:        h["key:escape"] || h["key:backspace"] || h["gamepad:B"],
 	}
 }
 

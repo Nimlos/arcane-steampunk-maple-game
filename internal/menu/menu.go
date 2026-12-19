@@ -11,6 +11,7 @@ package menu
 
 import (
 	"arcanesteampunk/internal/character"
+	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/quest"
 )
@@ -92,7 +93,11 @@ type Menu struct {
 	// Sheet is the Character tab's equipment and attribute draft.
 	Sheet *character.Sheet
 	// Quests is the Journal tab's quest state.
-	Quests     *quest.Journal
+	Quests *quest.Journal
+	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
+	// for Ring 1 and 1 for Ring 2.
+	Bag        *inventory.Bag
+	Compare    int
 	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
@@ -117,12 +122,13 @@ type Menu struct {
 // New returns a closed menu over tabs, on the first tab with every list at
 // its top.
 func New(tabs []Tab) *Menu {
-	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
+	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Bag: inventory.Sample(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
 	for i, t := range tabs {
 		m.places[i] = make([]Place, len(t.Categories))
 	}
 	m.refreshCharacter()
 	m.refreshJournal()
+	m.refreshInventory()
 	return m
 }
 
@@ -210,6 +216,9 @@ func (m *Menu) Step(b Buttons) {
 		m.held = 0
 	}
 
+	if m.Modal == nil {
+		m.stepInventory(b, prev)
+	}
 	switch {
 	case m.Modal != nil:
 		m.stepModal(dir, pressed(b.Confirm, prev.Confirm), pressed(b.Cancel, prev.Cancel))
@@ -281,7 +290,7 @@ func (m *Menu) openModal() {
 	if it == nil {
 		return
 	}
-	if m.openCharacter() || m.openJournal() {
+	if m.openCharacter() || m.openJournal() || m.openInventory() {
 		return
 	}
 	mark := OptionMark
@@ -328,6 +337,8 @@ func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 		case OptionMark, OptionUnmark:
 			it := m.Selected()
 			it.Marked = !it.Marked
+		case OptionFavourite, OptionUnfavourite:
+			m.toggleFavourite()
 		}
 	default:
 		d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
