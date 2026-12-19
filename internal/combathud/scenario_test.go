@@ -11,7 +11,8 @@ import (
 )
 
 // Criterion 4: the 1x, 2x and 3x captures show one state, so the pictures
-// differ only in scale. effects is the player effects setting each script has
+// differ only in scale. Player effects are at zero, as the approved assembly
+// shows none. effects is the player effects setting each script has
 // applied when it opens the study.
 func TestCapturesShowTheSameStateAtEachScale(t *testing.T) {
 	var want view // the 1x capture
@@ -75,7 +76,7 @@ func TestCapturesShowTheSameStateAtEachScale(t *testing.T) {
 		if want.pix == nil {
 			want = got
 		}
-		if s.Focus != 0 || s.Layer != combathud.Main || s.Busy || s.Effects != 100 {
+		if s.Focus != 0 || s.Layer != combathud.Main || s.Busy || s.Effects != 0 {
 			t.Errorf("%s %s: focus %d layer %v busy %v effects %d", c.scenario, c.snapshot, s.Focus, s.Layer, s.Busy, s.Effects)
 		}
 		if !bytes.Equal(got.pix.Pix, want.pix.Pix) || !reflect.DeepEqual(got.Labels, want.Labels) {

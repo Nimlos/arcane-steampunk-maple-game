@@ -84,15 +84,16 @@ func sector(dst *image.RGBA, cx, cy, r0, r1, from, to float64, c color.NRGBA) {
 func disc(dst *image.RGBA, cx, cy, r float64, c color.NRGBA) { sector(dst, cx, cy, 0, r, 0, 1, c) }
 
 // blit draws the from rectangle of src scaled onto to, nearest neighbour, at
-// alpha percent, only where clip, if any, reports the pixel's centre.
+// alpha percent, only where clip, if any, reports the pixel's centre. A centre
+// on a source pixel boundary takes the lower pixel, as the assembly's canvas does.
 func blit(dst, src *image.RGBA, from, to image.Rectangle, alpha int, clip func(x, y float64) bool) {
 	for y := to.Min.Y; y < to.Max.Y; y++ {
-		sy := from.Min.Y + (2*(y-to.Min.Y)+1)*from.Dy()/(2*to.Dy())
+		sy := from.Min.Y + ((2*(y-to.Min.Y)+1)*from.Dy()-1)/(2*to.Dy())
 		for x := to.Min.X; x < to.Max.X; x++ {
 			if clip != nil && !clip(float64(x)+0.5, float64(y)+0.5) {
 				continue
 			}
-			p := src.RGBAAt(from.Min.X+(2*(x-to.Min.X)+1)*from.Dx()/(2*to.Dx()), sy)
+			p := src.RGBAAt(from.Min.X+((2*(x-to.Min.X)+1)*from.Dx()-1)/(2*to.Dx()), sy)
 			if alpha < 100 {
 				scale := func(v uint8) uint8 { return uint8(int(v) * alpha / 100) }
 				p = color.RGBA{scale(p.R), scale(p.G), scale(p.B), scale(p.A)}

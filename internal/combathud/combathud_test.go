@@ -359,7 +359,7 @@ func (v view) socket(strip image.Image, i, n int) (same, all int) {
 	corner := combathud.SocketAt[i].Sub(image.Pt(9, 9))
 	for y := 3; y < 15; y++ {
 		for x := 3; x < 15; x++ {
-			want := color.RGBAModel.Convert(strip.At(n*24+(2*x+1)*24/36, (2*y+1)*24/36)).(color.RGBA)
+			want := color.RGBAModel.Convert(strip.At(n*24+((2*x+1)*24-1)/36, ((2*y+1)*24-1)/36)).(color.RGBA)
 			if want.A != 255 {
 				continue
 			}
