@@ -436,6 +436,13 @@ func (a *Anim) combat(w *sim.World, moved int) {
 	if a.react == ReactNone {
 		return
 	}
+	if a.react == ReactHeavy && a.contactAt < 0 {
+		// The hand and charge share six preparation poses. Sampling the
+		// body's uneven durations separately can skip the last wind-up pose.
+		a.effect(w)
+		a.reactFrame = a.reactTags[ReactHeavy].First + a.fxPose
+		return
+	}
 	var done bool
 	if a.react == ReactHurt {
 		a.reactFrame, done = a.atlas.Pose(a.reactTags[a.react], a.reactTicks)

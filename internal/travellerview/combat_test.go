@@ -435,10 +435,11 @@ func TestFlashPlaysImpactFromTheResolvedTick(t *testing.T) {
 }
 
 // fxRun swings skill at a monster in reach (hit) or far away (miss) and
-// records the overlay seen on each tick.
+// records the body frame and overlay seen on each tick.
 type fxTick struct {
 	fx   *travellerframes.Effect
 	pose int
+	body int
 }
 
 func fxRun(t *testing.T, sk sim.Skill, hit bool, dir int) (ticks []fxTick, r *rig) {
@@ -459,7 +460,7 @@ func fxRun(t *testing.T, sk sim.Skill, hit bool, dir int) (ticks []fxTick, r *ri
 			r.step(none, 1)
 		}
 		e, p := r.a.Effect()
-		ticks = append(ticks, fxTick{e, p})
+		ticks = append(ticks, fxTick{fx: e, pose: p, body: r.a.Frame()})
 	}
 	return ticks, r
 }
@@ -467,6 +468,7 @@ func fxRun(t *testing.T, sk sim.Skill, hit bool, dir int) (ticks []fxTick, r *ri
 // TestHeavyChargeOnPosesOneToSixBurstOnSevenToFourteen: the charge plays on
 // poses 1-6 on a hit or a miss; poses 7-14 play only after a confirmed hit.
 func TestHeavyChargeOnPosesOneToSixBurstOnSevenToFourteen(t *testing.T) {
+	heavy, _ := atlas(t).Tag("HeavyStrike")
 	for _, dir := range []int{1, -1} {
 		for _, hit := range []bool{true, false} {
 			ticks, r := fxRun(t, sim.HeavyStrike, hit, dir)
@@ -478,6 +480,9 @@ func TestHeavyChargeOnPosesOneToSixBurstOnSevenToFourteen(t *testing.T) {
 				}
 				if f.fx != &travellerframes.Heavy {
 					t.Fatalf("tick %d: wrong effect", i)
+				}
+				if f.pose < f.fx.Lead() && f.body != heavy.First+f.pose {
+					t.Errorf("dir %d hit %v tick %d: body pose %d, charge pose %d", dir, hit, i, f.body-heavy.First+1, f.pose+1)
 				}
 				if f.pose < last {
 					t.Fatalf("dir %d hit %v tick %d: pose went back", dir, hit, i)
