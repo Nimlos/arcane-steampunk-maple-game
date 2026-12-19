@@ -834,10 +834,18 @@ class RunTest(unittest.TestCase):
                 deps.work("coder", "implement", n, [], self.folder / "implement.md")
                 self.assertEqual(worker.call_args.args[0].model, CFG["tiers"]["claude"][tier])
                 self.assertEqual(worker.call_args.kwargs["remaining_usd"], 6)
-            runs.write_text('{"runtime":"claude","usage":{"output_tokens":250000}}')
-            with self.assertRaises(loop.BudgetReached):
+            limit = CFG["claude_card_budget"]["output_tokens"]
+            for tokens, cost in [(250000, 6.29), (limit - 1, 7)]:
+                runs.write_text(json.dumps({"runtime": "claude", "cost_usd": cost,
+                                            "usage": {"output_tokens": tokens}}))
                 deps.work("coder-review", "review", 6, [], self.folder / "review.md")
-            self.assertEqual(worker.call_count, 3)
+                self.assertAlmostEqual(worker.call_args.kwargs["remaining_usd"], 8 - cost)
+            for tokens, cost in [(limit, 0), (0, 8)]:
+                runs.write_text(json.dumps({"runtime": "claude", "cost_usd": cost,
+                                            "usage": {"output_tokens": tokens}}))
+                with self.assertRaises(loop.BudgetReached):
+                    deps.work("coder-review", "review", 6, [], self.folder / "review.md")
+            self.assertEqual(worker.call_count, 5)
 
     def test_preflight_allows_partial_work_but_refuses_protected_edits(self):
         card = self.pick_up()

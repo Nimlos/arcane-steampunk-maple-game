@@ -1,6 +1,6 @@
 {
   "concurrency": 3,
-  "claude_card_budget": {"output_tokens": 250000, "usd": 8},
+  "claude_card_budget": {"output_tokens": 350000, "usd": 8},
   "opus_coder_issues": [],
   "max_rounds": 3,
   "base_branch": "main",

@@ -87,7 +87,7 @@ only the remaining cards. The coordinator can pick up each Ready card immediatel
   Review stays on Sonnet. Verification stays on Haiku.
 - Before a Claude worker starts, the loop totals recorded Claude runs for that
   card, including previous attempts and interrupted calls. The default
-  `claude_card_budget` is 250,000 output tokens and USD 8 of reported
+  `claude_card_budget` is 350,000 output tokens and USD 8 of reported
   API-equivalent cost. Subscription quota accounting may differ.
   The CLI receives the remaining dollar budget. Token totals are checked
   between calls, so one call can cross the threshold. Missing usage fields
