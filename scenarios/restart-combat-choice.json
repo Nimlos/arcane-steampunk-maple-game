@@ -1,6 +1,6 @@
 {
   "card": 79,
-  "criterion": "Exercise restart during combat and during skill selection. Check the ticks before, on and after restart. A pending swing, contact or selection must not leak into the new run. Replaying identical commands after a fresh start produces the same outcome. Card 142: the traveller view (V key, on from the first tick) shows no attack pose or flash in combat-restarted and after-restart. Card 124, snapshots hud-study, hud-journal-1, hud-return-1, hud-journal-2, hud-return-2: Open each numbered objective and return to the same entry. Keep portal dots visually identical. Card 258, snapshots hud-study, hud-journal-1, hud-return-1, hud-journal-2, hud-return-2: the approved console, map dots, sockets, numbered seals and icon cells; each Journal entry opens and returns to its original focus.",
+  "criterion": "Exercise restart during combat and during skill selection. Check the ticks before, on and after restart. A pending swing, contact or selection must not leak into the new run. Replaying identical commands after a fresh start produces the same outcome. Card 142: the traveller view (V key, on from the first tick) shows no attack pose or flash in combat-restarted and after-restart. Card 124, snapshots hud-study, hud-journal-1, hud-return-1, hud-journal-2, hud-return-2: Open each numbered objective and return to the same entry. Keep portal dots visually identical. Card 258, snapshots hud-study, hud-journal-1, hud-return-1, hud-journal-2, hud-return-2: the approved console, map dots, sockets, numbered seals and icon cells; each Journal entry opens and returns to its original focus. Snapshot hud-study has player effects at zero, the state of the approved assembly.",
   "screen": [
     640,
     360
@@ -225,7 +225,15 @@
     {"press": "key:Digit8"},
     {"advance": 2},
     {"release": "key:Digit8"},
-    {"advance": 14},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
+    {"advance": 2},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
+    {"advance": 2},
+    {"advance": 6},
     {"snapshot": "hud-study"},
     {"press": "gamepad:A"},
     {"advance": 2},
