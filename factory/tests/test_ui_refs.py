@@ -52,9 +52,11 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn("found 17", next(scenario_check.check(self.root, None)))
         path = self.scenario(16)
         self.assertEqual(list(scenario_check.check(self.root, None)), [])
-        for i in range(16):
+        for i in range(17):
             path.with_name(f"other-{i}.json").write_text(path.read_text())
-        self.assertIn("17 scenarios", next(scenario_check.check(self.root, None)))
+        self.assertEqual(list(scenario_check.check(self.root, None)), [])
+        path.with_name("overflow.json").write_text(path.read_text())
+        self.assertIn("19 scenarios", next(scenario_check.check(self.root, None)))
 
     def test_unchanged_criterion_warning_only_when_new_snapshots_are_added(self):
         old = self.scenario(1).read_text()
