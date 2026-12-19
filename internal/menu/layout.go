@@ -446,6 +446,9 @@ func footer(m *Menu) string {
 	case m.Modal != nil:
 		return "A/Enter Choose   B/Esc Cancel   Back/Tab Close menu"
 	case m.Focus == List:
+		if m.direct {
+			return "A/Enter Actions   B/Esc HUD   LB RB/Q E Tab   Back/Tab Close"
+		}
 		if m.onSkills() {
 			return "A/Enter Skill   X Bindings   B/Esc Back   LB RB/Q E Tab"
 		}

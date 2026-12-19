@@ -123,6 +123,10 @@ type Menu struct {
 	category []int
 	places   [][]Place
 
+	// direct is set while the Journal entry opened from the combat overlay
+	// has the focus, so backing out returns straight to it.
+	direct bool
+
 	prev Buttons
 	// held counts the ticks Up or Down has been held, for the repeat.
 	held int
@@ -199,6 +203,7 @@ func (m *Menu) Step(b Buttons) {
 
 	if pressed(b.Toggle, prev.Toggle) {
 		m.Open = !m.Open
+		m.direct = false
 		m.Modal = nil
 		m.held = 0
 		return
@@ -234,14 +239,18 @@ func (m *Menu) Step(b Buttons) {
 	case m.Modal != nil:
 		m.stepModal(dir, pressed(b.Confirm, prev.Confirm), pressed(b.Cancel, prev.Cancel))
 	case pressed(b.Cancel, prev.Cancel):
-		if m.Focus == List {
+		if m.Focus == List && m.direct {
+			m.Open, m.direct = false, false
+		} else if m.Focus == List {
 			m.Focus = Categories
 		} else {
 			m.Open = false
 		}
 	case pressed(b.PrevTab, prev.PrevTab):
+		m.direct = false
 		m.switchTab(-1)
 	case pressed(b.NextTab, prev.NextTab):
+		m.direct = false
 		m.switchTab(1)
 	case m.Focus == Categories:
 		switch {
@@ -257,6 +266,7 @@ func (m *Menu) Step(b Buttons) {
 	case m.Focus == List:
 		switch {
 		case pressed(b.Left, prev.Left):
+			m.direct = false
 			m.Focus = Categories
 		case pressed(b.Confirm, prev.Confirm):
 			m.openModal()

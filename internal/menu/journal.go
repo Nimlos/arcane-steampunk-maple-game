@@ -142,3 +142,37 @@ func (m *Menu) afterJournalChange() {
 		m.Modal.Return.Row = m.place().Selected
 	}
 }
+
+// OpenQuest opens the menu on the Journal's entry for the active quest id,
+// with the list focused, and reports whether there is one. Cancel from that
+// list closes the menu again. The caller opens it between ticks; buttons
+// already down at the last Step do nothing until pressed again.
+func (m *Menu) OpenQuest(id string) bool {
+	row := -1
+	for i, e := range m.Quests.Flat(quest.Active) {
+		if e.ID == id {
+			row = i
+		}
+	}
+	if row < 0 {
+		return false
+	}
+	for t := range m.Tabs {
+		if m.Tabs[t].Name != TabNames[3] {
+			continue
+		}
+		for c := range m.Tabs[t].Categories {
+			if m.Tabs[t].Categories[c].Name != quest.Active.String() {
+				continue
+			}
+			m.refreshJournal()
+			m.Open, m.direct, m.Modal, m.held = true, true, nil, 0
+			m.Tab, m.category[t], m.Focus = t, c, List
+			p := &m.places[t][c]
+			p.Selected = row
+			p.Scroll = ScrollFor(row, p.Scroll, len(m.Tabs[t].Categories[c].Items), VisibleRows)
+			return true
+		}
+	}
+	return false
+}

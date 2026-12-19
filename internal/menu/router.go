@@ -131,6 +131,9 @@ func (r *Router) Owner() Owner {
 		back := "Close"
 		if sel {
 			back = "Categories"
+			if m.direct {
+				back = "HUD"
+			}
 		}
 		o.Prompts = []settings.Prompt{
 			pr(0, g(settings.B), back, true),
