@@ -58,7 +58,7 @@ func held(t *testing.T, b []byte) []map[string]bool {
 }
 
 // Replay matched hits and misses facing both ways at 100%, 30% and zero: the
-// card 259 replays in testdata show the overlay's tick at every level, from the same
+// card 259 scenarios show the overlay's tick at every level, from the same
 // room state, with the intensity applied through the Settings tab.
 func TestCard259ScenariosAreMatched(t *testing.T) {
 	tu, err := tuning.Default()
@@ -74,7 +74,7 @@ func TestCard259ScenariosAreMatched(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, skill := range []string{"heavy", "palm"} {
-		b, err := os.ReadFile("testdata/card-259-" + skill + ".json")
+		b, err := os.ReadFile("../../scenarios/card-259-" + skill + ".json")
 		if err != nil {
 			t.Fatal(err)
 		}
