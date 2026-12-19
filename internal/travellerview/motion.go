@@ -12,7 +12,7 @@ import (
 	"arcanesteampunk/internal/travellerframes"
 )
 
-// Study selects a drawing in the platform room. All five views follow the
+// Study selects a movement drawing. All five views follow the
 // same Anim, including its combat layer and its original distance clock.
 type Study int
 
@@ -26,7 +26,7 @@ const (
 )
 
 func (s Study) String() string {
-	return [...]string{"A  CURRENT", "B  AGILE", "C  EXPRESSIVE", "D  RELAXED", "E  COMPACT"}[s]
+	return [...]string{"A  ORIGINAL", "B  AGILE", "C  EXPRESSIVE", "D  RELAXED", "E  COMPACT"}[s]
 }
 
 // Each of B and C in the Lua source has twelve running keys, four changes of

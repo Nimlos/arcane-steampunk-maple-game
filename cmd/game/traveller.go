@@ -36,6 +36,7 @@ const (
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
 	studySheet *ebiten.Image
+	comparing  bool
 	study      travellerview.Study
 	switchHeld bool
 	atlas      *travellerframes.Atlas
@@ -56,6 +57,12 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 		return nil, err
 	}
 	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}}
+	motion, err := travellerview.StudySheet()
+	if err != nil {
+		return nil, err
+	}
+	t.studySheet = ebiten.NewImageFromImage(motion)
+	t.study = travellerview.Relaxed
 	heavy, palm, err := travellerframes.LoadEffects()
 	if err != nil {
 		return nil, err
@@ -110,10 +117,8 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
 	a := t.anims[room]
 	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
-	if room == playtest.Platform && t.studySheet != nil {
-		if cell, ok := a.StudyCell(t.study); ok {
-			sheet, rect = t.studySheet, travellerview.StudyRect(cell)
-		}
+	if cell, ok := a.StudyCell(t.movement(room)); ok {
+		sheet, rect = t.studySheet, travellerview.StudyRect(cell)
 	}
 	src := sheet.SubImage(rect).(*ebiten.Image)
 	op := &ebiten.DrawImageOptions{}
@@ -155,12 +160,10 @@ func (t *traveller) cycleStudy(held bool) {
 	t.switchHeld = held
 }
 
-func (t *traveller) enableStudy() error {
-	img, err := travellerview.StudySheet()
-	if err != nil {
-		return err
+// The owner chose D for the Traveller. Comparisons stay in room 2.
+func (t *traveller) movement(room playtest.Room) travellerview.Study {
+	if t.comparing && room == playtest.Platform {
+		return t.study
 	}
-	t.studySheet = ebiten.NewImageFromImage(img)
-	t.mode = lookTraveller
-	return nil
+	return travellerview.Relaxed
 }

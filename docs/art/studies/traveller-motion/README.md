@@ -1,14 +1,20 @@
 # Traveller movement study
 
+**Owner decision · 19 December 2026.** Use **D · Relaxed** for the
+Traveller's run. The owner selected D after comparing it with E in
+revision 3 at `68fbdf9`. The accepted keys are `RelaxedRun`, cells 61–72
+(one-based) in [the motion strip](motion.png). Keep the original jump,
+landing, combat and movement rules. The other versions remain comparisons.
+
 Run `make motion` from this checkout, or start a local game build with
-`ARCANE_MOTION=1`. The study opens in room 2. Tap **M** or the **right face
-button** to cycle A → B → C → D → E while moving. The controller's bottom button or
+`ARCANE_MOTION=1`. The study opens on D in room 2. Tap **M** or the **right face
+button** to cycle D → E → A → B → C while moving. The controller's bottom button or
 Space jumps. V still cycles the grey box and collision views. The study label
 shows the selected animation even when the box hides it.
 
 | Version | Run cycle at 150 px/s | Takeoff and landing |
 | --- | --- | --- |
-| A · Current | 72 px, 480 ms | Original First Crossing poses and playback |
+| A · Original | 72 px, 480 ms | Original First Crossing poses and playback |
 | B · Agile | 60 px, 400 ms | Immediate extension, four ticks of landing |
 | C · Expressive | 72 px, 480 ms | Wider reach, deeper compression, six ticks of landing |
 | D · Relaxed | 72 px, 480 ms | Original takeoff and landing |
@@ -26,8 +32,8 @@ B and C take the first step, turn and stop on the input tick.
 They select a vertical or travelling jump at takeoff and follow vertical
 velocity through the arc. Movement can interrupt settling. Each version
 draws the same player at the same feet with the same camera. Idle, slow
-walking and combat use the original atlas. Regular play still defaults
-to the existing views. The studies are proposals.
+walking and combat use the original atlas. Regular play starts in the grey box view.
+The Traveller uses D in every room. Only room 2 in the study allows switching.
 
 ## Controller review
 
@@ -38,9 +44,8 @@ to the existing views. The studies are proposals.
 3. Jump in place, then jump the first gap. Hold forward through the landing,
    reverse on contact and try jumping again immediately.
 
-Choose a favourite for running, changes of direction and jumping separately.
 If the box also feels sluggish, record the device, display and input before
-changing more poses. The owner preferred D over the earlier runs. E awaits review.
+changing more poses.
 
 ## Art and playback
 
