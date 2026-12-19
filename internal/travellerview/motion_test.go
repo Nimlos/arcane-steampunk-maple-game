@@ -12,11 +12,12 @@ func TestStudySheet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := range 2 * poseCount {
+	for i := range studyCells {
+		origin := StudyRect(i).Min
 		bottom := -1
 		for x := range travellerframes.CellW {
 			for y := range travellerframes.CellH {
-				_, _, _, alpha := img.At(i*travellerframes.CellW+x, y).RGBA()
+				_, _, _, alpha := img.At(origin.X+x, origin.Y+y).RGBA()
 				if alpha != 0 {
 					bottom = max(bottom, y)
 				}
@@ -76,7 +77,7 @@ func TestStudySwitch(t *testing.T) {
 }
 
 func TestStudyDistance(t *testing.T) {
-	for s, stride := range map[Study]int{Agile: 60, Expressive: 72} {
+	for s, stride := range map[Study]int{Agile: 60, Expressive: 72, Relaxed: 72} {
 		r := newRig(t, mapOf(floor))
 		r.w.Body.WalkSpeed = 2 * sim.Unit
 		r.step(right, 6)
@@ -89,6 +90,31 @@ func TestStudyDistance(t *testing.T) {
 		}
 		if end, _ := r.a.StudyCell(s); !ok || start != end || len(seen) != 12 {
 			t.Errorf("%s stride %d to %d over %d keys", s, start, end, len(seen))
+		}
+	}
+}
+
+// A and D must change feet together, even across a reversal or landing.
+func TestRelaxedMatchesCurrentRun(t *testing.T) {
+	r := newRig(t, mapOf(floor))
+	run, _ := atlas(t).Tag("Run")
+	if run.Last-run.First+1 != runKeys {
+		t.Fatal("run lengths differ")
+	}
+	for _, segment := range []struct {
+		c sim.Command
+		n int
+	}{
+		{none, 4}, {right, 37}, {left, 20}, {jump, 1}, {right, 49}, {attack, 1}, {right, 26}, {none, 10},
+	} {
+		for range segment.n {
+			r.step(segment.c, 1)
+			frame := r.a.Frame()
+			cell, ok := r.a.StudyCell(Relaxed)
+			running := frame >= run.First && frame <= run.Last
+			if ok != running || ok && cell-relaxedStart != frame-run.First {
+				t.Fatalf("original frame %d, relaxed cell %d active %t", frame, cell, ok)
+			}
 		}
 	}
 }

@@ -200,4 +200,34 @@ local function study(name,e,legs,dips)
 end
 study('Agile',0,agile,{0,1,1,0,-1,-1})
 study('Expressive',1,expressive,{1,4,3,0,-3,-2})
+
+-- D keeps the First Crossing foot placements and phase. A shallower
+-- compression keeps the head level while the hands stay below the collar.
+local relaxedLegs={
+ {40,52,39,41,'flat'},{34,52,39,42,'flat'},
+ {28,51,35,41,'toe1'},{22,49,30,40,'push'},
+ {18,46,26,37,'trail'},{19,43,29,39,'hang'},
+ {22,42,33,41,'hang'},{26,44,37,42,'hang'},
+ {31,46,41,39,'trail'},{37,46,43,36,'skim'},
+ {43,46,43,35,'air'},{44,49,41,38,'reach'},
+}
+-- Elbow and hand relative to the near shoulder's column. Offset the
+-- far arm with its own shoulder so both arms keep their length.
+local relaxedArms={
+ {-6,25,-1,29},{-5,26,1,29},{-4,27,3,28},
+ {-2,28,5,26},{0,28,6,24},{1,27,7,23},
+ {2,27,7,22},{1,27,7,23},{0,28,6,24},
+ {-2,28,5,26},{-4,27,3,28},{-5,26,1,29},
+}
+local function relaxedArm(k,shoulder)
+ local ex,ey,hx,hy=table.unpack(relaxedArms[k%12+1])
+ return {shoulder+ex,ey,shoulder+hx,hy}
+end
+local dip={0,1,1,0,-1,-1}
+for k=0,11 do
+ local u,m,t=pose.folds(dip,k+1)
+ draw({dip[k%6+1],3,m,21+u,24+m,11,30+t},
+  relaxedArm(k,34),relaxedArm(k+6,38),relaxedLegs[k+1],relaxedLegs[(k+6)%12+1])
+end
+s:tag('RelaxedRun',count-11,count)
 return s

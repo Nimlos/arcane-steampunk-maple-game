@@ -112,8 +112,7 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
 	if room == playtest.Platform && t.studySheet != nil {
 		if cell, ok := a.StudyCell(t.study); ok {
-			x := cell * travellerframes.CellW
-			sheet, rect = t.studySheet, image.Rect(x, 0, x+travellerframes.CellW, travellerframes.CellH)
+			sheet, rect = t.studySheet, travellerview.StudyRect(cell)
 		}
 	}
 	src := sheet.SubImage(rect).(*ebiten.Image)

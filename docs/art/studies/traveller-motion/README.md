@@ -2,7 +2,7 @@
 
 Run `make motion` from this checkout, or start a local game build with
 `ARCANE_MOTION=1`. The study opens in room 2. Tap **M** or the **right face
-button** to cycle A → B → C while moving. The controller's bottom button or
+button** to cycle A → B → C → D while moving. The controller's bottom button or
 Space jumps. V still cycles the grey box and collision views. The study label
 shows the selected animation even when the box hides it.
 
@@ -11,8 +11,14 @@ shows the selected animation even when the box hides it.
 | A · Current | 72 px, 480 ms | Original First Crossing poses and playback |
 | B · Agile | 60 px, 400 ms | Immediate extension, four ticks of landing |
 | C · Expressive | 72 px, 480 ms | Wider reach, deeper compression, six ticks of landing |
+| D · Relaxed | 72 px, 480 ms | Original takeoff and landing |
 
-Both alternatives take the first step, turn and stop on the input tick.
+Compare D directly with A by pressing once from D. D keeps the original
+run timing and foot placements. It lowers the hands, tucks the elbows
+closer to the body and reduces head and cape movement. All other actions
+use A's original poses.
+
+B and C take the first step, turn and stop on the input tick.
 They select a vertical or travelling jump at takeoff and follow vertical
 velocity through the arc. Movement can interrupt settling. Each version
 draws the same player at the same feet with the same camera. Idle, slow
@@ -35,8 +41,8 @@ changing more poses. A physical controller review is still pending.
 ## Art and playback
 
 [Motion keys](motion.lua) use the [First Crossing](../first-crossing-motion/)
-profile, palette, boot construction and anchor at (32,56). Each version
-has 30 cells. The Lua durations are for inspecting the drawings. The
+profile, palette, boot construction and anchor at (32,56). B and C each have
+30 cells, followed by 12 running poses for D. The Lua durations are for inspecting the drawings. The
 [game](../../../../internal/travellerview/motion.go) controls playback by
 travel, velocity and ticks. Regenerate from a worktree with
 

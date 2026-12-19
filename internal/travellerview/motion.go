@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"image/draw"
 	"image/png"
 
 	"arcanesteampunk/docs/art"
@@ -11,7 +12,7 @@ import (
 	"arcanesteampunk/internal/travellerframes"
 )
 
-// Study selects a drawing in the platform room. All three views follow the
+// Study selects a drawing in the platform room. All four views follow the
 // same Anim, including its combat layer and its original distance clock.
 type Study int
 
@@ -19,14 +20,15 @@ const (
 	Current Study = iota
 	Agile
 	Expressive
+	Relaxed
 	StudyCount
 )
 
 func (s Study) String() string {
-	return [...]string{"A  CURRENT", "B  AGILE", "C  EXPRESSIVE"}[s]
+	return [...]string{"A  CURRENT", "B  AGILE", "C  EXPRESSIVE", "D  RELAXED"}[s]
 }
 
-// Each study in the Lua source has twelve running keys, four changes of
+// Each of B and C in the Lua source has twelve running keys, four changes of
 // direction or speed, two landing keys and two six-key jump arcs.
 const (
 	launch    = 12
@@ -36,6 +38,10 @@ const (
 	vertical  = 18
 	leap      = 24
 	poseCount = 30
+	// D has only a run, in the same order as the original atlas.
+	relaxedStart = 2 * poseCount
+	runKeys      = 12
+	studyCells   = relaxedStart + runKeys
 )
 
 func StudySheet() (image.Image, error) {
@@ -47,10 +53,20 @@ func StudySheet() (image.Image, error) {
 	if err != nil {
 		return nil, err
 	}
-	if img.Bounds() != image.Rect(0, 0, 2*poseCount*travellerframes.CellW, travellerframes.CellH) {
+	if img.Bounds() != image.Rect(0, 0, studyCells*travellerframes.CellW, travellerframes.CellH) {
 		return nil, fmt.Errorf("unexpected motion study bounds %v", img.Bounds())
 	}
-	return img, nil
+	// The source strip now exceeds 4096 pixels. Upload a compact grid.
+	grid := image.NewNRGBA(image.Rect(0, 0, runKeys*travellerframes.CellW, studyCells/runKeys*travellerframes.CellH))
+	for i := range studyCells {
+		draw.Draw(grid, StudyRect(i), img, image.Pt(i*travellerframes.CellW, 0), draw.Src)
+	}
+	return grid, nil
+}
+
+func StudyRect(cell int) image.Rectangle {
+	x, y := cell%runKeys*travellerframes.CellW, cell/runKeys*travellerframes.CellH
+	return image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
 }
 
 // motion tracks the last ground transition even while Current is showing.
@@ -115,6 +131,12 @@ func (a *Anim) StudyCell(s Study) (int, bool) {
 	if s == Current || a.react != ReactNone || a.state == Walk {
 		return 0, false
 	}
+	if s == Relaxed {
+		if a.state != Run {
+			return 0, false
+		}
+		return relaxedStart + (a.frame - a.tags[Run].First), true
+	}
 	base := (int(s) - 1) * poseCount
 	if a.state == Jump || a.state == Fall {
 		return base + m.arc + m.airKey, true
@@ -141,5 +163,5 @@ func (a *Anim) StudyCell(s Study) (int, bool) {
 	if m.key == absorb {
 		phase = 0
 	}
-	return base + (m.distance/(step*sim.Unit)+phase)%12, true
+	return base + (m.distance/(step*sim.Unit)+phase)%runKeys, true
 }
