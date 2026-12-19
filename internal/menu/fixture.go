@@ -37,6 +37,8 @@ type Item struct {
 	Detail []string
 	// Marked reports whether the player marked the entry through its dialog.
 	Marked bool
+	// MarkLabel names the mark in the detail pane; empty means "Marked".
+	MarkLabel string
 }
 
 // The tab order, the same on every screen.
@@ -133,4 +135,12 @@ func Fixture() []Tab {
 			{Name: "Accessibility", Items: items("Reduced flashing", "Reduced motion")},
 		}},
 	}
+}
+
+// markLabel is the name of the entry's mark.
+func (it Item) markLabel() string {
+	if it.MarkLabel != "" {
+		return it.MarkLabel
+	}
+	return "Marked"
 }

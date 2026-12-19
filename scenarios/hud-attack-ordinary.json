@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 142: the traveller view (V key, on from the first tick) plays the basic attack, shows the Impact flash only on the hit and kill snapshots (hit-impact, second-hit, kill-impact) and none on miss-impact.",
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 142: the traveller view (V key, on from the first tick) plays the basic attack, shows the Impact flash only on the hit and kill snapshots (hit-impact, second-hit, kill-impact) and none on miss-impact. Card 121: Remember selection per tab and compare either ring, including an empty slot. Display Safe to sell, unit value and stack value only for sale-only Junk, and keep favourites out of the bulk-sale preview. Snapshots inventory-ring-1-empty, inventory-ring-2-worn, inventory-junk-sale, inventory-junk-favourite and inventory-sorted at 640x360.",
   "screen": [
     640,
     360
@@ -128,6 +128,201 @@
     },
     {
       "snapshot": "kill-recovered"
+    },
+    {
+      "press": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "inventory-ring-1-empty"
+    },
+    {
+      "press": "key:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "inventory-ring-2-worn"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "inventory-junk-sale"
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "inventory-junk-favourite"
+    },
+    {
+      "press": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "inventory-sorted"
     }
   ]
 }

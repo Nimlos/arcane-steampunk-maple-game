@@ -355,13 +355,13 @@ func Layout(m *Menu) Frame {
 		dy += 8
 		lines := it.Detail
 		if it.Marked {
-			lines = append([]string{"+ Marked"}, lines...)
+			lines = append([]string{"+ " + it.markLabel()}, lines...)
 		}
 		for _, d := range lines {
 			for _, l := range Wrap(d, DetailChars) {
 				f.Detail = append(f.Detail, l)
 				role := RoleSecondary
-				if d == "+ Marked" {
+				if it.Marked && d == "+ "+it.markLabel() {
 					role = RoleMint
 				}
 				text(l, dx, dy, role)
@@ -421,6 +421,9 @@ func footer(m *Menu) string {
 	case m.Modal != nil:
 		return "A/Enter Choose   B/Esc Cancel   Back/Tab Close menu"
 	case m.Focus == List:
+		if m.onInventory() {
+			return "A/Enter Favourite   X Sort   Y Ring   B/Esc Back   LB RB/Q E Tab"
+		}
 		return "A/Enter Actions   B/Esc Back   LB RB/Q E Tab   Back/Tab Close"
 	case len(m.Current().Items) == 0:
 		return "B/Esc Close   LB RB/Q E Tab   Back/Tab Close"
