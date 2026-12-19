@@ -98,3 +98,13 @@ func TestNativeSettingsRoundTrip(t *testing.T) {
 		t.Fatal("R did not return to Character")
 	}
 }
+
+func TestMotionCycleOnPress(t *testing.T) {
+	var look traveller
+	for i, held := range []bool{false, true, true, false, true, false, true} {
+		look.cycleStudy(held)
+		if int(look.study) != [...]int{0, 1, 1, 1, 2, 2, 0}[i] {
+			t.Fatalf("tick %d, got %v", i, look.study)
+		}
+	}
+}

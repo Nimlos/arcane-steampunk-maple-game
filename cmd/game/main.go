@@ -243,6 +243,9 @@ func (g *game) Update() error {
 		g.session.Current = room
 		return nil
 	}
+	if room == playtest.Platform && g.look.studySheet != nil {
+		g.look.cycleStudy(c.Cancel || ebiten.IsKeyPressed(ebiten.KeyM))
+	}
 	g.session.Step(c)
 	g.look.observe(room, g.session.World(), c)
 	return nil
@@ -340,6 +343,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 	if g.session.Current != playtest.Platform {
 		drawProgress(world, w.Progress, w.Progression)
 	} else {
+		if g.look.studySheet != nil {
+			ebitenutil.DebugPrintAt(world, "MOTION   "+g.look.study.String()+"     M / RIGHT FACE   CHANGE", 189, 30)
+		}
 		flag := playtest.Turnaround()
 		x, y := flag.X-f.CamX, flag.Y-f.CamY
 		fillRect(world, image.Rect(x, y-48, x+2, y), selectedColor)
@@ -700,6 +706,12 @@ func main() {
 	}
 	if os.Getenv(travellerEnv) == "1" {
 		g.look.mode = lookTraveller
+	}
+	if os.Getenv("ARCANE_MOTION") == "1" {
+		g.session.Current = playtest.Platform
+		if err := g.look.enableStudy(); err != nil {
+			log.Fatal(err)
+		}
 	}
 	var app ebiten.Game = g
 	if len(os.Args) == 3 && os.Args[1] == "--release-screenshots" {

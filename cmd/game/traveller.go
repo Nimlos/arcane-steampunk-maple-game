@@ -35,8 +35,11 @@ const (
 // traveller holds what drawing the traveller needs: the atlas texture, built
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
-	atlas *travellerframes.Atlas
-	sheet *ebiten.Image
+	studySheet *ebiten.Image
+	study      travellerview.Study
+	switchHeld bool
+	atlas      *travellerframes.Atlas
+	sheet      *ebiten.Image
 	// fx is the overlay strip texture of each effect.
 	fx    map[*travellerframes.Effect]*ebiten.Image
 	anims [playtest.Count]*travellerview.Anim
@@ -106,7 +109,14 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 // confirmed, its spark on the monster's center, on top of the traveller.
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
 	a := t.anims[room]
-	src := t.sheet.SubImage(t.atlas.Rect(a.Frame())).(*ebiten.Image)
+	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
+	if room == playtest.Platform && t.studySheet != nil {
+		if cell, ok := a.StudyCell(t.study); ok {
+			x := cell * travellerframes.CellW
+			sheet, rect = t.studySheet, image.Rect(x, 0, x+travellerframes.CellW, travellerframes.CellH)
+		}
+	}
+	src := sheet.SubImage(rect).(*ebiten.Image)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(float64(-t.atlas.AnchorX), float64(-t.atlas.AnchorY))
 	if a.Facing() < 0 {
@@ -135,4 +145,23 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 		fo.GeoM.Translate(float64(hud.Pixels(f.X)-cam.X), float64(hud.Pixels(f.Y)-cam.Y))
 		dst.DrawImage(img, fo)
 	}
+}
+
+// The study uses the routed right face button, including the native pad.
+// Leave the three drawing modes (V) and all simulation commands intact.
+func (t *traveller) cycleStudy(held bool) {
+	if held && !t.switchHeld {
+		t.study = (t.study + 1) % travellerview.StudyCount
+	}
+	t.switchHeld = held
+}
+
+func (t *traveller) enableStudy() error {
+	img, err := travellerview.StudySheet()
+	if err != nil {
+		return err
+	}
+	t.studySheet = ebiten.NewImageFromImage(img)
+	t.mode = lookTraveller
+	return nil
 }
