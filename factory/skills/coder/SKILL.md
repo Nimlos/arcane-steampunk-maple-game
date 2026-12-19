@@ -159,7 +159,7 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
     is `"left"` or `"right"`, and `x` and `y` are each from -1 to 1.
   - `{"snapshot": "<name>"}` draws the current frame and saves it as
     `<name>.png`. A name matches `^[a-z0-9-]+$` and appears once per file. Every
-    scenario needs 1 to 16 snapshots. The factory runs at most 16 scenario
+    scenario needs 1 to 16 snapshots. The factory runs at most 18 scenario
     files across the whole game. Check the counts before adding snapshots.
     When reusing a scenario for another card, keep its existing coverage and
     extend `criterion` with the exact additional criteria it demonstrates.

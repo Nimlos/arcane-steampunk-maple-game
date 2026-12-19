@@ -166,7 +166,7 @@ line is `CAPTURE: PASS` or `CAPTURE: FAIL`.
   version differs from the host's.
 - Each scenario gets a tick limit and a wall-clock timeout. A guest that crashes or
   stops responding fails that scenario, with its log in `capture.md`.
-- Caps: at most 16 scenarios, 16 snapshots per scenario, and 15 minutes for all of a
+- Caps: at most 18 scenarios, 16 snapshots per scenario, and 15 minutes for all of a
   capture's scenarios together. Each build, like `checks.sh`, gets
   `checks_timeout_minutes` (20 by default). A scenario beyond a cap fails with a line
   that says so. Every build and host runs in its own process group, killed when it ends.
