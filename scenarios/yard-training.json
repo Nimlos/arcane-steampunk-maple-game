@@ -34,6 +34,18 @@
       "advance": 1
     },
     {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
       "snapshot": "glasswater-yard-outlines"
     },
     {
@@ -52,19 +64,7 @@
       "release": "key:V"
     },
     {
-      "advance": 1
-    },
-    {
-      "press": "key:V"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:V"
-    },
-    {
-      "advance": 22
+      "advance": 21
     },
     {
       "release": "key:J"

@@ -247,7 +247,7 @@
       "release": "key:V"
     },
     {
-      "advance": 119
+      "advance": 118
     },
     {
       "release": "gamepad:Right"
@@ -337,7 +337,7 @@
       "release": "key:V"
     },
     {
-      "advance": 75
+      "advance": 74
     },
     {
       "snapshot": "sweep-ready"

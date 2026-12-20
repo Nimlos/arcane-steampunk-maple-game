@@ -83,7 +83,7 @@ func newSceneView() (*sceneView, error) {
 // step counts one expedition tick.
 func (s *sceneView) step() { s.ticks++ }
 
-// active reports whether the scene replaces the grey terrain: in an
+// sceneActive reports whether the scene replaces the grey terrain: in an
 // illustrated look, in the expedition, on the map the art was made for.
 func (t *traveller) sceneActive(room playtest.Room, m *level.Map) bool {
 	return t.mode != lookBox && room == playtest.Expedition && t.scene != nil && glasswater.Fits(m.PixelW(), m.PixelH())
