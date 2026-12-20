@@ -15,12 +15,30 @@ loads the review sample: four of the sample quests under way, none tracked.
 `melee-moving` holds the `journal-*` snapshots at 640x360, and
 `restart-combat-choice` the `hud-journal-*` ones opened from a HUD row.
 `journal-available` matches the assembly's focus and state: Available, the first
-quest selected, three slots filled. No snapshot shows Completed: every scenario already holds 16. The menu test
-`TestJournalScreenCompletedView` checks it. All paths must be absolute:
+quest selected, three slots filled. The review tests write the pictures. All
+paths must be absolute:
 
     JOURNAL_FRAMES=/round/frames JOURNAL_REFERENCE=/refs/journal-03-1x.png \
       JOURNAL_REVIEW_DIR=/some/dir \
-      go test ./internal/menu -run TestJournalReviewScales -count=1 -v
+      go test ./internal/menu -run TestJournalReview -count=1 -v
+
+No game capture shows Completed: every scenario already holds 16 snapshots.
+`TestJournalReviewCompletedByRegion` paints it instead, from the display list,
+font and art the game uses, and writes `journal-completed-1x`, `-2x` and `-3x`
+with quests under Caelbridge and Glasswater. It is a test painting, not a
+capture. `TestJournalReviewPainterMatchesGame` checks the painter against three
+real captures: everything outside text matches, and glyph edges differ on under
+1.5% of pixels.
+
+## The #76 baseline
+
+Card #76 is the box playtest and its combat HUD, not a picture.
+`TestJournalReviewKeepsBaseline76` replays its five scenarios with Journal 03
+and with the lists it replaced, and the expedition is the same at all 80
+snapshots. The code, art and replays that draw it are unchanged on this branch:
+
+    git diff --stat origin/main...HEAD -- internal/hud internal/sim \
+      internal/view internal/playtest assets scenarios/hud-*.json
 
 ## Differences from the assembly
 
