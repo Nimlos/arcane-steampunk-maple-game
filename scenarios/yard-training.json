@@ -1,9 +1,9 @@
 {
   "card": 77,
-  "criterion": "Replay fixed inputs on the shipped map. Defeat ordinary monsters in the yard with the basic attack alone and reach level 1 without fighting the tough monster or using debug removal. Card 226: after level 1 the traveller view (V key) learns Heavy Strike and plays the charge overlay on poses 1-6 in heavy-charge-start, heavy-charge-mid and heavy-charge-end, the contact tick of a miss in heavy-contact (no burst) and heavy-recovery with the overlay cleared; jump-anticipation-right-1, jump-anticipation-right-2 and jump-anticipation-left show the StartJump poses with the traveller already rising, facing each way, all at 640x360. Card 146: glasswater-yard-outlines shows the yard with the Glasswater scene, the terrain outlined and a feet anchor cross on the traveller and each monster, at 640x360.",
+  "criterion": "Replay fixed inputs on the shipped map. Defeat ordinary monsters in the yard with the basic attack alone and reach level 1 without fighting the tough monster or using debug removal. Card 226: after level 1 the traveller view (V key) learns Heavy Strike and plays the charge overlay on poses 1-6 in heavy-charge-start, heavy-charge-mid and heavy-charge-end, the contact tick of a miss in heavy-contact (no burst) and heavy-recovery with the overlay cleared; jump-anticipation-right-1, jump-anticipation-right-2 and jump-anticipation-left show the StartJump poses with the traveller already rising, facing each way, all on the 640x360 logical screen, captured at nearest 2x since #257. | #257: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 146: glasswater-yard-outlines shows the yard with the Glasswater scene, the terrain outlined and a feet anchor cross on the traveller and each monster.",
   "screen": [
-    640,
-    360
+    1280,
+    720
   ],
   "steps": [
     {
@@ -25,7 +25,46 @@
       "press": "key:J"
     },
     {
-      "advance": 120
+      "advance": 94
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "glasswater-yard-outlines"
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:V"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:V"
+    },
+    {
+      "advance": 22
     },
     {
       "release": "key:J"
@@ -232,19 +271,178 @@
       "advance": 60
     },
     {
-      "press": "key:V"
+      "press": "gamepad:Back"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "release": "key:V"
+      "release": "gamepad:Back"
     },
     {
-      "advance": 1
+      "advance": 2
     },
     {
-      "snapshot": "glasswater-yard-outlines"
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-linked-detail-2x"
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "character-discard-2x"
     }
   ]
 }

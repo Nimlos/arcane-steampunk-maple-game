@@ -53,6 +53,9 @@
 //
 // 7 opens and advances the Settings cabinet proof. See settingsproof.go.
 //
+// 8 opens the full-game combat overlay study, apart from the playtest HUD.
+// See combathud.go.
+//
 // Tab or Back opens the menu study. While open, LB and RB move between
 // tabs and the current room stays paused.
 package main
@@ -67,6 +70,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
+	"arcanesteampunk/internal/combathud"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/menu"
@@ -183,6 +187,7 @@ type game struct {
 	proof      proofScreen
 	preview    previewScreen
 	cabinet    settingsProof
+	combat     hudStudy
 	settingsUI settingsScreen
 	look       *traveller
 }
@@ -194,6 +199,9 @@ func (g *game) Update() error {
 	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
 	wasSettings := g.gate.Menu.SettingsActive()
 	g.pad.tick(g.gamepadIDs, &cmd, &buttons, wasSettings)
+	if g.gate.Menu.CharacterActive() || g.gate.Menu.SkillsActive() {
+		readCharacter(&buttons)
+	}
 	if wasSettings {
 		g.settingsUI.pointer(&buttons)
 		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
@@ -202,6 +210,11 @@ func (g *game) Update() error {
 	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
+	g.look.selfEffects = g.gate.Menu.SelfEffects()
+	var hudIn combathud.Input
+	if g.combat.open || inpututil.IsKeyJustPressed(hudStudyKey) {
+		hudIn = g.combat.input(buttons, g.gamepadIDs)
+	}
 	if g.gate.Menu.SettingsActive() {
 		if !wasSettings {
 			g.settingsUI.view = menu.NewSettingsView(engineMetrics{})
@@ -210,6 +223,10 @@ func (g *game) Update() error {
 		return g.settingsUI.update(g.gate.Menu.Settings)
 	}
 	if !play {
+		g.combat.update(g.gate.Menu, hudIn, false)
+		return nil
+	}
+	if g.combat.update(g.gate.Menu, hudIn, true) {
 		return nil
 	}
 	if g.preview.update() {
@@ -231,6 +248,9 @@ func (g *game) Update() error {
 	if room != g.session.Current {
 		g.session.Current = room
 		return nil
+	}
+	if room == playtest.Platform && g.look.comparing {
+		g.look.cycleStudy(c.Cancel || ebiten.IsKeyPressed(ebiten.KeyM))
 	}
 	g.session.Step(c)
 	if room == playtest.Expedition {
@@ -302,6 +322,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 		drawMenu(screen, g.gate.Menu)
 		return
 	}
+	if g.combat.open {
+		g.combat.draw(screen, g.gate.Menu)
+		return
+	}
 	if g.preview.open {
 		g.preview.draw(screen)
 		return
@@ -328,6 +352,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 	if g.session.Current != playtest.Platform {
 		drawProgress(world, w.Progress, w.Progression)
 	} else {
+		if g.look.comparing {
+			ebitenutil.DebugPrintAt(world, "MOTION   "+g.look.study.String()+"     M / RIGHT FACE   CHANGE", 189, 30)
+		}
 		flag := playtest.Turnaround()
 		x, y := flag.X-f.CamX, flag.Y-f.CamY
 		fillRect(world, image.Rect(x, y-48, x+2, y), selectedColor)
@@ -692,11 +719,20 @@ func main() {
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(menu.New(menu.Fixture())), pad: newPadInput()}
+	mm := menu.New(menu.Fixture())
+	mm.UseCharacterScreen()
+	mm.UseInventoryGrid()
+	mm.UseSkillsScreen()
+	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
 	}
 	if os.Getenv(travellerEnv) == "1" {
+		g.look.mode = lookTraveller
+	}
+	if os.Getenv("ARCANE_MOTION") == "1" {
+		g.session.Current = playtest.Platform
+		g.look.comparing = true
 		g.look.mode = lookTraveller
 	}
 	var app ebiten.Game = g

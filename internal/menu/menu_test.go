@@ -214,8 +214,8 @@ func TestConfirmModalOptionMarksAndRestoresFocus(t *testing.T) {
 	if !m.Selected().Marked {
 		t.Error("Mark did not mark the entry")
 	}
-	if f := Layout(m); !strings.HasPrefix(f.Rows[1].Text, "* ") || !slices.Contains(f.Detail, "+ Marked") {
-		t.Errorf("a marked row reads %q with detail %v, want a * and + Marked", f.Rows[1].Text, f.Detail)
+	if f := Layout(m); !strings.HasPrefix(f.Rows[1].Text, "* ") || !slices.Contains(f.Detail, "+ Favourite") {
+		t.Errorf("a marked row reads %q with detail %v, want a * and + Favourite", f.Rows[1].Text, f.Detail)
 	}
 }
 
@@ -597,13 +597,13 @@ func TestPanelsAreBrassFrames(t *testing.T) {
 }
 
 // Criterion 2: both meter frames at three fill levels show together in the
-// Character tab's Meters category, with their values on the plates.
+// Professions tab's Meters category, with their values on the plates.
 func TestMeterFramesAtThreeLevels(t *testing.T) {
 	m := New(Fixture())
-	m.Tab = 0
-	m.category[0] = slices.IndexFunc(m.Tabs[0].Categories, func(c Category) bool { return c.Name == "Meters" })
+	m.Tab = 5
+	m.category[5] = slices.IndexFunc(m.Tabs[5].Categories, func(c Category) bool { return c.Name == "Meters" })
 	if m.Category() < 0 {
-		t.Fatal("the Character tab has no Meters category")
+		t.Fatal("the Professions tab has no Meters category")
 	}
 	f := Layout(m)
 	if len(f.Meters) != 6 {

@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 144: the illustrated view (V key, on from the first tick) draws a Dewclaw for each monster: bars and hits track the same monsters, a second hit on the ordinary kind restarts its Hurt (second-ordinary-hit), the tough kind shows Hurt on tough-hit and none on tough-miss; collision-overlay shows the monsters' boxes over the sprites.",
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 144: the illustrated view (V key, on from the first tick) draws a Dewclaw for each monster: bars and hits track the same monsters, a second hit on the ordinary kind restarts its Hurt (second-ordinary-hit), the tough kind shows Hurt on tough-hit and none on tough-miss; collision-overlay shows the monsters' boxes over the sprites. Card 124, snapshots hud-journal-3, hud-return-3, playtest-after-study: Open each numbered objective and return to the same entry. Verify the existing #76 playtest viewport and HUD remain unchanged. Card 258, snapshots hud-journal-3, hud-return-3, playtest-after-study, collision-overlay: the third Journal entry returns to its focus, and key 8 exits to the unchanged gameplay viewport.",
   "screen": [
     640,
     360
@@ -194,6 +194,33 @@
     },
     {
       "snapshot": "collision-overlay"
-    }
+    },
+    {"press": "key:Digit8"},
+    {"advance": 2},
+    {"release": "key:Digit8"},
+    {"advance": 2},
+    {"press": "gamepad:Down"},
+    {"advance": 2},
+    {"release": "gamepad:Down"},
+    {"advance": 2},
+    {"press": "gamepad:Down"},
+    {"advance": 2},
+    {"release": "gamepad:Down"},
+    {"advance": 2},
+    {"press": "gamepad:A"},
+    {"advance": 2},
+    {"release": "gamepad:A"},
+    {"advance": 2},
+    {"snapshot": "hud-journal-3"},
+    {"press": "gamepad:B"},
+    {"advance": 2},
+    {"release": "gamepad:B"},
+    {"advance": 2},
+    {"snapshot": "hud-return-3"},
+    {"press": "key:Digit8"},
+    {"advance": 2},
+    {"release": "key:Digit8"},
+    {"advance": 2},
+    {"snapshot": "playtest-after-study"}
   ]
 }

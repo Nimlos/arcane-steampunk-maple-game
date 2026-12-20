@@ -37,6 +37,8 @@ type Item struct {
 	Detail []string
 	// Marked reports whether the player marked the entry through its dialog.
 	Marked bool
+	// MarkLabel names the mark in the detail pane; empty means "Marked".
+	MarkLabel string
 }
 
 // The tab order, the same on every screen.
@@ -79,10 +81,6 @@ func Fixture() []Tab {
 			{Name: "Equipment", Items: EquipmentItems(character.New())},
 			{Name: "Attributes", Items: AttributeItems(character.New())},
 			{Name: "Effects", Items: EffectItems(character.New())},
-			{Name: "Meters", Items: items("HP and MP frames"), Meters: []Meter{
-				{uiparts.HP, 0, 120}, {uiparts.HP, 60, 120}, {uiparts.HP, 120, 120},
-				{uiparts.MP, 0, 80}, {uiparts.MP, 40, 80}, {uiparts.MP, 80, 80},
-			}},
 		}},
 		{Name: TabNames[1], Categories: []Category{
 			{Name: "Gear", Items: []Item{
@@ -116,6 +114,10 @@ func Fixture() []Tab {
 			{Name: "Gathering", Items: items("Reed Cutting", "Ore Picking")},
 			{Name: "Alchemist", Items: items("Mint Tonic")},
 			{Name: "Artificer"},
+			{Name: "Meters", Items: items("HP and MP frames"), Meters: []Meter{
+				{uiparts.HP, 0, 120}, {uiparts.HP, 60, 120}, {uiparts.HP, 120, 120},
+				{uiparts.MP, 0, 80}, {uiparts.MP, 40, 80}, {uiparts.MP, 80, 80},
+			}},
 		}},
 		{Name: TabNames[6], Categories: []Category{
 			{Name: "Friends", Items: items("Sora", "Wren Ashcombe-Thistlewood-Vanderhoven of Glasswater")},
@@ -133,4 +135,12 @@ func Fixture() []Tab {
 			{Name: "Accessibility", Items: items("Reduced flashing", "Reduced motion")},
 		}},
 	}
+}
+
+// markLabel is the name of the entry's mark.
+func (it Item) markLabel() string {
+	if it.MarkLabel != "" {
+		return it.MarkLabel
+	}
+	return "Marked"
 }

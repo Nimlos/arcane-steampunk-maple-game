@@ -1,6 +1,6 @@
 {
   "card": 74,
-  "criterion": "Repeat the same clipped jump with neutral input, then steer left and right after impact. Verify a short shove away on either approach, a landing shifted toward the input, and no movement through solid terrain.",
+  "criterion": "Repeat the same clipped jump with neutral input, then steer left and right after impact. Verify a short shove away on either approach, a landing shifted toward the input, and no movement through solid terrain. Card 124, snapshots busy-main, busy-zl, busy-zr, busy-effects-zero: Inspect busy buffs, debuffs and modifier changes at handheld size. Enemy warnings remain visible with player effects at zero. Card 258, snapshots busy-main, busy-zl, busy-zr, busy-effects-zero: busy buffs and debuffs on the Main, ZL and ZR layers, and the warning with player effects at full and at zero.",
   "screen": [
     640,
     360
@@ -164,6 +164,34 @@
     },
     {
       "release": "key:ArrowRight"
-    }
+    },
+    {"press": "key:Digit8"},
+    {"advance": 2},
+    {"release": "key:Digit8"},
+    {"advance": 2},
+    {"press": "gamepad:Y"},
+    {"advance": 2},
+    {"release": "gamepad:Y"},
+    {"advance": 2},
+    {"snapshot": "busy-main"},
+    {"press": "gamepad:LT"},
+    {"advance": 2},
+    {"snapshot": "busy-zl"},
+    {"release": "gamepad:LT"},
+    {"advance": 2},
+    {"press": "gamepad:RT"},
+    {"advance": 2},
+    {"snapshot": "busy-zr"},
+    {"release": "gamepad:RT"},
+    {"advance": 2},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
+    {"advance": 2},
+    {"press": "gamepad:X"},
+    {"advance": 2},
+    {"release": "gamepad:X"},
+    {"advance": 2},
+    {"snapshot": "busy-effects-zero"}
   ]
 }

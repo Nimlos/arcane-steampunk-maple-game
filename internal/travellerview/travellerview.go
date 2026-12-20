@@ -83,6 +83,8 @@ const (
 
 // Anim is the traveller's animation state for one world.
 type Anim struct {
+	motion    motion
+	drawing   drawing
 	atlas     *travellerframes.Atlas
 	tags      [Land + 1]travellerframes.Tag
 	startJump travellerframes.Tag
@@ -163,6 +165,8 @@ func (a *Anim) reset(w *sim.World) {
 	a.prevX, a.prevGround, a.prevKnock = p.X, p.Grounded, p.Knockback
 	a.respawns, a.defeats = w.Respawns, w.Defeats
 	a.facing = facing(p.Facing, 1)
+	a.motion = motion{arc: vertical}
+	a.drawing = drawing{}
 	a.state, a.ticks, a.phase = Idle, 0, 0
 	a.react, a.reactTicks, a.reactFrame, a.contactAt = ReactNone, 0, 0, -1
 	a.flashes, a.flashing, a.flashTicks = nil, false, 0
@@ -191,6 +195,7 @@ func (a *Anim) Observe(w *sim.World, c sim.Command) {
 		a.reset(w)
 		return
 	}
+	prev, frame, dir := a.state, a.frame, a.facing
 	a.facing = facing(p.Facing, a.facing)
 
 	// Distance the player chose to travel this tick. A contact shove adds to
@@ -235,6 +240,8 @@ func (a *Anim) Observe(w *sim.World, c sim.Command) {
 	}
 	a.pick()
 	a.combat(w, moved)
+	a.motion.observe(a, moved, wasGround, p.VY, w.Body.JumpSpeed)
+	a.updateDrawing(prev, frame, dir, p.VY, w.Body.Gravity, moved, c.Move)
 }
 
 func abs(n int) int {
@@ -431,6 +438,16 @@ func (a *Anim) combat(w *sim.World, moved int) {
 		a.react = ReactNone
 	}
 	if a.react == ReactNone {
+		// Movement can cut recovery short. Do not leave the last effect
+		// attached to the traveller after the swing has ended.
+		a.fx = nil
+		return
+	}
+	if a.react == ReactHeavy && a.contactAt < 0 {
+		// The hand and charge share six preparation poses. Sampling the
+		// body's uneven durations separately can skip the last wind-up pose.
+		a.effect(w)
+		a.reactFrame = a.reactTags[ReactHeavy].First + a.fxPose
 		return
 	}
 	var done bool

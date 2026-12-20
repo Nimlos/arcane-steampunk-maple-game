@@ -10,7 +10,7 @@ import (
 )
 
 // The approved combat overlays, embedded as the approved strips (identical
-// PNG bytes to docs/art/studies/first-crossing-motion). Each strip is 14
+// PNG bytes to motion/play/heavy and first-crossing-motion/palm-wave). Each strip is 14
 // frames side by side; the durations come from the strips' Lua.
 
 //go:embed fx-heavy-aether.png

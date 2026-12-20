@@ -5,6 +5,8 @@ They remain experiments outside the art lock. Open each study for source and ren
 
 [First Crossing · approved animations](first-crossing-motion/) · [Playtest integration brief](first-crossing-motion/INTEGRATION.md)
 
+[Animation guide](../animation-guide.md) · [Traveller runtime audit](first-crossing-motion/audit.md)
+
 [Aether koi ferry · animated study](aether-koi/) · [Open the scene instructions](../scenes/README.md)
 
 [![Aether train carriage](aether-train/carriage.png)](aether-train/)

@@ -109,6 +109,10 @@ type Pose struct {
 }
 
 type state struct {
+	started bool
+	kind    string
+	age     int // elapsed idle or turn ticks
+	chase   bool
 	prevX   int
 	phase   int // distance walked in this patrol, in units
 	removed int // ticks spent removed
@@ -149,8 +153,10 @@ func (h *Herd) Observe(w *sim.World) {
 		s.respawn = m.Respawns
 		if fresh {
 			s.removed, s.phase = 0, 0
+			s.pose = Pose{}
 		}
 		h.pick(m, s, !fresh)
+		s.started = true
 	}
 }
 
@@ -192,6 +198,12 @@ func (h *Herd) pick(m *sim.Monster, s *state, walk bool) {
 	}
 	if face > 0 {
 		p.Frame += rightOffset
+	}
+	s.kind, s.chase = m.Kind(), m.Chasing
+	if s.started && walk && s.pose.Clip == p.Clip && s.pose.Facing == face {
+		s.age++
+	} else {
+		s.age = 0
 	}
 	s.pose = p
 }

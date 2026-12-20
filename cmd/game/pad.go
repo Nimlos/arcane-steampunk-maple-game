@@ -141,6 +141,7 @@ func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons, inSettings bool)
 	if held(licpad.ButtonTop) {
 		b.SettingsInput.Held |= settings.Y
 	}
+	b.ZL = b.ZL || held(licpad.ButtonZL)
 	if held(licpad.ButtonZR) {
 		b.SettingsInput.Held |= settings.ZR
 	}

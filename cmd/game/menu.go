@@ -23,6 +23,9 @@ const (
 	nextTabKey       = ebiten.KeyE
 	prevTabButton    = ebiten.StandardGamepadButtonFrontTopLeft
 	nextTabButton    = ebiten.StandardGamepadButtonFrontTopRight
+	// The Inventory category buttons: C and Space, or ZL and ZR.
+	prevCategoryKey    = ebiten.KeyC
+	prevCategoryButton = ebiten.StandardGamepadButtonFrontBottomLeft
 )
 
 // readMenu reads the menu's buttons from the devices.
@@ -38,6 +41,7 @@ func readMenu(gamepads []ebiten.GamepadID, inSettings bool) menu.Buttons {
 		NextTab: key(nextTabKey),
 		Confirm: key(menuKey),
 		Cancel:  key(cancelKey) || key(ebiten.KeyBackspace),
+		ZL:      key(prevCategoryKey),
 	}
 	if inSettings && b.Toggle {
 		b.Toggle = false
@@ -78,6 +82,7 @@ func readMenu(gamepads []ebiten.GamepadID, inSettings bool) menu.Buttons {
 		b.NextTab = b.NextTab || button(nextTabButton)
 		b.Confirm = b.Confirm || button(confirmButton)
 		b.Cancel = b.Cancel || button(cancelButton)
+		b.ZL = b.ZL || button(prevCategoryButton)
 		if button(attackButton) {
 			b.SettingsInput.Held |= settings.X
 		}
@@ -142,6 +147,22 @@ func drawPieces(dst *ebiten.Image, ps []uiparts.Piece) {
 
 // drawMenu draws the open menu over the whole picture.
 func drawMenu(dst *ebiten.Image, m *menu.Menu) {
+	if m.CharacterActive() {
+		drawCharacter(dst, m)
+		return
+	}
+	if m.InventoryActive() {
+		drawOps(dst, m.InventoryOps(engineMetrics{}))
+		return
+	}
+	if m.SkillsActive() {
+		ops, err := m.SkillsOps()
+		if err != nil {
+			log.Fatalf("skills screen: %v", err)
+		}
+		drawOps(dst, ops)
+		return
+	}
 	for _, op := range menu.Layout(m).Ops {
 		c := menu.Palette[op.Role]
 		switch op.Kind {

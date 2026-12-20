@@ -197,6 +197,13 @@ function guardIdle(c, draw, t) {
 
 // Tideknife · 12 s. Pivots are in menu pixels, including the (72,76) origin.
 function dualIdle(c, draw, t) {
+  function settleWrist(t, base, pulse) {
+    // Carry both knife and glove about the same wrist. Relax outward until
+    // the elbow settles, without the second inward turn on lowering.
+    const ease = pulse(7.67,8.36,9.1,10.76)
+    return base*(1-ease) - .065*ease
+  }
+
   t = ((t % 12) + 12) % 12
   const u = Math.PI * t / 6
   const sin = Math.sin
@@ -270,7 +277,7 @@ function dualIdle(c, draw, t) {
   // The far shoulder lifts first. Knife and glove counter-rotate at the cuff.
   turn(204,137,-.068*lift+.018*sin(3*u), () => {
     draw('Knife arm')
-    turn(228,148,.066*lift-.038*shift+.014*wave(3,.64), () => {
+    turn(228,148,settleWrist(t,.066*lift-.038*shift+.014*wave(3,.64),pulse), () => {
       draw('Tideknife')
       draw('Knife fingers')
     })

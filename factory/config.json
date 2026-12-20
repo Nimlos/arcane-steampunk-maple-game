@@ -1,6 +1,6 @@
 {
   "concurrency": 3,
-  "claude_card_budget": {"output_tokens": 250000, "usd": 8},
+  "claude_card_budget": {"output_tokens": 350000, "usd": 8},
   "opus_coder_issues": [],
   "max_rounds": 3,
   "base_branch": "main",
@@ -11,6 +11,36 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "272": {
+      "role": "coder",
+      "delivery": "inventory-02",
+      "brief": "8daae90355656e239ad03a2d8d3b081681df089db0e1156fbdf2f1dbd49fb24b"
+    },
+    "273": {
+      "role": "coder",
+      "delivery": "skills-03",
+      "brief": "217a7ca96fa95f777dc423dda7530dbf03e3504502daed2a770e58759685d793"
+    },
+    "274": {
+      "role": "coder",
+      "delivery": "journal-03",
+      "brief": "4634e451b753df3a40bde0127fec37613d08400df6d11fcd74d50bb05d0609ab"
+    },
+    "257": {
+      "role": "coder",
+      "brief": "497c17f6499b0657342ac6d89299ce5c56730613d58bec54183c990773be79fd",
+      "delivery": "character-03"
+    },
+    "258": {
+      "role": "coder",
+      "brief": "e73156238d982c486077f8f14a5b7b7474ebd98ca1795b59d0ef94a291fce124",
+      "delivery": "hud-06"
+    },
+    "259": {
+      "role": "coder",
+      "brief": "271416f094f5c30601d7c9d018d15d28bac96dafcebba23bb418e12ca4b9c18a",
+      "delivery": "first-crossing-motion"
+    },
     "121": {
       "role": "coder",
       "brief": "e0b539698e9e2df34f23b1b4fd818a43022d17f80f82c94e5c558501f6c65c7c",
@@ -33,7 +63,7 @@
     },
     "146": {
       "role": "coder",
-      "brief": "616f2b7d015cd284082aeeb38265a41730d2a07fb620a2b085b5314c47ed59f0",
+      "brief": "4b9f9cf4cc0c39c7b23d89b9e8bf9486ff2cf9cf99ce964f115d07a588a37f83",
       "delivery": "glasswater-expedition"
     },
     "226": {

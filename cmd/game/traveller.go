@@ -5,6 +5,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
+	"arcanesteampunk/docs/art"
 	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
@@ -35,8 +36,13 @@ const (
 // traveller holds what drawing the traveller needs: the atlas texture, built
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
-	atlas *travellerframes.Atlas
-	sheet *ebiten.Image
+	revisions  map[string]*ebiten.Image
+	studySheet *ebiten.Image
+	comparing  bool
+	study      travellerview.Study
+	switchHeld bool
+	atlas      *travellerframes.Atlas
+	sheet      *ebiten.Image
 	// fx is the overlay strip texture of each effect.
 	fx    map[*travellerframes.Effect]*ebiten.Image
 	anims [playtest.Count]*travellerview.Anim
@@ -47,6 +53,10 @@ type traveller struct {
 	sheets map[string]*ebiten.Image
 	// scene is the expedition's Glasswater backdrop.
 	scene *sceneView
+	// selfEffects is the committed "Your effects" intensity, 0 to 100. It
+	// scales the opacity of the player's Heavy Strike and Palm Wave overlays
+	// only, never the body, the monsters or the hit flashes.
+	selfEffects int
 }
 
 func newTraveller(s *playtest.Session) (*traveller, error) {
@@ -54,7 +64,32 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	if err != nil {
 		return nil, err
 	}
-	t := &traveller{atlas: atlas, sheet: ebiten.NewImageFromImage(img), sheets: map[string]*ebiten.Image{}}
+	motion, err := travellerview.StudySheet()
+	if err != nil {
+		return nil, err
+	}
+	t := &traveller{
+		atlas:       atlas,
+		revisions:   map[string]*ebiten.Image{},
+		sheet:       ebiten.NewImageFromImage(img),
+		sheets:      map[string]*ebiten.Image{},
+		studySheet:  ebiten.NewImageFromImage(motion),
+		study:       travellerview.Relaxed,
+		selfEffects: 100,
+	}
+	for _, grid := range []struct {
+		name       string
+		cols, rows int
+	}{
+		{"walk", 12, 1}, {"stride", 29, 1}, {"air", 59, 1}, {"combat", 55, 50},
+		{level.KindOrdinary, 44, 1}, {level.KindTough, 64, 1},
+	} {
+		img, err := art.MotionSheet(grid.name, grid.cols, grid.rows)
+		if err != nil {
+			return nil, err
+		}
+		t.revisions[grid.name] = ebiten.NewImageFromImage(img)
+	}
 	heavy, palm, err := travellerframes.LoadEffects()
 	if err != nil {
 		return nil, err
@@ -97,7 +132,11 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 		m := &w.Monsters[i]
 		p := t.herds[room].Pose(i)
 		sheet := t.sheets[m.Kind()]
-		src := sheet.SubImage(creatureview.Rect(p.Frame)).(*ebiten.Image)
+		frame := p.Frame
+		if cell, ok := t.herds[room].Drawing(i); ok {
+			sheet, frame = t.revisions[m.Kind()], cell
+		}
+		src := sheet.SubImage(creatureview.Rect(frame)).(*ebiten.Image)
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Translate(float64(pixels(m.X)-cam.X-creatureview.AnchorX), float64(pixels(m.Y)-cam.Y-creatureview.AnchorY))
 		dst.DrawImage(src, op)
@@ -111,7 +150,16 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 // confirmed, its spark on the monster's center, on top of the traveller.
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
 	a := t.anims[room]
-	src := t.sheet.SubImage(t.atlas.Rect(a.Frame())).(*ebiten.Image)
+	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
+	if name, cell := a.Drawing(); name != "" && !(t.comparing && room == playtest.Platform) {
+		sheet = t.revisions[name]
+		cols := sheet.Bounds().Dx() / travellerframes.CellW
+		x, y := cell%cols*travellerframes.CellW, cell/cols*travellerframes.CellH
+		rect = image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
+	} else if cell, ok := a.StudyCell(t.movement(room)); ok {
+		sheet, rect = t.studySheet, travellerview.StudyRect(cell)
+	}
+	src := sheet.SubImage(rect).(*ebiten.Image)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(float64(-t.atlas.AnchorX), float64(-t.atlas.AnchorY))
 	if a.Facing() < 0 {
@@ -119,7 +167,7 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 	}
 	op.GeoM.Translate(float64(feet.X), float64(feet.Y))
 	dst.DrawImage(src, op)
-	if e, pose := a.Effect(); e != nil {
+	if e, pose := a.Effect(); e != nil && t.selfEffects > 0 {
 		// The overlay sits at its approved offset from the foot anchor and
 		// mirrors around the same anchor as the traveller.
 		eo := &ebiten.DrawImageOptions{}
@@ -128,6 +176,7 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 			eo.GeoM.Scale(-1, 1)
 		}
 		eo.GeoM.Translate(float64(feet.X), float64(feet.Y))
+		eo.ColorScale.ScaleAlpha(float32(t.selfEffects) / 100)
 		dst.DrawImage(t.fx[e].SubImage(e.Rect(pose)).(*ebiten.Image), eo)
 	}
 	for _, f := range a.Flashes() {
@@ -140,4 +189,21 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 		fo.GeoM.Translate(float64(hud.Pixels(f.X)-cam.X), float64(hud.Pixels(f.Y)-cam.Y))
 		dst.DrawImage(img, fo)
 	}
+}
+
+// The study uses the routed right face button, including the native pad.
+// Leave the three drawing modes (V) and all simulation commands intact.
+func (t *traveller) cycleStudy(held bool) {
+	if held && !t.switchHeld {
+		t.study = (t.study + 1) % travellerview.StudyCount
+	}
+	t.switchHeld = held
+}
+
+// The owner chose D for the Traveller. Comparisons stay in room 2.
+func (t *traveller) movement(room playtest.Room) travellerview.Study {
+	if t.comparing && room == playtest.Platform {
+		return t.study
+	}
+	return travellerview.Relaxed
 }

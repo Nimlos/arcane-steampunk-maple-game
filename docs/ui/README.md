@@ -66,4 +66,4 @@ HP/MP globes from the approved [brass UI study](../art/studies/brass-ui/README.m
 and the menu draws them unscaled. Rows keep the 18-pixel focus style (plum fill,
 double gold outline), because the study's 36-pixel row cannot stretch vertically.
 Globes show three levels only: empty at zero, full at the maximum, half between.
-The Character tab's Meters category shows all six. The HUD strip is unchanged.
+The Professions tab's Meters category shows all six. The HUD strip is unchanged.

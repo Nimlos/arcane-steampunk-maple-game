@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import config, gitx, sandbox
+from .scenario_check import MAX_SCENARIOS
 
 HOST_SRC = config.FACTORY / "capture"
 EBITEN = "github.com/hajimehoshi/ebiten/v2"
@@ -31,7 +32,6 @@ TAIL = 40
 SOCKET_ROOT = "/tmp"
 HOST_DISPLAY = ("DISPLAY", "XAUTHORITY")  # the host only, never the guest
 _STEM = re.compile(r"^[A-Za-z0-9_-]+$")
-MAX_SCENARIOS = 16
 CAPTURE_BUDGET = 15 * 60.0  # seconds for all of a capture's scenarios together
 _clock = time.monotonic
 _SNAPSHOT = re.compile(r"^snapshot ([a-z0-9-]+)$")

@@ -4,10 +4,14 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
+	"arcanesteampunk/internal/charscreen"
+	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/replay"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -21,9 +25,23 @@ const stickDeadZone = 0.3
 // shot is the game as a scenario snapshots it.
 type shot struct {
 	Menu   view
+	Char   *charscreen.State
 	Place  Place
 	Frame  Frame
 	Player sim.Player
+	// Skills is set while the Skills 03 screen is up.
+	Skills *skillShot
+}
+
+// skillShot is the Skills 03 screen at a snapshot.
+type skillShot struct {
+	Skill        string
+	Ticks        int
+	Paused       bool
+	Jobs, Points int
+	Rank         int
+	Scroll       int
+	Slots        []string
 }
 
 // replayScenario runs scenarios/<name>.json through a Gate and the
@@ -66,7 +84,11 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 		t.Fatal(err)
 	}
 	w := sim.New(tu, lv)
-	g := NewGate(New(Fixture()))
+	mm := New(Fixture())
+	mm.UseCharacterScreen()
+	mm.UseInventoryGrid()
+	mm.UseSkillsScreen()
+	g := NewGate(mm)
 	held := map[string]bool{}
 	var sx, sy float64
 	tick := 0
@@ -88,7 +110,18 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 				d := *m.Modal
 				v.Modal = &d
 			}
-			shots[st.Snapshot] = shot{Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player}
+			var ch *charscreen.State
+			if m.Char != nil {
+				c := *m.Char
+				ch = &c
+			}
+			var sk *skillShot
+			if m.SkillsActive() {
+				id, ticks, paused := m.Preview()
+				sk = &skillShot{Skill: id, Ticks: ticks, Paused: paused, Jobs: len(m.Skills.Jobs), Points: m.Skills.Points,
+					Rank: m.Skills.Rank(id), Scroll: m.JobScroll(), Slots: slices.Clone(m.Skills.Slots)}
+			}
+			shots[st.Snapshot] = shot{Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player, Skills: sk}
 		case st.Advance > 0:
 			for range st.Advance {
 				if c, ok := g.Route(script.Commands[tick], menuButtons(held, sx, sy)); ok {
@@ -122,16 +155,31 @@ func norm(in string) string {
 // menuButtons builds the menu's buttons from the held inputs as cmd/game's
 // readMenu reads the devices.
 func menuButtons(h map[string]bool, x, y float64) Buttons {
+	var held settings.Buttons
+	if h["key:x"] || h["gamepad:X"] {
+		held |= settings.X
+	}
+	if h["key:y"] || h["gamepad:Y"] {
+		held |= settings.Y
+	}
+	if h["key:space"] || h["gamepad:RT"] {
+		held |= settings.ZR
+	}
 	return Buttons{
-		Toggle:  h["key:tab"] || h["gamepad:Back"],
-		Up:      h["key:arrowup"] || h["gamepad:Up"] || y <= -stickDeadZone,
-		Down:    h["key:arrowdown"] || h["gamepad:Down"] || y >= stickDeadZone,
-		Left:    h["key:arrowleft"] || h["gamepad:Left"] || x <= -stickDeadZone,
-		Right:   h["key:arrowright"] || h["gamepad:Right"] || x >= stickDeadZone,
-		PrevTab: h["key:q"] || h["gamepad:LB"],
-		NextTab: h["key:e"] || h["gamepad:RB"],
-		Confirm: h["key:enter"] || h["gamepad:A"],
-		Cancel:  h["key:escape"] || h["key:backspace"] || h["gamepad:B"],
+		SettingsInput: settings.Input{Held: held},
+		FailNext:      h["key:f5"],
+		SkipTime:      h["key:f6"],
+		CycleList:     h["key:f7"],
+		Toggle:        h["key:tab"] || h["gamepad:Back"],
+		Up:            h["key:arrowup"] || h["gamepad:Up"] || y <= -stickDeadZone,
+		Down:          h["key:arrowdown"] || h["gamepad:Down"] || y >= stickDeadZone,
+		Left:          h["key:arrowleft"] || h["gamepad:Left"] || x <= -stickDeadZone,
+		Right:         h["key:arrowright"] || h["gamepad:Right"] || x >= stickDeadZone,
+		PrevTab:       h["key:q"] || h["gamepad:LB"],
+		NextTab:       h["key:e"] || h["gamepad:RB"],
+		Confirm:       h["key:enter"] || h["gamepad:A"],
+		Cancel:        h["key:escape"] || h["key:backspace"] || h["gamepad:B"],
+		ZL:            h["key:c"] || h["gamepad:LT"],
 	}
 }
 
@@ -151,15 +199,15 @@ func TestNavigationScenario(t *testing.T) {
 	if pl.Frame.Tab != "Inventory" || pl.Menu.Category() != catMaterials || pl.Menu.Focus != List {
 		t.Fatalf("pad-list: tab %s category %d focus %d, want Inventory's Materials list", pl.Frame.Tab, pl.Menu.Category(), pl.Menu.Focus)
 	}
-	if pl.Place.Selected < VisibleRows || pl.Place.Scroll == 0 {
-		t.Errorf("pad-list: place %+v, want the held stick to scroll past the first page", pl.Place)
+	if pl.Place.Selected < 3*invscreen.Columns {
+		t.Errorf("pad-list: place %+v, want the held stick to reach the bottom row", pl.Place)
 	}
 	pm := s["pad-modal"]
 	if pm.Menu.Modal == nil || pm.Menu.Modal.Selected != 1 || pm.Menu.Modal.Return != (Focus{List, pl.Place.Selected}) {
 		t.Errorf("pad-modal: modal %+v, want it open on Close, returning to row %d", pm.Menu.Modal, pl.Place.Selected)
 	}
 	pc := s["pad-cancelled"]
-	if pc.Menu.Modal != nil || pc.Menu.Focus != List || pc.Place != pl.Place || pc.Frame.FocusRect.Empty() {
+	if pc.Menu.Modal != nil || pc.Menu.Focus != List || pc.Place != pl.Place {
 		t.Errorf("pad-cancelled: focus %d place %+v, want the list focused at %+v", pc.Menu.Focus, pc.Place, pl.Place)
 	}
 	km := s["key-modal"]
@@ -196,26 +244,21 @@ func TestListsScenario(t *testing.T) {
 	if f := s["empty"].Frame; !f.Empty || f.Scrollbar.Active || s["empty"].Menu.Category() != catQuest {
 		t.Errorf("empty: empty %v, active %v", f.Empty, f.Scrollbar.Active)
 	}
-	if f := s["overflow-top"].Frame; !f.Scrollbar.Active || f.Scrollbar.Thumb.Min.Y != Track.Inset(1).Min.Y {
-		t.Errorf("overflow-top: scrollbar %+v, want gold at the top", f.Scrollbar)
+	// The grid shows all 24 Materials, so it has no scrollbar: the two
+	// snapshots are its first and bottom rows.
+	if p := s["overflow-top"].Place; p.Selected >= invscreen.Columns {
+		t.Errorf("overflow-top: %+v, want the top row", p)
 	}
 	os := s["overflow-scrolled"]
-	if !os.Frame.Scrollbar.Active || os.Place.Scroll == 0 || os.Frame.Scrollbar.Thumb.Min.Y == Track.Inset(1).Min.Y {
-		t.Errorf("overflow-scrolled: place %+v scrollbar %+v, want it scrolled", os.Place, os.Frame.Scrollbar)
+	if os.Place.Selected != 3*invscreen.Columns {
+		t.Errorf("overflow-scrolled: %+v, want the bottom row", os.Place)
 	}
 	if g := s["gear-selected"].Place; g.Selected != 3 {
 		t.Errorf("gear-selected: %+v", g)
 	}
 	mr := s["materials-remembered"]
-	if mr.Menu.Category() != catMaterials || mr.Place != os.Place || !mr.Frame.Scrollbar.Active {
+	if mr.Menu.Category() != catMaterials || mr.Place != os.Place {
 		t.Errorf("materials-remembered: place %+v, want %+v", mr.Place, os.Place)
-	}
-	kept := false
-	for _, r := range mr.Frame.Rows {
-		kept = kept || (r.Kept && r.Index == os.Place.Selected)
-	}
-	if !kept {
-		t.Error("materials-remembered: the remembered row is not shown")
 	}
 	if gr := s["gear-remembered"]; gr.Place.Selected != 3 || gr.Menu.Focus != List {
 		t.Errorf("gear-remembered: %+v", gr.Place)
@@ -271,7 +314,7 @@ func TestBrassSnapshots(t *testing.T) {
 		if got != screen {
 			t.Errorf("%s: screen %v, want %v", name, got, screen)
 		}
-		if m := s["brass-meters"]; !m.Menu.Open || m.Frame.Tab != "Character" || len(m.Frame.Meters) != 6 {
+		if m := s["brass-meters"]; !m.Menu.Open || m.Frame.Tab != "Professions" || len(m.Frame.Meters) != 6 {
 			t.Errorf("%s brass-meters: tab %q, %d globes", name, m.Frame.Tab, len(m.Frame.Meters))
 		} else {
 			for k := 0; k < 6; k += 3 {
@@ -284,13 +327,13 @@ func TestBrassSnapshots(t *testing.T) {
 				}
 			}
 		}
-		if f := s["brass-scrolled"].Frame; f.Tab != "Inventory" || !f.Scrollbar.Active || f.Scrollbar.Thumb.Min.Y == Track.Inset(1).Min.Y {
-			t.Errorf("%s brass-scrolled: %q %+v, want a gold thumb below the top", name, f.Tab, f.Scrollbar)
+		if b := s["brass-scrolled"]; b.Frame.Tab != "Inventory" || b.Menu.Category() != catMaterials || b.Place.Selected < invscreen.Columns {
+			t.Errorf("%s brass-scrolled: %q %+v, want a lower row of Materials", name, b.Frame.Tab, b.Place)
 		}
 		if name == "navigation" {
 			continue // 16-snapshot cap: the empty state is checked at 2x and 3x only
 		}
-		if f := s["brass-empty"].Frame; !f.Empty || f.Scrollbar.Active {
+		if f := s["brass-empty"].Frame; !f.Empty || s["brass-empty"].Menu.Category() != catQuest {
 			t.Errorf("%s brass-empty: empty %v active %v", name, f.Empty, f.Scrollbar.Active)
 		}
 	}

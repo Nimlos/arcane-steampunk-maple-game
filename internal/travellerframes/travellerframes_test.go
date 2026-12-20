@@ -252,3 +252,18 @@ func TestRuntimeHasNoToolsOrFileAccess(t *testing.T) {
 }
 
 func nrgba(c color.Color) color.NRGBA { return color.NRGBAModel.Convert(c).(color.NRGBA) }
+
+func TestApprovedOverlays(t *testing.T) {
+	for source, embedded := range map[string][]byte{
+		"motion/play/heavy.png":                       heavyPNG,
+		"studies/first-crossing-motion/palm-wave.png": palmPNG,
+	} {
+		want, err := os.ReadFile("../../docs/art/" + source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(embedded, want) {
+			t.Errorf("effect differs from %s", source)
+		}
+	}
+}

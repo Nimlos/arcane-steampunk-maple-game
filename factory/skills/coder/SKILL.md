@@ -51,7 +51,9 @@ Use targeted searches and small excerpts before reading whole files.
    marked **Decided**.
 4. On a later round, the failing file from the last round (see below).
 5. When supplied, read `references.md` and inspect the relevant approved
-   PNGs before laying out controls. Keep text and focus bounds clear of frame
+   PNGs before laying out controls. Use the #224 assembly for appearance
+   wherever supplied. Record differences against matching game captures.
+   Keep text and focus bounds clear of frame
    corners and seams at the smallest size. Test content insets and stretching.
    The factory supplies the same index to verification. Never run study HTML.
 6. The branch so far: `git log --oneline <Base>..HEAD`.
@@ -159,10 +161,17 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
     is `"left"` or `"right"`, and `x` and `y` are each from -1 to 1.
   - `{"snapshot": "<name>"}` draws the current frame and saves it as
     `<name>.png`. A name matches `^[a-z0-9-]+$` and appears once per file. Every
-    scenario needs 1 to 16 snapshots. The factory runs at most 16 scenario
+    scenario needs 1 to 24 snapshots. The factory runs at most 18 scenario
     files across the whole game. Check the counts before adding snapshots.
     When reusing a scenario for another card, keep its existing coverage and
     extend `criterion` with the exact additional criteria it demonstrates.
+    Capture required visual states in the game. A test painting alone cannot
+    prove a screen is reachable or show its live text. On retries, check the
+    last verification report for missing game frames and compare snapshot
+    names and sizes with the base branch.
+    Restore any displaced snapshots at their original scales. If a scenario
+    is full and the card calls for separate review tests, put the new checks
+    in those tests and supply reproducible evidence at each requested scale.
     Map each claim to the actual snapshot name and screen size in implement.md.
     Never claim an empty state at a scale where it was not captured.
 - **Input takes effect from the next tick** and stays until you release it or set

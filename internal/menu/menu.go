@@ -11,7 +11,11 @@ package menu
 
 import (
 	"arcanesteampunk/internal/character"
+	"arcanesteampunk/internal/charscreen"
+	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/quest"
+	"arcanesteampunk/internal/skills"
 )
 
 // Buttons is one tick of the menu's buttons, each down or up. The menu acts
@@ -19,6 +23,8 @@ import (
 type Buttons struct {
 	// Toggle opens and closes the menu.
 	Toggle bool
+	// ZL, with SettingsInput's ZR, changes the Inventory category.
+	ZL bool
 	// Up, Down, Left and Right move the focus.
 	Up, Down, Left, Right bool
 	// PrevTab and NextTab move to the tab on either side, wrapping around.
@@ -31,6 +37,10 @@ type Buttons struct {
 	Device        *settings.Profile
 	Pointer       *SettingsHit
 	PointerX      int
+	// The pointer press and review fixtures of the Character screen.
+	Click                         bool
+	ClickX, ClickY                int
+	FailNext, SkipTime, CycleList bool
 }
 
 // Column is the part of a tab that has the focus.
@@ -73,6 +83,13 @@ type Modal struct {
 	Selected int
 	// Return is where the focus goes back to when the dialog closes.
 	Return Focus
+	// Kind is which dialog this is, and Lines the text under its options.
+	Kind  ModalKind
+	Lines []string
+	// Skill is the skill a Skills dialog acts on, and Pick the slot being
+	// moved in the bindings dialog, or -1.
+	Skill string
+	Pick  int
 }
 
 // The modal's options.
@@ -85,8 +102,28 @@ const (
 // Menu is the menu's state.
 type Menu struct {
 	Settings *settings.Session
+	// Grid shows the Inventory tab as the Inventory 02 slot grid.
+	Grid bool
+	// Screen shows the Skills tab as the Skills 03 screen, with preview its
+	// moving preview.
+	Screen  bool
+	preview skillPreview
 	// Sheet is the Character tab's equipment and attribute draft.
-	Sheet      *character.Sheet
+	Sheet *character.Sheet
+	// Char is the Character 03 screen, or nil for the plain lists, and
+	// profile the device whose prompts it shows.
+	Char    *charscreen.State
+	profile *settings.Profile
+	// Quests is the Journal tab's quest state.
+	Quests *quest.Journal
+	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
+	// for Ring 1 and 1 for Ring 2.
+	Bag     *inventory.Bag
+	Compare int
+	// Skills is the Skills tab's jobs, ranks and bindings, and jobScroll
+	// the first visible job in the job history.
+	Skills     *skills.State
+	jobScroll  int
 	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
@@ -103,6 +140,10 @@ type Menu struct {
 	category []int
 	places   [][]Place
 
+	// direct is set while the Journal entry opened from the combat overlay
+	// has the focus, so backing out returns straight to it.
+	direct bool
+
 	prev Buttons
 	// held counts the ticks Up or Down has been held, for the repeat.
 	held int
@@ -111,11 +152,14 @@ type Menu struct {
 // New returns a closed menu over tabs, on the first tab with every list at
 // its top.
 func New(tabs []Tab) *Menu {
-	m := &Menu{Sheet: character.New(), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
+	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Bag: inventory.Sample(), Skills: skills.Sample(6), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
 	for i, t := range tabs {
 		m.places[i] = make([]Place, len(t.Categories))
 	}
 	m.refreshCharacter()
+	m.refreshJournal()
+	m.refreshInventory()
+	m.refreshSkills()
 	return m
 }
 
@@ -157,6 +201,8 @@ func (m *Menu) FocusNow() Focus {
 func (m *Menu) Step(b Buttons) {
 	prev := m.prev
 	m.prev = b
+	// Deferred first, so it runs after Settings has taken over.
+	defer m.stepPreview()
 	if m.SettingsActive() {
 		m.stepSettings(b)
 		return
@@ -174,10 +220,22 @@ func (m *Menu) Step(b Buttons) {
 	}()
 	pressed := func(now, before bool) bool { return now && !before }
 
+	if b.Device != nil {
+		m.profile = b.Device
+	}
+	if m.CharacterActive() {
+		m.stepCharacter(b, prev)
+		return
+	}
+
 	if pressed(b.Toggle, prev.Toggle) {
 		m.Open = !m.Open
+		m.direct = false
 		m.Modal = nil
 		m.held = 0
+		if m.Char != nil {
+			m.Char.Reopen()
+		}
 		return
 	}
 	if !m.Open {
@@ -203,18 +261,34 @@ func (m *Menu) Step(b Buttons) {
 		m.held = 0
 	}
 
+	if m.skillsScreen() {
+		m.stepScreen(b, prev, dir)
+		return
+	}
+	if m.Modal == nil {
+		m.stepInventory(b, prev)
+		m.stepSkills(b, prev)
+	}
+	if m.Modal == nil && m.gridTab() {
+		m.stepGrid(b, prev, dir)
+		return
+	}
 	switch {
 	case m.Modal != nil:
 		m.stepModal(dir, pressed(b.Confirm, prev.Confirm), pressed(b.Cancel, prev.Cancel))
 	case pressed(b.Cancel, prev.Cancel):
-		if m.Focus == List {
+		if m.Focus == List && m.direct {
+			m.Open, m.direct = false, false
+		} else if m.Focus == List {
 			m.Focus = Categories
 		} else {
 			m.Open = false
 		}
 	case pressed(b.PrevTab, prev.PrevTab):
+		m.direct = false
 		m.switchTab(-1)
 	case pressed(b.NextTab, prev.NextTab):
+		m.direct = false
 		m.switchTab(1)
 	case m.Focus == Categories:
 		switch {
@@ -225,10 +299,12 @@ func (m *Menu) Step(b Buttons) {
 		case dir != 0:
 			n := len(m.Tabs[m.Tab].Categories)
 			m.category[m.Tab] = max(0, min(m.Category()+dir, n-1))
+			m.syncJobScroll()
 		}
 	case m.Focus == List:
 		switch {
 		case pressed(b.Left, prev.Left):
+			m.direct = false
 			m.Focus = Categories
 		case pressed(b.Confirm, prev.Confirm):
 			m.openModal()
@@ -244,6 +320,10 @@ func (m *Menu) switchTab(dir int) {
 	n := len(m.Tabs)
 	m.Tab = (m.Tab + dir + n) % n
 	m.Focus = Categories
+	if m.gridTab() || m.skillsScreen() {
+		m.Focus = List
+	}
+	m.syncJobScroll()
 }
 
 // move moves the list's selection by dir, stopping at the ends, and scrolls
@@ -274,7 +354,7 @@ func (m *Menu) openModal() {
 	if it == nil {
 		return
 	}
-	if m.openCharacter() {
+	if m.openCharacter() || m.openJournal() || m.openInventory() || m.openSkills() {
 		return
 	}
 	mark := OptionMark
@@ -289,6 +369,24 @@ func (m *Menu) openModal() {
 // that opened the dialog.
 func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 	d := m.Modal
+	if d.Kind >= ModalSkill {
+		m.stepSkillModal(dir, confirm, cancel)
+		return
+	}
+	if d.Kind != ModalList {
+		switch {
+		case cancel:
+		case confirm:
+			if m.stepJournalModal() {
+				return
+			}
+		default:
+			d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
+			return
+		}
+		m.closeModal()
+		return
+	}
 	if m.charModal() {
 		if !cancel && !confirm {
 			d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
@@ -307,6 +405,8 @@ func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 		case OptionMark, OptionUnmark:
 			it := m.Selected()
 			it.Marked = !it.Marked
+		case OptionFavourite, OptionUnfavourite:
+			m.toggleFavourite()
 		}
 	default:
 		d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))
@@ -323,6 +423,9 @@ func (m *Menu) closeModal() {
 	if d.Return.Column == List {
 		p := m.place()
 		p.Selected = d.Return.Row
+	}
+	if d.Return.Column == List && !m.gridTab() && !m.skillsScreen() {
+		p := m.place()
 		p.Scroll = ScrollFor(p.Selected, p.Scroll, len(m.Current().Items), VisibleRows)
 	}
 	m.Modal = nil

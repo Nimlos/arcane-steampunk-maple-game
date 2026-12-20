@@ -99,9 +99,10 @@ func TestEveryScenarioParses(t *testing.T) {
 	if err != nil || len(names) == 0 {
 		t.Fatalf("no scenarios: %v", err)
 	}
-	// Capture replays only the first 16 scenarios and fails the rest.
-	if len(names) > 16 {
-		t.Errorf("%d scenarios; capture runs at most 16", len(names))
+	// Keep in sync with MAX_SCENARIOS in factory/lib/factorykit/scenario_check.py.
+	const maxScenarios = 18
+	if len(names) > maxScenarios {
+		t.Errorf("%d scenarios; capture runs at most %d", len(names), maxScenarios)
 	}
 	for _, n := range names {
 		if _, err := Load(root, "scenarios/"+filepath.Base(n)); err != nil {
