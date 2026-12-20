@@ -1,6 +1,6 @@
 {
   "card": 75,
-  "criterion": "Exercise the gamepad and keyboard while moving and airborne. Run the Go tests and go run ./cmd/gamelint. The separate COMBAT-001 check belongs to #11. Card 123: Keep undiscovered regions and hidden stories out of Available. Show ordinary quest givers and general locations. Replace a slot and untrack without losing progress. Default abandonment to Keep quest. On confirmation reset progress, clear only the matching slot and return the quest to Available. Check the last active quest. Snapshots journal-active, journal-available, journal-replaced, journal-abandon-confirm and journal-abandoned at 640x360. Card 122: Swap occupied bindings without losing a skill. Snapshot skills-bindings-swapped at 640x360. Card 273: Reject passive binding and swap two occupied slots without losing either skill. See here: skills-bindings-swapped shows both skills still bound after swapping two occupied slots. Card 274, journal-* snapshots at 640x360: Verify Active and Available grouped by region, giver and location (no snapshot of Completed). Track three quests, replace slot two and untrack it; the other numbers remain stable. Show Keep quest selected by default.",
+  "criterion": "Exercise the gamepad and keyboard while moving and airborne. Run the Go tests and go run ./cmd/gamelint. The separate COMBAT-001 check belongs to #11. Card 123: Keep undiscovered regions and hidden stories out of Available. Show ordinary quest givers and general locations. Replace a slot and untrack without losing progress. Default abandonment to Keep quest. On confirmation reset progress, clear only the matching slot and return the quest to Available. Check the last active quest. Snapshots journal-active, journal-available, journal-replaced, journal-abandon-confirm and journal-abandoned at 640x360. Card 122: Swap occupied bindings without losing a skill. Snapshot skills-bindings-swapped at 640x360. Card 273: Reject passive binding and swap two occupied slots without losing either skill. See here: skills-bindings-swapped shows both skills still bound after swapping two occupied slots. Card 274, journal-* snapshots at 640x360: Verify Active and Available grouped by region, giver and location (journal-completed shows both regions and a long name). Track three quests, replace slot two and untrack it; the other numbers remain stable. Show Keep quest selected by default.",
   "screen": [640, 360],
   "steps": [
     {"advance": 30},
@@ -195,6 +195,23 @@
     {"advance": 1},
     {"release": "key:x"},
     {"advance": 1},
-    {"snapshot": "skills-bindings-swapped"}
+    {"snapshot": "skills-bindings-swapped"},
+    {"press": "key:Escape"},
+    {"advance": 1},
+    {"release": "key:Escape"},
+    {"advance": 1},
+    {"press": "key:E"},
+    {"advance": 1},
+    {"release": "key:E"},
+    {"advance": 1},
+    {"press": "key:ArrowLeft"},
+    {"advance": 1},
+    {"release": "key:ArrowLeft"},
+    {"advance": 1},
+    {"press": "key:ArrowUp"},
+    {"advance": 1},
+    {"release": "key:ArrowUp"},
+    {"advance": 1},
+    {"snapshot": "journal-completed"}
   ]
 }

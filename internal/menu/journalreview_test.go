@@ -22,10 +22,9 @@ import (
 	"golang.org/x/image/math/fixed"
 )
 
-// Separate review tests for card 274. Every scenario already holds its 16
-// snapshots, so Completed has no game capture. These tests paint the display
-// list the game draws, with the game's font and art, and check the painter
-// against a real capture.
+// Separate review tests for card 274. journal-completed in melee-moving is
+// the game capture of Completed; these tests add cases it does not hold by
+// painting the display list the game draws, with the game's font and art.
 
 // gameFont measures and draws with the game's bundled face.
 type gameFont struct {
@@ -196,6 +195,27 @@ func completedMenu(t *testing.T) *Menu {
 		t.Fatalf("on %v", st)
 	}
 	return m
+}
+
+// Criterion 1: journal-completed captures Completed under both region
+// headings, with a long name shortened in the list and whole in the details.
+func TestJournalReviewCompletedSnapshot(t *testing.T) {
+	_, shots := replayScenario(t, "melee-moving")
+	j := shots["journal-completed"].Journal
+	if j == nil || j.Status != quest.Completed || j.Selected != "lamps" {
+		t.Fatalf("journal-completed: %+v", j)
+	}
+	var all []string
+	for _, o := range j.Ops {
+		all = append(all, o.Text)
+	}
+	text := strings.Join(all, " ")
+	for _, want := range []string{"Caelbridge", "Completed errand 18", "Glasswater", "Long-Delayed La…",
+		"The far landing below the pumps", "Delivery Errand"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("journal-completed lacks %q: %s", want, text)
+		}
+	}
 }
 
 // Criterion 1: Completed lists two regions, each heading above its own

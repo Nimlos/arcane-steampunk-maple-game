@@ -22,12 +22,13 @@ paths must be absolute:
       JOURNAL_REVIEW_DIR=/some/dir \
       go test ./internal/menu -run TestJournalReview -count=1 -v
 
-No game capture shows Completed: every scenario already holds 16 snapshots.
-`TestJournalReviewCompletedByRegion` paints it instead, from the display list,
-font and art the game uses, and writes `journal-completed-1x`, `-2x` and `-3x`
-with quests under Caelbridge and Glasswater. It is a test painting, not a
-capture. `TestJournalReviewPainterMatchesGame` checks the painter against three
-real captures: everything outside text matches, and glyph edges differ on under
+`melee-moving` captures Completed as `journal-completed` (640x360): both region
+headings, and a long name shortened in the list and whole in the details.
+`TestJournalReviewCompletedByRegion` paints a further case from the display list,
+font and art the game uses, and writes `journal-completed-1x`, `-2x` and `-3x`.
+Those are test paintings, not captures. `TestJournalReviewPainterMatchesGame`
+checks the painter against three real captures: everything outside text matches,
+and glyph edges differ on under
 1.5% of pixels.
 
 ## The #76 baseline
