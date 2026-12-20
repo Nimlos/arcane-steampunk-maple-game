@@ -11,6 +11,21 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "272": {
+      "role": "coder",
+      "delivery": "inventory-02",
+      "brief": "8daae90355656e239ad03a2d8d3b081681df089db0e1156fbdf2f1dbd49fb24b"
+    },
+    "273": {
+      "role": "coder",
+      "delivery": "skills-03",
+      "brief": "217a7ca96fa95f777dc423dda7530dbf03e3504502daed2a770e58759685d793"
+    },
+    "274": {
+      "role": "coder",
+      "delivery": "journal-03",
+      "brief": "4634e451b753df3a40bde0127fec37613d08400df6d11fcd74d50bb05d0609ab"
+    },
     "257": {
       "role": "coder",
       "brief": "497c17f6499b0657342ac6d89299ce5c56730613d58bec54183c990773be79fd",
