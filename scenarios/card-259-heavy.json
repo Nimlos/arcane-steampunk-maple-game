@@ -1,6 +1,6 @@
 {
   "card": 259,
-  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Heavy Strike: heavy-{hit,miss}-{left,right}-{100,30,0}. Card 272, snapshot inventory-gear-first at native 640x360: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 273: Capture distinct startup, action and recovery frames for Heavy Strike (skills-heavy-startup, -action, -recovery).",
+  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Heavy Strike: heavy-{hit,miss}-{left,right}-{100,30,0}. Card 272, snapshot inventory-gear-first at native 640x360: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 273: Capture distinct startup, action and recovery frames for Heavy Strike (skills-heavy-startup, -action, -recovery). Card 283: Capture both starting skills at 640\u00d7360 and verify the cost fits, previews animate and binding and rank controls still work. See skills-heavy-startup, -action and -recovery for the cost and the moving preview. skills-heavy-ranked shows the confirmed rank, skills-heavy-bind-preview the occupied slot and skills-heavy-bound the swapped binding.",
   "screen": [
     640,
     360
@@ -313,6 +313,33 @@
     {"advance": 14},
     {"snapshot": "skills-heavy-action"},
     {"advance": 24},
-    {"snapshot": "skills-heavy-recovery"}
+    {"snapshot": "skills-heavy-recovery"},
+    {"press": "key:Enter"},
+    {"advance": 1},
+    {"release": "key:Enter"},
+    {"advance": 1},
+    {"press": "key:ArrowRight"},
+    {"advance": 1},
+    {"release": "key:ArrowRight"},
+    {"advance": 1},
+    {"press": "key:Enter"},
+    {"advance": 1},
+    {"release": "key:Enter"},
+    {"advance": 1},
+    {"snapshot": "skills-heavy-ranked"},
+    {"press": "key:X"},
+    {"advance": 1},
+    {"release": "key:X"},
+    {"advance": 1},
+    {"press": "key:ArrowUp"},
+    {"advance": 1},
+    {"release": "key:ArrowUp"},
+    {"advance": 1},
+    {"snapshot": "skills-heavy-bind-preview"},
+    {"press": "key:Enter"},
+    {"advance": 1},
+    {"release": "key:Enter"},
+    {"advance": 1},
+    {"snapshot": "skills-heavy-bound"}
   ]
 }

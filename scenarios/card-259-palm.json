@@ -1,6 +1,6 @@
 {
   "card": 259,
-  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Palm Wave: palm-{hit,miss}-{left,right}-{100,30,0}. Card 273: Capture distinct startup, action and recovery frames for Palm Wave (skills-palm-startup, -action, -recovery). Show the disabled two-job scrollbar at the assembly's state (skills-two-jobs).",
+  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Palm Wave: palm-{hit,miss}-{left,right}-{100,30,0}. Card 273: Capture distinct startup, action and recovery frames for Palm Wave (skills-palm-startup, -action, -recovery). Show the disabled two-job scrollbar at the assembly's state (skills-two-jobs). Card 283: Capture both starting skills at 640\u00d7360 and verify the cost fits, previews animate and binding and rank controls still work. See skills-palm-startup, -action and -recovery for the cost and the moving preview.",
   "screen": [
     640,
     360
