@@ -155,6 +155,14 @@ func drawMenu(dst *ebiten.Image, m *menu.Menu) {
 		drawOps(dst, m.InventoryOps(engineMetrics{}))
 		return
 	}
+	if m.SkillsActive() {
+		ops, err := m.SkillsOps()
+		if err != nil {
+			log.Fatalf("skills screen: %v", err)
+		}
+		drawOps(dst, ops)
+		return
+	}
 	for _, op := range menu.Layout(m).Ops {
 		c := menu.Palette[op.Role]
 		switch op.Kind {

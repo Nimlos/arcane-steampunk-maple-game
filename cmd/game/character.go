@@ -13,6 +13,7 @@ import (
 	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/skillscreen"
 )
 
 // The Character review fixtures: fail the next commit, pass ten seconds of
@@ -47,6 +48,11 @@ func characterSheet(name string) *ebiten.Image {
 			log.Fatalf("inventory art: %v", err)
 		}
 		maps.Copy(all, more)
+		skillArt, err := skillscreen.Sheets()
+		if err != nil {
+			log.Fatalf("skills art: %v", err)
+		}
+		maps.Copy(all, skillArt)
 		characterSheets = map[string]*ebiten.Image{}
 		for n, img := range all {
 			characterSheets[n] = ebiten.NewImageFromImage(img)
