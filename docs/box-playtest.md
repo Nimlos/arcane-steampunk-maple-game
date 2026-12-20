@@ -47,6 +47,11 @@ and learn it with A or Enter. The basic attack stays on X or J.
 - **Sweep:** cross the pipe as at level 0, then use the sweep when two of the spring's
   monsters stand within its wider reach.
 
+## Glasswater look
+
+In the traveller looks (`V`) the expedition draws the approved Glasswater scene. See
+[glasswater-expedition.md](glasswater-expedition.md).
+
 ## Restart
 
 Hold R, or Start on a gamepad, for one second (60 ticks). A meter fills at the top

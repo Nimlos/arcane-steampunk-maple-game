@@ -51,6 +51,8 @@ type traveller struct {
 	// per monster kind.
 	herds  [playtest.Count]*creatureview.Herd
 	sheets map[string]*ebiten.Image
+	// scene is the expedition's Glasswater backdrop.
+	scene *sceneView
 	// selfEffects is the committed "Your effects" intensity, 0 to 100. It
 	// scales the opacity of the player's Heavy Strike and Palm Wave overlays
 	// only, never the body, the monsters or the hit flashes.
@@ -102,6 +104,9 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 			return nil, err
 		}
 		t.sheets[kind] = ebiten.NewImageFromImage(sh)
+	}
+	if t.scene, err = newSceneView(); err != nil {
+		return nil, err
 	}
 	cur := s.Current
 	for r := range playtest.Count {
