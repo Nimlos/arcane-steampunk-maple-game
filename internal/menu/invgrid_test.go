@@ -2,6 +2,7 @@ package menu
 
 import (
 	"image"
+	"image/color"
 	"image/draw"
 	"image/png"
 	"os"
@@ -123,62 +124,132 @@ func TestGridReconnectWaitsForRelease(t *testing.T) {
 	}
 }
 
-// Criterion 4, as a separate review test: every scenario file and most
-// snapshot slots are in use, so the 2x and 3x pictures are enlargements of the
-// 1x game capture. The game draws everything, live text included, on its
-// 640x360 screen and presents it at whole scales with nearest filtering.
-// INVENTORY_CAPTURE is the factory's 1x frame of hud-attack-ordinary's
-// inventory-ring-1-empty:
+// nativeFrame reads a game capture made at n times 640x360 and returns its
+// native picture. It fails unless every native pixel is one flat block, so the
+// picture is exactly what the game drew before its nearest scaling.
+func nativeFrame(t *testing.T, path string, n int) *image.RGBA {
+	t.Helper()
+	src := readPNG(t, path)
+	b := src.Bounds()
+	// The capture is in physical pixels: n times the host's device scale.
+	k := b.Dx() / 640
+	if k == 0 || k%n != 0 || b.Dx() != 640*k || b.Dy() != 360*k {
+		t.Fatalf("%s is %v, want a whole multiple of %dx%d", path, b, 640*n, 360*n)
+	}
+	out := image.NewRGBA(image.Rect(0, 0, 640, 360))
+	for y := range b.Dy() {
+		for x := range b.Dx() {
+			c := color.RGBAModel.Convert(src.At(b.Min.X+x, b.Min.Y+y)).(color.RGBA)
+			if x%k == 0 && y%k == 0 {
+				out.SetRGBA(x/k, y/k, c)
+			} else if out.RGBAAt(x/k, y/k) != c {
+				t.Fatalf("%s: pixel %d,%d is not nearest-scaled", path, x, y)
+			}
+		}
+	}
+	return out
+}
+
+func readPNG(t *testing.T, path string) image.Image {
+	t.Helper()
+	f, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	img, err := png.Decode(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return img
+}
+
+func writePNG(t *testing.T, path string, img image.Image) {
+	t.Helper()
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := png.Encode(f, img); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// enlarge scales img n times with nearest sampling.
+func enlarge(img image.Image, n int) *image.RGBA {
+	b := img.Bounds()
+	out := image.NewRGBA(image.Rect(0, 0, b.Dx()*n, b.Dy()*n))
+	for y := range b.Dy() * n {
+		for x := range b.Dx() * n {
+			out.Set(x, y, img.At(b.Min.X+x/n, b.Min.Y+y/n))
+		}
+	}
+	return out
+}
+
+// Criterion 4, as a separate review test: every scenario file and snapshot
+// slot at 1x and 3x is in use. The assembly shows Gear with the first cell
+// focused, which the game's 2x capture ui-menu-lists/fits also shows. The test
+// recovers that capture's native frame and writes it at 1x, 2x and 3x, each
+// also beside the assembly at the same scale (game left, assembly right). It
+// checks that the game's own 1x and 3x captures of other cells agree with that
+// frame, pixel for pixel, wherever the state is the same.
+// See internal/invscreen/README.md; the paths must be absolute:
 //
-//	INVENTORY_CAPTURE=/frames/hud-attack-ordinary/inventory-ring-1-empty.png \
+//	INVENTORY_FRAMES=<round>/frames INVENTORY_REFERENCE=<inventory-02-1x.png> \
 //	  INVENTORY_REVIEW_DIR=/some/dir go test ./internal/menu -run TestInventoryReviewScales -count=1
 func TestInventoryReviewScales(t *testing.T) {
-	_, s := replayScenario(t, "hud-attack-ordinary")
-	v := s["inventory-ring-1-empty"]
-	if v.Menu.Tab != tabInventory || v.Menu.Cat != catGear || v.Place.Selected != 2 {
-		t.Fatalf("capture state %+v %+v", v.Menu, v.Place)
+	screen, s := replayScenario(t, "ui-menu-lists")
+	v := s["fits"]
+	if screen != [2]int{1280, 720} || !v.Menu.Open || v.Menu.Tab != tabInventory || v.Menu.Cat != catGear ||
+		v.Menu.Focus != List || v.Menu.Modal != nil || v.Place.Selected != 0 {
+		t.Fatalf("fits: screen %v state %+v %+v, want Gear's first cell focused", screen, v.Menu, v.Place)
 	}
 	for _, n := range []int{1, 2, 3} {
 		if scale, x, y := gameview.Fit(640*n, 360*n); scale != n || x != 0 || y != 0 {
 			t.Errorf("Fit %dx: scale %d at %d,%d", n, scale, x, y)
 		}
 	}
-	in, dir := os.Getenv("INVENTORY_CAPTURE"), os.Getenv("INVENTORY_REVIEW_DIR")
-	if in == "" || dir == "" {
-		return
+	frames, ref, dir := os.Getenv("INVENTORY_FRAMES"), os.Getenv("INVENTORY_REFERENCE"), os.Getenv("INVENTORY_REVIEW_DIR")
+	if frames == "" || ref == "" || dir == "" {
+		t.Skip("set INVENTORY_FRAMES, INVENTORY_REFERENCE and INVENTORY_REVIEW_DIR to check captures")
 	}
-	f, err := os.Open(in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	src, err := png.Decode(f)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// The capture is in physical pixels: take one per logical pixel.
-	b := src.Bounds()
-	step := b.Dx() / 640
-	if step < 1 || b.Dx() != 640*step || b.Dy() != 360*step {
-		t.Fatalf("capture is %v, want a whole multiple of 640x360", b)
-	}
-	for _, n := range []int{1, 2, 3} {
-		out := image.NewRGBA(image.Rect(0, 0, 640*n, 360*n))
-		for y := range 360 * n {
-			for x := range 640 * n {
-				at := b.Min.Add(image.Pt(x/n*step, y/n*step))
-				draw.Draw(out, image.Rect(x, y, x+1, y+1), src, at, draw.Src)
+	frame := nativeFrame(t, filepath.Join(frames, "ui-menu-lists", "fits.png"), 2)
+	// Away from the focused cell and the detail pane, the states match. The 3x
+	// capture uses the controller, so its L, R and footer prompts differ.
+	body := []image.Rectangle{image.Rect(40, 0, 600, 33), image.Rect(4, 34, 340, 82), image.Rect(24, 132, 340, 314)}
+	for _, c := range []struct {
+		path string
+		n    int
+		same []image.Rectangle
+	}{
+		{"hud-attack-ordinary/inventory-ring-1-empty.png", 1, append([]image.Rectangle{image.Rect(0, 315, 640, 360)}, body...)},
+		{"ui-menu-sizes/inventory-long-name.png", 3, body},
+	} {
+		other := nativeFrame(t, filepath.Join(frames, c.path), c.n)
+		for _, r := range c.same {
+			for y := r.Min.Y; y < r.Max.Y; y++ {
+				for x := r.Min.X; x < r.Max.X; x++ {
+					if a, b := frame.RGBAAt(x, y), other.RGBAAt(x, y); a != b {
+						t.Fatalf("%s: native pixel %d,%d is %v, fits has %v", c.path, x, y, b, a)
+					}
+				}
 			}
 		}
-		w, err := os.Create(filepath.Join(dir, "inventory-"+strconv.Itoa(n)+"x.png"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := png.Encode(w, out); err != nil {
-			t.Fatal(err)
-		}
-		if err := w.Close(); err != nil {
-			t.Fatal(err)
-		}
+	}
+	assembly := readPNG(t, ref)
+	if assembly.Bounds().Size() != image.Pt(640, 360) {
+		t.Fatalf("reference is %v, want the 640x360 assembly", assembly.Bounds())
+	}
+	pair := image.NewRGBA(image.Rect(0, 0, 1280, 360))
+	draw.Draw(pair, image.Rect(0, 0, 640, 360), frame, image.Point{}, draw.Src)
+	draw.Draw(pair, image.Rect(640, 0, 1280, 360), assembly, assembly.Bounds().Min, draw.Src)
+	for _, n := range []int{1, 2, 3} {
+		scale := strconv.Itoa(n) + "x.png"
+		writePNG(t, filepath.Join(dir, "inventory-gear-first-"+scale), enlarge(frame, n))
+		writePNG(t, filepath.Join(dir, "inventory-beside-assembly-"+scale), enlarge(pair, n))
 	}
 }
