@@ -18,6 +18,7 @@ Director. For an existing project, start with the Producer.
 | See what needs your attention today | `$producer briefing` |
 | Choose the next design question | `$producer design` |
 | Explore a location | `$creative-director Let's design a hunting ground beyond Glasswater.` |
+| Plan a theme or review music in play | `$audio-director` with the [music guide](docs/audio/music-guide.md) |
 | Decide a rule that affects the whole game | `$game-direction` |
 | Review progress on one ground | `$producer ground <slug>` |
 | Investigate stopped work | `$producer blockers` |
