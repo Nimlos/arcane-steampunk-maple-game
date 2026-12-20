@@ -224,15 +224,15 @@ var (
 	categoryEdges = []int{15, 58, 143, 207, 285, 329}
 )
 
-func (p *painter) bar(v View) {
+func (p *painter) bar(tabs []string, active int, l, r string) {
 	p.fill(0, 0, 640, 360, ink)
 	p.trim(0, 64, 26, 16, 10, 4)
 	p.trim(32, 64, 26, 16, 609, 4)
-	p.text(v.Prompts.L, 23, 12, 18, 12, gold, charscreen.Centre)
-	p.text(v.Prompts.R, 622, 12, 18, 12, gold, charscreen.Centre)
-	for i, t := range v.Tabs {
+	p.text(l, 23, 12, 18, 12, gold, charscreen.Centre)
+	p.text(r, 622, 12, 18, 12, gold, charscreen.Centre)
+	for i, t := range tabs {
 		c := cream
-		if i == 1 {
+		if i == active {
 			c = gold
 		}
 		p.text(t, tabX[i], 11, 76, 13, c, charscreen.Centre)
@@ -240,8 +240,8 @@ func (p *painter) bar(v View) {
 	for _, x := range separators {
 		p.trim(48, 32, 1, 15, x, 4)
 	}
-	p.tile(80, 32, 8, 1, tabX[1]-24, 23, 48, 1)
-	p.trim(32, 32, 7, 7, tabX[1]-3, 20)
+	p.tile(80, 32, 8, 1, tabX[active]-24, 23, 48, 1)
+	p.trim(32, 32, 7, 7, tabX[active]-3, 20)
 }
 
 func (p *painter) categories(v View) {
@@ -444,11 +444,15 @@ func (p *painter) junk(v View, s inventory.Stack) {
 	p.text("Favourites are kept.", 365, 253, 250, 11, dim, charscreen.Left)
 }
 
-func (p *painter) footer(v View) {
+func (p *painter) footerFrame() {
 	p.trim(0, 96, 20, 32, 4, 323)
 	p.trim(48, 96, 20, 32, 616, 323)
 	p.tile(32, 96, 8, 3, 24, 323, 592, 3)
 	p.tile(32, 125, 8, 3, 24, 352, 592, 3)
+}
+
+func (p *painter) footer(v View) {
+	p.footerFrame()
 	a := "Favourite"
 	if s := v.Bag.Stacks(v.Category); v.Selected < len(s) && s[v.Selected].Favourite {
 		a = "Unmark"
@@ -487,7 +491,7 @@ func (p *painter) dialog(d *Dialog) {
 // Text is measured with m.
 func Layout(v View, m fonts.Metrics) []charscreen.Op {
 	p := &painter{m: m}
-	p.bar(v)
+	p.bar(v.Tabs, 1, v.Prompts.L, v.Prompts.R)
 	p.panel(GridPanel)
 	p.panel(DetailPanel)
 	p.categories(v)
