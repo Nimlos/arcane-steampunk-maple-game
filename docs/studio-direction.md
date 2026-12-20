@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–15 December 2026. Use this reference for the full game when older
+Owner decisions, 12–20 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -160,7 +160,10 @@ through its own defence, such as blocking, evasion or barriers.
 
 Use mana for all jobs and add specialised resources later. Sustain normal hunting
 without constant potions. Combine repeatable core attacks, short cooldowns and
-longer signature cooldowns. Give controllers dedicated jump, attack and defence,
+longer signature cooldowns. Heavy Strike and Palm Strike are repeatable core
+attacks. Both [cost mana and have no cooldown](design/combat.md#mana-and-attack-recovery).
+
+Give controllers dedicated jump, attack and defence,
 plus two sets of four active skills via a shoulder modifier. Unlock more than
 eight choices, swap outside combat and keep passives separate.
 

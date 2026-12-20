@@ -61,7 +61,10 @@ when that system exists.
 ## Skills and bindings
 
 Show earlier jobs in advancement order. Keep passives separate from bindable
-skills. Show cost, cooldown, current rank, next effect and points remaining.
+skills. Show cost, current rank, next effect and points remaining. Show a
+cooldown only for skills that have one. For the two
+[starting skills](../design/combat.md#mana-and-attack-recovery), show the MP
+cost and make insufficient mana clear.
 Confirm learning or upgrading. Each job should demonstrate its skills on a
 consistent example character for that job in a common environment, independent
 of the player’s cosmetics. Later jobs currently reuse sample animations.

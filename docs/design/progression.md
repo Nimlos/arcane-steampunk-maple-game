@@ -45,6 +45,7 @@ remaining attributes, and the primary attributes of future jobs.
 to learn one of two job skills. Heavy Strike deals more damage than a basic attack
 to one target. The sweeping melee attack can hit several nearby monsters in one
 swing. Each monster hit by the sweep that survives starts chasing the player.
+See [Combat](combat.md#mana-and-attack-recovery) for MP costs and repeat use.
 
 ## Acceptance criteria
 
