@@ -60,6 +60,30 @@ func TestPadAddsToOtherDevicesWithoutDuplicates(t *testing.T) {
 	}
 }
 
+func TestNativeZLAndZRChangeInventoryCategory(t *testing.T) {
+	m := menu.New(menu.Fixture())
+	m.UseInventoryGrid()
+	g := menu.NewGate(m)
+	tap := func(mask uint32) {
+		for _, bits := range []uint32{mask, 0} {
+			route(g, licpad.Sample{X: 2048, Y: 2048, Buttons: bits})
+		}
+	}
+	tap(licpad.ButtonMinus)
+	tap(licpad.ButtonR)
+	if !m.InventoryActive() || m.Category() != 0 {
+		t.Fatalf("Inventory did not open on Gear: category %d", m.Category())
+	}
+	tap(licpad.ButtonZR)
+	if m.Category() != 1 {
+		t.Fatalf("ZR: category %d, want 1", m.Category())
+	}
+	tap(licpad.ButtonZL)
+	if m.Category() != 0 {
+		t.Fatalf("ZL: category %d, want 0", m.Category())
+	}
+}
+
 func TestNativeSettingsRoundTrip(t *testing.T) {
 	g := menu.NewGate(menu.New(menu.Fixture()))
 	tap := func(mask uint32) {

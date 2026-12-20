@@ -88,7 +88,9 @@ func TestCard259ScenariosAreMatched(t *testing.T) {
 		var anim *travellerview.Anim
 		snaps := map[int]string{}
 		for name, n := range script.Snapshots {
-			snaps[n] = name
+			if strings.HasPrefix(name, skill+"-") { // others belong to other cards
+				snaps[n] = name
+			}
 		}
 		type shot struct {
 			World, Effect any

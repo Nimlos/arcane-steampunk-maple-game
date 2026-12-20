@@ -29,6 +29,7 @@ const (
 	ButtonEast     = 1 << 18
 	ButtonWest     = 1 << 19
 	ButtonL        = 1 << 22
+	ButtonZL       = 1 << 23
 	ButtonBottom   = 1 << 2 // bottom face button
 	ButtonRight    = 1 << 3 // right face button
 	ButtonMinus    = 1 << 8 // minus

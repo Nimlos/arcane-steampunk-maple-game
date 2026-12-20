@@ -1,6 +1,6 @@
 {
   "card": 259,
-  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Heavy Strike: heavy-{hit,miss}-{left,right}-{100,30,0}.",
+  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Heavy Strike: heavy-{hit,miss}-{left,right}-{100,30,0}. Card 272, snapshot inventory-gear-first at native 640x360: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check.",
   "screen": [
     640,
     360
@@ -286,6 +286,19 @@
     {"release": "gamepad:Y"},
     {"advance": 8},
     {"snapshot": "heavy-hit-left-0"},
-    {"advance": 130}
+    {"advance": 130},
+    {"press": "key:Tab"},
+    {"advance": 1},
+    {"release": "key:Tab"},
+    {"advance": 1},
+    {"press": "key:E"},
+    {"advance": 1},
+    {"release": "key:E"},
+    {"advance": 1},
+    {"press": "key:E"},
+    {"advance": 1},
+    {"release": "key:E"},
+    {"advance": 1},
+    {"snapshot": "inventory-gear-first"}
   ]
 }

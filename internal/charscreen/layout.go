@@ -16,7 +16,8 @@ const (
 	// Fill blends Color over At.
 	Fill Kind = iota
 	// Sprite draws the Src region of Sheet with its top-left at At.Min,
-	// unscaled. A Color with alpha replaces the picture's colour.
+	// enlarged Scale times (0 is once). A Color with alpha replaces the
+	// picture's colour.
 	Sprite
 	// Text draws Text in the bundled serif, centred on At.Min.Y, with Align
 	// saying which point At.Min.X is. Text wider than At.Dx is squeezed.
@@ -39,6 +40,7 @@ type Op struct {
 	At    image.Rectangle
 	Sheet string
 	Src   image.Rectangle
+	Scale int
 	Color color.NRGBA
 	Text  string
 	Size  float64

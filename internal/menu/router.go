@@ -1,6 +1,7 @@
 package menu
 
 import (
+	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/sim"
 )
@@ -61,7 +62,7 @@ func neutral(c sim.Command, b Buttons) bool {
 	tilt := func(v float64) bool { return v >= settings.StickThreshold || v <= -settings.StickThreshold }
 	return c == sim.Command{} && s.Held == 0 && !tilt(s.StickX) && !tilt(s.StickY) &&
 		(Buttons{
-			Toggle: b.Toggle, Up: b.Up, Down: b.Down, Left: b.Left, Right: b.Right,
+			Toggle: b.Toggle, ZL: b.ZL, Up: b.Up, Down: b.Down, Left: b.Left, Right: b.Right,
 			PrevTab: b.PrevTab, NextTab: b.NextTab, Confirm: b.Confirm, Cancel: b.Cancel,
 		}) == Buttons{}
 }
@@ -125,6 +126,17 @@ func (r *Router) Owner() Owner {
 		o.Kind = OwnerModal
 		o.Return = returnName(m.Modal.Return)
 		o.Prompts = []settings.Prompt{pr(0, g(settings.B), OptionClose, true), pr(1, g(settings.A), "Choose", true)}
+	case m.gridTab():
+		o.Kind = OwnerTab
+		a := "Favourite"
+		if s, i := m.Bag.Stacks(inventory.Category(m.Category())), m.place().Selected; i < len(s) && s[i].Favourite {
+			a = "Unmark"
+		}
+		o.Prompts = []settings.Prompt{
+			pr(0, g(settings.B), "Character", true),
+			pr(1, g(settings.A), a, m.Selected() != nil),
+			pr(2, zlGlyph(r.profile)+"/"+g(settings.ZR), "Category", true),
+		}
 	default:
 		o.Kind = OwnerTab
 		sel := m.Focus == List
