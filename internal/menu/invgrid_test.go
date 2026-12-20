@@ -118,7 +118,7 @@ func TestGridReconnectWaitsForRelease(t *testing.T) {
 	if m.Category() != 1 {
 		t.Errorf("category %d after release, want Consumables", m.Category())
 	}
-	if p := r.Owner().Prompts; p[0].Label != "Gear" || p[2].Glyph != "ZL/ZR" {
+	if p := r.Owner().Prompts; p[0].Label != "Character" || p[2].Glyph != "ZL/ZR" {
 		t.Errorf("prompts %+v", p)
 	}
 }

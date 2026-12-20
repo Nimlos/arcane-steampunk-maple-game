@@ -1,6 +1,7 @@
 package menu
 
 import (
+	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/sim"
 )
@@ -127,9 +128,13 @@ func (r *Router) Owner() Owner {
 		o.Prompts = []settings.Prompt{pr(0, g(settings.B), OptionClose, true), pr(1, g(settings.A), "Choose", true)}
 	case m.gridTab():
 		o.Kind = OwnerTab
+		a := "Favourite"
+		if s, i := m.Bag.Stacks(inventory.Category(m.Category())), m.place().Selected; i < len(s) && s[i].Favourite {
+			a = "Unmark"
+		}
 		o.Prompts = []settings.Prompt{
-			pr(0, g(settings.B), "Gear", true),
-			pr(1, g(settings.A), "Favourite", m.Selected() != nil),
+			pr(0, g(settings.B), "Character", true),
+			pr(1, g(settings.A), a, m.Selected() != nil),
 			pr(2, zlGlyph(r.profile)+"/"+g(settings.ZR), "Category", true),
 		}
 	default:

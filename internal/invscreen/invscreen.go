@@ -88,7 +88,7 @@ type View struct {
 
 // goodsCell is the approved goods drawing that depicts an item. Items that are
 // not listed have no approved drawing and show their initials.
-var goodsCell = map[string]int{"Lamp Oil Flask": 1, "Mint Tonic": 2, "Aether Shard": 3, "Brass Cog": 9}
+var goodsCell = map[string]int{"Aether Shard": 3}
 
 // gearCell is the equipment drawing of each slot, as the assembly maps them.
 var gearCell = [character.SlotCount]int{
@@ -450,7 +450,7 @@ func (p *painter) footer(v View) {
 		a = "Unmark"
 	}
 	g := v.Prompts
-	for i, f := range [][2]string{{g.A, a}, {g.X, "Sort"}, {g.ZL + "  " + g.ZR, "Category"}, {g.B, "Gear"}} {
+	for i, f := range [][2]string{{g.A, a}, {g.X, "Sort"}, {g.ZL + "  " + g.ZR, "Category"}, {g.B, "Character"}} {
 		x, w := 26+i*150, max(24, int(p.m.Advance(f[0], 11))+14)
 		p.box(x, 330, w, 19, rgb(0x21152f), rgb(0xd69243))
 		p.text(f[0], x+w/2, 340, w-4, 11, gold, charscreen.Centre)
