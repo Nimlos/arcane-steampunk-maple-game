@@ -145,6 +145,9 @@ func (r *Router) Owner() Owner {
 		if on && m.Quests.Slot(m.selectedQuest()) >= 0 {
 			a = "Untrack"
 		}
+		if st == quest.Active && m.Selected() == nil {
+			a, on = "Available", true
+		}
 		o.Prompts = []settings.Prompt{
 			pr(0, g(settings.B), back, true),
 			pr(1, g(settings.A), a, on),

@@ -205,6 +205,9 @@ func (m *Menu) FocusNow() Focus {
 func (m *Menu) Step(b Buttons) {
 	prev := m.prev
 	m.prev = b
+	if m.Illustrated {
+		m.syncJournal()
+	}
 	// Deferred first, so it runs after Settings has taken over.
 	defer m.stepPreview()
 	if m.SettingsActive() {

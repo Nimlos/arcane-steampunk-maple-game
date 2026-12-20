@@ -7,8 +7,10 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
+	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/combathud"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/quest"
@@ -219,6 +221,53 @@ func TestJournalScreenReconnectAndHeld(t *testing.T) {
 	jtap(m, jB)
 	if m.Tab != 0 || !m.Open {
 		t.Errorf("B went to tab %d", m.Tab)
+	}
+}
+
+// Criteria 1 and 2: quests seeded between two visits can all be selected.
+func TestJournalScreenSeededBetweenVisits(t *testing.T) {
+	m := New(Fixture())
+	m.UseJournalScreen()
+	m.Open = true
+	taps(m, Buttons{NextTab: true}, Buttons{NextTab: true}, Buttons{NextTab: true})
+	for _, e := range m.Quests.Flat(quest.Active) {
+		if err := m.Quests.Abandon(e.ID, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	taps(m, Buttons{Toggle: true})
+	combathud.Seed(m.Quests)
+	taps(m, Buttons{Toggle: true})
+	es := m.Quests.Flat(quest.Active)
+	for _, e := range es {
+		if m.selectedQuest() != e.ID {
+			t.Errorf("selected %q, want %q", m.selectedQuest(), e.ID)
+		}
+		jtap(m, jD)
+	}
+	jtap(m, jY)
+	if len(es) < 3 || m.Modal == nil || m.Modal.Kind != ModalAbandon {
+		t.Errorf("%d quests, dialog %+v", len(es), m.Modal)
+	}
+}
+
+// Criterion 1: Completed is drawn under its region headings with the selected
+// quest's story and reward.
+func TestJournalScreenCompletedView(t *testing.T) {
+	m := journalMenu(t)
+	taps(m, jR, jR)
+	es := m.Quests.Flat(quest.Completed)
+	var said []string
+	for _, o := range m.JournalOps(perRune{1}) {
+		if o.Kind == charscreen.Text {
+			said = append(said, o.Text)
+		}
+	}
+	all := strings.Join(said, " ")
+	for _, want := range []string{"Completed", es[0].Quest.Region, "Rewards received", es[0].Quest.Reward} {
+		if !strings.Contains(all, want) {
+			t.Errorf("Completed view lacks %q: %s", want, all)
+		}
 	}
 }
 

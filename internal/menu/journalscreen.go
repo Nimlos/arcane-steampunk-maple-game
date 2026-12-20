@@ -32,6 +32,7 @@ func (m *Menu) TakeHUDRequest() bool {
 // again.
 func (m *Menu) ReturnFromHUD() {
 	m.Open, m.direct, m.Modal, m.held, m.Focus = true, false, nil, 0, List
+	m.syncJournal()
 }
 
 // journalScroll keeps the selection visible.
@@ -49,6 +50,22 @@ func (m *Menu) switchStatus(dir int) {
 	n := len(m.Tabs[m.Tab].Categories)
 	m.category[m.Tab] = (m.Category() + dir + n) % n
 	m.journalScroll()
+}
+
+// syncJournal brings the Journal's lists and selections up to date with the
+// quests, which the game also changes outside the menu, so that navigation
+// and dialogs act on what the screen draws.
+func (m *Menu) syncJournal() {
+	m.refreshJournal()
+	for t := range m.Tabs {
+		if m.Tabs[t].Name != TabNames[3] {
+			continue
+		}
+		for c, cat := range m.Tabs[t].Categories {
+			p := &m.places[t][c]
+			p.Selected = max(0, min(p.Selected, len(cat.Items)-1))
+		}
+	}
 }
 
 // stepJournal runs one tick of Journal 03. The quest list has the focus: Up
