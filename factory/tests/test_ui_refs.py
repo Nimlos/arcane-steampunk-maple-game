@@ -76,9 +76,9 @@ class EvidenceTest(unittest.TestCase):
         return path
 
     def test_snapshot_and_file_limits(self):
-        self.scenario(17)
-        self.assertIn("found 17", next(scenario_check.check(self.root, None)))
-        path = self.scenario(16)
+        self.scenario(25)
+        self.assertIn("found 25", next(scenario_check.check(self.root, None)))
+        path = self.scenario(24)
         self.assertEqual(list(scenario_check.check(self.root, None)), [])
         for i in range(17):
             path.with_name(f"other-{i}.json").write_text(path.read_text())
