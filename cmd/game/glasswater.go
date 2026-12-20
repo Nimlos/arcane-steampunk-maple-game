@@ -29,9 +29,10 @@ import (
 // keep the grey terrain. The scene reads the camera and the tick count and
 // changes no simulation state.
 //
-// Setting ARCANE_FRAMESTATS to 1 logs the machine, the revision and, every 120
-// drawn frames, the average and worst time of drawing the world and the heap
-// allocations per frame, to standard error.
+// Setting ARCANE_FRAMESTATS to 1 logs the machine, the revision and, after each
+// 120 frames drawn at one camera position, that camera X, the average and worst
+// time of drawing the scene and the heap allocations per frame, to standard
+// error.
 const frameStatsEnv = "ARCANE_FRAMESTATS"
 
 var (
@@ -106,11 +107,11 @@ func (s *sceneView) draw(dst *ebiten.Image, camX, camY int) {
 	}
 	elapsed := time.Since(start)
 	runtime.ReadMemStats(&after)
-	s.stats.Add(elapsed, after.Mallocs-before.Mallocs)
-	if s.stats.Full() && s.ticks%glasswater.StatWindow == 0 {
+	s.stats.Add(camX, elapsed, after.Mallocs-before.Mallocs)
+	if s.stats.Due() {
 		avg, worst, allocs, n := s.stats.Summary()
-		log.Printf("framestats: scene draw avg %d us max %d us allocs/frame %.1f (%d frames, tick %d)",
-			avg.Microseconds(), worst.Microseconds(), allocs, n, s.ticks)
+		log.Printf("framestats: camera x %d: scene draw avg %d us max %d us allocs/frame %.1f (%d frames, tick %d)",
+			s.stats.CamX(), avg.Microseconds(), worst.Microseconds(), allocs, n, s.ticks)
 	}
 }
 

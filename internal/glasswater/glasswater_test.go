@@ -197,11 +197,18 @@ func TestStatsWindow(t *testing.T) {
 		t.Fatal("empty stats have frames")
 	}
 	for i := range StatWindow + 10 {
-		s.Add(time.Duration(i)*time.Microsecond, 2)
+		s.Add(304, time.Duration(i)*time.Microsecond, 2)
+		if got := s.Due(); got != (i == StatWindow-1) {
+			t.Errorf("frame %d: due %v", i, got)
+		}
 	}
 	avg, worst, allocs, n := s.Summary()
-	if n != StatWindow || !s.Full() || allocs != 2 || worst != time.Duration(StatWindow+9)*time.Microsecond || avg <= 0 {
-		t.Errorf("avg %v worst %v allocs %v frames %d", avg, worst, allocs, n)
+	if n != StatWindow || s.CamX() != 304 || allocs != 2 || worst != time.Duration(StatWindow+9)*time.Microsecond || avg <= 0 {
+		t.Errorf("avg %v worst %v allocs %v frames %d camera %d", avg, worst, allocs, n, s.CamX())
+	}
+	s.Add(640, time.Microsecond, 1)
+	if _, worst, _, n := s.Summary(); n != 1 || s.CamX() != 640 || worst != time.Microsecond {
+		t.Errorf("a new camera position kept the old window: %d frames, worst %v", n, worst)
 	}
 }
 

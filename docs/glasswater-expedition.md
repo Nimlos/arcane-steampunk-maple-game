@@ -41,9 +41,18 @@ Run the game from a checkout on the machine to measure, with the traveller look 
 ARCANE_FRAMESTATS=1 ARCANE_TRAVELLER=1 go run ./cmd/game 2>framestats.log
 ```
 
-It logs the OS and architecture, the Go version and the build's revision once, then,
-every 120 expedition ticks, the average and worst time of drawing the scene and the heap
-allocations per frame. Pan to camera X 0, 304 and 640 and record a window at each.
+It logs the OS and architecture, the Go version and the build's revision once. Then,
+after every 120 frames drawn at one camera position, it logs a line such as:
+
+```
+framestats: camera x 304: scene draw avg 40 us max 90 us allocs/frame 2.0 (120 frames, tick 900)
+```
+
+The `camera x` value identifies the sample. Moving the camera starts the window over,
+so no line mixes two positions. The values in this example are made up. Stand still at
+the left end of the map (camera X 0), on the pipe (X 304) and at the right end (X 640)
+until a line appears. If you can't stop on exactly 304, use the nearest value and
+record the value the line shows.
 
 For the packaged Mac build, run `make macos` from the checkout, copy the folder it
 prints away from the checkout, and start the binary from there with the same variables.
@@ -61,10 +70,11 @@ Headless placement cost, recorded with `go test ./internal/glasswater -run xxx
 | 304 | 99.7 | 0 |
 | 640 | 106.3 | 0 |
 
-Draw frame times with a GPU and the packaged Mac build are not recorded: the card
-was built on a machine with no GPU, window server or Mac. Run the game with
-`ARCANE_FRAMESTATS=1` on the Mac and fill this table in.
+Draw frame times on a GPU and the launch of the packaged Mac build away from the
+checkout are open. The owner records them during the combined playtest on #147.
 
 | Machine | Revision | Camera X | Avg draw (us) | Max draw (us) | Allocs/frame |
 |---|---|---|---|---|---|
-| _not recorded_ | | 0 / 304 / 640 | | | |
+| _open, see #147_ | | 0 | | | |
+| _open, see #147_ | | 304 | | | |
+| _open, see #147_ | | 640 | | | |
