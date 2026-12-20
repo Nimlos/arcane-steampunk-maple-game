@@ -51,6 +51,8 @@ type state struct {
 	status   Status
 	progress int
 	found    bool
+	// abandoned is set from Abandon until the quest is accepted again.
+	abandoned bool
 }
 
 // Journal is the character's quest state.
@@ -115,7 +117,7 @@ func (j *Journal) Accept(id string) error {
 	if s.status != Available || !j.offered(q) {
 		return ErrNotOffered
 	}
-	s.status = Active
+	s.status, s.abandoned = Active, false
 	return nil
 }
 
@@ -293,8 +295,23 @@ func (j *Journal) Abandon(id string, keep bool) error {
 	if sl := j.Slot(id); sl >= 0 {
 		j.slots[sl] = ""
 	}
-	s.status, s.progress = Available, 0
+	s.status, s.progress, s.abandoned = Available, 0, true
 	return nil
+}
+
+// Abandoned reports whether the quest was abandoned and not yet restarted.
+func (j *Journal) Abandoned(id string) bool { s := j.st[id]; return s != nil && s.abandoned }
+
+// ReviewSample is Sample with four of its quests under way and none tracked,
+// enough to fill the tracker and then replace a position.
+func ReviewSample() *Journal {
+	j := Sample()
+	_ = j.Untrack(0)
+	_ = j.Accept("lantern")
+	_ = j.Accept("ferry")
+	_ = j.Advance("survey", 2)
+	_ = j.Advance("ferry", 1)
+	return j
 }
 
 // Sample returns the UI's sample quests: three regions, one undiscovered,
