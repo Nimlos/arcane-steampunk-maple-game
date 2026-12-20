@@ -80,7 +80,7 @@ func SkillDetail(s *skills.State, job int, sk skills.Skill) []string {
 	if sk.Kind == skills.Passive {
 		d = append(d, "Always active; cannot be bound.")
 	} else {
-		d = append(d, fmt.Sprintf("%d MP - %d s cooldown", sk.MP, sk.Cooldown))
+		d = append(d, sk.UseCost(" - "))
 	}
 	d = append(d, sk.Summary)
 	if r < sk.MaxRank {

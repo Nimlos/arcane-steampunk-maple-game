@@ -481,7 +481,7 @@ func (p *painter) detail(v View) error {
 	p.text(sk.Summary, 363, 196, 257, 12, cream, charscreen.Left)
 	cost := "Passive  ·  No binding"
 	if sk.Bindable() {
-		cost = fmt.Sprintf("%d MP     ·     %d s cooldown", sk.MP, sk.Cooldown)
+		cost = sk.UseCost("     ·     ")
 	}
 	p.text(cost, 363, 217, 257, 12, blue, charscreen.Left)
 	p.rule(363, 232, 256)
