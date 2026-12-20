@@ -42,6 +42,9 @@ type Skill struct {
 	// CooldownTicks is how many ticks after its use the skill is ready again.
 	// The cooldown starts on use, hit or miss.
 	CooldownTicks int `json:"cooldown_ticks"`
+	// MPCost is how much mana one use of the skill costs, at most the
+	// player's MaxMP.
+	MPCost int `json:"mp_cost"`
 }
 
 // Progression tunes the box playtest's experience: how many experience points
@@ -89,6 +92,10 @@ type Player struct {
 	KnockbackSpeed int `json:"knockback_speed"`
 	// KnockbackTicks is how many ticks the shove lasts.
 	KnockbackTicks int `json:"knockback_ticks"`
+	// MaxMP is the player's full mana, which they start with.
+	MaxMP int `json:"max_mp"`
+	// MPRecoveryTicks is how many ticks of active play recover 1 MP.
+	MPRecoveryTicks int `json:"mp_recovery_ticks"`
 }
 
 // Monsters tunes each kind of monster. The map's monster markers name their
@@ -257,6 +264,8 @@ func (t Tuning) check() error {
 		{"player.protection_ticks", p.ProtectionTicks},
 		{"player.knockback_speed", p.KnockbackSpeed},
 		{"player.knockback_ticks", p.KnockbackTicks},
+		{"player.max_mp", p.MaxMP},
+		{"player.mp_recovery_ticks", p.MPRecoveryTicks},
 	}
 	a := t.Attack
 	fields = append(fields,
@@ -303,11 +312,18 @@ func (t Tuning) check() error {
 			field{prefix + "miss_recovery_ticks", k.s.MissRecoveryTicks},
 			field{prefix + "damage", k.s.Damage},
 			field{prefix + "cooldown_ticks", k.s.CooldownTicks},
+			field{prefix + "mp_cost", k.s.MPCost},
 		)
 	}
 	for _, f := range fields {
 		if f.v <= 0 {
 			return at(f.key, fmt.Errorf("is %d, want a whole number above 0", f.v))
+		}
+	}
+	// A full pool pays for one use of either skill.
+	for _, k := range skills {
+		if c := k.s.MPCost; c > p.MaxMP {
+			return at(k.name+".mp_cost", fmt.Errorf("is %d, want at most player.max_mp (%d)", c, p.MaxMP))
 		}
 	}
 	// A swing resolves before the next one can start.

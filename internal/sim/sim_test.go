@@ -153,21 +153,23 @@ const customMonsters = `"attack": {"reach_px": 15, "impact_ticks": 4, "hit_recov
 	"tough": {"width_px": 30, "height_px": 20, "walk_speed": 200, "turn_pause_ticks": 7, "respawn_ticks": 70, "contact_damage": 4, "hp": 35, "chase_speed": 250, "xp": 9}},
 	"progression": {"level_1_xp": 12},
 	"skills": {
-	"heavy_strike": {"reach_px": 13, "impact_ticks": 5, "hit_recovery_ticks": 11, "miss_recovery_ticks": 9, "damage": 17, "cooldown_ticks": 90},
-	"sweep": {"reach_px": 33, "impact_ticks": 6, "hit_recovery_ticks": 14, "miss_recovery_ticks": 13, "damage": 5, "cooldown_ticks": 70}}`
+	"heavy_strike": {"reach_px": 13, "impact_ticks": 5, "hit_recovery_ticks": 11, "miss_recovery_ticks": 9, "damage": 17, "cooldown_ticks": 90, "mp_cost": 21},
+	"sweep": {"reach_px": 33, "impact_ticks": 6, "hit_recovery_ticks": 14, "miss_recovery_ticks": 13, "damage": 5, "cooldown_ticks": 70, "mp_cost": 19}}`
 
 // TestPlayableUsesTuningFromJSON checks that every value the simulation moves
 // the player with comes from the tuning JSON.
 func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	tu, err := tuning.Parse("custom.json", []byte(`{"player": {
 		"width_px": 10, "height_px": 30, "walk_speed": 300, "jump_speed": 1000, "gravity": 100,
-		"max_hp": 40, "protection_ticks": 9, "knockback_speed": 200, "knockback_ticks": 6}, `+customMonsters+`}`))
+		"max_hp": 40, "protection_ticks": 9, "knockback_speed": 200, "knockback_ticks": 6,
+		"max_mp": 50, "mp_recovery_ticks": 7}, `+customMonsters+`}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	w := New(tu, expedition(t))
 	if want := (Body{Width: 10 * Unit, Height: 30 * Unit, WalkSpeed: 300, JumpSpeed: 1000, Gravity: 100,
-		MaxHP: 40, Protection: 9, KnockbackSpeed: 200, KnockbackTicks: 6}); w.Body != want {
+		MaxHP: 40, Protection: 9, KnockbackSpeed: 200, KnockbackTicks: 6,
+		MaxMP: 50, MPRecoveryTicks: 7}); w.Body != want {
 		t.Fatalf("body is %+v, want %+v", w.Body, want)
 	}
 
@@ -211,8 +213,8 @@ func TestPlayableUsesTuningFromJSON(t *testing.T) {
 	}
 	// So do the skills' damage, reach, timing, and cooldown.
 	if want := (SkillBodies{
-		HeavyStrike: SkillBody{AttackBody{Reach: 13 * Unit, Impact: 5, HitRecovery: 11, MissRecovery: 9, Damage: 17}, 90},
-		Sweep:       SkillBody{AttackBody{Reach: 33 * Unit, Impact: 6, HitRecovery: 14, MissRecovery: 13, Damage: 5}, 70},
+		HeavyStrike: SkillBody{AttackBody{Reach: 13 * Unit, Impact: 5, HitRecovery: 11, MissRecovery: 9, Damage: 17}, 90, 21},
+		Sweep:       SkillBody{AttackBody{Reach: 33 * Unit, Impact: 6, HitRecovery: 14, MissRecovery: 13, Damage: 5}, 70, 19},
 	}); w.Skills != want {
 		t.Errorf("skills are %+v, want %+v", w.Skills, want)
 	}

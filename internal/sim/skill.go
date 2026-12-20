@@ -48,11 +48,13 @@ type SkillBody struct {
 	// Cooldown is how many ticks after its use the skill is ready again: a
 	// use on tick T allows the next from tick T + Cooldown.
 	Cooldown int
+	// MPCost is how much mana one use costs.
+	MPCost int
 }
 
 // NewSkillBody converts a skill's tuning to simulation units.
 func NewSkillBody(s tuning.Skill) SkillBody {
-	return SkillBody{AttackBody: NewAttackBody(s.Attack), Cooldown: s.CooldownTicks}
+	return SkillBody{AttackBody: NewAttackBody(s.Attack), Cooldown: s.CooldownTicks, MPCost: s.MPCost}
 }
 
 // SkillBodies are the tuned bodies of the skills a player can learn.
@@ -66,7 +68,7 @@ func NewSkillBodies(t tuning.Skills) SkillBodies {
 }
 
 // SkillBody returns the tuned body of the skill s. NoSkill gives the basic
-// attack with no cooldown.
+// attack with no cooldown and no MP cost.
 func (w *World) SkillBody(s Skill) SkillBody {
 	switch s {
 	case HeavyStrike:

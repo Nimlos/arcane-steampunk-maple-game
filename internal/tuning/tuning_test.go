@@ -15,10 +15,10 @@ import (
 const attack = `"attack": {"reach_px": 22, "impact_ticks": 23, "hit_recovery_ticks": 25, "miss_recovery_ticks": 24, "damage": 26}`
 
 // skills is a valid "skills" key for the inline tuning files, with the values
-// 34 to 45.
+// 34 to 46.
 const skills = `"skills": {
-	"heavy_strike": {"reach_px": 34, "impact_ticks": 35, "hit_recovery_ticks": 37, "miss_recovery_ticks": 36, "damage": 38, "cooldown_ticks": 39},
-	"sweep": {"reach_px": 40, "impact_ticks": 41, "hit_recovery_ticks": 43, "miss_recovery_ticks": 42, "damage": 44, "cooldown_ticks": 45}}`
+	"heavy_strike": {"reach_px": 34, "impact_ticks": 35, "hit_recovery_ticks": 37, "miss_recovery_ticks": 36, "damage": 38, "cooldown_ticks": 39, "mp_cost": 45},
+	"sweep": {"reach_px": 40, "impact_ticks": 41, "hit_recovery_ticks": 43, "miss_recovery_ticks": 42, "damage": 44, "cooldown_ticks": 45, "mp_cost": 46}}`
 
 // monsters is a valid "attack", "monsters", "progression", and "skills" key
 // for the inline tuning files, so a test of the player's keys has a whole
@@ -31,10 +31,11 @@ const monsters = attack + `, "monsters": {
 // player is a valid "player" key for the inline tuning files, with the values
 // 1 to 5 for the movement and 18 to 21 for health and contact.
 const player = `"player": {"width_px": 1, "height_px": 2, "walk_speed": 3, "jump_speed": 4, "gravity": 5,
-	"max_hp": 18, "protection_ticks": 19, "knockback_speed": 20, "knockback_ticks": 21}`
+	"max_hp": 18, "protection_ticks": 19, "knockback_speed": 20, "knockback_ticks": 21,
+	"max_mp": 46, "mp_recovery_ticks": 47}`
 
 var customPlayer = Player{WidthPx: 1, HeightPx: 2, WalkSpeed: 3, JumpSpeed: 4, Gravity: 5,
-	MaxHP: 18, ProtectionTicks: 19, KnockbackSpeed: 20, KnockbackTicks: 21}
+	MaxHP: 18, ProtectionTicks: 19, KnockbackSpeed: 20, KnockbackTicks: 21, MaxMP: 46, MPRecoveryTicks: 47}
 
 var customAttack = Attack{ReachPx: 22, ImpactTicks: 23, HitRecoveryTicks: 25, MissRecoveryTicks: 24, Damage: 26}
 
@@ -46,8 +47,8 @@ var customMonsters = Monsters{
 var customProgression = Progression{Level1XP: 33}
 
 var customSkills = Skills{
-	HeavyStrike: Skill{Attack: Attack{ReachPx: 34, ImpactTicks: 35, HitRecoveryTicks: 37, MissRecoveryTicks: 36, Damage: 38}, CooldownTicks: 39},
-	Sweep:       Skill{Attack: Attack{ReachPx: 40, ImpactTicks: 41, HitRecoveryTicks: 43, MissRecoveryTicks: 42, Damage: 44}, CooldownTicks: 45},
+	HeavyStrike: Skill{Attack: Attack{ReachPx: 34, ImpactTicks: 35, HitRecoveryTicks: 37, MissRecoveryTicks: 36, Damage: 38}, CooldownTicks: 39, MPCost: 45},
+	Sweep:       Skill{Attack: Attack{ReachPx: 40, ImpactTicks: 41, HitRecoveryTicks: 43, MissRecoveryTicks: 42, Damage: 44}, CooldownTicks: 45, MPCost: 46},
 }
 
 func TestPlayableLoadsTuningFromJSON(t *testing.T) {
@@ -57,7 +58,7 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 	}
 	want := Tuning{
 		Player: Player{WidthPx: 24, HeightPx: 48, WalkSpeed: 640, JumpSpeed: 1760, Gravity: 88,
-			MaxHP: 100, ProtectionTicks: 60, KnockbackSpeed: 384, KnockbackTicks: 12},
+			MaxHP: 100, ProtectionTicks: 60, KnockbackSpeed: 384, KnockbackTicks: 12, MaxMP: 80, MPRecoveryTicks: 15},
 		Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10},
 		Monsters: Monsters{
 			Ordinary: Monster{WidthPx: 20, HeightPx: 16, WalkSpeed: 128, TurnPauseTicks: 30, RespawnTicks: 300, ContactDamage: 10, HP: 30, ChaseSpeed: 256, XP: 10},
@@ -65,8 +66,8 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 		},
 		Progression: Progression{Level1XP: 30},
 		Skills: Skills{
-			HeavyStrike: Skill{Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, CooldownTicks: 120},
-			Sweep:       Skill{Attack: Attack{ReachPx: 64, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, CooldownTicks: 120},
+			HeavyStrike: Skill{Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, CooldownTicks: 120, MPCost: 8},
+			Sweep:       Skill{Attack: Attack{ReachPx: 64, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, CooldownTicks: 120, MPCost: 6},
 		},
 	}
 	if got != want {
@@ -111,7 +112,7 @@ func TestLoadFileReadsFromDisk(t *testing.T) {
 }
 
 func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
-	const valid = `"width_px": 24, "height_px": 48, "walk_speed": 512, "jump_speed": 1760, "gravity": 88, "max_hp": 100, "protection_ticks": 60, "knockback_speed": 384, "knockback_ticks": 12`
+	const valid = `"width_px": 24, "height_px": 48, "walk_speed": 512, "jump_speed": 1760, "gravity": 88, "max_hp": 100, "protection_ticks": 60, "knockback_speed": 384, "knockback_ticks": 12, "max_mp": 80, "mp_recovery_ticks": 15`
 	tests := []struct {
 		name, json string
 		// want is a part of the message after the file name.
@@ -141,7 +142,7 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"missing max hp", `{"player": {` + strings.Replace(valid, `"max_hp": 100, `, ``, 1) + `}, ` + monsters + `}`, "player.max_hp: is 0"},
 		{"zero protection", `{"player": {` + strings.Replace(valid, `"protection_ticks": 60`, `"protection_ticks": 0`, 1) + `}, ` + monsters + `}`, "player.protection_ticks: is 0"},
 		{"zero knockback speed", `{"player": {` + strings.Replace(valid, `"knockback_speed": 384`, `"knockback_speed": 0`, 1) + `}, ` + monsters + `}`, "player.knockback_speed: is 0"},
-		{"missing knockback ticks", `{"player": {` + strings.Replace(valid, `, "knockback_ticks": 12`, ``, 1) + `}, ` + monsters + `}`, "player.knockback_ticks: is 0"},
+		{"missing knockback ticks", `{"player": {` + strings.Replace(valid, `, "knockback_ticks": 12, "max_mp": 80, "mp_recovery_ticks": 15`, ``, 1) + `}, ` + monsters + `}`, "player.knockback_ticks: is 0"},
 		{"missing ordinary xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "xp": 31`, ``, 1) + `}`, "monsters.ordinary.xp: is 0"},
 		{"negative tough xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"xp": 32`, `"xp": -4`, 1) + `}`, "monsters.tough.xp: is -4"},
 		{"missing progression", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `,
@@ -155,6 +156,20 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"unknown skill", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"sweep"`, `"spin"`, 1) + `}`, `unknown field "spin"`},
 		{"skill recovery before impact", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"miss_recovery_ticks": 42`, `"miss_recovery_ticks": 41`, 1) + `}`, "skills.sweep.miss_recovery_ticks: is 41, want more than skills.sweep.impact_ticks (41)"},
 		{"heavy strike no harder than basic", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"damage": 38`, `"damage": 26`, 1) + `}`, "skills.heavy_strike.damage: is 26, want more than attack.damage (26)"},
+		{"missing max_mp", `{"player": {` + strings.Replace(valid, `, "max_mp": 80`, ``, 1) + `}, ` + monsters + `}`, "player.max_mp: is 0"},
+		{"zero max_mp", `{"player": {` + strings.Replace(valid, `"max_mp": 80`, `"max_mp": 0`, 1) + `}, ` + monsters + `}`, "player.max_mp: is 0"},
+		{"negative max_mp", `{"player": {` + strings.Replace(valid, `"max_mp": 80`, `"max_mp": -1`, 1) + `}, ` + monsters + `}`, "player.max_mp: is -1"},
+		{"missing mp_recovery_ticks", `{"player": {` + strings.Replace(valid, `, "mp_recovery_ticks": 15`, ``, 1) + `}, ` + monsters + `}`, "player.mp_recovery_ticks: is 0"},
+		{"zero mp_recovery_ticks", `{"player": {` + strings.Replace(valid, `"mp_recovery_ticks": 15`, `"mp_recovery_ticks": 0`, 1) + `}, ` + monsters + `}`, "player.mp_recovery_ticks: is 0"},
+		{"negative mp_recovery_ticks", `{"player": {` + strings.Replace(valid, `"mp_recovery_ticks": 15`, `"mp_recovery_ticks": -1`, 1) + `}, ` + monsters + `}`, "player.mp_recovery_ticks: is -1"},
+		{"missing heavy_strike cost", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "mp_cost": 45`, ``, 1) + `}`, "skills.heavy_strike.mp_cost: is 0"},
+		{"zero heavy_strike cost", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"mp_cost": 45`, `"mp_cost": 0`, 1) + `}`, "skills.heavy_strike.mp_cost: is 0"},
+		{"negative heavy_strike cost", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"mp_cost": 45`, `"mp_cost": -2`, 1) + `}`, "skills.heavy_strike.mp_cost: is -2"},
+		{"heavy_strike cost above maximum", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"mp_cost": 45`, `"mp_cost": 81`, 1) + `}`, "skills.heavy_strike.mp_cost: is 81, want at most player.max_mp (80)"},
+		{"missing sweep cost", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "mp_cost": 46`, ``, 1) + `}`, "skills.sweep.mp_cost: is 0"},
+		{"zero sweep cost", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"mp_cost": 46`, `"mp_cost": 0`, 1) + `}`, "skills.sweep.mp_cost: is 0"},
+		{"negative sweep cost", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"mp_cost": 46`, `"mp_cost": -2`, 1) + `}`, "skills.sweep.mp_cost: is -2"},
+		{"sweep cost above maximum", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"mp_cost": 46`, `"mp_cost": 81`, 1) + `}`, "skills.sweep.mp_cost: is 81, want at most player.max_mp (80)"},
 		{"zero monster value", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"turn_pause_ticks": 14`, `"turn_pause_ticks": 0`, 1) + `}`, "monsters.tough.turn_pause_ticks: is 0"},
 	}
 	for _, tt := range tests {
@@ -190,7 +205,7 @@ func TestMissingFileErrorIdentifiesFile(t *testing.T) {
 // TestErrorsSayWhere checks that an error splits into the place in the file
 // and the reason, so a tool can report them apart.
 func TestErrorsSayWhere(t *testing.T) {
-	const valid = `"width_px": 24, "height_px": 48, "walk_speed": 512, "jump_speed": 1760, "gravity": 88, "max_hp": 100, "protection_ticks": 60, "knockback_speed": 384, "knockback_ticks": 12`
+	const valid = `"width_px": 24, "height_px": 48, "walk_speed": 512, "jump_speed": 1760, "gravity": 88, "max_hp": 100, "protection_ticks": 60, "knockback_speed": 384, "knockback_ticks": 12, "max_mp": 80, "mp_recovery_ticks": 15`
 	tests := []struct {
 		name, json, where, reason string
 	}{
@@ -210,5 +225,12 @@ func TestErrorsSayWhere(t *testing.T) {
 				t.Errorf("got where %q, reason %q; want %q, %q", te.Where, te.Err, tt.where, tt.reason)
 			}
 		})
+	}
+}
+
+func TestCostEqualToMaximumMPIsAccepted(t *testing.T) {
+	b := `{` + player + `, ` + strings.Replace(monsters, `"mp_cost": 45`, `"mp_cost": 46`, 1) + `}`
+	if _, err := Parse("t.json", []byte(b)); err != nil {
+		t.Fatal(err)
 	}
 }

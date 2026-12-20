@@ -32,6 +32,9 @@ type Body struct {
 	// KnockbackSpeed is how far a contact hit shoves the player sideways on
 	// each tick of the shove, and KnockbackTicks how many ticks it lasts.
 	KnockbackSpeed, KnockbackTicks int
+	// MaxMP is the player's full mana, and MPRecoveryTicks how many ticks
+	// recover 1 MP.
+	MaxMP, MPRecoveryTicks int
 }
 
 // NewBody converts the player's tuning to simulation units.
@@ -47,6 +50,9 @@ func NewBody(p tuning.Player) Body {
 		Protection:     p.ProtectionTicks,
 		KnockbackSpeed: p.KnockbackSpeed,
 		KnockbackTicks: p.KnockbackTicks,
+
+		MaxMP:           p.MaxMP,
+		MPRecoveryTicks: p.MPRecoveryTicks,
 	}
 }
 
@@ -100,6 +106,11 @@ type Player struct {
 	// never reaches 0: a hit that would take the last of it defeats the
 	// player instead, as Defeats says.
 	HP int
+	// MP is the player's mana, from 0 to Body.MaxMP. A respawn keeps it.
+	MP int
+	// ManaTicks counts the ticks toward the next MP, below
+	// Body.MPRecoveryTicks, and stays 0 while MP is full. A respawn keeps it.
+	ManaTicks int
 	// Protected counts the ticks the player is still protected from contact
 	// hits. A hit sets it to Body.Protection; each Step first counts it down,
 	// and the player can be hit again on the Step that brings it to 0.
@@ -201,7 +212,7 @@ type World struct {
 func New(t tuning.Tuning, m *level.Map) *World {
 	w := &World{Body: NewBody(t.Player), Attack: NewAttackBody(t.Attack), Map: m, HitBy: -1, Killed: -1,
 		Progression: NewProgressBody(t.Progression), Skills: NewSkillBodies(t.Skills), tuning: t}
-	w.Player.HP = w.Body.MaxHP
+	w.Player.HP, w.Player.MP = w.Body.MaxHP, w.Body.MaxMP
 	w.spawn()
 	w.Monsters = w.newMonsters(t.Monsters)
 	return w
@@ -213,11 +224,12 @@ func (w *World) SpawnPoint() (x, y int) {
 }
 
 // spawn puts the player at the spawn, standing still, facing right, with no
-// shove and no swing. They keep their health, protection, and skill
-// cooldown. Every monster that chased them roams again.
+// shove and no swing. They keep their health, mana and its recovery count,
+// protection, and skill cooldown. Every monster that chased them roams again.
 func (w *World) spawn() {
 	x, y := w.SpawnPoint()
-	w.Player = Player{X: x, Y: y, HP: w.Player.HP, Protected: w.Player.Protected, Cooldown: w.Player.Cooldown, Facing: 1}
+	p := w.Player
+	w.Player = Player{X: x, Y: y, HP: p.HP, MP: p.MP, ManaTicks: p.ManaTicks, Protected: p.Protected, Cooldown: p.Cooldown, Facing: 1}
 	w.Player.Grounded = w.supported()
 	for i := range w.Monsters {
 		w.Monsters[i].Chasing = false
@@ -229,10 +241,30 @@ func (w *World) HP() (current, maximum int) {
 	return w.Player.HP, w.Body.MaxHP
 }
 
+// MP returns the player's current and maximum mana.
+func (w *World) MP() (current, maximum int) {
+	return w.Player.MP, w.Body.MaxMP
+}
+
+// recoverMana counts one tick toward the next MP, up to the maximum.
+func (w *World) recoverMana() {
+	p := &w.Player
+	if p.MP >= w.Body.MaxMP {
+		p.ManaTicks = 0
+		return
+	}
+	p.ManaTicks++
+	if p.ManaTicks >= w.Body.MPRecoveryTicks {
+		p.MP++
+		p.ManaTicks = 0
+	}
+}
+
 // Step runs one tick. A restart comes first: when c completes the restart
 // button's hold, the world becomes a fresh expedition and the tick ends. While the skill choice is open, or on the tick it
 // opens, the tick goes to the choice and nothing else moves. Otherwise the
-// player's protection, skill cooldown, and swing count down and the swing
+// player's mana recovers, their protection, skill cooldown, and swing count
+// down and the swing
 // takes c's skill and attack input, the player moves, then the monsters,
 // which respawn when their time is up, then a monster is removed if c asks
 // for it. Monsters separate before hit detection. Defeats earn
@@ -260,6 +292,7 @@ func (w *World) Step(c Command) {
 	if w.Player.Cooldown > 0 {
 		w.Player.Cooldown--
 	}
+	w.recoverMana()
 	w.stepSwing(c.Move, attack, skill)
 	w.stepPlayer(c)
 	w.stepMonsters()
