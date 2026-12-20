@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 142: the traveller view (V key, on from the first tick) plays the basic attack, shows the Impact flash only on the hit and kill snapshots (hit-impact, second-hit, kill-impact) and none on miss-impact. Card 121: Remember selection per tab and compare either ring, including an empty slot. Display Safe to sell, unit value and stack value only for sale-only Junk, and keep favourites out of the bulk-sale preview. Snapshots inventory-ring-1-empty, inventory-ring-2-worn, inventory-junk-sale, inventory-junk-favourite and inventory-sorted at 640x360.",
+  "criterion": "Compare an out-of-reach swing, a surviving hit and a killing blow. Verify feedback at impact and its removal after recovery. A miss reveals no new bar. Repeat with both monster kinds and verify that each bar tracks its own HP. Card 142: the traveller view (V key, on from the first tick) plays the basic attack, shows the Impact flash only on the hit and kill snapshots (hit-impact, second-hit, kill-impact) and none on miss-impact. Card 121: Remember selection per tab and compare either ring, including an empty slot. Display Safe to sell, unit value and stack value only for sale-only Junk, and keep favourites out of the bulk-sale preview. Snapshots inventory-ring-1-empty, inventory-ring-2-worn, inventory-junk-sale, inventory-junk-favourite and inventory-sorted at 640x360. Card 272: Show stack counts, favourites, category icons and focus on Gear through Junk. Retain the selected stack through sorting and return to each tab. Compare against either ring, including an empty slot. Show the selected item, target slot and deltas together without clipping long names. Show unit and stack values only for sale-only Junk. Verify favourites are excluded from the bulk preview.",
   "screen": [
     640,
     360
@@ -154,6 +154,18 @@
       "advance": 1
     },
     {
+      "press": "key:Z"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Z"
+    },
+    {
+      "advance": 1
+    },
+    {
       "press": "key:ArrowRight"
     },
     {
@@ -166,25 +178,13 @@
       "advance": 1
     },
     {
-      "press": "key:ArrowDown"
+      "press": "key:ArrowRight"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
+      "release": "key:ArrowRight"
     },
     {
       "advance": 1
@@ -208,73 +208,73 @@
       "snapshot": "inventory-ring-2-worn"
     },
     {
-      "press": "key:ArrowLeft"
+      "press": "key:Z"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowLeft"
+      "release": "key:Z"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowDown"
+      "press": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowDown"
+      "release": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowDown"
+      "press": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowDown"
+      "release": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowDown"
+      "press": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowDown"
+      "release": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowDown"
+      "press": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowDown"
+      "release": "key:Space"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowRight"
+      "press": "key:Z"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowRight"
+      "release": "key:Z"
     },
     {
       "advance": 1
