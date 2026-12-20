@@ -104,6 +104,10 @@ type Menu struct {
 	Settings *settings.Session
 	// Grid shows the Inventory tab as the Inventory 02 slot grid.
 	Grid bool
+	// Screen shows the Skills tab as the Skills 03 screen, with preview its
+	// moving preview.
+	Screen  bool
+	preview skillPreview
 	// Sheet is the Character tab's equipment and attribute draft.
 	Sheet *character.Sheet
 	// Char is the Character 03 screen, or nil for the plain lists, and
@@ -197,6 +201,8 @@ func (m *Menu) FocusNow() Focus {
 func (m *Menu) Step(b Buttons) {
 	prev := m.prev
 	m.prev = b
+	// Deferred first, so it runs after Settings has taken over.
+	defer m.stepPreview()
 	if m.SettingsActive() {
 		m.stepSettings(b)
 		return
@@ -255,6 +261,10 @@ func (m *Menu) Step(b Buttons) {
 		m.held = 0
 	}
 
+	if m.skillsScreen() {
+		m.stepScreen(b, prev, dir)
+		return
+	}
 	if m.Modal == nil {
 		m.stepInventory(b, prev)
 		m.stepSkills(b, prev)
@@ -310,9 +320,10 @@ func (m *Menu) switchTab(dir int) {
 	n := len(m.Tabs)
 	m.Tab = (m.Tab + dir + n) % n
 	m.Focus = Categories
-	if m.gridTab() {
+	if m.gridTab() || m.skillsScreen() {
 		m.Focus = List
 	}
+	m.syncJobScroll()
 }
 
 // move moves the list's selection by dir, stopping at the ends, and scrolls
@@ -413,7 +424,7 @@ func (m *Menu) closeModal() {
 		p := m.place()
 		p.Selected = d.Return.Row
 	}
-	if d.Return.Column == List && !m.gridTab() {
+	if d.Return.Column == List && !m.gridTab() && !m.skillsScreen() {
 		p := m.place()
 		p.Scroll = ScrollFor(p.Selected, p.Scroll, len(m.Current().Items), VisibleRows)
 	}

@@ -63,6 +63,7 @@ func TestPadAddsToOtherDevicesWithoutDuplicates(t *testing.T) {
 func TestNativeZLAndZRChangeInventoryCategory(t *testing.T) {
 	m := menu.New(menu.Fixture())
 	m.UseInventoryGrid()
+	m.UseSkillsScreen()
 	g := menu.NewGate(m)
 	tap := func(mask uint32) {
 		for _, bits := range []uint32{mask, 0} {

@@ -126,6 +126,13 @@ func (r *Router) Owner() Owner {
 		o.Kind = OwnerModal
 		o.Return = returnName(m.Modal.Return)
 		o.Prompts = []settings.Prompt{pr(0, g(settings.B), OptionClose, true), pr(1, g(settings.A), "Choose", true)}
+	case m.skillsScreen():
+		o.Kind = OwnerTab
+		o.Prompts = []settings.Prompt{
+			pr(0, g(settings.B), "Character", true),
+			pr(1, g(settings.A), "Upgrade", true),
+			pr(2, zlGlyph(r.profile)+"/"+g(settings.ZR), "Job", true),
+		}
 	case m.gridTab():
 		o.Kind = OwnerTab
 		a := "Favourite"

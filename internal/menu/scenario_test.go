@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,6 +29,19 @@ type shot struct {
 	Place  Place
 	Frame  Frame
 	Player sim.Player
+	// Skills is set while the Skills 03 screen is up.
+	Skills *skillShot
+}
+
+// skillShot is the Skills 03 screen at a snapshot.
+type skillShot struct {
+	Skill        string
+	Ticks        int
+	Paused       bool
+	Jobs, Points int
+	Rank         int
+	Scroll       int
+	Slots        []string
 }
 
 // replayScenario runs scenarios/<name>.json through a Gate and the
@@ -73,6 +87,7 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 	mm := New(Fixture())
 	mm.UseCharacterScreen()
 	mm.UseInventoryGrid()
+	mm.UseSkillsScreen()
 	g := NewGate(mm)
 	held := map[string]bool{}
 	var sx, sy float64
@@ -100,7 +115,13 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 				c := *m.Char
 				ch = &c
 			}
-			shots[st.Snapshot] = shot{Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player}
+			var sk *skillShot
+			if m.SkillsActive() {
+				id, ticks, paused := m.Preview()
+				sk = &skillShot{Skill: id, Ticks: ticks, Paused: paused, Jobs: len(m.Skills.Jobs), Points: m.Skills.Points,
+					Rank: m.Skills.Rank(id), Scroll: m.JobScroll(), Slots: slices.Clone(m.Skills.Slots)}
+			}
+			shots[st.Snapshot] = shot{Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player, Skills: sk}
 		case st.Advance > 0:
 			for range st.Advance {
 				if c, ok := g.Route(script.Commands[tick], menuButtons(held, sx, sy)); ok {
@@ -148,6 +169,7 @@ func menuButtons(h map[string]bool, x, y float64) Buttons {
 		SettingsInput: settings.Input{Held: held},
 		FailNext:      h["key:f5"],
 		SkipTime:      h["key:f6"],
+		CycleList:     h["key:f7"],
 		Toggle:        h["key:tab"] || h["gamepad:Back"],
 		Up:            h["key:arrowup"] || h["gamepad:Up"] || y <= -stickDeadZone,
 		Down:          h["key:arrowdown"] || h["gamepad:Down"] || y >= stickDeadZone,
