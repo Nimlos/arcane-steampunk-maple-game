@@ -11,6 +11,21 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "281": {
+      "role": "coder",
+      "brief": "6316a8baa20d228ce9381be9b9cb7817d63728f1f337ad44cb8eea59aeb826d1",
+      "no_art": "Simulation, tuning and tests for MP storage and regeneration only."
+    },
+    "282": {
+      "role": "coder",
+      "brief": "1073d8a76e9f97d1ac91ed429f0e1bde586fff96a84637fc4b214fb10eb1ca96",
+      "no_art": "MP spending and readiness logic with live values and text in the existing playtest strip. No artwork changes."
+    },
+    "283": {
+      "role": "coder",
+      "brief": "cc669cd361c89ab62bfcfefc04705a9e2f88f10692de7040381d73cb767c5618",
+      "delivery": "skills-03"
+    },
     "272": {
       "role": "coder",
       "delivery": "inventory-02",
