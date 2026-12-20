@@ -459,10 +459,27 @@ func (p *painter) abandon(v View, e quest.Entry) {
 		lost += fmt.Sprintf(" and HUD slot %d will clear", sl+1)
 	}
 	p.text(lost+".", 320, 158, 360, 13, cream, charscreen.Centre)
-	p.text("To start over, speak with "+e.Quest.Giver, 320, 183, 360, 13, dim, charscreen.Centre)
-	p.text("at "+e.Quest.Location+".", 320, 200, 360, 13, dim, charscreen.Centre)
+	p.restart(e.Quest)
 	p.button(KeepButton, "Keep quest", v.Focus == 0, 14)
 	p.button(DropButton, "Abandon quest", v.Focus == 1, 14)
+}
+
+// restart says where an abandoned quest starts over, above the buttons: on
+// two lines, or wrapped onto up to three smaller ones for long names.
+func (p *painter) restart(q quest.Quest) {
+	const w = 360
+	who, where := "To start over, speak with "+q.Giver, "at "+q.Location+"."
+	lines, size, y := []string{who, where}, 13.0, 183
+	if p.m.Advance(who, size) > w || p.m.Advance(where, size) > w {
+		size, y = 12, 178
+		lines = fonts.Wrap(p.m, who+" "+where, size, w)
+		if len(lines) > 3 {
+			lines = append(lines[:2], p.fit(strings.Join(lines[2:], " "), w, size))
+		}
+	}
+	for i, l := range lines {
+		p.text(l, 320, y+i*15, w, size, dim, charscreen.Centre)
+	}
 }
 
 func (p *painter) slots(v View, e quest.Entry) {

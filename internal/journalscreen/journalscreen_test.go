@@ -155,3 +155,25 @@ func TestSealsFollowTheirSlot(t *testing.T) {
 		t.Errorf("the row does not carry seal 3: %v", seals)
 	}
 }
+
+// Criteria 1 and 3: the abandon dialog wraps a long giver and location inside
+// itself, above its buttons.
+func TestAbandonDialogWrapsLongNames(t *testing.T) {
+	j := longJournal()
+	_ = j.Accept("a")
+	q, _ := j.Quest("a")
+	ops := Layout(View{Journal: j, Status: quest.Active, Mode: Abandon, Tabs: tabs}, fixed{})
+	said := ""
+	for _, o := range ops {
+		if o.Kind != charscreen.Text || o.Color != dim || o.Align != charscreen.Centre || o.At.Min.X != 320 {
+			continue
+		}
+		said += o.Text + " "
+		if w := (fixed{}).Advance(o.Text, o.Size); w > float64(AbandonBox.Dx()-20) || o.At.Min.Y+int(o.Size)/2 >= KeepButton.Min.Y {
+			t.Errorf("%q is %v wide at y %d", o.Text, w, o.At.Min.Y)
+		}
+	}
+	if want := "To start over, speak with " + q.Giver + " at " + q.Location + ". "; said != want {
+		t.Errorf("dialog says %q, want %q", said, want)
+	}
+}
