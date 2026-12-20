@@ -706,6 +706,7 @@ func main() {
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	mm := menu.New(menu.Fixture())
 	mm.UseCharacterScreen()
+	mm.UseInventoryGrid()
 	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)

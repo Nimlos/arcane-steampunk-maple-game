@@ -3,6 +3,7 @@ package main
 import (
 	"image/color"
 	"log"
+	"maps"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/colorm"
@@ -10,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 
 	"arcanesteampunk/internal/charscreen"
+	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/menu"
 )
 
@@ -40,6 +42,11 @@ func characterSheet(name string) *ebiten.Image {
 		if err != nil {
 			log.Fatalf("character art: %v", err)
 		}
+		more, err := invscreen.Sheets()
+		if err != nil {
+			log.Fatalf("inventory art: %v", err)
+		}
+		maps.Copy(all, more)
 		characterSheets = map[string]*ebiten.Image{}
 		for n, img := range all {
 			characterSheets[n] = ebiten.NewImageFromImage(img)
@@ -64,8 +71,11 @@ func blendRect(dst *ebiten.Image, op charscreen.Op) {
 }
 
 // drawCharacter draws the Character screen's display list.
-func drawCharacter(dst *ebiten.Image, m *menu.Menu) {
-	for _, op := range m.CharacterOps() {
+func drawCharacter(dst *ebiten.Image, m *menu.Menu) { drawOps(dst, m.CharacterOps()) }
+
+// drawOps draws a screen's display list.
+func drawOps(dst *ebiten.Image, ops []charscreen.Op) {
+	for _, op := range ops {
 		x, y := float64(op.At.Min.X), float64(op.At.Min.Y)
 		switch op.Kind {
 		case charscreen.Fill:
@@ -74,6 +84,9 @@ func drawCharacter(dst *ebiten.Image, m *menu.Menu) {
 			img := characterSheet(op.Sheet).SubImage(op.Src.Add(characterSheet(op.Sheet).Bounds().Min)).(*ebiten.Image)
 			if op.Color.A == 0 {
 				o := &ebiten.DrawImageOptions{}
+				if op.Scale > 1 {
+					o.GeoM.Scale(float64(op.Scale), float64(op.Scale))
+				}
 				o.GeoM.Translate(x, y)
 				dst.DrawImage(img, o)
 				continue
