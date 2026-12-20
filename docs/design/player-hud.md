@@ -20,7 +20,9 @@ how much vertical space the HUD can use while keeping the route readable.
 - **Proposal:** Put player health on the left, active actions with gamepad button
   prompts in the center, and menu shortcuts on the right. Try the basic attack,
   a learned skill when available, and a menu prompt in the first playable. Add a
-  mana bar when a skill uses mana.
+  mana bar for either [level 1 skill](combat.md#mana-and-attack-recovery).
+  Show the MP cost in the skill choice and flag insufficient mana on the
+  action prompt. Neither skill needs a countdown.
 
 ## Art direction brief
 
