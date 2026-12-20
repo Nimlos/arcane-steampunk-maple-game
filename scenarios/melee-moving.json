@@ -127,10 +127,6 @@
     {"advance": 1},
     {"release": "key:x"},
     {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
     {"press": "key:ArrowDown"},
     {"advance": 1},
     {"release": "key:ArrowDown"},
@@ -138,6 +134,10 @@
     {"press": "key:Enter"},
     {"advance": 1},
     {"release": "key:Enter"},
+    {"advance": 1},
+    {"press": "key:x"},
+    {"advance": 1},
+    {"release": "key:x"},
     {"advance": 1},
     {"snapshot": "skills-bindings-swapped"}
   ]

@@ -1,6 +1,6 @@
 {
   "card": 259,
-  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Heavy Strike: heavy-{hit,miss}-{left,right}-{100,30,0}. Card 272, snapshot inventory-gear-first at native 640x360: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check.",
+  "criterion": "Replay matched hits and misses facing both ways at 100%, 30% and zero. Confirm the player overlay disappears at zero while the body, enemy and warning pixels stay legible. Heavy Strike: heavy-{hit,miss}-{left,right}-{100,30,0}. Card 272, snapshot inventory-gear-first at native 640x360: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 273: Capture distinct startup, action and recovery frames for Heavy Strike (skills-heavy-startup, -action, -recovery).",
   "screen": [
     640,
     360
@@ -299,6 +299,20 @@
     {"advance": 1},
     {"release": "key:E"},
     {"advance": 1},
-    {"snapshot": "inventory-gear-first"}
+    {"snapshot": "inventory-gear-first"},
+    {"press": "key:E"},
+    {"advance": 1},
+    {"release": "key:E"},
+    {"advance": 1},
+    {"press": "key:ArrowDown"},
+    {"advance": 1},
+    {"release": "key:ArrowDown"},
+    {"advance": 1},
+    {"advance": 6},
+    {"snapshot": "skills-heavy-startup"},
+    {"advance": 14},
+    {"snapshot": "skills-heavy-action"},
+    {"advance": 24},
+    {"snapshot": "skills-heavy-recovery"}
   ]
 }

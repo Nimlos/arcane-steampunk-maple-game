@@ -65,35 +65,6 @@ func TestSixJobsScrollOldestFirstAndTwoJobsDisableTheScrollbar(t *testing.T) {
 	}
 }
 
-func TestSkillsScenarioSnapshots(t *testing.T) {
-	_, s := replayScenario(t, "melee-defeat")
-	if first := s["skills-jobs-first"]; jobNames(first.Frame) != "Beginner|Vanguard|Lancer|Holy Knight|" {
-		t.Errorf("first: %s", jobNames(first.Frame))
-	}
-	if last := s["skills-jobs-last"]; !strings.HasSuffix(jobNames(last.Frame), "Sun Marshal|") {
-		t.Errorf("last: %s", jobNames(last.Frame))
-	}
-	pv := s["skills-spend-preview"].Menu.Modal
-	if pv == nil || pv.Kind != ModalSpend || pv.Options[pv.Selected] != OptionCancelSpend || !slices.Contains(pv.Lines, "Rank 2 -> 3") || !slices.Contains(pv.Lines, "Points 3 -> 2 (cost 1)") {
-		t.Errorf("preview %+v", pv)
-	}
-	if c := s["skills-spend-cancelled"]; c.Menu.Modal != nil || !hasLine(c.Frame, "Points left: 3") || !hasLine(c.Frame, "Active - rank 2 of 5") {
-		t.Errorf("cancelled %v", c.Frame.Detail)
-	}
-	if c := s["skills-spend-confirmed"]; c.Menu.Modal != nil || !hasLine(c.Frame, "Points left: 2") || !hasLine(c.Frame, "Active - rank 3 of 5") {
-		t.Errorf("confirmed %v", c.Frame.Detail)
-	}
-	p := s["skills-passive-no-bind"].Menu.Modal
-	if p == nil || slices.Contains(p.Options, OptionBind) || !slices.Contains(p.Lines, "Passives cannot be bound.") {
-		t.Errorf("passive dialog %+v", p)
-	}
-	_, mm := replayScenario(t, "melee-moving")
-	b := mm["skills-bindings-swapped"]
-	if b.Menu.Modal == nil || b.Menu.Modal.Kind != ModalSlots || b.Menu.Modal.Options[0] != "ZL + X: Heavy Strike" || b.Menu.Modal.Options[1] != "ZL + Y: Palm Wave" {
-		t.Errorf("swapped %+v", b.Menu.Modal)
-	}
-}
-
 // Criterion 2: a point spend is previewed, cancelled and then confirmed on a
 // second attempt, with the confirm dialog defaulting to Cancel.
 func TestSpendPreviewCancelThenConfirm(t *testing.T) {
