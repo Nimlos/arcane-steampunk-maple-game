@@ -190,23 +190,28 @@ func enlarge(img image.Image, n int) *image.RGBA {
 	return out
 }
 
-// Criterion 4, as a separate review test: every scenario file and snapshot
-// slot at 1x and 3x is in use. The assembly shows Gear with the first cell
-// focused, which the game's 2x capture ui-menu-lists/fits also shows. The test
-// recovers that capture's native frame and writes it at 1x, 2x and 3x, each
-// also beside the assembly at the same scale (game left, assembly right). It
-// checks that the game's own 1x and 3x captures of other cells agree with that
-// frame, pixel for pixel, wherever the state is the same.
+// Criterion 4, as a separate review test. The assembly shows Gear with the
+// first cell focused. The game captures that state at 1x, as card-259-heavy's
+// inventory-gear-first, and at 2x, as ui-menu-lists' fits. The only 3x
+// scenario has no free snapshot slot, so the test checks that both captures
+// hold the same native frame, and that the game's 3x capture of another cell
+// agrees with it wherever the state is the same. It writes the frame at 1x, 2x
+// and 3x, each also beside the assembly (game left, assembly right).
 // See internal/invscreen/README.md; the paths must be absolute:
 //
 //	INVENTORY_FRAMES=<round>/frames INVENTORY_REFERENCE=<inventory-02-1x.png> \
 //	  INVENTORY_REVIEW_DIR=/some/dir go test ./internal/menu -run TestInventoryReviewScales -count=1
 func TestInventoryReviewScales(t *testing.T) {
-	screen, s := replayScenario(t, "ui-menu-lists")
-	v := s["fits"]
-	if screen != [2]int{1280, 720} || !v.Menu.Open || v.Menu.Tab != tabInventory || v.Menu.Cat != catGear ||
-		v.Menu.Focus != List || v.Menu.Modal != nil || v.Place.Selected != 0 {
-		t.Fatalf("fits: screen %v state %+v %+v, want Gear's first cell focused", screen, v.Menu, v.Place)
+	for _, c := range []struct {
+		scenario, snapshot string
+		n                  int
+	}{{"card-259-heavy", "inventory-gear-first", 1}, {"ui-menu-lists", "fits", 2}} {
+		screen, s := replayScenario(t, c.scenario)
+		v := s[c.snapshot]
+		if screen != [2]int{640 * c.n, 360 * c.n} || !v.Menu.Open || v.Menu.Tab != tabInventory || v.Menu.Cat != catGear ||
+			v.Menu.Focus != List || v.Menu.Modal != nil || v.Place.Selected != 0 {
+			t.Fatalf("%s: screen %v state %+v %+v, want Gear's first cell focused", c.snapshot, screen, v.Menu, v.Place)
+		}
 	}
 	for _, n := range []int{1, 2, 3} {
 		if scale, x, y := gameview.Fit(640*n, 360*n); scale != n || x != 0 || y != 0 {
@@ -217,16 +222,16 @@ func TestInventoryReviewScales(t *testing.T) {
 	if frames == "" || ref == "" || dir == "" {
 		t.Skip("set INVENTORY_FRAMES, INVENTORY_REFERENCE and INVENTORY_REVIEW_DIR to check captures")
 	}
-	frame := nativeFrame(t, filepath.Join(frames, "ui-menu-lists", "fits.png"), 2)
-	// Away from the focused cell and the detail pane, the states match. The 3x
-	// capture uses the controller, so its L, R and footer prompts differ.
+	frame := nativeFrame(t, filepath.Join(frames, "card-259-heavy", "inventory-gear-first.png"), 1)
+	// The 3x capture is on the next cell and uses the controller: it matches
+	// outside the focused row, the detail pane and the prompts.
 	body := []image.Rectangle{image.Rect(40, 0, 600, 33), image.Rect(4, 34, 340, 82), image.Rect(24, 132, 340, 314)}
 	for _, c := range []struct {
 		path string
 		n    int
 		same []image.Rectangle
 	}{
-		{"hud-attack-ordinary/inventory-ring-1-empty.png", 1, append([]image.Rectangle{image.Rect(0, 315, 640, 360)}, body...)},
+		{"ui-menu-lists/fits.png", 2, []image.Rectangle{image.Rect(0, 0, 640, 360)}},
 		{"ui-menu-sizes/inventory-long-name.png", 3, body},
 	} {
 		other := nativeFrame(t, filepath.Join(frames, c.path), c.n)
@@ -234,7 +239,7 @@ func TestInventoryReviewScales(t *testing.T) {
 			for y := r.Min.Y; y < r.Max.Y; y++ {
 				for x := r.Min.X; x < r.Max.X; x++ {
 					if a, b := frame.RGBAAt(x, y), other.RGBAAt(x, y); a != b {
-						t.Fatalf("%s: native pixel %d,%d is %v, fits has %v", c.path, x, y, b, a)
+						t.Fatalf("%s: native pixel %d,%d is %v, the 1x capture has %v", c.path, x, y, b, a)
 					}
 				}
 			}

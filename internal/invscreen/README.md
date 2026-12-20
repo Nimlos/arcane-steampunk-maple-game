@@ -4,19 +4,20 @@
 
 ## Captures
 
-The #224 assembly shows Gear with the first cell focused. The matching game
-capture is `ui-menu-lists`, snapshot `fits` (1280x720).
+The #224 assembly shows Gear with the first cell focused. The game captures the
+same state at two scales:
 
-All 18 scenario files are used and no 640x360 or 1920x1080 scenario has a free
-snapshot slot, so that state has no capture run of its own at 1x or 3x. The game
-draws everything, live text and focus included, on its 640x360 screen and then
-presents it at whole scales with nearest filtering. `TestInventoryReviewScales`
-therefore:
+- 640x360: `card-259-heavy`, snapshot `inventory-gear-first`;
+- 1280x720: `ui-menu-lists`, snapshot `fits`.
 
-- checks that `fits` is exactly nearest-scaled and recovers its native frame;
-- checks that the game's own 1x capture (`hud-attack-ordinary`,
-  `inventory-ring-1-empty`) and 3x capture (`ui-menu-sizes`,
-  `inventory-long-name`) match that frame pixel for pixel outside the focused
+All 18 scenario files are used and the only 1920x1080 one, `ui-menu-sizes`, has
+no free snapshot slot, so the 3x picture of this state is an enlargement. The
+game draws everything, live text and focus included, on its 640x360 screen and
+presents it at whole scales with nearest filtering. `TestInventoryReviewScales`:
+
+- checks that the 2x capture is exactly the 1x capture, nearest-scaled;
+- checks that the game's own 3x capture, `inventory-long-name`, is
+  nearest-scaled and matches the 1x capture pixel for pixel outside the focused
   row, the detail pane and the device prompts;
 - writes `inventory-gear-first-{1x,2x,3x}.png`, and
   `inventory-beside-assembly-{1x,2x,3x}.png` with the game on the left and the
