@@ -62,13 +62,13 @@ The binary reads everything it draws from its embedded files, so it needs no che
 
 Headless placement cost, recorded with `go test ./internal/glasswater -run xxx
 -bench Place -benchtime 200000x` (Intel i7-13700K, linux/amd64, Go 1.27.5, revision
-9dc3600). This times only the scene placement step, not drawing:
+adeda7f). This times only the scene placement step, not drawing:
 
 | Camera X | ns/op | Allocs/frame |
 |---|---|---|
-| 0 | 127.9 | 0 |
-| 304 | 99.7 | 0 |
-| 640 | 106.3 | 0 |
+| 0 | 130.5 | 0 |
+| 304 | 130.6 | 0 |
+| 640 | 105.1 | 0 |
 
 Draw frame times on a GPU and the launch of the packaged Mac build away from the
 checkout are open. The owner records them during the combined playtest on #147.
