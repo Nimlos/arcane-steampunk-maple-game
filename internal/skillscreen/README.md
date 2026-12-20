@@ -43,6 +43,7 @@ Compared at two jobs, Palm Wave focused, preview paused 340 ms in.
 | Level | Lv. 12 | Lv. 8, as Character shows |
 | Job prompt | Q / E | ZL / ZR (C / Space): L and R change tab |
 | Spend dialog | A confirms | Cancel is focused first; Left or Right, then A |
+| Bindings dialog notes | One line | Two lines: the swap note and `B stays on Jump.` |
 | Skill points mark | Outlined star | The trim's diamond |
 | Text, rounded corners, circles | Browser anti-aliasing | Pixel edges; text may sit 1px apart |
 
