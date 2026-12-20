@@ -119,7 +119,7 @@ or need the review branch.
 
 Game captures stay in `frames/`. Compare those with the corresponding
 reference PNGs. Reference images never count against the 18-scenario or
-16-snapshot limits. If the archive cannot render, the job stops before starting
+24-snapshot limits. If the archive cannot render, the job stops before starting
 a worker. Check Chromium and the archive with
 `.venv/bin/python -m unittest discover -s factory/tests -p test_ui_refs.py`.
 
