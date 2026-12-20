@@ -36,20 +36,26 @@ func render(t *testing.T, in Inputs) *image.NRGBA {
 
 // Criterion 1: source hashes. The embedded files are the approved studies.
 func TestSourceHashesAndEmbeddedBytes(t *testing.T) {
-	f, err := os.Open(filepath.Join(repo, "docs/production/settings/approved-art.sha256"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	entries, err := settings.ParseManifest(f)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, err := range settings.VerifyHashes(os.DirFS(repo), entries) {
-		t.Error(err)
+	for _, path := range []string{"docs/production/settings/approved-art.sha256", "docs/art/motion/approved.sha256"} {
+		f, err := os.Open(filepath.Join(repo, path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		entries, err := settings.ParseManifest(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, err := range settings.VerifyHashes(os.DirFS(repo), entries) {
+			t.Error(err)
+		}
 	}
 	for _, n := range []string{"plate", "wave", "orbit", "warning"} {
-		want, err := os.ReadFile(filepath.Join(repo, "docs/art/studies/settings-01-"+n, n+".png"))
+		folder := "docs/art/studies/settings-01-" + n
+		if n == "orbit" || n == "wave" {
+			folder = "docs/art/motion/play"
+		}
+		want, err := os.ReadFile(filepath.Join(repo, folder, n+".png"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -60,7 +66,7 @@ func TestSourceHashesAndEmbeddedBytes(t *testing.T) {
 	}
 }
 
-// The mapped traveller is the shared atlas mapped to the world palette, and
+// The mapped traveller includes the three approved recovery frames, and
 // the shared atlas itself is untouched.
 func TestTravellerIsTheMappedSharedAtlas(t *testing.T) {
 	atlas, img, err := travellerframes.Load()
@@ -81,8 +87,19 @@ func TestTravellerIsTheMappedSharedAtlas(t *testing.T) {
 	if len(a.Traveller) != len(ps.All()) {
 		t.Fatalf("%d poses, want %d", len(a.Traveller), len(ps.All()))
 	}
+	data, err := os.ReadFile(filepath.Join(repo, "docs/art/motion/play/return.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	recovery, err := decodeBytes(data)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i, idx := range ps.All() {
 		orig := travellermap.Frame(atlas, img, idx)
+		if i >= 36 && i <= 38 {
+			orig = Strip(recovery.(*image.NRGBA), i-36, 64, 64)
+		}
 		want, err := travellermap.Map(orig)
 		if err != nil {
 			t.Fatal(err)

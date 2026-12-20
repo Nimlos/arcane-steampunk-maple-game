@@ -34,20 +34,27 @@ func main() {
 }
 
 func run(studies, manifest, root, out, renders string) error {
-	f, err := os.Open(manifest)
-	if err != nil {
-		return err
+	for _, path := range []string{manifest, filepath.Join(root, "docs/art/motion/approved.sha256")} {
+		f, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+		entries, err := settings.ParseManifest(f)
+		f.Close()
+		if err != nil {
+			return err
+		}
+		if errs := settings.VerifyHashes(os.DirFS(root), entries); len(errs) > 0 {
+			return fmt.Errorf("approved art does not match its hashes: %v", errs)
+		}
 	}
-	entries, err := settings.ParseManifest(f)
-	f.Close()
-	if err != nil {
-		return err
-	}
-	if errs := settings.VerifyHashes(os.DirFS(root), entries); len(errs) > 0 {
-		return fmt.Errorf("approved art does not match its hashes: %v", errs)
-	}
+	motion := filepath.Join(root, "docs/art/motion/play")
 	for _, n := range []string{"plate", "wave", "orbit", "warning"} {
-		data, err := os.ReadFile(filepath.Join(studies, "settings-01-"+n, n+".png"))
+		path := filepath.Join(studies, "settings-01-"+n, n+".png")
+		if n == "wave" || n == "orbit" {
+			path = filepath.Join(motion, n+".png")
+		}
+		data, err := os.ReadFile(path)
 		if err != nil {
 			return err
 		}
@@ -55,7 +62,7 @@ func run(studies, manifest, root, out, renders string) error {
 			return err
 		}
 	}
-	data, err := Traveller()
+	data, err := Traveller(filepath.Join(motion, "return.png"))
 	if err != nil {
 		return err
 	}
@@ -69,8 +76,21 @@ func run(studies, manifest, root, out, renders string) error {
 }
 
 // Traveller returns the mapped strip: 24 Idle then 16 PalmWave poses, each
-// mapped to the world palette from the shared atlas. The atlas is not changed.
-func Traveller() ([]byte, error) {
+// mapped to the world palette from the shared atlas and the three approved return poses. The atlas is not changed.
+func Traveller(path string) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	imgReturn, err := png.Decode(f)
+	if err != nil {
+		return nil, err
+	}
+	recovery, ok := imgReturn.(*image.NRGBA)
+	if !ok || recovery.Bounds() != image.Rect(0, 0, 3*64, 64) {
+		return nil, fmt.Errorf("expected three transparent return poses")
+	}
 	a, img, err := travellerframes.Load()
 	if err != nil {
 		return nil, err
@@ -82,7 +102,12 @@ func Traveller() ([]byte, error) {
 	all := ps.All()
 	strip := image.NewNRGBA(image.Rect(0, 0, 64*len(all), 64))
 	for i, idx := range all {
-		m, err := travellermap.Map(travellermap.Frame(a, img, idx))
+		pose := travellermap.Frame(a, img, idx)
+		// Only Palm poses 13 through 15 change. The last joins the original idle.
+		if idx >= 151 && idx <= 153 {
+			pose = preview.Strip(recovery, idx-151, 64, 64)
+		}
+		m, err := travellermap.Map(pose)
 		if err != nil {
 			return nil, err
 		}

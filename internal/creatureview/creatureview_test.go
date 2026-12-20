@@ -359,3 +359,54 @@ func TestContactKeepsTheLocomotionPose(t *testing.T) {
 	}
 	t.Fatal("no contact")
 }
+
+func TestApprovedDewclawDrawings(t *testing.T) {
+	for _, tc := range []struct {
+		kind                              string
+		width, blink, turn, patrol, chase int
+	}{
+		{level.KindOrdinary, 22, 34, 4, -1, 8},
+		{level.KindTough, 32, 22, 6, 10, 18},
+	} {
+		for _, dir := range []int{-1, 1} {
+			s := state{kind: tc.kind, pose: Pose{Facing: dir}}
+			h := Herd{ms: []state{s}}
+			check := func(want int) {
+				t.Helper()
+				got, ok := h.Drawing(0)
+				if want < 0 {
+					if ok {
+						t.Fatal("ordinary patrol must retain the original strip")
+					}
+					return
+				}
+				if dir > 0 {
+					want += tc.width
+				}
+				if !ok || got != want {
+					t.Fatalf("%s dir %d: got %d,%v want %d", tc.kind, dir, got, ok, want)
+				}
+			}
+			m := &h.ms[0]
+			check(0)
+			m.age = tc.blink
+			check(1)
+			m.pose.Clip = Turn
+			m.age = 0
+			check(tc.turn)
+			m.age = 40
+			check(tc.turn + 3)
+			m.pose.Clip = Patrol
+			check(tc.patrol)
+			m.chase = true
+			m.pose.Ticks = 7
+			check(tc.chase + 7)
+			m.pose.Clip = Hurt
+			m.pose.Frame = hurtFirst
+			check(tc.width - 6)
+			m.pose.Clip = Defeat
+			m.pose.Frame = defeatFirst + 2
+			check(tc.width - 1)
+		}
+	}
+}
