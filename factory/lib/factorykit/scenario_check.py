@@ -6,6 +6,7 @@ import sys
 
 
 MAX_SCENARIOS = 18
+MAX_SNAPSHOTS = 24  # Keep in sync with factory/capture/scenario.go.
 
 
 def snapshots(scenario):
@@ -23,8 +24,8 @@ def check(root: Path, base: str | None):
         try:
             scenario = json.loads(path.read_text())
             names = snapshots(scenario)
-            if not 1 <= len(names) <= 16 or len(set(names)) != len(names):
-                yield f"{path.name}: need 1 to 16 unique snapshots, found {len(names)}"
+            if not 1 <= len(names) <= MAX_SNAPSHOTS or len(set(names)) != len(names):
+                yield f"{path.name}: need 1 to {MAX_SNAPSHOTS} unique snapshots, found {len(names)}"
             if not scenario.get("criterion", "").strip():
                 yield f"{path.name}: missing criterion"
             if base:

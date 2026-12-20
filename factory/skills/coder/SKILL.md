@@ -161,11 +161,14 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
     is `"left"` or `"right"`, and `x` and `y` are each from -1 to 1.
   - `{"snapshot": "<name>"}` draws the current frame and saves it as
     `<name>.png`. A name matches `^[a-z0-9-]+$` and appears once per file. Every
-    scenario needs 1 to 16 snapshots. The factory runs at most 18 scenario
+    scenario needs 1 to 24 snapshots. The factory runs at most 18 scenario
     files across the whole game. Check the counts before adding snapshots.
     When reusing a scenario for another card, keep its existing coverage and
     extend `criterion` with the exact additional criteria it demonstrates.
-    On retries, compare snapshot names and sizes with the base branch.
+    Capture required visual states in the game. A test painting alone cannot
+    prove a screen is reachable or show its live text. On retries, check the
+    last verification report for missing game frames and compare snapshot
+    names and sizes with the base branch.
     Restore any displaced snapshots at their original scales. If a scenario
     is full and the card calls for separate review tests, put the new checks
     in those tests and supply reproducible evidence at each requested scale.

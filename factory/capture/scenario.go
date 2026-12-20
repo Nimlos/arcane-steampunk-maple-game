@@ -20,7 +20,7 @@ const MaxTicks = 3600
 const maxScreenSide = 4096
 
 // maxSnapshots caps a scenario's snapshot steps, so one scenario can't fill the disk with frames.
-const maxSnapshots = 16
+const maxSnapshots = 24
 
 // Scenario is one scripted run of the guest, read from a scenarios/*.json file.
 type Scenario struct {

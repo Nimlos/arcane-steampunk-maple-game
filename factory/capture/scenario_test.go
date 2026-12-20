@@ -96,7 +96,7 @@ func TestParseScenarioRejects(t *testing.T) {
 		{"short screen", `{"screen":[640],"steps":[{"snapshot":"a"}]}`, "screen"},
 		{"long screen", `{"screen":[640,360,1],"steps":[{"snapshot":"a"}]}`, "screen"},
 		{"unknown stick", scenario(`{"stick":{"stick":"middle","x":0,"y":0}},{"snapshot":"a"}`), "stick"},
-		{"too many snapshots", scenario(manySnapshots(maxSnapshots + 1)), "more than 16 snapshots"},
+		{"too many snapshots", scenario(manySnapshots(maxSnapshots + 1)), "more than 24 snapshots"},
 		{"stick out of range", scenario(`{"stick":{"stick":"left","x":1.5,"y":0}},{"snapshot":"a"}`), "stick"},
 	}
 	for _, c := range cases {
