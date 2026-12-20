@@ -1,45 +1,33 @@
 package menu
 
 import (
-	"strings"
 	"testing"
 
 	"arcanesteampunk/internal/quest"
 )
 
-func rowNames(f Frame) string {
-	var b strings.Builder
-	for _, r := range f.Rows {
-		b.WriteString(r.Text + "|")
-	}
-	return b.String()
-}
-
-// Criteria 1 to 3, through scenarios/melee-moving.json (journal-* snapshots).
+// Criteria 1 to 3 of card 274, through scenarios/melee-moving.json (the
+// journal-* snapshots).
 func TestJournalScenario(t *testing.T) {
 	_, s := replayScenario(t, "melee-moving")
-	act := s["journal-active"]
-	if !act.Menu.Open || act.Menu.Tab != 3 || len(act.Frame.Rows) != 2 || !strings.HasPrefix(act.Frame.Rows[0].Text, "Caelbridge - ") {
-		t.Fatalf("active: %+v %s", act.Menu, rowNames(act.Frame))
+	want := func(name, selected string, st quest.Status, tracker [quest.Slots]string) {
+		t.Helper()
+		j := s[name].Journal
+		if j == nil || j.Status != st || j.Selected != selected || j.Tracker != tracker {
+			t.Errorf("%s: %+v", name, j)
+		}
 	}
-	av := rowNames(s["journal-available"].Frame)
-	if strings.Contains(av, "Undercity") || strings.Contains(av, "Hidden") || !strings.Contains(av, "Lantern Keeper") {
-		t.Errorf("available: %s", av)
+	want("journal-active", "survey", quest.Active, [quest.Slots]string{"pump", "lantern", "survey"})
+	want("journal-replaced", "ferry", quest.Active, [quest.Slots]string{"pump", "ferry", "survey"})
+	want("journal-available", "lantern", quest.Available, [quest.Slots]string{"pump", "ferry", "survey"})
+	want("journal-abandon-confirm", "survey", quest.Active, [quest.Slots]string{"pump", "ferry", "survey"})
+	want("journal-abandoned", "ferry", quest.Active, [quest.Slots]string{"pump", "ferry", ""})
+	c := s["journal-abandon-confirm"].Menu.Modal
+	if c == nil || c.Kind != ModalAbandon || c.Selected != 0 || c.Options[0] != OptionKeep {
+		t.Errorf("confirm: %+v", c)
 	}
-	if !hasLine(s["journal-available"].Frame, "Giver: Keeper Ansel") && !hasLine(s["journal-available"].Frame, "Giver: Ferryman Tobe") {
-		t.Errorf("giver missing: %v", s["journal-available"].Frame.Detail)
-	}
-	if !hasLine(s["journal-replaced"].Frame, "Tracked in slot 1") {
-		t.Errorf("replaced: %v", s["journal-replaced"].Frame.Detail)
-	}
-	c := s["journal-abandon-confirm"]
-	if c.Menu.Modal == nil || c.Menu.Modal.Kind != ModalAbandon || c.Menu.Modal.Selected != 0 || c.Menu.Modal.Options[0] != OptionKeep ||
-		len(c.Menu.Modal.Lines) != 3 || c.Menu.Modal.Lines[1] != "Tracker slot 1 is cleared." {
-		t.Errorf("confirm: %+v", c.Menu.Modal)
-	}
-	a := s["journal-abandoned"]
-	if a.Menu.Modal != nil || len(a.Frame.Rows) != 1 {
-		t.Errorf("abandoned: %+v %s", a.Menu.Modal, rowNames(a.Frame))
+	if av := s["journal-available"].Journal.Available; len(av) != 1 {
+		t.Errorf("available lists %v, want only the abandoned quest, no hidden ones", av)
 	}
 }
 

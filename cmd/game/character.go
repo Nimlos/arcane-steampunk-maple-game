@@ -12,6 +12,7 @@ import (
 
 	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/invscreen"
+	"arcanesteampunk/internal/journalscreen"
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/skillscreen"
 )
@@ -53,6 +54,11 @@ func characterSheet(name string) *ebiten.Image {
 			log.Fatalf("skills art: %v", err)
 		}
 		maps.Copy(all, skillArt)
+		journalArt, err := journalscreen.Sheets()
+		if err != nil {
+			log.Fatalf("journal art: %v", err)
+		}
+		maps.Copy(all, journalArt)
 		characterSheets = map[string]*ebiten.Image{}
 		for n, img := range all {
 			characterSheets[n] = ebiten.NewImageFromImage(img)

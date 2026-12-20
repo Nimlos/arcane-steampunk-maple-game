@@ -155,6 +155,10 @@ func drawMenu(dst *ebiten.Image, m *menu.Menu) {
 		drawOps(dst, m.InventoryOps(engineMetrics{}))
 		return
 	}
+	if m.JournalActive() {
+		drawOps(dst, m.JournalOps(engineMetrics{}))
+		return
+	}
 	if m.SkillsActive() {
 		ops, err := m.SkillsOps()
 		if err != nil {
