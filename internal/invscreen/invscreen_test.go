@@ -120,6 +120,14 @@ func TestComparisonShowsNameSlotAndDeltas(t *testing.T) {
 	}
 }
 
+// Criterion 2: an item that is already worn shows no gain over itself.
+func TestEquippedItemHasNoDelta(t *testing.T) {
+	got := texts(Layout(view(inventory.Sample(), inventory.Gear, 0), serif{t}))
+	if !strings.Contains(got, "Already equipped.") || !strings.Contains(got, "1   →   1") || strings.Contains(got, "+") {
+		t.Errorf("worn goggles: %s", got)
+	}
+}
+
 // Criterion 3: only sale-only Junk shows values, and the bulk preview leaves
 // favourites out.
 func TestOnlyJunkShowsSaleValues(t *testing.T) {

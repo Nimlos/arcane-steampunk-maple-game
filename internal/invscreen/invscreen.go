@@ -392,6 +392,10 @@ func (p *painter) gear(v View, s inventory.Stack) {
 	if name == "" {
 		name = "Empty slot"
 	}
+	if worn.Name == s.Name {
+		// The sheet's sample items carry no stats: a worn item changes nothing.
+		worn.Attack, worn.Defence = s.Attack, s.Defence
+	}
 	p.text(name, 615, 165, 175, 13, cream, charscreen.Right)
 	for i, st := range []struct {
 		name      string
