@@ -197,7 +197,7 @@ func (g *game) Update() error {
 	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
 	wasSettings := g.gate.Menu.SettingsActive()
 	g.pad.tick(g.gamepadIDs, &cmd, &buttons, wasSettings)
-	if g.gate.Menu.CharacterActive() || g.gate.Menu.SkillsActive() {
+	if g.gate.Menu.CharacterActive() || g.gate.Menu.SkillsActive() || g.gate.Menu.JournalActive() {
 		readCharacter(&buttons)
 	}
 	if wasSettings {
@@ -219,6 +219,10 @@ func (g *game) Update() error {
 			g.settingsUI.slider = nil
 		}
 		return g.settingsUI.update(g.gate.Menu.Settings)
+	}
+	if g.gate.Menu.TakeHUDRequest() {
+		g.combat.view(g.gate.Menu, g.combat.input(buttons, g.gamepadIDs))
+		return nil
 	}
 	if !play {
 		g.combat.update(g.gate.Menu, hudIn, false)
@@ -708,6 +712,7 @@ func main() {
 	mm.UseCharacterScreen()
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
+	mm.UseJournalScreen()
 	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)

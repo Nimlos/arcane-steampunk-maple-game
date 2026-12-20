@@ -108,6 +108,10 @@ type Menu struct {
 	// moving preview.
 	Screen  bool
 	preview skillPreview
+	// Illustrated shows the Journal tab as the Journal 03 screen, and
+	// hudRequest asks the game to show the HUD its View HUD left for.
+	Illustrated bool
+	hudRequest  bool
 	// Sheet is the Character tab's equipment and attribute draft.
 	Sheet *character.Sheet
 	// Char is the Character 03 screen, or nil for the plain lists, and
@@ -265,6 +269,10 @@ func (m *Menu) Step(b Buttons) {
 		m.stepScreen(b, prev, dir)
 		return
 	}
+	if m.journalScreen() {
+		m.stepJournal(b, prev, dir)
+		return
+	}
 	if m.Modal == nil {
 		m.stepInventory(b, prev)
 		m.stepSkills(b, prev)
@@ -320,10 +328,13 @@ func (m *Menu) switchTab(dir int) {
 	n := len(m.Tabs)
 	m.Tab = (m.Tab + dir + n) % n
 	m.Focus = Categories
-	if m.gridTab() || m.skillsScreen() {
+	if m.gridTab() || m.skillsScreen() || m.journalScreen() {
 		m.Focus = List
 	}
 	m.syncJobScroll()
+	if m.journalScreen() {
+		m.journalScroll()
+	}
 }
 
 // move moves the list's selection by dir, stopping at the ends, and scrolls

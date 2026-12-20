@@ -3,6 +3,7 @@ package menu
 import (
 	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/quest"
 	"arcanesteampunk/internal/sim"
 )
 
@@ -132,6 +133,22 @@ func (r *Router) Owner() Owner {
 			pr(0, g(settings.B), "Character", true),
 			pr(1, g(settings.A), "Upgrade", true),
 			pr(2, zlGlyph(r.profile)+"/"+g(settings.ZR), "Job", true),
+		}
+	case m.journalScreen():
+		o.Kind = OwnerTab
+		back := "Character"
+		if m.direct {
+			back = "HUD"
+		}
+		st, _ := m.journalStatus()
+		a, on := "Track", st == quest.Active && m.Selected() != nil
+		if on && m.Quests.Slot(m.selectedQuest()) >= 0 {
+			a = "Untrack"
+		}
+		o.Prompts = []settings.Prompt{
+			pr(0, g(settings.B), back, true),
+			pr(1, g(settings.A), a, on),
+			pr(2, zlGlyph(r.profile)+"/"+g(settings.ZR), "Category", true),
 		}
 	case m.gridTab():
 		o.Kind = OwnerTab
