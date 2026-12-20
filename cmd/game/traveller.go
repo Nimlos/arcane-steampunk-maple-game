@@ -5,6 +5,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
+	"arcanesteampunk/docs/art"
 	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
@@ -35,6 +36,7 @@ const (
 // traveller holds what drawing the traveller needs: the atlas texture, built
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
+	revisions  map[string]*ebiten.Image
 	studySheet *ebiten.Image
 	comparing  bool
 	study      travellerview.Study
@@ -66,11 +68,25 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	}
 	t := &traveller{
 		atlas:       atlas,
+		revisions:   map[string]*ebiten.Image{},
 		sheet:       ebiten.NewImageFromImage(img),
 		sheets:      map[string]*ebiten.Image{},
 		studySheet:  ebiten.NewImageFromImage(motion),
 		study:       travellerview.Relaxed,
 		selfEffects: 100,
+	}
+	for _, grid := range []struct {
+		name       string
+		cols, rows int
+	}{
+		{"walk", 12, 1}, {"stride", 29, 1}, {"air", 59, 1}, {"combat", 55, 50},
+		{level.KindOrdinary, 44, 1}, {level.KindTough, 64, 1},
+	} {
+		img, err := art.MotionSheet(grid.name, grid.cols, grid.rows)
+		if err != nil {
+			return nil, err
+		}
+		t.revisions[grid.name] = ebiten.NewImageFromImage(img)
 	}
 	heavy, palm, err := travellerframes.LoadEffects()
 	if err != nil {
@@ -111,7 +127,11 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 		m := &w.Monsters[i]
 		p := t.herds[room].Pose(i)
 		sheet := t.sheets[m.Kind()]
-		src := sheet.SubImage(creatureview.Rect(p.Frame)).(*ebiten.Image)
+		frame := p.Frame
+		if cell, ok := t.herds[room].Drawing(i); ok {
+			sheet, frame = t.revisions[m.Kind()], cell
+		}
+		src := sheet.SubImage(creatureview.Rect(frame)).(*ebiten.Image)
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Translate(float64(pixels(m.X)-cam.X-creatureview.AnchorX), float64(pixels(m.Y)-cam.Y-creatureview.AnchorY))
 		dst.DrawImage(src, op)
@@ -126,7 +146,12 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
 	a := t.anims[room]
 	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
-	if cell, ok := a.StudyCell(t.movement(room)); ok {
+	if name, cell := a.Drawing(); name != "" && !(t.comparing && room == playtest.Platform) {
+		sheet = t.revisions[name]
+		cols := sheet.Bounds().Dx() / travellerframes.CellW
+		x, y := cell%cols*travellerframes.CellW, cell/cols*travellerframes.CellH
+		rect = image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
+	} else if cell, ok := a.StudyCell(t.movement(room)); ok {
 		sheet, rect = t.studySheet, travellerview.StudyRect(cell)
 	}
 	src := sheet.SubImage(rect).(*ebiten.Image)
