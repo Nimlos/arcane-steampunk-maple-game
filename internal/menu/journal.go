@@ -25,6 +25,8 @@ const (
 	ModalQuest
 	// ModalAbandon asks to confirm abandoning; Keep quest is the default.
 	ModalAbandon
+	// ModalTrack picks a tracker slot on Journal 03.
+	ModalTrack
 )
 
 func trackOption(slot int) string { return fmt.Sprintf("Track in slot %d", slot+1) }

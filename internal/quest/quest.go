@@ -51,6 +51,8 @@ type state struct {
 	status   Status
 	progress int
 	found    bool
+	// abandoned is set from Abandon until the quest is accepted again.
+	abandoned bool
 }
 
 // Journal is the character's quest state.
@@ -115,7 +117,7 @@ func (j *Journal) Accept(id string) error {
 	if s.status != Available || !j.offered(q) {
 		return ErrNotOffered
 	}
-	s.status = Active
+	s.status, s.abandoned = Active, false
 	return nil
 }
 
@@ -293,13 +295,35 @@ func (j *Journal) Abandon(id string, keep bool) error {
 	if sl := j.Slot(id); sl >= 0 {
 		j.slots[sl] = ""
 	}
-	s.status, s.progress = Available, 0
+	s.status, s.progress, s.abandoned = Available, 0, true
 	return nil
+}
+
+// Abandoned reports whether the quest was abandoned and not yet restarted.
+func (j *Journal) Abandoned(id string) bool { s := j.st[id]; return s != nil && s.abandoned }
+
+// ReviewSample is Sample with four of its quests under way and none tracked,
+// enough to fill the tracker and then replace a position.
+func ReviewSample() *Journal {
+	const long = "The Ferryfolk's Long-Delayed Lantern Delivery Errand"
+	j := sample(Quest{ID: "lamps", Title: long, Region: "Glasswater", Giver: "Mistress Wren Ashcombe",
+		Location: "The far landing below the pumps", Story: "The lamps reached the landing.", Objective: "Deliver lamps", Goal: 1, Reward: "Survey lens"})
+	_ = j.Accept("lamps")
+	_ = j.Advance("lamps", 1)
+	_ = j.Untrack(0)
+	_ = j.Accept("lantern")
+	_ = j.Accept("ferry")
+	_ = j.Advance("survey", 2)
+	_ = j.Advance("ferry", 1)
+	return j
 }
 
 // Sample returns the UI's sample quests: three regions, one undiscovered,
 // a secret story, and a run of completed errands for the long list.
-func Sample() *Journal {
+func Sample() *Journal { return sample() }
+
+// sample is Sample with more quests after its own.
+func sample(more ...Quest) *Journal {
 	qs := []Quest{
 		{ID: "pump", Title: "The Pumping Station", Region: "Caelbridge", Giver: "Foreman Odel", Location: "Lower yard",
 			Story: "Restore the pressure.", Objective: "Repair valves", Goal: 3, Reward: "40 coin"},
@@ -318,7 +342,7 @@ func Sample() *Journal {
 		qs = append(qs, Quest{ID: fmt.Sprintf("errand%02d", i), Title: fmt.Sprintf("Completed errand %02d", i), Region: "Caelbridge",
 			Giver: "Clerk Wick", Location: "Market square", Story: "Reward collected.", Objective: "Done", Goal: 1, Reward: "5 coin"})
 	}
-	j := New(qs)
+	j := New(append(qs, more...))
 	j.Discover("Caelbridge")
 	j.Discover("Glasswater")
 	for _, id := range []string{"pump", "survey"} {

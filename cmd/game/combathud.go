@@ -25,6 +25,18 @@ type hudStudy struct {
 	state  *combathud.State
 	pix    *image.RGBA
 	canvas *ebiten.Image
+	// fromJournal is set when View HUD opened the study, so B returns to the
+	// Journal.
+	fromJournal bool
+}
+
+// view shows the tracker as the Journal left it, without seeding it.
+func (s *hudStudy) view(m *menu.Menu, in combathud.Input) {
+	if !s.open {
+		s.open, s.state = true, combathud.New(m.SelfEffects())
+	}
+	s.seeded, s.fromJournal = true, true
+	s.state.Hold(in)
 }
 
 // input turns this tick's buttons into the study's.
@@ -59,7 +71,7 @@ func (s *hudStudy) update(m *menu.Menu, in combathud.Input, play bool) bool {
 			combathud.Seed(m.Quests)
 			s.seeded = true
 		}
-		s.open, s.state = true, combathud.New(m.SelfEffects())
+		s.open, s.state, s.fromJournal = true, combathud.New(m.SelfEffects()), false
 		s.state.Hold(in)
 	} else if inpututil.IsKeyJustPressed(hudStudyKey) {
 		s.open = false
@@ -75,6 +87,10 @@ func (s *hudStudy) update(m *menu.Menu, in combathud.Input, play bool) bool {
 	switch {
 	case r.Close:
 		s.open = false
+		if s.fromJournal {
+			s.fromJournal = false
+			m.ReturnFromHUD()
+		}
 	case r.Open != "" && !m.OpenQuest(r.Open):
 		log.Print("combat hud: no journal entry for ", r.Open)
 	}

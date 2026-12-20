@@ -12,6 +12,7 @@ import (
 	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/quest"
 	"arcanesteampunk/internal/replay"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -29,8 +30,23 @@ type shot struct {
 	Place  Place
 	Frame  Frame
 	Player sim.Player
+	// World is the whole expedition, with its own copy of the monsters.
+	World sim.World
 	// Skills is set while the Skills 03 screen is up.
 	Skills *skillShot
+	// Journal is set while the Journal 03 screen is up.
+	Journal *journalShot
+}
+
+// journalShot is the Journal 03 screen at a snapshot.
+type journalShot struct {
+	Status    quest.Status
+	Selected  string
+	Tracker   [quest.Slots]string
+	Active    []string
+	Available []string
+	// Ops is the display list, measured with the game's font.
+	Ops []charscreen.Op
 }
 
 // skillShot is the Skills 03 screen at a snapshot.
@@ -49,6 +65,12 @@ type skillShot struct {
 // which replay.Parse builds, and the menu's buttons, which menuButtons builds
 // from the same held inputs, and the world steps only when the gate lets it.
 func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
+	t.Helper()
+	return replayWith(t, name, (*Menu).UseJournalScreen)
+}
+
+// replayWith is replayScenario with journal choosing how the Journal shows.
+func replayWith(t *testing.T, name string, journal func(*Menu)) ([2]int, map[string]shot) {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "..", "scenarios", name+".json"))
 	if err != nil {
@@ -88,6 +110,7 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 	mm.UseCharacterScreen()
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
+	journal(mm)
 	g := NewGate(mm)
 	held := map[string]bool{}
 	var sx, sy float64
@@ -121,7 +144,25 @@ func replayScenario(t *testing.T, name string) ([2]int, map[string]shot) {
 				sk = &skillShot{Skill: id, Ticks: ticks, Paused: paused, Jobs: len(m.Skills.Jobs), Points: m.Skills.Points,
 					Rank: m.Skills.Rank(id), Scroll: m.JobScroll(), Slots: slices.Clone(m.Skills.Slots)}
 			}
-			shots[st.Snapshot] = shot{Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player, Skills: sk}
+			var jr *journalShot
+			if m.JournalActive() {
+				s, _ := m.journalStatus()
+				jr = &journalShot{Status: s, Selected: m.selectedQuest(), Tracker: m.Quests.Tracker()}
+				// The Journal's scenarios use the keyboard, so it names the prompts.
+				was := m.profile
+				m.profile = settings.Keyboard
+				jr.Ops = m.JournalOps(newGameFont(t))
+				m.profile = was
+				for _, e := range m.Quests.Flat(quest.Active) {
+					jr.Active = append(jr.Active, e.ID)
+				}
+				for _, e := range m.Quests.Flat(quest.Available) {
+					jr.Available = append(jr.Available, e.ID)
+				}
+			}
+			ws := *w
+			ws.Monsters = slices.Clone(w.Monsters)
+			shots[st.Snapshot] = shot{World: ws, Journal: jr, Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player, Skills: sk}
 		case st.Advance > 0:
 			for range st.Advance {
 				if c, ok := g.Route(script.Commands[tick], menuButtons(held, sx, sy)); ok {
