@@ -90,7 +90,7 @@ func snap(t *testing.T, frames map[string]frame, name string) frame {
 // then wounds one further, and the second sweep defeats it, once, and leaves
 // the other alive and chasing with its bar's health.
 func TestSkillSweepSpringScenario(t *testing.T) {
-	frames, w, tu := replaySkill(t, "skill-sweep-spring")
+	frames, _, tu := replaySkill(t, "skill-sweep-spring")
 	level1 := sim.Progress{Level: 1, XP: tu.Progression.Level1XP, SkillPoints: sim.Level1SkillPoints, AttributePoints: sim.Level1AttributePoints}
 	learned := level1
 	learned.SkillPoints--
@@ -168,10 +168,21 @@ func TestSkillSweepSpringScenario(t *testing.T) {
 		t.Fatalf("second-sweep-impact: hits %+v, want one lethal and one survivor", h2)
 	}
 	kills := snap(t, frames, "second-sweep-wind-up").Kills
-	if second.Kills != kills+1 || w.Kills != kills+1 {
-		t.Errorf("the second sweep's defeat counted %d times by its impact and %d by the end, want once", second.Kills-kills, w.Kills-kills)
+	// Repeated Sweeps drain MP: at least one recovered frame can't pay.
+	need := false
+	for _, n := range []string{"need-mp-1", "need-mp-2", "need-mp-3", "need-mp-4"} {
+		f := snap(t, frames, n)
+		if !f.Ready && !f.Player.Swing.Active && f.Player.MP < tu.Skills.Sweep.MPCost {
+			need = true
+		}
+	}
+	if !need {
+		t.Error("no need-mp frame shows a recovered swing with too little MP")
 	}
 	after := snap(t, frames, "after-second-sweep")
+	if second.Kills != kills+1 || after.Kills != kills+1 {
+		t.Errorf("the second sweep's defeat counted %d times by its impact and %d afterwards, want once", second.Kills-kills, after.Kills-kills)
+	}
 	for _, h := range h2 {
 		m := after.Monsters[h.Target]
 		if !hit[h.Target] {
