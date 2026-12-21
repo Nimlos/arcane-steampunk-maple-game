@@ -60,8 +60,9 @@ func replaySkill(t *testing.T, name string) (map[string]frame, *sim.World, tunin
 		}
 		before := w.Progress
 		w.Step(c)
-		if g := w.Progress; g.SkillPoints < before.SkillPoints && !(before.Skill == sim.NoSkill && g.Skill != sim.NoSkill && g.SkillPoints == before.SkillPoints-1) ||
-			g.AttributePoints < before.AttributePoints || g.Skill != before.Skill && before.Skill != sim.NoSkill {
+		// A restart is a fresh expedition: progress starts over (card 298).
+		if g := w.Progress; !w.Restarted && (g.SkillPoints < before.SkillPoints && !(before.Skill == sim.NoSkill && g.Skill != sim.NoSkill && g.SkillPoints == before.SkillPoints-1) ||
+			g.AttributePoints < before.AttributePoints || g.Skill != before.Skill && before.Skill != sim.NoSkill) {
 			t.Fatalf("tick %d: progress went from %+v to %+v", tick+1, before, g)
 		}
 		record(tick + 1)

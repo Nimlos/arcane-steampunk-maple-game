@@ -82,6 +82,9 @@ var (
 	ErrMaxRank   = errors.New("skill is at its top rank")
 	ErrNoSkill   = errors.New("no such skill")
 	ErrNoSlot    = errors.New("no such slot")
+	// ErrAlreadyLearnt rejects a second purchase on an expedition, where one
+	// skill point buys one starting skill.
+	ErrAlreadyLearnt = errors.New("a starting skill is already learnt")
 )
 
 // State is the player's jobs, ranks, points and bindings.
@@ -91,6 +94,12 @@ type State struct {
 	Ranks  map[string]int
 	// Slots holds the skill ID in each slot, or "" when empty.
 	Slots []string
+	// Live marks the expedition's state: its points and ranks come from the
+	// player's progress, a starting skill is bought once with no upgrades,
+	// and the sample binding layout does not apply. Learned is the starting
+	// skill the player owns, or "". The sample state leaves both zero.
+	Live    bool
+	Learned string
 }
 
 // Sample returns the sample state with n jobs, 1 to 6, oldest first.
@@ -220,6 +229,8 @@ func (s *State) Preview(id string) (Spend, error) {
 	switch {
 	case r >= sk.MaxRank:
 		return p, ErrMaxRank
+	case s.Live && s.Learned != "":
+		return p, ErrAlreadyLearnt
 	case s.Points < sk.Cost:
 		return p, ErrNoPoints
 	}

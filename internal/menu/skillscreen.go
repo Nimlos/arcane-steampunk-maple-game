@@ -70,7 +70,7 @@ func (m *Menu) stepScreen(b, prev Buttons, dir int) {
 		return
 	}
 	// F7 swaps between the six-job and two-job samples for review.
-	if b.CycleList && !prev.CycleList {
+	if b.CycleList && !prev.CycleList && !m.liveOn {
 		n := 2
 		if len(m.Skills.Jobs) == 2 {
 			n = 6
@@ -137,7 +137,7 @@ func (m *Menu) stepScreenModal(b, prev Buttons, dir int, clearSlot bool) {
 		case d.Kind == ModalBind:
 			_ = m.Skills.Bind(d.Skill, d.Selected)
 		case d.Options[d.Selected] == OptionConfirm2:
-			_ = m.Skills.Spend(d.Skill)
+			_ = m.spend(d.Skill)
 		}
 		m.closeModal()
 		m.refreshSkills()
@@ -172,7 +172,7 @@ func (m *Menu) SkillsOps() ([]charscreen.Op, error) {
 	g := profile.Glyph
 	v := skillscreen.View{
 		Skills: m.Skills, Job: m.Category(), Skill: m.place().Selected, Scroll: m.jobScroll,
-		Name: heroName, Level: heroLevel, Ticks: m.preview.ticks, Paused: m.preview.paused, Tabs: TabNames,
+		Name: heroName, Level: m.levelLabel(), Ticks: m.preview.ticks, Paused: m.preview.paused, Tabs: TabNames,
 		Prompts: skillscreen.Prompts{
 			A: g[settings.A], B: g[settings.B], X: g[settings.X], Y: g[settings.Y], L: g[settings.L], R: g[settings.R],
 			ZL: zlGlyph(profile), ZR: g[settings.ZR],

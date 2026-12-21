@@ -67,6 +67,10 @@ type skillShot struct {
 	Slots        []string
 }
 
+// replayLive binds the replayed menu's Skills tab to the replayed world, as
+// cmd/game does on the expedition.
+var replayLive bool
+
 // replayScenario runs scenarios/<name>.json through a Gate and the
 // expedition the way cmd/game does: each tick reads the gameplay command,
 // which replay.Parse builds, and the menu's buttons, which menuButtons builds
@@ -118,6 +122,9 @@ func replayWith(t *testing.T, name string, journal func(*Menu)) ([2]int, map[str
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
 	journal(mm)
+	if replayLive {
+		mm.UseExpedition(func() *sim.World { return w })
+	}
 	g := NewGate(mm)
 	held := map[string]bool{}
 	var sx, sy float64
