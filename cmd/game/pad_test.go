@@ -127,10 +127,10 @@ func TestNativeSettingsRoundTrip(t *testing.T) {
 }
 
 func TestMotionCycleOnPress(t *testing.T) {
-	look := traveller{study: travellerview.Smooth}
+	look := traveller{study: travellerview.Spring}
 	for _, want := range []travellerview.Study{
-		travellerview.Relaxed, travellerview.Compact, travellerview.Current,
-		travellerview.Agile, travellerview.Expressive, travellerview.Smooth,
+		travellerview.Smooth, travellerview.Relaxed, travellerview.Compact, travellerview.Current,
+		travellerview.Agile, travellerview.Expressive, travellerview.Spring,
 	} {
 		for _, held := range []bool{true, true, false} {
 			look.cycleStudy(held)
@@ -141,12 +141,12 @@ func TestMotionCycleOnPress(t *testing.T) {
 	}
 }
 
-func TestSmoothRunOutsideComparison(t *testing.T) {
+func TestSpringRunOutsideComparison(t *testing.T) {
 	look := traveller{study: travellerview.Compact}
 	for _, comparing := range []bool{false, true} {
 		look.comparing = comparing
 		for room := range playtest.Count {
-			want := travellerview.Smooth
+			want := travellerview.Spring
 			if comparing && room == playtest.Platform {
 				want = travellerview.Compact
 			}

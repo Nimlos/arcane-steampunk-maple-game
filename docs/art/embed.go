@@ -12,6 +12,7 @@ import "embed"
 //go:embed studies/meridian-platform/platform.png studies/meridian-canopy/canopy.png
 //go:embed studies/aether-train/carriage.png studies/motion-20/trunk.png
 //go:embed studies/traveller-motion/motion.png studies/traveller-motion/smooth.png
+//go:embed studies/traveller-motion/spring.png
 //go:embed targets/meridian-sunset-v2.png
 //go:embed scenes/glasswater-station/scene.json
 //go:embed studies/glasswater-morning-sky/morning-sky.png studies/glasswater-distant-wetland/distant-wetland.png

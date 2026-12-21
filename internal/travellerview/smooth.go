@@ -30,7 +30,17 @@ func (a *Anim) stridePixel() int {
 	return ((units + rounding*a.facing + sim.Unit/2) / sim.Unit) % (int(a.strideUnits(a.state)) / sim.Unit)
 }
 
-func (a *Anim) smoothCell() (int, bool) {
+// Spring has its own running drawings, including the first stride and
+// the three stages of a pivot. Both versions use the same distance clock.
+const (
+	springRun     = studyCells + smoothCells
+	springLaunch  = springRun + runStridePx
+	springRecover = springLaunch + 18
+	springTurn    = springRecover + 18
+	springCells   = springTurn + 3*runStridePx - springRun
+)
+
+func (a *Anim) smoothCell(s Study) (int, bool) {
 	if a.react != ReactNone {
 		return 0, false
 	}
@@ -54,19 +64,23 @@ func (a *Anim) smoothCell() (int, bool) {
 		return smoothWalk + d.stride, true
 	case Run:
 		x := d.stride
+		loop, start, recovery, turns := smoothRun, drive, recoverRun, turn
+		if s == Spring {
+			loop, start, recovery, turns = springRun, springLaunch, springRecover, springTurn
+		}
 		switch {
 		case d.change == &flightTurn || d.change == &supportTurn:
 			if d.age < 6 {
-				return turn + (d.age/2)*runStridePx + x, true
+				return turns + (d.age/2)*runStridePx + x, true
 			}
 		case d.change == &push && x < 18:
-			return drive + x, true
+			return start + x, true
 		case d.landingRun && d.turned:
 			return 0, false // Keep the landing turn through its first stride.
 		case d.landingRun && x < 18:
-			return recoverRun + x, true
+			return recovery + x, true
 		}
-		return smoothRun + x, true
+		return loop + x, true
 	case Jump, Fall:
 		if a.state == Jump && d.again && a.frame < a.startJump.First+5 {
 			return 0, false
@@ -119,10 +133,10 @@ func (a *Anim) Body(s Study) Body {
 	if cell, ok := a.StudyCell(s); ok {
 		return single("study", cell)
 	}
-	if s == Smooth {
+	if s == Smooth || s == Spring {
 		name, cell := a.Drawing()
 		if name == "combat" && (a.state == Walk || a.state == Run) && a.Facing() == a.facing {
-			return a.movingBody(cell / 55)
+			return a.movingBody(s, cell/55)
 		}
 		if name != "" {
 			return single(name, cell)
@@ -133,26 +147,34 @@ func (a *Anim) Body(s Study) Body {
 
 // LayerColumns and LayerRows describe the packed moving combat sheet.
 const (
-	LayerColumns = 12
-	LayerRows    = 61
+	LayerColumns = 16
+	LayerRows    = 63
+	smoothLegs   = 50 * LayerColumns
+	springLegs   = smoothLegs + runStridePx + walkStridePx
+	palmFolds    = springLegs + runStridePx
 )
 
-func (a *Anim) movingBody(row int) Body {
+func (a *Anim) movingBody(s Study, row int) Body {
 	x := a.drawing.stride
 	// The rear arm and cape have six run phases. The torso repeats
 	// at each belt height. Layout follows docs/art/motion/render.py.
 	step := (x + 3) / 6 % 12
 	back := row*LayerColumns + step%6
 	height := [6]int{0, 1, 1, 0, 2, 2}[step%6]
-	legs := x
+	legs := smoothLegs + x
 	if a.state == Walk {
 		height = [6]int{0, 1, 0, 0, 2, 2}[(x+1)/3%6]
 		back = row*LayerColumns + 6 + height
 		legs += runStridePx
-	} else if row >= 34 && row < 41 && step >= 6 && step < 9 {
-		// Palm Wave recovery has a different fold on the second step.
-		back = 59*LayerColumns + (row-34)*3 + step - 6
+	} else {
+		if s == Spring {
+			legs = springLegs + x
+		}
+		if row >= 34 && row < 41 && step >= 6 && step < 9 {
+			// Palm Wave recovery has a different fold on the second step.
+			back = palmFolds + (row-34)*3 + step - 6
+		}
 	}
 	front := row*LayerColumns + 9 + height
-	return Body{Sheet: "combat-layers", Cells: [3]int{back, 50*LayerColumns + legs, front}, Count: 3}
+	return Body{Sheet: "combat-layers", Cells: [3]int{back, legs, front}, Count: 3}
 }

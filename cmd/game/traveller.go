@@ -72,7 +72,7 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 		revisions:   map[string]*ebiten.Image{"study": ebiten.NewImageFromImage(motion)},
 		sheet:       ebiten.NewImageFromImage(img),
 		sheets:      map[string]*ebiten.Image{},
-		study:       travellerview.Smooth,
+		study:       travellerview.Spring,
 		selfEffects: 100,
 	}
 	for _, grid := range []struct {
@@ -204,10 +204,10 @@ func (t *traveller) cycleStudy(held bool) {
 	t.switchHeld = held
 }
 
-// Comparisons stay in room 2. Every other room uses the smoother D stride.
+// Comparisons stay in room 2. Every other room uses the Spring run.
 func (t *traveller) movement(room playtest.Room) travellerview.Study {
 	if t.comparing && room == playtest.Platform {
 		return t.study
 	}
-	return travellerview.Smooth
+	return travellerview.Spring
 }

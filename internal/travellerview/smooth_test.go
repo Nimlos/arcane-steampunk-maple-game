@@ -54,6 +54,12 @@ func TestSmoothStrip(t *testing.T) {
 }
 
 func TestPlantedToeFollowsScreenRounding(t *testing.T) {
+	for _, study := range []Study{Smooth, Spring} {
+		t.Run(study.String(), func(t *testing.T) { checkToe(t, study) })
+	}
+}
+
+func checkToe(t *testing.T, study Study) {
 	sheet, err := StudySheet()
 	if err != nil {
 		t.Fatal(err)
@@ -65,8 +71,8 @@ func TestPlantedToeFollowsScreenRounding(t *testing.T) {
 			start := r.w.Player.X / sim.Unit
 			for tick := range 44 {
 				r.step(sim.Command{Move: dir}, 1)
-				body := r.a.Body(Smooth)
-				if body.Sheet != "study" || body.Count != 1 || body != r.a.Body(Smooth) {
+				body := r.a.Body(study)
+				if body.Sheet != "study" || body.Count != 1 || body != r.a.Body(study) {
 					t.Fatalf("unexpected or changing drawing at tick %d: %+v", tick, body)
 				}
 				px := (r.w.Player.X + sim.Unit/2) / sim.Unit
@@ -139,6 +145,12 @@ func TestSmoothInterruptions(t *testing.T) {
 }
 
 func TestMovingCombatLayers(t *testing.T) {
+	for study, first := range map[Study]int{Smooth: smoothRun, Spring: springRun} {
+		t.Run(study.String(), func(t *testing.T) { checkMovingLayers(t, study, first) })
+	}
+}
+
+func checkMovingLayers(t *testing.T, study Study, first int) {
 	parts, err := art.MotionSheet("combat-layers", LayerColumns, LayerRows)
 	if err != nil {
 		t.Fatal(err)
@@ -158,7 +170,7 @@ func TestMovingCombatLayers(t *testing.T) {
 					Attack: tick == 0 && sk == sim.NoSkill,
 					Skill:  tick == 0 && sk != sim.NoSkill,
 				}, 1)
-				got := r.a.Body(Smooth)
+				got := r.a.Body(study)
 				original := r.a.Body(Relaxed)
 				if got.Count != 3 || got.Sheet != "combat-layers" || original.Sheet != "combat" ||
 					got.Cells[2]/LayerColumns != original.Cells[0]/55 || got.Cells[0] >= LayerColumns*LayerRows {
@@ -166,7 +178,7 @@ func TestMovingCombatLayers(t *testing.T) {
 				}
 				leg := got.Cells[1]
 				src := image.Pt(leg%LayerColumns*64, leg/LayerColumns*64)
-				want := smoothRun
+				want := first
 				if r.a.State() == Walk {
 					want = smoothWalk
 				}
@@ -241,7 +253,7 @@ func BenchmarkBody(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	for _, s := range []Study{Relaxed, Smooth} {
+	for _, s := range []Study{Relaxed, Smooth, Spring} {
 		for _, swing := range []bool{false, true} {
 			w := sim.New(tu, arena(500))
 			an := New(a, w)

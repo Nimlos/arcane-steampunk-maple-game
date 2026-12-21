@@ -20,10 +20,19 @@ from artkit.studies import render_study
 def combat(ctx, source):
     # Export in rows to bound peak Lua memory. No scaling or filtering.
     atlas = Image.new("RGBA", (55 * 64, 50 * 64))
-    # For moving attacks, place the smooth legs between the far arm and
+    # For moving attacks, place running or walking legs between the far arm and
     # torso. Keep six cape phases for running and three hip heights
     # for walking.
-    parts = Image.new("RGBA", (12 * 64, 61 * 64))
+    # Match the layer offsets in internal/travellerview/smooth.go. Keep
+    # every side under 4096 px and all moving combat on one texture.
+    columns = 16
+    parts = Image.new("RGBA", (columns * 64, 63 * 64))
+
+    def put(index, frame):
+        parts.paste(frame, (index % columns * 64, index // columns * 64))
+
+    leg_start = 50 * columns
+    palm_folds = leg_start + 108 + 72
     script = source.read_text()
     with tempfile.TemporaryDirectory() as tmp:
         row = Path(tmp) / 'combat.lua'
@@ -46,12 +55,12 @@ def combat(ctx, source):
                 # mantle settle. Preserve these 21 exceptions at the end.
                 if 34 <= i < 41 and 19 <= col < 22:
                     k = (i - 34) * 3 + col - 19
-                    parts.paste(back[col], (k % 12 * 64, (59 + k // 12) * 64))
+                    put(palm_folds + k, back[col])
                     rear = col
                 if not (same_pixels(back[col], back[rear]) and same_pixels(front[col], front[height[phase]])):
                     raise ValueError(f"Unexpected combat layer at row {i}, column {col}")
 
-    # Rows 50–58 contain one drawing per pixel of travel.
+    # One drawing per pixel of travel for each gait.
     motion = HERE.parent / "studies/traveller-motion/smooth.lua"
     data = run_sprite(ctx, motion, seed=1)
     tags = {t["name"]: (t["from"], t["to"]) for t in data["tags"]}
@@ -59,7 +68,15 @@ def combat(ctx, source):
         raise ValueError("Unexpected stride order in smooth.lua")
     legs = layer_frames(data)["legs"]
     for i, frame in enumerate(legs[:108]):
-        parts.paste(frame, (i % 12 * 64, (50 + i // 12) * 64))
+        put(leg_start + i, frame)
+
+    spring = run_sprite(ctx, motion.with_name("spring.lua"), seed=1)
+    if spring["tags"][0] != {"name": "Run", "from": 1, "to": 72}:
+        raise ValueError("Unexpected stride order in spring.lua")
+    spring["frames"] = spring["frames"][:72]
+    legs = composite([layer_frames(spring)], ["far leg", "near leg"], 72, (64, 64))
+    for i, frame in enumerate(legs):
+        put(leg_start + 108 + i, frame)
     return atlas, parts
 
 
