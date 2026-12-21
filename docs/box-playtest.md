@@ -80,8 +80,8 @@ arrival.
 ## Tested revision
 
 Card #79 was tested at commit `2b1f1b8`, based on `main` at `7cf6b3e`, with the
-shipped `data/tuning.json` and `data/maps/box-expedition.tmj`. This card changes no
-tuning value. The restart hold (60 ticks) and the spring banner (120 ticks) are
+shipped `data/tuning.json` and `data/maps/box-expedition.tmj`. Card #282 removes the
+skill cooldowns and the ticks below come from that revision. The restart hold (60 ticks) and the spring banner (120 ticks) are
 provisional constants in `internal/sim/restart.go`.
 
 `go test ./internal/replay -run Routes -v` plays all three routes in one session,
@@ -89,9 +89,9 @@ with real commands and a restart between each pair. It reports these ticks:
 
 | Route | Result |
 |---|---|
-| Level 0 | Stands in the spring on tick 771. The tough monster never touches the player, and the player never swings. |
-| Heavy Strike | Approaches the pipe, retreats, trains to level 1, learns Heavy Strike, and hits the tough monster 3 times with it before defeating it. Stands in the spring on tick 4205. |
-| Sweep | Trains, learns the sweep, crosses, and hits 2 spring monsters with one sweep by tick 1403. |
+| Level 0 | Stands in the spring on tick 369. The tough monster never touches the player, and the player never swings. |
+| Heavy Strike | Approaches the pipe, retreats, trains to level 1, learns Heavy Strike, and hits the tough monster 4 times with it before defeating it. Stands in the spring on tick 3323. |
+| Sweep | Trains, learns the sweep, crosses, and hits 2 spring monsters with one sweep by tick 1170. |
 
 The routes use no debug removal, injected XP, teleport, or forced monster position.
 If a route fails, the test names the route and the failing tick. The owner judges
