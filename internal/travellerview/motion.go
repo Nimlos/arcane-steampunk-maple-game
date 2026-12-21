@@ -12,7 +12,7 @@ import (
 	"arcanesteampunk/internal/travellerframes"
 )
 
-// Study selects a movement drawing. All five views follow the
+// Study selects a movement drawing. All views follow the
 // same Anim, including its combat layer and its original distance clock.
 type Study int
 
@@ -20,13 +20,14 @@ const (
 	Current Study = iota
 	Agile
 	Expressive
+	Smooth
 	Relaxed
 	Compact
 	StudyCount
 )
 
 func (s Study) String() string {
-	return [...]string{"A  ORIGINAL", "B  AGILE", "C  EXPRESSIVE", "D  RELAXED", "E  COMPACT"}[s]
+	return [...]string{"A  ORIGINAL", "B  AGILE", "C  EXPRESSIVE", "F  SMOOTH", "D  RELAXED", "E  COMPACT"}[s]
 }
 
 // Each of B and C in the Lua source has twelve running keys, four changes of
@@ -44,30 +45,37 @@ const (
 	runKeys      = 12
 	compactStart = relaxedStart + runKeys
 	studyCells   = compactStart + runKeys
+	studyCols    = 24
 )
 
+// Pack the two long source strips into one texture at load time.
 func StudySheet() (image.Image, error) {
-	data, err := art.FS.ReadFile("studies/traveller-motion/motion.png")
-	if err != nil {
-		return nil, err
-	}
-	img, err := png.Decode(bytes.NewReader(data))
-	if err != nil {
-		return nil, err
-	}
-	if img.Bounds() != image.Rect(0, 0, studyCells*travellerframes.CellW, travellerframes.CellH) {
-		return nil, fmt.Errorf("unexpected motion study bounds %v", img.Bounds())
-	}
-	// The source strip now exceeds 4096 pixels. Upload a compact grid.
-	grid := image.NewNRGBA(image.Rect(0, 0, runKeys*travellerframes.CellW, studyCells/runKeys*travellerframes.CellH))
-	for i := range studyCells {
-		draw.Draw(grid, StudyRect(i), img, image.Pt(i*travellerframes.CellW, 0), draw.Src)
+	const rows = (studyCells + smoothCells + studyCols - 1) / studyCols
+	grid := image.NewNRGBA(image.Rect(0, 0, studyCols*travellerframes.CellW, rows*travellerframes.CellH))
+	for _, strip := range []struct {
+		name         string
+		first, count int
+	}{{"motion", 0, studyCells}, {"smooth", studyCells, smoothCells}} {
+		data, err := art.FS.ReadFile("studies/traveller-motion/" + strip.name + ".png")
+		if err != nil {
+			return nil, err
+		}
+		img, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			return nil, err
+		}
+		if img.Bounds() != image.Rect(0, 0, strip.count*travellerframes.CellW, travellerframes.CellH) {
+			return nil, fmt.Errorf("unexpected %s study bounds %v", strip.name, img.Bounds())
+		}
+		for i := range strip.count {
+			draw.Draw(grid, StudyRect(strip.first+i), img, image.Pt(i*travellerframes.CellW, 0), draw.Src)
+		}
 	}
 	return grid, nil
 }
 
 func StudyRect(cell int) image.Rectangle {
-	x, y := cell%runKeys*travellerframes.CellW, cell/runKeys*travellerframes.CellH
+	x, y := cell%studyCols*travellerframes.CellW, cell/studyCols*travellerframes.CellH
 	return image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
 }
 
@@ -126,9 +134,11 @@ func (m *motion) observe(a *Anim, moved int, wasGround bool, vy, speed int) {
 	m.dir = dir
 }
 
-// StudyCell returns a zero-based study strip cell, or false to draw the original
-// atlas (including idle, slow walks, attacks, hurt and every Current pose).
+// StudyCell returns a cell in the packed grid or false for the shared drawings.
 func (a *Anim) StudyCell(s Study) (int, bool) {
+	if s == Smooth {
+		return a.smoothCell()
+	}
 	m := &a.motion
 	if s == Current || a.react != ReactNone || a.state == Walk {
 		return 0, false

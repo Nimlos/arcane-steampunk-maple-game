@@ -37,7 +37,6 @@ const (
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
 	revisions  map[string]*ebiten.Image
-	studySheet *ebiten.Image
 	comparing  bool
 	study      travellerview.Study
 	switchHeld bool
@@ -70,11 +69,10 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	}
 	t := &traveller{
 		atlas:       atlas,
-		revisions:   map[string]*ebiten.Image{},
+		revisions:   map[string]*ebiten.Image{"study": ebiten.NewImageFromImage(motion)},
 		sheet:       ebiten.NewImageFromImage(img),
 		sheets:      map[string]*ebiten.Image{},
-		studySheet:  ebiten.NewImageFromImage(motion),
-		study:       travellerview.Relaxed,
+		study:       travellerview.Smooth,
 		selfEffects: 100,
 	}
 	for _, grid := range []struct {
@@ -82,6 +80,7 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 		cols, rows int
 	}{
 		{"walk", 12, 1}, {"stride", 29, 1}, {"air", 59, 1}, {"combat", 55, 50},
+		{"combat-layers", travellerview.LayerColumns, travellerview.LayerRows},
 		{level.KindOrdinary, 44, 1}, {level.KindTough, 64, 1},
 	} {
 		img, err := art.MotionSheet(grid.name, grid.cols, grid.rows)
@@ -150,23 +149,28 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 // confirmed, its spark on the monster's center, on top of the traveller.
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
 	a := t.anims[room]
-	sheet, rect := t.sheet, t.atlas.Rect(a.Frame())
-	if name, cell := a.Drawing(); name != "" && !(t.comparing && room == playtest.Platform) {
-		sheet = t.revisions[name]
-		cols := sheet.Bounds().Dx() / travellerframes.CellW
-		x, y := cell%cols*travellerframes.CellW, cell/cols*travellerframes.CellH
-		rect = image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
-	} else if cell, ok := a.StudyCell(t.movement(room)); ok {
-		sheet, rect = t.studySheet, travellerview.StudyRect(cell)
+	body := a.Body(t.movement(room))
+	sheet := t.sheet
+	if body.Sheet != "" {
+		sheet = t.revisions[body.Sheet]
 	}
-	src := sheet.SubImage(rect).(*ebiten.Image)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(float64(-t.atlas.AnchorX), float64(-t.atlas.AnchorY))
 	if a.Facing() < 0 {
 		op.GeoM.Scale(-1, 1)
 	}
 	op.GeoM.Translate(float64(feet.X), float64(feet.Y))
-	dst.DrawImage(src, op)
+	for _, cell := range body.Cells[:body.Count] {
+		var rect image.Rectangle
+		if body.Sheet == "" {
+			rect = t.atlas.Rect(cell)
+		} else {
+			cols := sheet.Bounds().Dx() / travellerframes.CellW
+			x, y := cell%cols*travellerframes.CellW, cell/cols*travellerframes.CellH
+			rect = image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
+		}
+		dst.DrawImage(sheet.SubImage(rect).(*ebiten.Image), op)
+	}
 	if e, pose := a.Effect(); e != nil && t.selfEffects > 0 {
 		// The overlay sits at its approved offset from the foot anchor and
 		// mirrors around the same anchor as the traveller.
@@ -200,10 +204,10 @@ func (t *traveller) cycleStudy(held bool) {
 	t.switchHeld = held
 }
 
-// The owner chose D for the Traveller. Comparisons stay in room 2.
+// Comparisons stay in room 2. Every other room uses the smoother D stride.
 func (t *traveller) movement(room playtest.Room) travellerview.Study {
 	if t.comparing && room == playtest.Platform {
 		return t.study
 	}
-	return travellerview.Relaxed
+	return travellerview.Smooth
 }
