@@ -76,6 +76,14 @@ The [combat direction](../studio-direction.md#combat-and-growth) describes
 two sets of four active skills. Resolve the final slot count, modifier access
 and dedicated actions together before implementing the input layout.
 
+Playtest trial (#306): the live Skills tab binds the one learned starter to any
+of the nine labels (ZL, ZR or both, with the top, left or right face button),
+and the strip shows the assignment. Bottom stays jump. The top face button and
+keyboard L keep working. Editing is blocked during a swing, hit recovery or
+pursuit by a living enemy. A chord needs a fresh face press after a modifier
+change, a closed menu, focus loss or a reconnect. A restart clears the
+assignment; a fall keeps it. This does not settle the full-game layout.
+
 ## Quest Journal
 
 Group Active, Available and Completed entries by region. In discovered

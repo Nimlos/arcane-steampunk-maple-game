@@ -70,6 +70,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
+	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/combathud"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
@@ -190,15 +191,46 @@ type game struct {
 	combat     hudStudy
 	settingsUI settingsScreen
 	look       *traveller
+	chord      chord.Guard
+	focusSeen  bool
+}
+
+// The chord modifiers on a standard layout: ZL and ZR, the lower front
+// buttons.
+const (
+	chordZLButton = ebiten.StandardGamepadButtonFrontBottomLeft
+	chordZRButton = ebiten.StandardGamepadButtonFrontBottomRight
+)
+
+// applyChord runs the pad's raw buttons through the chord guard and adds what
+// it lets through to c: ordinary face actions, the modifiers and the chord
+// face. A tick without the window focus lets nothing through, and whatever is
+// held then needs a fresh press.
+func (g *game) applyChord(c *sim.Command, raw chord.Raw) {
+	focused := ebiten.IsFocused()
+	g.focusSeen = g.focusSeen || focused
+	raw.Blocked = g.focusSeen && !focused
+	chordInto(c, g.chord.Step(raw))
+}
+
+// chordInto adds the guard's output to c.
+func chordInto(c *sim.Command, o chord.Out) {
+	c.Attack = c.Attack || o.Plain[chord.Left]
+	c.Skill = c.Skill || o.Plain[chord.Top]
+	c.Cancel = c.Cancel || o.Plain[chord.Right]
+	c.ZL, c.ZR = o.ZL, o.ZR
+	c.Face = sim.Face(o.Chord)
 }
 
 func (g *game) Update() error {
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
 	// Room shortcuts are edge-triggered. Consume the entire menu tick,
 	// including opening and closing, before checking for room switches.
-	cmd, buttons := readCommand(g.gamepadIDs), readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
+	cmd, raw := readCommand(g.gamepadIDs)
+	buttons := readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
 	wasSettings := g.gate.Menu.SettingsActive()
-	g.pad.tick(g.gamepadIDs, &cmd, &buttons, wasSettings)
+	g.pad.tick(g.gamepadIDs, &cmd, &buttons, &raw, wasSettings)
+	g.applyChord(&cmd, raw)
 	if g.gate.Menu.CharacterActive() || g.gate.Menu.SkillsActive() || g.gate.Menu.JournalActive() {
 		readCharacter(&buttons)
 	}
@@ -266,8 +298,11 @@ func (g *game) Update() error {
 	return nil
 }
 
-// readCommand reads the devices. A tilted stick wins over the arrow keys.
-func readCommand(gamepads []ebiten.GamepadID) sim.Command {
+// readCommand reads the devices. A tilted stick wins over the arrow keys. The
+// gamepad's ZL, ZR and face buttons come back as raw, for the chord guard: the
+// gamepad faces swing, use the skill and cancel only through it.
+func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
+	var raw chord.Raw
 	// A press shorter than a tick shows only as just pressed.
 	key := func(k ebiten.Key) bool { return ebiten.IsKeyPressed(k) || inpututil.IsKeyJustPressed(k) }
 	c := sim.Command{
@@ -288,11 +323,13 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 		if ebiten.IsStandardGamepadButtonPressed(id, confirmButton) {
 			c.Jump = true
 		}
-		c.Attack = c.Attack || button(attackButton)
-		c.Skill = c.Skill || button(skillButton)
+		raw.Face[chord.Left] = raw.Face[chord.Left] || button(attackButton)
+		raw.Face[chord.Top] = raw.Face[chord.Top] || button(skillButton)
+		raw.Face[chord.Right] = raw.Face[chord.Right] || button(cancelButton)
+		raw.ZL = raw.ZL || button(chordZLButton)
+		raw.ZR = raw.ZR || button(chordZRButton)
 		c.Menu = c.Menu || button(menuButton)
 		c.Confirm = c.Confirm || button(confirmButton)
-		c.Cancel = c.Cancel || button(cancelButton)
 		c.Restart = c.Restart || button(restartButton)
 		if button(ebiten.StandardGamepadButtonLeftLeft) {
 			dpad--
@@ -316,7 +353,7 @@ func readCommand(gamepads []ebiten.GamepadID) sim.Command {
 		}
 		c.Move = max(-1, min(dpad, 1))
 	}
-	return c
+	return c, raw
 }
 
 func (g *game) Draw(screen *ebiten.Image) {

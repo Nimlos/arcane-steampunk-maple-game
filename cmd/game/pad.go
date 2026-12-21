@@ -7,6 +7,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
+	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/menu/settings"
@@ -66,7 +67,7 @@ func ownership(ids []ebiten.GamepadID, focused bool) licpad.Ownership {
 
 // tick samples the pad once and adds its actions to c and b, before the menu
 // gate sees them. It never forces window focus.
-func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons, inSettings bool) {
+func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons, raw *chord.Raw, inSettings bool) {
 	if p == nil {
 		return
 	}
@@ -86,7 +87,7 @@ func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons,
 		p.status = status
 	}
 	if licpad.Ready(status) {
-		applyPad(s, c, b, inSettings)
+		applyPad(s, c, b, raw, inSettings)
 	}
 }
 
@@ -103,7 +104,7 @@ func (p *padInput) routed(c sim.Command, open bool) {
 }
 
 // applyPad routes native controls through the same gate as standard pads.
-func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons, inSettings bool) {
+func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons, raw *chord.Raw, inSettings bool) {
 	x, y := s.Axis()
 	move := 0
 	if x >= stickDeadZone {
@@ -118,13 +119,16 @@ func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons, inSettings bool)
 	right := s.Buttons&licpad.ButtonRight != 0
 	minus := s.Buttons&licpad.ButtonMinus != 0
 	c.Jump = c.Jump || bottom
-	// Left face swings, top face uses the learned skill: the same positions
-	// as a standard pad. The menu gate hides both while a menu is open and
-	// until they are released after it closes.
-	c.Attack = c.Attack || s.Buttons&licpad.ButtonLeftFace != 0
-	c.Skill = c.Skill || s.Buttons&licpad.ButtonTop != 0
+	// Left face swings, top face uses the learned skill and right cancels:
+	// the same positions as a standard pad, through the chord guard, which
+	// keeps them off while ZL or ZR is in play. The menu gate hides what is
+	// held while a menu is open until it is released after it closes.
+	raw.Face[chord.Left] = raw.Face[chord.Left] || s.Buttons&licpad.ButtonLeftFace != 0
+	raw.Face[chord.Top] = raw.Face[chord.Top] || s.Buttons&licpad.ButtonTop != 0
+	raw.Face[chord.Right] = raw.Face[chord.Right] || right
+	raw.ZL = raw.ZL || s.Buttons&licpad.ButtonZL != 0
+	raw.ZR = raw.ZR || s.Buttons&licpad.ButtonZR != 0
 	c.Confirm = c.Confirm || bottom
-	c.Cancel = c.Cancel || right
 	if inSettings {
 		b.SettingsInput.StickX, b.SettingsInput.StickY = x, -y
 	} else {
