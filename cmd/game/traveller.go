@@ -119,9 +119,10 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 }
 
 // observe advances the room's animation after its world stepped.
-func (t *traveller) observe(room playtest.Room, w *sim.World, c sim.Command) {
-	t.anims[room].Observe(w, c)
+func (t *traveller) observe(room playtest.Room, w *sim.World, c sim.Command) travellerview.Cue {
+	cue := t.anims[room].Observe(w, c)
 	t.herds[room].Observe(w)
+	return cue
 }
 
 // drawMonsters draws each monster's current Dewclaw frame with its anchor at

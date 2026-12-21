@@ -129,6 +129,8 @@ type Anim struct {
 	hurts, flashed int
 
 	prevX      int
+	prevVY     int
+	stepDelay  int
 	prevGround bool
 	prevKnock  int
 	respawns   int
@@ -163,6 +165,7 @@ func New(atlas *travellerframes.Atlas, w *sim.World) *Anim {
 func (a *Anim) reset(w *sim.World) {
 	p := &w.Player
 	a.prevX, a.prevGround, a.prevKnock = p.X, p.Grounded, p.Knockback
+	a.prevVY, a.stepDelay = p.VY, 0
 	a.respawns, a.defeats = w.Respawns, w.Defeats
 	a.facing = facing(p.Facing, 1)
 	a.motion = motion{arc: vertical}
@@ -186,14 +189,14 @@ func facing(f, old int) int {
 }
 
 // Observe reads w after one Step with command c, and advances the animation
-// by that tick.
-func (a *Anim) Observe(w *sim.World, c sim.Command) {
+// by that tick. It returns at most one movement sound for playback.
+func (a *Anim) Observe(w *sim.World, c sim.Command) Cue {
 	p := &w.Player
 	if w.Restarted || w.Respawns != a.respawns || w.Defeats != a.defeats {
 		// A restart, a fall off the map or a defeat moves the player without
 		// travel. Clear every stale piece of state.
 		a.reset(w)
-		return
+		return Silent
 	}
 	prev, frame, dir := a.state, a.frame, a.facing
 	a.facing = facing(p.Facing, a.facing)
@@ -242,6 +245,9 @@ func (a *Anim) Observe(w *sim.World, c sim.Command) {
 	a.combat(w, moved)
 	a.motion.observe(a, moved, wasGround, p.VY, w.Body.JumpSpeed)
 	a.updateDrawing(prev, frame, dir, p.VY, w.Body.Gravity, moved, c.Move)
+	cue := a.movementCue(prev, frame, w.Body.JumpSpeed)
+	a.prevVY = p.VY
+	return cue
 }
 
 func abs(n int) int {

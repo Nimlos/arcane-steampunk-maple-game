@@ -190,6 +190,7 @@ type game struct {
 	combat     hudStudy
 	settingsUI settingsScreen
 	look       *traveller
+	sounds     *movementSounds
 }
 
 func (g *game) Update() error {
@@ -262,8 +263,8 @@ func (g *game) Update() error {
 		g.gate.Menu.ObserveExpedition(w.SpringReached, w.Restarted)
 		g.look.scene.step()
 	}
-	g.look.observe(room, g.session.World(), c)
-	return nil
+	cue := g.look.observe(room, g.session.World(), c)
+	return g.sounds.play(cue, g.gate.Menu)
 }
 
 // readCommand reads the devices. A tilted stick wins over the arrow keys.
@@ -747,6 +748,10 @@ func main() {
 	if len(os.Args) == 3 && os.Args[1] == "--release-screenshots" {
 		ebiten.SetRunnableOnUnfocused(true)
 		app = &captureGame{game: g, dir: os.Args[2]}
+	} else if os.Getenv("ARCANE_MUTE") != "1" {
+		if g.sounds, err = newMovementSounds(); err != nil {
+			log.Fatal(err)
+		}
 	}
 	if err := ebiten.RunGame(app); err != nil {
 		log.Fatal(err)

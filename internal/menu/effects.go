@@ -10,3 +10,12 @@ func (m *Menu) SelfEffects() int {
 	}
 	return m.Settings.M.AppliedValue("interface.self")
 }
+
+// SoundVolume combines the applied master and effects sliders as linear gains.
+func (m *Menu) SoundVolume() float64 {
+	if m.Settings == nil {
+		return 0.9 * 0.8
+	}
+	model := m.Settings.M
+	return float64(model.AppliedValue("audio.master")*model.AppliedValue("audio.effects")) / 10000
+}

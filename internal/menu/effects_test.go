@@ -147,3 +147,33 @@ func TestReductionsHoldThePreviewAndLeaveLiveIntensity(t *testing.T) {
 		wantSelf(t, m, id, 30, 30)
 	}
 }
+
+func TestSoundVolumeUsesAppliedSliders(t *testing.T) {
+	m := New(Fixture())
+	if m.SoundVolume() != 0.72 {
+		t.Fatal("unexpected startup volume")
+	}
+	m.Settings = settings.NewSession(settings.Controller)
+	model := m.Settings.M
+	for _, tc := range []struct {
+		master, effects int
+		gain            float64
+	}{{90, 80, 0.72}, {50, 60, 0.30}, {0, 100, 0}, {100, 0, 0}, {100, 100, 1}} {
+		before := m.SoundVolume()
+		if err := model.Set("audio.master", tc.master); err != nil {
+			t.Fatal(err)
+		}
+		if err := model.Set("audio.effects", tc.effects); err != nil {
+			t.Fatal(err)
+		}
+		if m.SoundVolume() != before {
+			t.Fatal("draft changed live volume")
+		}
+		if err := model.Apply(); err != nil {
+			t.Fatal(err)
+		}
+		if got := m.SoundVolume(); got != tc.gain {
+			t.Fatalf("gain %v, want %v", got, tc.gain)
+		}
+	}
+}
