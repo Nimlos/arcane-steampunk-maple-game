@@ -1,6 +1,6 @@
 {
   "card": 78,
-  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 124, snapshots busy-zl-zr: Inspect busy buffs, debuffs and modifier changes at handheld size. | #257: Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Card 258, snapshot busy-zl-zr: the fourth modifier layer with busy buffs and debuffs. Card 146: the Glasswater scene is behind the traveller, and the collision look outlines the terrain and marks the feet anchor of the traveller and each monster: glasswater-pipe-outlines on the pipe bridge before any respawn, and glasswater-spring-outlines at the spring.",
+  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 124, snapshots busy-zl-zr: Inspect busy buffs, debuffs and modifier changes at handheld size. | #257: Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Card 258, snapshot busy-zl-zr: the fourth modifier layer with busy buffs and debuffs. Card 146: the Glasswater scene is behind the traveller, and the collision look outlines the terrain and marks the feet anchor of the traveller and each monster: glasswater-pipe-outlines on the pipe bridge before any respawn, and glasswater-spring-outlines at the spring. | Card 290: after the spring is reached live, Journal 03's Completed list ends with the Glasswater entry 'Reach the spring' with its detail: spring-journal-completed.",
   "screen": [
     640,
     360
@@ -371,6 +371,117 @@
     },
     {
       "snapshot": "after-second-sweep"
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Right"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Up"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Up"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "snapshot": "spring-journal-completed"
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
     },
     {
       "press": "key:Digit8"
