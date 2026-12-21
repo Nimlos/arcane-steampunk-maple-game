@@ -144,3 +144,42 @@ func TestLiveBindingIsRefusedWhileLocked(t *testing.T) {
 		t.Fatal("still locked after the swing")
 	}
 }
+
+// The keyboard reaches the dialog as X, the arrows, Enter and Escape: the
+// same Buttons the game builds from keys. Confirm, cancel, reopen and reassign
+// with them alone.
+func TestKeyboardBindConfirmCancelReopenReassign(t *testing.T) {
+	keyX := Buttons{SettingsInput: settings.Input{Held: settings.X}}
+	for k, want := range []sim.Skill{sim.HeavyStrike, sim.Sweep} {
+		w, m := liveWorld(t)
+		reachLevel1(w)
+		openLiveSkills(t, m)
+		learnFromTab(t, m, k, true)
+		tap(m, keyX)
+		if m.Modal == nil || m.Modal.Kind != ModalBind {
+			t.Fatalf("%v: X opened %+v", want, m.Modal)
+		}
+		tap(m, Buttons{Right: true}) // ZR column, top row: ZR + X
+		tap(m, Buttons{Cancel: true})
+		if w.Progress.Chord != 0 || m.Modal != nil {
+			t.Fatalf("%v: Escape bound %+v", want, w.Progress)
+		}
+		tap(m, keyX)
+		tap(m, Buttons{Right: true})
+		tap(m, Buttons{Confirm: true})
+		first := w.ChordSkillSlot()
+		if first != 3 || w.Progress.Skill != want {
+			t.Fatalf("%v: Enter left slot %d, %+v", want, first, w.Progress)
+		}
+		tap(m, keyX)
+		if m.Modal == nil || m.Modal.Selected != first {
+			t.Fatalf("%v: reopened on %+v", want, m.Modal)
+		}
+		tap(m, Buttons{Down: true})
+		tap(m, Buttons{Confirm: true})
+		if got := w.ChordSkillSlot(); got != 4 || m.Skills.SlotOf(idOf(want)) != 4 {
+			t.Fatalf("%v: reassign left slot %d", want, got)
+		}
+		wantTexts(t, m, "Active  ·  ZR + Y")
+	}
+}

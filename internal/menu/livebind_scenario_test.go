@@ -17,6 +17,11 @@ func TestLiveBindingScenario(t *testing.T) {
 	defer func() { replayLive = false }()
 	_, s := replayScenario(t, "restart-combat-choice")
 	const zrX = 3
+	for _, n := range []string{"bind-dialog-zr-x", "skills-bound-zr-x", "skills-bind-locked"} {
+		if v := s[n]; !v.Menu.Open || v.Menu.Tab != 2 || v.Skills == nil {
+			t.Fatalf("%s: open %t tab %d, want the live Skills tab (2)", n, v.Menu.Open, v.Menu.Tab)
+		}
+	}
 	d := s["bind-dialog-zr-x"]
 	if !d.Menu.Open || d.Menu.Modal == nil || d.Menu.Modal.Kind != ModalBind || d.Menu.Modal.Selected != zrX {
 		t.Fatalf("bind-dialog-zr-x: %+v, want the bindings dialog on ZR + X", d.Menu.Modal)

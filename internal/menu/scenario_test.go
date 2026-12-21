@@ -124,6 +124,12 @@ func replayWith(t *testing.T, name string, journal func(*Menu)) ([2]int, map[str
 	journal(mm)
 	if replayLive {
 		mm.UseExpedition(func() *sim.World { return w })
+		// The game's HUD study opens the Journal tab and B closes the menu
+		// there, so the next Tab opens on the Journal. The replay has no HUD
+		// study, so it starts where the game would be.
+		if name == "restart-combat-choice" {
+			mm.Tab = 3
+		}
 	}
 	g := NewGate(mm)
 	held := map[string]bool{}
