@@ -93,7 +93,8 @@ func TestSkillSlotFollowsTheChoice(t *testing.T) {
 	}
 }
 
-// TestSkillStatusWaitsForASwing checks that a learned skill that is reads WAIT while a basic swing must end first.
+// TestSkillStatusWaitsForASwing checks that a learned skill with enough MP
+// reads WAIT while a basic swing must end first.
 func TestSkillStatusWaitsForASwing(t *testing.T) {
 	w := wideWorld(t)
 	level1(w)

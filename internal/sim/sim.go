@@ -71,10 +71,10 @@ type Command struct {
 	Attack bool
 	// Skill reports whether the skill button is down. The learned skill
 	// starts on the tick the button goes down, when no swing is under way
-	// and the player has the MP for it, so each press uses it once at most. A
-	// press that comes too early, or too poor, does nothing and spends no MP,
-	// even if held. When the skill and
-	// the attack start on the same tick, the skill wins.
+	// and the player has the MP for it, so each press uses it once at most.
+	// A press that comes too early, or too poor, does nothing and spends no
+	// MP, even if held. When the skill and the attack start on the same
+	// tick, the skill wins.
 	Skill bool
 	// Menu reports whether the menu button is down. Going down, it opens the
 	// skill choice when the player can choose, as World.CanChoose says.

@@ -38,7 +38,8 @@ type Prompt struct {
 	ButtonAt  image.Point
 	Key       string
 	KeyAt     image.Point
-	// Status says whether the action is available: ReadyStatus, or why it isn't ready. It is empty for the menu prompt.
+	// Status says whether the action is available: ReadyStatus, or why it
+	// isn't ready. It is empty for the menu prompt.
 	Status   string
 	StatusAt image.Point
 	// Ready reports whether a press on the next tick does the action.
