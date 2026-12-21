@@ -23,16 +23,17 @@ the route and its listening check into [one cue brief](#brief-one-cue).
 
 Search the [private review desk](../production/art-previews.md) by title
 or revision ID. Check the exact revision in History if a newer one appears.
-Start with the centre mix, then isolate **Brass** and **Current** to hear
-how one carries the other through a pause.
+For music, start with the centre mix, then isolate **Brass** and **Current**
+to hear how one carries the other through a pause.
 
 | Use | Recording and revision | Owner feedback |
 |---|---|---|
 | Sound of the world | [Keel & Fin](keel-and-fin.md) · `main-theme.3` | Approved main theme. Preserve the centre mix and written ending. |
 | A city worth lingering in | [Under the Canopies](music-guide.md#founders-plaza) · `caelbridge-plaza-music.1` | The owner liked the feel. Use it as the Caelbridge reference. Approval remains open. |
 | A long hunt with a hint of danger | [Where the Reeds Rise](music-guide.md#reedbank-trail) · `reedbank-trail-music.1` | Approved Reedbank Trail loop. |
+| Recognising terrain by ear | [Glasswater underfoot](#movement-and-surfaces) · `glasswater-underfoot.2` | The owner identified firm ground, brass and grass in a blind test (3/3). |
 
-The desk holds the listening copies. The editable sound study lives on
+The desk holds the listening copies. The editable music study lives on
 the studio’s local `first-sound-study` branch. A fresh checkout can use
 the [music guide](music-guide.md) for notes, timings and mix measurements.
 If the desk is unavailable, state which listening checks remain open.
@@ -65,6 +66,30 @@ a landed hit from taking damage? Keep that distinction visible with sound off.
 weight of the catch. Follow it with a quiet, rising aether tone as the
 mechanism powers up. If the musical pulse hides the click at low volume,
 shift the click’s pitch. If the tail masks the next action, shorten it.
+
+## Movement and surfaces
+
+Keep the Traveller’s boots, clothing and sense of weight consistent across
+areas. Build a shared library of contact sounds by material. Reuse them
+where the same material appears again. A brass pipe through grassland
+can ring like the bridge at Glasswater.
+
+Choose the sound at each foot contact. When the Traveller jumps from
+a pipe to a grassy bank, play brass at takeoff and grass at landing.
+Try the crossing in both directions. Walking off a ledge skips the push-off.
+
+Give each material a distinct texture and timing at a comparable listening
+level. At Glasswater, firm ground has a dry boot strike, brass rings briefly
+after impact and grass swishes as the blades bend. If the same boot strike
+masks every surface, lower it to let the material come through.
+
+**Blind listening check.** Record the same steps and jump on each surface
+at the same pace and volume settings. Shuffle the clips on the private
+review desk. Hide names, pictures and waveforms until the listener has
+guessed. Reveal the materials, record which were confused and replay a
+crossing in the full mix. In `glasswater-underfoot.1` the owner struggled
+to tell the surfaces apart. Revision 2 kept the yard unchanged and brought
+out the brass ring and grass swish. Physical handheld listening remains open.
 
 ## Check and share
 

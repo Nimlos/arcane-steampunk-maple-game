@@ -21,6 +21,10 @@ The Audio Director writes an **Audio** section in the same brief using the
   and ambience carry over, change or fall silent at each boundary.
 - **Landmarks and actions.** Name the sources players hear and the events
   that trigger effects. Which signals must cut through the busiest mix?
+- **[Surfaces underfoot](../audio/README.md#movement-and-surfaces).** Mark
+  the materials along the route, including where a jump can start on one
+  and end on another. List contact sounds to reuse and any gaps in the
+  library. Which surfaces should players recognise in a blind comparison?
 - **Return visits.** What repeats, varies or stays quiet? Identify sounds to
   reuse and any new cues needed. Give the team a listening check for a repeat visit.
 
