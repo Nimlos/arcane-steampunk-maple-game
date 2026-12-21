@@ -11,6 +11,16 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "306": {
+      "role": "coder",
+      "brief": "38c9fe4627166cd0ab3cea30f19e72baa6f40f462fdf555fbe8f02f32bb323df",
+      "delivery": "skills-03"
+    },
+    "307": {
+      "role": "coder",
+      "brief": "07efaefe14c3f620c463c567f66956de7b59aff735df41a1533b0f6337a8ee52",
+      "no_art": "Pure simulation calculations and tests for attribute and equipment effects"
+    },
     "298": {
       "role": "coder",
       "brief": "fcb27f8a64d7f37964e00f583d67d9cb7d8c01a375ca3ca35cd15b763daccec9",
