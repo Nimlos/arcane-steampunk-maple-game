@@ -11,6 +11,16 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "289": {
+      "role": "coder",
+      "delivery": "character-inventory",
+      "brief": "aef079baf540711bcae520c0c60162c236907af3063f755ca21b4dfd832360f8"
+    },
+    "290": {
+      "role": "coder",
+      "delivery": "journal-03",
+      "brief": "008187763bc352aa9175032080b6c52aebd46dbbeb19dba190da650eb3a6cf80"
+    },
     "281": {
       "role": "coder",
       "brief": "6316a8baa20d228ce9381be9b9cb7817d63728f1f337ad44cb8eea59aeb826d1",
@@ -141,6 +151,50 @@
     }
   },
   "art_deliveries": {
+    "character-inventory": {
+      "approval": "Reuse the existing Character 03 (PR #214, 2c19583) and Inventory 02 (PR #224, b937cf4) deliveries for equipment transfers.",
+      "files": {
+        "docs/art/studies/character-adjust/adjust.png": "dad0d0091aeab997d280348ac127c6debe3cfdbbb29aff6de4ea1362c8385425",
+        "docs/art/studies/character-attribute-row/row.png": "79f6b7ee371aff5abd41825b4b287ebc8fb92bf4d03c6b27a7741730e5738128",
+        "docs/art/studies/character-caelbridge/caelbridge.png": "1f764f25b66ff30f1f74c0d4085008e146029f036a3576110e7ee68d1a7ddaba",
+        "docs/art/studies/character-confirm/confirm.png": "46d9f53c769317a9cf980ec1639779378a8dd89294544fb013a9b911f92bfd9d",
+        "docs/art/studies/character-crit/crit.png": "c3f072baa9e42ba1d7f1b38bf15dd4b7a4c8d7912c29bd4c47e0a1f922c6267d",
+        "docs/art/studies/character-dual/dual.png": "a38e0975926df67b74f21603bddb11610b932afd692118a09303f7bdefb1fbc6",
+        "docs/art/studies/character-duration/duration.png": "c534aa814e113427d427be919e7edccaeeed195a3178de00e22758eea6fb009e",
+        "docs/art/studies/character-effect-marks/marks.png": "7a660d08cc175635de3c1059585f342ae2ca89e4f7c2b7088c11872ab55f1593",
+        "docs/art/studies/character-effects/effects.png": "e2eec7040940d513a73359b44268ccab3ae788cef7211006bc1e4e878e5f9c74",
+        "docs/art/studies/character-guard/guard.png": "1f797c9e99e9c9e6b439130c3c1f0a80f63523deccf16d4bc1461e8bbeff8d37",
+        "docs/art/studies/character-hand-row/row.png": "0d9bb7bd779852df3b88e8b817debf6b71de1551f23908a933772de17a7ad973",
+        "docs/art/studies/character-hands/hands.png": "00337e533d8b9778f18b3dfbe6c7b4a8f7ca84e768d24456b60adab0f879d37d",
+        "docs/art/studies/character-hp/hp.png": "d14e6102cf134b0fb2f23f18ffde419a660bd72e32a266537e0504aac4725164",
+        "docs/art/studies/character-icons/combat.png": "4945c1ff03bfa52ce7c843b88bb08c03baa831b1db7ad61be7a3705394861fd2",
+        "docs/art/studies/character-icons/equipment.png": "9c1b6b2b1525bd11f636c477c491c1c32afad05ade4c69e71e5fe420e595aab1",
+        "docs/art/studies/character-icons/insignia.png": "f1cfef5d7c03117e3caf36f09c3c390eb02b76885e6c68acb3eb6957b94cc1f7",
+        "docs/art/studies/character-icons/states.png": "0007deb94b51d04b479c0101f53ec11914e401e85145e2cc9b61e6ab28124355",
+        "docs/art/studies/character-mp/mp.png": "4e3780873dc5b0f32f80099f7e99f7eb7257dad1b8099b66516ac27ec49ba8f9",
+        "docs/art/studies/character-nameplate/nameplate.png": "579ae14ebe04b8cdd133fa8486ad3cf183f85855ecbf06f038b2a144ea0ac056",
+        "docs/art/studies/character-plaque/plaque.png": "81f7bf7a9ae0aff4e49ec299498e420095fff2a14afacba5966895dc86952ce1",
+        "docs/art/studies/character-slot/picker.png": "b09e7f54ea8e4af4b5b29a8f4cdc945aba51278ccf9941b48cd84b2db686ca8a",
+        "docs/art/studies/character-slot/slot.png": "38b57d0a7a47438617a426ec88d03ad4229b619613b64bd0790ae9eb885fd3af",
+        "docs/art/studies/character-staff/staff.png": "babe2126d6dfceb480158e54fe7c0404d3dbaf05fb78e6d38c67d4b3703d4f5a",
+        "docs/art/studies/character-surround/surround.png": "335e01e0138220141e1b46afdd01db26c8c07188b0d61f15a7376ee7072642c1",
+        "docs/production/character/review/character-120-assembly.html": "a03268b1f6568e811c2cad4126948f5fe6d607852b6efc99fbdf331c81039937",
+        "internal/uiparts/brass-ui.png": "5aee09ec91dff15314cf234a4e471d0d3ec3ea02e5e0604163f6bb389bec8fab",
+        "docs/art/studies/inventory-02-goods/README.md": "ee4e51b3e041a1d1dad3fd651690b5f03aadab2ad8e914dba2ee919ea51128bf",
+        "docs/art/studies/inventory-02-goods/goods.lua": "9a55d4da669858729e1c578dd040f1c35d1459ae0f57969a03ad9a7ad3c4001c",
+        "docs/art/studies/inventory-02-goods/goods.png": "132c7d035d95412af859df0ccd0c3ecbfc8de22d682a4f5228a034dcfd7d3eda",
+        "docs/art/studies/settings-01-trim/trim.png": "daa9aea2a194c4e7b507d05777bea9a473659cabe2cc7c4a4d49e88a654aaba7",
+        "docs/production/art-studio-seven/README.md": "b2cfe38b616cfcf015698366b667b0d49b179a94bcb1605c3d81224a969bdf62",
+        "docs/production/art-studio-seven/assembly.js": "61cdea687d6c9cbbe30d6ec462c7a8a3a42adbc173622156a3e6b643bd25852c",
+        "docs/production/art-studio-seven/build.py": "4530219c8bc27fc9ee659027f902b7c373d2b26d662c68b4884b37b5ca7c39a1",
+        "docs/production/art-studio-seven/frame.css": "6d69a2106819cfa4fc5864cd94ddbd6994b8e9369cfe0349f64c443591a7cfb7",
+        "docs/production/art-studio-seven/gallery.html": "daa34e9064a2886b87f819950f3ebdb3da056c31dc942723af2e4e67403b657d",
+        "docs/production/art-studio-seven/inputs.sha256": "defdd58dc0b87edaa18dd48b783ed5d52e87722eb7ee9e52eb22c6bed674efb3",
+        "docs/ui/previews/inventory-02.html": "a4a669a973ac9c3e6649419157557fb3cbdb839ba6e9859e7522fba21c766df8",
+        "internal/uiparts/fonts/COPYRIGHT-fonts-liberation.txt": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9",
+        "internal/uiparts/fonts/LiberationSerif-Bold.ttf": "bb033fae52dcbf67a55494a08829aaa788324624d72a195af7f93da3061c928f"
+      }
+    },
     "inventory-02": {
       "approval": "PR #224 b937cf41daa582e20e3da9de800adae08233733f, owner-approved inventory-02 assembly",
       "files": {

@@ -35,7 +35,8 @@ func (k Kind) String() string { return [...]string{"Active", "Buff", "Passive"}[
 type Skill struct {
 	ID, Name string
 	Kind     Kind
-	// MP and Cooldown (seconds) are zero for a passive.
+	// MP and Cooldown (seconds) are zero for a passive. Cooldown is also zero
+	// for a skill limited by mana alone, such as the two starting attacks.
 	MP, Cooldown int
 	// Cost is the points one rank costs, and MaxRank the highest rank.
 	Cost, MaxRank int
@@ -49,6 +50,15 @@ type Skill struct {
 
 // Bindable reports whether the skill can take a slot.
 func (s Skill) Bindable() bool { return s.Kind != Passive }
+
+// UseCost is what using the skill costs, as text: the MP, then sep and the
+// cooldown when the skill has one. A passive has no use cost.
+func (s Skill) UseCost(sep string) string {
+	if s.Cooldown == 0 {
+		return fmt.Sprintf("%d MP", s.MP)
+	}
+	return fmt.Sprintf("%d MP%s%d s cooldown", s.MP, sep, s.Cooldown)
+}
 
 // Value is the effect at rank r, as text; rank 0 shows a dash.
 func (s Skill) Value(r int) string {
@@ -115,8 +125,8 @@ func sampleJobs() []Job {
 	}
 	jobs := []Job{
 		{Name: "Beginner", Outfit: "Plain travelling coat", Skills: []Skill{
-			mk("palm-wave", Active, 6, 4, "Palm Wave", "Damage", 110, 15, "%", "Push back a group with a wave of aether."),
-			mk("heavy-strike", Active, 8, 6, "Heavy Strike", "Damage", 160, 25, "%", "Focus an uppercut on a single foe."),
+			mk("palm-wave", Active, 6, 0, "Palm Wave", "Damage", 110, 15, "%", "Push back a group with a wave of aether."),
+			mk("heavy-strike", Active, 8, 0, "Heavy Strike", "Damage", 160, 25, "%", "Focus an uppercut on a single foe."),
 			mk("second-wind", Buff, 10, 90, "Second Wind", "HP per second", 2, 1, "", "Recover health over 60 seconds."),
 			mk("trail-sense", Passive, 0, 0, "Trail Sense", "Move speed", 3, 2, "%", "Move faster outside combat."),
 		}},

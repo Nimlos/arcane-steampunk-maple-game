@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"arcanesteampunk/internal/charscreen"
@@ -64,7 +65,7 @@ func wantTexts(t *testing.T, m *Menu, want ...string) {
 // and the list shows cost, rank and binding prompts.
 func TestScreenSixJobsScrollAndTwoJobsDisableTheScrollbar(t *testing.T) {
 	m := toScreen(t)
-	wantTexts(t, m, "Palm Wave", "2/5", "Active  ·  ZL + X", "Passive", "6 MP     ·     4 s cooldown", "Upgrade   ·   1 point", "ZL / ZR", "Bindings", "Beginner", "Holy Knight")
+	wantTexts(t, m, "Palm Wave", "2/5", "Active  ·  ZL + X", "Passive", "6 MP", "Upgrade   ·   1 point", "ZL / ZR", "Bindings", "Beginner", "Holy Knight")
 	if m.JobScroll() != 0 || skillscreen.Thumb(6, 0).Dy() >= skillscreen.Track.Dy()-2 {
 		t.Fatalf("scroll %d", m.JobScroll())
 	}
@@ -355,6 +356,18 @@ func TestScreenScenarioSnapshots(t *testing.T) {
 			last = k.Ticks
 		}
 	}
+	// Card 283: rank and binding controls on Heavy Strike.
+	heavy := get("card-259-heavy")
+	if v, k := heavy("skills-heavy-ranked"); v.Menu.Modal != nil || k.Skill != "heavy-strike" || k.Rank != 2 || k.Points != 2 {
+		t.Errorf("ranked %+v %+v", v.Menu.Modal, k)
+	}
+	if v, k := heavy("skills-heavy-bind-preview"); v.Menu.Modal == nil || v.Menu.Modal.Kind != ModalBind || v.Menu.Modal.Selected != 0 ||
+		k.Slots[0] != "palm-wave" || k.Slots[1] != "heavy-strike" {
+		t.Errorf("bind preview %+v %+v", v.Menu.Modal, k)
+	}
+	if v, k := heavy("skills-heavy-bound"); v.Menu.Modal != nil || k.Slots[0] != "heavy-strike" || k.Slots[1] != "palm-wave" {
+		t.Errorf("bound %+v %+v", v.Menu.Modal, k)
+	}
 	if v, k := get("card-259-palm")("skills-two-jobs"); k.Jobs != 2 || k.Skill != "palm-wave" || !k.Paused ||
 		k.Ticks != skillscreen.Startup || v.Menu.Cat != 0 || v.Menu.Modal != nil || k.Points != 3 {
 		t.Errorf("two jobs %+v", k)
@@ -386,5 +399,52 @@ func TestSkillsReviewScales(t *testing.T) {
 		scale := strconv.Itoa(n) + "x.png"
 		writePNG(t, filepath.Join(dir, "skills-two-jobs-"+scale), enlarge(frame, n))
 		writePNG(t, filepath.Join(dir, "skills-beside-assembly-"+scale), enlarge(pair, n))
+	}
+}
+
+// Card 283: in the Skills screen and the text detail view, Heavy Strike and
+// Palm Wave show their MP alone, Second Wind shows its cost and cooldown, and
+// Trail Sense shows passive details.
+func TestStartingSkillsShowMPWithoutCooldown(t *testing.T) {
+	for _, c := range []struct {
+		name, screen, text string
+	}{
+		{"Palm Wave", "6 MP", "6 MP"},
+		{"Heavy Strike", "8 MP", "8 MP"},
+		{"Second Wind", "10 MP     ·     90 s cooldown", "10 MP - 90 s cooldown"},
+		{"Trail Sense", "Passive  ·  No binding", "Always active; cannot be bound."},
+	} {
+		m := toScreen(t)
+		for range 4 {
+			if strings.HasPrefix(m.Selected().Name, c.name) {
+				break
+			}
+			tap(m, Buttons{Down: true})
+		}
+		sk := m.Skills.Jobs[0].Skills[m.place().Selected]
+		if sk.Name != c.name {
+			t.Fatalf("selected %s, want %s", sk.Name, c.name)
+		}
+		passive := sk.Kind == skills.Passive
+		// The cost is the screen's only line with MP, a cooldown or a passive
+		// note, so matching it exactly rules out a timer or a separator.
+		var got []string
+		for _, s := range screenTexts(t, m) {
+			if strings.Contains(s, "MP") || strings.Contains(s, "cooldown") || strings.HasPrefix(s, "Passive  ·") {
+				got = append(got, s)
+			}
+		}
+		if !slices.Equal(got, []string{c.screen}) {
+			t.Errorf("%s: screen cost %q, want %q", c.name, got, c.screen)
+		}
+		d := SkillDetail(m.Skills, 0, sk)
+		if d[1] != c.text {
+			t.Errorf("%s: text cost %q, want %q", c.name, d[1], c.text)
+		}
+		for _, l := range d {
+			if passive && (strings.Contains(l, " MP") || strings.Contains(l, "cooldown")) {
+				t.Errorf("%s: passive detail shows %q", c.name, l)
+			}
+		}
 	}
 }
