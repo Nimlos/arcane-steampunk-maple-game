@@ -7,6 +7,8 @@ description: Guide game music and sound direction, sonic palettes, adaptive audi
 
 Adapted from the [Claude Code Game Studios audio director](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/main/.claude/agents/audio-director.md).
 
+Start with the [Arcane Steampunk audio guidelines](../../../docs/audio/README.md) for reference recordings, scope and private listening reviews.
+
 1. Identify the intended emotion and player information for each scene or game state. Define a coherent palette for music, ambience, effects, and dialogue.
 2. Map gameplay events to sound cues. Specify layering, priority, transitions, and ducking where they matter.
 3. Give asset specs appropriate to the target, such as loop points, format, loudness, and memory or streaming budget.

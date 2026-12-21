@@ -2,7 +2,7 @@
 
 On 21 December 2026 the owner approved the 2:12 performance of *Keel & Fin*
 as the main theme for Arcane Steampunk. The reference is the centre mix
-of revision 3 on the [private review desk](../production/art-previews.md).
+of `main-theme.3` on the [private review desk](../production/art-previews.md).
 The [music guide](music-guide.md#main-theme) describes how to develop
 its two melodies and its brass and current sound.
 
@@ -14,8 +14,9 @@ Two horns, trumpet, tenor trombone and tuba play over a synthesised pulse,
 bass and sustained harmony. There is no percussion part.
 
 Treat any new mix, loop or regional arrangement as a separate version.
-The area music and the in-game playback system remain open. The browser's
-repeat control replays the whole performance, including the final release.
+See the [audio guidelines](README.md) for individual area decisions.
+The browser’s repeat control replays the whole performance, including
+the final release. In-game playback remains open.
 
 ## Identifying the performance
 
@@ -32,8 +33,8 @@ approximately −3.36 dBTP at fourfold oversampling.
 | brass.wav | `8e411f2195ae8a428d73cf31d807176b109f6917e65f44eed02bb4b5f3e053b3` |
 | current.wav | `b69eba8f89a8ae12c8d1bc2b135403d775d200595d1d8a5a0dc7a6d99e453b51` |
 
-The sound study preserves the editable score, recording manifest and
-renderer in `spikes/02-main-theme/keel-and-fin` at revision
+The local `first-sound-study` branch preserves the editable score,
+recording manifest and renderer in `spikes/02-main-theme/keel-and-fin` at revision
 `0c2e004f57887bf92a228c87a98c2ac975c73960`. That revision captures
 the inputs used for the export after the preview was made. Compare the
 hashes above when checking a rebuild. A change to the player alone can

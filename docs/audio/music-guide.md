@@ -1,6 +1,7 @@
 # Music for play
 
-**Main theme and musical direction approved · 21 December 2026**
+See the [audio guidelines](README.md) for review IDs, owner decisions and
+a brief for one cue.
 
 Start with a question about a moment in play. What comes into view as the
 train clears the arch? What will a player want to hear on their twentieth
@@ -26,8 +27,9 @@ players’ breaths so the tune can carry across the change of register.
 ringing notes. Listen for accents three, three and two sixteenths apart.
 The pulse can keep moving while the horn takes a breath. Start without
 percussion. In the approved mix the current carries the rhythm by itself.
-For more urgency, try moving the bass, tightening the spacing or opening
-the sound of the pulse before adding another part.
+For more urgency, try moving the bass, shortening the gaps between notes
+or brightening the pulse. If a sharp attack competes with the horn,
+soften the start of the synth note before turning up the brass.
 
 **Give each return a meaning.** Two phrases do most of the work. Use the
 timestamps below to find them in the recording. The notes are at concert
@@ -45,14 +47,52 @@ Test the connection with the actual instruments early. The plain piano
 comparison was useful for isolating melody, but it left out the interplay
 between brass and current that made the theme feel like this world.
 
-### A first city study
+## Area loops
 
-In [Founders’ Plaza](../art/targets/README.md#founders-plaza), try the
-city pickup at a walking pace. Let a second player answer across the
-fountain. Leave some stretches to the current alone. Check whether a
-traveller can browse the market, talk to a friend and cross the square
-again without hearing a fresh fanfare every time. This is a listening
-brief. Each area cue needs its own review.
+### Founders’ Plaza
+
+*Under the Canopies* brings the 0:31 city tune into
+[the square](../art/targets/README.md#founders-plaza). At 96 BPM the horn
+plays C–D inside bar one and shortens the high B. At 0:20 the trumpet calls
+B–D–B across the market. At 0:40 the brass steps away for four bars and
+the synth echoes the call at the fountain. The city tune returns over
+quicker figures at 1:00. Listen from 1:34 as D7 leads back to G.
+
+For another busy street, try giving a short local call to two different
+voices. Can a player recognise the place on arrival, then browse and talk
+without hearing a fresh fanfare on each pass?
+
+### Reedbank Trail
+
+*Where the Reeds Rise* opens with a tune for the
+[broad bank](../art/targets/README.md#reedbank-trail-atmosphere).
+The horn falls A–G–E, breathes and springs to B over a bass that keeps
+moving. The B natural gives D Dorian its lift. B♭ darkens the grotto
+and willow. The departure call D–A–E–F–E enters at 0:17 as a reply.
+
+At 0:34 the bass lengthens its steps. A glassy high voice flutters at
+0:51. At 1:25 the trumpet starts the bank tune an eighth note earlier.
+Listen from 1:54 for the horn leaving the last bar to the current and
+returning on the first. These changes suggest landmarks along either
+route. Keep the loop running through misses, monster pursuit and contact
+damage. Test the busiest passage under repeated hits.
+
+### Check the loop renders
+
+Both studies use 4/4 and stereo 16-bit PCM at 44.1 kHz. Sum `brass.wav`
+and `current.wav` at unity from frame zero and compare with the master.
+Carry room reflections across the join. These are measurements of the
+listening masters. Game levels and formats remain open.
+
+| Cue | Bars and tempo | Duration | End frame, exclusive | Integrated loudness | Approx. true peak |
+|---|---|---|---|---|---|
+| Plaza | 40 at 96 BPM | 1:40 | 4,410,000 | −20.24 LUFS | −7.67 dBTP |
+| Trail | 56 at 112 BPM | 2:00 | 5,292,000 | −20.32 LUFS | −6.67 dBTP |
+
+On the local `first-sound-study` branch at `fca1c34a4e402886395cc9eaeea5ae6196b4774e`,
+see `spikes/02-main-theme/caelbridge/` and `spikes/02-main-theme/reedbank/`.
+Each directory has rebuild steps and a `review-1.sha256` manifest for
+the master, both stems and the reviewed player.
 
 ## Walk the route
 
@@ -75,11 +115,10 @@ it might read as follows.
 1. **Sing the shape.** Write one short phrase and an answer. Mark the pickup,
    the note that carries the most weight and the place to breathe. Try moving
    the accent or delaying the answer before adding another instrument.
-2. **Compare like with like.** For a melody decision, give each composer the
-   same scene and a different emotional emphasis. Include the current tune.
-   Render all sketches on the same plain instrument, with similar length,
-   accompaniment density and perceived loudness. Preserve the individual
-   rhythms. Hide titles, authors and the intended emotions on the first pass.
+2. **Compare like with like.** To isolate a melody change, play the
+   previous and revised phrases on the same plain instrument at similar
+   loudness. Preserve the individual rhythms. Hide titles and intended
+   emotions on the first pass.
 3. **Listen away from the score.** After a break, ask which part a listener
    can hum or tap and what they pictured. Play the phrase in another
    register. Record whether they recognised its rhythm, its rise and fall
@@ -137,11 +176,13 @@ including initial silence. Listen to the smallest combination, then add
 each part and compare the sum with the reference mix. A melody that
 vanishes halfway through a held note may need a later exit.
 
-For example, eight bars of 6/8 at 80 dotted quarters per minute take
-12 seconds, or 529,200 sample frames at 44.1 kHz. Count two beats per bar.
-With a tempo change, read the boundaries from the rendered tempo map.
-Keep pickups and ringing tails outside the repeating span where needed.
-Listen across several wraps for a click, a missing beat or a doubled attack.
+Check the rendered frame count against the tempo map. For Reedbank,
+56 bars × 4 beats per bar ÷ 112 beats per minute gives two minutes.
+At 44.1 kHz that gives 120 × 44,100 = 5,292,000 sample frames.
+Listen across several wraps for a click, a missing beat or a doubled
+attack. Include pickups and ringing tails when testing the join.
+Check the master and the decoded audio for clipping. Compensate
+for encoder delay and start both parts on the same clock.
 
 ## Review a candidate
 
@@ -159,23 +200,13 @@ Listen across several wraps for a click, a missing beat or a doubled attack.
    mono and a quiet listening level. Compare the intended handheld and
    docked outputs when available. Record what you actually tested. A browser
    preview leaves in-game timing and hardware performance open.
-4. **Give one person each question.** A composer owns the tune, an arranger
-   the parts, an instrument specialist a performance and a mixer the balance.
-   Ask a fresh listener for timestamps before explaining the intended effect.
-   The audio director compares revisions and names the next decision.
 
-Keep the editable notes, tempo map, instrument sources, render instructions
-and revision together. For integration, supply a reference mix, sample rate,
-channels, measured loudness and peak with units, loop start and exclusive
-end in sample frames, legal transitions and any stem offsets. Record which
-assets stream, their measured memory cost and any untested target. Label a
-piece with a written ending as such.
-
-Publish listening candidates on the [private review desk](../production/art-previews.md).
-Use a self-contained player with play, pause, seek and replay. Check the
-published revision on a narrow screen. Share its link and one listening
-question privately. Record the device, route, timestamp, observation and
-open questions alongside the revision.
+For integration, supply a reference mix, tempo map, sample rate, channels,
+measured loudness and peak with units, loop start and exclusive end in
+sample frames, legal transitions and any stem offsets. Record which
+assets stream, their measured memory cost and any untested target. Label
+a piece with a written ending as such. Follow the [private listening
+workflow](README.md#check-and-share) for owner review.
 
 ## Further reading
 

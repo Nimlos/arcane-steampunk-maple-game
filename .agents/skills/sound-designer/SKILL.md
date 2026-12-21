@@ -7,6 +7,8 @@ description: Specify game sound effects, event triggers, variations and mix prio
 
 Adapted from the [Claude Code Game Studios Sound Designer](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/sound-designer.md).
 
+Start with the [Arcane Steampunk audio guidelines](../../../docs/audio/README.md) for reference recordings, scope and private listening reviews.
+
 1. Map each cue to a player action or state change. Define starts, stops and interruption behavior.
 2. Specify duration, variation, spatial falloff, relative level and voice limits. Protect critical cues from masking.
 3. Test rapid repetition and crowded encounters. Identify essential information that needs a visual equivalent.
