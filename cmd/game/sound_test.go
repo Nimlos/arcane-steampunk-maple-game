@@ -40,6 +40,11 @@ func TestVariationsExhaustSetWithoutRepeats(t *testing.T) {
 	}
 }
 
+const (
+	bootPeakLimit    = 0.4
+	contactPeakLimit = 0.2
+)
+
 func TestMovementSamples(t *testing.T) {
 	files, err := movementFiles.ReadDir("sounds")
 	if err != nil {
@@ -66,7 +71,9 @@ func TestMovementSamples(t *testing.T) {
 		if s.SampleRate() != sampleRate || len(pcm) == 0 || len(pcm) > sampleRate*8*3/10 || seen[string(pcm)] {
 			t.Fatalf("%s: wrong rate, length or duplicated audio", path)
 		}
+		limit := bootPeakLimit
 		if strings.HasPrefix(file.Name(), "grass") || strings.HasPrefix(file.Name(), "pipe") {
+			limit = contactPeakLimit
 			if len(pcm) > sampleRate*8/8 {
 				t.Fatalf("%s: contact layer exceeds 125 ms", path)
 			}
@@ -80,7 +87,7 @@ func TestMovementSamples(t *testing.T) {
 				t.Fatalf("%s: nonzero edge", path)
 			}
 		}
-		if !(peak > 0.1 && peak < 0.4) {
+		if !(peak > 0.1 && peak < limit) {
 			t.Fatalf("%s: peak %v outside movement mix", path, peak)
 		}
 	}
@@ -140,7 +147,7 @@ func TestSurfaceMix(t *testing.T) {
 		}
 		for _, surface := range []footing{grass, brassPipe} {
 			boot, layer := surface.mix(cue)
-			if boot <= 0 || boot >= 1 || layer <= 0 || boot*0.4+layer*0.16 >= 1 {
+			if boot <= 0 || boot >= 1 || layer <= 0 || boot*bootPeakLimit+layer*contactPeakLimit >= 1 {
 				t.Errorf("unexpected mix on %s for %v: boot %v contact %v", surface, cue, boot, layer)
 			}
 		}

@@ -34,8 +34,8 @@ if __name__ == "__main__":
     for i in range(6):
         render(f"walk{i}", step(False, i), -16)
         render(f"run{i}", step(True, i), -13)
-        render(f"grass{i}", grass(i), -16)
-        render(f"pipe{i}", pipe(i), -17)
+        render(f"grass{i}", grass(i), -14)
+        render(f"pipe{i}", pipe(i), -14)
     for i in range(4):
         render(f"jump{i}", jump(i), -12)
         render(f"land{i}", land(False, i), -11)

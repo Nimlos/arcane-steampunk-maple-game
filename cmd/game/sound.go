@@ -160,9 +160,9 @@ func (v *variations) next(rng *rand.Rand) *audio.Player {
 func (f footing) mix(cue travellerview.Cue) (boot, contact float64) {
 	switch f {
 	case grass:
-		boot = 0.55
+		boot = 0.30
 	case brassPipe:
-		boot = 0.85
+		boot = 0.45
 	default:
 		return 1, 0
 	}

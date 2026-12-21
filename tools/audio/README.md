@@ -47,8 +47,8 @@ surface tail. The volume sliders apply to both layers.
 
 | Support | Boot gain | Added sound | Takes | Length | Peak before gains |
 | --- | ---: | --- | ---: | ---: | ---: |
-| Pipe bridge | 85% | Hollow brass resonance | 6 | 120 ms | −17 dBFS |
-| Spring bank | 55% | Turf compression and brushing blades | 6 | 122 ms | −16 dBFS |
+| Pipe bridge | 45% | Hollow brass knock and short ring | 6 | 125 ms | −14 dBFS |
+| Spring bank | 30% | Delayed brush of grass blades | 6 | 125 ms | −14 dBFS |
 
 Scale the added sound to 60% for walking, 90% for running, 80% for
 takeoff, 100% for landing and 120% for a hard landing. The last bridge
@@ -60,15 +60,20 @@ the ground just left. Landing uses the new support. The mapping in
 ### Listening review
 
 The owner preferred the shorter jump in `traveller-movement-sounds.2`
-and asked for different ground sounds beyond the first area. The four
-passes in `glasswater-underfoot.1` use the same commands in copies of the
+and asked for different ground sounds beyond the first area. The owner
+could not reliably distinguish the surfaces in `glasswater-underfoot.1`.
+Revision 2 reduces the shared sole impact and gives the pipe a clearer
+ring and the grass a later swish. The yard recording is unchanged.
+
+Start with the three shuffled clips in `glasswater-underfoot.2`, then
+reveal the surfaces. The labelled mix uses the same commands in copies of the
 expedition with monsters removed and the spawn moved. At 0, 2.15 and
 4.30 seconds compare the yard, brass and grass. At 6.45 seconds listen
 for the switch from brass at takeoff to grass at impact. The lower bank
 triggers the harder landing. Check whether the change reads with the screen
-hidden. The captured mix peaks at −12.0 dBFS with the default sliders.
+hidden. The captured mix peaks at −13.8 dBFS with the default sliders.
 A mono level check against the crowded combat study in `glasswater-sound.1`
-peaked at −2.4 dBFS. Physical handheld listening remains open.
+peaked at −2.3 dBFS. Physical handheld listening remains open.
 
 ## Rebuild
 
@@ -76,4 +81,4 @@ Run `python3 tools/audio/render.py` from the repository root. The generators
 use seeded noise and damped oscillators from the Python standard library.
 All sounds are original. No third-party recordings or audio tools are needed.
 Commit the WAVs in `cmd/game/sounds` with their sources. The game embeds
-about 516 KiB of 48 kHz mono 16-bit PCM and decodes to stereo on playback.
+about 520 KiB of 48 kHz mono 16-bit PCM and decodes to stereo on playback.
