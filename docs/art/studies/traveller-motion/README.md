@@ -1,15 +1,15 @@
 # Traveller movement study
 
-**Owner decision · 19 December 2026.** Use **D · Relaxed** for the
-Traveller's run. The owner selected D after comparing it with E in
-revision 3 at `68fbdf9`. The accepted keys are `RelaxedRun`, cells 61–72
-(one-based) in [the motion strip](motion.png). Keep the original jump,
-landing, combat and movement rules. The other versions remain comparisons.
-
-**F · Smooth is under review.** It fills in the drawings between the twelve
-Relaxed keys. D plays the previous live set, including the
+**Owner decision · 21 December 2026.** Use **F · Smooth** for the illustrated
+Traveller in every room. The owner approved revision 2 at `f20da28`.
+F fills in the drawings between the twelve Relaxed keys.
+D plays the previous live set, including the
 [20 December transitions and combat](../../motion/). Both follow the same input,
 movement rules, hit timing and camera.
+
+**Previous decision · 19 December 2026.** The owner selected **D · Relaxed**
+after comparing it with E in revision 3 at `68fbdf9`. The accepted keys are
+`RelaxedRun`, cells 61–72 (one-based) in [the motion strip](motion.png).
 
 Run `make motion` from this checkout, or start a local game build with
 `ARCANE_MOTION=1`. The study opens on F in room 2. Tap **M** or the **right face
@@ -40,7 +40,7 @@ draws the same player at the same feet with the same camera. A, B, C and E
 use the original atlas for idle, slow walking and combat.
 
 Regular play starts in the grey box view. Run `ARCANE_TRAVELLER=1 make game`
-to start with the illustrated Traveller. This branch uses F in every room.
+to start with the illustrated Traveller.
 Only room 2 in the study allows switching.
 
 ## Controller review
