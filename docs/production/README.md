@@ -1,17 +1,49 @@
-# From studio brief to playable hunting ground
+# Studio production
 
-Start with `$creative-director create a hunting ground`. Keep the conversation
-and its open questions off the project board. Save the handoff in
-`docs/production/<slug>/brief.md`. A lead can resume from that path in a fresh
-session. Link existing decisions and approved references. Use the existing
-game and art direction workflows for changes to system documents or the art lock.
+## Design a new area
 
-## Art Studio
+Start every town, hunting ground, interior or other playable location with
+`$creative-director`. Save the concept in `docs/production/<slug>/brief.md`.
+Keep design conversations and open questions off the project board. Link
+approved references and use the existing game and art direction workflows
+for changes to system documents or the art lock.
+
+As soon as the player’s purpose and rough route are clear, the Creative
+Director brings in `$audio-director`. Share the brief, neighbouring areas,
+landmarks and likely player actions while the concept can still change.
+Include the Audio Director’s proposal in the concept review with the owner.
+Record open choices separately from approved decisions.
+
+The Audio Director writes an **Audio** section in the same brief using the
+[audio guidelines](../audio/README.md). Walk the route in both directions.
+
+- **Arrival and departure.** What identifies the place? Describe how music
+  and ambience carry over, change or fall silent at each boundary.
+- **Landmarks and actions.** Name the sources players hear and the events
+  that trigger effects. Which signals must cut through the busiest mix?
+- **Return visits.** What repeats, varies or stays quiet? Identify sounds to
+  reuse and any new cues needed. Give the team a listening check for a repeat visit.
+
+For example, can a player hear the ferry latch over a crowded town quay?
+On a hunting ground, can they tell a landed blow from taking damage while
+the reeds rustle and the music loops?
+
+Revisit the affected sounds with the Audio Director when routes, encounters
+or interactions change. When the owner commissions new sounds, use
+[one brief per cue or effect](../audio/README.md#brief-one-cue) and a fresh
+session for each. Keep listening reviews private.
+
+## Hunting ground production
+
+For `$creative-director create a hunting ground`, start with the area brief
+above. The following steps cover commissioning and building the ground.
+
+### Art Studio
 
 Use [Art Studio](art-studio.md) for visual work. One human-owned delivery
 blocks its programming consumers until the accepted sources reach main.
 
-## Studio brief
+### Studio brief
 
 | Lead | What the next person needs |
 | --- | --- |
@@ -19,6 +51,7 @@ blocks its programming consumers until the accepted sources reach main.
 | Game Designer | Encounter loop, contact and attack rules, damage, HP, rewards, respawn and playtest expectations |
 | Level Designer | Scaled map, traversal limits, camera stops, patrol bounds, spawn points, safe areas and exits |
 | Art Director | Registered references, anchors, animation clips, placement and the [art inventory](../art/plans/README.md) |
+| Audio Director | Music and ambience along the route, sound effects and their triggers, mix priorities and listening checks |
 | Technical Director | Existing systems to reuse, new code or data, dependencies, verification and integration order |
 | Producer | Current milestone, tracking epic, linked assignments, outstanding decisions and evidence |
 
@@ -26,9 +59,9 @@ The owner decides when to commission the ground. At that point the Producer
 reuses or creates one tracking issue with the owner's authorization. Keep it
 outside the factory queue, without an implementer label. Reuse an existing
 parent if the ground is already tracked. Do not move an epic to Ready.
-Work on art and gameplay can proceed independently as their inputs settle.
+Work on art, audio and gameplay can proceed independently as their inputs settle.
 
-## Prepare the batches
+### Prepare the batches
 
 1. The Art Director runs `factory/bin/art-plan` with the commissioned epic.
    Review the generated artist and compositor proposals together. Put
@@ -61,7 +94,7 @@ Work on art and gameplay can proceed independently as their inputs settle.
    example data, studio holds, manual checks or an existing issue again.
    Filing and moving to Ready are separate owner decisions.
 
-## Track and accept
+### Track and accept
 
 Use `$producer ground <slug>` during a briefing. Refresh from the current plan,
 art inventory and live children. Maintain the checklist above the coder previews

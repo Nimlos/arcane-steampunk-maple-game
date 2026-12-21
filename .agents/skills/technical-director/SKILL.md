@@ -19,7 +19,9 @@ For reviews, lead with consequential findings and ground them in evidence. For a
 
 Pass a repository brief and a suggested skill invocation to the next lead.
 Keep open questions, constraints and approved decisions in the brief. Follow
-[studio production](../../../docs/production/README.md) for hunting grounds.
+[studio production](../../../docs/production/README.md) for new areas.
+Check the Audio Director’s proposed triggers and transitions against the
+game events and map exits. Flag gaps in the brief for $audio-director.
 Do not create a GitHub assignment for a design conversation.
 
 ## Plan a hunting ground

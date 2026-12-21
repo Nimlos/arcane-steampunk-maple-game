@@ -39,7 +39,8 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
                 artDirection = container "Art director" "Owns the art lock with the owner: style guide, palette, skeleton, golden set, and concept sheets. Prepares the artist and compositor batch with factory/bin/art-plan." "Skills: art-director, art-direction" "Skill"
                 artSkills = container "Art skills" "sprite, character-design, background-generator, and foreground-generator. Draw art with pixelaite's render and critique loop." "Skills" "Skill"
                 fileCard = container "File card" "Writes an issue with a summary, a design link, and acceptance criteria, then adds it to Backlog as the owner. One implementer per card." "Skill: file-card" "Skill"
-                creative = container "Creative Director" "Develops the hunting ground concept, landmarks and creature sheets with the owner." "Skill: creative-director" "Skill"
+                creative = container "Creative Director" "Develops each new area concept with the owner and brings in the Audio Director." "Skill: creative-director" "Skill"
+                audioDirector = container "Audio Director" "Plans music, ambience, sound effects and transitions along the player's route." "Skill: audio-director" "Skill"
                 gameplay = container "Game Designer" "Defines encounters, combat rules, rewards and playtest expectations." "Skill: game-designer" "Skill"
                 layout = container "Level Designer" "Defines traversal, geometry, camera stops, patrol bounds, spawns and exits." "Skill: level-designer" "Skill"
                 technical = container "Technical Director" "Checks existing systems, splits executable coder work and previews dependencies with factory/bin/ground-plan. Holds open questions and unapproved integration." "Skill: technical-director" "Skill"
@@ -114,6 +115,8 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         artSkills -> assets "Writes"
         artSkills -> artRunner "Renders and lints with"
         creative -> brief "Saves the concept and references"
+        creative -> audioDirector "Shares the area concept and rough route"
+        audioDirector -> brief "Proposes sound direction, triggers and listening checks"
         gameplay -> brief "Records mechanics and open questions"
         layout -> brief "Records the route and placements"
         artDirection -> brief "Plans assets and assembly"
@@ -217,6 +220,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
 
                 deploymentNode "Owner's sessions" "" "Claude Code or Codex" {
                     containerInstance creative
+                    containerInstance audioDirector
                     containerInstance gameplay
                     containerInstance layout
                     containerInstance technical
@@ -277,7 +281,7 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         }
 
         container studio "Direction" "Studio sessions share decisions through briefs. Directors submit approved implementation work." {
-            include owner creative gameplay layout technical producer brief gameDirection artDirection fileCard designDocs artLock githubRepo projectBoard
+            include owner creative audioDirector gameplay layout technical producer brief gameDirection artDirection fileCard designDocs artLock githubRepo projectBoard
             autoLayout lr
         }
 
@@ -289,6 +293,8 @@ workspace "Arcane Steampunk studio" "How one owner and a team of AI agents desig
         dynamic studio "GroundPlanning" "1. Studio decisions stay in the brief. Commissioning creates or reuses one tracking epic, which never goes to Ready." {
             owner -> creative "Agree on the player experience, habitat and creatures"
             creative -> brief "Save the concept, approved references and open questions"
+            creative -> audioDirector "Share the route, landmarks and expected actions"
+            audioDirector -> brief "Propose music, ambience, effects and listening checks for concept review"
             owner -> producer "Commit the ground to production"
             producer -> githubRepo "Create or reuse one tracking epic with authorization"
             {

@@ -14,6 +14,14 @@ Start with the [Arcane Steampunk audio guidelines](../../../docs/audio/README.md
 3. Give asset specs appropriate to the target, such as loop points, format, loudness, and memory or streaming budget.
 4. Review in the game mix. Check whether critical cues remain audible during dense moments and whether transitions read as intended.
 
+## Design a new area
+
+Work with $creative-director from the first concept for any area, including
+towns and hunting grounds. Write the [Audio section](../../../docs/production/README.md#design-a-new-area)
+of the shared brief. Check transitions with $level-designer and effect
+triggers with $game-designer. Return proposals and open questions for
+owner review. Give each commissioned cue or effect its own session.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

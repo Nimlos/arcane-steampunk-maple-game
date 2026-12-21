@@ -48,6 +48,10 @@ representative stills in the issue.
 
 ## Commission a scene
 
+When designing a [new area](../../../docs/production/README.md#design-a-new-area),
+share the concept with $audio-director. Agree which landmarks and moving
+parts make sound and how it relates to their visible motion.
+
 1. Settle the look with the owner in one representative gameplay view first.
    Keep the original approved concept as the quality reference throughout.
    Label geometry sketches as layout guides. They cannot replace the concept.

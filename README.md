@@ -10,14 +10,16 @@ request per card. The owner plays the result and decides what to change.
 
 ## Where to start
 
-Use these prompts in Codex. For a new hunting ground, start with the Creative
-Director. For an existing project, start with the Producer.
+Use these prompts in Codex. Start every new area with the Creative Director
+and bring in the Audio Director while shaping the concept. For an existing
+project, start with the Producer.
 
 | What you want to do | Prompt |
 | --- | --- |
 | See what needs your attention today | `$producer briefing` |
 | Choose the next design question | `$producer design` |
 | Explore a location | `$creative-director Let's design a hunting ground beyond Glasswater.` |
+| Plan how a place sounds | `$audio-director Walk through the route in docs/production/<slug>/brief.md and propose what players hear.` |
 | Make a music cue or sound effect | `$audio-director` or `$sound-designer` with the [audio guidelines](docs/audio/README.md) |
 | Decide a rule that affects the whole game | `$game-direction` |
 | Review progress on one ground | `$producer ground <slug>` |
@@ -43,6 +45,11 @@ the approved references, constraints and open questions in
 `docs/production/<slug>/brief.md`. Replace `<slug>` with a short name such as
 `canal-steps`. Keep open questions in the brief.
 
+The Creative Director shares the [area brief](docs/production/README.md#design-a-new-area)
+with `$audio-director` as soon as the rough route is clear. Agree on the
+sounds that identify the place and the signals players need to hear, even
+on a busy return visit.
+
 Check the [game vision](docs/vision.md), [studio decisions](docs/studio-direction.md)
 and [system designs](docs/design/README.md). Use `$game-direction` for changes
 to game systems and the [art direction workflow](.claude/skills/art-direction/SKILL.md)
@@ -60,9 +67,10 @@ briefings and updates it with your authorization.
 | `$game-designer` | Encounters, attacks, damage, rewards and respawns | Gameplay rules and observable outcomes |
 | `$level-designer` | Routes, jumps, exits, spawns and patrols | Scaled layout and camera stops |
 | `$art-director` | Scale, lighting, animation and shared attachment points | [Asset inventory and assembly plan](docs/art/plans/README.md) |
+| `$audio-director` | Music, ambience, sound effects and transitions along the route | Audio section of the brief, cue triggers and listening checks |
 | `$technical-director plan <slug>` | Existing systems to reuse, new code, dependencies and tests | [Implementation plan](docs/production/README.md) and proposed coder cards |
 
-Art, gameplay and level design can proceed in parallel. The Technical Director
+Art, audio, gameplay and level design can proceed in parallel. The Technical Director
 checks that the plans agree. For example, the monster's feet should meet the
 platform, its patrol should stay on it, and its visible hit reaction should
 match a confirmed hit in the simulation.

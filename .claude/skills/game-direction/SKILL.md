@@ -68,6 +68,12 @@ act on a failure without asking. A coder card builds the checker; you don't writ
 it should feel. Each idea is a proposal to bring to the owner when its item comes up, never
 a decision.
 
+## New areas
+
+For towns, hunting grounds and any other new location, involve the Audio
+Director during concept design. Record sound direction in the
+[shared area brief](../../../docs/production/README.md#design-a-new-area).
+
 ## File design cards
 
 For hunting grounds, pass approved rules to the Technical Director through

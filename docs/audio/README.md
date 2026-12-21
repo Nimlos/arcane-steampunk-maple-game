@@ -11,6 +11,14 @@ sounds, flag it and propose the split before starting. Use separate cards
 for independent factory assignments. A lead can review them together.
 See [the project instructions](../../AGENTS.md).
 
+## Design the sound of an area
+
+Join the Creative Director during concept design for every new area. Use
+the [shared area brief](../production/README.md#design-a-new-area) to plan
+music, ambience and sound effects together. Reuse and deliberate silence
+are valid choices. Once the owner commissions a sound, take its moment in
+the route and its listening check into [one cue brief](#brief-one-cue).
+
 ## Choose a reference
 
 Search the [private review desk](../production/art-previews.md) by title

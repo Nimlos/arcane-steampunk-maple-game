@@ -19,11 +19,18 @@ Use local workflows for specialist areas. In Arcane Steampunk, use $game-directi
 ## Hand off to a department lead
 
 Pass a repository brief and a suggested skill invocation to the next lead.
-Keep open questions, constraints and approved decisions in the brief. Follow
-[studio production](../../../docs/production/README.md) for hunting grounds.
+Keep open questions, constraints and approved decisions in the brief.
 Do not create a GitHub assignment for a design conversation.
 
-## Create a hunting ground
+## Design a new area
+
+For every town, hunting ground or other location, start a
+[shared area brief](../../../docs/production/README.md#design-a-new-area).
+Bring in $audio-director as soon as the player’s purpose and rough route
+are clear. Include their proposal for music, ambience and sound effects
+in the concept you review with the owner. Revisit it when the route changes.
+
+### Create a hunting ground
 
 Lead one conversation from the location concept through creature selection
 and individual monster sheets. Agree on the gameplay view with the owner
