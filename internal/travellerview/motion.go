@@ -20,6 +20,7 @@ const (
 	Current Study = iota
 	Agile
 	Expressive
+	Spring
 	Smooth
 	Relaxed
 	Compact
@@ -27,7 +28,7 @@ const (
 )
 
 func (s Study) String() string {
-	return [...]string{"A  ORIGINAL", "B  AGILE", "C  EXPRESSIVE", "F  SMOOTH", "D  RELAXED", "E  COMPACT"}[s]
+	return [...]string{"A  ORIGINAL", "B  AGILE", "C  EXPRESSIVE", "G  SPRING", "F  SMOOTH", "D  RELAXED", "E  COMPACT"}[s]
 }
 
 // Each of B and C in the Lua source has twelve running keys, four changes of
@@ -48,14 +49,18 @@ const (
 	studyCols    = 24
 )
 
-// Pack the two long source strips into one texture at load time.
+// Pack the long source strips into one texture at load time.
 func StudySheet() (image.Image, error) {
-	const rows = (studyCells + smoothCells + studyCols - 1) / studyCols
+	const rows = (springRun + springCells + studyCols - 1) / studyCols
 	grid := image.NewNRGBA(image.Rect(0, 0, studyCols*travellerframes.CellW, rows*travellerframes.CellH))
 	for _, strip := range []struct {
 		name         string
 		first, count int
-	}{{"motion", 0, studyCells}, {"smooth", studyCells, smoothCells}} {
+	}{
+		{"motion", 0, studyCells},
+		{"smooth", studyCells, smoothCells},
+		{"spring", springRun, springCells},
+	} {
 		data, err := art.FS.ReadFile("studies/traveller-motion/" + strip.name + ".png")
 		if err != nil {
 			return nil, err
@@ -136,8 +141,8 @@ func (m *motion) observe(a *Anim, moved int, wasGround bool, vy, speed int) {
 
 // StudyCell returns a cell in the packed grid or false for the shared drawings.
 func (a *Anim) StudyCell(s Study) (int, bool) {
-	if s == Smooth {
-		return a.smoothCell()
+	if s == Smooth || s == Spring {
+		return a.smoothCell(s)
 	}
 	m := &a.motion
 	if s == Current || a.react != ReactNone || a.state == Walk {
