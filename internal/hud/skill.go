@@ -84,8 +84,18 @@ func skillPrompt(w *sim.World) *Prompt {
 		}
 		return layoutPrompt(SkillPromptX, ChoosePromptLabel, ChooseButtonLabel, ChooseKeyLabel, "", true)
 	}
-	return layoutPrompt(SkillPromptX, strings.ToUpper(sk.String()), SkillButtonLabel, SkillKeyLabel, SkillStatus(w), w.SkillReady())
+	button, key := SkillButtonLabel, SkillKeyLabel
+	if slot := w.ChordSkillSlot(); slot >= 0 {
+		// The real assignment replaces the fixed top-face label; the
+		// keyboard's L stays. The compact forms keep the status in the strip.
+		button, key = ChordLabel(slot), "L"
+	}
+	return layoutPrompt(SkillPromptX, strings.ToUpper(sk.String()), button, key, SkillStatus(w), w.SkillReady())
 }
+
+// ChordLabel is a chord slot's name without spaces, such as "ZL+X", for the
+// strip's button box.
+func ChordLabel(slot int) string { return strings.ReplaceAll(sim.ChordName(slot), " ", "") }
 
 // SkillStatus says when the learned skill is available: ReadyStatus when a
 // press on the next tick starts it, "NEED n MP" when the player can't pay its

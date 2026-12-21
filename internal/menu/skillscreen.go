@@ -97,7 +97,7 @@ func (m *Menu) stepScreen(b, prev Buttons, dir int) {
 			m.Modal = &Modal{Title: sk.Name, Kind: ModalSpend, Skill: sk.ID, Options: []string{OptionCancelSpend, OptionConfirm2}, Return: m.FocusNow(), Pick: -1}
 		}
 	case edge(settings.X):
-		if skillscreen.CanBind(m.Skills, sk) {
+		if skillscreen.CanBind(m.Skills, sk) && m.bindLock() == "" {
 			m.Modal = &Modal{Title: sk.Name, Kind: ModalBind, Skill: sk.ID, Selected: max(0, m.Skills.SlotOf(sk.ID)), Options: skills.SlotNames, Return: m.FocusNow(), Pick: -1}
 		}
 	case edge(settings.Y):
@@ -135,7 +135,7 @@ func (m *Menu) stepScreenModal(b, prev Buttons, dir int, clearSlot bool) {
 	case pressed(b.Confirm, prev.Confirm):
 		switch {
 		case d.Kind == ModalBind:
-			_ = m.Skills.Bind(d.Skill, d.Selected)
+			_ = m.bind(d.Skill, d.Selected)
 		case d.Options[d.Selected] == OptionConfirm2:
 			_ = m.spend(d.Skill)
 		}
@@ -146,7 +146,7 @@ func (m *Menu) stepScreenModal(b, prev Buttons, dir int, clearSlot bool) {
 			d.Selected = max(0, min(d.Selected+move, 1))
 		}
 	case clearSlot:
-		_ = m.Skills.Clear(d.Selected)
+		_ = m.clearSlot(d.Selected)
 		m.refreshSkills()
 	default:
 		n, rows := len(m.Skills.Slots), skillscreen.BindRows
@@ -172,7 +172,7 @@ func (m *Menu) SkillsOps() ([]charscreen.Op, error) {
 	g := profile.Glyph
 	v := skillscreen.View{
 		Skills: m.Skills, Job: m.Category(), Skill: m.place().Selected, Scroll: m.jobScroll,
-		Name: heroName, Level: m.levelLabel(), Ticks: m.preview.ticks, Paused: m.preview.paused, Tabs: TabNames,
+		Lock: m.bindLock(), Name: heroName, Level: m.levelLabel(), Ticks: m.preview.ticks, Paused: m.preview.paused, Tabs: TabNames,
 		Prompts: skillscreen.Prompts{
 			A: g[settings.A], B: g[settings.B], X: g[settings.X], Y: g[settings.Y], L: g[settings.L], R: g[settings.R],
 			ZL: zlGlyph(profile), ZR: g[settings.ZR],

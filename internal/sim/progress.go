@@ -28,6 +28,10 @@ type Progress struct {
 	// Skill is the job skill the player learned with a skill point, or
 	// NoSkill. A player learns one skill at most on an expedition.
 	Skill Skill
+	// Chord is the chord slot the learned skill is bound to, plus one, or 0
+	// while it is unbound. A fall keeps it; a restart clears it with the
+	// rest of the progress.
+	Chord int
 }
 
 // ProgressBody is how the player levels up, made from the tuning data.

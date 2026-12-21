@@ -14,7 +14,7 @@ import (
 func route(g *menu.Gate, s licpad.Sample) (sim.Command, bool) {
 	var c sim.Command
 	var b menu.Buttons
-	applyPad(s, &c, &b, g.Menu.SettingsActive())
+	padApply(s, &c, &b, g.Menu.SettingsActive())
 	return g.Route(c, b)
 }
 
@@ -54,7 +54,7 @@ func TestPadMenuOpenConfirmCancelDoesNotLeakIntoGameplay(t *testing.T) {
 func TestPadAddsToOtherDevicesWithoutDuplicates(t *testing.T) {
 	c := sim.Command{Move: -1, Jump: true}
 	var b menu.Buttons
-	applyPad(licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom}, &c, &b, false)
+	padApply(licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom}, &c, &b, false)
 	if c.Move != -1 || !c.Jump || !b.Confirm || !b.Right {
 		t.Fatalf("pad should not override an existing move: %+v %+v", c, b)
 	}

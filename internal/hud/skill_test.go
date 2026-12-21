@@ -245,3 +245,41 @@ func TestSweepFeedbackMarksEachTarget(t *testing.T) {
 		t.Errorf("bars %v, want only the survivor's", f.Monsters)
 	}
 }
+
+// TestSkillSlotShowsTheRealChordAssignment binds each starter to each of the
+// nine chords: the strip shows that chord instead of the fixed Y label, keeps
+// keyboard L, follows a reassignment, and every part stays inside the strip
+// with the longest status.
+func TestSkillSlotShowsTheRealChordAssignment(t *testing.T) {
+	for _, sk := range sim.Skills {
+		for slot := range sim.ChordSlots {
+			w := wideWorld(t)
+			level1(w)
+			if err := w.Learn(sk); err != nil {
+				t.Fatal(err)
+			}
+			if p := Build(w).Skill; p.Button != SkillButtonLabel || p.Key != SkillKeyLabel {
+				t.Fatalf("unbound: %+v, want the fixed label", p)
+			}
+			if err := w.Bind(sk, slot); err != nil {
+				t.Fatal(err)
+			}
+			for _, mp := range []int{w.Body.MaxMP, 0} {
+				w.Player.MP = mp
+				p := Build(w).Skill
+				want := strings.ReplaceAll(sim.ChordName(slot), " ", "")
+				if p.Button != want || p.Key != "L" {
+					t.Fatalf("%v slot %d: button %q key %q, want %q and L", sk, slot, p.Button, p.Key, want)
+				}
+				for name, r := range p.Rects() {
+					if !r.In(Strip) {
+						t.Errorf("%v slot %d MP %d: %s %v leaves the strip", sk, slot, mp, name, r)
+					}
+				}
+				if p.ButtonBox.Dx() < len(p.Button)*GlyphW {
+					t.Errorf("button box %v too small for %q", p.ButtonBox, p.Button)
+				}
+			}
+		}
+	}
+}

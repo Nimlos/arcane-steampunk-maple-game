@@ -14,6 +14,7 @@
 package replay
 
 import (
+	"arcanesteampunk/internal/chord"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -82,6 +83,7 @@ func Parse(b []byte) (Script, error) {
 	}
 	s := Script{Card: sc.Card, Criterion: sc.Criterion, Snapshots: map[string]int{}}
 	held := map[string]bool{}
+	var guard chord.Guard
 	removeFresh := false
 	var stickX float64
 	for i, raw := range sc.Steps {
@@ -97,7 +99,7 @@ func Parse(b []byte) (Script, error) {
 				return Script{}, fmt.Errorf("step %d: advance %d, want at least 1", i+1, *st.Advance)
 			}
 			for range *st.Advance {
-				s.Commands = append(s.Commands, command(held, stickX, removeFresh))
+				s.Commands = append(s.Commands, command(held, stickX, removeFresh, &guard))
 				removeFresh = false
 			}
 		case st.Press != nil:
@@ -139,17 +141,28 @@ func normalize(in string) string {
 
 // command builds one tick's command from the held inputs, as cmd/game does:
 // a tilted stick wins over the arrow keys.
-func command(held map[string]bool, stickX float64, removeFresh bool) sim.Command {
+func command(held map[string]bool, stickX float64, removeFresh bool, guard *chord.Guard) sim.Command {
 	c := sim.Command{
 		Jump:          held["key:space"] || held["gamepad:A"],
-		Attack:        held["key:j"] || held["gamepad:X"],
-		Skill:         held["key:l"] || held["gamepad:Y"],
+		Attack:        held["key:j"],
+		Skill:         held["key:l"],
 		Menu:          held["key:enter"] || held["gamepad:Start"],
 		Confirm:       held["key:enter"] || held["gamepad:A"],
-		Cancel:        held["key:escape"] || held["gamepad:B"],
+		Cancel:        held["key:escape"],
 		Restart:       held["key:r"] || held["gamepad:Start"],
 		RemoveNearest: removeFresh,
 	}
+	// The gamepad's face buttons and ZL and ZR go through the chord guard, as
+	// cmd/game sends them: X swings, Y uses the skill and B cancels, unless
+	// ZL or ZR is in play.
+	var raw chord.Raw
+	raw.ZL, raw.ZR = held["gamepad:LT"], held["gamepad:RT"]
+	raw.Face[chord.Left], raw.Face[chord.Top], raw.Face[chord.Right] = held["gamepad:X"], held["gamepad:Y"], held["gamepad:B"]
+	o := guard.Step(raw)
+	c.Attack = c.Attack || o.Plain[chord.Left]
+	c.Skill = c.Skill || o.Plain[chord.Top]
+	c.Cancel = c.Cancel || o.Plain[chord.Right]
+	c.ZL, c.ZR, c.Face = o.ZL, o.ZR, sim.Face(o.Chord)
 	switch {
 	case stickX <= -stickDeadZone:
 		c.Move = -1

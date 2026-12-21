@@ -97,6 +97,9 @@ func liveSkills(w *sim.World) *skills.State {
 	if learned := w.Progress.Skill; learned != sim.NoSkill {
 		s.Learned = idOf(learned)
 		s.Ranks[s.Learned] = 1
+		if slot := w.ChordSkillSlot(); slot >= 0 {
+			s.Slots[slot] = s.Learned
+		}
 	}
 	return s
 }
@@ -148,4 +151,56 @@ func (m *Menu) levelLabel() string {
 		return fmt.Sprintf("Lv. %d", m.liveKey.Progress.Level)
 	}
 	return heroLevel
+}
+
+// bind binds the learned skill id to slot. On the expedition the world
+// decides, and refuses while a swing, a hit's recovery or a pursuit locks the
+// binding; on the sample the skills state does.
+func (m *Menu) bind(id string, slot int) error {
+	if !m.liveOn {
+		return m.Skills.Bind(id, slot)
+	}
+	if _, err := m.Skills.PreviewBind(id, slot); err != nil {
+		return err
+	}
+	sk, ok := skillOf(id)
+	w := m.world()
+	if !ok || w == nil {
+		return skills.ErrNoSkill
+	}
+	if err := w.Bind(sk, slot); err != nil {
+		return err
+	}
+	m.syncLive()
+	return nil
+}
+
+// bindLock says why the expedition's binding can't change now, or "".
+func (m *Menu) bindLock() string {
+	if !m.liveOn {
+		return ""
+	}
+	if w := m.world(); w != nil {
+		if err := w.BindLocked(); err != nil {
+			return err.Error()
+		}
+	}
+	return ""
+}
+
+// clearSlot empties a slot. On the expedition it unbinds the learned skill
+// when it holds that slot, which leaves the top face button and L.
+func (m *Menu) clearSlot(slot int) error {
+	if !m.liveOn {
+		return m.Skills.Clear(slot)
+	}
+	w := m.world()
+	if w == nil || slot < 0 || slot >= len(m.Skills.Slots) || m.Skills.Slots[slot] == "" {
+		return skills.ErrNoSlot
+	}
+	if err := w.Unbind(); err != nil {
+		return err
+	}
+	m.syncLive()
+	return nil
 }

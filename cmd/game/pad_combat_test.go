@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/menu"
@@ -23,6 +24,7 @@ type padRig struct {
 	simple  bool
 	gate    *menu.Gate
 	focused bool
+	guard   chord.Guard
 }
 
 func newPadRig(t *testing.T, simple bool) *padRig {
@@ -42,6 +44,12 @@ func (r *padRig) send(x, y int, buttons uint32) {
 		// bottom and right.
 		b[1] = byte(buttons&licpad.ButtonBottom>>2) | byte(buttons&licpad.ButtonRight>>2) |
 			byte(buttons&licpad.ButtonLeftFace<<2) | byte(buttons&licpad.ButtonTop<<2)
+		if buttons&licpad.ButtonZL != 0 {
+			b[1] |= 0x40
+		}
+		if buttons&licpad.ButtonZR != 0 {
+			b[1] |= 0x80
+		}
 		if buttons&licpad.ButtonMinus != 0 {
 			b[2] |= 1 << 0
 		}
@@ -63,7 +71,9 @@ func (r *padRig) tick() (sim.Command, bool) {
 	var c sim.Command
 	var b menu.Buttons
 	if licpad.Ready(status) {
-		applyPad(s, &c, &b, r.gate.Menu.SettingsActive())
+		var raw chord.Raw
+		applyPad(s, &c, &b, &raw, r.gate.Menu.SettingsActive())
+		chordInto(&c, r.guard.Step(raw))
 	}
 	return r.gate.Route(c, b)
 }
@@ -108,17 +118,17 @@ func TestPadCombatKeepsJumpMoveAndKeyboard(t *testing.T) {
 	c := sim.Command{Move: -1, Attack: true}
 	var b menu.Buttons
 	s := licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom | licpad.ButtonTop}
-	applyPad(s, &c, &b, false)
+	padApply(s, &c, &b, false)
 	if c.Move != -1 || !c.Jump || !c.Attack || !c.Skill {
 		t.Fatalf("keyboard attack, move or pad jump lost: %+v", c)
 	}
 	var c2 sim.Command
-	applyPad(licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom | licpad.ButtonLeftFace}, &c2, &b, false)
+	padApply(licpad.Sample{X: 4000, Y: 2048, Buttons: licpad.ButtonBottom | licpad.ButtonLeftFace}, &c2, &b, false)
 	if c2.Move != 1 || !c2.Jump || !c2.Attack || c2.Skill {
 		t.Fatalf("pad move, jump and attack: %+v", c2)
 	}
 	var c3 sim.Command
-	applyPad(licpad.Sample{X: 2048, Y: 2048}, &c3, &b, false)
+	padApply(licpad.Sample{X: 2048, Y: 2048}, &c3, &b, false)
 	if c3 != (sim.Command{}) {
 		t.Fatalf("neutral pad produced %+v", c3)
 	}
@@ -225,7 +235,7 @@ func TestPadStandardControllerOwnsInputWithoutDuplicates(t *testing.T) {
 	// When the native pad is ready, an attack already set stays one attack.
 	c := sim.Command{Attack: true}
 	var b menu.Buttons
-	applyPad(licpad.Sample{X: 2048, Y: 2048, Buttons: licpad.ButtonLeftFace}, &c, &b, false)
+	padApply(licpad.Sample{X: 2048, Y: 2048, Buttons: licpad.ButtonLeftFace}, &c, &b, false)
 	if !c.Attack {
 		t.Fatal("attack lost")
 	}
@@ -257,7 +267,7 @@ func combatWorld(t *testing.T, skill sim.Skill, mp int) *sim.World {
 func padCommand(mask uint32) sim.Command {
 	var c sim.Command
 	var b menu.Buttons
-	applyPad(licpad.Sample{X: 2048, Y: 2048, Buttons: mask}, &c, &b, false)
+	padApply(licpad.Sample{X: 2048, Y: 2048, Buttons: mask}, &c, &b, false)
 	return c
 }
 
@@ -304,4 +314,12 @@ func TestPadRejectsUnlearnedAndUnaffordableSkill(t *testing.T) {
 			t.Fatalf("%v unaffordable: swing %+v MP %d", sk, w.Player.Swing, w.Player.MP)
 		}
 	}
+}
+
+// padApply routes one sample through applyPad and a fresh chord guard.
+func padApply(s licpad.Sample, c *sim.Command, b *menu.Buttons, inSettings bool) {
+	var raw chord.Raw
+	var g chord.Guard
+	applyPad(s, c, b, &raw, inSettings)
+	chordInto(c, g.Step(raw))
 }

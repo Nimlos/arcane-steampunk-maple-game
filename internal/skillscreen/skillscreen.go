@@ -118,6 +118,9 @@ const (
 // View is what the screen shows.
 type View struct {
 	Skills *skills.State
+	// Lock says why the live binding can't change now, such as "swinging",
+	// or is empty. It replaces the summary and dims the Bindings button.
+	Lock string
 	// Job is the selected job, Skill the selected skill within it and Scroll
 	// the first visible job.
 	Job, Skill, Scroll int
@@ -301,11 +304,11 @@ func cellOf(s *skills.State, id string) (int, skills.Skill) {
 
 // SlotLabel names the slot a skill is bound to, or "Unbound".
 func SlotLabel(s *skills.State, id string) string {
-	if s.Live {
-		return "Skill button"
-	}
 	if i := s.SlotOf(id); i >= 0 {
 		return skills.SlotNames[i]
+	}
+	if s.Live {
+		return "Top face / L"
 	}
 	return "Unbound"
 }
@@ -472,7 +475,7 @@ func SpendLabel(s *skills.State, sk skills.Skill) (string, bool) {
 
 // CanBind reports whether the skill can be given a slot now.
 func CanBind(s *skills.State, sk skills.Skill) bool {
-	return !s.Live && sk.Bindable() && s.Rank(sk.ID) > 0
+	return sk.Bindable() && s.Rank(sk.ID) > 0
 }
 
 func (p *painter) detail(v View) error {
@@ -483,7 +486,11 @@ func (p *painter) detail(v View) error {
 	if err := p.stage(v); err != nil {
 		return err
 	}
-	p.text(sk.Summary, 363, 196, 257, 12, cream, charscreen.Left)
+	if v.Lock != "" && CanBind(s, sk) {
+		p.text("Can't bind: "+v.Lock, 363, 196, 257, 12, dim, charscreen.Left)
+	} else {
+		p.text(sk.Summary, 363, 196, 257, 12, cream, charscreen.Left)
+	}
 	cost := "Passive  ·  No binding"
 	if sk.Bindable() {
 		cost = sk.UseCost("     ·     ")
@@ -494,7 +501,7 @@ func (p *painter) detail(v View) error {
 	p.text(value(sk, s.Rank(sk.ID)), 618, 251, 150, 14, mint, charscreen.Right)
 	label, on := SpendLabel(s, sk)
 	p.button(UpgradeButton, label, true, on, 12)
-	p.button(BindButton, "Bindings", false, CanBind(s, sk), 12)
+	p.button(BindButton, "Bindings", false, CanBind(s, sk) && v.Lock == "", 12)
 	return nil
 }
 
@@ -526,7 +533,7 @@ func (p *painter) footer(v View) {
 		if s.Rank(sk.ID) >= sk.MaxRank {
 			verb = "Max rank"
 		}
-		list = []prompt{{g.ZL + " / " + g.ZR, "Job", true}, {g.A, verb, spend}, {g.X, "Bindings", CanBind(s, sk)}, {g.Y, play, true}}
+		list = []prompt{{g.ZL + " / " + g.ZR, "Job", true}, {g.A, verb, spend}, {g.X, "Bindings", CanBind(s, sk) && v.Lock == ""}, {g.Y, play, true}}
 	}
 	w := 600 / len(list)
 	for i, f := range list {
