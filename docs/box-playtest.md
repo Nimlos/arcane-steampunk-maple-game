@@ -51,8 +51,8 @@ refills MP.
 
 - **Heavy Strike:** stand on the yard's ground just short of the pipe's end. The tough
   monster can't reach you there, but you can hit it when it comes to the end of its
-  patrol. Use Heavy Strike when the strip says READY and the basic attack in between until the
-  monster is defeated. Then cross the pipe to the spring.
+  patrol. Use Heavy Strike when the strip says READY and the basic attack in between
+  until the monster is defeated. Then cross the pipe to the spring.
 - **Sweep:** cross the pipe as at level 0, then use the sweep when two of the spring's
   monsters stand within its wider reach.
 
@@ -79,10 +79,10 @@ arrival.
 
 ## Tested revision
 
-Card #79 was tested at commit `2b1f1b8`, based on `main` at `7cf6b3e`, with the
-shipped `data/tuning.json` and `data/maps/box-expedition.tmj`. Card #282 removes the
-skill cooldowns and the ticks below come from that revision. The restart hold (60 ticks) and the spring banner (120 ticks) are
-provisional constants in `internal/sim/restart.go`.
+The ticks in the table below come from commit `73d8bfb` (card #282), which has no
+skill cooldowns, with that commit's `data/tuning.json` and
+`data/maps/box-expedition.tmj`. The restart hold (60 ticks) and the spring banner
+(120 ticks) are provisional constants in `internal/sim/restart.go`.
 
 `go test ./internal/replay -run Routes -v` plays all three routes in one session,
 with real commands and a restart between each pair. It reports these ticks:
@@ -92,6 +92,10 @@ with real commands and a restart between each pair. It reports these ticks:
 | Level 0 | Stands in the spring on tick 369. The tough monster never touches the player, and the player never swings. |
 | Heavy Strike | Approaches the pipe, retreats, trains to level 1, learns Heavy Strike, and hits the tough monster 4 times with it before defeating it. Stands in the spring on tick 3323. |
 | Sweep | Trains, learns the sweep, crosses, and hits 2 spring monsters with one sweep by tick 1170. |
+
+Historical note: card #79 first tested these routes at commit `2b1f1b8`, based on
+`main` at `7cf6b3e`, when the skills still had cooldowns. The table doesn't show that
+commit's ticks.
 
 The routes use no debug removal, injected XP, teleport, or forced monster position.
 If a route fails, the test names the route and the failing tick. The owner judges
