@@ -1,6 +1,7 @@
 package charscreen
 
 import (
+	"arcanesteampunk/internal/character"
 	"fmt"
 	"image"
 	"image/color"
@@ -250,7 +251,7 @@ func Layout(s *State, tabs []string, g Prompts) []Op {
 	if s.Selected {
 		p.box(154, 269, 48, 16, 4, rgb(0x17122b), rgb(0xfec46a))
 		p.centre(Labels[s.Slot], 178, 277, 44, 10)
-		name = titles[s.Item(s.Slot)]
+		name = s.Title(s.Slot)
 	}
 	p.part("character-plaque/plaque.png", 0, 0, 146, 24, 105, 283)
 	p.text(name, 178, 296, 136, 12, cream, Centre)
@@ -421,7 +422,11 @@ func (p *painter) footer(s *State, g Prompts) {
 				a = "Change hands"
 			}
 		}
-		as = []action{{g.A, a, true}, {g.X, "Attributes", true}, {g.Y, "Effects", true}}
+		x := action{g.X, "Attributes", true}
+		if s.Detail && s.Sheet != nil {
+			x = action{g.X, "Remove", s.Removable(s.Slot)}
+		}
+		as = []action{{g.A, a, true}, x, {g.Y, "Effects", true}}
 		if s.Detail {
 			as = append(as, action{g.B, "Close", true})
 		}
@@ -463,11 +468,15 @@ func (p *painter) detail(s *State, g Prompts) {
 	p.centre(Labels[s.Slot], 491, 120, 165, 16)
 	p.centre(status, 491, 141, 200, 12)
 	p.icon(id, 38, 374, 165, false)
-	p.text(titles[id], 422, 178, 180, 16, gold, Left)
+	title := titles[id]
+	if s.Sheet != nil {
+		title = s.Title(s.Slot)
+	}
+	p.text(title, 422, 178, 180, 16, gold, Left)
 	note := "Item bonuses"
 	switch id {
 	case Staff:
-		note = "Aether Staff uses both hands"
+		note = title + " uses both hands"
 	case Empty:
 		note = "No ring equipped"
 	}
@@ -475,7 +484,7 @@ func (p *painter) detail(s *State, g Prompts) {
 	if id == Empty {
 		p.centre("No bonuses", 491, 231, 180, 13)
 	}
-	for i, b := range bonuses[id] {
+	for i, b := range s.slotBonuses(s.Slot) {
 		y := 220 + 21*i
 		p.stat(b.Stat, 380, y-10)
 		p.text(b.Stat, 405, y, 140, 14, cream, Left)
@@ -484,13 +493,36 @@ func (p *painter) detail(s *State, g Prompts) {
 	if s.Item(s.Slot) == Linked {
 		p.centre("Staff bonuses count once", 491, 256, 215, 11)
 	}
+	r := buttons(s.Sheet != nil, s.Slot)
 	if hand(s.Slot) {
-		p.box(375, 272, 138, 24, 6, rgb(0x49304b), rgb(0xb67e46))
-		p.centre("Change hands", 444, 284, 115, 13)
+		p.box(r.change.Min.X, 272, r.change.Dx(), 24, 6, rgb(0x49304b), rgb(0xb67e46))
+		p.centre("Change hands", r.change.Min.X+r.change.Dx()/2, 284, r.change.Dx()-10, 13)
 	}
-	x := closeX(s.Slot)
-	p.box(x, 272, 86, 24, 6, rgb(0x211832), rgb(0xb67e46))
-	p.centre(g.B+"   Close", x+43, 284, 78, 13)
+	if s.Sheet != nil {
+		edge, c := rgb(0x704e45), rgb(0xb9a5c4)
+		if s.Removable(s.Slot) {
+			edge, c = rgb(0xb67e46), cream
+		}
+		p.box(r.remove.Min.X, 272, r.remove.Dx(), 24, 6, rgb(0x211832), edge)
+		p.text(g.X+" Remove", r.remove.Min.X+r.remove.Dx()/2, 284, r.remove.Dx()-6, 13, c, Centre)
+		if s.Failed {
+			p.text("The bag is full", 491, 262, 215, 11, rgb(0xffb39e), Centre)
+		}
+	}
+	p.box(r.close.Min.X, 272, r.close.Dx(), 24, 6, rgb(0x211832), rgb(0xb67e46))
+	p.centre(g.B+"   Close", r.close.Min.X+r.close.Dx()/2, 284, r.close.Dx()-6, 13)
+}
+
+// handTitles names what the hands hold.
+func (s *State) handTitles() string {
+	if s.Sheet == nil {
+		return pairTitles(s.Pair)
+	}
+	main, off := s.Title(MainHand), s.Title(OffHand)
+	if s.Sheet.Linked() {
+		return main
+	}
+	return main + "  /  " + off
 }
 
 func pairTitles(i int) string {
@@ -501,7 +533,7 @@ func (p *painter) picker(s *State, g Prompts) {
 	p.fill(0, 0, 640, 360, rgba(0x060414bc))
 	p.part("character-hands/hands.png", 0, 0, 416, 284, 112, 38)
 	p.centre("Hand equipment", 320, 61, 225, 18)
-	p.centre("Equipped   ·   "+pairTitles(s.Pair), 320, 85, 375, 12)
+	p.centre("Equipped   ·   "+s.handTitles(), 320, 85, 375, 12)
 	for i := range Pairs {
 		y, hot := 100+i*55, i == s.Pick
 		sx, c := 0, rgb(0xf1e2d4)
@@ -517,18 +549,21 @@ func (p *painter) picker(s *State, g Prompts) {
 			p.icon(k, 35, 138+j*39, y+7, hot && s.Slot == slot)
 		}
 		p.text(PairNames[i], 226, y+16, 210, 14, c, Left)
-		sub := pairTitles(i)
+		sub := s.pairTitle(i)
 		if i == 2 {
 			sub = "Aether Staff uses both hands"
+			if s.Sheet != nil {
+				sub = character.Presets[3].Main.Name + " uses both hands"
+			}
 		}
 		p.text(sub, 226, y+34, 270, 12, rgb(0xf0daec), Left)
-		if i == s.Pair {
+		if i == s.Equipped() {
 			p.text("Equipped", 494, y+16, 60, 11, mint, Right)
 		}
 	}
-	p.centre("Preview   ·   "+pairTitles(s.Pick), 320, 276, 370, 12)
+	p.centre("Preview   ·   "+s.pairTitle(s.Pick), 320, 276, 370, 12)
 	equip := g.A + "   Equip       "
-	if s.Pick == s.Pair {
+	if s.Pick == s.Equipped() {
 		equip = ""
 	}
 	if s.Failed {

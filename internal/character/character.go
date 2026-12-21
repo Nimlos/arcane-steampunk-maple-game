@@ -87,7 +87,7 @@ type Preset struct {
 	Main, Off Item
 }
 
-// Presets are the prototype's preset combinations. Preset 0 is the start.
+// Presets are the prototype's preset combinations. Preset 1 is the start, as the Character screen has always opened.
 var Presets = []Preset{
 	{"Lantern", Item{Name: "Pipe Wrench", Hands: OneHanded, Attack: 4}, Item{Name: "Lantern", Hands: OneHanded}},
 	{"Shield", Item{Name: "Pipe Wrench", Hands: OneHanded, Attack: 4}, Item{Name: "Brass Buckler", Hands: Shield, Defence: 3}},
@@ -100,13 +100,17 @@ type Sheet struct {
 	// Worn is each slot's item; a zero Item is an empty slot. A two-handed
 	// item is stored in MainHand only, and OffHand is linked to it.
 	Worn [SlotCount]Item
-	// Preset is the index of the hand combination in Presets.
+	// Preset is the index of the hand combination in Presets, or Custom
+	// after the hands were changed by equipping or removing an item.
 	Preset int
 	// Base is the applied attribute allocation, Draft the one being previewed.
 	Base, Draft Values
 	// Points is the points the player may still spend: those not in Draft.
 	Points, Total int
 }
+
+// Custom is the Preset value of hands that match no preset.
+const Custom = -1
 
 // SamplePoints is the unspent points the sample character starts with.
 const SamplePoints = 3
@@ -123,7 +127,7 @@ func New() *Sheet {
 	s.Worn[Boots] = Item{Name: "Hobnail Boots"}
 	s.Worn[Trinket] = Item{Name: "Pocket Gauge"}
 	s.Worn[Ring2] = Item{Name: "Copper Ring"}
-	s.SetPreset(0)
+	s.SetPreset(1)
 	return s
 }
 
@@ -136,6 +140,60 @@ func (s *Sheet) SetPreset(i int) {
 
 // NextPreset equips the next hand combination.
 func (s *Sheet) NextPreset() { s.SetPreset(s.Preset + 1) }
+
+// PresetName is the hand combination's name, or "Custom".
+func (s *Sheet) PresetName() string {
+	if s.Preset < 0 || s.Preset >= len(Presets) {
+		return "Custom"
+	}
+	return Presets[s.Preset].Name
+}
+
+// Equip puts it in slot and returns every item it displaced, so the caller
+// can keep them. A two-handed item in the main hand clears the off hand, and
+// anything in the off hand while a two-handed item is held displaces that
+// item. Equipping a hand slot makes the hands Custom.
+func (s *Sheet) Equip(slot Slot, it Item) []Item {
+	var out []Item
+	keep := func(old Item) {
+		if old.Name != "" {
+			out = append(out, old)
+		}
+	}
+	switch {
+	case slot == MainHand && it.Hands == TwoHanded:
+		keep(s.Worn[MainHand])
+		keep(s.Worn[OffHand])
+		s.Worn[OffHand] = Item{}
+	case slot == OffHand && s.Linked():
+		keep(s.Worn[MainHand])
+		s.Worn[MainHand] = Item{}
+	default:
+		keep(s.Worn[slot])
+	}
+	s.Worn[slot] = it
+	if slot == MainHand || slot == OffHand {
+		s.Preset = Custom
+	}
+	return out
+}
+
+// Unwear takes the item out of slot and returns it. Removing the linked off
+// hand removes the two-handed item once. It returns false for an empty slot.
+func (s *Sheet) Unwear(slot Slot) (Item, bool) {
+	if slot == OffHand && s.Linked() {
+		slot = MainHand
+	}
+	it := s.Worn[slot]
+	if it.Name == "" {
+		return Item{}, false
+	}
+	s.Worn[slot] = Item{}
+	if slot == MainHand || slot == OffHand {
+		s.Preset = Custom
+	}
+	return it, true
+}
 
 // Linked reports whether the off hand is occupied by the main hand's
 // two-handed item.
@@ -189,7 +247,7 @@ func (s *Sheet) Detail(slot Slot) []string {
 		}
 	}
 	if slot == MainHand || slot == OffHand {
-		out = append(out, "Hands: "+Presets[s.Preset].Name, "Select to try the next hand set.")
+		out = append(out, "Hands: "+s.PresetName(), "Select to try the next hand set.")
 	}
 	return out
 }

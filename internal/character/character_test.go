@@ -85,6 +85,7 @@ func TestPreviewApplyCancel(t *testing.T) {
 
 func TestGearChangesEffects(t *testing.T) {
 	s := New()
+	s.SetPreset(0)
 	a := s.Effects()
 	s.SetPreset(1)
 	if s.Effects()[1].Value != a[1].Value+3 {

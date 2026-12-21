@@ -1,6 +1,6 @@
 {
   "card": 116,
-  "criterion": "Navigate by controller and keyboard, cancel a modal and restore focus. After closing the menu, compare a tapped and a held jump from the same spot (card 25). Card 118, snapshots brass-meters and brass-scrolled at native 640x360: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. (The empty state is shown at 2x and 3x in ui-menu-lists and ui-menu-sizes.) Card 272: Test controller focus, reconnect and held-button release. Preserve Settings, other tabs and the #76 baseline.",
+  "criterion": "Navigate by controller and keyboard, cancel a modal and restore focus. After closing the menu, compare a tapped and a held jump from the same spot (card 25). Card 118, snapshots brass-meters and brass-scrolled at native 640x360: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. (The empty state is shown at 2x and 3x in ui-menu-lists and ui-menu-sizes.) Card 272: Test controller focus, reconnect and held-button release. Preserve Settings, other tabs and the #76 baseline. | Card 289, snapshots equip-select-gauge-ring, equip-dialog, equip-ring2-inventory, equip-ring2-character, remove-ring2-character and remove-ring2-inventory at native 640x360: Equip from Inventory into either ring slot, return displaced items to the bag, cancel without changes, refresh both tabs after equip and removal, and compare the same states at native, 2x and 3x.",
   "screen": [
     640,
     360
@@ -526,6 +526,360 @@
     },
     {
       "snapshot": "brass-scrolled"
+    },
+    {
+      "press": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-select-gauge-ring"
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-dialog"
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-ring2-inventory"
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-ring2-character"
+    },
+    {
+      "press": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "remove-ring2-character"
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "remove-ring2-inventory"
     }
   ]
 }

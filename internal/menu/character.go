@@ -72,8 +72,13 @@ func (m *Menu) openCharacter() bool {
 	case "Equipment":
 		sl := character.Slot(m.place().Selected)
 		if sl == character.MainHand || sl == character.OffHand {
-			m.Sheet.NextPreset()
-			m.refreshCharacter()
+			if m.Bag != nil {
+				_ = m.Bag.EquipPreset(m.Sheet, m.Sheet.Preset+1)
+				m.syncLoadout()
+			} else {
+				m.Sheet.NextPreset()
+				m.refreshCharacter()
+			}
 			return true
 		}
 	case "Attributes":
