@@ -43,8 +43,8 @@ func TestArenaPractice(t *testing.T) {
 	for range 10 {
 		s.Step(sim.Command{})
 	}
-	cooldown := w.Player.Cooldown
-	if w.Progress.Skill != sim.Sweep || cooldown == 0 {
+	mp := w.Player.MP
+	if w.Progress.Skill != sim.Sweep || mp >= w.Body.MaxMP {
 		t.Fatal("sweep did not fire")
 	}
 	s.Current = Platform
@@ -52,13 +52,13 @@ func TestArenaPractice(t *testing.T) {
 		s.Step(sim.Command{})
 	}
 	s.Current = Arena
-	if s.World().Player.Cooldown != cooldown {
+	if s.World().Player.MP != mp {
 		t.Fatal("inactive arena advanced")
 	}
 	for range sim.RestartHoldTicks {
 		s.Step(sim.Command{Restart: true})
 	}
-	if !w.Restarted || !w.CanChoose() || w.Player.Cooldown != 0 {
+	if !w.Restarted || !w.CanChoose() || w.Player.MP != w.Body.MaxMP {
 		t.Fatal("restart did not restore fresh arena")
 	}
 	s.Current = Expedition

@@ -18,7 +18,7 @@ type intensityTick struct {
 	frame int
 }
 
-// Compare hit ticks, damage, XP, cooldown, defeat and restart across
+// Compare hit ticks, damage, XP, MP, defeat and restart across
 // intensities, for hits and misses facing both ways.
 func TestCombatIsTheSameAtEveryCommittedIntensity(t *testing.T) {
 	var script []sim.Command
@@ -78,7 +78,7 @@ func TestCombatIsTheSameAtEveryCommittedIntensity(t *testing.T) {
 						misses[s.Dir]++
 					}
 				}
-				cooled = cooled || w.Player.Cooldown > 0
+				cooled = cooled || w.Player.MP < w.Body.MaxMP
 				for i := range w.Monsters {
 					killed = killed || w.Monsters[i].Removed
 				}
@@ -92,7 +92,7 @@ func TestCombatIsTheSameAtEveryCommittedIntensity(t *testing.T) {
 				t.Fatalf("live intensity %d, want %d", m.SelfEffects(), intensity)
 			}
 			if hits[-1] == 0 || hits[1] == 0 || misses[-1] == 0 || misses[1] == 0 || !cooled || !killed || !restarted {
-				t.Fatalf("skill %v: script is too weak: hits %v misses %v cooldown %v defeat %v restart %v",
+				t.Fatalf("skill %v: script is too weak: hits %v misses %v MP spent %v defeat %v restart %v",
 					sk, hits, misses, cooled, killed, restarted)
 			}
 			if base == nil {

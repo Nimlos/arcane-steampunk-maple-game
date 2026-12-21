@@ -132,8 +132,8 @@ func (w *World) AttackPhase() AttackPhase {
 
 // stepSwing advances the swing a tick and ends it on its recovery tick. Then,
 // with no swing under way, a fresh press of the skill button starts the
-// learned skill when its cooldown is over, and starts its cooldown;
-// otherwise the attack button starts a basic swing. A new swing faces the
+// learned skill when the player can pay its MP cost, and spends the cost
+// once; otherwise the attack button starts a basic swing. A new swing faces the
 // way of the player's last horizontal input, move.
 func (w *World) stepSwing(move int, attack, skill bool) {
 	p := &w.Player
@@ -154,9 +154,9 @@ func (w *World) stepSwing(move int, attack, skill bool) {
 		return
 	}
 	switch learned := w.Progress.Skill; {
-	case skill && learned != NoSkill && p.Cooldown == 0:
+	case skill && learned != NoSkill && p.MP >= w.SkillBody(learned).MPCost:
 		*s = Swing{Active: true, Skill: learned, Dir: p.Facing, Target: -1}
-		p.Cooldown = w.SkillBody(learned).Cooldown
+		p.MP -= w.SkillBody(learned).MPCost
 	case attack:
 		*s = Swing{Active: true, Dir: p.Facing, Target: -1}
 	}

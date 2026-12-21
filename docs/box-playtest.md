@@ -40,10 +40,19 @@ monsters in the yard with the basic attack. That reaches level 1 (10 XP each, 30
 needed), and a skill point shows in the strip. Press Start or Enter, choose a skill,
 and learn it with A or Enter. The basic attack stays on X or J.
 
+**MP and the skills.** The strip shows your MP as `MP n/max` beside the attack
+prompt. Each skill has no cooldown: Heavy Strike costs 8 MP and Palm Wave (Sweep)
+costs 6 MP, shown on the choice screen, and the cost is spent once when the swing
+starts, hit or miss. The skill slot reads READY when a press starts it, WAIT while
+the swing is still recovering, and NEED n MP (dimmed) when you can't pay yet; MP
+recovers on its own. The basic attack always works, even at 0 MP. The same
+applies in the practice arena, in all three routes, and after a restart, which
+refills MP.
+
 - **Heavy Strike:** stand on the yard's ground just short of the pipe's end. The tough
   monster can't reach you there, but you can hit it when it comes to the end of its
-  patrol. Use Heavy Strike when it is ready and the basic attack in between until the
-  monster is defeated. Then cross the pipe to the spring.
+  patrol. Use Heavy Strike when the strip says READY and the basic attack in between
+  until the monster is defeated. Then cross the pipe to the spring.
 - **Sweep:** cross the pipe as at level 0, then use the sweep when two of the spring's
   monsters stand within its wider reach.
 
@@ -58,7 +67,7 @@ Hold R, or Start on a gamepad, for one second (60 ticks). A meter fills at the t
 right of the world while you hold it. If you let go early, nothing happens. On the
 60th tick you are back in the yard at level 0 with full health, no XP, no points, and
 only the basic attack. Every monster is back at its marker with full health. No swing,
-hit, cooldown, protection, chase, respawn timer, or skill choice carries over into the
+hit, protection, chase, respawn timer, or skill choice carries over into the
 new run. The game reuses the map and tuning it loaded, including the `ARCANE_MAP` and
 `ARCANE_TUNING` overrides. Let go of the button before you restart again. Pressing
 Start also opens the skill choice at level 1, and holding it still restarts.
@@ -70,19 +79,23 @@ arrival.
 
 ## Tested revision
 
-Card #79 was tested at commit `2b1f1b8`, based on `main` at `7cf6b3e`, with the
-shipped `data/tuning.json` and `data/maps/box-expedition.tmj`. This card changes no
-tuning value. The restart hold (60 ticks) and the spring banner (120 ticks) are
-provisional constants in `internal/sim/restart.go`.
+The ticks in the table below come from commit `73d8bfb` (card #282), which has no
+skill cooldowns, with that commit's `data/tuning.json` and
+`data/maps/box-expedition.tmj`. The restart hold (60 ticks) and the spring banner
+(120 ticks) are provisional constants in `internal/sim/restart.go`.
 
 `go test ./internal/replay -run Routes -v` plays all three routes in one session,
 with real commands and a restart between each pair. It reports these ticks:
 
 | Route | Result |
 |---|---|
-| Level 0 | Stands in the spring on tick 771. The tough monster never touches the player, and the player never swings. |
-| Heavy Strike | Approaches the pipe, retreats, trains to level 1, learns Heavy Strike, and hits the tough monster 3 times with it before defeating it. Stands in the spring on tick 4205. |
-| Sweep | Trains, learns the sweep, crosses, and hits 2 spring monsters with one sweep by tick 1403. |
+| Level 0 | Stands in the spring on tick 369. The tough monster never touches the player, and the player never swings. |
+| Heavy Strike | Approaches the pipe, retreats, trains to level 1, learns Heavy Strike, and hits the tough monster 4 times with it before defeating it. Stands in the spring on tick 3323. |
+| Sweep | Trains, learns the sweep, crosses, and hits 2 spring monsters with one sweep by tick 1170. |
+
+Historical note: card #79 first tested these routes at commit `2b1f1b8`, based on
+`main` at `7cf6b3e`, when the skills still had cooldowns. The table doesn't show that
+commit's ticks.
 
 The routes use no debug removal, injected XP, teleport, or forced monster position.
 If a route fails, the test names the route and the failing tick. The owner judges

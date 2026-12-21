@@ -1,9 +1,11 @@
 package replay
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
+	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -16,6 +18,7 @@ type frame struct {
 	Player   sim.Player
 	Phase    sim.AttackPhase
 	Ready    bool
+	Status   string
 	Monsters []sim.Monster
 	Kills    int
 	Defeats  int
@@ -47,7 +50,7 @@ func replaySkill(t *testing.T, name string) (map[string]frame, *sim.World, tunin
 	record := func(tick int) {
 		p := w.Player
 		p.Swing.Hits = slices.Clone(p.Swing.Hits)
-		at[tick] = frame{Progress: w.Progress, Choice: w.Choice, Player: p, Phase: w.AttackPhase(), Ready: w.SkillReady(),
+		at[tick] = frame{Progress: w.Progress, Choice: w.Choice, Player: p, Phase: w.AttackPhase(), Ready: w.SkillReady(), Status: hud.SkillStatus(w),
 			Monsters: slices.Clone(w.Monsters), Kills: w.Kills, Defeats: w.Defeats}
 	}
 	record(0)
@@ -90,7 +93,7 @@ func snap(t *testing.T, frames map[string]frame, name string) frame {
 // then wounds one further, and the second sweep defeats it, once, and leaves
 // the other alive and chasing with its bar's health.
 func TestSkillSweepSpringScenario(t *testing.T) {
-	frames, w, tu := replaySkill(t, "skill-sweep-spring")
+	frames, _, tu := replaySkill(t, "skill-sweep-spring")
 	level1 := sim.Progress{Level: 1, XP: tu.Progression.Level1XP, SkillPoints: sim.Level1SkillPoints, AttributePoints: sim.Level1AttributePoints}
 	learned := level1
 	learned.SkillPoints--
@@ -168,10 +171,19 @@ func TestSkillSweepSpringScenario(t *testing.T) {
 		t.Fatalf("second-sweep-impact: hits %+v, want one lethal and one survivor", h2)
 	}
 	kills := snap(t, frames, "second-sweep-wind-up").Kills
-	if second.Kills != kills+1 || w.Kills != kills+1 {
-		t.Errorf("the second sweep's defeat counted %d times by its impact and %d by the end, want once", second.Kills-kills, w.Kills-kills)
+	// Repeated Sweeps drain MP until the recovered swing can't pay, then one
+	// regrown MP makes the skill ready without a press.
+	cost := tu.Skills.Sweep.MPCost
+	if f := snap(t, frames, "need-mp"); f.Ready || f.Player.Swing.Active || f.Player.MP != cost-1 || f.Status != fmt.Sprintf("NEED %d MP", cost) {
+		t.Errorf("need-mp: MP %d, swinging %v, status %q; want a recovered swing one MP short", f.Player.MP, f.Player.Swing.Active, f.Status)
+	}
+	if f := snap(t, frames, "mp-recovered"); !f.Ready || f.Player.MP != cost || f.Status != hud.ReadyStatus {
+		t.Errorf("mp-recovered: MP %d, status %q; want exactly the cost and %s", f.Player.MP, f.Status, hud.ReadyStatus)
 	}
 	after := snap(t, frames, "after-second-sweep")
+	if second.Kills != kills+1 || after.Kills != kills+1 {
+		t.Errorf("the second sweep's defeat counted %d times by its impact and %d afterwards, want once", second.Kills-kills, after.Kills-kills)
+	}
 	for _, h := range h2 {
 		m := after.Monsters[h.Target]
 		if !hit[h.Target] {

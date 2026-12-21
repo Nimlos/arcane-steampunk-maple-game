@@ -1,6 +1,6 @@
 {
   "card": 78,
-  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 124, snapshots busy-zl-zr: Inspect busy buffs, debuffs and modifier changes at handheld size. | #257: Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Card 258, snapshot busy-zl-zr: the fourth modifier layer with busy buffs and debuffs. Card 146: the Glasswater scene is behind the traveller, and the collision look outlines the terrain and marks the feet anchor of the traveller and each monster: glasswater-pipe-outlines on the pipe bridge before any respawn, and glasswater-spring-outlines at the spring. | Card 290: after the spring is reached live, Journal 03's Completed list ends with the Glasswater entry 'Reach the spring' with its detail: spring-journal-completed.",
+  "criterion": "Sweep two nearby ordinary monsters and leave a third outside reach. Both survivors lose HP once and chase. The third stays unharmed and roaming. Repeat with one lethal hit and one survivor to check removal, pursuit and health bars. Card 142: the traveller view (V key, on from the first tick) plays PalmWave, with one Impact flash on each confirmed target in sweep-impact and second-sweep-impact and none on the target outside reach, and the basic attack in basic-impact. Card 226: the Palm Wave overlay plays on poses 1-14 over the traveller: second-sweep-wind-up shows its lead poses, and sweep-impact and second-sweep-impact show it at the resolved contact with a flash per confirmed target. Card 124, snapshots busy-zl-zr: Inspect busy buffs, debuffs and modifier changes at handheld size. | #257: Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Card 258, snapshot busy-zl-zr: the fourth modifier layer with busy buffs and debuffs. Card 146: the Glasswater scene is behind the traveller, and the collision look outlines the terrain and marks the feet anchor of the traveller and each monster: glasswater-pipe-outlines on the pipe bridge before any respawn, and glasswater-spring-outlines at the spring. | Card 290: after the spring is reached live, Journal 03's Completed list ends with the Glasswater entry 'Reach the spring' with its detail: spring-journal-completed. | #282: At 640x360 the strip shows live MP (MP n/max) between the attack prompt and the skill slot: sweep-learned shows full MP while the earlier basic swing still recovers (WAIT), sweep-impact shows MP after one 6 MP spend while the swing recovers (WAIT), survivors-chase shows the swing recovered with MP still above the cost (READY), and sweep-ready shows READY again. After 16 more Sweeps drain MP below the 6 MP cost, need-mp shows the recovered swing at MP 5/80 with the prompt reading NEED 6 MP, and mp-recovered shows READY again at MP 6/80 without a press (the traveller, low on HP, was defeated during the first of these Sweeps and stands at the expedition's entrance). choice-open and sweep-selected show each skill's MP cost with no cooldown line.",
   "screen": [
     640,
     360
@@ -371,6 +371,207 @@
     },
     {
       "snapshot": "after-second-sweep"
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 23
+    },
+    {
+      "snapshot": "need-mp"
+    },
+    {
+      "advance": 15
+    },
+    {
+      "snapshot": "mp-recovered"
     },
     {
       "press": "gamepad:Back"

@@ -38,8 +38,8 @@ type Prompt struct {
 	ButtonAt  image.Point
 	Key       string
 	KeyAt     image.Point
-	// Status says whether the action is available: ReadyStatus, or how long
-	// until it is. It is empty for the menu prompt.
+	// Status says whether the action is available: ReadyStatus, or why it
+	// isn't ready. It is empty for the menu prompt.
 	Status   string
 	StatusAt image.Point
 	// Ready reports whether a press on the next tick does the action.
@@ -88,15 +88,14 @@ func skillPrompt(w *sim.World) *Prompt {
 }
 
 // SkillStatus says when the learned skill is available: ReadyStatus when a
-// press on the next tick starts it, the cooldown left in seconds, rounded up
-// to a tenth, while it cools down, and "WAIT" while a swing must end first.
+// press on the next tick starts it, "NEED n MP" when the player can't pay its
+// cost by then, and "WAIT" while a swing must end first. There is no timer.
 func SkillStatus(w *sim.World) string {
 	if w.SkillReady() {
 		return ReadyStatus
 	}
-	if cd := w.Player.Cooldown - 1; cd > 0 {
-		tenths := (cd*10 + sim.TicksPerSecond - 1) / sim.TicksPerSecond
-		return fmt.Sprintf("WAIT %d.%ds", tenths/10, tenths%10)
+	if w.Progress.Skill != sim.NoSkill && !w.SkillAffordable() {
+		return fmt.Sprintf("NEED %d MP", w.SkillBody(w.Progress.Skill).MPCost)
 	}
 	return "WAIT"
 }
@@ -167,19 +166,18 @@ func choicePanel(w *sim.World) *ChoicePanel {
 
 // Effects returns the lines the choice shows for the skill sk: its name, how
 // many targets it hits, its damage beside the basic attack's, its reach, and
-// its cooldown, from the world's tuning.
+// its MP cost, from the world's tuning.
 func Effects(w *sim.World, sk sim.Skill) []string {
 	b, basic := w.SkillBody(sk), w.Attack
 	targets, damage := "ONE TARGET", fmt.Sprintf("DAMAGE %d (BASIC %d)", b.Damage, basic.Damage)
 	if sk.MultiTarget() {
 		targets, damage = "EVERY TARGET IN REACH", fmt.Sprintf("DAMAGE %d EACH", b.Damage)
 	}
-	cd := (b.Cooldown*10 + sim.TicksPerSecond - 1) / sim.TicksPerSecond
 	return []string{
 		strings.ToUpper(sk.String()),
 		targets,
 		damage,
 		fmt.Sprintf("REACH %d PX (BASIC %d)", Pixels(b.Reach), Pixels(basic.Reach)),
-		fmt.Sprintf("COOLDOWN %d.%d S", cd/10, cd%10),
+		fmt.Sprintf("COST %d MP", b.MPCost),
 	}
 }

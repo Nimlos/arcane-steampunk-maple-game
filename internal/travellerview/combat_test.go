@@ -363,7 +363,7 @@ func TestMovementAfterTheSwingEndsInterruptsItsPose(t *testing.T) {
 }
 
 // TestCombatViewChangesNothingInTheSimulation: the same inputs step a world
-// with and without the view to the same state, so damage, cooldowns and
+// with and without the view to the same state, so damage, MP and
 // progression are the grey box's.
 func TestCombatViewChangesNothingInTheSimulation(t *testing.T) {
 	script := []sim.Command{}
