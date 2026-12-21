@@ -166,7 +166,7 @@ func TestLearnEachStarterFromTheHUDChoice(t *testing.T) {
 			if m.Skills.Learned != idOf(want) || m.Skills.Points != 0 || m.Skills.Rank(idOf(want)) != 1 {
 				t.Errorf("tab shows learned %q points %d", m.Skills.Learned, m.Skills.Points)
 			}
-			wantTexts(t, m, "Active  ·  Skill button")
+			wantTexts(t, m, "Active  ·  Top face / L")
 		})
 	}
 }
@@ -219,10 +219,21 @@ func TestLiveSkillsRejectUpgradesSampleSkillsAndF7(t *testing.T) {
 	if err := m.spend(palmID); err == nil || w.Progress.Skill != sim.HeavyStrike || w.Progress.SkillPoints != 1 {
 		t.Errorf("second purchase: %v, %+v", err, w.Progress)
 	}
-	// The bindings stay closed.
+	// The bindings open for the learned skill only, with no sample entries.
+	m.place().Selected = 1
 	tap(m, Buttons{SettingsInput: settings.Input{Held: settings.X}})
 	if m.Modal != nil {
-		t.Error("X opened the sample bindings on the live skills")
+		t.Error("X opened the bindings of an unlearned skill")
+	}
+	m.place().Selected = 0
+	tap(m, Buttons{SettingsInput: settings.Input{Held: settings.X}})
+	if m.Modal == nil || m.Modal.Kind != ModalBind || m.Modal.Skill != heavyID {
+		t.Fatalf("X opened %+v, want the learned skill's bindings", m.Modal)
+	}
+	for i, id := range m.Skills.Slots {
+		if id != "" {
+			t.Errorf("slot %d holds the sample's %q", i, id)
+		}
 	}
 }
 

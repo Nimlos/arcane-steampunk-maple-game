@@ -158,7 +158,9 @@ func (m *Menu) openSkills() bool {
 	}
 	if sk.Kind == skills.Passive {
 		lines = append(lines, "Passives cannot be bound.")
-	} else if r > 0 && !m.Skills.Live {
+	} else if lock := m.bindLock(); r > 0 && lock != "" {
+		lines = append(lines, "Can't rebind now: "+lock+".")
+	} else if r > 0 {
 		opts = append(opts, OptionBind)
 	}
 	opts = append(opts, OptionClose)
@@ -297,7 +299,10 @@ func (m *Menu) stepSkillModal(dir int, confirm, cancel bool) {
 		}
 	case ModalBind:
 		if d.Selected < len(m.Skills.Slots) {
-			_ = m.Skills.Bind(d.Skill, d.Selected)
+			if err := m.bind(d.Skill, d.Selected); err != nil {
+				d.Lines = append(d.Lines[:0], "Not bound: "+err.Error()+".")
+				return
+			}
 			m.afterSkillsChange()
 		}
 	case ModalSlots:

@@ -76,6 +76,15 @@ type Command struct {
 	// MP, even if held. When the skill and the attack start on the same
 	// tick, the skill wins.
 	Skill bool
+	// ZL and ZR report whether the controller's modifier buttons are down,
+	// and Face the one chord face button that is down with them, if any.
+	// Together they name a chord slot, as ChordSlot says. A chord uses the
+	// bound skill on the tick Face goes down while the same modifiers were
+	// already down on the tick before and no face was down; the controller
+	// layer keeps the face button's ordinary actions off while a modifier
+	// is held.
+	ZL, ZR bool
+	Face   Face
 	// Menu reports whether the menu button is down. Going down, it opens the
 	// skill choice when the player can choose, as World.CanChoose says.
 	Menu bool
@@ -281,7 +290,7 @@ func (w *World) Step(c Command) {
 		w.attackHeld = false
 	}
 	attack := c.Attack && !w.attackHeld
-	skill := c.Skill && !w.prev.Skill
+	skill := c.Skill && !w.prev.Skill || w.chordPressed(c)
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
 	}

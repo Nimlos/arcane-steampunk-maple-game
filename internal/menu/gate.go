@@ -54,6 +54,14 @@ func (g *Gate) filter(c sim.Command) sim.Command {
 	hide(&c.Cancel, &h.Cancel)
 	hide(&c.RemoveNearest, &h.RemoveNearest)
 	hide(&c.Restart, &h.Restart)
+	hide(&c.ZL, &h.ZL)
+	hide(&c.ZR, &h.ZR)
+	if c.Face != h.Face {
+		h.Face = sim.FaceNone
+	}
+	if h.Face != sim.FaceNone {
+		c.Face = sim.FaceNone
+	}
 	if c.Move == 0 {
 		h.Move = 0
 	}
