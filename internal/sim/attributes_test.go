@@ -117,10 +117,19 @@ func TestAttributesEquipmentFixtures(t *testing.T) {
 	if two.AttackDamage != 14 || two.SweepDamage != b.SweepDamage+4 || two.OrdinaryTouch != 13 {
 		t.Fatalf("two-handed: %+v", two)
 	}
-	// Reversibility: back to the starting loadout restores every value.
-	if back := Calculate(b, Allocation{}, StartingGear); back != Calculate(b, Allocation{}, StartingGear) ||
-		back.AttackDamage != 10 || back.OrdinaryTouch != 10 {
-		t.Fatalf("not reversible: %+v", back)
+	// Reversibility: swapping gear and returning to the starting loadout
+	// restores every value, with a non-empty allocation and after a floored total.
+	alloc := Allocation{}
+	alloc[Strength] = 2
+	alloc[Constitution] = 1
+	before := Calculate(b, alloc, StartingGear)
+	for _, g := range []Gear{{Attack: 2, Defence: 1}, {Attack: 4, Defence: 8}, {Attack: 8}, {Attack: -500, Defence: 500}} {
+		if Calculate(b, alloc, g) == before && g != StartingGear {
+			t.Fatalf("gear %+v changed nothing", g)
+		}
+		if back := Calculate(b, alloc, StartingGear); back != before {
+			t.Fatalf("not reversible after %+v: %+v != %+v", g, back, before)
+		}
 	}
 }
 
