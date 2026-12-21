@@ -22,6 +22,8 @@ health and damage in hit points (HP), and experience in experience points (XP).
 | `player.jump_speed` | The player's upward speed when a jump starts. Keep it a multiple of `gravity` so a jump lands on the tick it reaches the ground. |
 | `player.gravity` | The downward speed an airborne player gains each tick. |
 | `player.max_hp` | The player's full health, in HP. The player starts with it. |
+| `player.max_mp` | The player's full mana (MP). Each playable room starts and restarts with it. |
+| `player.mp_recovery_ticks` | How many ticks of active play recover 1 MP, up to `max_mp`. Partial ticks survive a respawn; menus, the skill choice and rooms out of view don't count. |
 | `player.protection_ticks` | How many ticks a contact hit protects the player from every monster's touch. A hit on tick T protects until tick T + this; a monster still touching then hits again. |
 | `player.knockback_speed` | How far a contact hit shoves the player sideways, away from the monster's center, on each tick of the shove, in sub-pixels. The shove adds to the player's walk, keeps their vertical speed, and stops at walls and the map's sides. |
 | `player.knockback_ticks` | How many ticks the shove lasts. The shove's length is `knockback_speed` times this. |
@@ -40,6 +42,7 @@ health and damage in hit points (HP), and experience in experience points (XP).
 | `monsters.<kind>.xp` | How many experience points (XP) the player earns for defeating a monster of the kind with an attack. |
 | `progression.level_1_xp` | How many XP a level-0 player needs to reach level 1. |
 | `skills.<skill>.reach_px`, `impact_ticks`, `hit_recovery_ticks`, `miss_recovery_ticks`, `damage` | A job skill's swing, as the `attack` keys tune the basic attack's. `<skill>` is `heavy_strike` or `sweep`. `heavy_strike.damage` is more than `attack.damage`. |
+| `skills.<skill>.mp_cost` | How much MP a use of the skill costs, at most `player.max_mp`. Nothing spends MP yet. |
 | `skills.<skill>.cooldown_ticks` | How many ticks after a use, hit or miss, the skill can be used again. A use on tick T allows the next from tick T + this. |
 
 A monster patrols the ground under its marker. It turns at walls, ledges,

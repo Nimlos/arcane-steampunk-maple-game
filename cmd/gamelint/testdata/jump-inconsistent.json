@@ -8,7 +8,9 @@
     "max_hp": 100,
     "protection_ticks": 60,
     "knockback_speed": 384,
-    "knockback_ticks": 12
+    "knockback_ticks": 12,
+    "max_mp": 80,
+    "mp_recovery_ticks": 15
   },
   "attack": {
     "reach_px": 24,
@@ -51,7 +53,8 @@
       "hit_recovery_ticks": 24,
       "miss_recovery_ticks": 21,
       "damage": 20,
-      "cooldown_ticks": 120
+      "cooldown_ticks": 120,
+      "mp_cost": 8
     },
     "sweep": {
       "reach_px": 48,
@@ -59,7 +62,8 @@
       "hit_recovery_ticks": 24,
       "miss_recovery_ticks": 21,
       "damage": 10,
-      "cooldown_ticks": 120
+      "cooldown_ticks": 120,
+      "mp_cost": 6
     }
   }
 }

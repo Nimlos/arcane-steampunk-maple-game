@@ -165,7 +165,7 @@ func (w *World) standBeside(i, face int) bool {
 	m.Pause = DuelTicks + 1
 	gap := max(w.Attack.Reach/2, 1)
 	x := m.X - face*(m.Body.Width/2+w.Body.Width/2+gap)
-	w.Player = Player{X: x, Y: m.Y, HP: w.Body.MaxHP, Facing: face}
+	w.Player = Player{X: x, Y: m.Y, HP: w.Body.MaxHP, MP: w.Player.MP, ManaTicks: w.Player.ManaTicks, Facing: face}
 	w.Player.Grounded = w.supported()
 	return w.Player.Grounded && !w.Stuck() && !w.hidden(face, m)
 }
