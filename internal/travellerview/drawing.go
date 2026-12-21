@@ -1,5 +1,7 @@
 package travellerview
 
+import "arcanesteampunk/internal/sim"
+
 // The base atlas owns the gait phase, combat clock and landing duration.
 // A transition is only a drawing override. A new input can replace it on
 // the very next tick, even during the first step out of a landing.
@@ -28,6 +30,8 @@ type drawing struct {
 	age                                   int
 	travelling, again, turned, landingRun bool
 	lastRise                              bool
+	turnOffset                            int // shift of the smooth stride after a direction change, in simulation units
+	stride                                int // last smooth gait sample, retained for the release
 }
 
 func (d *drawing) start(next *transition) { d.change, d.age = next, 0 }
@@ -43,6 +47,19 @@ func (a *Anim) updateDrawing(prev State, frame, dir, vy, gravity, moved, input i
 		}
 	}
 	changed := a.facing != dir
+	if a.state != Run || prev != Run || a.Facing() != a.facing {
+		d.turnOffset = 0
+	} else if changed && a.react == ReactNone {
+		// Mirroring around the anchor exchanges the start and end of
+		// support. Reflect the previous step, then add this tick's travel.
+		// Leave the original clock intact for the comparison drawings.
+		const stride = runStridePx * sim.Unit
+		previous := int(a.phase/int64(a.totalMs60(Run))) - moved
+		d.turnOffset = (((supportPx-1)*sim.Unit-2*previous-d.turnOffset)%stride + stride) % stride
+	}
+	if a.state == Walk || a.state == Run {
+		d.stride = a.stridePixel()
+	}
 	switch a.state {
 	case Jump, Fall:
 		switch {
@@ -93,6 +110,7 @@ func (a *Anim) updateDrawing(prev State, frame, dir, vy, gravity, moved, input i
 		case a.state == Idle && prev == Run:
 			switch {
 			case input != 0:
+				d.stride = 0 // Always brace against a wall.
 				d.start(&plantStop)
 			case wasPushing:
 				d.start(&shortStop)
