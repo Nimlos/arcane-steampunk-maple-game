@@ -1,0 +1,78 @@
+# Audio guidelines
+
+**Brass and current** give Arcane Steampunk its sound. Brass carries
+the weight of the machinery and the excitement of setting out. The
+current is the electronic pulse of aether. Listen for it in the bass,
+the ringing notes between breaths and the high voice above the reeds.
+
+Give each music cue or sound effect a **fresh agent session**. Keep
+its layers, variations and checks together. If a request bundles independent
+sounds, flag it and propose the split before starting. Use separate cards
+for independent factory assignments. A lead can review them together.
+See [the project instructions](../../AGENTS.md).
+
+## Choose a reference
+
+Search the [private review desk](../production/art-previews.md) by title
+or revision ID. Check the exact revision in History if a newer one appears.
+Start with the centre mix, then isolate **Brass** and **Current** to hear
+how one carries the other through a pause.
+
+| Use | Recording and revision | Owner feedback |
+|---|---|---|
+| Sound of the world | [Keel & Fin](keel-and-fin.md) · `main-theme.3` | Approved main theme. Preserve the centre mix and written ending. |
+| A city worth lingering in | [Under the Canopies](music-guide.md#founders-plaza) · `caelbridge-plaza-music.1` | The owner liked the feel. Use it as the Caelbridge reference. Approval remains open. |
+| A long hunt with a hint of danger | [Where the Reeds Rise](music-guide.md#reedbank-trail) · `reedbank-trail-music.1` | Approved Reedbank Trail loop. |
+
+The desk holds the listening copies. The editable sound study lives on
+the studio’s local `first-sound-study` branch. A fresh checkout can use
+the [music guide](music-guide.md) for notes, timings and mix measurements.
+If the desk is unavailable, state which listening checks remain open.
+
+## Brief one cue
+
+> Make one [loop, piece with an ending or effect] for [place or event].
+> While [action], the player should feel or recognise [one thing]. Carry over
+> [quality of a reference]. Give this cue its own [motif or sound].
+> It starts [when], repeats or stops [how] and leaves [signal] audible.
+> On the second pass, can the listener [specific listening test]?
+
+## Shape the sound
+
+**Music.** Start without percussion. The owner preferred the brass and
+current on their own. Let breath and phrasing shape the brass while
+a moving bass and ringing synth supply the pulse.
+Write a local tune. Vary pace, register, harmony and the spaces between
+answers to suit the route. Study what a reference achieves. Never copy
+another work’s tune, arrangement or recording.
+
+**Sound effects.** Start from the event the game confirms. For example,
+a swing can miss. Play the impact only when it connects. Give the sound
+a recognisable attack, then shape its body and tail for the material and
+distance. Set variation, interruption and simultaneous voice limits. Try
+the fastest repeat and several targets at once. Can the player still tell
+a landed hit from taking damage? Keep that distinction visible with sound off.
+
+**Example to try.** For a ferry latch, let a short metal click carry the
+weight of the catch. Follow it with a quiet, rising aether tone as the
+mechanism powers up. If the musical pulse hides the click at low volume,
+shift the click’s pitch. If the tail masks the next action, shorten it.
+
+## Check and share
+
+1. Test the sound alone and against the busiest available mix. Follow the
+   [playback checks](music-guide.md#review-a-candidate). Keep editable
+   sources, sample credits and licences, render steps and revision together.
+2. Use **only the private static review desk** for owner listening. Follow
+   the [publishing instructions](../production/art-previews.md#publish-from-the-artist-session)
+   with a self-contained HTML player and matching PNG cover. Check play,
+   pause, seek and replay on the published revision, including a narrow
+   screen. For loops offer **Hear the join** and check a full second pass.
+3. Share the revision link privately with one listening question. Keep
+   private URLs out of Git and GitHub. Record the revision ID, feedback,
+   any timestamp and untested conditions. After explicit owner approval,
+   verify the revision, tab and SHA-256 against the reviewed export before
+   marking it approved. Keep that version intact when making a new arrangement.
+
+Browser listening leaves game playback and the
+[production audio pipeline](../pre-production.md#3-engine-go-and-ebitengine) open.
