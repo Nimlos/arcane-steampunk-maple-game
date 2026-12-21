@@ -35,13 +35,11 @@ type Skills struct {
 	Sweep Skill `json:"sweep"`
 }
 
-// Skill tunes one job skill: its swing, like the basic attack's, and its
-// cooldown. A skill used on tick T can be used again from tick T + CooldownTicks.
+// Skill tunes one job skill: its swing, like the basic attack's, and its MP
+// cost. The skill has no cooldown: once the swing recovers, a fresh press
+// starts the next one if the player can pay.
 type Skill struct {
 	Attack
-	// CooldownTicks is how many ticks after its use the skill is ready again.
-	// The cooldown starts on use, hit or miss.
-	CooldownTicks int `json:"cooldown_ticks"`
 	// MPCost is how much mana one use of the skill costs, at most the
 	// player's MaxMP.
 	MPCost int `json:"mp_cost"`
@@ -311,7 +309,6 @@ func (t Tuning) check() error {
 			field{prefix + "hit_recovery_ticks", k.s.HitRecoveryTicks},
 			field{prefix + "miss_recovery_ticks", k.s.MissRecoveryTicks},
 			field{prefix + "damage", k.s.Damage},
-			field{prefix + "cooldown_ticks", k.s.CooldownTicks},
 			field{prefix + "mp_cost", k.s.MPCost},
 		)
 	}

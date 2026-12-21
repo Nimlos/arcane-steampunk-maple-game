@@ -535,6 +535,8 @@ func drawStrip(dst *ebiten.Image, f hud.Frame, room playtest.Room) {
 	drawBar(dst, f.Player)
 	ebitenutil.DebugPrintAt(dst, f.HPText, hud.HPTextAt.X, hud.HPTextAt.Y)
 
+	ebitenutil.DebugPrintAt(dst, f.MPText, hud.MPTextAt.X, hud.MPTextAt.Y)
+
 	ebitenutil.DebugPrintAt(dst, hud.PromptLabel, hud.PromptAt.X, hud.PromptAt.Y)
 	outline(dst, hud.PromptButton, stripEdgeColor)
 	ebitenutil.DebugPrintAt(dst, hud.PromptButtonLabel, hud.PromptButton.Min.X+4, hud.PromptAt.Y)

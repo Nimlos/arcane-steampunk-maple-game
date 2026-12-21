@@ -451,58 +451,136 @@ func TestSweepEarnsEachDefeat(t *testing.T) {
 	}
 }
 
-// TestSkillMissRecoveryAndReuse uses Heavy Strike at nothing on tick 1: it
-// winds up, misses on its impact tick, and recovers. A press during the
-// recovery, and one on tick 120, start nothing; a basic swing works between;
-// the first legal reuse is a fresh press on tick 121, 120 ticks after the
-// first use. Both buttons at once start the skill when it is ready.
-func TestSkillMissRecoveryAndReuse(t *testing.T) {
-	w := learned(t, HeavyStrike)
-	hs := w.Skills.HeavyStrike
-	press := map[int]Command{1: {Skill: true}, 15: {Skill: true}, 16: {Skill: true}, 40: {Attack: true}, 119: {Skill: true}, 121: {Skill: true, Attack: true}}
-	for tick := 1; tick <= 125; tick++ {
-		w.Step(press[tick])
-		s, phase := w.Player.Swing, w.AttackPhase()
-		var want AttackPhase
-		switch {
-		case tick <= hs.Impact:
-			want = AttackWindUp
-		case tick == hs.Impact+1:
-			want = AttackImpact
-			if !s.Resolved || s.Hit {
-				t.Fatalf("tick %d: resolved %v, hit %v; want a miss", tick, s.Resolved, s.Hit)
-			}
-		case tick <= hs.MissRecovery:
-			want = AttackRecovery
-		case tick < 40 || tick >= 40+w.Attack.MissRecovery && tick < 121:
-			want = AttackReady
-		case tick < 121:
-			if s.Skill != NoSkill {
-				t.Fatalf("tick %d: a %v swing, want a basic one", tick, s.Skill)
-			}
-			continue
-		default:
-			if !s.Active || s.Skill != HeavyStrike || s.Tick != tick-121 {
-				t.Fatalf("tick %d: swing %+v, want Heavy Strike from tick 121", tick, s)
-			}
-			continue
+// settle steps with no input until the swing is over and the player stands
+// ready for a fresh press, then returns the number of ticks it took.
+func settle(w *World) int {
+	n := 0
+	for w.Player.Swing.Active && n < 1000 {
+		w.Step(Command{})
+		n++
+	}
+	return n
+}
+
+// TestSkillSpendsMPOnceAtSwingStart presses and holds the skill: the cost is
+// taken on the first tick only, a held button or an early press during the
+// swing spends nothing, and a miss costs the same.
+func TestSkillSpendsMPOnceAtSwingStart(t *testing.T) {
+	for _, sk := range Skills {
+		w := learned(t, sk)
+		w.Player.MP = w.Body.MaxMP
+		cost := w.SkillBody(sk).MPCost
+		w.Step(Command{Skill: true})
+		if !w.Player.Swing.Active || w.Player.Swing.Skill != sk || w.Player.MP != w.Body.MaxMP-cost {
+			t.Fatalf("%v: swing %+v, MP %d; want the swing and MP %d", sk, w.Player.Swing, w.Player.MP, w.Body.MaxMP-cost)
 		}
-		if phase != want {
-			t.Fatalf("tick %d: phase %v, want %v", tick, phase, want)
+		for range 5 {
+			w.Step(Command{Skill: true})
 		}
-		if tick <= hs.MissRecovery && (s.Skill != HeavyStrike || s.Tick != tick-1) {
-			t.Fatalf("tick %d: swing %+v, want the first Heavy Strike's tick %d", tick, s, tick-1)
+		if w.Player.MP != w.Body.MaxMP-cost {
+			t.Errorf("%v: a held button changed MP to %d", sk, w.Player.MP)
 		}
-		// Ready for the next tick only from tick 120 on.
-		if ready := w.SkillReady(); ready != (tick >= 120 && tick < 121) {
-			t.Fatalf("tick %d: SkillReady %v", tick, ready)
-		}
-		if tick == 120 && w.Player.Cooldown != 1 {
-			t.Fatalf("tick 120: cooldown %d, want 1", w.Player.Cooldown)
+		if w.Player.Swing.Resolved && w.Player.Swing.Hit {
+			t.Errorf("%v: expected a miss in the empty world", sk)
 		}
 	}
-	if hs.Cooldown != 120 {
-		t.Errorf("the cooldown is %d, want the tuned 120 these ticks assume", hs.Cooldown)
+}
+
+// TestSkillFirstLegalTickAfterHitAndMiss uses each skill again on the first
+// tick its swing's recovery ends, after a miss and after a hit, with exactly
+// its cost in MP. One tick earlier it starts nothing.
+func TestSkillFirstLegalTickAfterHitAndMiss(t *testing.T) {
+	for _, sk := range Skills {
+		for _, hit := range []bool{false, true} {
+			w := learned(t, sk)
+			cost := w.SkillBody(sk).MPCost
+			if hit {
+				addMonster(t, w, level.KindTough, w.Player.X+Unit*8)
+				w.Monsters[len(w.Monsters)-1].HP = 1000
+				w.Monsters[len(w.Monsters)-1].Body.MaxHP = 1000
+			}
+			w.Player.MP = 2 * cost
+			w.Step(Command{Skill: true})
+			start := w.Player.Swing
+			if !start.Active {
+				t.Fatalf("%v hit=%v: no swing", sk, hit)
+			}
+			w.Player.MP = cost
+			w.Player.ManaTicks = 0
+			// Step until one tick before the swing can be replaced.
+			for !w.SwingRecovered() {
+				w.Step(Command{})
+				w.Player.MP = cost
+				w.Player.ManaTicks = 0
+				if w.Player.Swing.Resolved && w.Player.Swing.Hit != hit {
+					t.Fatalf("%v: hit %v, want %v", sk, w.Player.Swing.Hit, hit)
+				}
+			}
+			if !w.SkillReady() {
+				t.Fatalf("%v hit=%v: not ready with exactly %d MP", sk, hit, cost)
+			}
+			w.Step(Command{Skill: true})
+			if s := w.Player.Swing; !s.Active || s.Skill != sk || s.Tick != 0 || w.Player.MP != 0 {
+				t.Errorf("%v hit=%v: swing %+v, MP %d; want a fresh swing and 0 MP", sk, hit, s, w.Player.MP)
+			}
+		}
+	}
+}
+
+// TestSkillMPBoundary checks that exact MP succeeds, one MP short fails
+// without spending, a basic attack works at zero MP, and SkillReady agrees
+// with the press when the next tick's recovery brings the last MP.
+func TestSkillMPBoundary(t *testing.T) {
+	for _, sk := range Skills {
+		w := learned(t, sk)
+		cost := w.SkillBody(sk).MPCost
+		w.Player.MP = cost - 1
+		w.Player.ManaTicks = 0
+		if w.SkillReady() || w.SkillAffordable() {
+			t.Fatalf("%v: ready one MP short", sk)
+		}
+		w.Step(Command{Skill: true})
+		if w.Player.Swing.Active || w.Player.MP != cost-1 {
+			t.Fatalf("%v: one MP short swung %+v, MP %d", sk, w.Player.Swing, w.Player.MP)
+		}
+		w.Player.MP = 0
+		w.Step(Command{Attack: true})
+		if s := w.Player.Swing; !s.Active || s.Skill != NoSkill || w.Player.MP != 0 {
+			t.Errorf("%v: basic attack at 0 MP: swing %+v, MP %d", sk, s, w.Player.MP)
+		}
+		settle(w)
+		w.Player.MP = cost - 1
+		w.Player.ManaTicks = w.Body.MPRecoveryTicks - 1
+		if !w.SkillReady() {
+			t.Fatalf("%v: not ready though the next tick recovers the last MP", sk)
+		}
+		w.Step(Command{Skill: true})
+		if s := w.Player.Swing; !s.Active || s.Skill != sk || w.Player.MP != 0 {
+			t.Errorf("%v: swing %+v, MP %d; want the skill paid with recovered MP", sk, w.Player.Swing, w.Player.MP)
+		}
+	}
+}
+
+// TestSkillWithoutLearningOrMPSpendsNothing checks that an unlearned skill
+// press spends no MP.
+func TestSkillWithoutLearningOrMPSpendsNothing(t *testing.T) {
+	w := level1World(t)
+	w.Player.MP = w.Body.MaxMP
+	w.Step(Command{Skill: true})
+	if w.Player.Swing.Active || w.Player.MP != w.Body.MaxMP {
+		t.Errorf("unlearned press: swing %+v, MP %d", w.Player.Swing, w.Player.MP)
+	}
+}
+
+// TestSweepSpendsOnceForManyTargets checks that a sweep over several
+// monsters charges one cost.
+func TestSweepSpendsOnceForManyTargets(t *testing.T) {
+	w, _, _, _ := sweepGroup(t)
+	w.Progress = Progress{Skill: Sweep}
+	w.Player.MP = w.Body.MaxMP
+	strike(t, w, Command{Skill: true})
+	if want := w.Body.MaxMP - w.Skills.Sweep.MPCost; w.Player.MP != want {
+		t.Errorf("MP %d after a multi-target sweep, want %d", w.Player.MP, want)
 	}
 }
 
@@ -525,7 +603,7 @@ func TestRespawnKeepsTheChoiceAndANewExpeditionClearsIt(t *testing.T) {
 		t.Errorf("after the respawn the skill press swung %+v, want the sweep", s)
 	}
 	w = New(defaultTuning(t), w.Map)
-	if w.Progress != (Progress{}) || w.Progress.Skill != NoSkill || w.Player.Cooldown != 0 {
+	if w.Progress != (Progress{}) || w.Progress.Skill != NoSkill {
 		t.Errorf("a fresh expedition has %+v, want no skill", w.Progress)
 	}
 	w.Step(Command{Skill: true})

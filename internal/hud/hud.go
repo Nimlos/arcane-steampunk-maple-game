@@ -45,6 +45,10 @@ var (
 	PromptButton = image.Rect(promptX+len(PromptLabel)*GlyphW+4, 325, promptX+len(PromptLabel)*GlyphW+18, 341)
 )
 
+// MPTextAt is the top-left corner of the MP text, between the attack prompt
+// and the skill slot.
+var MPTextAt = image.Pt(PromptKeyAt0+4, stripTextY)
+
 // stripTextY puts a line of text in the middle of the strip.
 const stripTextY = view.StripTop + (view.Height-view.StripTop-GlyphH)/2
 
@@ -62,6 +66,14 @@ const promptX = (view.Width - (len(PromptLabel)*GlyphW + 22 + len(PromptKeyLabel
 // PromptKeyAt is the top-left corner of the keyboard key's text, after the
 // button's box.
 var PromptKeyAt = image.Pt(PromptButton.Max.X+4, stripTextY)
+
+// PromptKeyAt0 is the right edge of the attack prompt.
+const PromptKeyAt0 = promptX + len(PromptLabel)*GlyphW + 22 + len(PromptKeyLabel)*GlyphW
+
+// MPText returns the player's MP as "MP n/max".
+func MPText(mp, maxMP int) string {
+	return "MP " + HPText(mp, maxMP)
+}
 
 // HPTextMaxLen is the most characters the health text takes, however large
 // the health is: numbers past maxShown show as "99999+".
@@ -170,6 +182,9 @@ type Frame struct {
 	// as text.
 	Player Bar
 	HPText string
+	// MPText is the player's current and maximum MP, as "MP n/max", drawn at
+	// MPTextAt.
+	MPText string
 	// Monsters are the bars over wounded monsters that show in the world
 	// viewport, in the order of sim.World.Monsters.
 	Monsters []MonsterBar
@@ -207,6 +222,7 @@ func Build(w *sim.World) Frame {
 	hp, maxHP := w.HP()
 	f.Player = Bar{Rect: PlayerBarRect, HP: hp, MaxHP: maxHP, Fill: Fill(hp, maxHP, PlayerBarRect.Dx()-2)}
 	f.HPText = HPText(hp, maxHP)
+	f.MPText = MPText(w.Player.MP, w.Body.MaxMP)
 
 	for i := range w.Monsters {
 		m := &w.Monsters[i]

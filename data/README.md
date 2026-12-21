@@ -42,8 +42,7 @@ health and damage in hit points (HP), and experience in experience points (XP).
 | `monsters.<kind>.xp` | How many experience points (XP) the player earns for defeating a monster of the kind with an attack. |
 | `progression.level_1_xp` | How many XP a level-0 player needs to reach level 1. |
 | `skills.<skill>.reach_px`, `impact_ticks`, `hit_recovery_ticks`, `miss_recovery_ticks`, `damage` | A job skill's swing, as the `attack` keys tune the basic attack's. `<skill>` is `heavy_strike` or `sweep`. `heavy_strike.damage` is more than `attack.damage`. |
-| `skills.<skill>.mp_cost` | How much MP a use of the skill costs, at most `player.max_mp`. Nothing spends MP yet. |
-| `skills.<skill>.cooldown_ticks` | How many ticks after a use, hit or miss, the skill can be used again. A use on tick T allows the next from tick T + this. |
+| `skills.<skill>.mp_cost` | How much MP a use of the skill costs, at most `player.max_mp`. A swing spends it once when it starts, hit or miss. |
 
 A monster patrols the ground under its marker. It turns at walls, ledges,
 area edges and approaching patrols. Neighbors on the same stretch of ground
@@ -106,8 +105,9 @@ the choice neither swings nor jumps until it is pressed again. A respawn keeps
 the learned skill; a fresh expedition starts without one.
 
 L, or the top face button on a gamepad, uses the learned skill once per press,
-when no swing is under way and its cooldown is over; a press that comes too
-early does nothing. When the skill and the basic attack start on the same tick,
+when no swing is under way and the player has at least the skill's `mp_cost`
+in MP; a press that comes too early or too poor does nothing and spends no MP.
+A started swing spends the cost once, whether it hits, misses or is interrupted. When the skill and the basic attack start on the same tick,
 the skill wins. The basic attack stays available. Heavy Strike hits the closest
 monster in its box, as a basic swing does, for its higher damage. The sweep
 hits every monster in its wider box once. Both skills resolve on a single

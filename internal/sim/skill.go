@@ -41,20 +41,17 @@ func (s Skill) String() string {
 // box, rather than the closest one.
 func (s Skill) MultiTarget() bool { return s == Sweep }
 
-// SkillBody is a skill's swing and cooldown in simulation units and ticks,
-// made from the tuning data.
+// SkillBody is a skill's swing and MP cost in simulation units and ticks, made
+// from the tuning data.
 type SkillBody struct {
 	AttackBody
-	// Cooldown is how many ticks after its use the skill is ready again: a
-	// use on tick T allows the next from tick T + Cooldown.
-	Cooldown int
 	// MPCost is how much mana one use costs.
 	MPCost int
 }
 
 // NewSkillBody converts a skill's tuning to simulation units.
 func NewSkillBody(s tuning.Skill) SkillBody {
-	return SkillBody{AttackBody: NewAttackBody(s.Attack), Cooldown: s.CooldownTicks, MPCost: s.MPCost}
+	return SkillBody{AttackBody: NewAttackBody(s.Attack), MPCost: s.MPCost}
 }
 
 // SkillBodies are the tuned bodies of the skills a player can learn.
@@ -68,7 +65,7 @@ func NewSkillBodies(t tuning.Skills) SkillBodies {
 }
 
 // SkillBody returns the tuned body of the skill s. NoSkill gives the basic
-// attack with no cooldown and no MP cost.
+// attack with no MP cost.
 func (w *World) SkillBody(s Skill) SkillBody {
 	switch s {
 	case HeavyStrike:
@@ -175,14 +172,36 @@ func (w *World) stepChoice(c Command) bool {
 }
 
 // SkillReady reports whether a fresh press of the skill button on the next
-// tick would start the learned skill: the player learned one, its cooldown
-// is over by then, and no swing is under way then.
+// tick would start the learned skill: the player learned one, no swing is
+// under way then, and they have the MP for it then.
 func (w *World) SkillReady() bool {
-	p := w.Player
-	if w.Progress.Skill == NoSkill || p.Cooldown > 1 {
+	return w.Progress.Skill != NoSkill && w.SwingRecovered() && w.SkillAffordable()
+}
+
+// SwingRecovered reports whether no swing is under way on the next tick, so a
+// fresh press then could start one.
+func (w *World) SwingRecovered() bool {
+	s := w.Player.Swing
+	return !s.Active || s.Tick+1 >= w.recovery(s)
+}
+
+// SkillAffordable reports whether the player has the MP for the learned
+// skill on the next tick, counting the MP that tick recovers first. It is
+// false without a learned skill.
+func (w *World) SkillAffordable() bool {
+	if w.Progress.Skill == NoSkill {
 		return false
 	}
-	return !p.Swing.Active || p.Swing.Tick+1 >= w.recovery(p.Swing)
+	return w.mpNextTick() >= w.SkillBody(w.Progress.Skill).MPCost
+}
+
+// mpNextTick is the player's MP after the next tick's recovery.
+func (w *World) mpNextTick() int {
+	p := w.Player
+	if p.MP < w.Body.MaxMP && p.ManaTicks+1 >= w.Body.MPRecoveryTicks {
+		return p.MP + 1
+	}
+	return p.MP
 }
 
 // recovery is the tick of the swing s on which the next swing can start.

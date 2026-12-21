@@ -71,8 +71,9 @@ type Command struct {
 	Attack bool
 	// Skill reports whether the skill button is down. The learned skill
 	// starts on the tick the button goes down, when no swing is under way
-	// and its cooldown is over, so each press uses it once at most. A press
-	// that comes too early does nothing, even if held. When the skill and
+	// and the player has the MP for it, so each press uses it once at most. A
+	// press that comes too early, or too poor, does nothing and spends no MP,
+	// even if held. When the skill and
 	// the attack start on the same tick, the skill wins.
 	Skill bool
 	// Menu reports whether the menu button is down. Going down, it opens the
@@ -123,11 +124,6 @@ type Player struct {
 	Facing int
 	// Swing is the player's melee swing. A respawn clears it.
 	Swing Swing
-	// Cooldown counts the ticks until the learned skill can be used again. A
-	// use sets it to the skill's cooldown; each Step first counts it down,
-	// and the skill can start on the Step that brings it to 0. A respawn
-	// keeps it.
-	Cooldown int
 }
 
 // World is the whole simulation state.
@@ -172,7 +168,7 @@ type World struct {
 	// defeated on the last Step, closest first; Killed is its first. A sweep
 	// can defeat several on one tick.
 	KilledAll []int
-	// Skills are the job skills' swings and cooldowns, from the tuning data.
+	// Skills are the job skills' swings and MP costs, from the tuning data.
 	Skills SkillBodies
 	// Choice is the level-1 skill choice. While it is open, the world doesn't
 	// tick.
@@ -225,11 +221,11 @@ func (w *World) SpawnPoint() (x, y int) {
 
 // spawn puts the player at the spawn, standing still, facing right, with no
 // shove and no swing. They keep their health, mana and its recovery count,
-// protection, and skill cooldown. Every monster that chased them roams again.
+// and protection. Every monster that chased them roams again.
 func (w *World) spawn() {
 	x, y := w.SpawnPoint()
 	p := w.Player
-	w.Player = Player{X: x, Y: y, HP: p.HP, MP: p.MP, ManaTicks: p.ManaTicks, Protected: p.Protected, Cooldown: p.Cooldown, Facing: 1}
+	w.Player = Player{X: x, Y: y, HP: p.HP, MP: p.MP, ManaTicks: p.ManaTicks, Protected: p.Protected, Facing: 1}
 	w.Player.Grounded = w.supported()
 	for i := range w.Monsters {
 		w.Monsters[i].Chasing = false
@@ -263,7 +259,7 @@ func (w *World) recoverMana() {
 // Step runs one tick. A restart comes first: when c completes the restart
 // button's hold, the world becomes a fresh expedition and the tick ends. While the skill choice is open, or on the tick it
 // opens, the tick goes to the choice and nothing else moves. Otherwise the
-// player's mana recovers, their protection, skill cooldown, and swing count
+// player's mana recovers, their protection, and swing count
 // down and the swing
 // takes c's skill and attack input, the player moves, then the monsters,
 // which respawn when their time is up, then a monster is removed if c asks
@@ -288,9 +284,6 @@ func (w *World) Step(c Command) {
 	skill := c.Skill && !w.prev.Skill
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
-	}
-	if w.Player.Cooldown > 0 {
-		w.Player.Cooldown--
 	}
 	w.recoverMana()
 	w.stepSwing(c.Move, attack, skill)

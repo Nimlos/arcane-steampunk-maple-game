@@ -69,17 +69,23 @@ func TestSkillSlotFollowsTheChoice(t *testing.T) {
 	}
 	want("SWEEP", ReadyStatus, true)
 
-	// A use: the countdown starts; it reads READY on the tick before a press
-	// can start the skill again.
-	w.Step(sim.Command{})
+	// A use spends the cost; with too little MP left the slot says what is
+	// needed, with no timer, and READY returns when the MP does.
+	cost := w.Skills.Sweep.MPCost
+	w.Player.MP = cost
 	w.Step(sim.Command{Skill: true})
-	cd := w.Skills.Sweep.Cooldown
-	want("SWEEP", "WAIT 2.0s", false)
-	for range cd - 2 {
-		w.Step(sim.Command{})
+	if w.Player.MP != 0 {
+		t.Fatalf("MP %d after the use, want 0", w.Player.MP)
 	}
-	want("SWEEP", "WAIT 0.1s", false)
-	w.Step(sim.Command{})
+	want("SWEEP", "NEED "+strconv.Itoa(cost)+" MP", false)
+	if f := Build(w); f.MPText != "MP 0/"+strconv.Itoa(w.Body.MaxMP) {
+		t.Errorf("MP text %q", f.MPText)
+	}
+	w.Player.MP = cost
+	for w.Player.Swing.Active {
+		w.Step(sim.Command{})
+		w.Player.MP = cost
+	}
 	want("SWEEP", ReadyStatus, true)
 	w.Step(sim.Command{Skill: true})
 	if s := w.Player.Swing; !s.Active || s.Skill != sim.Sweep || s.Tick != 0 {
@@ -87,8 +93,7 @@ func TestSkillSlotFollowsTheChoice(t *testing.T) {
 	}
 }
 
-// TestSkillStatusWaitsForASwing checks that a learned skill that is off
-// cooldown reads WAIT while a basic swing must end first.
+// TestSkillStatusWaitsForASwing checks that a learned skill that is reads WAIT while a basic swing must end first.
 func TestSkillStatusWaitsForASwing(t *testing.T) {
 	w := wideWorld(t)
 	level1(w)
@@ -109,7 +114,7 @@ func TestSkillStatusWaitsForASwing(t *testing.T) {
 
 // TestEffectsComeFromTuning checks the choice's effects against the tuned
 // skills: Heavy Strike's damage beside the basic attack's on one target, the
-// sweep's damage on every target in its wider reach, and their cooldowns.
+// sweep's damage on every target in its wider reach, and their MP costs.
 func TestEffectsComeFromTuning(t *testing.T) {
 	w := wideWorld(t)
 	hs, sw, b := w.Skills.HeavyStrike, w.Skills.Sweep, w.Attack
@@ -117,8 +122,8 @@ func TestEffectsComeFromTuning(t *testing.T) {
 		sk   sim.Skill
 		want []string
 	}{
-		{sim.HeavyStrike, []string{"HEAVY STRIKE", "ONE TARGET", "DAMAGE " + strconv.Itoa(hs.Damage) + " (BASIC " + strconv.Itoa(b.Damage) + ")", "REACH " + strconv.Itoa(Pixels(hs.Reach)) + " PX (BASIC " + strconv.Itoa(Pixels(b.Reach)) + ")", "COOLDOWN 2.0 S"}},
-		{sim.Sweep, []string{"SWEEP", "EVERY TARGET IN REACH", "DAMAGE " + strconv.Itoa(sw.Damage) + " EACH", "REACH " + strconv.Itoa(Pixels(sw.Reach)) + " PX (BASIC " + strconv.Itoa(Pixels(b.Reach)) + ")", "COOLDOWN 2.0 S"}},
+		{sim.HeavyStrike, []string{"HEAVY STRIKE", "ONE TARGET", "DAMAGE " + strconv.Itoa(hs.Damage) + " (BASIC " + strconv.Itoa(b.Damage) + ")", "REACH " + strconv.Itoa(Pixels(hs.Reach)) + " PX (BASIC " + strconv.Itoa(Pixels(b.Reach)) + ")", "COST " + strconv.Itoa(hs.MPCost) + " MP"}},
+		{sim.Sweep, []string{"SWEEP", "EVERY TARGET IN REACH", "DAMAGE " + strconv.Itoa(sw.Damage) + " EACH", "REACH " + strconv.Itoa(Pixels(sw.Reach)) + " PX (BASIC " + strconv.Itoa(Pixels(b.Reach)) + ")", "COST " + strconv.Itoa(sw.MPCost) + " MP"}},
 	} {
 		if got := Effects(w, tt.sk); !slices.Equal(got, tt.want) {
 			t.Errorf("Effects(%v) = %q, want %q", tt.sk, got, tt.want)
@@ -183,11 +188,16 @@ func TestSkillLayoutFits(t *testing.T) {
 		if err := w.Learn(sk); err != nil {
 			t.Fatal(err)
 		}
+		w.Player.MP = w.SkillBody(sk).MPCost
 		w.Step(sim.Command{Skill: true})
-		if p := Build(w).Skill; !strings.HasPrefix(p.Status, "WAIT ") {
+		if p := Build(w).Skill; !strings.HasPrefix(p.Status, "NEED ") {
 			t.Fatalf("after a use the status is %q", p.Status)
 		} else {
 			check(p)
+		}
+		mp := TextRect(MPTextAt, Build(w).MPText)
+		if mp.Overlaps(Build(w).Skill.ButtonBox) || mp.Max.X >= SkillPromptX || mp.Min.X <= PromptKeyAt.X+len(PromptKeyLabel)*GlyphW {
+			t.Errorf("MP text %v crowds the prompts", mp)
 		}
 	}
 }

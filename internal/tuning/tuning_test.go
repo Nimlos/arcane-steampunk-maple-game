@@ -17,8 +17,8 @@ const attack = `"attack": {"reach_px": 22, "impact_ticks": 23, "hit_recovery_tic
 // skills is a valid "skills" key for the inline tuning files, with the values
 // 34 to 46.
 const skills = `"skills": {
-	"heavy_strike": {"reach_px": 34, "impact_ticks": 35, "hit_recovery_ticks": 37, "miss_recovery_ticks": 36, "damage": 38, "cooldown_ticks": 39, "mp_cost": 45},
-	"sweep": {"reach_px": 40, "impact_ticks": 41, "hit_recovery_ticks": 43, "miss_recovery_ticks": 42, "damage": 44, "cooldown_ticks": 45, "mp_cost": 46}}`
+	"heavy_strike": {"reach_px": 34, "impact_ticks": 35, "hit_recovery_ticks": 37, "miss_recovery_ticks": 36, "damage": 38, "mp_cost": 45},
+	"sweep": {"reach_px": 40, "impact_ticks": 41, "hit_recovery_ticks": 43, "miss_recovery_ticks": 42, "damage": 44, "mp_cost": 46}}`
 
 // monsters is a valid "attack", "monsters", "progression", and "skills" key
 // for the inline tuning files, so a test of the player's keys has a whole
@@ -47,8 +47,8 @@ var customMonsters = Monsters{
 var customProgression = Progression{Level1XP: 33}
 
 var customSkills = Skills{
-	HeavyStrike: Skill{Attack: Attack{ReachPx: 34, ImpactTicks: 35, HitRecoveryTicks: 37, MissRecoveryTicks: 36, Damage: 38}, CooldownTicks: 39, MPCost: 45},
-	Sweep:       Skill{Attack: Attack{ReachPx: 40, ImpactTicks: 41, HitRecoveryTicks: 43, MissRecoveryTicks: 42, Damage: 44}, CooldownTicks: 45, MPCost: 46},
+	HeavyStrike: Skill{Attack: Attack{ReachPx: 34, ImpactTicks: 35, HitRecoveryTicks: 37, MissRecoveryTicks: 36, Damage: 38}, MPCost: 45},
+	Sweep:       Skill{Attack: Attack{ReachPx: 40, ImpactTicks: 41, HitRecoveryTicks: 43, MissRecoveryTicks: 42, Damage: 44}, MPCost: 46},
 }
 
 func TestPlayableLoadsTuningFromJSON(t *testing.T) {
@@ -66,8 +66,8 @@ func TestPlayableLoadsTuningFromJSON(t *testing.T) {
 		},
 		Progression: Progression{Level1XP: 30},
 		Skills: Skills{
-			HeavyStrike: Skill{Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, CooldownTicks: 120, MPCost: 8},
-			Sweep:       Skill{Attack: Attack{ReachPx: 64, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, CooldownTicks: 120, MPCost: 6},
+			HeavyStrike: Skill{Attack: Attack{ReachPx: 32, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 20}, MPCost: 8},
+			Sweep:       Skill{Attack: Attack{ReachPx: 64, ImpactTicks: 8, HitRecoveryTicks: 24, MissRecoveryTicks: 21, Damage: 10}, MPCost: 6},
 		},
 	}
 	if got != want {
@@ -151,7 +151,6 @@ func TestInvalidJSONErrorIdentifiesFile(t *testing.T) {
 		{"fractional xp", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"xp": 31`, `"xp": 2.5`, 1) + `}`, "line "},
 		{"unknown progression key", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"level_1_xp": 33`, `"level_1_xp": 33, "level_2_xp": 90`, 1) + `}`, `unknown field "level_2_xp"`},
 		{"missing skills", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, `+skills, ``, 1) + `}`, "skills.heavy_strike.reach_px: is 0"},
-		{"missing sweep cooldown", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `, "cooldown_ticks": 45`, ``, 1) + `}`, "skills.sweep.cooldown_ticks: is 0"},
 		{"zero heavy strike damage", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"damage": 38`, `"damage": 0`, 1) + `}`, "skills.heavy_strike.damage: is 0"},
 		{"unknown skill", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"sweep"`, `"spin"`, 1) + `}`, `unknown field "spin"`},
 		{"skill recovery before impact", `{"player": {` + valid + `}, ` + strings.Replace(monsters, `"miss_recovery_ticks": 42`, `"miss_recovery_ticks": 41`, 1) + `}`, "skills.sweep.miss_recovery_ticks: is 41, want more than skills.sweep.impact_ticks (41)"},

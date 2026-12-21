@@ -53,7 +53,6 @@
       "hit_recovery_ticks": 24,
       "miss_recovery_ticks": 21,
       "damage": 20,
-      "cooldown_ticks": 120,
       "mp_cost": 8
     },
     "sweep": {
@@ -62,7 +61,6 @@
       "hit_recovery_ticks": 24,
       "miss_recovery_ticks": 21,
       "damage": 10,
-      "cooldown_ticks": 120,
       "mp_cost": 6
     }
   }

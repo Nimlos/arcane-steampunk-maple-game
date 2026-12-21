@@ -37,7 +37,7 @@ func (w *World) stepRestart(c Command) bool {
 
 // restart makes the world a fresh expedition, the same as New with the
 // world's map and tuning: the player at the spawn at level 0 with full
-// health, no XP, no points, no skill, no swing, no cooldown, and no
+// health, no XP, no points, no skill, no swing, and no
 // protection; every monster at its marker with full health, roaming, with no
 // respawn pending; the skill choice closed; the counters at 0; and the spring
 // not yet reached. Only the input it was given survives: Step keeps c as the
