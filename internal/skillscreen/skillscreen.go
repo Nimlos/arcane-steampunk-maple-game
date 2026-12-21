@@ -523,6 +523,9 @@ func (p *painter) footer(v View) {
 			play = "Play"
 		}
 		_, spend := SpendLabel(s, sk)
+		if s.Rank(sk.ID) >= sk.MaxRank {
+			verb = "Max rank"
+		}
 		list = []prompt{{g.ZL + " / " + g.ZR, "Job", true}, {g.A, verb, spend}, {g.X, "Bindings", CanBind(s, sk)}, {g.Y, play, true}}
 	}
 	w := 600 / len(list)
