@@ -63,6 +63,8 @@ type Journal struct {
 	// slots holds the quest ID in each tracker position, or "". A position
 	// keeps its number when others empty, so numbers never shift.
 	slots [Slots]string
+	// springSeen is set once the expedition's spring arrival was counted.
+	springSeen bool
 }
 
 // New returns a journal over quests, all Available, with no region

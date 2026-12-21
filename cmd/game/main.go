@@ -258,6 +258,8 @@ func (g *game) Update() error {
 	}
 	g.session.Step(c)
 	if room == playtest.Expedition {
+		w := g.session.World()
+		g.gate.Menu.ObserveExpedition(w.SpringReached, w.Restarted)
 		g.look.scene.step()
 	}
 	g.look.observe(room, g.session.World(), c)
@@ -730,6 +732,7 @@ func main() {
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
 	mm.UseJournalScreen()
+	mm.BeginExpedition()
 	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
