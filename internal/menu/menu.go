@@ -243,6 +243,7 @@ func (m *Menu) Step(b Buttons) {
 		if m.Char != nil {
 			m.Char.Reopen()
 		}
+		m.refreshLoadout()
 		return
 	}
 	if !m.Open {
@@ -330,6 +331,7 @@ func (m *Menu) Step(b Buttons) {
 func (m *Menu) switchTab(dir int) {
 	n := len(m.Tabs)
 	m.Tab = (m.Tab + dir + n) % n
+	m.refreshLoadout()
 	m.Focus = Categories
 	if m.gridTab() || m.skillsScreen() || m.journalScreen() {
 		m.Focus = List
@@ -421,6 +423,10 @@ func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 			it.Marked = !it.Marked
 		case OptionFavourite, OptionUnfavourite:
 			m.toggleFavourite()
+		default:
+			if isEquipOption(d.Options[d.Selected]) && !m.equipSelected(d.Options[d.Selected]) {
+				return
+			}
 		}
 	default:
 		d.Selected = max(0, min(d.Selected+dir, len(d.Options)-1))

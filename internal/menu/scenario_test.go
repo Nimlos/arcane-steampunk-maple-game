@@ -2,13 +2,16 @@ package menu
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"arcanesteampunk/internal/character"
 	"arcanesteampunk/internal/charscreen"
+	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/menu/settings"
@@ -36,6 +39,10 @@ type shot struct {
 	Skills *skillShot
 	// Journal is set while the Journal 03 screen is up.
 	Journal *journalShot
+	// Worn and Gear are the loadout: what the sheet wears and the bag's
+	// Gear stacks, by name with their counts.
+	Worn [character.SlotCount]character.Item
+	Gear []string
 }
 
 // journalShot is the Journal 03 screen at a snapshot.
@@ -162,7 +169,11 @@ func replayWith(t *testing.T, name string, journal func(*Menu)) ([2]int, map[str
 			}
 			ws := *w
 			ws.Monsters = slices.Clone(w.Monsters)
-			shots[st.Snapshot] = shot{World: ws, Journal: jr, Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player, Skills: sk}
+			gear := []string{}
+			for _, g := range m.Bag.Stacks(inventory.Gear) {
+				gear = append(gear, fmt.Sprintf("%s x%d", g.Name, g.Qty))
+			}
+			shots[st.Snapshot] = shot{Worn: m.Sheet.Worn, Gear: gear, World: ws, Journal: jr, Char: ch, Menu: v, Place: m.Place(m.Tab, m.Category()), Frame: Layout(m), Player: w.Player, Skills: sk}
 		case st.Advance > 0:
 			for range st.Advance {
 				if c, ok := g.Route(script.Commands[tick], menuButtons(held, sx, sy)); ok {

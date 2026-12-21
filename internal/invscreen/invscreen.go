@@ -71,6 +71,8 @@ type Dialog struct {
 	Title    string
 	Options  []string
 	Selected int
+	// Note is a line under the options, such as why an equip was refused.
+	Note string
 }
 
 // View is what the screen shows.
@@ -469,6 +471,9 @@ func (p *painter) footer(v View) {
 func (p *painter) dialog(d *Dialog) {
 	title, size := p.wrap(d.Title, 260, 3, 14, 13, 12)
 	h := 24 + len(title)*17 + len(d.Options)*24
+	if d.Note != "" {
+		h += 18
+	}
 	y := 180 - h/2
 	p.fill(0, 32, 640, 290, color.NRGBA{0x08, 0x08, 0x23, 0x9c})
 	p.box(170, y, 300, h, rgb(0x191833), rgb(0xffd175))
@@ -484,6 +489,9 @@ func (p *painter) dialog(d *Dialog) {
 		}
 		p.box(190, cy-4+i*24, 260, 21, fill, edge)
 		p.text(o, 320, cy+7+i*24, 240, 13, c, charscreen.Centre)
+	}
+	if d.Note != "" {
+		p.text(d.Note, 320, cy+7+len(d.Options)*24+4, 270, 12, rgb(0xffb39e), charscreen.Centre)
 	}
 }
 

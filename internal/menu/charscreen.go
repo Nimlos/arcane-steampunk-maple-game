@@ -11,6 +11,7 @@ import (
 // screen. The game turns it on; its state lasts as long as the menu.
 func (m *Menu) UseCharacterScreen() {
 	m.Char = charscreen.New()
+	m.Char.Attach(m.Sheet, m.Bag)
 	m.profile = settings.Controller
 }
 
@@ -46,7 +47,13 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 	if now(b.Click, prev.Click) {
 		in.Click = &image.Point{X: b.ClickX, Y: b.ClickY}
 	}
-	switch m.Char.Step(in) {
+	exit := m.Char.Step(in)
+	if in != (charscreen.Input{}) {
+		// A press may have equipped or removed gear: the Inventory tab's
+		// lists follow the shared bag at once.
+		m.refreshInventory()
+	}
+	switch exit {
 	case charscreen.Close:
 		m.Open, m.direct, m.held = false, false, 0
 	case charscreen.PrevTab:
