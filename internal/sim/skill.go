@@ -123,6 +123,7 @@ func (w *World) Learn(s Skill) error {
 	}
 	w.Progress.SkillPoints--
 	w.Progress.Skill = s
+	w.Choice.Open = false
 	return nil
 }
 

@@ -301,6 +301,9 @@ func cellOf(s *skills.State, id string) (int, skills.Skill) {
 
 // SlotLabel names the slot a skill is bound to, or "Unbound".
 func SlotLabel(s *skills.State, id string) string {
+	if s.Live {
+		return "Skill button"
+	}
 	if i := s.SlotOf(id); i >= 0 {
 		return skills.SlotNames[i]
 	}
@@ -468,7 +471,9 @@ func SpendLabel(s *skills.State, sk skills.Skill) (string, bool) {
 }
 
 // CanBind reports whether the skill can be given a slot now.
-func CanBind(s *skills.State, sk skills.Skill) bool { return sk.Bindable() && s.Rank(sk.ID) > 0 }
+func CanBind(s *skills.State, sk skills.Skill) bool {
+	return !s.Live && sk.Bindable() && s.Rank(sk.ID) > 0
+}
 
 func (p *painter) detail(v View) error {
 	s := v.Skills

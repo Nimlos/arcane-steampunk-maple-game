@@ -15,6 +15,7 @@ import (
 	"arcanesteampunk/internal/inventory"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/quest"
+	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/skills"
 )
 
@@ -126,8 +127,14 @@ type Menu struct {
 	Compare int
 	// Skills is the Skills tab's jobs, ranks and bindings, and jobScroll
 	// the first visible job in the job history.
-	Skills     *skills.State
-	jobScroll  int
+	Skills    *skills.State
+	jobScroll int
+	// world, study, liveOn and liveKey bind the Skills tab to the expedition:
+	// see UseExpedition.
+	world      func() *sim.World
+	study      *skills.State
+	liveOn     bool
+	liveKey    liveKey
 	pointerTab int
 	// Tabs is the data the menu shows. Its order is the tab order.
 	Tabs []Tab
@@ -205,6 +212,7 @@ func (m *Menu) FocusNow() Focus {
 func (m *Menu) Step(b Buttons) {
 	prev := m.prev
 	m.prev = b
+	m.syncLive()
 	if m.Illustrated {
 		m.syncJournal()
 	}

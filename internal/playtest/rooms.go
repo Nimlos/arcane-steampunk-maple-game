@@ -90,3 +90,14 @@ func arena() *level.Map {
 	}
 	return m
 }
+
+// Live returns the expedition's world while the expedition is the visible
+// room, and nil in a practice room. The Skills tab reads it: practice
+// progress never reaches the expedition's, and the practice rooms keep the
+// study's sample skills.
+func (s *Session) Live() *sim.World {
+	if s.Current != Expedition {
+		return nil
+	}
+	return s.worlds[Expedition]
+}

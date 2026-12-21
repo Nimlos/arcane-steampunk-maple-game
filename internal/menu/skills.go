@@ -34,6 +34,9 @@ const (
 // SetSkills replaces the skills state, for example with a two-job sample, and
 // rebuilds the tab.
 func (m *Menu) SetSkills(s *skills.State) {
+	if m.liveOn {
+		return // the expedition's progress is not a sample to replace
+	}
 	m.Skills = s
 	m.jobScroll = 0
 	m.refreshSkills()
@@ -155,7 +158,7 @@ func (m *Menu) openSkills() bool {
 	}
 	if sk.Kind == skills.Passive {
 		lines = append(lines, "Passives cannot be bound.")
-	} else if r > 0 {
+	} else if r > 0 && !m.Skills.Live {
 		opts = append(opts, OptionBind)
 	}
 	opts = append(opts, OptionClose)
@@ -165,7 +168,7 @@ func (m *Menu) openSkills() bool {
 
 // stepSkills handles X on the Skills tab: it opens the bindings dialog.
 func (m *Menu) stepSkills(b, prev Buttons) {
-	if !m.onSkills() || m.Focus != List || m.Modal != nil {
+	if !m.onSkills() || m.Focus != List || m.Modal != nil || m.Skills.Live {
 		return
 	}
 	if b.SettingsInput.Held&settings.X != 0 && prev.SettingsInput.Held&settings.X == 0 {
@@ -289,7 +292,7 @@ func (m *Menu) stepSkillModal(dir int, confirm, cancel bool) {
 		}
 	case ModalSpend:
 		if o == OptionConfirm2 {
-			_ = m.Skills.Spend(d.Skill)
+			_ = m.spend(d.Skill)
 			m.afterSkillsChange()
 		}
 	case ModalBind:

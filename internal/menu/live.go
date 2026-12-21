@@ -1,0 +1,151 @@
+package menu
+
+import (
+	"fmt"
+
+	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/skills"
+)
+
+// The expedition's two starting skills, as the Skills tab names them. Palm
+// Wave is the sweep: the menu and the world name one skill.
+const (
+	heavyID = "heavy-strike"
+	palmID  = "palm-wave"
+)
+
+// liveKey is what the live Skills state is built from. It changes only when
+// the player's progress or the tuned skills change.
+type liveKey struct {
+	Progress     sim.Progress
+	Heavy, Sweep sim.SkillBody
+}
+
+// UseExpedition makes the Skills tab show the expedition. world returns the
+// world whose progress the tab reads and whose skill point it spends, or nil
+// when the game is in a study or practice room, where the tab keeps the
+// sample jobs and ranks. The sample state is kept, and comes back whenever
+// world returns nil.
+func (m *Menu) UseExpedition(world func() *sim.World) {
+	m.world = world
+	m.syncLive()
+}
+
+// Live reports whether the Skills tab shows the expedition's progress.
+func (m *Menu) Live() bool { return m.liveOn }
+
+// syncLive rebuilds the Skills state from the world when its progress
+// changed, and swaps the sample state back in when there is no world.
+func (m *Menu) syncLive() {
+	if m.world == nil {
+		return
+	}
+	w := m.world()
+	if w == nil {
+		if m.liveOn {
+			m.liveOn, m.Skills = false, m.study
+			m.skillsChanged()
+		}
+		return
+	}
+	key := liveKey{w.Progress, w.SkillBody(sim.HeavyStrike), w.SkillBody(sim.Sweep)}
+	if m.liveOn && key == m.liveKey {
+		return
+	}
+	if !m.liveOn {
+		m.study = m.Skills
+	}
+	m.liveOn, m.liveKey = true, key
+	m.Skills = liveSkills(w)
+	m.skillsChanged()
+}
+
+// skillsChanged rebuilds the Skills tab after its state was replaced, keeping
+// every selection inside its job's skills.
+func (m *Menu) skillsChanged() {
+	m.refreshSkills()
+	for t := range m.Tabs {
+		if m.Tabs[t].Name != TabNames[2] {
+			continue
+		}
+		for c := range m.places[t] {
+			p := &m.places[t][c]
+			p.Selected = max(0, min(p.Selected, len(m.Skills.Jobs[c].Skills)-1))
+		}
+	}
+}
+
+// liveSkills is the expedition's Skills state: one job with the two starting
+// skills in the order of the choice, the player's unspent skill point, and
+// the skill the player learned, if any, at its only rank.
+func liveSkills(w *sim.World) *skills.State {
+	mk := func(id, name string, sk sim.Skill, summary string) skills.Skill {
+		b := w.SkillBody(sk)
+		return skills.Skill{ID: id, Name: name, Kind: skills.Active, MP: b.MPCost, Cost: 1, MaxRank: 1,
+			Effect: "Damage", Base: b.Damage, Unit: " HP", Summary: summary}
+	}
+	s := &skills.State{
+		Jobs: []skills.Job{{Name: "Beginner", Outfit: "Plain travelling coat", Skills: []skills.Skill{
+			mk(heavyID, "Heavy Strike", sim.HeavyStrike, "One target, more than a basic hit."),
+			mk(palmID, "Palm Wave", sim.Sweep, "Every target in reach; survivors chase."),
+		}}},
+		Points: w.Progress.SkillPoints,
+		Ranks:  map[string]int{},
+		Slots:  make([]string, len(skills.SlotNames)),
+		Live:   true,
+	}
+	if learned := w.Progress.Skill; learned != sim.NoSkill {
+		s.Learned = idOf(learned)
+		s.Ranks[s.Learned] = 1
+	}
+	return s
+}
+
+// idOf is the Skills tab's ID of a starting skill.
+func idOf(s sim.Skill) string {
+	if s == sim.Sweep {
+		return palmID
+	}
+	return heavyID
+}
+
+// skillOf is the starting skill a Skills tab ID names.
+func skillOf(id string) (sim.Skill, bool) {
+	switch id {
+	case heavyID:
+		return sim.HeavyStrike, true
+	case palmID:
+		return sim.Sweep, true
+	}
+	return sim.NoSkill, false
+}
+
+// spend raises the skill id by one rank. On the expedition it learns the
+// starting skill in the world, which spends the one skill point, and on the
+// sample it spends the sample's points.
+func (m *Menu) spend(id string) error {
+	if !m.liveOn {
+		return m.Skills.Spend(id)
+	}
+	if _, err := m.Skills.Preview(id); err != nil {
+		return err
+	}
+	sk, ok := skillOf(id)
+	w := m.world()
+	if !ok || w == nil {
+		return skills.ErrNoSkill
+	}
+	if err := w.Learn(sk); err != nil {
+		return err
+	}
+	m.syncLive()
+	return nil
+}
+
+// levelLabel is the character level the Skills tab shows.
+func (m *Menu) levelLabel() string {
+	if m.liveOn {
+		return fmt.Sprintf("Lv. %d", m.liveKey.Progress.Level)
+	}
+	return heroLevel
+}

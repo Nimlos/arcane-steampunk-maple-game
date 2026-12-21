@@ -734,6 +734,7 @@ func main() {
 	mm.UseJournalScreen()
 	mm.BeginExpedition()
 	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
+	mm.UseExpedition(g.session.Live)
 	if g.look, err = newTraveller(g.session); err != nil {
 		log.Fatal(err)
 	}
