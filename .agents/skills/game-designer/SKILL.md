@@ -14,6 +14,10 @@ Adapted from the [Claude Code Game Studios game designer](https://github.com/Don
 
 In Arcane Steampunk, use $game-direction for design decisions and changes to system documents.
 
+For every [new area](../../../docs/production/README.md#design-a-new-area),
+work with $audio-director to identify which actions need audible feedback.
+Record the confirmed game event that triggers each effect in the shared brief.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

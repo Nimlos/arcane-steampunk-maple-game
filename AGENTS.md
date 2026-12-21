@@ -140,11 +140,16 @@ as one studio delivery.
 
 ## Studio handoffs
 
-Use [studio production](docs/production/README.md) for hunting grounds.
-Share design questions through versioned briefs. Only file approved work that
-one factory implementer can build, verify and deliver in a PR. The Producer
-maintains one tracking epic per commissioned ground outside the Ready queue.
-Keep existing review dependencies intact.
+For every new area, including towns and hunting grounds, involve the Audio
+Director (`$audio-director`) at concept stage. Record music, ambience and
+sound effects in the [shared area brief](docs/production/README.md#design-a-new-area)
+before production planning.
+
+Follow [hunting ground production](docs/production/README.md#hunting-ground-production)
+for commissioned grounds. Share design questions through versioned briefs.
+Only file approved work that one factory implementer can build, verify and
+deliver in a PR. The Producer maintains one tracking epic per commissioned
+ground outside the Ready queue. Keep existing review dependencies intact.
 
 ## Software factory
 

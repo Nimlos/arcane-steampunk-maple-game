@@ -31,7 +31,7 @@ visual approval before the Technical Director submits scene integration.
 | Factory | The coordinator, the PM, the factory scripts, the workers, and their state |
 | Direction | How the studio shares briefs and prepares implementation work |
 | Scripts | The modules inside `factory/bin` and `factory/lib/factorykit` |
-| GroundPlanning | Concept, commissioning, one epic and parallel art, gameplay and level design |
+| GroundPlanning | Area concept and sound direction, commissioning, one epic and parallel art, gameplay and level design |
 | GroundProduction | Approved batches, linked blockers and factory dispatch |
 | GroundAcceptance | Visual approval, integration, controller playtest and epic update |
 | CardLifecycle | One executable task from filing to merge |

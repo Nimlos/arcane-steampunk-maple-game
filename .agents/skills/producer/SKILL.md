@@ -69,8 +69,10 @@ A stored plan never authorizes a move. Skip writes for a read-only request.
 ## Hand off to a department lead
 
 Pass a repository brief and a suggested skill invocation to the next lead.
-Keep open questions, constraints and approved decisions in the brief. Follow
-[studio production](../../../docs/production/README.md) for hunting grounds.
+Keep open questions, constraints and approved decisions in the brief. For
+every [new area](../../../docs/production/README.md#design-a-new-area), check
+for the Audio Director’s input before planning production. Route missing
+sound direction to $audio-director with the brief path.
 Do not create a GitHub assignment for a design conversation.
 
 ## Art admission
