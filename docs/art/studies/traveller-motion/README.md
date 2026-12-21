@@ -1,12 +1,13 @@
 # Traveller movement study
 
-**Run under review · G · Spring.** This branch opens on a new run drawn
-from scratch. Tap **M** once in the movement study to compare it with the
-approved F at the same point in the stride. G keeps the Traveller's profile,
-costume, foot anchor, speed and simulation.
+**Owner decision · 21 December 2026.** Use **G · Spring** for the illustrated
+Traveller's run in every room. The owner approved revision 1 at `d542c56`
+after comparing it with F at game speed. Tap **M** once in the movement
+study to see F at the same point in the stride. G keeps the Traveller's
+profile, costume, foot anchor, speed and simulation.
 
-**Previous owner decision · 21 December 2026.** Use **F · Smooth** for the illustrated
-Traveller in every room. The owner approved revision 2 at `f20da28`.
+**Previous decision · 21 December 2026.** The owner approved **F · Smooth**
+revision 2 at `f20da28`.
 F fills in the drawings between the twelve Relaxed keys.
 D plays the previous live set, including the
 [20 December transitions and combat](../../motion/). Both follow the same input,
