@@ -45,6 +45,7 @@ type Stack struct {
 	// Slot is the equipment slot of a piece of gear; Wearable marks gear.
 	Slot            character.Slot
 	Wearable        bool
+	Hands           character.Hands
 	Attack, Defence int
 	// Favourite stacks float up when sorted and stay out of bulk sales.
 	Favourite bool
@@ -58,6 +59,9 @@ type Bag struct {
 	// FavouritesFirst is each category's sort: favourites first, or the
 	// natural order.
 	FavouritesFirst [CategoryCount]bool
+	// known remembers each piece of gear that was equipped, by name, so it
+	// returns to the bag with its own values.
+	known map[string]Stack
 }
 
 // Sample returns the study's inventory. Gear has a ring to compare, Junk has
@@ -70,7 +74,7 @@ func Sample() *Bag {
 			Note: "A long name that must wrap in the detail pane and shorten in the list."},
 		{Name: "Gauge Ring", Qty: 1, Rarity: "Uncommon", Require: "Level 2", Wearable: true, Slot: character.Ring1, Attack: 2, Defence: 1},
 		{Name: "Canvas Coat", Qty: 1, Rarity: "Common", Require: "Level 1", Wearable: true, Slot: character.Chest, Defence: 2},
-		{Name: "Pipe Wrench", Qty: 1, Rarity: "Common", Require: "Level 1", Wearable: true, Slot: character.MainHand, Attack: 4},
+		{Name: "Pipe Wrench", Qty: 1, Rarity: "Common", Require: "Level 1", Wearable: true, Slot: character.MainHand, Hands: character.OneHanded, Attack: 4},
 	}
 	b.stacks[Consumables] = []Stack{
 		{Name: "Mint Tonic", Qty: 5, Rarity: "Common", Note: "Restores a little health."},
@@ -99,6 +103,11 @@ func Sample() *Bag {
 // Stacks returns the category's stacks in display order. The slice is the
 // bag's own: do not change it.
 func (b *Bag) Stacks(c Category) []Stack { return b.stacks[c] }
+
+// Remove takes stack i out of the category. It is for tests and fixtures.
+func (b *Bag) Remove(c Category, i int) {
+	b.stacks[c] = append(b.stacks[c][:i], b.stacks[c][i+1:]...)
+}
 
 // Used is how many slots the category fills.
 func (b *Bag) Used(c Category) int { return len(b.stacks[c]) }
@@ -137,7 +146,13 @@ func (b *Bag) resort(c Category, name string, fallback int) int {
 		for i, st := range sample {
 			rank[st.Name] = i
 		}
-		sort.SliceStable(s, func(x, y int) bool { return rank[s[x].Name] < rank[s[y].Name] })
+		at := func(n string) int {
+			if r, ok := rank[n]; ok {
+				return r
+			}
+			return len(sample)
+		}
+		sort.SliceStable(s, func(x, y int) bool { return at(s[x].Name) < at(s[y].Name) })
 	}
 	for i := range s {
 		if s[i].Name == name {

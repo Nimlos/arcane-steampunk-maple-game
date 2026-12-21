@@ -6,7 +6,12 @@
 // and no clock.
 package charscreen
 
-import "image"
+import (
+	"image"
+
+	"arcanesteampunk/internal/character"
+	"arcanesteampunk/internal/inventory"
+)
 
 // Item IDs, which are also the sprite names.
 const (
@@ -156,6 +161,11 @@ type State struct {
 	Missing           bool
 	Focused, ScrollAt int
 	list              int
+	// Sheet and Bag, when set, are the loadout the Inventory tab shares: the
+	// slots show what the sheet wears, the hand picker and Remove change it
+	// and move items to and from the bag.
+	Sheet *character.Sheet
+	Bag   *inventory.Bag
 	// pressed is the adjust button shown down (2*row+add), for pressTicks.
 	pressed, pressTicks int
 }
@@ -185,8 +195,146 @@ func (s *State) Reopen() {
 	s.Dialog = NoDialog
 }
 
+// Attach makes the screen show and change the shared loadout.
+func (s *State) Attach(sh *character.Sheet, b *inventory.Bag) {
+	s.Sheet, s.Bag = sh, b
+	s.sync()
+}
+
+// sync follows the sheet's hands: the scene shows the stance that fits them.
+func (s *State) sync() {
+	if s.Sheet == nil {
+		return
+	}
+	switch {
+	case s.Sheet.Linked():
+		s.Pair = 2
+	case s.Sheet.Worn[character.OffHand].Hands == character.Shield:
+		s.Pair = 0
+	default:
+		s.Pair = 1
+	}
+}
+
+// Equipped is the hand pairing that is worn, or -1 when the hands match none
+// of the picker's pairings.
+func (s *State) Equipped() int {
+	if s.Sheet == nil {
+		return s.Pair
+	}
+	if p := s.Sheet.Preset; p >= 1 && p <= len(Pairs) {
+		return p - 1
+	}
+	return -1
+}
+
+// sprite is the art for an item worn in slot.
+func sprite(slot int, it character.Item) string {
+	if it.Name == "" {
+		return Empty
+	}
+	switch character.Slot(slot) {
+	case character.Head:
+		return "goggles"
+	case character.Chest:
+		return "chest"
+	case character.Gloves:
+		return "gloves"
+	case character.Pants:
+		return "pants"
+	case character.Boots:
+		return "boots"
+	case character.Cape:
+		return "cape"
+	case character.Necklace:
+		return "pendant"
+	case character.Trinket:
+		return "bag"
+	case character.Ring1, character.Ring2:
+		return "ring"
+	case character.MainHand:
+		if it.Hands == character.TwoHanded {
+			return Staff
+		}
+		return "blade"
+	}
+	if it.Hands == character.Shield {
+		return "shield"
+	}
+	return "knife"
+}
+
+// Title is the name of what slot i shows.
+func (s *State) Title(i int) string {
+	if s.Sheet == nil {
+		return titles[s.Item(i)]
+	}
+	it, _ := s.Sheet.Occupant(character.Slot(i))
+	if it.Name == "" {
+		return titles[Empty]
+	}
+	return it.Name
+}
+
+// pairTitle names the items of hand pairing i.
+func (s *State) pairTitle(i int) string {
+	if s.Sheet == nil {
+		return pairTitles(i)
+	}
+	p := character.Presets[i+1]
+	if p.Off.Name == "" {
+		return p.Main.Name
+	}
+	return p.Main.Name + "  /  " + p.Off.Name
+}
+
+// slotBonuses are the bonuses slot i's item gives.
+func (s *State) slotBonuses(i int) []Bonus {
+	if s.Sheet == nil {
+		return bonuses[s.Item(i)]
+	}
+	it, _ := s.Sheet.Occupant(character.Slot(i))
+	var out []Bonus
+	if it.Attack != 0 {
+		out = append(out, Bonus{"Attack", it.Attack})
+	}
+	if it.Defence != 0 {
+		out = append(out, Bonus{"Defence", it.Defence})
+	}
+	return out
+}
+
+// Removable reports whether slot i holds an item that Remove can take off.
+func (s *State) Removable(i int) bool {
+	if s.Sheet == nil || s.Bag == nil {
+		return false
+	}
+	it, _ := s.Sheet.Occupant(character.Slot(i))
+	return it.Name != ""
+}
+
+// remove takes slot i's item off and into the bag, keeping the focus.
+func (s *State) remove(i int) {
+	s.Failed = false
+	if !s.Removable(i) {
+		return
+	}
+	if err := s.Bag.Unequip(s.Sheet, character.Slot(i)); err != nil {
+		s.Failed = true
+		return
+	}
+	s.sync()
+}
+
 // Item is the ID of what slot i shows.
 func (s *State) Item(i int) string {
+	if s.Sheet != nil {
+		it, linked := s.Sheet.Occupant(character.Slot(i))
+		if linked {
+			return Linked
+		}
+		return sprite(i, it)
+	}
 	return [Slots]string{"goggles", "chest", "gloves", "pants", "boots", Pairs[s.Pair][0],
 		"cape", "pendant", "bag", "ring", Empty, Pairs[s.Pair][1]}[i]
 }
@@ -196,7 +344,12 @@ func (s *State) Item(i int) string {
 func (s *State) Bonuses() map[string]int {
 	out := map[string]int{}
 	for i := range Slots {
-		for _, b := range bonuses[s.Item(i)] {
+		if s.Sheet != nil {
+			if _, linked := s.Sheet.Occupant(character.Slot(i)); linked {
+				continue
+			}
+		}
+		for _, b := range s.slotBonuses(i) {
 			out[b.Stat] += b.Value
 		}
 	}
@@ -378,12 +531,21 @@ func (s *State) stepPicker(in Input, dir int) {
 
 // equip changes both hands at once, keeping the focus on the invoking hand.
 func (s *State) equip() {
-	if s.Pick == s.Pair {
+	if s.Pick == s.Equipped() {
 		return
 	}
 	s.Failed = false
 	if s.failNext {
 		s.failNext, s.Failed = false, true
+		return
+	}
+	if s.Sheet != nil {
+		if s.Bag.EquipPreset(s.Sheet, s.Pick+1) != nil {
+			s.Failed = true
+			return
+		}
+		s.sync()
+		s.Picking, s.Detail = false, false
 		return
 	}
 	s.Pair, s.Picking, s.Detail = s.Pick, false, false
@@ -444,6 +606,9 @@ func (s *State) selectSlot(i int) { s.Slot, s.Selected, s.Detail = i, true, true
 
 func (s *State) stepGear(in Input, dir int) Exit {
 	switch {
+	case in.X && s.Detail && s.Sheet != nil:
+		// With the loadout shared, X in the item popup removes the item.
+		s.remove(s.Slot)
 	case in.X:
 		s.Editing, s.Detail, s.Selected = true, false, true
 	case in.B:
@@ -478,7 +643,7 @@ func (s *State) openPicker() {
 	if !hand(s.Slot) {
 		s.Slot = MainHand
 	}
-	s.Pick, s.Picking, s.Failed = s.Pair, true, false
+	s.Pick, s.Picking, s.Failed = max(0, s.Equipped()), true, false
 }
 
 func (s *State) stepEffects(in Input, dir int) {
@@ -552,9 +717,12 @@ func (s *State) click(p image.Point) Exit {
 			}
 		}
 	case s.Detail && !s.Editing && in(353, 97, 629, 305):
-		if hand(s.Slot) && in(375, 272, 513, 296) {
+		r := buttons(s.Sheet != nil, s.Slot)
+		if hand(s.Slot) && p.In(r.change) {
 			s.openPicker()
-		} else if x := closeX(s.Slot); in(x, 272, x+86, 296) {
+		} else if s.Sheet != nil && p.In(r.remove) {
+			s.remove(s.Slot)
+		} else if p.In(r.close) {
 			s.Detail = false
 		}
 	case in(434, 105, 488, 127):
@@ -588,11 +756,21 @@ func (s *State) click(p image.Point) Exit {
 	return Stay
 }
 
-func closeX(slot int) int {
-	if hand(slot) {
-		return 524
+// The popup's buttons. With a shared loadout there is a Remove button too,
+// and the hand slots' Change hands button gives it room.
+type popupButtons struct{ change, remove, close image.Rectangle }
+
+func buttons(shared bool, slot int) popupButtons {
+	box := func(x, w int) image.Rectangle { return image.Rect(x, 272, x+w, 296) }
+	switch {
+	case shared && hand(slot):
+		return popupButtons{box(372, 102), box(478, 68), box(550, 70)}
+	case shared:
+		return popupButtons{remove: box(371, 70), close: box(448, 86)}
+	case hand(slot):
+		return popupButtons{change: box(375, 138), close: box(524, 86)}
 	}
-	return 448
+	return popupButtons{close: box(448, 86)}
 }
 
 func slotRect(i int) image.Rectangle {

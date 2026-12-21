@@ -1,6 +1,6 @@
 {
   "card": 116,
-  "criterion": "Verify 640×360, 1280×720 and 1920×1080 with long names. Confirm menu input cannot leak into gameplay. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 3x (1920x1080), and the long-name snapshots: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. Card 119 checks Settings controls, warning visibility, recovery and keyboard return. | #257: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 272: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Show the selected item, target slot and deltas together without clipping long names.",
+  "criterion": "Verify 640×360, 1280×720 and 1920×1080 with long names. Confirm menu input cannot leak into gameplay. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 3x (1920x1080), and the long-name snapshots: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. Card 119 checks Settings controls, warning visibility, recovery and keyboard return. | #257: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 272: Provide reproducible game captures at 640×360 and nearest-scaled 2× and 3×. Show the selected item, target slot and deltas together without clipping long names. | Card 289, snapshots equip-select-gauge-ring, equip-dialog, equip-ring2-inventory, equip-ring2-character, remove-ring2-character and remove-ring2-inventory at 3x 1920x1080: Equip from Inventory into either ring slot, return displaced items to the bag, cancel without changes, refresh both tabs after equip and removal, and compare the same states at native, 2x and 3x.",
   "screen": [
     1920,
     1080
@@ -1174,6 +1174,384 @@
     },
     {
       "snapshot": "character-3x"
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:C"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-select-gauge-ring"
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-dialog"
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-ring2-inventory"
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-ring2-character"
+    },
+    {
+      "press": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "remove-ring2-character"
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "remove-ring2-inventory"
     }
   ]
 }

@@ -85,6 +85,9 @@ func (m *Menu) InventoryOps(fm fonts.Metrics) []charscreen.Op {
 	if d := m.Modal; d != nil {
 		title := v.Bag.Stacks(v.Category)[v.Selected].Name
 		v.Dialog = &invscreen.Dialog{Title: title, Options: d.Options, Selected: d.Selected}
+		if len(d.Lines) > 0 {
+			v.Dialog.Note = d.Lines[0]
+		}
 	}
 	return invscreen.Layout(v, fm)
 }

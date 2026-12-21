@@ -36,8 +36,10 @@ func TestCharacterScenario(t *testing.T) {
 	check(pipe, "char-shield", func(c *charscreen.State) bool { return c.Pair == 0 && c.Slot == 5 })
 	check(pipe, "char-dual-wield", func(c *charscreen.State) bool { return c.Pair == 1 && c.Slot == 5 && !c.Picking })
 	check(pipe, "char-two-handed-linked", func(c *charscreen.State) bool { return c.Pair == 2 && c.Slot == 11 })
-	check(pipe, "char-ring-2", func(c *charscreen.State) bool { return c.Slot == 10 && c.Detail && c.Item(10) == charscreen.Empty })
-	check(pipe, "char-ring-1", func(c *charscreen.State) bool { return c.Slot == 9 && c.Detail && c.Item(9) == "ring" })
+	check(pipe, "char-ring-2", func(c *charscreen.State) bool {
+		return c.Slot == 10 && c.Detail && c.Item(10) == "ring" && c.Title(10) == "Copper Ring"
+	})
+	check(pipe, "char-ring-1", func(c *charscreen.State) bool { return c.Slot == 9 && c.Detail && c.Item(9) == charscreen.Empty })
 	check(pipe, "char-attr-applied", func(c *charscreen.State) bool { return c.Base[0] == 13 && c.Delta[0] == 0 && c.Left() == 2 })
 	check(pipe, "char-attr-preview", func(c *charscreen.State) bool { return c.Base[0] == 13 && c.Delta[0] == 1 && c.Left() == 1 })
 	check(pipe, "char-attr-cancelled", func(c *charscreen.State) bool { return c.Base[0] == 13 && c.Delta[0] == 0 && c.Left() == 2 })

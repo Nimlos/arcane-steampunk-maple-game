@@ -121,6 +121,23 @@ For every Go module in the repo, it runs `gofmt -l`, `go vet`, `go build`, and
 art lint. It never rewrites files. Run it
 before you commit.
 
+## One deliverable per agent session
+
+Across all disciplines, give each independent deliverable a fresh agent session.
+If you could accept one result and send another back for revision, split the
+assignment before work starts. Use separate factory cards for independent
+deliverables. Sessions can run in parallel when their inputs are ready.
+
+- Give each icon to a separate artist. Keep one creature's animation clips together.
+- Give each sound effect or music cue to a separate audio agent. Keep the layers
+  of one effect together.
+- Give each independent gameplay change its own programmer session. Keep the
+  implementation and its tests together.
+
+If you receive a bundled assignment, flag it and propose the split before
+starting. A lead can still coordinate the set and review the assembled result
+as one studio delivery.
+
 ## Studio handoffs
 
 Use [studio production](docs/production/README.md) for hunting grounds.
