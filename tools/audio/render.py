@@ -33,6 +33,6 @@ if __name__ == "__main__":
         render(f"walk{i}", step(False, i), -16)
         render(f"run{i}", step(True, i), -13)
     for i in range(4):
-        render(f"jump{i}", jump(i), -10)
+        render(f"jump{i}", jump(i), -12)
         render(f"land{i}", land(False, i), -11)
         render(f"drop{i}", land(True, i), -8)

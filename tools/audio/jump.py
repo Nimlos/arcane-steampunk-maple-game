@@ -1,39 +1,32 @@
-"""Traveller takeoff, from the planted toe to the trailing cape."""
+"""One planted boot pushes free and lifts the cape."""
 
 import math
 import random
 
-from dsp import RATE, noise, tone
+from dsp import RATE, layer, noise, tone
 
 
 def jump(variant: int) -> list[float]:
     rng = random.Random(7310 + variant)
-    duration = rng.uniform(0.198, 0.226)
-    pitch = rng.uniform(0.95, 1.05)
+    duration = rng.uniform(0.145, 0.165)
+    release = rng.uniform(0.013, 0.019)
+    out = [0.0] * round(RATE * duration)
 
-    sole = tone(duration, 179 * pitch, 0.014, 41 * pitch)
-    leather = noise(rng, duration, 140, 740)
-    scuff = noise(rng, duration, 1150, 4800)
-    cape = noise(rng, duration, 270, 1250)
-    air = noise(rng, duration, 1550, 4900)
+    # A single compressed sole. The leather drags until the toe lets go.
+    layer(out, noise(rng, 0.080, 110, 430), 0, 0.46, 0.0015, 0.015)
+    layer(out, tone(0.075, rng.uniform(148, 173), 0.010), 0, 0.56, 0.001)
+    layer(out, noise(rng, 0.054, 750, 2500), 0, 0.20, 0.0007, 0.009)
+    for _ in range(8):
+        start = rng.uniform(0.003, release)
+        layer(out, noise(rng, 0.012, 1250, 3800), start, 0.085, 0.0004, 0.002)
 
-    flick = rng.uniform(0.40, 0.47)
-    samples = []
-    for i, body in enumerate(sole):
+    # Carry the movement upward by shifting the rustle from fold to hem.
+    fold = noise(rng, duration, 250, 820)
+    hem = noise(rng, duration, 670, 1850)
+    for i in range(len(out)):
         t = i / RATE
-        x = t / duration
-        # The toe scrapes free just after the initial compression.
-        push = 0.73 * body + 0.39 * leather[i] * math.exp(-t / 0.012)
-        push += 0.18 * scuff[i] * math.exp(-((t - 0.015) / 0.009) ** 2)
-
-        # The low fold unfurls first. A brighter edge catches up as it lifts.
-        fold = math.exp(-((x - 0.24) / 0.17) ** 2)
-        hem = math.exp(-((x - flick) / 0.23) ** 2)
-        cloth = 0.18 * cape[i] * fold + 0.11 * air[i] * hem
-
-        # A breath of aether rising a fifth, losing speed as the cape settles.
-        phase = math.tau * 390 * pitch * t * (1 + x * 0.5 - x * x / 6)
-        lift = 0.105 * (math.sin(phase) + 0.25 * math.sin(phase * 2.01))
-        attack = 1 - math.exp(-t / 0.001)
-        samples.append(math.tanh(attack * (push + cloth + lift * hem)))
-    return samples
+        lift = 1 - math.exp(-t / release)
+        cloth = 0.22 * fold[i] * math.exp(-((t - 1.8 * release) / 0.025) ** 2)
+        cloth += 0.125 * hem[i] * math.exp(-((t - 3.5 * release) / 0.032) ** 2)
+        out[i] = math.tanh(out[i] + lift * cloth)
+    return out
