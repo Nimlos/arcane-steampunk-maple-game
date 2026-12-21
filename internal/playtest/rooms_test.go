@@ -116,3 +116,31 @@ func TestMissedJump(t *testing.T) {
 		t.Fatal("fall did not return to spawn")
 	}
 }
+
+// The Skills tab reads the expedition only: in a practice room Live is nil,
+// and what a practice room learns stays out of the expedition.
+func TestLiveWorldIsTheExpeditionAlone(t *testing.T) {
+	s := start(t)
+	exp := s.World()
+	if s.Live() != exp {
+		t.Fatal("the expedition is not live on the expedition")
+	}
+	s.Current = Arena
+	if s.Live() != nil {
+		t.Fatal("the arena is live")
+	}
+	for _, c := range []sim.Command{{Menu: true}, {}, {Move: 1}, {}, {Confirm: true}, {}} {
+		s.Step(c)
+	}
+	if s.World().Progress.Skill != sim.Sweep {
+		t.Fatal("the arena did not learn")
+	}
+	s.Current = Platform
+	if s.Live() != nil {
+		t.Fatal("the platform is live")
+	}
+	s.Current = Expedition
+	if s.Live() != exp || exp.Progress != (sim.Progress{}) {
+		t.Errorf("the expedition changed: %+v", exp.Progress)
+	}
+}
