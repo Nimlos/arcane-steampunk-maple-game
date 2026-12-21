@@ -178,3 +178,25 @@ func (m *Menu) OpenQuest(id string) bool {
 	}
 	return false
 }
+
+// BeginExpedition starts the expedition's "Reach the spring" objective in the
+// Journal and rebuilds its lists.
+func (m *Menu) BeginExpedition() {
+	m.Quests.BeginExpedition()
+	m.syncJournal()
+}
+
+// ObserveExpedition feeds the Journal from the expedition world each tick, as
+// quest.Journal.ObserveExpedition says, and rebuilds the lists when the
+// objective's status or the tracker changed. Never call it for a practice room.
+func (m *Menu) ObserveExpedition(reached, restarted bool) {
+	j := m.Quests
+	status, tracker := j.Status(quest.SpringID), j.Tracker()
+	if _, ok := j.Quest(quest.SpringID); !ok {
+		status = -1
+	}
+	j.ObserveExpedition(reached, restarted)
+	if _, ok := j.Quest(quest.SpringID); ok && (restarted || status != j.Status(quest.SpringID) || tracker != j.Tracker()) {
+		m.syncJournal()
+	}
+}

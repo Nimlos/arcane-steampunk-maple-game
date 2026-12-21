@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/quest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 )
@@ -34,6 +35,10 @@ type driver struct {
 	// blocked reports that terrain stopped the player's walk on the last
 	// tick, so the next walk jumps.
 	blocked bool
+	// j is the Journal fed from the world every tick, and done counts the
+	// ticks on which the spring objective became Completed.
+	j    *quest.Journal
+	done int
 }
 
 // newDriver starts a fresh expedition with the shipped map and tuning.
@@ -63,6 +68,12 @@ func (d *driver) end() {
 	if d.w.Defeats > 0 || d.w.Respawns > 0 {
 		d.failf("the player was defeated %d times and fell %d times", d.w.Defeats, d.w.Respawns)
 	}
+	// The spring objective completed once on this route, with one progress,
+	// and the revisits after it added nothing.
+	if d.done != 1 || d.j.Status(quest.SpringID) != quest.Completed || d.j.Progress(quest.SpringID) != 1 {
+		d.failf("spring objective completed %d times, status %v, progress %d", d.done, d.j.Status(quest.SpringID), d.j.Progress(quest.SpringID))
+	}
+	d.done = 0
 }
 
 // tick is the route's current tick: how many ticks it has run.
@@ -84,6 +95,15 @@ func (d *driver) step(c sim.Command) {
 	before := d.w.Player.Swing
 	x := d.w.Player.X
 	d.w.Step(c)
+	if d.j == nil {
+		d.j = quest.Sample()
+		d.j.BeginExpedition()
+	}
+	was := d.j.Status(quest.SpringID)
+	d.j.ObserveExpedition(d.w.SpringReached, d.w.Restarted)
+	if was != quest.Completed && d.j.Status(quest.SpringID) == quest.Completed {
+		d.done++
+	}
 	d.blocked = c.Move != 0 && !c.Jump && d.w.Player.Grounded && d.w.Player.X == x
 	d.cmds = append(d.cmds, c)
 	if i := d.w.HitBy; i >= 0 && d.w.Monsters[i].Kind() == level.KindTough {
