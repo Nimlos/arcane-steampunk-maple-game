@@ -1,6 +1,6 @@
 # Music for play
 
-**Draft for review · 20 December 2026**
+**Main theme and musical direction approved · 21 December 2026**
 
 Start with a question about a moment in play. What comes into view as the
 train clears the arch? What will a player want to hear on their twentieth
@@ -8,9 +8,51 @@ visit to the same bank? Can they still hear the hit that sent them backwards?
 
 The [studio direction](../studio-direction.md) sets the journey. The
 [system drafts](../design/README.md) describe what the player can do. This
-guide proposes ways to score those experiences. The musical examples are
-studies. The [choice of audio tools and sources](../pre-production.md)
-remains open.
+guide records the approved musical direction and suggests ways to test
+new cues. The [production audio pipeline](../pre-production.md) remains open.
+
+## Main theme
+
+The owner chose *Keel & Fin* as the main theme on 21 December 2026.
+Use the [approved recording](keel-and-fin.md) as the reference for the
+sound of the world. The theme lasts 2:12 and has a written ending.
+
+**Brass gives the city weight.** Let the horn sing. Give the trombone
+and tuba short replies that suggest something heavy starting to move.
+The trumpet takes the call higher as the ferry lifts. Stagger the
+players’ breaths so the tune can carry across the change of register.
+
+**The current gives it motion.** A warm electronic bass supports bright,
+ringing notes. Listen for accents three, three and two sixteenths apart.
+The pulse can keep moving while the horn takes a breath. Start without
+percussion. In the approved mix the current carries the rhythm by itself.
+For more urgency, try moving the bass, tightening the spacing or opening
+the sound of the pulse before adding another part.
+
+**Give each return a meaning.** Two phrases do most of the work. Use the
+timestamps below to find them in the recording. The notes are at concert
+pitch and can move to a register that suits the new place.
+
+| Listen at | What to follow | How to use it elsewhere |
+|---|---|---|
+| 0:00 · Departure | The horn falls from D4 to A3, springs up to E4 and brushes F4 before returning to E4. | Keep the fall and spring when the player sets out. At the close of the theme the F becomes F♯, turning the same call toward home. |
+| 0:31 · Caelbridge | Two pickup notes, C4 and D4, reach up a sixth to a long B4. A4 and G4 step back down. | Bring back the two steps and the reach when a familiar street comes into view. Give the answer a local rhythm. |
+| 1:04 · Open water | The brass rests. The current carries the departure call an octave higher, with space around the notes. | On the far bank, let the sound of aether recall the city even when its machinery is out of sight. |
+| 1:36 · Homecoming | The opening horn returns. The trumpet answers with the city's rising sixth. | Save the full exchange for an arrival that deserves both memories. Thin the pulse under the answer. |
+
+For a new area, pick one connection and give the place a tune of its own.
+Test the connection with the actual instruments early. The plain piano
+comparison was useful for isolating melody, but it left out the interplay
+between brass and current that made the theme feel like this world.
+
+### A first city study
+
+In [Founders’ Plaza](../art/targets/README.md#founders-plaza), try the
+city pickup at a walking pace. Let a second player answer across the
+fountain. Leave some stretches to the current alone. Check whether a
+traveller can browse the market, talk to a friend and cross the square
+again without hearing a fresh fanfare every time. This is a listening
+brief. Each area cue needs its own review.
 
 ## Walk the route
 
@@ -47,12 +89,6 @@ it might read as follows.
    Save a complete statement for a moment that earns it. A two-note answer,
    a familiar rhythm or a shared instrument can connect quieter scenes.
 
-In the *Where the Map Ends* study, A rises to D, E, F♯ and the A above.
-The upper A arrives early and hangs over the next downbeat. Try the same
-notes with the last A squarely on the beat. Which one feels as though the
-traveller has just caught sight of something? Keep that distinction audible
-when the ensemble joins.
-
 ## Give each place a voice
 
 Put wonder first, then the pull of adventure, with warmth underneath.
@@ -61,8 +97,8 @@ station and the first hunting ground as much care as a late boss.
 
 | Scale | What can carry across scenes | Example to try |
 |---|---|---|
-| World | A characteristic sound and the memory attached to it | Let glass ring over a plucked string where liquid aether flows. Leave a gap for the actual sound of the current. |
-| Region | A family of instruments, rhythm or way of ending phrases | In Caelbridge, pass a lilting rhythm between woodwinds, warm brass and the soft click of machinery. Let the rhythm loosen as infrastructure thins. |
+| World | A characteristic sound and the memory attached to it | Let a high synth note ring out of the pulse where liquid aether flows. Leave a gap for the actual sound of the current. |
+| Region | A family of instruments, rhythm or way of ending phrases | In Caelbridge, let warm brass trade phrases with the current. Let the rhythm loosen as infrastructure thins. |
 | Location | A tune with its own shape and pace | Give the plaza a conversational answer between two players. Leave longer gaps on the wetland bank for water, reeds and wildlife. |
 
 Start the arrangement with the line the listener should follow. Write a
@@ -87,7 +123,7 @@ covers the routes you observed.
 | Scheduled journey | If the view always occurs on schedule, time a written swell to it. If the view can wait, play the solo once and let a quieter accompaniment continue until the reveal. | Walk both ways, linger and arrive early. Check the first view against the musical arrival. |
 | [First discovery](../design/exploration.md) | Let the confirmed discovery invite a short musical answer. Give ordinary re-entry a quieter opening. | Cross back and forth and reconnect. Check that the music neither repeats a reward nor reveals an undiscovered exit. |
 | Ordinary hunting | Keep a steady sense of place through misses, short fights and retreat. Vary when the lead returns. | Train in the yard, slip past the patrol and fight a group. Listen for an intro restarting on every contact. |
-| Sustained danger | Try bringing in percussion at a phrase boundary. Let the immediate enemy warning sound on the event itself. | Leave before the change, re-engage and end the encounter early. Cancel a pending rise if the danger has passed. |
+| Sustained danger | Try a more insistent bass figure at a phrase boundary. Let the immediate enemy warning sound on the event itself. | Leave before the change, re-engage and end the encounter early. Cancel a pending rise if the danger has passed. |
 | Defeat or travel | Decide what fades, what may finish and where the destination takes over. | Restart during a transition. Check for an old tail, a second copy of the music or a queued victory cue. |
 
 **Change the order of phrases** when a player might stay for a long time.
@@ -112,7 +148,7 @@ Listen across several wraps for a click, a missing beat or a doubled attack.
 1. **Compare the same route.** Play it with effects alone, then with the
    candidate at a fixed listening level. Try a short visit, a long hunt
    and a rapid return. Record the first timestamp where a repeated entrance,
-   bright accent or percussion pattern pulls attention away from play.
+   bright accent or repeating pulse pulls attention away from play.
 2. **Protect information.** Replay a miss, a confirmed hit and a hit on the
    traveller during a group attack. Check dialogue and warnings over the
    busiest phrase. Thin the competing part first. If needed, lower the music
