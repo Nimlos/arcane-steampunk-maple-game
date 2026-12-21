@@ -257,14 +257,15 @@ func (g *game) Update() error {
 	if room == playtest.Platform && g.look.comparing {
 		g.look.cycleStudy(c.Cancel || ebiten.IsKeyPressed(ebiten.KeyM))
 	}
+	w := g.session.World()
+	from := w.Player.Feet()
 	g.session.Step(c)
 	if room == playtest.Expedition {
-		w := g.session.World()
 		g.gate.Menu.ObserveExpedition(w.SpringReached, w.Restarted)
 		g.look.scene.step()
 	}
-	cue := g.look.observe(room, g.session.World(), c)
-	return g.sounds.play(cue, g.gate.Menu)
+	cue := g.look.observe(room, w, c)
+	return g.sounds.play(cue, g.gate.Menu, w, from)
 }
 
 // readCommand reads the devices. A tilted stick wins over the arrow keys.

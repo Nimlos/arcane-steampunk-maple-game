@@ -8,6 +8,8 @@ from dsp import RATE
 from steps import step
 from jump import jump
 from land import land
+from grass import grass
+from pipe import pipe
 
 OUT = Path(__file__).resolve().parents[2] / "cmd/game/sounds"
 
@@ -32,6 +34,8 @@ if __name__ == "__main__":
     for i in range(6):
         render(f"walk{i}", step(False, i), -16)
         render(f"run{i}", step(True, i), -13)
+        render(f"grass{i}", grass(i), -16)
+        render(f"pipe{i}", pipe(i), -17)
     for i in range(4):
         render(f"jump{i}", jump(i), -12)
         render(f"land{i}", land(False, i), -11)

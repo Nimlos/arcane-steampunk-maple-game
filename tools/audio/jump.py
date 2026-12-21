@@ -26,7 +26,7 @@ def jump(variant: int) -> list[float]:
     for i in range(len(out)):
         t = i / RATE
         lift = 1 - math.exp(-t / release)
-        cloth = 0.22 * fold[i] * math.exp(-((t - 1.8 * release) / 0.025) ** 2)
-        cloth += 0.125 * hem[i] * math.exp(-((t - 3.5 * release) / 0.032) ** 2)
+        cloth = 0.18 * fold[i] * math.exp(-((t - 1.8 * release) / 0.025) ** 2)
+        cloth += 0.095 * hem[i] * math.exp(-((t - 3.5 * release) / 0.032) ** 2)
         out[i] = math.tanh(out[i] + lift * cloth)
     return out
