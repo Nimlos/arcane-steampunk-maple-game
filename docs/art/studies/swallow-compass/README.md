@@ -1,17 +1,23 @@
-# The Traveller and the swallow compass
+# Swallow Compass Traveller
 
-**Character direction study** · [Pixelaite source](traveller.lua) · [Transparent strip](traveller.png)
+**Archived on 22 December 2026.** After comparing both designs in Caelbridge,
+we kept the [First Crossing Traveller](../first-crossing-motion/) and the
+[Spring run](../traveller-motion/). This study preserves the alternate design.
+
+[129-frame concept](https://github.com/Nimlos/arcane-steampunk-maple-game/tree/2eefbe1bbfd18f9782e8b22a37328dd46305b15a/docs/art/studies/swallow-compass) · [200-frame Pixelaite source](traveller.lua) · [Transparent strip](traveller.png)
+
+## The idea
 
 An apprentice is setting out with a rolled chart and a brass compass.
 She holds the instrument still, checks her bearing and smiles. The needle
 unfolds into a swallow. She clips the case to her belt and gives chase.
 
-I would build this Traveller around **expressive, illustrated pixel art**.
+The study explored **expressive, illustrated pixel art**.
 The first thing to catch the eye is the swept yellow cape. The second is
 the space between her face and that little light. The design works if a
 player can tell what she wants before anyone explains how the compass works.
 
-## What I took from the pixel art research
+## Pixel art references
 
 | Approach | What I saw | Decision for this sprite |
 | --- | --- | --- |
@@ -36,26 +42,31 @@ gave me the physical details. I gave this one a hinged lid and a needle
 that can leave the dial. The tiny wing in her hair and the cut of the cape
 repeat the shape of the swallow.
 
-## Reading the study
+## Concept review
 
-The private preview includes the initial ImageGen illustration, a close-up
-at dusk and the same sprite in two animated game scenes. I drew the sprite
-directly in Lua with a study-local palette. Its pixels come entirely from
-the source here. The soft glow around the bird belongs to the close-up.
+The concept review paired an ImageGen illustration with a close-up
+at dusk and two staged walks. The character is drawn in Lua with a local
+palette. All her pixels come from this source. The soft glow around the
+bird belongs to the close-up.
 
 At 1× in [Central Station](../../scenes/expedition-station/), the larger
 face and wider stride set her apart from the conductor. The first pose
-is 53 pixels tall. The difference in head size is the biggest change to
-judge alongside the existing cast. At [Glasswater](../../scenes/glasswater-station/)
+is 53 pixels tall. Her larger head was the most noticeable change
+beside the existing cast. At [Glasswater](../../scenes/glasswater-station/)
 the sprite faces left. A pale leading edge and deep teal underside keep
 the needle visible against moving water.
 
-This proposal leaves the current player, equipment anchors, game palette
-and art lock unchanged.
+## View the animation
+
+Run `make -s gallery > /tmp/arcane-gallery.html` at the repository root.
+Open the file in a browser and choose **Traveller** under **Studies / Swallow
+compass**. Start with **Bearing** to watch the needle unfold or **Follow**
+to see one running stride. Select **1× pixels** to check the silhouette
+at game size.
 
 ## Playback
 
-The strip holds 129 right-facing 64 × 64 cells, left to right. The anchor
+The strip holds 200 right-facing 64 × 64 cells, left to right. The anchor
 is (32, 56). Row 55 is the last grounded row. Frame numbers are one-based
 and pixel positions are zero-based. The host supplies horizontal motion.
 
@@ -73,10 +84,56 @@ them when facing left.
 * `Arrive` starts at 0, 5, 10, 15, 20, 25, 29, 33, 36, 38, 40, then stays
   at 41 for its final thirteen frames.
 
-The close-up and station use three strides for a 320 px journey. The
-lake uses two strides to stay on the 240 px route between the rock and
-the tank end of the bank. During each full stride the supporting toe stays
+The concept review used three strides for the 320 px journey in the
+close-up and station scenes. The lake scene used two strides for the
+240 px route along the bank. During each full stride the supporting toe stays
 fixed for five frames and both boots clear the floor for three.
+
+## In-game trial
+
+Frames 1–129 retain the concept’s pixels and timing. The trial added 71
+frames for dialogue, jumping, combat and recoil. The Traveller clips the
+case to her belt while listening or in motion.
+The swallow waits over her cape during conversation so the conductor's
+face stays clear. It dives back into the dial as she winds up the uppercut
+and flies out again as she lowers her fist.
+
+| Tag | Frames | Duration | Movement |
+| --- | --- | --- | --- |
+| `Listen` | 130 | 100 ms | Hold while talking. |
+| `Jump` | 131–136 | 350 ms | Reach for the bird as the back foot tucks up. |
+| `Fall` | 137–141 | 333 ms | Extend the front leg. Hold the last pose on a long drop. |
+| `Land` | 142–146 | 550 ms | Plant both feet. The last 300 ms hold is for review. |
+| `BasicAttack` | 147–158 | 500 ms | Open-palm strike on pose 5 at 150 ms. |
+| `Hurt` | 159–168 | 500 ms | Recoil from a hit on the right. |
+| `HeavyStrike` | 169–184 | 800 ms | Uppercut on pose 7 at 300 ms. |
+| `PalmWave` | 185–200 | 750 ms | Release the wave on pose 8 at 300 ms. |
+
+The game supplies the jump arc, knockback and contact effects. The new
+action tags match the per-pose timings of [First Crossing](../first-crossing-motion/).
+The last toe of the rear boot holds x24 through the palm strikes. In the
+uppercut, the front toe stays at x49 while the rear foot lifts.
+
+### What the playtest showed
+
+The comparison used nine clips from the [Caelbridge expedition](https://github.com/Nimlos/arcane-steampunk-maple-game/tree/04efc2b15ca0ca5b096fc4c7a6b4809376517a08)
+at 640 × 360. Both versions received the same inputs on the same ticks.
+The trial changed the player drawing at the existing foot anchor. The
+game supplied the camera, movement, timing, contact and effects.
+
+The run advanced one frame per five pixels. Movement began immediately,
+so the trial used the push-off from `Depart` and the stationary end of
+`Arrive`. It held `Listen` during conversations and while standing within
+reach of a speaker. Both designs shared the same jump arc and attack
+timing. Live actions could interrupt the clips listed above.
+
+- At Central Station, the compass obscured the conductor’s face at close
+  range. Keeping it on the belt and moving the swallow above the cape
+  left both faces visible.
+- The saffron cape stood out against open water at Reedbank. The swallow
+  was harder to follow against the ferry’s bright trim.
+- The open palm passed above the smallest Dewclaws even when a hit
+  registered.
 
 ## Reproduce the review sheets
 
@@ -91,9 +148,14 @@ study=docs/art/studies/swallow-compass/traveller.lua
 out="$(mktemp -d)"
 art_study() { "$main/.venv/bin/python" "$main/tools/art/art.py" --root "$PWD" "$@"; }
 art_study study "$study"
-for tag in Bearing Depart Arrive; do
+for tag in Bearing Depart Arrive Listen Jump Fall Land BasicAttack Hurt HeavyStrike PalmWave; do
   art_study motion "$study" "$tag" --floor 56 --out "$out/$tag.png"
 done
 art_study motion "$study" Follow --floor 56 --travel 5 --out "$out/Follow.png"
+fx=docs/art/studies/first-crossing-motion
+art_study motion "$study" BasicAttack --overlay "$fx/traveller.lua" Impact --start 5 --out "$out/Impact.png"
+art_study motion "$study" HeavyStrike --overlay "$fx/heavy-aether.lua" Charge --offset -16 -16 --out "$out/Charge.png"
+art_study motion "$study" HeavyStrike --overlay "$fx/heavy-aether.lua" Burst --offset -16 -16 --start 7 --out "$out/Burst.png"
+art_study motion "$study" PalmWave --overlay "$fx/palm-wave.lua" PalmWave --offset -24 -16 --out "$out/Wave.png"
 art_study lint
 ```

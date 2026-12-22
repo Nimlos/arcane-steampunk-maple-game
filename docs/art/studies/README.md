@@ -11,6 +11,14 @@ They remain experiments outside the art lock. Open each study for source and ren
 
 [![Aether train carriage](aether-train/carriage.png)](aether-train/)
 
+## Archived studies
+
+[Swallow Compass Traveller](swallow-compass/) · 22 December 2026
+
+The 129-frame concept and 200-frame trial explored a saffron cape and a
+compass needle that turns into a bird. We kept the
+[First Crossing Traveller](first-crossing-motion/).
+
 ## Working directly with the artist
 
 1. Pick one object and one visual question with the owner. Start a fresh branch

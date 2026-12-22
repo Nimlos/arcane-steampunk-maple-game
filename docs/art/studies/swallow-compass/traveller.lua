@@ -429,7 +429,7 @@ local launch = {
   {56,9},{55,8},{55,8},{55,7},{55,7},{55,7},
   {55,7},{56,8},{56,8},{56,8},{56,8},{56,8},
 }
-local function guide(c,t,x,y)
+local function guide(c,t,x,y,target)
   if t<=20 or t>=51 then
     local pos = t<=20 and flight[t+1] or launch[t-47]
     swallow(c,pos[1],pos[2],t)
@@ -439,7 +439,7 @@ local function guide(c,t,x,y)
     c:px(x-2+math.floor(spark*spark/12),y-2-spark,"A")
   elseif t<25 then
     -- Fold to a downward point before dropping into the glass.
-    local pos = flight[t+1]
+    local pos = target or flight[t+1]
     local fold = {
       {"BA....B.","..BA.BA.","...BWBAA",".A.BWB..","..AB....","...W...."},
       {"A...B...","BA..B...","..BBBBA.","..BWBA..","..BW....","..B....."},
@@ -450,9 +450,14 @@ local function guide(c,t,x,y)
   elseif t<=27 or (t>=45 and t<=47) then
     c:grid(x-3,y-4,{".B.....","....A..","...W...","..BWB..","ABWWWBA"},key)
   elseif t>=48 then
-    local pos = launch[t-47]
+    local pos = target or launch[t-47]
     c:grid(pos[1]-3,pos[2]-3,{".....B.","B...AB.",".BA.BB.",".ABWWBA","..BW...","..A...."},key)
-    c:line(x,y-1,pos[1]-1,pos[2]+2,"B")
+    if target then
+      c:px(pos[1]-3,pos[2]+3,"B")
+      c:px(pos[1]-5,pos[2]+4,"A")
+    else
+      c:line(x,y-1,pos[1]-1,pos[2]+2,"B")
+    end
   end
 end
 
@@ -594,17 +599,28 @@ local function runLeg(c,pose,hip,near)
 end
 
 local function runArm(c,pose,near)
-  local x = near and 34 or 38
-  local u,v,a,b = table.unpack(pose)
-  local sleeve,arm = axis(x,21,u,v),axis(u,v,a,b)
+  local u,v,a,b,hand,x,y = table.unpack(pose)
+  local sleeve = axis(x or (near and 34 or 38),y or 21,u,v)
+  local arm = axis(u,v,a,b)
   tube(c,sleeve,2.4,1.7,near and "c" or "d")
   c:path({sleeve(0.4,-1),sleeve(0.9,-1)},near and "w" or "c")
+  if pose[8] then
+    -- The sleeve turns out of the hood. Show the deep fold at the
+    -- armpit, the pale linen on top and the rolled cuff at the elbow.
+    c:poly({sleeve(0,2),sleeve(0.3,-1),sleeve(0.7,1),sleeve(1,1.5)},"d")
+    c:path({sleeve(0.2,-1),sleeve(0.45,-1),sleeve(0.6,0)},"w")
+    c:path({sleeve(0.67,1),sleeve(0.67,-1)},"d")
+  end
   tube(c,arm,1.5,1.1,near and "s" or "m")
   c:path({arm(0,0),arm(1,0)},near and "a" or "s")
   local side = a>u and -1 or 1
   c:path({arm(0.2,side),arm(0.9,side)},near and "p" or "a")
   c:path({sleeve(0.8,-2),sleeve(0.8,2)},near and "w" or "c")
-  c:grid(a-1,b-1,{"ppp.","ahaa","saas",".sm."},key)
+  if hand then
+    c:grid(a-2,b-4,hand,key)
+  else
+    c:grid(a-1,b-1,{"ppp.","ahaa","saas",".sm."},key)
+  end
   if not near then c:replace("p","a"):replace("h","p") end
   c:outline("x")
 end
@@ -624,8 +640,8 @@ local function runningBody(cel,hip,dip,lag,near,far,arm,other,lean,phase)
   body:line(30,hip-3,36,19+dip,"l")
   body:line(30,hip-4,35,19+dip,"e")
   body:grid(34,hip-4,{"iggx","gqAg","gzBe","xkkx"},key)
-  bag(cel("Chart case"),17,23+lag)
-  runArm(cel("Near sleeve"),arm,true)
+  bag(cel("Chart case"),17,23+math.max(lag,dip-2))
+  runArm(cel(arm[8] and "Lead arm" or "Near sleeve"),arm,true)
   hood(cel("Hood"),15+math.min(lean,3),13+dip)
   head(cel("Face"),21+lean,3+dip,false,false,lag)
 end
@@ -783,4 +799,189 @@ local function arrive(t)
 end
 for t=0,23 do arrive(t) end
 s:tag("Arrive",106,129)
+
+-- In-game trial. She listens with her thumb hooked over the belt and
+-- one arm loose. The case stays clipped through the remaining poses.
+local function listen(cel)
+  local sleeve=cel("Far sleeve")
+  sleeve:grid(37,21,{
+    "ddccx..","ddcwcx.","ccccwx.","xwcccx.",
+    ".dxddx.",".xaspx.",".xaapx.","xaapx..",
+    "aapx...","aapx...","saxx...","xx.....",
+  },key)
+  checkBelt(cel,1,false,false,0)
+  cel("Clasp"):grid(34,26,{"iggxap","gqAgpa","gzBeaa","xkkxsm"},key)
+end
+
+-- Fingers turn outward to reach, flatten at contact, then relax. Origins
+-- are the wrist at (2,4). A false entry keeps the original runner's fist.
+local reach = {
+  "......h","....hpp","..hppa.",".hppa..","ppaass.",".aass..","..sm...",
+}
+local spread = {
+  ".......",".......","..hpp..",".ppapph","ppaassp",".aaas..","..saaa.",
+}
+local palm = {
+  "...ph.","...pa.",".p.pa.",".pppa.","pahpa.","paasa.",".ass..",
+}
+local cup = {
+  "....h.","...pa.","hp.pa.",".appa.","pppa..","aas...","ss....",
+}
+local fist = {
+  "......",".phpp.","ppappa","paapaa",".aasas",".ssam.","..sm..",
+}
+
+-- The gameplay host owns world movement. Each drawing uses the same
+-- pivot. A key gives hip height, shoulder dip, cloth lag, lean, both
+-- legs, both arms, expression and any deviation in the bird's flight.
+local function animate(name,first,times,poses,phase)
+  assert(#times==#poses)
+  local ms=0
+  for i,keyframe in ipairs(poses) do
+    local f=first+i-1
+    local function cel(name) return s:cel(name,f) end
+    local hip,dip,lag,lean,leg,other,arm,back,mood,bird=table.unpack(keyframe,1,10)
+    local beat=round(ms/48)
+    if hip then
+      runningBody(cel,hip,dip,lag,leg,other,arm,back,lean,phase+ms/30)
+      local face,x,y=cel("Face"),21+lean,3+dip
+      if mood=="brace" or mood=="wince" then
+        face:grid(x+13,y+8,{"aapap","aaxxp","xxaap"},key)
+      end
+      if mood=="wince" then
+        face:grid(x+14,y+12,{"asmm","mwwm","mmx."},key)
+      elseif mood=="drive" or mood=="brace" then
+        face:grid(x+13,y+6,{"axxaap","aaaxx."},key)
+        face:grid(x+15,y+13,{"mam","aax"},key)
+      end
+    else
+      listen(cel)
+    end
+    local needle=cel("Needle")
+    if bird and bird[3] then
+      guide(needle,bird[3],36,hip-3,bird)
+    else
+      local x,y=table.unpack(bird or {56,8+round(math.sin(ms/145))})
+      swallow(needle,x,y,beat)
+      if not bird or bird[1]>15 then
+        needle:px(x-7-beat%4,y+1,beat%4==0 and "B" or "A")
+      end
+    end
+    s:duration(f,times[i])
+    ms=ms+times[i]
+  end
+  s:tag(name,first,first+#times-1)
+end
+local rest={}
+local listening={ [10]={11,7} }
+animate("Listen",130,{100},{listening},1)
+
+-- Take the long leg through a hanging toe and a folded instep. At
+-- the apex the front hand opens toward the swallow. Air catches the
+-- cape on the descent, then spills out as the knees take the weight.
+animate("Jump",131,{50,50,50,67,66,67},{
+  {29,1,1,3, {28,39,20,44,"push"}, {42,36,41,44,"roll"}, {37,29,44,25},{31,27,25,32}, "drive",{56,11}},
+  {28,0,2,4, {28,38,19,41,"trail"},{43,33,40,42,"roll"}, {40,27,47,21},{30,26,23,30}, nil,{57,12}},
+  {27,-1,2,4,{27,37,17,38,"hang"}, {43,30,39,39,"roll"}, {42,23,49,17},{29,25,22,29}, nil,{58,11}},
+  {27,-1,1,4,{26,36,16,35,"curl"}, {43,29,38,38,"trail"},{41,22,46,19,reach},{30,24,21,28}, nil,{58,9}},
+  {28,0,0,3, {26,37,16,34,"curl"}, {43,30,39,39,"trail"},{41,21,46,17,reach},{30,24,21,27}, nil,{58,7}},
+  {29,0,-1,3,{27,38,17,34,"curl"}, {43,32,41,41,"roll"}, {41,21,47,16,reach},{30,23,21,26}, nil,{57,6}},
+},-4)
+animate("Fall",137,{67,66,67,67,66},{
+  {29,1,-1,3,{27,38,17,35,"curl"}, {43,34,43,42,"roll"}, {42,22,49,17,spread},{29,23,20,24}, nil,{57,6}},
+  {29,1,-2,2,{27,38,17,37,"hang"}, {43,35,45,43,"raise"},{42,23,50,20,spread},{29,22,20,22}, nil,{57,6}},
+  {29,1,-3,1,{27,38,17,40,"trail"},{42,36,44,44,"raise"},{41,24,49,24,spread},{29,22,20,20}, "drive",{57,6}},
+  {29,1,-3,1,{26,38,18,42,"trail"},{41,37,43,45,"raise"},{39,26,47,27,spread},{29,21,20,19}, "drive",{56,7}},
+  {29,1,-3,1,{26,38,19,44,"push"}, {41,38,41,46,"flat"}, {37,27,44,30,spread},{29,21,20,18}, "drive",{56,8}},
+},7)
+animate("Land",142,{50,50,67,83,300},{
+  {32,3,-2,3,{27,41,19,46,"roll"}, {43,40,41,47,"flat"},{35,30,41,35,spread},{29,24,21,23}, "drive",{56,6}},
+  {36,7,0,5, {30,45,19,47,"flat"}, {46,42,41,47,"flat"},{34,35,40,41,spread,35,28},{32,29,24,30,false,39,27}, "brace",{56,7}},
+  {34,5,3,4, {29,43,19,47,"flat"}, {44,41,41,47,"flat"},{32,33,36,40,false,34,26},{37,31,43,34,false,40,26}, "drive",{56,9}},
+  {30,1,3,1, {27,40,19,47,"flat"}, {41,39,41,47,"flat"},{29,29,31,36},{41,30,39,33}, nil,{56,9}},
+  rest,
+},18)
+
+-- Press the forward foot into the floor. The rear heel lifts but the
+-- last toe stays at x24. With the wrist at (52,23) the heel of the hand
+-- meets the first star of Impact at (55,22) on pose five.
+local heel={26,39,19,47,"flat"}
+local step={28,40,19,46,"roll"}
+local toe={29,40,19,45,"push"}
+local guard={30,1,1,0,heel,{41,39,41,47,"flat"},{29,29,34,32},{41,28,42,30}}
+local relax={29,0,2,0,heel,{40,38,41,47,"flat"},{28,29,30,35},{41,29,39,30}}
+local press={44,39,44,47,"flat"}
+animate("BasicAttack",147,{33,33,50,34,50,33,34,33,50,50,50,50},{
+  guard,
+  {32,3,1,-1,heel,{43,39,42,45,"raise"},{25,28,32,28,cup,31,25,true},{42,27,45,22}, "drive"},
+  {33,4,0,-2,{28,42,19,47,"flat"},{44,38,44,44,"raise"},{22,28,28,27,cup,31,25,true},{42,26,47,22}, "drive"},
+  {32,3,2,2, step,{45,39,44,47,"flat"},{34,30,42,27,cup},{37,29,33,32}, "drive"},
+  {31,2,3,6, toe,press,{45,24,52,23,palm,37,23},{31,27,24,32}, "drive",{57,7}},
+  {31,2,2,6, toe,press,{45,24,52,23,palm,37,23},{30,26,23,31}, "drive",{57,7}},
+  {32,3,0,5, step,{45,40,44,47,"flat"},{44,26,50,24,palm,36,24},{30,26,23,30}, "drive",{57,7}},
+  {32,3,-1,3,step,{45,40,44,47,"flat"},{39,29,45,25,cup},{31,26,25,29}, "drive"},
+  {31,2,0,2, heel,{44,39,43,45,"raise"},{34,30,41,27,cup},{34,27,37,31}},
+  guard,
+  relax,
+  rest,
+},-6)
+
+-- Contact from the front. Pull the chin away, then fold around the
+-- hurt side. Her eye squeezes shut before the back foot catches her.
+animate("Hurt",159,{33,34,50,50,33,50,50,67,66,67},{
+  {30,1,0,-2,heel,{41,39,41,47,"flat"},{31,29,37,25,cup},{41,27,46,24}, "wince"},
+  {29,0,2,-5,heel,{42,37,44,44,"raise"},{29,26,36,21,cup,30,21},{41,24,47,19,spread}, "wince",{56,9}},
+  {28,-1,2,-6,heel,{42,35,46,41,"raise"},{29,25,35,20,palm,29,20},{40,23,47,19,spread}, "wince",{55,10}},
+  {30,1,1,-5,heel,{43,37,45,44,"raise"},{28,27,36,22,palm,30,21},{40,25,47,22,spread}, "wince",{54,10}},
+  {33,4,-1,-2,{28,42,19,47,"flat"},{45,41,44,47,"flat"},{30,31,38,27,cup,32,25},{42,29,48,27,spread}, "wince",{54,8}},
+  {35,6,-1,2,{29,44,19,47,"flat"},{46,42,44,47,"flat"},{32,34,39,31,cup,34,27},{42,31,47,31,spread,39,26}, "brace",{55,7}},
+  {34,5,1,3,{29,43,19,47,"flat"},{45,41,44,47,"flat"},{32,33,39,30,cup,34,26},{42,31,45,33}, "brace"},
+  {32,3,3,2,{28,41,19,47,"flat"},{43,39,42,45,"raise"},{30,31,38,30,false,34,24},{41,30,43,33}, "drive"},
+  {30,1,2,1,heel,{41,39,41,47,"flat"},{29,30,35,33},{40,29,39,31}, "drive"},
+  rest,
+},3)
+
+-- The needle dives into the dial during the wind-up. The uppercut clears
+-- the flash above her head. She holds the push on her front toe for two
+-- poses, and the swallow unfolds again on the way down.
+animate("HeavyStrike",169,{50,50,66,67,34,33,50,50,34,33,33,50,50,66,67,67},{
+  {30,1,1,0, heel,{41,39,41,47,"flat"},{29,29,35,30,fist,33,23,true},{41,28,43,27}},
+  {31,2,0,-1,heel,{43,39,42,45,"raise"},{26,29,33,30,fist,32,24,true},{42,27,46,22}, "drive",{53,10,21}},
+  {34,5,-1,-3,{28,43,19,47,"flat"},{45,40,44,44,"raise"},{23,31,29,33,fist,30,27,true},{42,28,48,24,false,37,25}, "drive",{50,15,22}},
+  {36,7,0,-3,{30,45,19,47,"flat"},{46,42,44,47,"flat"},{22,32,27,36,fist,29,29,true},{42,29,47,26,cup,37,27}, "drive",{46,22,23}},
+  {37,8,2,0, {31,46,19,47,"flat"},{47,43,44,47,"flat"},{25,34,30,38,fist,32,30,true},{43,29,47,28,cup,39,28}, "brace",{40,29,24}},
+  {35,6,4,4, {30,44,19,46,"roll"},{46,42,44,47,"flat"},{34,35,42,36,fist,35,28,true},{39,31,36,35,false,40,26}, "drive",{36,32,25}},
+  {31,2,4,7, toe,press,{45,28,52,24,fist,38,24,true},{31,27,24,32}, "drive",{36,28,30}},
+  {28,0,3,7, {27,38,18,42,"trail"},{43,37,44,47,"flat"},{47,22,52,15,fist,39,22,true},{30,26,23,29}, "drive",{36,25,30}},
+  {26,-2,2,5,{27,36,17,39,"hang"},{42,35,44,45,"push"},{45,16,49,9,fist,38,20,true},{29,25,22,28}, "drive",{36,23,30}},
+  {26,-2,1,4,{27,36,17,39,"hang"},{42,35,44,45,"push"},{43,15,47,8,fist,37,20,true},{29,24,22,26}, "drive",{36,23,30}},
+  {28,0,-1,3,{27,38,18,42,"trail"},{42,37,44,46,"roll"},{43,17,47,10,fist,36,21,true},{29,24,22,26}, "drive",{36,25,30}},
+  {31,2,-2,4,toe,press,{43,23,48,17,fist,36,23,true},{30,25,24,28}, "drive",{36,28,46}},
+  {33,4,0,3, {28,42,19,47,"flat"},{44,40,43,45,"raise"},{39,29,45,24},{34,28,31,32}, "drive",{41,24,48}},
+  {31,2,2,1, heel,{42,39,41,47,"flat"},{33,30,39,27},{39,28,41,32}, nil,{48,16,49}},
+  {29,0,2,0, heel,{40,38,41,47,"flat"},{28,29,30,35},{41,29,39,30}, nil,{53,10,50}},
+  rest,
+},-6)
+
+-- The two hands turn around the small pressure star. The far hand
+-- lets go first. On pose eight align the near palm with the wave root
+-- at (56,26), then ride the recoil with the elbow before stepping back.
+animate("PalmWave",185,{50,50,50,50,33,34,33,50,50,50,50,50,50,50,50,50},{
+  {30,1,1,0, heel,{41,39,41,47,"flat"},{29,29,35,30,cup,33,23,true},{42,28,42,26}},
+  {31,2,1,-1,heel,{42,39,41,47,"flat"},{27,28,35,25,cup,32,24,true},{43,27,42,21,palm}},
+  {32,3,0,-2,{28,41,19,47,"flat"},{43,39,42,45,"raise"},{26,29,34,26,cup,31,25,true},{44,27,42,21,palm}},
+  {34,5,-1,-2,{29,43,19,47,"flat"},{44,39,43,44,"raise"},{25,29,33,27,cup,31,26,true},{43,28,41,22,palm,38,25}, "drive"},
+  {35,6,0,-1,{30,44,19,47,"flat"},{46,41,44,47,"flat"},{25,30,33,28,cup,31,27,true},{43,29,42,23,palm,39,26}, "drive"},
+  {35,6,2,1, {30,44,19,47,"flat"},{46,41,44,47,"flat"},{29,31,37,28,cup,32,27,true},{44,30,45,24,cup,40,27}, "drive"},
+  {34,5,4,4, {30,43,19,46,"roll"},{46,41,44,47,"flat"},{38,32,45,28,cup,35,26,true},{39,31,44,34,false,40,26}, "drive"},
+  {32,3,4,6, toe,{45,40,44,47,"flat"},{46,27,53,27,palm,38,25,true},{30,26,23,30}, "drive",{57,7}},
+  {32,3,3,6, toe,{45,40,44,47,"flat"},{46,27,53,27,palm,38,25,true},{30,25,22,28}, "drive",{57,7}},
+  {33,4,0,5, toe,{45,40,44,47,"flat"},{45,28,52,27,palm,37,25,true},{30,25,22,27}, "drive",{57,7}},
+  {33,4,-2,4,step,{45,40,44,47,"flat"},{43,29,50,27,cup,36,25,true},{30,24,23,26}, "drive"},
+  {32,3,-2,3,step,{45,40,44,47,"flat"},{39,30,46,27,cup,35,24,true},{31,25,25,28}, "drive"},
+  {31,2,0,2, heel,{44,39,43,45,"raise"},{34,30,41,27,cup},{34,27,37,31}},
+  guard,
+  relax,
+  rest,
+},-8)
 return s
