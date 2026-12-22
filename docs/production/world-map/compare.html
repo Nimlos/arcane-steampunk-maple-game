@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three journeys inland · Arcane Steampunk</title>
+<style>
+:root{color-scheme:dark;--ink:#f8eed5;--muted:#bad2cc;--gold:#ffcb7c;--mint:#88e1cb;--line:#3c585a;--sea:#123640}
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(12px,2.3vw,34px);max-width:1530px;background:#091c24;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+h1,h2,h3,p{margin:0 0 .65rem}
+h1,h2,h3,.chapter{font:normal clamp(34px,3.2vw,52px)/1.12 Georgia,serif}
+h2{font-size:30px}h3{font-size:23px}
+a{color:var(--mint);text-underline-offset:4px}
+small,.eyebrow,th{font:700 12px/1.5 system-ui,sans-serif;letter-spacing:1.55px;color:var(--gold);text-transform:uppercase}
+button,select{cursor:pointer;background:#15333d;color:var(--ink);border:1px solid #547473;border-radius:6px;padding:.5em .8em;font:inherit}
+button:hover,a:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--gold);background:#fbd092;color:#152731}
+header,nav,.legend,.bar,.links{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{margin-bottom:14px}nav{font-size:15px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+#choices button{text-align:left;padding:13px 15px}
+.chapter{font-size:clamp(20px,1.9vw,29px);display:block}
+.sub{font-size:14px;display:block;margin-top:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,26vw,375px);background:#102a31;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bar,.legend{padding:10px 16px}
+.bar button{font-size:14px}
+.bar .links{flex-wrap:wrap}
+.legend.chart .hiddenKey{display:none}
+.bar .links{gap:6px}
+.legend{color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:25px;border-top:3px solid var(--ink)}
+.legend .water{border-top:3px dotted #81eaff}
+.legend .track{border-top:4px double var(--gold)}
+.legend .opportunity{color:#ffa798}
+.scroll{overflow:auto}
+#drawing{background:var(--sea)}
+#zoom{display:none}
+@media(max-width:790px){#zoom{display:block}#drawing:not(.large) svg{min-width:0}}
+svg{width:100%;display:block;min-width:745px}
+.node{cursor:pointer}
+.node text,.mapLabel{paint-order:stroke;stroke-width:5px;stroke-linejoin:round;stroke:#122e33;fill:#fff6dd;font-size:17px;font-weight:650;text-anchor:middle;pointer-events:none}
+.node:focus{outline:none}
+.node:focus .rim,.node:hover .rim,.node.active .rim{stroke:white;stroke-width:4}
+.node.active text,.node:hover text{fill:#ffd07f}
+.mapLabel{font:italic 19px Georgia,serif;letter-spacing:2px;fill:#bcdbce;stroke-width:4px;stroke:#123640}
+#caption{font-size:15px;color:var(--muted);padding:0 16px 13px;margin:0}
+aside{padding:20px;border-left:1px solid var(--line);background:#0d242c}
+aside h2{margin-top:5px}
+aside p{font-size:15px;margin-bottom:14px}
+#picker{width:100%;margin-bottom:19px}
+#details .links{gap:6px;margin:.45rem 0 1rem}
+#details button{font-size:14px}
+#details summary{color:var(--mint);cursor:pointer}
+#prompt{user-select:all;white-space:pre-wrap;font-size:14px;color:var(--muted);margin:10px 0}
+#decision{margin:23px 0 18px;border-left:3px solid var(--gold);padding-left:16px;max-width:1050px}
+article{max-width:1040px;margin:2.5rem auto}
+article h1{font-size:39px}
+article h2{padding-top:1.3em;border-top:1px solid var(--line);margin-top:1.3em}
+article h3{margin-top:1.4em}
+article li{margin-bottom:.75rem}
+article p,article li{max-width:84ch;color:#d4e5e0}
+article strong{color:var(--ink)}
+blockquote{border-left:3px solid var(--gold);margin:1rem 0;padding-left:17px}
+table{width:100%;min-width:735px;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}
+td:first-child{min-width:136px;color:var(--mint)}
+tbody tr:nth-child(odd){background:#112c34}
+article .scroll{margin:1.2rem 0}
+#matrix{margin-top:24px}
+@media(max-width:1110px){main{grid-template-columns:100%}aside{border-left:none;border-top:1px solid var(--line)}}
+@media(max-width:690px){#choices{gap:4px}#choices button{padding:9px 5px;text-align:center}.sub{display:none}.chapter{font:600 14px/1.25 system-ui}header{gap:0}.bar,.legend{padding:10px}.bar .links{gap:4px}.bar button{padding:6px 7px}aside{padding:14px}}
+</style>
+<header id="top">
+<div><small>Arcane Steampunk &nbsp; / &nbsp; World atlas &nbsp; · &nbsp; Design study</small>
+<h1>Three journeys inland</h1></div>
+<nav><a href="#matrix">Compare routes</a><a href="research.md">Read the investigation</a></nav>
+</header>
+<div id="choices" aria-label="World proposals">
+<button data-world="A"><span class="chapter">A &nbsp; Ferry coast</span><span class="sub">Meet at the same quay between trips</span></button>
+<button data-world="B"><span class="chapter">B &nbsp; Two trails</span><span class="sub">Split up in the foothills and meet at the pass</span></button>
+<button data-world="C"><span class="chapter">C &nbsp; River and rail</span><span class="sub">Walk upriver and catch the train home</span></button>
+</div>
+<main>
+<section>
+<div class="bar"><small id="region"></small><button id="zoom" aria-pressed="false">Enlarge map</button>
+<div class="links" aria-label="Show a journey">
+<button data-mode="all">All routes</button><button data-mode="fresh">First chart</button><button data-mode="out">To camp</button><button data-mode="home">Homeward</button>
+</div></div>
+<div class="scroll" id="drawing" tabindex="0" aria-label="Map of routes. Scroll sideways on narrow screens."></div>
+<div class="legend">
+<span class="hiddenKey"><i></i>Walk</span><span><i class="water"></i>Ferry</span><span id="rail"><i class="track"></i>Rail</span>
+<span class="hiddenKey">● Hunt</span><span style="color:var(--gold)">▣ Safe stop</span><span class="opportunity hiddenKey">◆ Optional boss</span>
+</div>
+<p id="caption" aria-live="polite"></p>
+</section>
+<aside>
+<select id="picker" aria-label="Inspect a place"></select>
+<div id="details" aria-live="polite"></div>
+</aside>
+</main>
+<section id="decision">
+<small>Creative Director's recommendation &nbsp; · &nbsp; B</small>
+<p>Try two trails to a shared pass. Let one friend follow empty cradles and the other follow dripping nets. At the top, both can see where the water goes. Would you want to take your friend's route home?</p>
+</section>
+<section id="matrix">
+<h2>What changes with the shape?</h2>
+<div class="scroll"><table>
+<thead><tr><th>One comparison</th><th>A · Ferry coast</th><th>B · Two trails</th><th>C · River and rail</th></tr></thead>
+<tbody>
+<tr><td>First choice</td><td>Which side of the bay?</td><td>Which slope suits my hunt?</td><td>How far can I push today?</td></tr>
+<tr><td>Bank to camp¹</td><td id="pathsA"></td><td id="pathsB"></td><td id="pathsC"></td></tr>
+<tr><td>After discovery</td><td>Sail home from either port.</td><td>Take the other trail or ride from the second city.</td><td>Ride from town or the mills.</td></tr>
+<tr><td>When a hunt fills</td><td>Try the other shore.</td><td>Split at the nearest fork.</td><td>Try a spur or push upriver.</td></tr>
+<tr><td>Cost to test</td><td>Several pier destinations and waits</td><td>Two readable junctions and balanced hunts</td><td>Intermediate trains and a long shared approach</td></tr>
+<tr><td>Expansion</td><td>Another headland</td><td>The far slope</td><td>An upstream tributary</td></tr>
+</tbody></table></div>
+<p>¹ Routes on foot from the sheltered bank to the survey camp. No retracing steps or returning past the ram. A short route on the diagram may involve a long walk in play.</p>
+<p>The existing trip runs from Caelbridge to Hollow Sluice via Glasswater. The rest is proposed. Descriptions stand in for future names. The studio chart reveals possibilities that players would discover in person.</p>
+<a href="#top">Back to the maps ↑</a>
+</section>
+<!-- Research is embedded here for the private site. -->
+<script>
+const $ = selector => document.querySelector(selector);
+const common = {
+ C01:["Caelbridge","Gateway city","Meet at the plaza fountain. Central Station and the ferry terminal share this marker. The first ferry includes a walkable cabin."],
+ G00:["Landing","Safe pier","Come ashore at Glasswater Landing. Regroup by the steward or walk straight to the reeds."],
+ G01:["Reedbank","First hunt","Reedbank Trail offers a broad first fight. Look up for quieter ledges and keep the way back to the pier visible."],
+ G02:["Orchard","Group hunt","Try a sweep against the dormice at Bellfruit Orchard. Look for the broken aqueduct on the way out."],
+ G03:["Sluice","Risky crossing","At Hollow Sluice, study the ram from the ledges. Turn back, fight or slip past. The playable trip ends here. A new exit must stay clear of the contract wheel."],
+ G04:["Sheltered bank","Easy hunt","Reach spaced grazers beyond the much tougher ram. See the first clue to the inland journey before committing to another fight."],
+ F00:["Survey camp","Safe outpost","Find the last staffed post. Someone has repaired the path beyond the final survey pole. Who keeps walking it?"],
+ F04:["Outer basin","Remote hunt","Follow the maintained path to a quiet basin. Hunt between gatherings and return the same way. Leave room beyond the survey."]
+};
+// Shared playable sequence through G03. G04 and every route beyond it are proposals.
+const opening = "C01 G00 G01 G02 G03 G04";
+const bottom = {C01:[95,410],G00:[250,453],G01:[390,468],G02:[530,462],G03:[675,434],G04:[827,384]};
+const worlds = {
+ A:{
+  region:"Sheltered bay", title:"A harbour to come home to",
+  scene:"A jar of fresh water leaves the quay. It comes back filled with salt. Follow the jars round the headlands to learn who needs each cargo.",
+  trade:"Choose a pier after discovery or hike round the rim. A friend can always suggest the clock at the quay. A missed departure could eat up a short visit.",
+  test:"After missing a boat, can you find an outing worth taking from the city gates?",
+  extra:{
+   H1:["Tide pools","Scattered hunt","Follow stranded shells towards the salt pans. Keep the high path dry on every visit."],
+   T01:["Salt town","Safe port","Workers dry the water jars before packing them with preserving salt. Discover a ferry back to the city."],
+   H2:["Drying beds","Group hunt","Sweep along long shallow beds or slip past the stacks. Watch for returning porters."],
+   H3:["Sea cliffs","Risky crossing","Pick a route between the sheltered ledge and an exposed patrol above the surf."],
+   C02:["Port city","Second city","Follow salt cargo to the fish market. Learn the second direct crossing to the home quay."],
+   H4:["Headland","Near-city hunt","Walk here from Caelbridge. Use the hillside above the shipping lane when the wetland is busy."]
+  },
+  pos:{C01:[350,298],G00:[466,433],G01:[596,470],G02:[727,457],G03:[839,388],G04:[835,279],
+       H1:[808,162],T01:[666,88],H2:[498,95],H3:[334,90],C02:[161,106],H4:[133,223],F00:[103,340],F04:[111,466]},
+  walks:["G04 H1 T01 H2 H3 C02 H4 F00 F04","C01 H4"],
+  services:[["C01","T01","ferry"],["C01","C02","ferry"]],
+  home:"F00 H4 C02 C01",
+  risks:{H1:"Field · pools below the path",H2:"Story · stranded salt cart",H3:"Private · cave off the cliff"},
+  coast:"M419 462L446 502 489 486 544 498 591 519 651 510 679 515 759 496 786 461 871 431 880 395 906 380 896 349 916 321 882 264 870 195 850 144 782 99 728 56 645 34 588 48 533 34 463 52 422 29 335 43 257 31 204 55 124 48 66 103 58 195 25 260 40 315 15 418 34 480 117 522 177 496 170 454 195 422 182 381 221 336 273 353 316 382 367 352 401 306 366 251 288 239 223 194 207 153 261 143 337 158 429 141 476 166 526 147 573 167 613 144 694 170 749 208 762 258 784 290 761 338 720 362 683 406 615 400 561 431 495 403 466 369 433 394 401 404Z",
+  peaks:[[245,78],[110,159],[702,123],[821,218]],woods:[[73,278],[208,268],[301,333],[758,151],[682,471]],
+  label:[537,265,"Inner sound"]
+ },
+ B:{
+  region:"Terraced uplands",title:"Two ways to the same pass",
+  scene:"Empty cradles climb the dry slope. Water drips from nets on the other side. The two towers at the pass tell friends on either trail where to meet.",
+  trade:"Hunt groups under the nets or spaced targets on the ledges. Take the other path home. Both approaches need a reason to exist after the first visit.",
+  test:"Can two friends part at the bank and predict their reunion without seeing each other's maps?",
+  extra:{
+   H1:["Mist nets","Group hunt","Hunt clusters on damp shelves. Look through the mist for the two towers. A lower shelf catches a missed jump."],
+   H2:["Dry ledges","Spaced hunt","Follow the empty water cradles. Fight one target at a time or slip along the lower trail."],
+   T01:["Pass town","Safe market","Meet between the two towers. The nets supply the cradles here. Descend the other slope to follow a full load."],
+   H3:["Kiln yards","Relaxed hunt","Track broken ceramic pipes to the workshops. Stay on the long firing terrace for a steady hunt."],
+   C02:["Kiln city","Second city","See water pipes made from the pale ridge clay. Discover the train home or leave by the upper gate for camp."],
+   H4:["High ridge","Risky crossing","Watch the patrol from behind a windbreak. Time the traverse or reach camp through the kiln city."]
+  },
+  pos:{...bottom,H1:[593,293],H2:[829,207],T01:[619,120],H3:[412,235],C02:[218,235],H4:[407,71],F00:[217,72],F04:[82,143]},
+  walks:["G04 H1 T01 H3 C02 F00 F04","G04 H2 T01 H4 F00"],
+  services:[["C01","C02","rail"]],home:"F00 C02 C01",
+  risks:{H1:"Field · lower mist shelf",H2:"Story · jammed cradle",H3:"Private · cooling vault"},
+  coast:"M198 478L214 508 301 518 402 512 455 527 516 512 598 519 654 493 709 490 779 452 857 437 908 398 931 353 910 301 925 246 901 185 835 144 761 125 726 71 660 52 575 94 470 43 364 33 314 52 253 22 161 36 99 77 41 125 38 205 70 245 60 313 38 370 65 439 115 452 145 412 172 372 207 377 251 341 297 354 346 323 392 353 456 348 493 382 428 413 356 394 284 404 211 398 185 464Z",
+  peaks:[[312,130],[514,159],[695,204],[320,270],[743,324],[130,300]],woods:[[160,193],[473,288],[598,376],[865,295],[672,84]],
+  label:[286,375,"Low sound"]
+ },
+ C:{
+  region:"Rising river",title:"A long way from home",
+  scene:"Two saw cuts mark a log floating uphill. Follow the same marks through the sorting town to the rafters of the mill station.",
+  trade:"The journey has a clear direction. A train shrinks the return trip once the stations are known. A crowded bank could slow everyone on the way out.",
+  test:"Would you walk this valley again with a friend who has yet to discover the railway?",
+  extra:{
+   H1:["Log bends","Group hunt","Hunt alongside drifting bundles. Paired saw marks repeat in the stacks around the next bend."],
+   T01:["Raft town","Safe station","Watch crews sort logs at the boom. Discover the middle station and trace the full loads upstream."],
+   H2:["Cable bank","Risky crossing","Watch the patrol beneath moving logs. The shade below the cable conceals a quieter hunting spur."],
+   H4:["Backwater","Quiet hunt","Follow a slack channel for solitary prey and reeds. Return to the cable above when ready."],
+   C02:["Mill city","Second city","Look up at freshly replaced rafters bearing the same cuts. Ride home or follow the old timber trail."],
+   H3:["Saw terraces","Spaced hunt","Climb past the last stacks and hunt on widely separated platforms above the saw sheds."]
+  },
+  pos:{...bottom,H1:[828,244],T01:[699,128],H2:[507,106],C02:[307,155],H3:[158,74],F00:[92,178],F04:[100,295],H4:[525,234]},
+  walks:["G04 H1 T01 H2 C02 H3 F00 F04","H2 H4"],
+  services:[["C01","T01","rail"],["T01","C02","rail"]],home:"F00 H3 C02 T01 C01",
+  risks:{H4:"Field · reed hollow",H1:"Story · trapped load",H3:"Private · drive chamber"},
+  coast:"M193 493L203 525 290 516 376 530 500 514 581 526 656 495 751 489 839 448 901 427 914 367 922 304 900 215 873 146 793 73 698 36 619 58 542 30 462 41 404 20 335 55 265 34 163 22 96 45 39 116 49 186 14 232 38 298 17 362 32 422 110 468 165 441 179 393 243 364 311 380 354 402 267 408 209 424 184 474Z",
+  peaks:[[245,87],[395,63],[629,107],[863,152],[420,379]],woods:[[187,230],[734,265],[690,360],[567,365],[388,205]],
+  label:[322,243,"Rail valley"]
+ }
+};
+const split=s=>s.split(" ");
+const key=(a,b)=>[a,b].sort().join("/");
+const pairs=path=>path.slice(1).map((b,i)=>[path[i],b]);
+function network(w){
+ const edges=[opening,...w.walks].flatMap(s=>pairs(split(s)).map(([a,b])=>[a,b,key(a,b)==="C01/G00"?"ferry":"walk"]));
+ return [...edges,...w.services];
+}
+function neighbours(w,id){
+ return network(w).filter(([a,b])=>a===id||b===id).map(([a,b,via])=>[a===id?b:a,via]);
+}
+function paths(w,trail=["G04"]){
+ const end=trail.at(-1);
+ if(end==="F00")return [trail];
+ return neighbours(w,end).filter(([to,via])=>via==="walk"&&to!=="G03"&&!trail.includes(to))
+    .flatMap(([to])=>paths(w,[...trail,to]));
+}
+let world="B", mode="all", selected="", choice=0;
+function terrain(w){
+ const river={
+ A:"M963 205Q834 161 802 272T690 427T403 525",
+ B:"M514 7Q510 95 572 159T553 277Q550 358 724 380T925 462",
+ C:"M0 64Q135 184 280 118T520 80Q830 53 787 251T653 405Q430 416 254 438L143 468"
+ }[world];
+ const ridge=([x,y])=>`<g transform="translate(${x} ${y})" stroke="#799386" stroke-width="1.7" fill="#355552">
+ <path d="M-58 17l23-35 22 35m15 0 25-43 34 43"/><path d="M-39 21L-5-42 37 21Z" fill="#254749"/>
+ <path d="M-5-42l-12 30 12-6 7 11 3-9 10 5Z" fill="#c1cba5"/><path d="M-5-18l-16 34m14-25-10 25m13-19-8 19"/></g>`;
+ const trees=([x,y])=>`<g transform="translate(${x} ${y})" stroke="#79a184" stroke-width="2" fill="#193f3a">${[-24,-12,0,14,26].map((n,i)=>`<path transform="translate(${n} ${i%2*8})" d="M-9 5L0-17 9 5H-9M0 5V11"/>`).join("")}</g>`;
+ return `<defs>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" stroke="#7ab3ac" stroke-opacity=".14" fill="none"/></pattern>
+ <pattern id="waves" width="82" height="41" patternUnits="userSpaceOnUse"><path d="M2 5q6 4 12 0t12 0m18 20q6 4 12 0t12 0" fill="none" stroke="#87c4bf" opacity=".22"/></pattern>
+ <linearGradient id="earth" x2="0.5" y2="1"><stop stop-color="#526b55"/><stop offset="1" stop-color="#285252"/></linearGradient>
+ <path id="land" d="${w.coast}"/><clipPath id="inland"><use href="#land"/></clipPath>
+ </defs>
+ <rect width="960" height="552" fill="url(#waves)"/>
+ <use href="#land" stroke="#669996" stroke-opacity=".3" stroke-width="24" fill="none"/>
+ <use href="#land" stroke="#86b9ae" stroke-width="9" stroke-opacity=".45" fill="none"/>
+ <use href="#land" fill="url(#earth)" stroke="#bad1ab" stroke-width="2.6"/>
+ <g clip-path="url(#inland)" fill="none" stroke="#bcd299" stroke-opacity=".16">
+ ${[20,41,66,95].map(width=>`<use href="#land" stroke-width="${width}" stroke-opacity=".055"/>`).join("")}
+ ${w.peaks.map(([x,y])=>[1,1.3,1.7].map(scale=>`<ellipse cx="${x}" cy="${y}" rx="${61*scale}" ry="${39*scale}" transform="rotate(-23 ${x} ${y})"/>`).join("")).join("")}
+ <path d="${river}" stroke="#79d6d7" stroke-opacity=".7" stroke-width="10"/>
+ <path d="${river}" stroke="#15505c" stroke-opacity="1" stroke-width="6"/></g>
+ <rect width="960" height="552" fill="url(#grid)"/>${w.peaks.map(ridge).join("")}${w.woods.map(trees).join("")}
+ <text class="mapLabel" x="${w.label[0]}" y="${w.label[1]}">${w.label[2]}</text>
+ <g transform="translate(916 53)" stroke="#c1c79f" fill="none"><circle r="19"/><path d="M0-29V29M-29 0H29M0-28L-6 0H6Z" fill="#d5cd9b"/><path d="M-6 0L0 28 6 0"/></g>`;
+}
+function link(w,[a,b,via],lit){
+ const [x,y]=w.pos[a],[u,v]=w.pos[b];
+ const arcs={
+  "A/C01/C02":"M350 298 Q357 205 161 106",
+  "C/C02/T01":"M699 128 Q520 184 307 155"
+ };
+ const d=arcs[world+"/"+key(a,b)]??`M${x} ${y} L${u} ${v}`;
+ const ink=via==="walk"?"#f3eacc":via==="rail"?"#f8be74":"#86edfc";
+ return `<g opacity="${lit||mode==="all"||mode==="fresh"?1:.35}" fill="none" stroke-linecap="round">
+ <path d="${d}" stroke="${lit?"#ffb548":"#08252c"}" stroke-width="${lit?11:7}"/>
+ <path d="${d}" stroke="${lit?"#133038":ink}" stroke-width="${via==="rail"?5:3.3}" ${via==="ferry"?'stroke-dasharray="2 8"':""}/>
+ ${via==="rail"?`<path d="${d}" stroke="${lit?"#ffb548":"#112b31"}" stroke-width="2.3"/>`:""}</g>`;
+}
+// Only established places and surveyed transport lines are drawn on the first chart.
+const charted=new Set(["C01","C02","T01","G00"]);
+const safe=new Set(["C01","C02","G00","T01","F00"]);
+const live=new Set(split(opening).slice(0,5));
+function place(w,id,index){
+ const [x,y]=w.pos[id], [name,role]=w.places[id], boss=w.risks[id];
+ const town=safe.has(id),color=town?"#ffcf83":"#a1ebcf";
+ const buildings=id==="C01"||id==="C02"?"M-9 8V-5h4v4h2v-9h6v9h2v-4h4V8Z":"M-8 8V-3h5v-6h6v6h5V8Z";
+ const shape=town?`<rect class="rim" x="-14" y="-14" width="28" height="28" rx="5"/><path d="${buildings}" stroke="none" fill="${color}"/>`:
+ '<circle class="rim" r="11"/><circle r="4" fill="#a1ebcf" stroke="none"/>';
+ return `<g tabindex="0" role="button" class="node ${selected===id?"active":""}" data-id="${id}" aria-label="${id} ${name}, ${role}${boss?", "+boss:""}" aria-pressed="${selected===id}" transform="translate(${x} ${y})">
+ <rect x="-55" y="-23" width="110" height="65" fill="transparent"/>
+ <g fill="#102b32" stroke="${color}" stroke-width="3">${shape}</g>
+ ${boss?'<path d="M16-26l9 10-9 10-9-10Z" fill="#ff967e" stroke="#3b2630" stroke-width="2"/>':""}
+ <text y="36">${name}</text>
+ ${index<0?"":`<circle cy="-20" cx="-20" r="12" fill="#ffcb7c"/><text x="-20" y="-15" style="fill:#152731;stroke:none;font-size:14px">${index+1}</text>`}
+ </g>`;
+}
+for(const [id,w] of Object.entries(worlds)){
+ w.places={...common,...w.extra};
+ w.risks.F04="World · announced basin gathering";
+ w.paths=paths(w);
+ $("#paths"+id).textContent=w.paths.length+(w.paths.length===1?" route":" routes");
+}
+function details(w){
+ const panel=$("#details");
+ if(mode==="fresh"){
+  const notes={
+   C01:"Start in the gateway city. Find the Commission, the landing service and the places to meet a party.",
+   G00:"A known safe pier on the other side of the crossing. The wetland paths are yours to find.",
+   T01:"A charted trading town. Its position offers a direction to investigate.",
+   C02:"A developed city on a known trade route. The chart gives the destination before you know the way."
+  };
+  panel.innerHTML=`<small>Proposal ${world} · First chart</small><h2>${selected?w.places[selected][0]:"What can I see?"}</h2>
+   <p>${selected?notes[selected]:"Imagine opening the Commission chart in Caelbridge. You can point to the other city. How would you start the journey?"}</p>
+   <small>Known geography</small><p>Try showing only established settlements, major terrain and surveyed transport. The first ferry takes you to the landing. Discover stations before using the wider network.</p>
+   <small>Test the reveal</small><p>Choose All routes to compare the full studio plan. In play, each character fills in their chart through exploration.</p>`;
+  return;
+ }
+ if(!selected){
+  panel.innerHTML=`<small>Proposal ${world} · Region</small><h2>${w.title}</h2><p>${w.scene}</p>
+   <small>On a return visit</small><p>${w.trade}</p>
+   <small>Try it</small><p>${w.test}</p><p style="color:var(--mint)">Choose a marker for its neighbours, boss sites and agent prompt.</p>`;
+  return;
+ }
+ const [name,role,action]=w.places[selected],boss=w.risks[selected];
+ const adjacent=neighbours(w,selected);
+ const id=world+"/"+selected;
+ const status=live.has(selected)?"Playable study":"Proposed";
+ panel.innerHTML=`<small>${id} · ${status}</small><h2>${name}</h2>
+  <p><strong>${role}.</strong> ${action}</p>
+  ${boss?`<small>Optional boss</small><p>${boss}. Keep the main trail clear.</p>`:""}
+  <small>Connections</small><div class="links">${adjacent.map(([to,via])=>`<button data-to="${to}">${w.places[to][0]} · ${via}</button>`).join("")}</div>
+  <details><summary>Agent prompt</summary><p id="prompt"></p><button id="copy">Copy prompt</button></details>
+  <div class="links"><button data-to="">Region overview</button></div>`;
+ const intro=live.has(selected)?"Review the playable study.":"Start or resume a single shared brief after checking for an existing one.";
+ $("#prompt").textContent=`$creative-director Explore only ${id} (${name}) in proposal ${world} of docs/production/world-map/compare.html. Read research.md beside it. ${action} ${boss?"Optional encounter — "+boss+". ":""}Walk both ways to ${adjacent.map(([to,via])=>to+" "+w.places[to][0]+" ("+via+")").join(" and ")}. ${intro} Bring in $audio-director. Preserve the current playable route. Keep the world shape and new names open. Stop at concept review.`;
+ $("#copy").onclick=async e=>{
+  const button=e.target, prompt=$("#prompt");
+  try{await navigator.clipboard.writeText(prompt.textContent);button.textContent="Copied";}
+  catch{getSelection().selectAllChildren(prompt);button.textContent="Selected for manual copying";}
+ };
+}
+function render(){
+ const w=worlds[world];
+ const fresh=mode==="fresh";
+ const visible=id=>!fresh||charted.has(id);
+ const route=fresh||mode==="all"?[]:mode==="home"?split(w.home):w.paths[choice];
+ const lit=new Set(pairs(route).map(([a,b])=>key(a,b)));
+ $("#region").textContent=w.region;
+ $(".legend").classList.toggle("chart",fresh);
+ $("#rail").style.display=world==="A"?"none":"";
+ document.querySelectorAll("[data-world]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.world===world));
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+ const picker=$("#picker");
+ picker.replaceChildren(new Option("Region overview · inspect a place",""));
+ for(const [id,[name]] of Object.entries(w.places))if(visible(id))picker.add(new Option(id+" · "+name,id));
+ picker.value=selected;
+ $("#drawing").innerHTML=`<svg viewBox="0 0 960 552" role="group" aria-label="${w.region}, interactive route diagram">${terrain(w)}
+  ${network(w).filter(([, ,via])=>!fresh||via!=="walk").map(e=>link(w,e,lit.has(key(...e)))).join("")}
+  ${Object.keys(w.pos).filter(visible).map(id=>place(w,id,route.indexOf(id))).join("")}</svg>`;
+ const caption=$("#caption");
+ caption.textContent=fresh?"Known lines show where services run. A line on the chart does not unlock travel.":mode==="all"?"The playable trip runs from Caelbridge by ferry to the landing, then on foot to the sluice. Select To camp to trace the proposed paths beyond it.":(mode==="out"?"On foot from the bank · ":"One way home after discovering the stops · ")+route.map(id=>w.places[id][0]).join(" → ")+".";
+ if(mode==="out"&&w.paths.length>1){
+  caption.insertAdjacentHTML("beforeend",` <button id="next">Next path · ${choice+1} of ${w.paths.length}</button>`);
+  $("#next").onclick=()=>{choice=(choice+1)%w.paths.length;render();$("#next").focus({preventScroll:true});};
+ }
+ details(w);
+ const focus=selected||route[0]||(fresh?"C01":"G04");
+ const container=$("#drawing");
+ container.scrollLeft=w.pos[focus][0]*container.scrollWidth/960-container.clientWidth/2;
+}
+$("#zoom").onclick=()=>{
+ const large=$("#drawing").classList.toggle("large");
+ $("#zoom").setAttribute("aria-pressed",large);
+ $("#zoom").textContent=large?"Fit map":"Enlarge map";
+ render();
+};
+function inspect(id){
+ selected=id;
+ render();
+}
+$("#drawing").onclick=e=>{
+ const node=e.target.closest("[data-id]");
+ if(node)inspect(node.dataset.id);
+};
+$("#drawing").onkeydown=e=>{
+ if(e.target.dataset.id&&["Enter"," "].includes(e.key)){
+  e.preventDefault();inspect(e.target.dataset.id);$("#picker").focus({preventScroll:true});
+ }
+};
+$("#picker").onchange=e=>inspect(e.target.value);
+$("#details").onclick=e=>{
+ if(e.target.hasAttribute("data-to")){inspect(e.target.dataset.to);$("#picker").focus({preventScroll:true});}
+};
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;selected="";choice=0;render();});
+function switchWorld(id){
+ world=id;selected="";choice=0;render();
+}
+document.querySelectorAll("[data-world]").forEach(b=>b.onclick=()=>{
+ switchWorld(b.dataset.world);
+ if(location.hash!=="#"+world)location.hash=world;
+});
+window.addEventListener("hashchange",()=>{
+ const id=location.hash.slice(1);
+ if(Object.hasOwn(worlds,id)&&id!==world)switchWorld(id);
+});
+const initial=location.hash.slice(1);
+switchWorld(Object.hasOwn(worlds,initial)?initial:"B");
+</script>
+</html>

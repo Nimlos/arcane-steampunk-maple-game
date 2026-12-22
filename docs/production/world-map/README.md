@@ -1,0 +1,29 @@
+# World atlas studies
+
+Open [Three journeys inland](compare.html) locally. Switch between a ferry
+coast, two trails and a river valley. **First chart** shows one possible
+view of known settlements and transport before exploring. Choose **To camp** to trace the walk
+from the far bank. On B, **Next path** cycles through four approaches.
+**Homeward** shows an example trip after discovering the stops. On a
+phone, use **Enlarge map** to scroll or choose any place from the list.
+
+Read the [investigation](research.md) for the sources, design principles,
+decision order, audio proposal and paper checks. Use the option letter
+and the selected place's prompt for one concept session. Preserve the
+[original draft](brief.md) and its unqualified codes as a separate review.
+
+## Prepare a private comparison
+
+The local page links to Markdown. The [private studio site](../art-previews.md)
+needs a single HTML file and a matching PNG cover. From this folder, use
+Python 3 with `markdown-it-py` (tested with 3.0.0) for the export only.
+
+```sh
+python3 review.py > /tmp/world-journeys.html
+```
+
+Open the export in Chromium at 1450 × 975. Capture the initial screen as
+the cover. Check the three profiles, the journey counts (1, 4, 1),
+both directions, the selected place and its prompt. Verify the research
+tables at phone width and the source links. Publish the comparison under
+`world-journeys` and preserve the original sketch's separate revision.

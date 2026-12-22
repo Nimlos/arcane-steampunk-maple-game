@@ -1,5 +1,8 @@
 # World map · new continent
 
+For the next review, compare [three journeys](compare.html) and the
+[research behind them](research.md). This earlier sketch remains a proposal.
+
 **Studio draft 1 · 22 December 2026.** [Open the interactive map](map.html)
 locally. Select a place to see its neighbours and copy a prompt for one
 design session. The [place register](map.html#register) lives in that file.

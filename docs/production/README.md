@@ -2,9 +2,10 @@
 
 ## Design a new area
 
-To pick a place, see the [draft world map](world-map/brief.md).
-Use its ID to start one design session. The proposed routes and encounter
-sites are open for review.
+Compare [three possible journeys](world-map/compare.html) and read the
+[world design investigation](world-map/research.md). Use a proposal letter
+and place ID to explore one location. The [first sketch](world-map/brief.md)
+is a separate draft. The owner has yet to select a world shape.
 
 Start every town, hunting ground, interior or other playable location with
 `$creative-director`. Save the concept in `docs/production/<slug>/brief.md`.
