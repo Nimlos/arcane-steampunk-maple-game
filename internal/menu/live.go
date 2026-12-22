@@ -2,6 +2,7 @@ package menu
 
 import (
 	"fmt"
+	"slices"
 
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/skills"
@@ -44,7 +45,7 @@ func (m *Menu) syncLive() {
 	if w == nil {
 		if m.liveOn {
 			m.liveOn, m.Skills = false, m.study
-			m.skillsChanged()
+			m.skillsChanged(false)
 		}
 		return
 	}
@@ -55,14 +56,17 @@ func (m *Menu) syncLive() {
 	if !m.liveOn {
 		m.study = m.Skills
 	}
+	// Focus a new field choice or practice loadout on the route. Otherwise
+	// keep the player's selection when progress or a binding changes.
+	focusSkill := m.liveJournal && (!m.liveOn || key.Progress.Skill != m.liveKey.Progress.Skill)
 	m.liveOn, m.liveKey = true, key
 	m.Skills = liveSkills(w)
-	m.skillsChanged()
+	m.skillsChanged(focusSkill)
 }
 
 // skillsChanged rebuilds the Skills tab after its state was replaced, keeping
 // every selection inside its job's skills.
-func (m *Menu) skillsChanged() {
+func (m *Menu) skillsChanged(focusLearned bool) {
 	m.refreshSkills()
 	for t := range m.Tabs {
 		if m.Tabs[t].Name != TabNames[2] {
@@ -70,7 +74,11 @@ func (m *Menu) skillsChanged() {
 		}
 		for c := range m.places[t] {
 			p := &m.places[t][c]
-			p.Selected = max(0, min(p.Selected, len(m.Skills.Jobs[c].Skills)-1))
+			list := m.Skills.Jobs[c].Skills
+			if focusLearned {
+				p.Selected = slices.IndexFunc(list, func(sk skills.Skill) bool { return sk.ID == m.Skills.Learned })
+			}
+			p.Selected = max(0, min(p.Selected, len(list)-1))
 		}
 	}
 }

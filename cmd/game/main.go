@@ -421,7 +421,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 		if g.drawExpeditionProfile(screen) || g.drawExpeditionMap(screen) || g.drawExpeditionReference(screen) {
 			return
 		}
-		drawMenu(screen, g.gate.Menu)
+		drawMenu(screen, g.gate)
 		return
 	}
 	if g.route != nil {
@@ -849,6 +849,8 @@ func main() {
 			log.Fatal(err)
 		}
 		mm.UseLiveJournal(g.route.Quests)
+		// Travel and restart replace the active world.
+		mm.UseExpedition(func() *sim.World { return g.route.World })
 		g.look, err = loadTraveller()
 		if err != nil {
 			log.Fatal(err)

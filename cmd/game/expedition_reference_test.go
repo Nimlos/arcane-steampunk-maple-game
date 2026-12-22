@@ -25,7 +25,7 @@ func TestExpeditionReferencePages(t *testing.T) {
 	}
 	check := func(s *expedition.Session) {
 		t.Helper()
-		for _, tab := range []int{1, 2, 5, 6, 7} {
+		for _, tab := range []int{1, 5, 6, 7} {
 			for _, pad := range []bool{false, true} {
 				p := expeditionReference(s, &menu.Menu{Tab: tab}, pad)
 				if tag, ok := a.Tag(p.pose); !ok || tag.First+p.frame > tag.Last {
@@ -64,22 +64,19 @@ func TestExpeditionReferencePages(t *testing.T) {
 	if !strings.Contains(fieldReference(s).rows[0].title, "Vein") {
 		t.Fatal("vein not recorded")
 	}
-	earned := sim.Progress{Level: 1, XP: s.World.Progression.Level1XP, SkillPoints: 1}
-	s.World.Progress = earned
-	if !strings.Contains(combatReference(s.World, true).rows[1].detail, "Start") {
-		t.Fatal("missing choice prompt")
+	s, err = expedition.NewOrchard(tu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.World.Bind(sim.Sweep, sim.ChordSlot(true, true, sim.FaceLeft)); err != nil {
+		t.Fatal(err)
+	}
+	trip := &menu.Menu{Tab: 7}
+	if !strings.Contains(expeditionReference(s, trip, true).rows[0].detail, "ZL+ZR+Y") ||
+		!strings.Contains(expeditionReference(s, trip, false).rows[0].detail, "L uses it") {
+		t.Fatal("trip settings lost the assigned chord or keyboard skill key")
 	}
 	check(s)
-	for _, skill := range sim.Skills {
-		s.World.Progress = earned
-		if err := s.World.Learn(skill); err != nil {
-			t.Fatal(err)
-		}
-		if !strings.Contains(combatReference(s.World, false).rows[1].title, skill.String()) {
-			t.Fatal("missing skill")
-		}
-		check(s)
-	}
 	s, err = expedition.NewCurrent(tu)
 	if err != nil {
 		t.Fatal(err)
@@ -128,12 +125,6 @@ func TestExpeditionCombatInfo(t *testing.T) {
 			t.Fatal(err)
 		}
 		body := w.SkillBody(skill)
-		row := combatReference(w, false).rows[1]
-		if !strings.HasSuffix(row.title, " L") ||
-			!strings.Contains(row.detail, fmt.Sprintf("%d damage", body.Damage)) ||
-			!strings.Contains(row.detail, fmt.Sprintf("%d MP", body.MPCost)) {
-			t.Errorf("%s reference doesn't match the learned skill: %+v", skill, row)
-		}
 		check := func(button, status string) {
 			t.Helper()
 			f := hud.BuildAt(w, s.CameraX(), 0)
@@ -141,7 +132,7 @@ func TestExpeditionCombatInfo(t *testing.T) {
 			if !strings.Contains(vitals, fmt.Sprintf("MP %d/120", w.Player.MP)) || !fonts.Fits(engineMetrics{}, vitals, 13, 168) {
 				t.Errorf("missing mana or oversized label: %q", vitals)
 			}
-			if f.Skill == nil || !strings.HasSuffix(combatReference(w, true).rows[1].title, " "+button) {
+			if f.Skill == nil || f.Skill.Button != button {
 				t.Fatalf("missing %s on %s", skill, button)
 			}
 			hint := expeditionSkillHint(skill, f.Skill)

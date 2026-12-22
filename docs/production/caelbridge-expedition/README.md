@@ -35,32 +35,27 @@ charges 8 MP for Heavy Strike and 6 MP for Sweep. A fresh press after
 [swing recovery](../../design/combat.md#mana-and-attack-recovery) starts
 another attack with enough MP. The live Skills screen calls Sweep **Palm Wave**.
 
-## Suggested first change · let players learn and bind from Skills
+## Live Skills
 
-Caelbridge’s [reference pages](../../../cmd/game/expedition_reference.go)
-show Inventory, Skills, Professions and Social as read-only. Players learn
-through the field prompt. The Journal, map and trip settings already work.
+Run `make reedbank` to [learn and bind a skill](playtest.md#learn-and-bind-a-skill)
+after three Dewclaws. The [Skills tab](../../../internal/menu/live.go) and
+[field prompt](../../../cmd/game/expedition_choice.go) both call
+[World.Learn](../../../internal/sim/skill.go). Confirming spends the run’s
+one point and closes any pending field choice. Cancelling keeps the point.
 
-Reuse the pumping station’s [live Skills adapter](../../../internal/menu/live.go).
-Alongside `UseLiveJournal` in the Caelbridge startup path, call
-`mm.UseExpedition(func() *sim.World { return g.route.World })`. Resolve the
-world on every call because travel and restart change it. For live Skills,
-exclude tab 2 from [ReferenceActive](../../../internal/menu/reference.go)
-and resume [stepPreview](../../../internal/menu/menu.go). Preserve the other
-tabs and the field prompt.
+[Startup](../../../cmd/game/main.go) calls `UseLiveJournal` and
+`UseExpedition`. Skills reads `g.route.World` on demand because travel
+and restart can replace the active world. The
+[preview](../../../internal/menu/skillscreen.go) animates while the
+[menu gate](../../../internal/menu/gate.go) pauses combat, patrols and
+mana recovery. Inventory, Professions and Social remain
+[reference pages](../../../cmd/game/expedition_reference.go).
 
-Extend the [menu tests](../../../internal/menu/live_test.go) with a real
-[route session](../../../internal/expedition/session_test.go).
-
-1. Run `make reedbank`. Three Dewclaws earn 30 XP and one skill point.
-   Cancel spends nothing. Learning through the menu or field prompt spends
-   the point exactly once.
-2. Bind outside combat. Check the HUD prompt and charge MP once per swing.
-   Hold the skill button while closing the menu or leaving the pier.
-   Verify it fires only on a fresh press. Pausing freezes patrols and mana
-   recovery.
-3. Travel and defeat preserve the learned skill and binding. Restart restores
-   the chosen start’s loadout and Journal. Check both keyboard and controller.
+The [binding trial](../../ui/behaviour.md#skills-and-bindings) lets the
+player assign one of nine trigger combinations to the learned attack.
+[World.BindLocked](../../../internal/sim/chord.go) blocks edits during a
+swing, hit recovery or pursuit. Travel and defeat keep the binding.
+Restart clears it and restores the chosen start’s skills and Journal.
 
 ## Verify
 
@@ -68,12 +63,19 @@ Run from the worktree root. On headless Linux prefix the last two commands
 with `xvfb-run -a`.
 
 ```sh
-go test -count=1 ./internal/expedition ./internal/menu ./internal/sim ./internal/scenestudy
+go test -count=1 ./internal/expedition ./internal/menu ./internal/sim \
+  ./internal/skillscreen ./internal/scenestudy
 make check
 bash ../../factory/checks.sh
 ```
 
 Keep `TestRoundTrip`, `TestHuntAndRecover` and `TestCaelbridgeContractChain`
-passing. [Physical controller and Switch checks](playtest.md#verify-the-build)
+passing. The [Skills tests](../../../internal/menu/caelbridge_skills_test.go)
+cover pausing, a pending field choice, clearing and moving bindings after
+travel, and practice restarts. [TestCaelbridgeSkillsReplay](../../../internal/menu/caelbridge_replay_test.go)
+drives the menu and route with simulated controller input from the
+[Reedbank replay](../../../internal/expedition/testdata/skills.json).
+
+[Physical controller and Switch checks](playtest.md#verify-the-build)
 remain open, as do gameplay balance, permanent rewards and saves.
 Station sound starts off. Further audio work is deferred.

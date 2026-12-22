@@ -41,20 +41,28 @@ func profileJobs(j *quest.Journal) (jobs []profileJob, filed int) {
 	return jobs, filed
 }
 
+// Match the hunt HUD's controller prompt on the travel menu pages.
+func expeditionSkillButton(w *sim.World) string {
+	if slot := w.ChordSkillSlot(); slot >= 0 {
+		return hud.ChordLabel(slot)
+	}
+	return hud.SkillButtonLabel
+}
+
 func profileSkill(w *sim.World, pad bool) (string, string) {
 	switch {
 	case w.Progress.Skill != sim.NoSkill:
 		key := "L"
 		if pad {
-			key = "Y"
+			key = expeditionSkillButton(w)
 		}
-		return w.Progress.Skill.String(), "Use " + key + " in a hunt"
+		return expeditionSkillName(w.Progress.Skill), "Use " + key + " in a hunt"
 	case w.CanChoose():
 		key := "Enter"
 		if pad {
 			key = "Start"
 		}
-		return "Skill ready", "Press " + key + " in the field"
+		return "Spend 1 point in Skills", "or press " + key + " in the field"
 	default:
 		return "First skill", fmt.Sprintf("Earn %d more XP in hunts", w.Progression.Level1XP-w.Progress.XP)
 	}

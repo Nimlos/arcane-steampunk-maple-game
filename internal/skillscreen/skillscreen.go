@@ -133,6 +133,8 @@ type View struct {
 	Focus   int
 	Tabs    []string
 	Prompts Prompts
+	// Reconnect replaces every footer action while input is suspended.
+	Reconnect string
 }
 
 // Pose is what the preview shows at one tick.
@@ -285,8 +287,17 @@ func (p *painter) button(r image.Rectangle, label string, on, enabled bool, size
 	p.text(label, (r.Min.X+r.Max.X)/2, (r.Min.Y+r.Max.Y)/2+1, r.Dx()-6, size, c, charscreen.Centre)
 }
 
-// iconCell is the action strip's cell of skill k of job j.
-func iconCell(s *skills.State, j, k int) int { return j*len(s.Jobs[j].Skills) + k }
+// The live starter list reverses the action strip's first two skills.
+// The other skills follow the four cells per job in the study.
+func iconCell(s *skills.State, j, k int) int {
+	switch s.Jobs[j].Skills[k].ID {
+	case "palm-wave":
+		return 0
+	case "heavy-strike":
+		return 1
+	}
+	return 4*j + k
+}
 
 // cellOf is the action strip's cell of the skill with that ID.
 func cellOf(s *skills.State, id string) (int, skills.Skill) {
@@ -507,6 +518,10 @@ func (p *painter) detail(v View) error {
 
 func (p *painter) footer(v View) {
 	p.add(invscreen.FooterFrame())
+	if v.Reconnect != "" {
+		p.text(v.Reconnect, 320, 340, 592, 13, gold, charscreen.Centre)
+		return
+	}
 	g := v.Prompts
 	s := v.Skills
 	sk := s.Jobs[v.Job].Skills[v.Skill]
@@ -619,7 +634,11 @@ func (p *painter) bind(v View) {
 		p.text(name, r.Min.X+59, y, r.Dx()-63, 12, c, charscreen.Left)
 	}
 	p.text(BindNote(s, sk.ID, v.Focus), 320, 266, 500, 13, cream, charscreen.Centre)
-	p.text("B stays on Jump.", 320, 288, 500, 12, dim, charscreen.Centre)
+	help := "B stays on Jump."
+	if s.Live {
+		help = "Hold ZL, ZR or both, then tap X (top), Y (left) or A (right). Bottom jumps."
+	}
+	p.text(help, 320, 288, 500, 12, dim, charscreen.Centre)
 }
 
 // splitSlot splits a slot's name into its modifier layer and face button.

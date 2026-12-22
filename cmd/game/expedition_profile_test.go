@@ -1,10 +1,10 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"arcanesteampunk/internal/expedition"
+	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/uiparts/fonts"
@@ -37,22 +37,54 @@ func TestProfileDiscoveryAndSkill(t *testing.T) {
 	if rows, filed := profileJobs(s.Quests); len(rows) != 0 || filed != 0 {
 		t.Fatal("hidden job on a practice start")
 	}
-	w := s.World
-	check := func(want, key string, pad bool) {
+	check := func(pad bool, wantTitle, wantHint string) {
 		t.Helper()
-		title, hint := profileSkill(w, pad)
-		if title != want || !strings.Contains(hint, key) || !fonts.Fits(engineMetrics{}, hint, 14, 177) {
-			t.Fatalf("unexpected skill text %s %s", title, hint)
+		title, hint := profileSkill(s.World, pad)
+		if title != wantTitle || hint != wantHint {
+			t.Fatalf("pad=%t: got %q / %q, want %q / %q", pad, title, hint, wantTitle, wantHint)
+		}
+		if !fonts.Fits(engineMetrics{}, title, 17, 177) || !fonts.Fits(engineMetrics{}, hint, 14, 177) {
+			t.Fatalf("skill card overflow: %q / %q", title, hint)
 		}
 	}
+	w := s.World
 	w.Progress.XP = w.Progression.Level1XP - 10
-	check("First skill", "10 more XP", false)
+	check(false, "First skill", "Earn 10 more XP in hunts")
 	w.Progress = sim.Progress{Level: 1, SkillPoints: 1, XP: w.Progression.Level1XP}
-	check("Skill ready", "Enter", false)
-	check("Skill ready", "Start", true)
+	check(false, "Spend 1 point in Skills", "or press Enter in the field")
+	check(true, "Spend 1 point in Skills", "or press Start in the field")
 	if err := w.Learn(sim.Sweep); err != nil {
 		t.Fatal(err)
 	}
-	check("Sweep", "Use L", false)
-	check("Sweep", "Use Y", true)
+	const name = "Palm Wave (Sweep)"
+	check(false, name, "Use L in a hunt")
+	check(true, name, "Use Y in a hunt")
+	for slot := range sim.ChordSlots {
+		if err := w.Bind(sim.Sweep, slot); err != nil {
+			t.Fatal(err)
+		}
+		prompt := hud.Build(w).Skill
+		if prompt == nil {
+			t.Fatalf("no HUD prompt for slot %d", slot)
+		}
+		check(true, name, "Use "+prompt.Button+" in a hunt")
+		check(false, name, "Use L in a hunt")
+	}
+	if err := w.Unbind(); err != nil {
+		t.Fatal(err)
+	}
+	check(true, name, "Use Y in a hunt")
+
+	s, err = expedition.NewSluice(tu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.World.Bind(sim.HeavyStrike, sim.ChordSlot(true, true, sim.FaceRight)); err != nil {
+		t.Fatal(err)
+	}
+	check(true, "Heavy Strike", "Use ZL+ZR+A in a hunt")
+	for range sim.RestartHoldTicks {
+		s.Step(sim.Command{Restart: true})
+	}
+	check(true, "Heavy Strike", "Use Y in a hunt")
 }

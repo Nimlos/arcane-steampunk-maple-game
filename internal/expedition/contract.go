@@ -184,8 +184,10 @@ func (s *Session) talk(c, prev sim.Command) bool {
 		if c.Jump || c.Restart || (c.Menu && s.World.CanChoose()) {
 			return false
 		}
-		if c.Up && !prev.Up && !c.Skill && (s.inspect() || s.useSluice()) {
-			return true
+		if c.Up && !prev.Up && !c.Skill && !s.World.SkillChordPressed(c) {
+			if s.inspect() || s.useSluice() {
+				return true
+			}
 		}
 		if !c.Attack || prev.Attack {
 			return false

@@ -20,7 +20,8 @@ diamond follows the tracked destination. Visiting an area adds its landscape.
 Browsing never moves the traveller. Esc or B returns to Character.
 
 Use Q and E or the shoulder buttons for other tabs. Inventory shows the
-travelling kit and letters. Skills explains current damage and training.
+travelling kit and letters. [Skills](#learn-and-bind-a-skill) lets you
+preview, learn and bind your first skill.
 Professions records field observations. Social lists contacts in visited
 areas. On Settings, Enter or A toggles the quest tracker, and X toggles
 map path animation. Station sound starts off. Press Y in Settings to toggle
@@ -165,8 +166,8 @@ Use V to compare the illustrated hunts with the blockout during play.
 ### Reedbank Trail
 
 - Turn left on the pier and tap Up to return to Glasswater Landing.
-  Head right to train. Hold J close to a Dewclaw. After defeating three Dewclaws
-  you can press Enter to choose your first skill.
+  Head right to train. Defeat three Dewclaws to
+  [learn your first skill](#learn-and-bind-a-skill).
 - Jump from the bank beyond the second patrol. Climb the five bright
   grass edges and walk across the top of the grotto. Watch the HUD
   for a discovery. The vein has no collectible or map marker.
@@ -211,6 +212,43 @@ Use V to compare the illustrated hunts with the blockout during play.
 - The [orchard assembly](../../art/scenes/expedition-orchard/) uses the
   approved concepts as art direction. During **Under the Rind**, Up
   inspects the bitten fruit. It stays on the ground after inspection.
+
+## Learn and bind a skill
+
+Run `make reedbank` for a quick test. Hold J or controller X near a Dewclaw.
+Three kills give you 30 XP, level 1 and one skill point. **Heavy Strike**
+deals 20 damage to one foe for 8 MP. **Palm Wave** (also called **Sweep**)
+deals 10 damage to each foe in reach for 6 MP. You can learn one per run.
+
+1. Press Tab or Back. From Character, press E or the right shoulder button
+   twice to open Skills. Use Up and Down to preview each attack. Y pauses
+   or resumes the preview. Patrols and mana recovery stay paused throughout.
+2. Press Enter or A on your choice. **Cancel** starts selected and keeps
+   your point. Press Right, then Enter or A to learn.
+3. Outside combat, press X on your learned skill to open **Bindings**.
+   Left and Right select ZL, ZR or both triggers. Up and Down select a
+   face button. Enter or A assigns or moves the binding. Y clears the
+   focused slot. You cannot edit while swinging, recovering from a hit
+   or being chased.
+4. Close the menu with Tab or Back. In a hunt, tap L or the top face
+   button to use the skill. Both still work with a binding. Each skill
+   swing costs MP once, even on a miss. Press again after recovery.
+
+You can also spend the same point in the field. Press Enter or tap Start,
+choose with Left or Right and press Enter or A to learn. Esc or B cancels.
+
+On a standard controller, Y is at the top, X on the left, A at the bottom
+and B on the right. The [trial binding grid](../../ui/behaviour.md#skills-and-bindings)
+uses **X (top)**, **Y (left)** and **A (right)** for its nine combinations.
+The bottom button still jumps.
+For **ZR + X**, hold the right trigger first, then tap the **top** button
+(standard Y). Check the binding on the HUD.
+
+Holding the skill button through a menu or an exit never starts a new
+swing. Release held controls after closing the menu, including triggers.
+After a crossing, tap the face button again to attack. Travel and defeat
+keep your skill and binding. Restart clears the binding and restores
+the chosen start’s skill and Journal.
 
 ## Offline play
 
@@ -257,7 +295,8 @@ to reproduce the timings. The route has its own embedded maps. Launch
 | Leave a conversation | Esc | B |
 | Inspect fruit, watch the water or operate the wheel | Tap Up | Tap Up on the d-pad or tilt up |
 | Attack in a hunt | Hold J | Hold X |
-| Choose a skill at level 1 | Enter, Left or Right, Enter | Start, Left or Right, A |
+| Learn in the field at level 1 | Enter, Left or Right, Enter | Tap Start, Left or Right, A |
+| Open Skills from Character | E twice | Right shoulder twice |
 | Use the skill | L | Y |
 | Pause for the menu | Tab | Back |
 | Restart the whole trip | Hold R for one second | Hold Start for one second |
@@ -300,17 +339,29 @@ checks 20 points from the station greeting through the report and the
 clerk’s acknowledgement. Other tests cover skipping, declining, abandoning,
 restarting, reaching the level cap and recovering after a defeat.
 
-For native screenshots, run the three independent starts in the existing
+Run `go test -count=1 -run TestCaelbridgeSkillsReplay ./internal/menu`
+for the [Skills replay](../../../internal/expedition/testdata/skills.json)
+with simulated controller input. Use `ARCANE_EXPEDITION=reedbank` for
+native capture. Its 23 checkpoints cover cancelling, learning Palm Wave,
+binding ZR + X, holding it across the pier exit, the combat lock, defeat
+and restart.
+
+For native screenshots, run the four independent starts in the existing
 headless capture driver. This example uses a temporary folder on Linux.
 
 ```sh
 out=$(mktemp -d)
 go build -tags ebitenginevmguest -o "$out/game" ./cmd/game
 (cd factory/capture && go build -o "$out/host" .)
-for run in outward training contract
+for run in outward training contract skills
 do
+  start=caelbridge
+  if [ "$run" = skills ]
+  then
+    start=reedbank
+  fi
   mkdir "$out/$run"
-  xvfb-run -a "$out/host" -env ARCANE_EXPEDITION=caelbridge \
+  xvfb-run -a "$out/host" -env "ARCANE_EXPEDITION=$start" \
     -scenario "internal/expedition/testdata/$run.json" \
     -out "$out/$run" -sock "$out/$run.sock" -- "$out/game"
 done
