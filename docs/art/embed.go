@@ -31,6 +31,7 @@ import "embed"
 //go:embed studies/expedition-orchard-air/petals.png studies/expedition-orchard-air/sun.png
 //go:embed scenes/expedition-sluice/scene.json
 //go:embed studies/map-01-region/region.png studies/map-01-markers/markers.png
+//go:embed studies/character-icons/equipment.png studies/character-icons/insignia.png
 //go:embed studies/expedition-sluice-distance/aqueduct.png studies/expedition-iris/iris.png
 //go:embed studies/expedition-causeway/causeway.png studies/expedition-falls/falls.png
 //go:embed studies/expedition-feeder/feeder.png

@@ -155,6 +155,7 @@ type game struct {
 	preview    previewScreen
 	cabinet    settingsProof
 	combat     hudStudy
+	shortcut   journalShortcut
 	settingsUI settingsScreen
 	look       *traveller
 	chord      chord.Guard
@@ -216,13 +217,10 @@ func (g *game) Update() error {
 		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
 	}
 	g.settingsUI.pads = len(g.gamepadIDs)
-	if g.helpHeld {
-		if !menu.Neutral(cmd, buttons) {
-			return nil
-		}
-		g.helpHeld = false
-	}
 	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
+	if g.route != nil && !g.prepareJournal(cmd, &buttons, readSealKeys()) {
+		return nil
+	}
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
 	if g.route != nil && g.gate.Menu.Open {
@@ -242,6 +240,10 @@ func (g *game) Update() error {
 	}
 	// The expedition has its own HUD and skips the playtest's study shortcuts.
 	if g.route != nil {
+		g.journey.hud.controls(c, buttons.Device)
+		if g.openTrackedQuest(c, buttons, play) {
+			return nil
+		}
 		if !play {
 			return nil
 		}

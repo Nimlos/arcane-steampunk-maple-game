@@ -11,5 +11,8 @@ func init() {
 	}
 	if help := doc.Call("getElementById", "help"); help.Truthy() {
 		expeditionHelpOpen = func() bool { return !help.Get("hidden").Bool() }
+		if keys := help.Get("sealKeys"); keys.Truthy() {
+			browserSealHeld = func() bool { return keys.Get("size").Int() != 0 }
+		}
 	}
 }

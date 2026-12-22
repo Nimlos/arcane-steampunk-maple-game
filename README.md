@@ -18,8 +18,10 @@ turns gold. Cross Founders’ Plaza past the crystal fountain and take the
 arch under the koi pennant to the terminal. See the
 [round trip and controls](docs/production/caelbridge-expedition/playtest.md).
 
-Use `make pump` for the [original pumping station playtest](docs/box-playtest.md).
-Press **8** there to inspect the [illustrated HUD study](internal/combathud/README.md).
+The [live illustrated HUD](docs/production/caelbridge-expedition/playtest.md#read-the-live-hud)
+is on by default. Press **V** to compare the blockout and its text strip.
+For the earlier [HUD study](internal/combathud/README.md), run `make pump`
+and press **8** at the [pumping station](docs/box-playtest.md).
 The [gameplay handoff](docs/production/caelbridge-expedition/README.md)
 covers the route code, animation and tests.
 

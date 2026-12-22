@@ -2,8 +2,9 @@ package menu
 
 import "arcanesteampunk/internal/menu/settings"
 
-// Expedition preferences last until the game closes. Hiding the tracker
-// leaves the contract and its marker on the route map intact.
+// Expedition preferences last until the game closes. Neither HUD toggle
+// changes the Journal or the route map.
+func (m *Menu) MinimapVisible() bool { return !m.hideMinimap }
 func (m *Menu) TrackerVisible() bool { return !m.hideTracker }
 func (m *Menu) StationSound() bool   { return m.stationSound }
 func (m *Menu) MapMotion() bool      { return !m.stillMap }
@@ -22,6 +23,7 @@ func (m *Menu) ReferenceActive() bool {
 }
 
 func (m *Menu) stepReference(b, prev Buttons) {
+	pressed := b.SettingsInput.Held &^ prev.SettingsInput.Held
 	switch {
 	case b.Cancel && !prev.Cancel:
 		m.switchTab(-m.Tab)
@@ -29,11 +31,17 @@ func (m *Menu) stepReference(b, prev Buttons) {
 		m.switchTab(-1)
 	case b.NextTab && !prev.NextTab:
 		m.switchTab(1)
-	case m.Tab == 7 && b.Confirm && !prev.Confirm:
+	case m.Tab != 7:
+		return
+	case b.Confirm && !prev.Confirm:
 		m.hideTracker = !m.hideTracker
-	case m.Tab == 7 && (b.SettingsInput.Held&^prev.SettingsInput.Held)&settings.X != 0:
+	case pressed&settings.X != 0:
 		m.stillMap = !m.stillMap
-	case m.Tab == 7 && (b.SettingsInput.Held&^prev.SettingsInput.Held)&settings.Y != 0:
+	case pressed&settings.Y != 0:
 		m.stationSound = !m.stationSound
+	case b.ZL && !prev.ZL:
+		m.hideMinimap = !m.hideMinimap
+	case pressed&settings.ZR != 0:
+		m.tripEffectStep = (m.tripEffectStep + 1) % len(tripEffects)
 	}
 }

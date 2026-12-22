@@ -15,18 +15,26 @@ p{color:#8be3d3}
 #help header,#help nav,#help footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #help button{background:#234651;border:1px solid #82ded5;border-radius:5px;color:#d9fff3;padding:6px 12px;font:inherit;cursor:pointer}
 #help dl{display:grid;grid-template-columns:repeat(2,3.25em 1fr);align-items:center;gap:4px 12px;padding:6px 0;margin:6px 0;border-block:1px solid #64465a;font-size:14px}
-#help .skills{font-size:14px}
-#help .skills strong{margin-right:8px}
-#help .skills+dl{border-top:0;padding-top:0}
+#help .tab{font-size:14px}
+#help .tab strong{margin-right:8px}
+#help .tab+dl{border-top:0;padding-top:0}
+#help .settings{border-bottom:1px solid #64465a;padding-bottom:6px;margin-bottom:6px}
 #help dt,#help kbd{color:#8be3d3;text-align:right;font:inherit;font-weight:600;white-space:nowrap}
 #help dd{margin:0}
 #help nav{font-size:14px;margin:6px 0}
-#help dl,#help .skills,#help nav{line-height:1.28}
+#help dl,#help .tab,#help nav{line-height:1.28}
 #help strong{font:16px Georgia,serif;color:#ffdb95}
 #help footer{font-size:12px;color:#c5bcdc;margin-top:6px}
 a{color:#9beddb;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3px}
 @media(max-width:540px){#help dl{grid-template-columns:3.25em 1fr}#help section{width:80vw}#help nav{justify-content:start}}
+@media(max-height:400px){
+ #help button{padding-block:3px;outline-offset:1px}
+ #help dl{row-gap:2px;padding-block:4px}
+ #help dl,#help nav{margin-block:4px}
+ #help .settings{padding-bottom:4px;margin-bottom:4px}
+ #help footer{margin-top:4px}
+}
 </style>
 <body><main id="load"><small>Caelbridge</small><h1 id="area"></h1><p>Loading the game…</p>Press H for controls and starting points</main>
 <aside id="help" hidden aria-label="Paused"><section>
@@ -36,12 +44,14 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <dt>J</dt><dd>Talk or attack</dd><dt>↑</dt><dd>Travel or inspect</dd>
 <dt>Enter</dt><dd>Confirm or learn in the field</dd><dt>L</dt><dd>Use skill</dd>
 <dt>Tab</dt><dd>Open or close menu</dd><dt>Q / E</dt><dd>Change menu tab</dd>
+<dt>↓</dt><dd>Open highlighted quest</dd><dt>1–3</dt><dd>Open tracked quest by slot</dd>
 <dt>Esc</dt><dd>Back</dd><dt>Hold R</dt><dd>Restart run</dd>
 </dl>
-<div class="skills"><strong>Skills tab</strong> Choose with <kbd>↑ ↓</kbd>, then press <kbd>Enter</kbd> and confirm to spend 1 point.</div>
+<div class="tab"><strong>Skills tab</strong> Choose with <kbd>↑ ↓</kbd>, then press <kbd>Enter</kbd> and confirm to spend 1 point.</div>
 <dl aria-label="Skills">
 <dt>X</dt><dd>Bind a controller shortcut</dd><dt>Y</dt><dd>Pause preview or clear a slot</dd>
 </dl>
+<div class="tab settings"><strong>Settings tab</strong> <kbd>C</kbd> minimap · <kbd>Enter</kbd> tracker · <kbd>Space</kbd> skill effects · <kbd>X</kbd> map motion</div>
 <strong>Start a new run</strong>
 <nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
 <nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#reedbank">Reedbank</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
@@ -54,6 +64,11 @@ const start=Object.hasOwn(rooms,hash)?hash:'START_ROOM'
 document.title=rooms[start]+' · Caelbridge'
 document.getElementById('area').textContent=rooms[start]
 const help=document.getElementById('help')
+// The canvas loses key state when focus moves to Resume. Keep only the
+// three Journal keys for the release check, including keys held across H.
+help.sealKeys=new Set()
+addEventListener('keyup',e=>help.sealKeys.delete(e.code))
+addEventListener('blur',()=>help.sealKeys.clear())
 function toggleHelp(){
  help.hidden=!help.hidden
  if(help.hidden)document.querySelector('canvas')?.focus()
@@ -61,6 +76,7 @@ function toggleHelp(){
 }
 document.getElementById('resume').onclick=toggleHelp
 addEventListener('keydown',e=>{
+ if(/^Digit[123]$/.test(e.code))help.sealKeys.add(e.code)
  if(e.code==='KeyH'||(!help.hidden&&e.code==='Escape')){
   if(!e.repeat)toggleHelp()
   e.preventDefault()

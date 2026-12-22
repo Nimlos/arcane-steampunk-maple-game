@@ -36,7 +36,7 @@ type Owner struct {
 	// Return names the control that regains focus when this owner closes,
 	// or "" when nothing is waiting (the world, a tab, a reconnect hold).
 	Return string
-	// Prompts are the footer prompts for the active device.
+	// Prompts are the footer and inline prompts for the active device.
 	Prompts []settings.Prompt
 }
 
@@ -143,7 +143,13 @@ func (r *Router) Owner() Owner {
 			pr(2, toggle, "Close", true),
 		}
 		if m.Tab == 7 {
-			o.Prompts = append(o.Prompts, pr(3, g(settings.A), "Tracker", true), pr(4, g(settings.X), "Map motion", true))
+			o.Prompts = append(o.Prompts,
+				pr(3, g(settings.A), "Tracker", true),
+				pr(4, g(settings.X), "Map motion", true),
+				pr(5, g(settings.Y), "Sound", true),
+				pr(6, zlGlyph(r.profile), "Minimap", true),
+				pr(7, g(settings.ZR), "Your effects", true),
+			)
 		}
 	case m.skillsScreen():
 		o.Kind = OwnerTab

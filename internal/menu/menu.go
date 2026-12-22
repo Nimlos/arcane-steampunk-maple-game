@@ -122,10 +122,12 @@ type Menu struct {
 	Char    *charscreen.State
 	profile *settings.Profile
 	// Quests is the Journal tab's quest state.
-	Quests                              *quest.Journal
-	liveJournal                         bool
-	atlas                               AtlasState
-	hideTracker, stillMap, stationSound bool
+	Quests                   *quest.Journal
+	liveJournal              bool
+	atlas                    AtlasState
+	hideTracker, hideMinimap bool
+	stillMap, stationSound   bool
+	tripEffectStep           int
 	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
 	// for Ring 1 and 1 for Ring 2.
 	Bag     *inventory.Bag

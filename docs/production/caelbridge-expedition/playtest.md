@@ -13,6 +13,34 @@ and [the previous pass](cast-review-v2.md) for the ferry signs and dialogue.
 The brass Up signs turn ivory and gold when an exit is in reach.
 The arrow over the cabin door appears once the ship docks.
 
+## Read the live HUD
+
+The illustrated console appears as soon as you start `make game`. Press V
+to compare the blockout and its text strip. Press V again to come back.
+
+- **Travel.** On the minimap, gold marks you and cyan marks exits. Walk
+  past the station arch and watch the compass arrow turn back. Step onto
+  the plate for a gold **Up** prompt. On the ferry, watch the countdown
+  and crossing bar. The cabin exit dot appears only after docking.
+- **Contracts.** [Take a contract](#a-clean-cut) to see its seal and count.
+  Release the other controls, then tap Down to open the highlighted contract
+  in the Journal. On the keyboard, press 1, 2 or 3 to open a specific
+  occupied slot. Esc or B returns to play.
+- **Combat.** In `make reedbank`, take a hit to see the red HP globe fall.
+  Watch the gold XP bar and level as you defeat three Dewclaws. For a
+  quicker skill test, run `make orchard` for Palm Wave (6 MP) or `make sluice`
+  for Heavy Strike (8 MP). Tap L or controller Y. The blue MP globe drops
+  and the prompt goes from gold **WAIT** to mint **READY**. Keep using
+  Heavy Strike until **Low MP** appears. Its **8 MP** cost stays visible
+  above the warning.
+
+The square icons show movement, jump, travel or inspection, and the menu.
+After [binding a skill](#learn-and-bind-a-skill), switch between keyboard
+and controller. Prompts follow the last device used. The keyboard shows L.
+On the controller, **MAIN** shows both Y and your assigned button combination.
+Hold the assigned triggers to check the button. On an unbound layer,
+release the triggers to return to **MAIN**.
+
 ## Find your way
 
 Tab or controller Back pauses play and reopens the last tab. From Character,
@@ -25,10 +53,19 @@ Use Q and E or the shoulder buttons for other tabs. Inventory shows the
 travelling kit and letters. [Skills](#learn-and-bind-a-skill) lets you
 preview, learn and bind your first skill.
 Professions records field observations. Social lists contacts in visited
-areas. On Settings, Enter or A toggles the quest tracker, and X toggles
-map path animation. Station sound starts off. Press Y in Settings to toggle
-it. These preferences last until the game closes.
-Hiding the tracker leaves the Journal and map marker intact.
+areas. Changes in **Settings** last until you quit.
+
+| Setting | Keyboard | Controller |
+| --- | --- | --- |
+| Minimap | C | ZL |
+| Quest tracker and its shortcuts | Enter | A |
+| Your skill effects (100%, 50%, 0%) | Space | ZR |
+| Route map path animation | X | X |
+| Station sound (starts off) | Y | Y |
+
+Hiding the tracker leaves the Journal and map marker intact. At 0% effects,
+hit a dormouse once and back away. Look for **!** when it recovers from
+the hit and starts chasing you.
 
 ## Watch the platform crew
 
@@ -73,8 +110,8 @@ without directions and see where you want to go after the fight.
    You can return to the desk at any time. Talking pauses the trip.
 3. Follow the koi pennant and cross by ferry. The pier steward is near
    the ship at Glasswater Landing. Head right to Reedbank Trail.
-4. Defeat one Dewclaw while the contract is active. The tracker changes
-   to **Report at Glasswater Landing**. Earlier kills still pay normal XP
+4. Defeat one Dewclaw while the contract is active. The seal reaches
+   **1/1** and the compass says **Report at the pier**. Earlier kills pay XP
    but do not count for this job. You can train longer or keep exploring.
 5. Return to the pier steward. Choose **Give report** to finish or
    **Later** to keep the report pending. Speak again for the clue about
@@ -300,6 +337,7 @@ to reproduce the timings. The route has its own embedded maps. Run
 | Learn in the field at level 1 | Enter, Left or Right, Enter | Tap Start, Left or Right, A |
 | Open Skills from Character | E twice | Right shoulder twice |
 | Use the skill | L | Y |
+| Open a visible tracked contract | Down or 1–3 | D-pad Down |
 | Pause for the menu | Tab | Back |
 | Restart the whole trip | Hold R for one second | Hold Start for one second |
 

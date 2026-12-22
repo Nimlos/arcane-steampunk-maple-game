@@ -31,6 +31,7 @@ type landscape struct {
 // A room owns its monster animation clock. The traveller starts a fresh
 // animation at each arrival so it can't interpolate a stride across a door.
 type expeditionArt struct {
+	hud      fieldHUD
 	areas    map[string]*landscape
 	player   *travellerview.Anim
 	herds    map[*sim.World]*creatureview.Herd
@@ -88,7 +89,12 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 	if err != nil {
 		return nil, err
 	}
-	a.gangway, err = loadStudySheet("caelbridge-gangway/gangway", 80, 24)
+	gangway, err := decodeStudySheet("caelbridge-gangway/gangway", 80, 24)
+	if err != nil {
+		return nil, err
+	}
+	a.gangway = ebiten.NewImageFromImage(gangway)
+	a.hud, err = newFieldHUD(gangway)
 	if err != nil {
 		return nil, err
 	}
@@ -97,6 +103,14 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 }
 
 func loadStudySheet(file string, w, h int) (*ebiten.Image, error) {
+	img, err := decodeStudySheet(file, w, h)
+	if err != nil {
+		return nil, err
+	}
+	return ebiten.NewImageFromImage(img), nil
+}
+
+func decodeStudySheet(file string, w, h int) (image.Image, error) {
 	f, err := art.FS.Open("studies/" + file + ".png")
 	if err != nil {
 		return nil, err
@@ -109,7 +123,7 @@ func loadStudySheet(file string, w, h int) (*ebiten.Image, error) {
 	if img.Bounds() != image.Rect(0, 0, w, h) {
 		return nil, fmt.Errorf("expedition: invalid %s sheet %v", file, img.Bounds())
 	}
-	return ebiten.NewImageFromImage(img), nil
+	return img, nil
 }
 
 func (a *expeditionArt) arrive(w *sim.World, t *traveller) {

@@ -1,9 +1,7 @@
-// Package combathud is the isolated study of the full-game combat overlay,
-// the approved HUD 06 assembly: the winged console, action layers, a minimap,
-// timed effects and the Quest Journal's three numbered tracker rows over a
-// still combat picture. It never imports Ebitengine and reads no device or clock: Step takes one
-// Input per tick. Its values are sample data; it changes no simulation,
-// travel rule or controller assignment.
+// Package combathud supplies the approved HUD 06 artwork and meters to
+// Caelbridge. Its separate State and Compose implement the key 8 comparison
+// study with a fixed scene and sample resources. Neither reads a device or
+// clock or changes the simulation.
 package combathud
 
 import (
