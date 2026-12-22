@@ -11,6 +11,9 @@ sounds, flag it and propose the split before starting. Use separate cards
 for independent factory assignments. A lead can review them together.
 See [the project instructions](../../AGENTS.md).
 
+See [game audio](playback.md) for the released Founders’ Plaza and
+Reedbank loops, their sources, the combat mix and playback controls.
+
 ## Design the sound of an area
 
 Join the Creative Director during concept design for every new area. Use
@@ -29,7 +32,7 @@ to hear how one carries the other through a pause.
 | Use | Recording and revision | Owner feedback |
 |---|---|---|
 | Sound of the world | [Keel & Fin](keel-and-fin.md) · `main-theme.3` | Approved main theme. Preserve the centre mix and written ending. |
-| A city worth lingering in | [Under the Canopies](music-guide.md#founders-plaza) · `caelbridge-plaza-music.1` | The owner liked the feel. Use it as the Caelbridge reference. Approval remains open. |
+| A city worth lingering in | [Under the Canopies](music-guide.md#founders-plaza) · `caelbridge-plaza-music.1` | Approved Founders’ Plaza loop on 22 December 2026. |
 | A long hunt with a hint of danger | [Where the Reeds Rise](music-guide.md#reedbank-trail) · `reedbank-trail-music.1` | Approved Reedbank Trail loop. |
 | Recognising terrain by ear | [Glasswater underfoot](#movement-and-surfaces) · `glasswater-underfoot.2` | The owner identified firm ground, brass and grass in a blind test (3/3). |
 

@@ -105,8 +105,10 @@ illustrated scenery ready for playtesting.
 
 1. Walk right past the floating trunk to the sunlit arch. Tap Up when
    the blue floor plate turns gold.
-2. Cross Founders’ Plaza. Walk past the fountain, Commission desk and
-   lift. Take the arch under the koi pennant to the ferry terminal.
+2. Enter Founders’ Plaza. *Under the Canopies* fades in at the arch.
+   Walk past the fountain, Commission desk and lift. The music continues
+   through a conversation with the clerk. Take the arch under the koi
+   pennant to the ferry terminal. The market music stops there.
 3. For a short round trip, use the left exit at the terminal, then the
    market arch on the left of the plaza. Check that the HUD names the
    destination as you step onto each plate.

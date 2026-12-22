@@ -91,8 +91,8 @@ func TestSoundTravel(t *testing.T) {
 		m.Step(menu.Buttons{})
 		m.Open = false
 	}
-	fx, bgm := &testPlayer{}, &testPlayer{}
-	s := gameSound{ready: func() bool { return true }, effects: fx, music: bgm, station: &stationSound{}, mix: testMix(t)}
+	fx, bgm, plaza := &testPlayer{}, &testPlayer{}, &testPlayer{}
+	s := gameSound{ready: func() bool { return true }, effects: fx, music: map[string]soundPlayer{"reedbank": bgm, "plaza": plaza}, station: &stationSound{}, mix: testMix(t)}
 	var platformPlayers [cueCount]testPlayer
 	for id := range cueCount {
 		s.station.players[id] = &platformPlayers[id]
@@ -145,10 +145,22 @@ func TestSoundTravel(t *testing.T) {
 	if fx.gain != 0 || bgm.gain == 0 || bgm.plays != 2 {
 		t.Fatal("effects mute affected music")
 	}
+	if plaza.plays != 0 {
+		t.Fatal("Plaza music started before arrival")
+	}
 	for i := range 50 {
-		for _, id := range []string{"landing", "cabin", "terminal", "plaza", "station", "sluice", "orchard"} {
+		city := soundTick{live: true, area: "plaza"}
+		s.update(m, &city)
+		if s.fade != 1 || bgm.plays != bgm.pauses || plaza.plays != i+1 || plaza.plays != plaza.pauses+1 {
+			t.Fatal("music did not switch on entering the plaza")
+		}
+		s.update(m, &city)
+		if plaza.plays != i+1 || s.fade != 2 || plaza.gain <= 0 || plaza.rewinds != 0 {
+			t.Fatal("Plaza music restarted or lost its gain")
+		}
+		for _, id := range []string{"landing", "cabin", "terminal", "station", "sluice", "orchard"} {
 			s.update(m, &soundTick{live: true, area: id})
-			if bgm.plays != bgm.pauses || s.fade != 0 {
+			if bgm.plays != bgm.pauses || plaza.plays != plaza.pauses || s.fade != 0 {
 				t.Fatal("music leaked to", id)
 			}
 		}
@@ -158,7 +170,7 @@ func TestSoundTravel(t *testing.T) {
 			t.Fatal("unexpected restart or stacked music")
 		}
 	}
-	if err := s.close(); err != nil || fx.closes != 1 || bgm.closes != 1 {
+	if err := s.close(); err != nil || fx.closes != 1 || bgm.closes != 1 || plaza.closes != 1 {
 		t.Fatal("field players did not close", err)
 	}
 	for i, p := range platformPlayers {

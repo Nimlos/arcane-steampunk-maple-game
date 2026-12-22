@@ -14,8 +14,9 @@ Run `make game` from the repository root or use the
 [Mac launcher](setup/linux-desktop.md#play-the-latest-main-on-the-laptop)
 with `arcane_play`. Both start at [Central Station](docs/art/scenes/expedition-station/).
 Walk right from the train and tap Up under the sunlit arch when the plate
-turns gold. Cross Founders’ Plaza past the crystal fountain and take the
-arch under the koi pennant to the terminal. See the
+turns gold. [*Under the Canopies*](docs/audio/playback.md) starts as you
+step into Founders’ Plaza. Cross the square past the crystal fountain and
+take the arch under the koi pennant to the terminal. See the
 [round trip and controls](docs/production/caelbridge-expedition/playtest.md).
 
 The [live illustrated HUD](docs/production/caelbridge-expedition/playtest.md#read-the-live-hud)

@@ -119,17 +119,40 @@ func TestFieldStream(t *testing.T) {
 	}
 }
 
-// Two complete 120-second passes through the production decoder and loop.
-// Read in small blocks so this also exercises both wraps without caching PCM.
-func TestReedbankPlayback(t *testing.T) {
-	encoded, err := soundFiles.ReadFile("sounds/score/reedbank.ogg")
-	if err != nil {
-		t.Fatal(err)
+// Two full passes through each production decoder, including both wraps.
+func TestAreaPlayback(t *testing.T) {
+	want := map[string]struct {
+		seconds int
+		sha     string
+	}{
+		"plaza":    {100, "76506b947d0817e2bdc4240ca7d9b447183bd3f7ed3e6a80dfc171e2fdbd9e67"},
+		"reedbank": {120, "4aeee8664b90c6f7d09e4e7a20255c38ae3571bfe08ce70d6053fe72bb1e3119"},
 	}
-	if got := fmt.Sprintf("%x", sha256.Sum256(encoded)); got != "4aeee8664b90c6f7d09e4e7a20255c38ae3571bfe08ce70d6053fe72bb1e3119" {
-		t.Fatalf("unexpected Reedbank centre mix: %s", got)
+	for _, score := range expeditionMusic {
+		spec, ok := want[score.area]
+		if !ok || score.seconds != spec.seconds {
+			t.Fatalf("unexpected area or duration: %+v", score)
+		}
+		delete(want, score.area)
+		t.Run(score.area, func(t *testing.T) {
+			encoded, err := soundFiles.ReadFile("sounds/score/" + score.area + ".ogg")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := fmt.Sprintf("%x", sha256.Sum256(encoded)); got != spec.sha {
+				t.Fatalf("unexpected centre mix: %s", got)
+			}
+			checkLoop(t, score)
+		})
 	}
-	track, err := reedbankLoop()
+	if len(want) != 0 {
+		t.Fatal("missing music", want)
+	}
+}
+
+func checkLoop(t *testing.T, score areaScore) {
+	t.Helper()
+	track, err := score.loop()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +165,7 @@ func TestReedbankPlayback(t *testing.T) {
 	for pass := range 2 {
 		h := sha256.New()
 		h.Write(first[:])
-		if _, err = io.CopyN(h, track, 120*fieldRate*8-2*size); err != nil {
+		if _, err = io.CopyN(h, track, int64(score.seconds*fieldRate*8-2*size)); err != nil {
 			t.Fatal(err)
 		}
 		if _, err = io.ReadFull(track, last[:]); err != nil {
