@@ -33,6 +33,11 @@ on Reedbank Trail and speak to the pier steward at Glasswater Landing.
 Choose **Give report** to finish [A Clean Cut](docs/production/caelbridge-expedition/playtest.md#a-clean-cut).
 You can also walk past the desk and explore the whole route.
 
+To jump straight to the first fight, run `make reedbank`. Walk right and
+hold J near the first Dewclaw. Listen for the shell scrape on a hit and
+the lower cloth sound when it catches you. Adjust music and sound effects
+in [Trip settings](docs/production/caelbridge-expedition/playtest.md#hear-the-first-fight).
+
 ## Investigate the bellfruit
 
 Speak to the pier steward again after the first report, or run

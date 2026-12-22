@@ -61,11 +61,28 @@ areas. Changes in **Settings** last until you quit.
 | Quest tracker and its shortcuts | Enter | A |
 | Your skill effects (100%, 50%, 0%) | Space | ZR |
 | Route map path animation | X | X |
-| Station sound (starts off) | Y | Y |
+| Music quieter / louder | Left / Right | D-pad left / right |
+| Sound effects quieter / louder | Down / Up | D-pad down / up |
+| Station ambience (starts off) | Y | Y |
 
-Hiding the tracker leaves the Journal and map marker intact. At 0% effects,
+Hiding the tracker leaves the Journal and map marker intact. At 0% skill effects,
 hit a dormouse once and back away. Look for **!** when it recovers from
 the hit and starts chasing you.
+
+## Hear the first fight
+
+Run `make reedbank`. Walk right until a Dewclaw approaches. Swing early with J
+or X to hear the sleeve move through air. Hold the button as it closes in.
+Listen for the short shell scrape on each hit, the thump of the Traveller’s
+jacket when the two collide and the longer collapse when the Dewclaw falls.
+The music continues through the fight. Walk back to Glasswater Landing to
+hear the music stop. Return to the trail to pick it up again.
+
+Press Tab or Back. From Character, press Q or the left shoulder button to
+open Settings. Music starts at 70% and SFX at 80%. Each tap changes the
+level by ten percentage points. At zero that channel is silent. Press Tab
+or Back to resume and hear the new balance. The station switch controls
+the platform crew, machinery and train. Footsteps follow SFX everywhere.
 
 ## Watch the platform crew
 

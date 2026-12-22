@@ -73,8 +73,8 @@ func TestTripSettingsOwnerPrompts(t *testing.T) {
 		profile *settings.Profile
 		want    string
 	}{
-		{settings.Keyboard, "Esc Character|Q/E Tabs|Tab Close|Enter Tracker|X Map motion|Y Sound|C Minimap|Space Your effects"},
-		{settings.Controller, "B Character|L/R Tabs|Back Close|A Tracker|X Map motion|Y Sound|ZL Minimap|ZR Your effects"},
+		{settings.Keyboard, "Esc Character|Q/E Tabs|Tab Close|Enter Tracker|X Map motion|Y Station|C Minimap|Space Your effects|Left/Right Music|Down/Up SFX"},
+		{settings.Controller, "B Character|L/R Tabs|Back Close|A Tracker|X Map motion|Y Station|ZL Minimap|ZR Your effects|Left/Right Music|Down/Up SFX"},
 	} {
 		r.Route(sim.Command{}, Buttons{Device: tc.profile}, true)
 		if got := labels(r.Owner()); got != tc.want {

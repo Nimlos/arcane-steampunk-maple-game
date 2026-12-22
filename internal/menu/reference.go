@@ -43,5 +43,13 @@ func (m *Menu) stepReference(b, prev Buttons) {
 		m.hideMinimap = !m.hideMinimap
 	case pressed&settings.ZR != 0:
 		m.tripEffectStep = (m.tripEffectStep + 1) % len(tripEffects)
+	case b.Left && !prev.Left && !b.Right:
+		m.tripMusic = max(0, m.tripMusic-10)
+	case b.Right && !prev.Right && !b.Left:
+		m.tripMusic = min(100, m.tripMusic+10)
+	case b.Down && !prev.Down && !b.Up:
+		m.tripSFX = max(0, m.tripSFX-10)
+	case b.Up && !prev.Up && !b.Down:
+		m.tripSFX = min(100, m.tripSFX+10)
 	}
 }

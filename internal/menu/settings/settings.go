@@ -20,6 +20,13 @@ const (
 // SliderStep is the change of one left/right step on a slider.
 const SliderStep = 5
 
+// The full audio page and Trip settings start with the same mix.
+const (
+	DefaultMaster  = 90
+	DefaultMusic   = 70
+	DefaultEffects = 80
+)
+
 // Row is one fixture setting. Its ID is qualified as category.row.
 type Row struct {
 	ID      string
@@ -49,9 +56,9 @@ func Fixture() []Category {
 			{"display.brightness", "Brightness", Slider, nil, 80},
 		}},
 		{"audio", "Audio", []Row{
-			{"audio.master", "Master volume", Slider, nil, 90},
-			{"audio.music", "Music", Slider, nil, 70},
-			{"audio.effects", "Sound effects", Slider, nil, 80},
+			{"audio.master", "Master volume", Slider, nil, DefaultMaster},
+			{"audio.music", "Music", Slider, nil, DefaultMusic},
+			{"audio.effects", "Sound effects", Slider, nil, DefaultEffects},
 			{"audio.ambience", "Ambience", Slider, nil, 65},
 		}},
 		{"controls", "Controls", []Row{

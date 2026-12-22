@@ -96,4 +96,5 @@ drives the menu and route with simulated controller input from the
 
 [Physical controller and Switch checks](playtest.md#verify-the-build)
 remain open, as do gameplay balance, permanent rewards and saves.
-Station sound starts off. Further audio work is deferred.
+[Movement, combat and Reedbank music](../../audio/playback.md) play by default.
+Station ambience starts off.

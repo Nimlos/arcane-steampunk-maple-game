@@ -147,3 +147,94 @@ func TestReductionsHoldThePreviewAndLeaveLiveIntensity(t *testing.T) {
 		wantSelf(t, m, id, 30, 30)
 	}
 }
+
+func TestSoundVolumeUsesAppliedSliders(t *testing.T) {
+	m := New(Fixture())
+	if m.SoundVolume() != 0.72 {
+		t.Fatal("unexpected startup volume")
+	}
+	m.Settings = settings.NewSession(settings.Controller)
+	model := m.Settings.M
+	for _, tc := range []struct {
+		master, effects int
+		gain            float64
+	}{{90, 80, 0.72}, {50, 60, 0.30}, {0, 100, 0}, {100, 0, 0}, {100, 100, 1}} {
+		before := m.SoundVolume()
+		if err := model.Set("audio.master", tc.master); err != nil {
+			t.Fatal(err)
+		}
+		if err := model.Set("audio.effects", tc.effects); err != nil {
+			t.Fatal(err)
+		}
+		if m.SoundVolume() != before {
+			t.Fatal("draft changed live volume")
+		}
+		if err := model.Apply(); err != nil {
+			t.Fatal(err)
+		}
+		if got := m.SoundVolume(); got != tc.gain {
+			t.Fatalf("gain %v, want %v", got, tc.gain)
+		}
+	}
+}
+
+func TestMusicVolumeTracksAppliedSettings(t *testing.T) {
+	m := New(Fixture())
+	if m.MusicVolume() != .63 {
+		t.Fatal("music default", m.MusicVolume())
+	}
+	m.Settings = settings.NewSession(settings.Controller)
+	model := m.Settings.M
+	if err := model.Set("audio.music", 0); err != nil {
+		t.Fatal(err)
+	}
+	if m.MusicVolume() != .63 {
+		t.Fatal("uncommitted volume leaked through")
+	}
+	if err := model.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	if m.MusicVolume() != 0 || m.SoundVolume() != .72 {
+		t.Fatal("music slider did not isolate music")
+	}
+}
+
+func TestTripVolumes(t *testing.T) {
+	m := New(Fixture())
+	m.UseLiveJournal(m.Quests)
+	m.Open, m.Tab = true, 7
+	check := func(music, sfx int) {
+		t.Helper()
+		a, b := m.TripVolumes()
+		if a != music || b != sfx || m.MusicVolume() != float64(90*music)/10000 || m.SoundVolume() != float64(90*sfx)/10000 {
+			t.Fatalf("displayed %d/%d, gains %v/%v, want %d/%d", a, b, m.MusicVolume(), m.SoundVolume(), music, sfx)
+		}
+		if m.SelfEffects() != 100 || m.StationSound() || m.Settings != nil {
+			t.Fatal("changing the mix disturbed a different preference")
+		}
+	}
+	left, right := Buttons{Left: true}, Buttons{Right: true}
+	up, down := Buttons{Up: true}, Buttons{Down: true}
+	check(70, 80)
+	m.Step(left)
+	tap(m, left)
+	check(60, 80)
+	tap(m, down)
+	check(60, 70)
+	for range 12 {
+		tap(m, left)
+		tap(m, up)
+	}
+	check(0, 100)
+	for range 12 {
+		tap(m, right)
+		tap(m, down)
+	}
+	check(100, 0)
+	tap(m, Buttons{Toggle: true})
+	tap(m, Buttons{Toggle: true})
+	m.Tab = 6
+	tap(m, left)
+	tap(m, up)
+	check(100, 0)
+}

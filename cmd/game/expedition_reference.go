@@ -156,8 +156,14 @@ func (g *game) drawExpeditionReference(screen *ebiten.Image) bool {
 	op.GeoM.Scale(3, 3)
 	op.GeoM.Translate(115, float64(r.Max.Y-6))
 	screen.SubImage(r).(*ebiten.Image).DrawImage(src, &op)
-	b.label(115, 261, 15, mint, s.Map.Name)
-	b.label(115, 286, 14, ivory, "Glasswater expedition")
+	if m.Tab == 7 {
+		music, effects := m.TripVolumes()
+		b.label(115, 261, 14, mint, fmt.Sprintf("Left / Right    Music %d%%", music))
+		b.label(115, 286, 14, ivory, fmt.Sprintf("Down / Up    SFX %d%%", effects))
+	} else {
+		b.label(115, 261, 15, mint, s.Map.Name)
+		b.label(115, 286, 14, ivory, "Glasswater expedition")
+	}
 	for i, row := range p.rows {
 		y := 60 + 90*i
 		b.label(434, y, 16, gold, row.title)
@@ -179,7 +185,7 @@ func (g *game) drawExpeditionReference(screen *ebiten.Image) bool {
 		toggle = "Back"
 	}
 	if m.Tab == 7 {
-		b.label(50, 340, 13, ivory, keys[settings.Y]+"   Sound")
+		b.label(50, 340, 13, ivory, keys[settings.Y]+"   Station")
 		b.label(151, 340, 13, ivory, keys[settings.A]+"   Tracker")
 		b.label(262, 340, 13, ivory, keys[settings.X]+"   Map motion")
 		b.label(374, 340, 13, ivory, keys[settings.B]+"   Character")

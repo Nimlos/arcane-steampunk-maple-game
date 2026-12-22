@@ -146,9 +146,11 @@ func (r *Router) Owner() Owner {
 			o.Prompts = append(o.Prompts,
 				pr(3, g(settings.A), "Tracker", true),
 				pr(4, g(settings.X), "Map motion", true),
-				pr(5, g(settings.Y), "Sound", true),
+				pr(5, g(settings.Y), "Station", true),
 				pr(6, zlGlyph(r.profile), "Minimap", true),
 				pr(7, g(settings.ZR), "Your effects", true),
+				pr(8, "Left/Right", "Music", true),
+				pr(9, "Down/Up", "SFX", true),
 			)
 		}
 	case m.skillsScreen():
