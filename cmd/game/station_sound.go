@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"io"
 	"math"
 
 	"arcanesteampunk/internal/sim"
@@ -22,41 +23,44 @@ const (
 	lock
 	vent
 	whistle
-	boot
 	cueCount
 )
 
 type stationSound struct {
-	ctx     *audio.Context
-	players [cueCount]*audio.Player
+	players [cueCount]soundPlayer
 	active  bool
-	foot    int
 }
 
-func newStationSound() *stationSound {
-	s := &stationSound{ctx: audio.NewContext(stationRate)}
+// Keep the timbre of the 24 kHz synthesis. Convert the rendered stereo
+// PCM once and use the converted byte count for the platform loop.
+func stationAtDeviceRate(pcm []byte) ([]byte, error) {
+	return io.ReadAll(audio.ResampleReader(bytes.NewReader(pcm), int64(len(pcm)), stationRate, fieldRate))
+}
+
+func newStationSound(ctx *audio.Context) (*stationSound, error) {
+	s := &stationSound{}
 	for id := range cueCount {
-		pcm := stationPCM(id)
+		pcm, err := stationAtDeviceRate(stationPCM(id))
+		if err != nil {
+			return s, err
+		}
 		if id == platform {
-			loop := audio.NewInfiniteLoop(bytes.NewReader(pcm), int64(len(pcm)))
-			p, err := s.ctx.NewPlayer(loop)
+			p, err := ctx.NewPlayer(audio.NewInfiniteLoop(bytes.NewReader(pcm), int64(len(pcm))))
 			if err != nil {
-				panic(err) // Seekable PCM in memory.
+				return s, err
 			}
 			s.players[id] = p
 		} else {
-			s.players[id] = s.ctx.NewPlayerFromBytes(pcm)
+			s.players[id] = ctx.NewPlayerFromBytes(pcm)
 		}
 	}
-	return s
+	return s, nil
 }
 
-// Compare the station clock before and after Update. All paths that hold the
-// scene (including browser help) silence it without repeating a held cue.
-func (g *game) updateStationAudio(before int) {
-	s, room := g.sound, g.journey.areas["station"]
-	if room.tick == before || g.route.Map.ID != "station" || g.journey.boxes ||
-		!g.gate.Menu.StationSound() || !s.ctx.IsReady() {
+// Walking has one owner on every map. The station only adds machinery,
+// the conductor's ledger, and the train.
+func (s *stationSound) update(room *landscape, enabled bool, gain float64) {
+	if room == nil || !enabled {
 		if s.active {
 			for _, p := range s.players {
 				p.Pause()
@@ -65,15 +69,13 @@ func (g *game) updateStationAudio(before int) {
 		}
 		return
 	}
-	foot := g.journey.player.StrideHalf()
 	if !s.active {
+		for _, p := range s.players {
+			p.SetVolume(gain)
+		}
 		s.players[platform].Play()
-		s.active, s.foot = true, foot
+		s.active = true
 	}
-	if foot >= 0 && foot != s.foot {
-		s.play(boot)
-	}
-	s.foot = foot
 	stationCues(room.tick, room.conductor.tick, s.play)
 }
 
@@ -109,8 +111,8 @@ func stationCues(room, ledger int, play func(cue)) {
 // The canopy carries a low motor note, with paper just left of centre,
 // the train to the left and the lift at the right.
 func stationPCM(id cue) []byte {
-	ms := [...]int{8000, 1740, 340, 180, 240, 1450, 1900, 130}[id]
-	pan := [...]float64{0, -.12, -.13, .32, .32, .32, -.38, 0}[id]
+	ms := [...]int{8000, 1740, 340, 180, 240, 1450, 1900}[id]
+	pan := [...]float64{0, -.12, -.13, .32, .32, .32, -.38}[id]
 	n := stationRate * ms / 1000
 	pcm := make([]byte, n*4)
 	seed := uint32(id + 1)
@@ -150,8 +152,6 @@ func stationPCM(id cue) []byte {
 		case whistle:
 			bend := 1 - .024*math.Exp(-6*t) + .00085*tone(4)
 			v = (.046*tone(330*bend) + .027*tone(392*bend) + .015*tone(495*bend) + .038*air) * min(1, t*4) * math.Pow(left/1.9, 1.3)
-		case boot:
-			v = (.14*tone(158-350*t) + .16*air) * math.Exp(-32*t)
 		}
 		v *= min(1, t*500, left*120) * .68 * 32767
 		binary.LittleEndian.PutUint16(pcm[4*i:], uint16(int16(v*(1-pan))))

@@ -145,7 +145,7 @@ type game struct {
 	route      *expedition.Session
 	helpHeld   bool
 	journey    *expeditionArt
-	sound      *stationSound
+	sound      *gameSound
 	gate       *menu.Router
 	pads       menu.PadWatch
 	gamepadIDs []ebiten.GamepadID
@@ -193,8 +193,9 @@ func chordInto(c *sim.Command, o chord.Out) {
 var expeditionHelpOpen func() bool
 
 func (g *game) Update() error {
+	var sound soundTick
 	if g.sound != nil {
-		defer g.updateStationAudio(g.journey.areas["station"].tick)
+		defer g.sound.update(g.gate.Menu, &sound)
 	}
 	if g.route != nil && expeditionHelpOpen != nil && expeditionHelpOpen() {
 		// Hold input until neutral on return, including a held gamepad.
@@ -250,7 +251,23 @@ func (g *game) Update() error {
 		if inpututil.IsKeyJustPressed(viewKey) {
 			g.journey.boxes = !g.journey.boxes
 		}
-		g.journey.step(g.route, c, g.look)
+		w, area := g.route.World, g.route.Map
+		from := w.Player.Feet()
+		step, advanced := g.journey.step(g.route, c, g.look)
+		if s := g.sound; s != nil {
+			sound.live, sound.area = !w.Choice.Open, g.route.Map.ID
+			if w != g.route.World {
+				s.reset(w.Restarted)
+			}
+			// A lethal contact returns the player to the city on this
+			// tick. Read the old world's confirmed results exactly once.
+			if advanced && (w == g.route.World || w.HitBy >= 0) {
+				sound.cues = s.events.observe(w, area, g.journey.herds[w], step, from)
+				if area.ID == "station" && !g.journey.boxes {
+					sound.platform = g.journey.areas[area.ID]
+				}
+			}
+		}
 		if g.gate.Menu.Quests != g.route.Quests {
 			// Restart creates a new run, including a new quest journal.
 			g.gate.Menu.UseLiveJournal(g.route.Quests)
@@ -290,18 +307,31 @@ func (g *game) Update() error {
 	room := g.roomInput()
 	if room != g.session.Current {
 		g.session.Current = room
+		if g.sound != nil {
+			g.sound.reset(false)
+			sound.live = !g.session.World().Choice.Open
+		}
 		return nil
 	}
 	if room == playtest.Platform && g.look.comparing {
 		g.look.cycleStudy(c.Cancel || ebiten.IsKeyPressed(ebiten.KeyM))
 	}
+	w := g.session.World()
+	from, choosing := w.Player.Feet(), w.Choice.Open
 	g.session.Step(c)
 	if room == playtest.Expedition {
-		w := g.session.World()
 		g.gate.Menu.ObserveExpedition(w.SpringReached, w.Restarted)
 		g.look.scene.step()
 	}
-	g.look.observe(room, g.session.World(), c)
+	step := g.look.observe(room, w, c)
+	if s := g.sound; s != nil {
+		sound.live = !w.Choice.Open
+		if w.Restarted {
+			s.reset(true)
+		} else if !choosing && sound.live {
+			sound.cues = s.events.observe(w, nil, g.look.herds[room], step, from)
+		}
+	}
 	return nil
 }
 
@@ -807,9 +837,6 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if os.Getenv("ARCANE_NO_AUDIO") != "1" {
-			g.sound = newStationSound()
-		}
 		ebiten.SetWindowTitle("Arcane Steampunk · Caelbridge")
 	} else {
 		mm.BeginExpedition()
@@ -825,12 +852,22 @@ func main() {
 			g.look.mode = lookTraveller
 		}
 	}
+	g.sound, err = newGameSound(g.route != nil, release || os.Getenv("ARCANE_NO_AUDIO") == "1")
+	if err != nil {
+		log.Fatal(err)
+	}
 	var app ebiten.Game = g
 	if release {
 		ebiten.SetRunnableOnUnfocused(true)
 		app = &captureGame{game: g, dir: os.Args[2]}
 	}
-	if err := ebiten.RunGame(app); err != nil {
+	err = ebiten.RunGame(app)
+	if g.sound != nil {
+		if closeErr := g.sound.close(); closeErr != nil {
+			log.Printf("closing audio: %v", closeErr)
+		}
+	}
+	if err != nil {
 		log.Fatal(err)
 	}
 }

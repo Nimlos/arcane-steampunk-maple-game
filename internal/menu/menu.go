@@ -128,6 +128,7 @@ type Menu struct {
 	hideTracker, hideMinimap bool
 	stillMap, stationSound   bool
 	tripEffectStep           int
+	tripMusic, tripSFX       int
 	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
 	// for Ring 1 and 1 for Ring 2.
 	Bag     *inventory.Bag
@@ -171,6 +172,7 @@ type Menu struct {
 // its top.
 func New(tabs []Tab) *Menu {
 	m := &Menu{Sheet: character.New(), Quests: quest.Sample(), Bag: inventory.Sample(), Skills: skills.Sample(6), Tabs: tabs, category: make([]int, len(tabs)), places: make([][]Place, len(tabs))}
+	m.tripMusic, m.tripSFX = settings.DefaultMusic, settings.DefaultEffects
 	for i, t := range tabs {
 		m.places[i] = make([]Place, len(t.Categories))
 	}

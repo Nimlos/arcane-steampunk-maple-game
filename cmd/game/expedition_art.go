@@ -134,7 +134,7 @@ func (a *expeditionArt) arrive(w *sim.World, t *traveller) {
 	}
 }
 
-func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller) {
+func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller) (step travellerview.Cue, advanced bool) {
 	id := s.Map.ID
 	source, choosing, area := s.World, s.World.Choice.Open, a.areas[id]
 	talking := s.Dialogue != nil
@@ -168,12 +168,13 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 			l.speaker = speakerLook{}
 		}
 	} else if !choosing && !source.Choice.Open {
+		advanced = true
 		a.herds[source].Observe(source)
 		if area != nil {
 			area.tick = (area.tick + 1) % scenestudy.AmbientTicks
 		}
 		if source == s.World {
-			a.player.Observe(source, c)
+			step = a.player.Observe(source, c)
 			if s.Map.ID == "terminal" {
 				for _, exit := range s.Exits() {
 					if exit.To == "cabin" {
@@ -199,6 +200,7 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 	if source != s.World {
 		a.arrive(s.World, t)
 	}
+	return
 }
 
 // A speaker notices the traveller before the talk prompt appears. Keep

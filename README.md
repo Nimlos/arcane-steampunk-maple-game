@@ -14,8 +14,9 @@ Run `make game` from the repository root or use the
 [Mac launcher](setup/linux-desktop.md#play-the-latest-main-on-the-laptop)
 with `arcane_play`. Both start at [Central Station](docs/art/scenes/expedition-station/).
 Walk right from the train and tap Up under the sunlit arch when the plate
-turns gold. Cross Founders’ Plaza past the crystal fountain and take the
-arch under the koi pennant to the terminal. See the
+turns gold. [*Under the Canopies*](docs/audio/playback.md) starts as you
+step into Founders’ Plaza. Cross the square past the crystal fountain and
+take the arch under the koi pennant to the terminal. See the
 [round trip and controls](docs/production/caelbridge-expedition/playtest.md).
 
 The [live illustrated HUD](docs/production/caelbridge-expedition/playtest.md#read-the-live-hud)
@@ -32,6 +33,11 @@ advance and choose **Take contract**. Ride the ferry, defeat one Dewclaw
 on Reedbank Trail and speak to the pier steward at Glasswater Landing.
 Choose **Give report** to finish [A Clean Cut](docs/production/caelbridge-expedition/playtest.md#a-clean-cut).
 You can also walk past the desk and explore the whole route.
+
+To jump straight to the first fight, run `make reedbank`. Walk right and
+hold J near the first Dewclaw. Listen for the shell scrape on a hit and
+the lower cloth sound when it catches you. Adjust music and sound effects
+in [Trip settings](docs/production/caelbridge-expedition/playtest.md#hear-the-first-fight).
 
 ## Investigate the bellfruit
 
