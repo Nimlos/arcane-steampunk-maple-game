@@ -38,6 +38,34 @@ the studio’s local `first-sound-study` branch. A fresh checkout can use
 the [music guide](music-guide.md) for notes, timings and mix measurements.
 If the desk is unavailable, state which listening checks remain open.
 
+## Verify the December music delivery
+
+The [master manifest](masters.json) identifies the three stereo mixes by
+review revision, SHA-256 and exact length. Put the three named WAVs together
+in a local directory and run this check from the repository root.
+
+```sh
+python3 tools/audio/check_masters.py /path/to/masters
+```
+
+The check reads the files without playing them. It checks all three,
+including the pending Plaza recording. A match establishes file identity
+only. The table above records creative approval. Keep the recordings,
+separate parts and listening pages in the studio archive until cleared for
+distribution. The [score notes](music-guide.md#check-the-loop-renders) and
+[main theme record](keel-and-fin.md) describe their source and rebuilds.
+
+- Preserve the complete ending of *Keel & Fin*. Choose its in-game moment
+  separately. Do not turn the tail into an ambient loop.
+- *Where the Reeds Rise* runs from frame 0 through frame 5,291,999 at
+  44,100 Hz. In the Reedbank area, keep the same clock through combat.
+- Hold *Under the Canopies* for the Founders’ Plaza decision.
+
+The game's station player uses a 24,000 Hz context. When preparing runtime
+audio, use one output clock and account for sample rate conversion. Check
+duration and the loop join after conversion. Never use the master frame
+count as an offset into a resampled stream.
+
 ## Brief one cue
 
 > Make one [loop, piece with an ending or effect] for [place or event].
