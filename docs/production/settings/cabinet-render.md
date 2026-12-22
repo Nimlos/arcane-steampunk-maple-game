@@ -1,5 +1,7 @@
 # Settings 01 · Compact cabinet renderer (#202)
 
+Run `make pump` and press **7** for the cabinet proof.
+
 `internal/uiparts/settings` embeds a byte copy of the approved #201 trim
 (`trim.png`, SHA-256 `daa9aea2…aaba7`, checked against `approved-art.sha256`) and
 exposes its 24 slices, frame, rule, keycap, footer, shoulder and choice pieces,

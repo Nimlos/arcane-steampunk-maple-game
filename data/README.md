@@ -1,14 +1,15 @@
 # Game data
 
-The game builds these files into its binary. Change one, then run the game
-again; `ARCANE_TUNING=data/tuning.json go run ./cmd/game` reads it from disk
-instead, and stops with an error that names the file when the file is invalid.
+The game embeds the map and tuning files. To test tuning from disk, run
+`ARCANE_TUNING=data/tuning.json make game` for Caelbridge or
+`ARCANE_TUNING=data/tuning.json make pump` for the pumping station.
+If the file is invalid, the game stops with an error that names it.
 
 After you change tuning or the Tiled map, run `go run ./cmd/gamelint` from the repository root. It
 checks both files without opening a window and writes every problem it finds, with
 where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
 
-## Caelbridge blockout
+## Caelbridge route
 
 The eight version 1 records in [routes/caelbridge](routes/caelbridge/) follow
 the [reviewed layout](../docs/production/caelbridge-expedition/layout.md).
@@ -20,12 +21,12 @@ body size give two creatures the same area.
 
 Run `go test ./internal/expedition` after changing route data. It compares
 the embedded maps with the layout and checks the compiled terrain, patrols,
-entrances and traversal. The game validates the whole graph when starting
-this test with `ARCANE_EXPEDITION=caelbridge go run ./cmd/game`.
+entrances and traversal. The game validates the whole graph on the
+default launch at Central Station.
 
 ## tuning.json
 
-The box playtest's tuning. Every value is a whole number above zero, and an
+Both routes share this tuning. Every value is a whole number above zero, and an
 unknown or missing key is an error. Speeds are in sub-pixels per tick: a pixel is
 256 sub-pixels, and the game runs 60 ticks a second. Times are in ticks, and
 health and damage in hit points (HP), and experience in experience points (XP).

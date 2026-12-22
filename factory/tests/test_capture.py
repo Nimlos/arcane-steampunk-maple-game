@@ -364,7 +364,8 @@ class CaptureTest(unittest.TestCase):
         self.add_game()
         runs = self.patched()
         runs.stdout = "snapshot a\n"
-        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "secret", "LC_ALL": "C"}):
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "secret", "LC_ALL": "C",
+                                          "ARCANE_EXPEDITION": "orchard"}):
             capture.capture(self.worktree, self.out, self.judge)
         argv, kw = runs.hosts()[0]
         home, tmp = Path(kw["env"]["HOME"]), Path(kw["env"]["TMPDIR"])
@@ -376,6 +377,7 @@ class CaptureTest(unittest.TestCase):
         self.assertIn(f"HOME={self.judge / 'home'}", guest_env)
         self.assertIn(f"TMPDIR={self.judge / 'tmp'}", guest_env)
         self.assertIn("LC_ALL=C", guest_env)
+        self.assertIn("ARCANE_EXPEDITION=pump", guest_env)
         self.assertFalse(any(e.startswith(("GITHUB_TOKEN=", "GOCACHE=", "GH_CONFIG_DIR="))
                              for e in guest_env), guest_env)
         self.assertTrue((self.judge / "home").is_dir() and (self.judge / "tmp").is_dir())

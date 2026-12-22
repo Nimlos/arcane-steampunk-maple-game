@@ -1,8 +1,12 @@
 # Combat HUD study (key 8)
 
-The approved [HUD 06 assembly](../../docs/production/art-studio-seven/README.md)
-drawn in the game. `assets/` holds byte copies of the approved strips under
-`docs/art/studies`; the text is live Liberation Serif Bold.
+Run `make pump` and press **8** to open the approved
+[HUD 06 assembly](../../docs/production/art-studio-seven/README.md).
+The [winged console](../../docs/art/studies/hud-06-console/README.md) has
+painted liquid levels and a fixed 67% XP fill. During play, the Caelbridge
+status strip shows the Traveller’s actual health, mana and XP.
+`assets/` holds byte copies of the approved strips under `docs/art/studies`.
+The game draws the text in Liberation Serif Bold.
 
 Controls: up and down pick a tracker row, A opens it in the Journal, B or 8
 closes. ZL (Z or LT) and ZR (C or ZR) show the layers, Y toggles the busy

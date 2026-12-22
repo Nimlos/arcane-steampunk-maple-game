@@ -104,8 +104,9 @@ map anchors. The parallax values are exploratory.
 
 ## Engine study: Meridian Gateway in Ebitengine
 
-`cmd/game` renders the same `scene.json` in an isolated view. Press **4** to
-open it and **1**, **2** or **3** to return to the rooms. Nothing in the study
+`cmd/game` renders the same `scene.json` in an isolated view.
+Run `make pump` and press **4** to open it. Press **1**, **2** or **3**
+to return to the rooms. Nothing in the study
 reads or changes the world, and it changes no scene, art or collision. The
 layout logic is `internal/scenestudy`, which never imports Ebitengine. The
 PNGs and the scene are embedded by `docs/art/embed.go`.

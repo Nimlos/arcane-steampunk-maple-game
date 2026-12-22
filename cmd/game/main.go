@@ -1,70 +1,27 @@
 // Command game runs the game. It turns the keyboard and gamepad into one
 // simulation command per tick and draws the simulation's state.
 //
-// ARCANE_EXPEDITION=caelbridge starts the eight-map trip. Set it to
-// terminal for the ferry, landing for the orchard job, current for the last
-// contract, or reedbank, orchard or sluice for hunting practice.
-// Tap Up at a marked door to transfer. In the default playtest,
-// 1, 2 and 3 select expedition, platform practice and the small-monster arena.
-// LB and RB cycle rooms. Restart affects only the current room. The arena
-// starts at level 1 with a point ready to spend.
+// The eight-map trip starts at Central Station in Caelbridge. Tap Up at a
+// marked exit to travel. ARCANE_EXPEDITION=caelbridge selects this start
+// explicitly. Set it to terminal for the ferry, landing for the orchard job,
+// current for the last contract, or reedbank, orchard or sluice for practice.
 //
-// J on the keyboard, or the left face button on a gamepad, swings the
-// starting melee attack. Tap it for one swing, or hold it to swing again as
-// soon as the next swing is ready.
+// J or the left face button talks in town and attacks in a hunt. At level 1,
+// choose Heavy Strike or Palm Wave in Skills or with Enter or Start in the
+// field. Use the learned skill with L or the top face button. Tab or Back
+// pauses play for the menu. LB and RB move between tabs. Hold R or Start for
+// one second to restart from the selected start. V toggles the blockout.
 //
-// At level 1 the strip's right third offers the skill point: Enter or Start
-// opens a choice between Heavy Strike and the sweep, which pauses the world.
-// Left and right select, Enter or the A button learns the selected skill, and
-// Escape or the B button closes the choice with the point unspent. The
-// learned skill then takes that slot, with its availability: L on the
-// keyboard, or the top face button on a gamepad, uses it once per press.
-//
-// Hold R, or Start on a gamepad, for one second to restart the expedition:
-// a meter at the top right of the world fills while it is held, and letting
-// go early cancels it. The restart puts the player back in the yard at level
-// 0 with the map and tuning the game loaded, and the button must go up
-// before it can restart again. Start still opens the skill choice when it
-// goes down; held on, it restarts.
-//
-// The first time on a run that the player stands in the spring, a short
-// banner says so. It takes no input and the world keeps moving.
-//
-// The K key is a debug key: it removes the monster nearest the player, which
-// comes back at its marker after its kind's respawn delay.
-//
-// A monster's touch costs the player health and shoves them away; the
-// player's box turns red while the hit protects them.
-//
-// The world draws in the top 640x306 of the picture. The strip across the
-// bottom shows the player's health and the basic attack's prompt, and a
-// monster an attack wounded shows its health over it. The HUD takes no input.
-//
-// A placeholder strip at the top left of the world shows the player's
-// progress: a square that fills at level 1, an XP bar toward level 1, and one
-// small square per unspent skill point and attribute point.
-//
-// V cycles the player's look: the grey box (the default), the animated
-// traveller, and the traveller over the collision box. It changes drawing only.
-// In the two traveller looks the expedition draws the approved Glasswater
-// scene behind the monsters and the player; see glasswater.go.
-//
-// 4 opens the Meridian Gateway scene study, an isolated view that pans a
-// layered scene with parallax. See scenestudy.go.
-//
-// 6 opens the Settings combat preview study, an isolated view of the
-// preview's compositor. See previewscreen.go.
-//
-// 7 opens and advances the Settings cabinet proof. See settingsproof.go.
-//
-// 8 opens the full-game combat overlay study, apart from the playtest HUD.
-// See combathud.go.
-//
-// Tab or Back opens the menu study. While open, LB and RB move between
-// tabs and the current room stays paused.
+// ARCANE_EXPEDITION=pump opens the pumping-station playtest. Here 1, 2 and
+// 3 select the expedition, platform practice and the small-monster arena.
+// LB and RB cycle rooms. Restart affects only the current room. V cycles
+// the grey box, the illustrated Traveller and the collision view. K removes
+// the nearest monster until it respawns. Keys 4, 6, 7 and 8 open the scene,
+// Settings preview, Settings cabinet and combat HUD studies respectively.
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"log"
@@ -833,21 +790,10 @@ func main() {
 	mm.UseJournalScreen()
 	g := &game{gate: menu.NewRouter(mm), pad: newPadInput()}
 	release := len(os.Args) == 3 && os.Args[1] == "--release-screenshots"
-	route := os.Getenv("ARCANE_EXPEDITION")
-	start := map[string]func(tuning.Tuning) (*expedition.Session, error){
-		"caelbridge": expedition.New,
-		"terminal":   expedition.NewTerminal,
-		"landing":    expedition.NewLanding,
-		"current":    expedition.NewCurrent,
-		"reedbank":   expedition.NewReedbank,
-		"orchard":    expedition.NewOrchard,
-		"sluice":     expedition.NewSluice,
-	}[route]
-	if !release && start != nil {
-		g.route, err = start(t)
-		if err != nil {
-			log.Fatal(err)
-		}
+	if err := g.startSession(t, release); err != nil {
+		log.Fatal(err)
+	}
+	if g.route != nil {
 		mm.UseLiveJournal(g.route.Quests)
 		// Travel and restart replace the active world.
 		mm.UseExpedition(func() *sim.World { return g.route.World })
@@ -864,21 +810,15 @@ func main() {
 		}
 		ebiten.SetWindowTitle("Arcane Steampunk · Caelbridge")
 	} else {
-		m, err := loadMap(os.Getenv(mapEnv))
-		if err != nil {
-			log.Fatal(err)
-		}
 		mm.BeginExpedition()
-		g.session = playtest.New(t, m)
 		mm.UseExpedition(g.session.Live)
 		if g.look, err = newTraveller(g.session); err != nil {
 			log.Fatal(err)
 		}
-		if os.Getenv(travellerEnv) == "1" {
+		if !release && os.Getenv(travellerEnv) == "1" {
 			g.look.mode = lookTraveller
 		}
-		if os.Getenv("ARCANE_MOTION") == "1" {
-			g.session.Current = playtest.Platform
+		if g.session.Current == playtest.Platform {
 			g.look.comparing = true
 			g.look.mode = lookTraveller
 		}
@@ -891,6 +831,54 @@ func main() {
 	if err := ebiten.RunGame(app); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// startSession selects one simulation before we load its art. The legacy
+// playtest controls still select the pump when no route is requested.
+// Release captures always use the built-in pumping station.
+func (g *game) startSession(t tuning.Tuning, release bool) error {
+	route := os.Getenv("ARCANE_EXPEDITION")
+	path := os.Getenv(mapEnv)
+	motion := os.Getenv("ARCANE_MOTION") == "1"
+	switch {
+	case release:
+		route, path, motion = "pump", "", false
+	case route == "":
+		route = "caelbridge"
+		if path != "" || motion || os.Getenv(travellerEnv) == "1" || os.Getenv(frameStatsEnv) == "1" {
+			route = "pump"
+		}
+	}
+	if route == "pump" {
+		m, err := loadMap(path)
+		if err != nil {
+			return err
+		}
+		g.session = playtest.New(t, m)
+		if motion {
+			g.session.Current = playtest.Platform
+		}
+		return nil
+	}
+
+	start := map[string]func(tuning.Tuning) (*expedition.Session, error){
+		"caelbridge": expedition.New,
+		"terminal":   expedition.NewTerminal,
+		"landing":    expedition.NewLanding,
+		"current":    expedition.NewCurrent,
+		"reedbank":   expedition.NewReedbank,
+		"orchard":    expedition.NewOrchard,
+		"sluice":     expedition.NewSluice,
+	}[route]
+	if start == nil {
+		return fmt.Errorf("unknown ARCANE_EXPEDITION %q (choose caelbridge, terminal, landing, current, reedbank, orchard, sluice or pump)", route)
+	}
+	s, err := start(t)
+	if err != nil {
+		return err
+	}
+	g.route = s
+	return nil
 }
 
 // loadTuning reads the tuning file at path, or the built-in one when path is

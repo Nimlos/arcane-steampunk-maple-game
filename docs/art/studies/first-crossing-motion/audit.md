@@ -113,7 +113,7 @@ go build -tags ebitenginevmguest -o "$d/game" ./cmd/game
 (cd factory/capture && go build -o "$d/host" .)
 for name in card-259-heavy card-259-palm melee-defeat hud-attack-ordinary controls-walk-jump
 do
-  xvfb-run -a "$d/host" -scenario "scenarios/$name.json" \
+  xvfb-run -a "$d/host" -env ARCANE_EXPEDITION=pump -scenario "scenarios/$name.json" \
     -out "$d/$name" -sock "$d/game.sock" -- "$d/game"
 done
 ```

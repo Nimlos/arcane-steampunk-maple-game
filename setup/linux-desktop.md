@@ -382,14 +382,20 @@ Only once, put `~/.local/bin` on the PATH:
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
 
-Open a new terminal and run `arcane_play`.
+Open a new terminal and run `arcane_play`. You start at
+[Central Station](../docs/production/caelbridge-expedition/playtest.md).
 
 | Command | What it does |
 |---|---|
-| `arcane_play` | Builds, downloads if the revision is new, and starts the game |
+| `arcane_play` | Builds, downloads if the revision is new, and starts the Caelbridge trip |
+| `ARCANE_EXPEDITION=pump arcane_play` | Runs the [pumping station playtest](../docs/box-playtest.md) instead |
 | `arcane_play --fetch-only` | Builds and downloads, and prints the binary's path without starting it |
 | `arcane_play --last` | Starts the installed copy without contacting the desktop |
 | `arcane_play --arch` | Prints `arm64` (Apple silicon) or `amd64` (Intel) |
+
+To compare both routes on the same installed build, quit the game and run
+`ARCANE_EXPEDITION=pump arcane_play --last`. Run `arcane_play --last`
+to return to Central Station.
 
 It picks `arm64` on Apple silicon, even from a terminal under Rosetta, and `amd64` on an
 Intel Mac. Override any of these settings in the environment:

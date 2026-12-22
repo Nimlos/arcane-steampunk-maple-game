@@ -235,6 +235,8 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
     except OSError as e:
         return _fail(f"building the capture host failed: {e}")
     guest_env = sandbox.guest_env(os.environ, judge)
+    # The scenarios/ suite exercises the pumping station even when the game opens in Caelbridge.
+    guest_env["ARCANE_EXPEDITION"] = "pump"
     scratch = Path(tempfile.mkdtemp(prefix="capture-host-"))
     try:
         env = sandbox.allowed_env(os.environ)

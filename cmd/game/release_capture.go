@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/sim"
 )
 
@@ -36,7 +37,7 @@ func (c *captureGame) Update() error {
 		}
 		c.pending = "gameplay"
 	case 1, 2:
-		c.gate.Menu.Step(menu.Buttons{Toggle: c.stage == 1, NextTab: c.stage == 2})
+		c.gate.Menu.Step(menu.Buttons{Device: settings.Keyboard, Toggle: c.stage == 1, NextTab: c.stage == 2})
 		c.gate.Menu.Step(menu.Buttons{})
 		if c.stage == 1 {
 			c.pending = "menu"

@@ -62,6 +62,10 @@ Budget references for raw RGBA8 are 900 KiB cabinet, 117.2 KiB plate, 672 KiB wa
 
 ## M4 · Physical controller session and disposition
 
+Use the pumping station for the Settings comparison. Run `make pump`
+or `ARCANE_EXPEDITION=pump arcane_play` on a Mac with the launcher.
+Caelbridge has a separate Trip settings page.
+
 Producer confirms device, build and capture. Owner plays. UX guides tasks without coaching the button path. Ask the player to locate focus, lower one effect, identify the draft state, turn off all three effects, point to danger, pause, scroll to Chat and recover the last applied values. Repeat after re-entry. Record misreads, accidental edits, grip comfort, motion comfort, focus loss and warning recognition. A named substitute leaves Switch evidence open.
 
 | Independent record | Recorder and evidence | Current result |

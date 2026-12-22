@@ -1,12 +1,13 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game caelbridge ferry landing current reedbank orchard sluice motion check gamelint macos
+.PHONY: factory up game caelbridge pump ferry landing current reedbank orchard sluice motion check gamelint macos
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "usage: make factory up    start the PM session"
-	@echo "       make game          start the game"
+	@echo "       make game          start at Central Station"
 	@echo "       make caelbridge    play the eight-map Caelbridge route"
+	@echo "       make pump          open the pumping station playtest and studies"
 	@echo "       make ferry         start at the Koi Ferry Terminal"
 	@echo "       make landing       start at the pier for Under the Rind"
 	@echo "       make current       start at the pier for Against the Flow"
@@ -37,6 +38,9 @@ game:
 caelbridge:
 	@ARCANE_EXPEDITION=caelbridge go run ./cmd/game
 
+pump:
+	@ARCANE_EXPEDITION=pump go run ./cmd/game
+
 ferry:
 	@ARCANE_EXPEDITION=terminal go run ./cmd/game
 
@@ -56,7 +60,7 @@ orchard:
 	@ARCANE_EXPEDITION=orchard go run ./cmd/game
 
 motion:
-	@ARCANE_MOTION=1 go run ./cmd/game
+	@ARCANE_EXPEDITION=pump ARCANE_MOTION=1 go run ./cmd/game
 
 # Builds the latest origin/main for macOS, arm64 and amd64, outside the checkout.
 # Pass flags with `make macos MACBUILD_FLAGS="-arch arm64 -out <dir>"`.
