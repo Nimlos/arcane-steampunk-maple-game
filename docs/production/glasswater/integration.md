@@ -21,10 +21,12 @@ effects and potions remain outside the live HUD.
 
 **Next steps**
 
-1. Connect the attribute and equipment calculations from #307 to live play
-   once the six-attribute Character presentation is settled. Check live
-   menu coverage separately in each mode. Caelbridge Inventory still uses
-   a reference page.
+1. Replace Caelbridge’s Travelling kit reference page with live Inventory
+   in [#321](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/321).
+   Then [#322](https://github.com/Nimlos/arcane-steampunk-maple-game/issues/322)
+   adapts the #307 calculations to the five approved Character 03 rows
+   and connects allocation and worn gear to combat in both modes.
+   Reuse the existing artwork.
 2. Package one Mac revision and verify both launch paths. Compare the
    Caelbridge route with its blockout and run the Glasswater routes below.
    Record the build hash, regression results and timing measurements.
@@ -52,7 +54,7 @@ Art Studio. New work still requires approval before release.
 | Work | Status | Acceptance checks |
 | --- | --- | --- |
 | A1 · Shared equipment | #289 merged for Glasswater | Use one expedition loadout across Character and Inventory. Compare and equip either ring, handle an empty slot, resolve shield versus two-handed weapon and count the linked weapon once. Verify both tabs after switching and reopening. |
-| A2 · Live attributes | #307 calculations merged, live wiring open | Connect the five earned points to the six [design attributes](../../design/progression.md). Test cancel, overspending and single commit. Prove Strength affects damage and Constitution affects maximum HP using the agreed table. Keep the skill point separate. Test restart. |
+| A2 · Live attributes | #322 follows #321 | Spend the five earned points across the [five attributes](../../design/progression.md#attributes). Test cancel, overspending, single commit and restart. With two Strength, three Vitality and the loan ring, verify +4 damage per hit, +15 maximum HP without healing and one less contact damage above the floor. Keep the skill point separate. |
 | B1 · Learn a skill | #298 merged | Use one learned state for the choice prompt and Skills. Start at level zero. Exercise both choices in separate runs. Cancel without spending and reject a second purchase. Check MP use and fresh-press recovery with no cooldown. |
 | B2 · Controller bindings | #306 merged, physical testing open | Bind the learned skill outside combat. Verify old and new bindings, invalid or passive selections, modifier release, keyboard and native pad input. Preserve jump, reconnect and neutral-release behaviour. |
 | D · Spring objective | #290 merged for Glasswater | The objective is to reach the spring once. Feed Journal and tracker from the expedition's SpringReached event. Check untrack, replace, reopen, cancel, abandonment, fall and restart. Complete once on evasion, Heavy Strike and Sweep routes. Keep practice rooms isolated. |
