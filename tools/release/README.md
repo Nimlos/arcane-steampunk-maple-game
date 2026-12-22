@@ -33,8 +33,10 @@ The release owner chooses the game commit and an unused `vX.Y.Z-rc.N`. Keep
 
 ### Screenshot checks
 
-The gameplay tests and gamelint run separately from visual checks. For games
-with the menu, a headless replay captures gameplay, Character and Inventory at
+The gameplay tests and gamelint run separately from visual checks. The
+headless replay and `--release-screenshots` both use the pumping station,
+even on builds that open at Central Station during normal play. For games
+with the menu, the replay captures gameplay, Character and Inventory at
 640×360. It checks all three frames are distinct. With a visual reference it
 also compares RGB pixels exactly against the same replay at that commit.
 Review the **ui-reference** artifact, including diff images on failure.

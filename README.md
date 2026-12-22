@@ -10,14 +10,18 @@ request per card. The owner plays the result and decides what to change.
 
 ## Walk from the train to the ferry
 
-Run `make caelbridge` to start at [Central Station](docs/art/scenes/expedition-station/).
+Run `make game` from the repository root or use the
+[Mac launcher](setup/linux-desktop.md#play-the-latest-main-on-the-laptop)
+with `arcane_play`. Both start at [Central Station](docs/art/scenes/expedition-station/).
 Walk right from the train and tap Up under the sunlit arch when the plate
 turns gold. Cross Founders’ Plaza past the crystal fountain and take the
 arch under the koi pennant to the terminal. See the
 [round trip and controls](docs/production/caelbridge-expedition/playtest.md).
-Use `make game` for the original pumping station playtest. See the
-[gameplay handoff](docs/production/caelbridge-expedition/README.md)
-for the route code, animation and tests.
+
+Use `make pump` for the [original pumping station playtest](docs/box-playtest.md).
+Press **8** there to inspect the [illustrated HUD study](internal/combathud/README.md).
+The [gameplay handoff](docs/production/caelbridge-expedition/README.md)
+covers the route code, animation and tests.
 
 ## Take the first contract
 
@@ -188,5 +192,5 @@ approved fix into a new factory assignment.
 
 - [Production guide and offline example](docs/production/README.md) covers the plans and approval records.
 - [Studio diagrams](docs/architecture/README.md) trace planning, factory execution and owner review in Structurizr.
-- [Playtest guide](docs/box-playtest.md) lists controls and routes for the current grey-box expedition.
+- [Pumping station guide](docs/box-playtest.md) lists controls and routes for the grey-box expedition.
 - [Contributor instructions](AGENTS.md) cover setup, worktrees, validation and pull requests.

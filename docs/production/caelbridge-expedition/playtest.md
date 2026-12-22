@@ -1,7 +1,9 @@
 # Caelbridge · Glasswater expedition
 
-Play the full trip with `make caelbridge`. The three optional jobs lead from
-a cut strap to corrupted bellfruit and the water that feeds the orchard.
+Play the full trip with `make game`. On a Mac with the
+[launcher](../../../setup/linux-desktop.md#play-the-latest-main-on-the-laptop),
+run `arcane_play`. The three optional jobs lead from a cut strap to
+corrupted bellfruit and the water that feeds the orchard.
 Use `make landing` for the second offer or `make current` for the third.
 The [final review](final-review.md) records the verified routes and open risks.
 See the [gameplay handoff](README.md) for the current implementation and tests.
@@ -280,10 +282,10 @@ open.
 
 ## Start
 
-From this checkout run `make caelbridge`, equivalent to
-`ARCANE_EXPEDITION=caelbridge go run ./cmd/game`. Use the default tuning
-to reproduce the timings. The route has its own embedded maps. Launch
-`make game` separately to compare the original pumping-station expedition.
+`make game` and `go run ./cmd/game` start at Central Station by default.
+`make caelbridge` selects that start explicitly. Use the default tuning
+to reproduce the timings. The route has its own embedded maps. Run
+`make pump` separately to compare the original pumping-station expedition.
 
 | Action | Keyboard | Standard controller |
 | --- | --- | --- |

@@ -5,7 +5,10 @@ the player starts, the pipe, where the tough monster patrols, and the spring. Th
 are two ways to reach the spring, and the game doesn't point to either one. You can
 restart at any time without relaunching the game.
 
-Start the game with `make game`.
+Start this playtest with `make pump` or `ARCANE_EXPEDITION=pump arcane_play`
+on the Mac. A normal launch starts in [Caelbridge](production/caelbridge-expedition/playtest.md).
+For manual headless captures of the files in `scenarios/`, pass
+`-env ARCANE_EXPEDITION=pump` to the capture host before `--`.
 
 ## Controls
 
@@ -21,11 +24,13 @@ Start the game with `make game`.
 | Cycle the look: grey box, traveller, traveller over the collision box (drawing only) | V | none |
 | Restart the current room | Hold R for one second | Hold Start for one second |
 | Open or close the UI study's menu (pauses the world) | Tab | Back |
+| Open the [illustrated HUD study](../internal/combathud/README.md) | 8 | — |
 | Move in the menu, change tab | Arrows, Q and E | D-pad or left stick, LB and RB |
 | Open an entry's dialog, back out | Enter, Escape | A, B |
 
-The menu is the UI study from card #116: sample data only, apart from gameplay. A
-button still held when it closes reaches the game only after you let it go.
+The Skills tab uses the current run. The separate HUD study shows sample
+meter levels. Release any buttons held when closing the menu before using
+them in the game.
 
 ## Routes
 

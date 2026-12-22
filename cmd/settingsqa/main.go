@@ -176,7 +176,7 @@ go build -tags ebitenginevmguest -o "$work/game" ./cmd/game
 for s in ui-menu-lists ui-menu-navigation ui-menu-sizes \
          controls-walk-jump melee-moving melee-defeat restart-combat-choice \
          hud-attack-ordinary hud-attack-tough hud-camera-limits hud-contact; do
-  xvfb-run -a "$work/host" -scenario "scenarios/$s.json" -out "$work/out/$s" -sock "$work/s" -- "$work/game"
+  xvfb-run -a "$work/host" -env ARCANE_EXPEDITION=pump -scenario "scenarios/$s.json" -out "$work/out/$s" -sock "$work/s" -- "$work/game"
 done
 go test ./internal/replay/...
 

@@ -46,9 +46,9 @@ velocity through the arc. Movement can interrupt settling. Each version
 draws the same player at the same feet with the same camera. A, B, C and E
 use the original atlas for idle, slow walking and combat.
 
-Regular play starts in the grey box view. Run `ARCANE_TRAVELLER=1 make game`
-to start with the illustrated Traveller.
-Only room 2 in the study allows switching.
+Run `make pump` for the grey box view or `ARCANE_TRAVELLER=1 make pump`
+for the illustrated Traveller at the pumping station. Only room 2 in the
+movement study allows switching animations.
 
 ## Controller review
 

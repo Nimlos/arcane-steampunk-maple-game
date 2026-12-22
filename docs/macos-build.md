@@ -4,7 +4,10 @@ The Linux desktop builds the game for the Mac. One command builds the latest `ma
 revision for Apple silicon (`arm64`) and Intel (`amd64`) Macs, checks each binary, and
 publishes the build in a folder outside the source checkout. The remote launcher,
 [`arcane_play`](../setup/linux-desktop.md#play-the-latest-main-on-the-laptop), runs
-this command and uses the folder it prints.
+this command and uses the folder it prints. Both architectures start at
+[Central Station](production/caelbridge-expedition/playtest.md) by default.
+Run `ARCANE_EXPEDITION=pump arcane_play` for the
+[pumping station](box-playtest.md).
 
 ## Build
 
@@ -157,7 +160,7 @@ lines to standard error. They are off by default.
 
 Retest on the Mac, writing down what you see for each step:
 
-1. Cold start: connect the pad first, then launch `arcane_play`. Input stays off
+1. Cold start: connect the pad first, then launch `ARCANE_EXPEDITION=pump arcane_play`. Input stays off
    until the window is focused and the controls are neutral.
 2. Focus recovery: connect the pad while another app has focus, click the game,
    release everything, then move and jump on the same connection.

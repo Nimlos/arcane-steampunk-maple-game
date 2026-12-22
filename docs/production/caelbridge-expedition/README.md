@@ -1,14 +1,20 @@
 # Caelbridge gameplay handoff
 
 The owner accepted the animated art for the eight-area solo study. Run
-`make caelbridge` from the repository root to start at Central Station.
+`make game` from the repository root to start at Central Station.
 The ferry, three hunting grounds, three optional contracts and return trip
 are playable. Progress lasts one run and caps at level 1. Press V to check
 collision boxes. See the [controls and practice starts](playtest.md).
 
-`make game` still launches the [pumping station](../../box-playtest.md)
-by default. Both modes use [the same executable](../../../cmd/game/main.go).
-Keep the pumping station as a regression check.
+Both routes use [the same executable](../../../cmd/game/main.go).
+`make caelbridge` explicitly selects the full trip. Use `make pump` for
+the [pumping station](../../box-playtest.md) and its regression checks.
+The headless guest also defaults to Central Station. To replay a file
+from `scenarios/`, pass `-env ARCANE_EXPEDITION=pump` to the capture host.
+
+An explicit `ARCANE_EXPEDITION` selects the route. Without one, a custom
+`ARCANE_MAP` or any of `ARCANE_MOTION=1`, `ARCANE_TRAVELLER=1` and
+`ARCANE_FRAMESTATS=1` selects the pumping station.
 
 ## Where to make a change
 

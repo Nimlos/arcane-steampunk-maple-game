@@ -1,5 +1,7 @@
 # Glasswater in the expedition
 
+Run `make pump` for the [pumping station playtest](box-playtest.md).
+On the Mac, run `ARCANE_EXPEDITION=pump arcane_play`.
 The expedition room draws the owner-approved Glasswater station scene
 ([definition](art/scenes/glasswater-station/scene.json), approved in #163) behind
 the live traveller and monsters. The grey boxes (the default look) and the playtest
@@ -38,7 +40,7 @@ spring.
 Run the game from a checkout on the machine to measure, with the traveller look on:
 
 ```sh
-ARCANE_FRAMESTATS=1 ARCANE_TRAVELLER=1 go run ./cmd/game 2>framestats.log
+ARCANE_FRAMESTATS=1 ARCANE_TRAVELLER=1 make pump 2>framestats.log
 ```
 
 It logs the OS and architecture, the Go version and the build's revision once. Then,
