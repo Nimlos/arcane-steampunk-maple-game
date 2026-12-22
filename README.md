@@ -58,7 +58,12 @@ You can sail back from Glasswater Landing or take the path to Reedbank.
 ## Play the illustrated hunts
 
 Run `make reedbank` to start at [Reedbank Trail](docs/art/scenes/expedition-reedbank/).
-Hunt three Dewclaws for your first skill or jump across the five high banks.
+Hunt three Dewclaws to [learn and bind your first skill](docs/production/caelbridge-expedition/playtest.md#learn-and-bind-a-skill).
+Press Tab, then E twice from Character. Choose Heavy Strike or Palm Wave
+(Sweep) with Up or Down and press Enter. **Cancel** starts selected.
+Press Right then Enter to learn. X opens Bindings outside combat.
+
+Try jumping across the five high banks, or explore the other hunts.
 Run `make sluice` to try [Hollow Sluice](docs/art/scenes/expedition-sluice/)
 with Heavy Strike. Run `make orchard` to try
 [Bellfruit Orchard](docs/art/scenes/expedition-orchard/) with Sweep.

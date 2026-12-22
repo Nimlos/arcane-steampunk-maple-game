@@ -7,7 +7,7 @@ import (
 )
 
 func TestLiveReferenceNavigation(t *testing.T) {
-	for _, tab := range []int{1, 2, 5, 6} {
+	for _, tab := range []int{1, 5, 6} {
 		m := New(Fixture())
 		m.Tab, m.Open = tab, true
 		if m.ReferenceActive() {

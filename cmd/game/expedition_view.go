@@ -69,7 +69,9 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 		b.backdrop(s)
 		b.terrain(s)
 	}
-	b.signs(s, g.journey)
+	if f.Choice == nil {
+		b.signs(s, g.journey)
+	}
 	// Passers-by on the shelves and jumping travellers stay in front.
 	if x, y, visible, near := s.Core(); visible && !s.World.Choice.Open {
 		b.fieldMarker(x, y, "Bitten core", "Inspect", near)
@@ -92,7 +94,9 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 		}
 	}
 	b.conversation(s, g.journey)
-	drawChoice(world, f.Choice)
+	if f.Choice != nil {
+		blockout{dst: world}.fieldChoice(s.World, f.Choice, g.journey.dispatch)
+	}
 	drawRestart(world, f.Restart)
 	strip := blockout{dst: screen, y: view.StripTop}
 	strip.status(s, f, g.gate.Menu.TrackerVisible())
@@ -344,7 +348,10 @@ func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool) {
 		primary = "Up   " + interact + "     X / J   Attack"
 		secondary = "Jump   A / Space     Menu   Back / Tab"
 	}
-	if s.World.CanChoose() {
+	if f.Choice != nil {
+		primary = fmt.Sprintf("Skill points    %d  →  %d", g.SkillPoints, g.SkillPoints-1)
+		secondary = "Menu   Back / Tab"
+	} else if s.World.CanChoose() {
 		secondary = "Choose skill   Start / Enter"
 	} else if len(s.Map.Patrols) > 0 && f.Skill != nil {
 		secondary = expeditionSkillHint(g.Skill, f.Skill)

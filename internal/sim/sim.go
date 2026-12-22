@@ -315,7 +315,7 @@ func (w *World) Step(c Command) {
 		w.attackHeld = false
 	}
 	attack := c.Attack && !w.attackHeld
-	skill := c.Skill && !w.prev.Skill || w.chordPressed(c)
+	skill := c.Skill && !w.prev.Skill || w.SkillChordPressed(c)
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
 	}

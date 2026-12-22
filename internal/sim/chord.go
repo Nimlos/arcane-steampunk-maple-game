@@ -98,10 +98,10 @@ func (w *World) Unbind() error {
 // ChordSkillSlot is the slot the learned skill is bound to, or -1.
 func (w *World) ChordSkillSlot() int { return w.Progress.Chord - 1 }
 
-// chordPressed reports whether c is a fresh press of the bound chord: the
+// SkillChordPressed reports whether c is a fresh press of the bound chord: the
 // face went down on this tick with the same modifiers held, and no face was
 // down before. It spends nothing by itself; the swing does.
-func (w *World) chordPressed(c Command) bool {
+func (w *World) SkillChordPressed(c Command) bool {
 	slot := ChordSlot(c.ZL, c.ZR, c.Face)
 	if slot < 0 || slot != w.Progress.Chord-1 || w.Progress.Skill == NoSkill {
 		return false

@@ -146,7 +146,8 @@ func drawPieces(dst *ebiten.Image, ps []uiparts.Piece) {
 }
 
 // drawMenu draws the open menu over the whole picture.
-func drawMenu(dst *ebiten.Image, m *menu.Menu) {
+func drawMenu(dst *ebiten.Image, router *menu.Router) {
+	m := router.Menu
 	if m.CharacterActive() {
 		drawCharacter(dst, m)
 		return
@@ -160,7 +161,7 @@ func drawMenu(dst *ebiten.Image, m *menu.Menu) {
 		return
 	}
 	if m.SkillsActive() {
-		ops, err := m.SkillsOps()
+		ops, err := router.SkillsOps()
 		if err != nil {
 			log.Fatalf("skills screen: %v", err)
 		}

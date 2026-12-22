@@ -142,6 +142,10 @@ func (m *Menu) stepScreenModal(b, prev Buttons, dir int, clearSlot bool) {
 		m.closeModal()
 		m.refreshSkills()
 	case d.Kind == ModalSpend:
+		// A repeat from the skill list must never move focus off Cancel.
+		if !pressed(b.Up, prev.Up) && !pressed(b.Down, prev.Down) {
+			dir = 0
+		}
 		if move := dir + side; move != 0 {
 			d.Selected = max(0, min(d.Selected+move, 1))
 		}
@@ -162,17 +166,22 @@ func (m *Menu) stepScreenModal(b, prev Buttons, dir int, clearSlot bool) {
 	}
 }
 
-// SkillsOps is the Skills 03 screen's display list, with the prompts of the
-// device last used.
-func (m *Menu) SkillsOps() ([]charscreen.Op, error) {
+// SkillsOps draws the last device's prompts, replacing them on the
+// expedition with the reconnect message while the router blocks input.
+func (r *Router) SkillsOps() ([]charscreen.Op, error) {
+	m := r.Menu
 	profile := m.profile
 	if profile == nil {
 		profile = settings.Controller
 	}
 	g := profile.Glyph
+	name := heroName
+	if m.liveJournal {
+		name = "Traveller"
+	}
 	v := skillscreen.View{
 		Skills: m.Skills, Job: m.Category(), Skill: m.place().Selected, Scroll: m.jobScroll,
-		Lock: m.bindLock(), Name: heroName, Level: m.levelLabel(), Ticks: m.preview.ticks, Paused: m.preview.paused, Tabs: TabNames,
+		Lock: m.bindLock(), Name: name, Level: m.levelLabel(), Ticks: m.preview.ticks, Paused: m.preview.paused, Tabs: TabNames,
 		Prompts: skillscreen.Prompts{
 			A: g[settings.A], B: g[settings.B], X: g[settings.X], Y: g[settings.Y], L: g[settings.L], R: g[settings.R],
 			ZL: zlGlyph(profile), ZR: g[settings.ZR],
@@ -184,6 +193,9 @@ func (m *Menu) SkillsOps() ([]charscreen.Op, error) {
 		if d.Kind == ModalBind {
 			v.Mode = skillscreen.Bind
 		}
+	}
+	if m.liveJournal && r.Holding() {
+		v.Reconnect = r.Owner().Prompts[0].Label
 	}
 	return skillscreen.Layout(v)
 }

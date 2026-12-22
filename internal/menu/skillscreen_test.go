@@ -38,7 +38,7 @@ func toScreen(t *testing.T) *Menu {
 
 func screenTexts(t *testing.T, m *Menu) []string {
 	t.Helper()
-	ops, err := m.SkillsOps()
+	ops, err := NewRouter(m).SkillsOps()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,8 +203,9 @@ func TestScreenPreviewPlaysDistinctPhasesAndFollowsTheJob(t *testing.T) {
 // Criterion 2: the preview reads no equipment.
 func TestScreenPreviewIgnoresEquipment(t *testing.T) {
 	m := toScreen(t)
+	r := NewRouter(m)
 	stage := func() []charscreen.Op {
-		ops, err := m.SkillsOps()
+		ops, err := r.SkillsOps()
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -278,8 +279,9 @@ func TestScreenDrawsOnlyApprovedSheetsInBounds(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := toScreen(t)
+	r := NewRouter(m)
 	check := func() {
-		ops, err := m.SkillsOps()
+		ops, err := r.SkillsOps()
 		if err != nil {
 			t.Fatal(err)
 		}

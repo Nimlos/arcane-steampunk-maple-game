@@ -222,9 +222,7 @@ func (m *Menu) Step(b Buttons) {
 		m.syncJournal()
 	}
 	// Deferred first, so it runs after Settings has taken over.
-	if !m.liveJournal {
-		defer m.stepPreview()
-	}
+	defer m.stepPreview()
 	if m.SettingsActive() {
 		m.stepSettings(b)
 		return

@@ -6,12 +6,10 @@ import (
 	"strings"
 
 	"arcanesteampunk/internal/expedition"
-	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/quest"
-	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/uiparts/fonts"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -40,8 +38,6 @@ func expeditionReference(s *expedition.Session, m *menu.Menu, pad bool) referenc
 			{"Commission journal", fmt.Sprintf("Active contracts   %d     ·     Reports filed   %d", len(s.Quests.Flat(quest.Active)), len(s.Quests.Flat(quest.Completed)))},
 			letter,
 		}}
-	case 2:
-		return combatReference(s.World, pad)
 	case 5:
 		return fieldReference(s)
 	case 6:
@@ -55,7 +51,7 @@ func expeditionReference(s *expedition.Session, m *menu.Menu, pad bool) referenc
 		}
 		controls := "Space jumps. J talks or attacks. Up travels or inspects. Enter chooses a skill. L uses it."
 		if pad {
-			controls = "A jumps. X talks or attacks. Up travels or inspects. Start chooses a skill. Y uses it."
+			controls = "A jumps. X talks or attacks. Up travels or inspects. Start chooses a skill. " + expeditionSkillButton(s.World) + " uses it."
 		}
 		return referencePage{"Trip settings", "PalmWave", 6, [3]referenceEntry{
 			{"Controls   ·   Station sound " + state(m.StationSound()), controls},
@@ -64,33 +60,6 @@ func expeditionReference(s *expedition.Session, m *menu.Menu, pad bool) referenc
 		}}
 	}
 	return referencePage{}
-}
-
-func combatReference(w *sim.World, pad bool) referencePage {
-	attack, choose, use := "J", "Enter", "L"
-	if pad {
-		attack, choose, use = "X", "Start", hud.SkillButtonLabel
-		if slot := w.ChordSkillSlot(); slot >= 0 {
-			use = hud.ChordLabel(slot)
-		}
-	}
-	p := referencePage{"Combat skills", "BasicAttack", 4, [3]referenceEntry{
-		{"Basic attack   ·   " + attack, fmt.Sprintf("Face your target. A punch deals %d damage\nto the nearest foe in reach.", w.Attack.Damage)},
-		{"First skill", fmt.Sprintf("Hunt for %d more XP to reach level 1.\nChoose Heavy Strike or Sweep.", w.Progression.Level1XP-w.Progress.XP)},
-		{"Footwork", "Step in as the enemy approaches. Leave room to pull back after your strike."},
-	}}
-	if w.CanChoose() {
-		p.rows[1] = referenceEntry{"Skill ready", "Close the menu and press " + choose + " to choose Heavy Strike or Sweep."}
-	} else if skill := w.Progress.Skill; skill != sim.NoSkill {
-		body := w.SkillBody(skill)
-		target := "one foe"
-		if skill.MultiTarget() {
-			target = "each foe in a wide arc"
-		}
-		p.rows[1] = referenceEntry{skill.String() + "   ·   " + use, fmt.Sprintf("Deal %d damage to %s.\nCosts %d MP per swing.", body.Damage, target, body.MPCost)}
-		p.rows[2] = referenceEntry{"Timing", "Press again after your swing ends.\nUse basic attacks while your mana recovers."}
-	}
-	return p
 }
 
 func fieldReference(s *expedition.Session) referencePage {

@@ -15,7 +15,7 @@ func (m *Menu) ReferenceActive() bool {
 		return false
 	}
 	switch m.Tab {
-	case 1, 2, 5, 6, 7: // Inventory, Skills, Professions, Social, Settings
+	case 1, 5, 6, 7: // Inventory, Professions, Social, Settings
 		return true
 	}
 	return false
