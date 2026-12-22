@@ -203,6 +203,13 @@ func (g *game) Update() error {
 		return nil
 	}
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
+	if g.route != nil {
+		if g.gate.Menu.Quests != g.route.Quests {
+			// Restart creates a new run, with its starting kit.
+			g.gate.Menu.UseLiveJournal(g.route.Quests)
+		}
+		g.gate.Menu.SyncKit(expeditionKit(g.route))
+	}
 	// Room shortcuts are edge-triggered. Consume the entire menu tick,
 	// including opening and closing, before checking for room switches.
 	cmd, raw := readCommand(g.gamepadIDs)

@@ -49,8 +49,13 @@ with Left and Right, then press Enter or A to find yourself again. The
 diamond follows the tracked destination. Visiting an area adds its landscape.
 Browsing never moves the traveller. Esc or B returns to Character.
 
-Use Q and E or the shoulder buttons for other tabs. Inventory shows the
-travelling kit and letters. [Skills](#learn-and-bind-a-skill) lets you
+Use Q and E or the shoulder buttons for other tabs. Inventory is the
+illustrated grid: one loaned Gauge Ring (+2 Attack, +1 Defence, no level
+needed), the contract counts and the orchard letter once filed. Press Enter or
+A on the ring to equip it to Ring 1 or Ring 2, which replaces what is worn;
+the dialog also removes a worn ring, and on an empty Gear grid Enter or A
+opens it. Y or Y-button compares the other ring. The kit lasts through
+travel, defeat and reopening, and a restart gives it back. [Skills](#learn-and-bind-a-skill) lets you
 preview, learn and bind your first skill.
 Professions records field observations. Social lists contacts in visited
 areas. Changes in **Settings** last until you quit.
