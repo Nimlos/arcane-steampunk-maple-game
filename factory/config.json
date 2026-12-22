@@ -11,6 +11,11 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "321": {
+      "role": "coder",
+      "delivery": "character-inventory",
+      "brief": "c06dc72923aa6062ffcb97d067f12c035f68ed475303669ca6c5fff1a0373c92"
+    },
     "306": {
       "role": "coder",
       "brief": "38c9fe4627166cd0ab3cea30f19e72baa6f40f462fdf555fbe8f02f32bb323df",
