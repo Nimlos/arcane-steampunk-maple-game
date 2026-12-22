@@ -1,0 +1,27 @@
+[
+  {
+    "revision": "main-theme.3",
+    "file": "Keel-and-Fin.wav",
+    "sha256": "db1fe9c9b77f604df083aea173ad0684911cb5c69c18cad9a421dac0111ecb42",
+    "frames": 5821200,
+    "status": "approved",
+    "playback": "written ending"
+  },
+  {
+    "revision": "reedbank-trail-music.1",
+    "file": "Where-the-Reeds-Rise.wav",
+    "sha256": "98d0b35d591fc24704bb3e28ac60152c33f97ab698697ea433035ab8b4404ee5",
+    "frames": 5292000,
+    "status": "approved",
+    "playback": "loop"
+  },
+  {
+    "revision": "caelbridge-plaza-music.1",
+    "file": "Under-the-Canopies.wav",
+    "sha256": "9db09a960e85fb1e94dc2ca6b1524b29cf418c7ef79d0c7df76cc2d398a815a8",
+    "frames": 4410000,
+    "status": "approved",
+    "playback": "loop",
+    "studio_only": true
+  }
+]
