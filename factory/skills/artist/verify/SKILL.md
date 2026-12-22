@@ -20,6 +20,10 @@ browser. FAIL when a criterion needs playback of an image that has no such line.
 <art> preview <folder> --out comparison.png to check fit. Read only the
 relevant source lines if a criterion requires it. Never repair defects.
 
+For a human NPC, use **Human NPCs** in `docs/art/style-guide.md` to interpret
+the brief's canvas, anchor and contact criteria. Measure against the
+assigned pose. The standing example allows different heights and gestures.
+
 For animation read assets/arcane/animation.md. Check claimed timing, anchor,
 contact windows and transition frames against the submitted art. For tagged
 studies use <art> motion with the declared travel, floor or overlay where

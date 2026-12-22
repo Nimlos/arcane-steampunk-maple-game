@@ -46,6 +46,15 @@ representative stills in the issue.
    approved targets on main through the existing art-lock workflow. Review
    images on GitHub are unavailable to offline factory workers.
 
+## Commission human NPCs
+
+Use the [Human NPCs guide](../../../docs/art/style-guide.md#human-npcs)
+for every cast, including ambient figures. Give each fresh artist one NPC,
+the Traveller idle and conductor images, and the guide's pose and contact
+brief. Agree shared prop ownership before dispatch. Review each figure
+beside both references at 1× and in the 640 × 360 scene. Return corrections
+to the same artist.
+
 ## Commission a scene
 
 When designing a [new area](../../../docs/production/README.md#design-a-new-area),

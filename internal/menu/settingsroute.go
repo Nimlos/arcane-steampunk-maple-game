@@ -4,7 +4,7 @@ import "arcanesteampunk/internal/menu/settings"
 
 // SettingsActive leaves custom menus and every other tab on the normal route.
 func (m *Menu) SettingsActive() bool {
-	return m.Open && m.Tab == 7 && m.Tab < len(m.Tabs) && m.Tabs[m.Tab].Name == "Settings"
+	return m.Open && !m.liveJournal && m.Tab == 7 && m.Tab < len(m.Tabs) && m.Tabs[m.Tab].Name == "Settings"
 }
 
 func (m *Menu) stepSettings(b Buttons) {

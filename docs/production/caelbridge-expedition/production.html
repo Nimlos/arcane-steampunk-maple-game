@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caelbridge · The first expedition</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sky:#86ddd4;--gold:#ffda90;--pink:#ff9789;--line:#39364e}
+body{background:linear-gradient(150deg,#242039,#141420 55%) fixed;color:#f4efe5;font:16px/1.53 system-ui,sans-serif;margin:0}
+main{width:min(1220px,94%);margin:2rem auto 6rem}
+header{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;margin-bottom:24px}
+h1,h2,h3,p{margin:0 0 .6rem}
+h1,h2{font:normal clamp(28px,3vw,44px)/1.14 Georgia,serif}
+h2{font-size:30px}
+h3{font-size:18px}
+small,.meta{font-size:13px;color:#c5c1d9}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:bold;margin-bottom:9px}
+strong,b,summary{color:var(--gold)}
+.ask{padding:10px 20px;border-left:2px solid var(--gold);font-size:18px;color:#ede8fa}
+.ask small{display:block;margin-top:5px}
+nav{display:grid;grid-template-columns:repeat(8,1fr);margin:20px 0 25px;gap:5px}
+button{color:inherit;background:#28263b;border:1px solid #434157;border-radius:8px;font:inherit;cursor:pointer;padding:9px 13px}
+button:hover,summary:hover{background:#39364c}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:2px}
+nav button{text-align:left;font-size:14px}
+nav span{display:block;color:var(--sky);font:12px monospace;margin:0 0 6px}
+nav button:nth-child(n+6) span{color:var(--pink)}
+button[aria-pressed=true],button[aria-pressed=true] span{background:var(--gold);color:#302037;border-color:var(--gold);font-weight:bold}
+.grid{display:grid;grid-template-columns:minmax(0,640px) minmax(310px,1fr);gap:26px;align-items:start}
+img,svg{display:block;width:100%;border-radius:8px;background:#141322}
+img{aspect-ratio:16/9;object-fit:contain}
+.bar,.links,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{justify-content:space-between;margin-bottom:8px}
+.legend{gap:16px;margin:9px 0 16px;font-size:13px}
+.links button{font-size:14px;border-color:#497973;color:var(--sky)}
+#story{font:21px/1.38 Georgia,serif;color:#f6dfa9}
+#trial{margin:16px 0;padding:14px;background:#2c293f;border-radius:9px}
+#trial strong{display:block;color:var(--sky);margin-bottom:4px}
+#facts{margin:12px 0 18px;font-size:14px;color:#ccc8df}
+#facts div{margin-top:5px}
+#guide{margin-top:16px}
+#pan{flex:1;min-width:80px;accent-color:var(--gold)}
+#wide{margin:7px 0}
+details{border-top:1px solid var(--line);padding:3px 0;overflow-wrap:anywhere}
+details details{margin-left:10px}
+summary{cursor:pointer;padding:11px 6px;font-weight:600}
+details p,article{max-width:85ch}
+article{margin:12px auto 28px;overflow:auto}
+article h1,article h2{font-size:26px;margin:1.2em 0 .5em}
+article h3{margin-top:24px}
+pre{white-space:pre-wrap;background:#141421;border-radius:9px;padding:16px;font:14px/1.58 ui-monospace,monospace;color:#e3ddf2}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}
+td,th{padding:8px;border:1px solid #49425f;vertical-align:top;text-align:left}
+th{color:var(--sky)}
+#batch{margin-top:28px}
+@media(max-width:950px){nav{grid-template-columns:repeat(4,1fr)}.grid,header{grid-template-columns:1fr}.grid{gap:8px}main{max-width:700px}.ask{font-size:16px}}
+@media(max-width:540px){nav button{padding:8px 4px;font-size:13px}nav span{font-size:10px}.legend{gap:8px}.grid{grid-template-columns:minmax(0,1fr)}main{margin-top:1rem}td,th{padding:4px;font-size:12px}details details{margin-left:3px}}
+</style>
+<main>
+<header>
+<div><div class="kicker">Caelbridge &nbsp; / &nbsp; Production proposal 01</div>
+<h1>The first expedition</h1>
+<div class="meta">Five safe stops &nbsp;·&nbsp; Three hunts &nbsp;·&nbsp; One return trip</div></div>
+<div class="ask">Should we test this route and its encounters together in a solo blockout?
+<small>The artwork is approved. The maps and rules await your decision.</small></div>
+</header>
+<nav aria-label="Explore the itinerary"></nav>
+<section class="grid">
+<div>
+<div class="bar"><span class="kicker">Approved concept</span><small>Full painting</small></div>
+<img id="painting" alt="">
+<div id="guide">
+<div class="bar"><span class="kicker">Proposed layout</span><small id="measure"></small></div>
+<svg id="map" role="img" aria-label="Side view of the proposed walking path" viewBox="0 0 640 306"></svg>
+<svg id="wide" role="img" aria-label="Camera position across the whole map"></svg>
+<div class="bar" id="controls"><label for="pan">Camera X</label><input id="pan" type="range" min="0" step="1"><output id="pos"></output></div>
+<div class="legend"><span>▮ Arrival</span><span style="color:#8acbff">● Exit</span><span style="color:var(--gold)">━ Shelf</span><span style="color:var(--pink)">■ Patrol</span><span style="color:var(--sky)">━ Clear footing</span></div>
+</div>
+</div>
+<div>
+<div id="count" class="kicker"></div>
+<h2 id="name" aria-live="polite"></h2>
+<p id="story"></p>
+<p id="play"></p>
+<div id="trial"></div>
+<div class="kicker">Follow an exit · tap Up on the floor</div>
+<div id="ways" class="links"></div>
+<div id="facts"></div>
+<div id="scene"></div>
+</div>
+</section>
+<section id="batch">
+<div class="kicker">Owner review &nbsp; / &nbsp; Full proposal</div>
+<h2>From the first jump to the return ferry</h2>
+<p>Prove the trip in simple shapes. Review each assembled scene before integrating its artwork. Test both directions on a controller.</p>
+<div id="notes"></div><div id="work"></div>
+</section>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const detail=(title,body)=>'<details><summary>'+esc(title)+'</summary>'+body+'</details>';
+const pre=s=>'<pre>'+esc(s)+'</pre>';
+const route=[
+ ['Station','Step out of the train and follow the light.','Pass the conductor and the floating trunk. The open arch leads to the city. The train door stays behind as scenery.'],
+ ['Plaza','Meet at the fountain. Follow the koi pennant to the water.','Keep the centre open for a group. Recover here after defeat. Leave the Commission, market and lift for a later visit.'],
+ ['Terminal','Walk from the ticket clock past the forked tail to the glowing door.','Pan to 256 to see the boarding view. The whole ferry spans about 870 px. Keep both fork tips in the full painting and the gold eye visible at boarding. The kiosk is scenery.'],
+ ['Cabin','Watch the city fall away from the deck of a living ferry.','Walk past the tea cart to the telescope while the windows move. After a 3 s countdown and 10 s crossing, tap Up at the left door. Only the opposite shore opens. Waiting is safe.'],
+ ['Landing','Step ashore and take your time. The first fight is still a map away.','Regroup at the pier or board again. Using the full-size ship here brings its nose farther across the picture. Check the crop against the steward and the view of the water.'],
+ ['Reedbank','Practise on three separated Dewclaws. Explore the roots above the grotto.','Three ordinary defeats unlock a first skill. Walk the footbridge or climb to a hidden vein. Record discovery once. The moth is scenery. No harvesting yet.'],
+ ['Orchard','Catch two foragers in one Sweep, or climb above their patrol.','Step back after Sweep. In the flat test, pushing forward cost 10 HP. For a quiet crossing, jump to the first shelf 48 px above the path. Stay high to avoid both. The ladder and little door are scenery.'],
+ ['Sluice','Watch a river ram turn, then leap past it or stand your ground.','Try Heavy Strike or jump from x496 on the outward trip and x784 on return. A clean turn jump preserved 100 HP in the flat simulation. An early jump cost 25. The far arch is a lookout.']
+];
+let active;
+const maps=data.maps;
+const lookup=id=>maps.find(m=>m.id===id);
+const nav=document.querySelector('nav');
+maps.forEach((m,i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<span>0'+(i+1)+' · '+(i<5?'SAFE':'HUNT')+'</span>'+route[i][0];
+ b.onclick=()=>select(i);
+ nav.append(b);
+});
+function draw(){
+ const m=active, x=+$('pan').value, y=m.floor;
+ $('pos').textContent=x+' / '+(m.width-640);
+ const rect=(a,b,w,h,c,r=0)=>'<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>';
+ const label=(a,b,text,color='#cbc5df',anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" font-family="system-ui" font-size="13" fill="'+color+'">'+esc(text)+'</text>';
+ let s='';
+ for(let i=0;i<m.width;i+=80){
+  s+=rect(i,0,1,306,'#2d2b42');
+  if(i>=x && i<x+620)s+=label(i+4,18,i,'#9b95b6','start');
+ }
+ s+=rect(0,y,m.width,306-y,'#3e3954')+rect(0,y,m.width,3,'#ccc7d6');
+ for(const [a,b] of m.safe)s+=rect(a,y+6,b-a,5,'#86ddd4',2);
+ for(const [a,b,h] of m.shelves)s+=rect(a,h,b-a,8,'#ffda90',3);
+ let bodies='';
+ for(const a of m.patrols){
+  const w=a.kind==='tough'?40:20,h=w*.8;
+  s+=rect(a.min,y-h,a.max-a.min,h,'#663b4d');
+  bodies+=rect(a.x-w/2,y-h,w,h,'#ff9789',4);
+ }
+ s+=bodies;
+ const px=m.spawn[0];
+ s+=rect(px-12,y-48,24,48,'#fff8e6',4);
+ for(const a of new Set(m.exits.map(e=>e.x))){
+  s+=rect(a-16,y-56,32,56,'#315680',6)+'<circle cx="'+a+'" cy="'+(y-28)+'" r="7" fill="#8acbff"/>';
+ }
+ let last=-1000,row=0;
+ for(const a of m.landmarks){
+  const w=a.name.length*3.7+6;
+  if(a.x<x || a.x>x+639) continue;
+  const u=Math.min(x+638-w,Math.max(x+w,a.x));
+  row=u-last<130?(row+1)%3:0;last=u;
+  const v=39+row*19;
+  s+='<path d="M'+u+' '+(v+5)+' L'+a.x+' '+(a.y-6)+'" stroke="#afa3c9" stroke-dasharray="3 5" opacity=".52"/>'+label(u,v,a.name);
+ }
+ $('map').setAttribute('viewBox',x+' 0 640 306');
+ $('map').innerHTML=s;
+ const scale=640/m.width;
+ let wide=rect(0,8,640,12,'#45405c');
+ for(const a of m.patrols)wide+=rect(a.min*scale,8,(a.max-a.min)*scale,12,'#ff9789');
+ $('wide').setAttribute('viewBox','0 0 640 28');
+ $('wide').innerHTML=wide+'<rect x="'+(x*scale+1)+'" width="'+(640*scale-2)+'" y="2" height="24" rx="4" fill="#ffda9022" stroke="#ffda90" stroke-width="2"/>';
+}
+$('pan').oninput=draw;
+function select(i){
+ const m=active=maps[i], art=data.art[m.id];
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('painting').src=art.image;
+ $('painting').alt=m.name+' approved concept';
+ $('name').textContent=m.name;
+ $('count').textContent='Stop 0'+(i+1)+' / 08 · '+(i<5?'Safe area':'Hunting ground');
+ $('story').textContent=route[i][1]; $('play').textContent=route[i][2];
+ $('trial').innerHTML='<strong>Look for this in play</strong>'+esc(art.epic_checks[1]);
+ $('measure').textContent=m.width+' px across · 640 × 306 above HUD';
+ $('pan').max=m.width-640;
+ $('pan').value=m.width===1280?320:0;
+ for(const id of ['controls','wide'])$(id).style.display=m.width>640?'':'none';
+ draw();
+ $('ways').replaceChildren();
+ for(const e of m.exits){
+  const b=document.createElement('button');
+  const dest=lookup(e.to);
+  b.textContent=(e.from?'From '+route[maps.indexOf(lookup(e.from))][0]+' → ':'')+dest.name;
+  b.onclick=()=>{select(maps.indexOf(dest));nav.scrollIntoView({block:'start'});};
+  $('ways').append(b);
+ }
+ const rows=['Arrival at x'+m.spawn[0]+' · Floor y'+m.floor,
+  ...m.exits.map(e=>e.via+' at x'+e.x+' → '+route[maps.indexOf(lookup(e.to))][0]+' x'+e.at),
+  ...m.patrols.map(a=>a.name+' at x'+a.x+' · patrol x'+a.min+'–'+a.max)];
+ $('facts').innerHTML=rows.map(s=>'<div>'+esc(s)+'</div>').join('');
+ const cards=art.cards.map(a=>detail(a.title,pre(a.label+'\nWaits for '+(a.blockers.join(', ')||'commission')+'\n\n'+a.body))).join('');
+ const items=art.inventory.map(a=>detail(a.mode.toUpperCase()+' · '+a.name,
+   '<p>'+esc(a.brief)+'</p>'+(a.png?pre([a.png,a.source,a.sha256].filter(Boolean).join('\n')):''))).join('');
+ const geometry=['Clear footing for the player centre, without immunity',
+  m.safe.map(([a,b])=>a+'–'+b).join(' · '),...m.shelves.map(([a,b,y])=>'Top x'+a+'–'+(b-1)+' at y'+y),
+  ...m.landmarks.map(a=>a.name+' ('+a.x+', '+a.y+')'),'Camera stops '+m.cameraStops.join(' / ')];
+ $('scene').innerHTML=detail('Footing and landmarks',pre(geometry.join('\n')))+
+  detail('Art inventory · '+art.inventory.length,items)+
+  detail('Assembly and review'+(art.holds.length?' · on hold':''),art.holds.map(h=>'<p><b>Hold</b> '+esc(h)+'</p>').join('')+
+  art.assembly.concat(art.epic_checks).map(s=>'<p>'+esc(s)+'</p>').join(''))+
+  detail('Studio drafts · '+art.cards.length,cards);
+}
+const titles=['Route choice and production order','Travel, encounters and creature sheets','Dimensions, jumps and ram replay','Engineering and playtest evidence'];
+$('notes').innerHTML=Object.values(data.notes).map((body,i)=>detail(titles[i],'<article>'+body+'</article>')).join('');
+$('work').innerHTML=['gameplay','integration'].map((kind,i)=>{
+ const items=data.work.filter(w=>w.kind===kind);
+ return detail((i?'Future integration · withheld':'Gameplay drafts · pending review')+' · '+items.length,
+  items.map(a=>detail(a.key+' · '+a.title,pre(a.body))).join(''));
+}).join('')+detail('Tracking checklist and outstanding decisions',pre(data.route));
+select(0);
+</script>
+</html>

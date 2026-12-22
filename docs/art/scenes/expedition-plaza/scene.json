@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "Founders’ Plaza · Caelbridge",
+  "target": "founders-plaza-camera-v1",
+  "width": 640, "height": 360,
+  "cameraStops": [0],
+  "layers": [
+    {"id":"Bridge","image":"docs/art/studies/expedition-bridge/bridge.png","x":0,"y":0,"parallax":25},
+    {"id":"Aether koi","image":"docs/art/studies/aether-koi/koi.png","x":262,"y":135,"scale":65,"opacity":78,"parallax":35,"animation":{"tag":"Koi","travelMs":48000}},
+    {"id":"Square","image":"docs/art/studies/expedition-square/square.png","x":0,"y":0},
+    {"id":"Fountain","image":"docs/art/studies/expedition-fountain/fountain.png","x":168,"y":160,"animation":{"tag":"Fountain"}},
+    {"id":"Koi pennant","image":"docs/art/studies/caelbridge-pennant/breeze.png","x":568,"y":160,"animation":{"tag":"Breeze"}},
+    {"id":"NPC florist","image":"docs/art/studies/caelbridge-florist/bouquet.png","x":-11,"y":185,"animation":{"tag":"Bouquet"}},
+    {"id":"NPC fruiterer","image":"docs/art/studies/caelbridge-fruiterer/inspect.png","x":55,"y":185,"animation":{"tag":"Inspect","offsetMs":5500}},
+    {"id":"NPC clerk","image":"docs/art/studies/caelbridge-clerk/signature.png","x":424,"y":181,"animation":{"tag":"Signature"}},
+    {"id":"NPC surveyor","image":"docs/art/studies/caelbridge-surveyor/study.png","x":479,"y":208,"animation":{"tag":"Survey","offsetMs":6600}},
+    {"id":"NPC courier","image":"docs/art/studies/caelbridge-courier/run.png","x":385,"y":208,"animation":{"tag":"Delivery","travelMs":9000}}
+  ]
+}

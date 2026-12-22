@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caelbridge and the first expedition · Camera studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px 12px;max-width:1320px;background:#141325;color:#f6ead1;
+font:16px/1.45 system-ui;text-align:center}
+small{color:#f1bd76;letter-spacing:2px;font-size:12px}
+h1{font:normal clamp(26px,4vw,36px) Georgia,serif;margin:6px 0 16px}
+nav,section{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+button,label{font:inherit;font-size:15px;cursor:pointer;border:1px solid #625477;
+background:#27243e;color:inherit;padding:8px 13px;border-radius:6px}
+button:hover,label:hover{border-color:#f1bd76}
+button[aria-pressed=true]{color:#241b2b;background:#ffcf88;border-color:#ffcf88}
+input{accent-color:#e4a654}
+canvas{display:block;width:min(1280px,100%);height:auto;margin:16px auto;
+box-shadow:0 0 0 1px #b78955;cursor:crosshair;touch-action:manipulation}
+canvas.native{width:min(640px,100%)}
+canvas.overview{width:min(1280px,100%)}
+p{margin:10px auto;max-width:78ch;color:#c2b9d1;font-size:14px}
+#question{font:20px/1.3 Georgia,serif;color:#ffdda0}
+a{color:#eac48e}
+</style>
+<main>
+<small>ART STUDIO &nbsp; / &nbsp; CAMERA STUDIES &nbsp; · &nbsp; 04</small>
+<h1>Caelbridge and the first expedition</h1>
+<nav aria-label="Location"></nav>
+<canvas width="640" height="360" tabindex="0" aria-label="Location study. Use left and right arrows to move the scale traveller."></canvas>
+<section aria-label="Review tools">
+<button id="quay" hidden aria-pressed="false">Full quay</button>
+<button id="previous" hidden aria-pressed="false">Previous artwork</button>
+<button id="detail" hidden aria-pressed="false">Close-up</button>
+<button id="zoom" aria-pressed="false">Native 640 × 360</button>
+<label><input type="checkbox" id="actor"> 48 px traveller</label>
+<label><input type="checkbox" id="arc"> Jump path</label>
+<label><input type="checkbox" id="hud"> Reserve 54 px for HUD</label>
+<button id="reset">Reset position</button>
+<a id="full" download>Save full artwork</a>
+</section>
+<p id="question"></p>
+<p>On the full quay, select a spot and switch to Native to frame it. Select a spot to place the extra traveller's boots. Hold ← or → to run at that height. In close-up, click to look around or use the arrows to follow the traveller.
+Dots trace the feet at full speed on a free jump. The painted figures stay in place. This checks scale and contrast only, without collision or combat.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d')
+function picture(src) {
+  const img = new Image()
+  img.src = src
+  return img
+}
+const idle = picture('@traveller.png@'), run = picture('@motion.png@')
+const previous = {
+  'koi-terminal': [picture('@koi-terminal-v2.png@'), 'koi-terminal-v2.png', 263],
+  'koi-saloon': [picture('@koi-saloon-wide-v1.png@'), 'koi-saloon-wide-v1.png', 278]
+}
+const areas = [
+  ['Central Station','central-station',picture('@targets/central-station-v1.png@'),242,267,
+    'Where would you go after stepping off the train?'],
+  ['Founders’ Plaza','founders-plaza',picture('@targets/founders-plaza-camera-v1.png@'),323,272,
+    'Where would you meet a friend, and how would you reach the upper street?'],
+  ['Koi Ferry Terminal','koi-terminal',picture('@targets/koi-terminal-v3.png@'),493,288,
+    'Does the ferry look big enough for the walkable cabin when you stand at the boarding door?', 'koi-terminal-v3.png'],
+  ['Aboard the Koi','koi-saloon',picture('@targets/koi-saloon-wide-v2.png@'),315,278,
+    'What catches your eye on board, and can you still follow the river outside?', 'koi-saloon-wide-v2.png'],
+  ['Glasswater Landing','glasswater-landing',picture('@targets/glasswater-landing-v2.png@'),380,256,
+    'Arrival reference · Where does the walk into the wetlands begin?', 'glasswater-landing-v2.png'],
+  ['Reedbank Trail','reedbank-trail-atmosphere',picture('@targets/reedbank-trail-atmosphere-v1.png@'),254,268,
+    'First hunt reference · Follow the violet drops from the landing to the floating banks.'],
+  ['Bellfruit Orchard','bellfruit-orchard',picture('@targets/bellfruit-orchard-v1.png@'),128,257,
+    'Can you see a reason to leave the bank and try the high route?'],
+  ['Hollow Sluice','hollow-sluice',picture('@targets/hollow-sluice-v1.png@'),325,262,
+    'Where would you wait, jump and land to get past the ram?']
+]
+let area, image, floor, x, y, facing, worldWidth, detail = false, direction = 0, distance = 0, last = 0, frame = 0
+function viewLeft() {
+  const width = detail ? 320 : canvas.width
+  return Math.min(worldWidth-width,Math.max(0,Math.round(x)-width/2))
+}
+function frameView(overview) {
+  canvas.width = overview ? worldWidth : 640
+  canvas.classList.toggle('overview',overview)
+  $('quay').hidden = worldWidth === 640
+  $('quay').setAttribute('aria-pressed',overview)
+  $('zoom').setAttribute('aria-pressed',!overview && canvas.classList.contains('native'))
+  $('detail').setAttribute('aria-pressed',detail)
+}
+function viewTop() { return Math.min(180,Math.max(0,y-140)) }
+function draw() {
+  ctx.save()
+  if (detail) ctx.scale(2,2)
+  ctx.translate(-viewLeft(),detail ? -viewTop() : 0)
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(image,0,0,worldWidth,360)
+  if ($('arc').checked) {
+    // Movement study at d1f1ca6, using the order in sim.stepPlayer.
+    let rise = 0, speed = 1760
+    for (let tick = 1; tick <= 41; tick++) {
+      rise += speed
+      speed -= 88
+      if (tick%2 === 0 || tick === 41) {
+        const px = Math.round(x+facing*tick*640/256), py = Math.round(y-rise/256)
+        ctx.fillStyle = '#21182f'
+        ctx.fillRect(px-2,py-2,5,5)
+        ctx.fillStyle = tick === 41 ? '#ffae42' : '#fff8dc'
+        ctx.fillRect(px-1,py-1,3,3)
+      }
+    }
+  }
+  if ($('actor').checked) {
+    ctx.save()
+    ctx.translate(Math.round(x),y)
+    ctx.scale(facing,1)
+    ctx.imageSmoothingEnabled = false
+    const cell = direction ? 60 + Math.floor(distance/6)%12 : 0
+    ctx.drawImage(direction ? run : idle,cell*64,0,64,64,-32,-56,64,64)
+    ctx.restore()
+  }
+  ctx.restore()
+  if ($('hud').checked) {
+    ctx.fillStyle = '#211d36'
+    ctx.fillRect(0,306,canvas.width,54)
+    ctx.fillStyle = '#f1bd76'
+    ctx.textAlign = 'center'
+    ctx.font = '12px system-ui'
+    ctx.fillText('HUD trial   ·   54 px',canvas.width/2,337)
+  }
+}
+function stop() {
+  cancelAnimationFrame(frame)
+  direction = distance = last = 0
+  draw()
+}
+function place(px,py) {
+  x = Math.max(16,Math.min(worldWidth-16,px))
+  y = Math.max(56,Math.min(360,py))
+  facing = 1
+  stop()
+}
+function showView(old) {
+  const prior = old && previous[area[1]]
+  $('previous').setAttribute('aria-pressed', old)
+  image = prior ? prior[0] : area[2]
+  worldWidth = Math.max(640, Math.round(image.naturalWidth * 360 / image.naturalHeight))
+  frameView(worldWidth > 640 && !detail && !canvas.classList.contains('native'))
+  floor = prior ? prior[2] : area[4]
+  $('question').textContent = (old ? 'Previous artwork · ' : '') + area[5]
+  $('full').href = image.src
+  $('full').download = prior ? prior[1] : (area[6] || area[1]+'-v1.png')
+  place(x,floor)
+}
+function select(item) {
+  area = item
+  for (const [i,button] of document.querySelectorAll('nav button').entries())
+    button.setAttribute('aria-pressed',areas[i] === area)
+  $('previous').hidden = $('detail').hidden = !previous[area[1]]
+  detail = false
+  x = area[3]
+  showView(false)
+}
+function animate(now) {
+  const delta = last ? Math.min(50,now-last)*0.15 : 0
+  last = now
+  x += direction*delta
+  distance += delta
+  if (x <= 16 || x >= worldWidth-16) {
+    x = Math.max(16,Math.min(worldWidth-16,x))
+    stop()
+    return
+  }
+  draw()
+  frame = requestAnimationFrame(animate)
+}
+async function start() {
+  await Promise.all([idle,run,...Object.values(previous).map(a=>a[0]),...areas.map(a=>a[2])].map(img=>img.decode()))
+  for (const item of areas) {
+    const button = document.createElement('button')
+    button.textContent = item[0]
+    button.onclick = () => select(item)
+    document.querySelector('nav').append(button)
+  }
+  select(areas.find(a=>a[1] === location.hash.slice(1)) || areas[0])
+  $('reset').onclick = () => place(area[3],floor)
+  $('previous').onclick = () => showView(image === area[2])
+  $('quay').onclick = () => {
+    detail = false
+    frameView(canvas.width === 640)
+    draw()
+  }
+  $('detail').onclick = () => {
+    detail = !detail
+    frameView(false)
+    draw()
+  }
+  $('zoom').onclick = () => {
+    canvas.classList.toggle('native', $('zoom').getAttribute('aria-pressed') !== 'true')
+    frameView(false)
+    draw()
+  }
+  $('actor').onchange = () => {
+    if (!$('actor').checked) $('arc').checked = false
+    stop()
+  }
+  $('arc').onchange = () => {
+    if ($('arc').checked) $('actor').checked = true
+    draw()
+  }
+  $('hud').onchange = draw
+  canvas.onclick = e => {
+    const r = canvas.getBoundingClientRect()
+    $('actor').checked = true
+    const px = (e.clientX-r.left)*canvas.width/r.width, py = (e.clientY-r.top)*360/r.height
+    if (detail) {
+      place(Math.round(viewLeft()+px/2), Math.round(viewTop()+py/2))
+    } else {
+      place(Math.round(viewLeft()+px),Math.round(py))
+    }
+  }
+  const keys = {ArrowLeft:-1,ArrowRight:1}
+  window.onkeydown = e => {
+    if (!keys[e.key] || e.altKey || e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    if (e.repeat) return
+    $('actor').checked = true
+    if (canvas.width > 640) frameView(false)
+    if (!direction) frame = requestAnimationFrame(animate)
+    facing = direction = keys[e.key]
+  }
+  window.onkeyup = e => { if (direction === keys[e.key]) stop() }
+  window.onblur = stop
+}
+start().catch(e => { $('question').textContent = 'Could not load the artwork. Rebuild with preview.py.'; console.error(e) })
+</script>
+</html>

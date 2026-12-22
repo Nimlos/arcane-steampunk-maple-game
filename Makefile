@@ -1,11 +1,18 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game motion check gamelint macos
+.PHONY: factory up game caelbridge ferry landing current reedbank orchard sluice motion check gamelint macos
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "usage: make factory up    start the PM session"
 	@echo "       make game          start the game"
+	@echo "       make caelbridge    play the eight-map Caelbridge route"
+	@echo "       make ferry         start at the Koi Ferry Terminal"
+	@echo "       make landing       start at the pier for Under the Rind"
+	@echo "       make current       start at the pier for Against the Flow"
+	@echo "       make reedbank      start at Reedbank Trail with the initial equipment"
+	@echo "       make orchard       start at Bellfruit Orchard with Sweep"
+	@echo "       make sluice        start at Hollow Sluice with Heavy Strike"
 	@echo "       make motion        compare Traveller movement in room 2"
 	@echo "       make check         run the Go tests and gamelint"
 	@echo "       make gamelint      run gamelint alone"
@@ -26,6 +33,27 @@ up:
 
 game:
 	@go run ./cmd/game
+
+caelbridge:
+	@ARCANE_EXPEDITION=caelbridge go run ./cmd/game
+
+ferry:
+	@ARCANE_EXPEDITION=terminal go run ./cmd/game
+
+current:
+	@ARCANE_EXPEDITION=current go run ./cmd/game
+
+landing:
+	@ARCANE_EXPEDITION=landing go run ./cmd/game
+
+reedbank:
+	@ARCANE_EXPEDITION=reedbank go run ./cmd/game
+
+sluice:
+	@ARCANE_EXPEDITION=sluice go run ./cmd/game
+
+orchard:
+	@ARCANE_EXPEDITION=orchard go run ./cmd/game
 
 motion:
 	@ARCANE_MOTION=1 go run ./cmd/game

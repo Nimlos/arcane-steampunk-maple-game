@@ -1,0 +1,141 @@
+{
+  "status": "Proposal for blockout review",
+  "unit": "px",
+  "grid": 16,
+  "viewport": [640, 306],
+  "exitHalfWidth": 16,
+  "maps": [
+    {
+      "id": "station", "name": "Central Station",
+      "width": 640, "floor": 272, "cameraStops": [0], "spawn": [144, 272],
+      "exits": [
+        {"x": 576, "to": "plaza", "at": 96, "via": "Sunlit arch"}
+      ],
+      "landmarks": [
+        {"name": "Train door", "x": 80, "y": 272},
+        {"name": "Conductor", "x": 272, "y": 272},
+        {"name": "Floating trunk", "x": 352, "y": 240},
+        {"name": "Mechanic", "x": 432, "y": 272}
+      ],
+      "shelves": [], "patrols": [], "safe": [[16, 624]]
+    },
+    {
+      "id": "plaza", "name": "Founders’ Plaza",
+      "width": 640, "floor": 272, "cameraStops": [0], "spawn": [96, 272],
+      "exits": [
+        {"x": 48, "to": "station", "at": 528, "via": "Market arcade"},
+        {"x": 592, "to": "terminal", "at": 96, "via": "Arch with koi pennant"}
+      ],
+      "landmarks": [
+        {"name": "Market stairs", "x": 128, "y": 272},
+        {"name": "Fountain", "x": 224, "y": 272},
+        {"name": "Recovery", "x": 320, "y": 272},
+        {"name": "Commission", "x": 448, "y": 272},
+        {"name": "Lift", "x": 528, "y": 272}
+      ],
+      "shelves": [], "patrols": [], "safe": [[16, 624]]
+    },
+    {
+      "id": "terminal", "name": "Koi Ferry Terminal",
+      "width": 960, "floor": 288, "cameraStops": [0, 160, 320], "spawn": [96, 288],
+      "exits": [
+        {"x": 48, "to": "plaza", "at": 544, "via": "Canopy arch"},
+        {"x": 576, "to": "cabin", "at": 96, "via": "Board for Glasswater"}
+      ],
+      "landmarks": [
+        {"name": "Ticket clock", "x": 64, "y": 208},
+        {"name": "Attendant", "x": 672, "y": 288},
+        {"name": "Gold eye", "x": 880, "y": 176}
+      ],
+      "shelves": [], "patrols": [], "safe": [[16, 944]]
+    },
+    {
+      "id": "cabin", "name": "Aboard the Koi",
+      "width": 640, "floor": 272, "cameraStops": [0], "spawn": [96, 272],
+      "exits": [
+        {"x": 48, "to": "landing", "at": 176, "via": "Arrived from city", "from": "terminal"},
+        {"x": 48, "to": "terminal", "at": 528, "via": "Arrived from wetland", "from": "landing"}
+      ],
+      "landmarks": [
+        {"name": "Tea cart", "x": 112, "y": 272},
+        {"name": "Koi chime", "x": 320, "y": 96},
+        {"name": "Bench", "x": 400, "y": 272},
+        {"name": "Mana pipe", "x": 544, "y": 272},
+        {"name": "Telescope", "x": 592, "y": 272}
+      ],
+      "shelves": [], "patrols": [], "safe": [[16, 624]]
+    },
+    {
+      "id": "landing", "name": "Glasswater Landing",
+      "width": 640, "floor": 256, "cameraStops": [0], "spawn": [176, 256],
+      "exits": [
+        {"x": 128, "to": "cabin", "at": 96, "via": "Board for Caelbridge"},
+        {"x": 592, "to": "reedbank", "at": 96, "via": "Reed path"}
+      ],
+      "landmarks": [
+        {"name": "Pier steward", "x": 208, "y": 256},
+        {"name": "Regroup", "x": 336, "y": 256},
+        {"name": "Willow", "x": 544, "y": 256}
+      ],
+      "shelves": [], "patrols": [], "safe": [[16, 624]]
+    },
+    {
+      "id": "reedbank", "name": "Reedbank Trail",
+      "width": 2560, "floor": 272, "cameraStops": [0, 320, 640, 960, 1280, 1600, 1920], "spawn": [96, 272],
+      "exits": [
+        {"x": 48, "to": "landing", "at": 544, "via": "Pier posts"},
+        {"x": 2512, "to": "orchard", "at": 96, "via": "Willow arch"}
+      ],
+      "landmarks": [
+        {"name": "Grotto", "x": 1168, "y": 272},
+        {"name": "Vein candidate", "x": 1216, "y": 128},
+        {"name": "Footbridge", "x": 1392, "y": 272},
+        {"name": "Great willow", "x": 2480, "y": 272}
+      ],
+      "shelves": [[736,864,224],[896,1024,176],[1056,1280,128],[1312,1472,176],[1504,1616,224]],
+      "patrols": [
+        {"name": "Dewclaw", "kind": "ordinary", "x": 320, "min": 250, "max": 390},
+        {"name": "Dewclaw", "kind": "ordinary", "x": 544, "min": 474, "max": 614},
+        {"name": "Dewclaw", "kind": "ordinary", "x": 1776, "min": 1674, "max": 1878}
+      ],
+      "safe": [[16, 208],[416,448],[656,1632],[1920,2544]]
+    },
+    {
+      "id": "orchard", "name": "Bellfruit Orchard",
+      "width": 1280, "floor": 256, "cameraStops": [0, 320, 640], "spawn": [96, 256],
+      "exits": [
+        {"x": 48, "to": "reedbank", "at": 2464, "via": "Orchard wall"},
+        {"x": 1232, "to": "sluice", "at": 96, "via": "Path beside roots"}
+      ],
+      "landmarks": [
+        {"name": "Bitten core", "x": 518, "y": 256},
+        {"name": "Fruit tree", "x": 736, "y": 128},
+        {"name": "Picking ladder", "x": 816, "y": 160},
+        {"name": "Root door", "x": 1168, "y": 256}
+      ],
+      "shelves": [[224,352,208],[384,512,160],[544,736,128],[768,896,160],[928,1056,208]],
+      "patrols": [
+        {"name": "Dormouse", "kind": "ordinary", "x": 480, "min": 362, "max": 758},
+        {"name": "Dormouse", "kind": "ordinary", "x": 640, "min": 362, "max": 758}
+      ],
+      "safe": [[16,320],[800,1264]]
+    },
+    {
+      "id": "sluice", "name": "Hollow Sluice",
+      "width": 1280, "floor": 256, "cameraStops": [0, 320, 640], "spawn": [96, 256],
+      "exits": [
+        {"x": 48, "to": "orchard", "at": 1184, "via": "Broken aqueduct"}
+      ],
+      "landmarks": [
+        {"name": "Watch ledge", "x": 464, "y": 160},
+        {"name": "Broken iris", "x": 688, "y": 144},
+        {"name": "Lookout arch", "x": 1200, "y": 256}
+      ],
+      "shelves": [[256,352,208],[384,480,160]],
+      "patrols": [
+        {"name": "River ram", "kind": "tough", "x": 640, "min": 548, "max": 732}
+      ],
+      "safe": [[16,496],[784,1264]]
+    }
+  ]
+}

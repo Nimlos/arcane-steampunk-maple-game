@@ -283,6 +283,21 @@ func (a *Anim) ground(moved int) {
 	a.phase %= a.cycle(gait)
 }
 
+// StrideHalf reports Spring's leading foot (0 or 1), or -1 outside a
+// ground stride. The drawn sample includes pixel rounding and turns.
+func (a *Anim) StrideHalf() int {
+	if a.react != ReactNone {
+		return -1
+	}
+	switch a.state {
+	case Walk:
+		return a.drawing.stride / (walkStridePx / 2)
+	case Run:
+		return a.drawing.stride / (runStridePx / 2)
+	}
+	return -1
+}
+
 func (a *Anim) strideUnits(s State) int64 {
 	if s == Run {
 		return runStridePx * sim.Unit

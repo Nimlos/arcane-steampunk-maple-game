@@ -56,9 +56,9 @@ func NewRouter(m *Menu) *Router { return &Router{Gate: NewGate(m), profile: sett
 // Holding reports whether a reconnect hold is in force.
 func (r *Router) Holding() bool { return r.hold }
 
-// neutral reports that nothing is pressed or tilted. The pointer is ignored:
+// Neutral reports that nothing is pressed or tilted. The pointer is ignored:
 // a mouse hover is not a held button.
-func neutral(c sim.Command, b Buttons) bool {
+func Neutral(c sim.Command, b Buttons) bool {
 	s := b.SettingsInput
 	tilt := func(v float64) bool { return v >= settings.StickThreshold || v <= -settings.StickThreshold }
 	return c == sim.Command{} && s.Held == 0 && !tilt(s.StickX) && !tilt(s.StickY) &&
@@ -84,7 +84,7 @@ func (r *Router) Route(c sim.Command, b Buttons, connected bool) (sim.Command, b
 		return sim.Command{}, false
 	}
 	if r.hold {
-		if !neutral(c, b) {
+		if !Neutral(c, b) {
 			if r.Menu.SettingsActive() {
 				r.Menu.Step(Buttons{SettingsInput: settings.Input{Disconnected: true}})
 			}
@@ -127,6 +127,24 @@ func (r *Router) Owner() Owner {
 		o.Kind = OwnerModal
 		o.Return = returnName(m.Modal.Return)
 		o.Prompts = []settings.Prompt{pr(0, g(settings.B), OptionClose, true), pr(1, g(settings.A), "Choose", true)}
+	case m.liveJournal && m.CharacterActive():
+		o.Kind = OwnerTab
+		o.Prompts = []settings.Prompt{
+			pr(0, g(settings.A), "Journal", true),
+			pr(1, g(settings.X), "Map", true),
+			pr(2, g(settings.L)+"/"+g(settings.R), "Tabs", true),
+			pr(3, toggle, "Close", true),
+		}
+	case m.ReferenceActive():
+		o.Kind = OwnerTab
+		o.Prompts = []settings.Prompt{
+			pr(0, g(settings.B), "Character", true),
+			pr(1, g(settings.L)+"/"+g(settings.R), "Tabs", true),
+			pr(2, toggle, "Close", true),
+		}
+		if m.Tab == 7 {
+			o.Prompts = append(o.Prompts, pr(3, g(settings.A), "Tracker", true), pr(4, g(settings.X), "Map motion", true))
+		}
 	case m.skillsScreen():
 		o.Kind = OwnerTab
 		o.Prompts = []settings.Prompt{
@@ -152,6 +170,15 @@ func (r *Router) Owner() Owner {
 			pr(0, g(settings.B), back, true),
 			pr(1, g(settings.A), a, on),
 			pr(2, zlGlyph(r.profile)+"/"+g(settings.ZR), "Category", true),
+		}
+	case m.MapActive():
+		o.Kind = OwnerTab
+		o.Prompts = []settings.Prompt{
+			pr(0, "← →", "Browse", true),
+			pr(1, g(settings.A), "Find me", true),
+			pr(2, g(settings.B), "Character", true),
+			pr(3, g(settings.L)+"/"+g(settings.R), "Tabs", true),
+			pr(4, toggle, "Close", true),
 		}
 	case m.gridTab():
 		o.Kind = OwnerTab

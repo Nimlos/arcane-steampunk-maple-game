@@ -5,6 +5,7 @@ import (
 
 	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/quest"
 )
 
 // UseCharacterScreen replaces the Character tab's lists with the Character 03
@@ -34,6 +35,23 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 	held := func(x settings.Buttons) bool {
 		return b.SettingsInput.Held&x != 0 && prev.SettingsInput.Held&x == 0
 	}
+	if m.liveJournal {
+		// The expedition profile is read-only. Keep review fixture inputs and
+		// attribute editing inside the standalone Character study.
+		switch {
+		case now(b.Toggle, prev.Toggle), now(b.Cancel, prev.Cancel):
+			m.Open, m.direct, m.held = false, false, 0
+		case now(b.PrevTab, prev.PrevTab):
+			m.switchTab(-1)
+		case now(b.NextTab, prev.NextTab):
+			m.switchTab(1)
+		case now(b.Confirm, prev.Confirm):
+			m.profileJournal()
+		case held(settings.X):
+			m.switchTab(4)
+		}
+		return
+	}
 	in := charscreen.Input{
 		Up: now(b.Up, prev.Up), Down: now(b.Down, prev.Down),
 		Left: now(b.Left, prev.Left), Right: now(b.Right, prev.Right),
@@ -61,4 +79,21 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 	case charscreen.NextTab:
 		m.switchTab(1)
 	}
+}
+
+// profileJournal jumps to the first relevant category. A normal shoulder
+// tab change keeps the player's previous Journal selection instead.
+func (m *Menu) profileJournal() {
+	m.switchTab(3)
+	m.category[m.Tab] = int(quest.Available)
+	for _, st := range []quest.Status{quest.Active, quest.Available, quest.Completed} {
+		if len(m.Tabs[m.Tab].Categories[st].Items) > 0 {
+			m.category[m.Tab] = int(st)
+			if st == quest.Completed {
+				m.place().Selected = len(m.Current().Items) - 1
+			}
+			break
+		}
+	}
+	m.journalScroll()
 }

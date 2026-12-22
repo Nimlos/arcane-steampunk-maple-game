@@ -14,6 +14,11 @@ observations by view. Give placement corrections by layer ID and position.
 Return missing art, redrawing or unresolved direction to the owner. Never
 grant owner approval.
 
+For human NPCs, check placement against **Human NPCs** in
+`docs/art/style-guide.md`. Inspect feet, seats, counter edges and hands on
+shared objects in the captured views. Identify any checks that still need
+the playable Traveller or a conversation in the game.
+
 For a single still, inspect it directly at 1×. For sequences your role's
 packet workers inspect every raw and applicable HUD cell independently
 at 1× before this final assessment. Read inspection.md, check the handoff,

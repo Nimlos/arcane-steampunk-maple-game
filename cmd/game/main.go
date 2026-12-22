@@ -1,6 +1,10 @@
 // Command game runs the game. It turns the keyboard and gamepad into one
 // simulation command per tick and draws the simulation's state.
 //
+// ARCANE_EXPEDITION=caelbridge starts the eight-map trip. Set it to
+// terminal for the ferry, landing for the orchard job, current for the last
+// contract, or reedbank, orchard or sluice for hunting practice.
+// Tap Up at a marked door to transfer. In the default playtest,
 // 1, 2 and 3 select expedition, platform practice and the small-monster arena.
 // LB and RB cycle rooms. Restart affects only the current room. The arena
 // starts at level 1 with a point ready to spend.
@@ -72,6 +76,7 @@ import (
 
 	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/combathud"
+	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/menu"
@@ -180,6 +185,10 @@ const debugRemoveKey = ebiten.KeyK
 
 type game struct {
 	session    *playtest.Session
+	route      *expedition.Session
+	helpHeld   bool
+	journey    *expeditionArt
+	sound      *stationSound
 	gate       *menu.Router
 	pads       menu.PadWatch
 	gamepadIDs []ebiten.GamepadID
@@ -222,7 +231,18 @@ func chordInto(c *sim.Command, o chord.Out) {
 	c.Face = sim.Face(o.Chord)
 }
 
+// Set only in the standalone browser playtest.
+var expeditionHelpOpen func() bool
+
 func (g *game) Update() error {
+	if g.sound != nil {
+		defer g.updateStationAudio(g.journey.areas["station"].tick)
+	}
+	if g.route != nil && expeditionHelpOpen != nil && expeditionHelpOpen() {
+		// Hold input until neutral on return, including a held gamepad.
+		g.helpHeld = true
+		return nil
+	}
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
 	// Room shortcuts are edge-triggered. Consume the entire menu tick,
 	// including opening and closing, before checking for room switches.
@@ -239,13 +259,22 @@ func (g *game) Update() error {
 		buttons.SettingsInput.Disconnected = len(g.gamepadIDs) < g.settingsUI.pads
 	}
 	g.settingsUI.pads = len(g.gamepadIDs)
+	if g.helpHeld {
+		if !menu.Neutral(cmd, buttons) {
+			return nil
+		}
+		g.helpHeld = false
+	}
 	connected := g.pads.Update(len(g.gamepadIDs), len(inpututil.AppendPressedKeys(nil)) > 0)
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
-	g.look.selfEffects = g.gate.Menu.SelfEffects()
-	var hudIn combathud.Input
-	if g.combat.open || inpututil.IsKeyJustPressed(hudStudyKey) {
-		hudIn = g.combat.input(buttons, g.gamepadIDs)
+	if g.route != nil && g.gate.Menu.Open {
+		// A quest can be abandoned in the Journal. Re-evaluate the speaker
+		// on the next talk press instead of resuming a stale offer.
+		g.route.Dialogue = nil
+	}
+	if g.look != nil {
+		g.look.selfEffects = g.gate.Menu.SelfEffects()
 	}
 	if g.gate.Menu.SettingsActive() {
 		if !wasSettings {
@@ -254,9 +283,28 @@ func (g *game) Update() error {
 		}
 		return g.settingsUI.update(g.gate.Menu.Settings)
 	}
+	// The expedition has its own HUD and skips the playtest's study shortcuts.
+	if g.route != nil {
+		if !play {
+			return nil
+		}
+		if inpututil.IsKeyJustPressed(viewKey) {
+			g.journey.boxes = !g.journey.boxes
+		}
+		g.journey.step(g.route, c, g.look)
+		if g.gate.Menu.Quests != g.route.Quests {
+			// Restart creates a new run, including a new quest journal.
+			g.gate.Menu.UseLiveJournal(g.route.Quests)
+		}
+		return nil
+	}
 	if g.gate.Menu.TakeHUDRequest() {
 		g.combat.view(g.gate.Menu, g.combat.input(buttons, g.gamepadIDs))
 		return nil
+	}
+	var hudIn combathud.Input
+	if g.combat.open || inpututil.IsKeyJustPressed(hudStudyKey) {
+		hudIn = g.combat.input(buttons, g.gamepadIDs)
 	}
 	if !play {
 		g.combat.update(g.gate.Menu, hudIn, false)
@@ -306,6 +354,7 @@ func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
 	// A press shorter than a tick shows only as just pressed.
 	key := func(k ebiten.Key) bool { return ebiten.IsKeyPressed(k) || inpututil.IsKeyJustPressed(k) }
 	c := sim.Command{
+		Up:            key(ebiten.KeyArrowUp),
 		Jump:          key(ebiten.KeySpace),
 		Attack:        key(attackKey),
 		Skill:         key(skillKey),
@@ -328,6 +377,7 @@ func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
 		raw.Face[chord.Right] = raw.Face[chord.Right] || button(cancelButton)
 		raw.ZL = raw.ZL || button(chordZLButton)
 		raw.ZR = raw.ZR || button(chordZRButton)
+		c.Up = c.Up || button(ebiten.StandardGamepadButtonLeftTop) || ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical) <= -stickDeadZone
 		c.Menu = c.Menu || button(menuButton)
 		c.Confirm = c.Confirm || button(confirmButton)
 		c.Restart = c.Restart || button(restartButton)
@@ -357,12 +407,29 @@ func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.helpHeld && !expeditionHelpOpen() {
+		defer func() {
+			fillRect(screen, image.Rect(140, 145, 500, 177), panelColor)
+			blockout{dst: screen}.label(320, 161, 15, ivory, "Release all controls to resume")
+		}()
+	}
 	if g.gate.Menu.SettingsActive() {
 		g.settingsUI.draw(screen)
 		return
 	}
 	if g.gate.Menu.Open {
+		if g.drawExpeditionProfile(screen) || g.drawExpeditionMap(screen) || g.drawExpeditionReference(screen) {
+			return
+		}
 		drawMenu(screen, g.gate.Menu)
+		return
+	}
+	if g.route != nil {
+		g.drawExpedition(screen)
+		if g.gate.Holding() {
+			fillRect(screen, image.Rect(140, 145, 500, 174), panelColor)
+			ebitenutil.DebugPrintAt(screen, "Reconnect controller and release all buttons", 154, 151)
+		}
 		return
 	}
 	if g.combat.open {
@@ -754,11 +821,6 @@ func main() {
 		log.Fatal(err)
 	}
 
-	m, err := loadMap(os.Getenv(mapEnv))
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	ebiten.SetTPS(sim.TicksPerSecond)
 	ebiten.SetWindowTitle("Arcane Steampunk")
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
@@ -769,22 +831,58 @@ func main() {
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
 	mm.UseJournalScreen()
-	mm.BeginExpedition()
-	g := &game{session: playtest.New(t, m), gate: menu.NewRouter(mm), pad: newPadInput()}
-	mm.UseExpedition(g.session.Live)
-	if g.look, err = newTraveller(g.session); err != nil {
-		log.Fatal(err)
-	}
-	if os.Getenv(travellerEnv) == "1" {
-		g.look.mode = lookTraveller
-	}
-	if os.Getenv("ARCANE_MOTION") == "1" {
-		g.session.Current = playtest.Platform
-		g.look.comparing = true
-		g.look.mode = lookTraveller
+	g := &game{gate: menu.NewRouter(mm), pad: newPadInput()}
+	release := len(os.Args) == 3 && os.Args[1] == "--release-screenshots"
+	route := os.Getenv("ARCANE_EXPEDITION")
+	start := map[string]func(tuning.Tuning) (*expedition.Session, error){
+		"caelbridge": expedition.New,
+		"terminal":   expedition.NewTerminal,
+		"landing":    expedition.NewLanding,
+		"current":    expedition.NewCurrent,
+		"reedbank":   expedition.NewReedbank,
+		"orchard":    expedition.NewOrchard,
+		"sluice":     expedition.NewSluice,
+	}[route]
+	if !release && start != nil {
+		g.route, err = start(t)
+		if err != nil {
+			log.Fatal(err)
+		}
+		mm.UseLiveJournal(g.route.Quests)
+		g.look, err = loadTraveller()
+		if err != nil {
+			log.Fatal(err)
+		}
+		g.journey, err = newExpeditionArt(g.route, g.look)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if os.Getenv("ARCANE_NO_AUDIO") != "1" {
+			g.sound = newStationSound()
+		}
+		ebiten.SetWindowTitle("Arcane Steampunk · Caelbridge")
+	} else {
+		m, err := loadMap(os.Getenv(mapEnv))
+		if err != nil {
+			log.Fatal(err)
+		}
+		mm.BeginExpedition()
+		g.session = playtest.New(t, m)
+		mm.UseExpedition(g.session.Live)
+		if g.look, err = newTraveller(g.session); err != nil {
+			log.Fatal(err)
+		}
+		if os.Getenv(travellerEnv) == "1" {
+			g.look.mode = lookTraveller
+		}
+		if os.Getenv("ARCANE_MOTION") == "1" {
+			g.session.Current = playtest.Platform
+			g.look.comparing = true
+			g.look.mode = lookTraveller
+		}
 	}
 	var app ebiten.Game = g
-	if len(os.Args) == 3 && os.Args[1] == "--release-screenshots" {
+	if release {
 		ebiten.SetRunnableOnUnfocused(true)
 		app = &captureGame{game: g, dir: os.Args[2]}
 	}

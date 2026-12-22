@@ -31,6 +31,11 @@ opacity. Pick values for the actual scene. Check the floor against a 48 px
 traveller, keep landings legible, and inspect both sides of any camera pan.
 A layout preview cannot establish collision or reachability.
 
+For human NPCs, apply the [in-scene checks](../../../docs/art/style-guide.md#human-npcs).
+Use the approved layers at their intended scale. Check the Traveller beside
+each NPC, hands against shared props, and support at seats and counters.
+Return drawing corrections to the assigned artist.
+
 From the worktree root, substitute the desired scene path below.
 
 ```sh

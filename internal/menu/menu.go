@@ -87,6 +87,8 @@ type Modal struct {
 	// Kind is which dialog this is, and Lines the text under its options.
 	Kind  ModalKind
 	Lines []string
+	// questID ties a Journal 03 dialog to its original quest across list updates.
+	questID string
 	// Skill is the skill a Skills dialog acts on, and Pick the slot being
 	// moved in the bindings dialog, or -1.
 	Skill string
@@ -120,7 +122,10 @@ type Menu struct {
 	Char    *charscreen.State
 	profile *settings.Profile
 	// Quests is the Journal tab's quest state.
-	Quests *quest.Journal
+	Quests                              *quest.Journal
+	liveJournal                         bool
+	atlas                               AtlasState
+	hideTracker, stillMap, stationSound bool
 	// Bag is the Inventory tab's stacks, and Compare the ring compared: 0
 	// for Ring 1 and 1 for Ring 2.
 	Bag     *inventory.Bag
@@ -217,7 +222,9 @@ func (m *Menu) Step(b Buttons) {
 		m.syncJournal()
 	}
 	// Deferred first, so it runs after Settings has taken over.
-	defer m.stepPreview()
+	if !m.liveJournal {
+		defer m.stepPreview()
+	}
 	if m.SettingsActive() {
 		m.stepSettings(b)
 		return
@@ -245,6 +252,7 @@ func (m *Menu) Step(b Buttons) {
 
 	if pressed(b.Toggle, prev.Toggle) {
 		m.Open = !m.Open
+		m.atlas = AtlasState{}
 		m.direct = false
 		m.Modal = nil
 		m.held = 0
@@ -255,6 +263,15 @@ func (m *Menu) Step(b Buttons) {
 		return
 	}
 	if !m.Open {
+		return
+	}
+
+	if m.ReferenceActive() {
+		m.stepReference(b, prev)
+		return
+	}
+	if m.MapActive() {
+		m.stepAtlas(b, prev)
 		return
 	}
 
@@ -340,6 +357,7 @@ func (m *Menu) switchTab(dir int) {
 	n := len(m.Tabs)
 	m.Tab = (m.Tab + dir + n) % n
 	m.refreshLoadout()
+	m.atlas = AtlasState{}
 	m.Focus = Categories
 	if m.gridTab() || m.skillsScreen() || m.journalScreen() {
 		m.Focus = List

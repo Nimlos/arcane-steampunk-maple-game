@@ -31,42 +31,5 @@ func (g *Gate) Route(c sim.Command, b Buttons) (sim.Command, bool) {
 		}
 		return sim.Command{}, false
 	}
-	return g.filter(c), true
-}
-
-// filter hides each button of c that was down when the menu closed, until it
-// goes up.
-func (g *Gate) filter(c sim.Command) sim.Command {
-	h := &g.hidden
-	hide := func(now *bool, hidden *bool) {
-		if !*now {
-			*hidden = false
-		}
-		if *hidden {
-			*now = false
-		}
-	}
-	hide(&c.Jump, &h.Jump)
-	hide(&c.Attack, &h.Attack)
-	hide(&c.Skill, &h.Skill)
-	hide(&c.Menu, &h.Menu)
-	hide(&c.Confirm, &h.Confirm)
-	hide(&c.Cancel, &h.Cancel)
-	hide(&c.RemoveNearest, &h.RemoveNearest)
-	hide(&c.Restart, &h.Restart)
-	hide(&c.ZL, &h.ZL)
-	hide(&c.ZR, &h.ZR)
-	if c.Face != h.Face {
-		h.Face = sim.FaceNone
-	}
-	if h.Face != sim.FaceNone {
-		c.Face = sim.FaceNone
-	}
-	if c.Move == 0 {
-		h.Move = 0
-	}
-	if h.Move != 0 {
-		c.Move = 0
-	}
-	return c
+	return g.hidden.FilterHeld(c), true
 }

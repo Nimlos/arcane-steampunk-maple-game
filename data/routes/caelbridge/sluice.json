@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "sluice", "name": "Hollow Sluice",
+  "width": 1280, "floor": 256, "cameraStops": [0, 320, 640], "spawn": [96, 256],
+  "exits": [
+    {"x": 48, "to": "orchard", "at": 1184, "via": "Broken aqueduct"}
+  ],
+  "landmarks": [
+    {"name": "Watch ledge", "x": 464, "y": 160},
+    {"name": "Broken iris", "x": 688, "y": 144},
+    {"name": "Lookout arch", "x": 1200, "y": 256}
+  ],
+  "shelves": [[256,352,208],[384,480,160]],
+  "patrols": [
+    {"name": "River ram", "kind": "tough", "x": 640, "min": 548, "max": 732}
+  ],
+  "safe": [[16,496],[784,1264]]
+}

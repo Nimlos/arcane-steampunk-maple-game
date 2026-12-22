@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "Central Station · Caelbridge",
+  "target": "central-station-v1",
+  "width": 640, "height": 360,
+  "cameraStops": [0],
+  "layers": [
+    {"id":"Evening","image":"docs/art/studies/expedition-evening/evening.png","x":0,"y":0,"parallax":0},
+    {"id":"Swifts","image":"docs/art/studies/caelbridge-swifts/swifts.png","x":112,"y":120,"parallax":20,"animation":{"tag":"Swifts","travelMs":12000}},
+    {"id":"Aether koi","image":"docs/art/studies/aether-koi/koi.png","x":184,"y":78,"scale":65,"opacity":78,"parallax":35,"animation":{"tag":"Koi","travelMs":48000}},
+    {"id":"Concourse","image":"docs/art/studies/expedition-concourse/concourse.png","x":0,"y":0},
+    {"id":"Carriage steam","image":"docs/art/studies/caelbridge-vapour/vapour.png","x":69,"y":160,"animation":{"tag":"Vapour"}},
+    {"id":"Carriage","image":"docs/art/studies/aether-train/carriage.png","x":-48,"y":124},
+    {"id":"Floating trunk","image":"docs/art/studies/motion-20/trunk.png","x":320,"y":216,"animation":{"tag":"Trunk"}},
+    {"id":"Lift valve","image":"docs/art/studies/caelbridge-valve/valve.png","x":424,"y":160,"animation":{"tag":"Valve"}},
+    {"id":"NPC conductor","image":"docs/art/studies/caelbridge-conductor/duty.png","x":248,"y":208,"animation":{"tag":"Ledger"}},
+    {"id":"NPC mechanic","image":"docs/art/studies/caelbridge-mechanic/crank.png","x":408,"y":208,"animation":{"tag":"Crank"}}
+  ]
+}

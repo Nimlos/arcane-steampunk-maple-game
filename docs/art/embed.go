@@ -1,10 +1,10 @@
-// Package art embeds the Meridian Gateway and Traveller movement studies and
-// the Glasswater expedition backdrop, so they run without reading the checkout.
+// Package art embeds the Meridian Gateway, Glasswater and Caelbridge scenes
+// and movement studies so they run without reading the checkout.
 package art
 
 import "embed"
 
-// FS holds the scene definition, layers, reference and movement strip,
+// FS holds scene definitions, layers, references and movement sheets
 // under their repository paths relative to docs/art.
 //
 //go:embed scenes/meridian-gateway/scene.json scenes/meridian-gateway/sunset.png
@@ -24,4 +24,27 @@ import "embed"
 //go:embed studies/glasswater-aether-tank/aether-tank.png
 //go:embed motion/play/air.png motion/play/combat.png motion/play/combat-layers.png motion/play/stride.png motion/play/walk.png
 //go:embed motion/play/ordinary.png motion/play/tough.png
+//go:embed scenes/expedition-orchard/scene.json
+//go:embed studies/motion-20/water-surface.png studies/motion-20/violet-current.png studies/motion-20/bank-vegetation-cluster.png
+//go:embed studies/expedition-bellfruit/bellfruit.png studies/expedition-orchard-bank/orchard-bank.png studies/expedition-orchard-islets/islets.png
+//go:embed studies/bellfruit-dormouse/dormouse.png studies/bellfruit-dormouse/bellfruit.png studies/sluice-river-ram/ram.png
+//go:embed studies/expedition-orchard-air/petals.png studies/expedition-orchard-air/sun.png
+//go:embed scenes/expedition-sluice/scene.json
+//go:embed studies/map-01-region/region.png studies/map-01-markers/markers.png
+//go:embed studies/expedition-sluice-distance/aqueduct.png studies/expedition-iris/iris.png
+//go:embed studies/expedition-causeway/causeway.png studies/expedition-falls/falls.png
+//go:embed studies/expedition-feeder/feeder.png
+//go:embed studies/caelbridge-*/*.png
+//go:embed studies/expedition-sluice-distance/willow.png
+//go:embed scenes/expedition-terminal/scene.json scenes/expedition-cabin/scene.json scenes/expedition-landing/scene.json
+//go:embed studies/expedition-crossing/crossing.png studies/expedition-ferry/ferry.png
+//go:embed studies/expedition-quay/quay.png
+//go:embed studies/expedition-saloon/saloon.png studies/expedition-saloon/door.png studies/expedition-saloon/passengers.png
+//go:embed studies/expedition-pier/pier.png studies/expedition-pier/current.png
+//go:embed scenes/expedition-station/scene.json scenes/expedition-plaza/scene.json
+//go:embed studies/expedition-evening/evening.png studies/expedition-concourse/concourse.png
+//go:embed studies/expedition-bridge/bridge.png studies/expedition-square/square.png studies/expedition-fountain/fountain.png
+//go:embed scenes/expedition-reedbank/scene.json
+//go:embed studies/expedition-catkins/catkins.png studies/expedition-grotto/grotto.png studies/expedition-trail/trail.png
+//go:embed studies/expedition-shallows/shallows.png studies/expedition-shallows/runoff.png
 var FS embed.FS

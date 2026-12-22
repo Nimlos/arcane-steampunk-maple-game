@@ -26,6 +26,13 @@ shared Lua modules where they fit. Leave the library unchanged in artist jobs.
 Compare the golden references and actual PNGs at 1×. Address carried findings
 and owner feedback. Keep the report concise and cite files instead of repeating notes.
 
+For a human NPC, apply **Human NPCs** in `docs/art/style-guide.md`.
+This session owns just that character. Inspect the first 64 × 64 cel of
+`docs/art/studies/first-crossing-motion/traveller.png` and the approved
+`docs/art/studies/caelbridge-conductor/conductor.png` before drawing.
+Compare all three at 1× on a common floor. Report the pose, anchors and
+prop contacts you checked. Leave assembled scene checks to the compositor.
+
 For animation read assets/arcane/animation.md. Establish the anchor, key poses
 and timing before detailing. For tagged studies use <art> motion on each changed
 clip at 1× and inspect tricky crossings enlarged. Check the loop or transition,

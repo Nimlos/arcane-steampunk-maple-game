@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "Koi Ferry Terminal · Caelbridge",
+  "target": "koi-terminal-v3",
+  "width": 640, "height": 360,
+  "cameraStops": [0, 160, 256, 320],
+  "layers": [
+    {"id":"City viaduct","image":"docs/art/studies/expedition-crossing/crossing.png","x":0,"y":-54,"parallax":25},
+    {"id":"Lake ripples","image":"docs/art/studies/caelbridge-ripples/ripples.png","x":0,"y":158,"parallax":25,"animation":{"tag":"Ripples"}},
+    {"id":"Forked tail","image":"docs/art/studies/caelbridge-tail/tail.png","x":64,"y":88,"animation":{"tag":"Fork"}},
+    {"id":"Passenger koi","image":"docs/art/studies/caelbridge-hull/hull.png","x":0,"y":0},
+    {"id":"Gold aperture","image":"docs/art/studies/caelbridge-aperture/iris.png","x":856,"y":152,"animation":{"tag":"Aperture"}},
+    {"id":"Cabin view tea","image":"docs/art/studies/caelbridge-tea/serving.png","x":434,"y":197,"scale":40,"opacity":88,"animation":{"tag":"Serving"}},
+    {"id":"Cabin view buyer","image":"docs/art/studies/caelbridge-buyer/thanks.png","x":449,"y":197,"scale":40,"opacity":88,"animation":{"tag":"Thanks"}},
+    {"id":"Cabin view reader","image":"docs/art/studies/caelbridge-reader/leaf.png","x":647,"y":197,"scale":40,"opacity":88,"animation":{"tag":"Leaf"}},
+    {"id":"Cabin view student","image":"docs/art/studies/caelbridge-student/lesson.png","x":663,"y":197,"scale":40,"opacity":88,"animation":{"tag":"Lesson"}},
+    {"id":"Cabin view purser","image":"docs/art/studies/caelbridge-purser/watch.png","x":705,"y":196,"scale":40,"opacity":88,"animation":{"tag":"Watch"}},
+    {"id":"Cabin view observer","image":"docs/art/studies/caelbridge-observer/focus.png","x":767,"y":193,"scale":40,"opacity":88,"animation":{"tag":"Focus"}},
+    {"id":"Ticket kiosk and quay","image":"docs/art/studies/expedition-quay/quay.png","x":0,"y":0},
+    {"id":"NPC cashier","image":"docs/art/studies/caelbridge-cashier/ticket.png","x":-2,"y":197,"animation":{"tag":"Ticket"}},
+    {"id":"NPC singer","image":"docs/art/studies/caelbridge-singer/pass.png","x":187,"y":224,"animation":{"tag":"Pass"}},
+    {"id":"NPC porter","image":"docs/art/studies/caelbridge-porter/pack.png","x":228,"y":224,"animation":{"tag":"Pack"}},
+    {"id":"NPC usher","image":"docs/art/studies/caelbridge-usher/welcome.png","x":648,"y":224,"animation":{"tag":"Welcome"}}
+  ]
+}

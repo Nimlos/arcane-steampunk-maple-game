@@ -59,6 +59,26 @@ type traveller struct {
 }
 
 func newTraveller(s *playtest.Session) (*traveller, error) {
+	t, err := loadTraveller()
+	if err != nil {
+		return nil, err
+	}
+	if t.scene, err = newSceneView(); err != nil {
+		return nil, err
+	}
+	cur := s.Current
+	for r := range playtest.Count {
+		s.Current = r
+		t.anims[r] = travellerview.New(t.atlas, s.World())
+		t.herds[r] = creatureview.New(s.World())
+	}
+	s.Current = cur
+	return t, nil
+}
+
+// loadTraveller uploads actor textures shared by the playtest and Caelbridge.
+// Each route loads its own scenery and starts its own animation clocks.
+func loadTraveller() (*traveller, error) {
 	atlas, img, err := travellerframes.Load()
 	if err != nil {
 		return nil, err
@@ -104,16 +124,6 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 		}
 		t.sheets[kind] = ebiten.NewImageFromImage(sh)
 	}
-	if t.scene, err = newSceneView(); err != nil {
-		return nil, err
-	}
-	cur := s.Current
-	for r := range playtest.Count {
-		s.Current = r
-		t.anims[r] = travellerview.New(atlas, s.World())
-		t.herds[r] = creatureview.New(s.World())
-	}
-	s.Current = cur
 	return t, nil
 }
 
@@ -142,14 +152,15 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 	}
 }
 
-// draw draws the traveller's current frame with its planted sole at the
-// player's feet, mirrored around that anchor when facing left. It reads the
-// animation and changes nothing. The traveller is drawn fully opaque, also
-// while contact protection runs. A flash is drawn for each hit the simulation
-// confirmed, its spark on the monster's center, on top of the traveller.
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
-	a := t.anims[room]
-	body := a.Body(t.movement(room))
+	t.drawAnim(dst, t.anims[room], feet, cam, t.movement(room))
+}
+
+// drawAnim mirrors every body layer around the same foot anchor. The
+// traveller stays opaque during contact protection. Effects and confirmed
+// hit flashes draw once, over the complete pose.
+func (t *traveller) drawAnim(dst *ebiten.Image, a *travellerview.Anim, feet, cam image.Point, movement travellerview.Study) {
+	body := a.Body(movement)
 	sheet := t.sheet
 	if body.Sheet != "" {
 		sheet = t.revisions[body.Sheet]

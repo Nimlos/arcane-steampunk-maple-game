@@ -138,6 +138,15 @@ func applyPad(s licpad.Sample, c *sim.Command, b *menu.Buttons, raw *chord.Raw, 
 		b.Down = b.Down || y <= -stickDeadZone
 	}
 	held := func(mask uint32) bool { return s.Buttons&mask != 0 }
+	c.Up = c.Up || held(licpad.ButtonUp) || y >= stickDeadZone
+	c.Menu = c.Menu || held(licpad.ButtonPlus)
+	c.Restart = c.Restart || held(licpad.ButtonPlus)
+	if c.Move == 0 && held(licpad.ButtonWest) != held(licpad.ButtonEast) {
+		c.Move = 1
+		if held(licpad.ButtonWest) {
+			c.Move = -1
+		}
+	}
 	b.PrevTab = b.PrevTab || held(licpad.ButtonL)
 	b.NextTab = b.NextTab || held(licpad.ButtonR)
 	b.Up = b.Up || held(licpad.ButtonUp)

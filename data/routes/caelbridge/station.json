@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "station", "name": "Central Station",
+  "width": 640, "floor": 272, "cameraStops": [0], "spawn": [144, 272],
+  "exits": [
+    {"x": 576, "to": "plaza", "at": 96, "via": "Sunlit arch"}
+  ],
+  "landmarks": [
+    {"name": "Train door", "x": 80, "y": 272},
+    {"name": "Conductor", "x": 272, "y": 272},
+    {"name": "Floating trunk", "x": 352, "y": 240},
+    {"name": "Mechanic", "x": 432, "y": 272}
+  ],
+  "shelves": [], "patrols": [], "safe": [[16, 624]]
+}

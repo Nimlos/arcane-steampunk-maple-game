@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "Hollow Sluice · Glasswater",
+  "target": "hollow-sluice-v1",
+  "width": 640, "height": 360,
+  "cameraStops": [0, 320, 640],
+  "layers": [
+    {"id":"Morning sky","image":"docs/art/studies/glasswater-morning-sky/morning-sky.png","x":0,"y":0,"parallax":0},
+    {"id":"Far hills","image":"docs/art/studies/glasswater-distant-wetland/distant-wetland.png","x":0,"y":0,"parallax":25},
+    {"id":"Lake","image":"docs/art/studies/motion-20/water-surface.png","x":0,"y":100,"parallax":50,"animation":{"tag":"WaterSurface"}},
+    {"id":"Violet current","image":"docs/art/studies/motion-20/violet-current.png","x":0,"y":100,"parallax":50,"animation":{"tag":"VioletCurrent"}},
+    {"id":"Feeder channel","image":"docs/art/studies/expedition-sluice-distance/aqueduct.png","x":0,"y":0,"parallax":40},
+    {"id":"Sun shafts","image":"docs/art/studies/expedition-orchard-air/sun.png","x":0,"y":0,"parallax":0},
+    {"id":"Broken iris","image":"docs/art/studies/expedition-iris/iris.png","x":0,"y":0,"parallax":50},
+    {"id":"Iris escapement","image":"docs/art/studies/caelbridge-escapement/crown.png","x":472,"y":0,"parallax":50,"animation":{"tag":"Crown"}},
+    {"id":"Spillways","image":"docs/art/studies/expedition-falls/falls.png","x":0,"y":0,"parallax":50,"animation":{"tag":"Falls"}},
+    {"id":"West mist","image":"docs/art/studies/caelbridge-mist/plume.png","x":322,"y":152,"parallax":50,"animation":{"tag":"Plume"}},
+    {"id":"East mist","image":"docs/art/studies/caelbridge-mist/plume.png","x":600,"y":152,"parallax":50,"animation":{"tag":"Plume","offsetMs":1900}},
+    {"id":"Causeway","image":"docs/art/studies/expedition-causeway/causeway.png","x":0,"y":0},
+    {"id":"Willows","image":"docs/art/studies/expedition-sluice-distance/willow.png","x":0,"y":0}
+  ]
+}

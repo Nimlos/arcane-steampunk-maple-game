@@ -1,0 +1,234 @@
+package expedition
+
+import (
+	"arcanesteampunk/internal/quest"
+	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/tuning"
+	"arcanesteampunk/internal/view"
+)
+
+const (
+	CountdownTicks = 3 * sim.TicksPerSecond
+	ArrivalTick    = CountdownTicks + 10*sim.TicksPerSecond
+)
+
+// Session advances one room at a time. Inactive hunts retain all their
+// local state, including respawn clocks. The traveller moves between them.
+type Session struct {
+	Map      *Map
+	World    *sim.World
+	Visited  map[string]bool
+	Vein     bool
+	Quests   *quest.Journal
+	Dialogue *Dialogue
+
+	// Origin is the departure shore while aboard. Elapsed saturates at docking.
+	Origin  string
+	Elapsed int
+
+	maps         map[string]*Map
+	worlds       map[string]*sim.World
+	prev, hidden sim.Command
+	start        string
+	skill        sim.Skill
+	gateClosed   bool
+}
+
+func New(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "station", sim.NoSkill)
+}
+
+// NewTerminal starts at the quay. Boarding and the return trip use the
+// normal station route and keep its initial level and equipment.
+func NewTerminal(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "terminal", sim.NoSkill)
+}
+
+// NewLanding starts a fresh practice run at the pier with the first
+// report already filed. It leaves combat progress and all patrols fresh.
+func NewLanding(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "landing", sim.NoSkill)
+}
+
+// NewCurrent starts at Glasswater Landing after the two basket reports.
+// Combat progress and patrols are fresh, as in NewLanding.
+func NewCurrent(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "current", sim.NoSkill)
+}
+
+// NewReedbank skips the voyage and starts before the first Dewclaw.
+// The traveller still earns the first skill by hunting.
+func NewReedbank(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "reedbank", sim.NoSkill)
+}
+
+// NewOrchard starts a separate practice run with Sweep already learned.
+func NewOrchard(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "orchard", sim.Sweep)
+}
+
+// NewSluice starts a separate practice run with Heavy Strike already learned.
+func NewSluice(t tuning.Tuning) (*Session, error) {
+	return newSession(t, "sluice", sim.HeavyStrike)
+}
+
+func newSession(t tuning.Tuning, start string, skill sim.Skill) (*Session, error) {
+	maps, err := LoadWithTuning(t)
+	if err != nil {
+		return nil, err
+	}
+	s := &Session{start: start, skill: skill, maps: make(map[string]*Map, len(maps))}
+	for _, m := range maps {
+		s.maps[m.ID] = m
+	}
+	s.reset(t)
+	return s, nil
+}
+
+func (s *Session) reset(t tuning.Tuning) {
+	s.worlds = make(map[string]*sim.World, len(s.maps))
+	for id, m := range s.maps {
+		s.worlds[id] = sim.New(t, m.Level)
+	}
+	room := s.start
+	if room == "current" {
+		room = "landing"
+	}
+	s.Map, s.World = s.maps[room], s.worlds[room]
+	s.Visited = map[string]bool{room: true}
+	s.Quests = quest.New([]quest.Quest{firstContract, orchardContract, sluiceContract})
+	s.gateClosed = false
+	s.Dialogue, s.hidden = nil, sim.Command{}
+	s.discoverRegion()
+	if room == "landing" {
+		s.Quests.Discover(firstContract.Region)
+		_ = s.Quests.Accept(ContractID)
+		_ = s.Quests.Advance(ContractID, firstContract.Goal)
+		s.fileReport(ContractID)
+		if s.start == "current" {
+			_ = s.Quests.Accept(OrchardContractID)
+			for i := range orchardContract.Checklist {
+				_ = s.Quests.Check(OrchardContractID, i)
+			}
+			s.fileReport(OrchardContractID)
+		}
+	}
+	if s.skill != sim.NoSkill {
+		s.World.Progress = sim.Progress{Level: 1, XP: s.World.Progression.Level1XP, Skill: s.skill, AttributePoints: sim.Level1AttributePoints}
+	}
+	s.Vein, s.Origin, s.Elapsed = false, "", 0
+}
+
+func (s *Session) Name(id string) string { return s.maps[id].Name }
+
+// CameraX rounds once before projecting everything into the same view.
+func (s *Session) CameraX() int {
+	x := (s.World.Player.X + sim.Unit/2) / sim.Unit
+	return min(max(0, x-view.WorldWidth/2), s.Map.Width-view.WorldWidth)
+}
+
+// WindowX moves only the landscape visible through the saloon windows.
+// Elapsed stops at docking, so the view holds even if the player stays.
+func (s *Session) WindowX() int {
+	const duration = ArrivalTick - CountdownTicks
+	travel := max(0, s.Elapsed-CountdownTicks)
+	offset := (view.WorldWidth*travel + duration/2) / duration
+	if s.Origin == "landing" {
+		return view.WorldWidth - offset
+	}
+	return offset
+}
+
+// Exits returns only the visible directions. The single cabin door cannot
+// reopen on the departure side, even if the player waits there throughout.
+func (s *Session) Exits() []Exit {
+	if s.Map.ID != "cabin" {
+		return s.Map.Exits
+	}
+	if s.Elapsed >= ArrivalTick {
+		for i, e := range s.Map.Exits {
+			if e.From == s.Origin {
+				return s.Map.Exits[i : i+1]
+			}
+		}
+	}
+	return nil
+}
+
+// AtExit tests exact foot coordinates. Rounding to display pixels would
+// allow travel a fraction of a pixel outside the boarding plate.
+func (s *Session) AtExit() (Exit, bool) {
+	p := s.World.Player
+	if p.Grounded && p.Knockback == 0 && p.Y == s.Map.Floor*sim.Unit && !s.World.Choice.Open {
+		for _, e := range s.Exits() {
+			if p.X >= (e.X-ExitHalfWidth)*sim.Unit && p.X <= (e.X+ExitHalfWidth)*sim.Unit {
+				return e, true
+			}
+		}
+	}
+	return Exit{}, false
+}
+
+func (s *Session) enter(id string, x int, held sim.Command) {
+	s.Origin, s.Elapsed = "", 0
+	if id == "cabin" {
+		s.Origin = s.Map.ID
+	}
+	dst := s.worlds[id]
+	s.Map = s.maps[id]
+	dst.Arrive(s.World, x, s.Map.Floor, held)
+	s.World = dst
+	s.Visited[id] = true
+	s.discoverRegion()
+}
+
+// Step receives the command after menu and reconnect filtering. A transfer
+// consumes the source tick. The next command is the first in the new room.
+func (s *Session) Step(c sim.Command) {
+	w := s.World
+	c = s.hidden.FilterHeld(c)
+	prev := s.prev
+	s.prev = c
+	if s.talk(c, prev) {
+		return
+	}
+	up := c.Up && !prev.Up
+	before, eligible := s.AtExit()
+	choosing, defeats, falls := w.Choice.Open, w.Defeats, w.Respawns
+	held := c
+	if len(s.Map.Patrols) == 0 {
+		c.Attack, c.Skill, c.Face = false, false, sim.FaceNone
+	}
+	w.Step(c)
+	s.creditHunt()
+	switch {
+	case w.Restarted:
+		s.reset(w.Tuning())
+		// Arrive carries held buttons across a reset. Keep the fresh
+		// run's initial skill loadout instead of the previous world's.
+		start := s.World.Progress
+		s.World.Arrive(w, s.Map.Spawn[0], s.Map.Floor, held)
+		s.World.Progress = start
+		return
+	case choosing || w.Choice.Open:
+		return
+	case w.Defeats != defeats:
+		s.enter("plaza", 320, held)
+		return
+	}
+	if s.Map.ID == "cabin" && s.Elapsed < ArrivalTick {
+		s.Elapsed++
+	}
+	if w.Respawns != falls {
+		return
+	}
+	p := w.Player
+	if s.Map.ID == "reedbank" && p.Grounded && p.Y == 128*sim.Unit && p.X >= 1184*sim.Unit && p.X < 1248*sim.Unit {
+		s.Vein = true
+	}
+	if up && eligible && !c.Jump && w.HitBy < 0 {
+		if after, ok := s.AtExit(); ok && after == before {
+			s.enter(before.To, before.At, held)
+		}
+	}
+}

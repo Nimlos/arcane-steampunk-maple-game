@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "landing", "name": "Glasswater Landing",
+  "width": 640, "floor": 256, "cameraStops": [0], "spawn": [176, 256],
+  "exits": [
+    {"x": 128, "to": "cabin", "at": 96, "via": "Board for Caelbridge"},
+    {"x": 592, "to": "reedbank", "at": 96, "via": "Reed path"}
+  ],
+  "landmarks": [
+    {"name": "Pier steward", "x": 208, "y": 256},
+    {"name": "Regroup", "x": 336, "y": 256},
+    {"name": "Willow", "x": 544, "y": 256}
+  ],
+  "shelves": [], "patrols": [], "safe": [[16, 624]]
+}
