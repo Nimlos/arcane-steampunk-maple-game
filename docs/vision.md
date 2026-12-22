@@ -108,10 +108,11 @@ Players choose which skills to unlock and which to raise first. They can reach
 the maximum level of every skill in a job during that job. Later job milestones are open.
 
 **Decided:** Each character level-up grants 1 skill point for job skills and
-5 attribute points to distribute among Strength, Constitution, Dexterity,
-Intelligence, Wisdom, and Charisma. Each job has a primary attribute that
-contributes the most to its base damage. For the starting melee job, Strength
-raises base damage as its primary attribute, and Constitution raises maximum health.
+5 attribute points to distribute among Strength, Dexterity, Intelligence,
+Vitality and Luck. The [first playable](design/progression.md#attributes)
+uses Strength for melee damage and Vitality for maximum health. In the
+[full game](studio-direction.md#combat-and-growth), each skill scales
+individually.
 
 **Proposal:** Define jobs, skills, and skill trees as data so agents can add a job
 without changing the engine.

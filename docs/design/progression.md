@@ -29,15 +29,24 @@ to max a job's skills fit within the points available to that job.
 
 ## Attributes
 
-**Decided:** Players distribute their attribute points among Strength, Constitution,
-Dexterity, Intelligence, Wisdom, and Charisma. Each job has one primary attribute.
-Of the six attributes, it contributes the most to that job's base damage.
+**Decided:** Use the five attributes in the approved [Character
+screen](../ui/behaviour.md#character) order in both playtest modes and
+the full game. Players choose where to spend each point.
 
-**Decided:** Strength is the starting melee job's primary attribute and raises
-its base damage. Investing in Constitution raises that job's maximum health.
+| Attribute | Full game | First playable, per point |
+| --- | --- | --- |
+| Strength | Physical power | +1 damage per hit on basic attacks and both starting skills |
+| Dexterity | Precision and agility | Record investment only |
+| Intelligence | Magic | Record investment only |
+| Vitality | Health and survival | +5 maximum HP without healing |
+| Luck | Critical hits and combat effects only | Record investment only |
 
-**Open:** The amount of damage or health gained per point, the effects of the
-remaining attributes, and the primary attributes of future jobs.
+The playtest values apply to Caelbridge and the pumping station. Preview
+changes before committing. Cancel restores the last committed allocation.
+Keep the skill point separate.
+
+**Open:** Final values per point and the scaling of individual skills,
+including hybrids, under the [full-game direction](../studio-direction.md#combat-and-growth).
 
 ## First playable
 
@@ -52,11 +61,14 @@ See [Combat](combat.md#mana-and-attack-recovery) for MP costs and repeat use.
 - [ ] Start the expedition at level 0 with the basic attack. Defeat monsters on
       familiar ground to reach level 1. Verify that the unspent balances increase
       by 1 skill point and 5 attribute points.
-- [ ] At level 1, check that all six attributes are available. Record base damage
-      and maximum health before allocating points. Spend five points on Strength
-      and verify that base damage rises. Repeat from the same starting state with
-      five points in Constitution and verify that maximum health rises. In both
-      runs the skill point remains available.
+- [ ] At level 1, verify all five rows in order. With unchanged equipment,
+      spend five points on Strength and verify +5 damage per hit. Repeat
+      from the same starting state with five points in Vitality and verify
+      +25 maximum HP with unchanged current HP. In both runs the skill
+      point remains available.
+- [ ] Preview one point in each attribute. Reject a sixth point. Cancel and
+      verify the original values and point balance. Repeat and apply once.
+      Check each investment, +1 damage, +5 maximum HP and zero points left.
 - [ ] At level 1, spend the first skill point on Heavy Strike. Repeat from the same
       starting state and choose the sweep. In each run, verify that the chosen
       skill and the basic attack are usable and the other skill is still unlearned.

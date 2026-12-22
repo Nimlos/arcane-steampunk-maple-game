@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–20 December 2026. Use this reference for the full game when older
+Owner decisions, 12–22 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -235,9 +235,9 @@ elsewhere. Avoid streaks and mandatory routines. Defer seasonal celebrations.
 
 ## Handoff to system leads
 
-- Reconcile older six-attribute and primary-damage drafts with five attributes
-  and skill scaling. Keep prototype values isolated. Test advancement resets,
-  skill retirement and exclusive modifications before setting point budgets.
+- Keep the [five-attribute playtest values](design/progression.md#attributes)
+  separate from full-game skill scaling. Test advancement resets, skill
+  retirement and exclusive modifications before setting point budgets.
 - The earlier shared-frontier draft used personal ordinary loot. Use automatic
   party distribution above. Resolve eligibility, claim expiry and whether the
   earlier Need/Greed trial survives for private bosses. Preserve public event rules.
