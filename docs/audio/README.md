@@ -29,37 +29,37 @@ to hear how one carries the other through a pause.
 | Use | Recording and revision | Owner feedback |
 |---|---|---|
 | Sound of the world | [Keel & Fin](keel-and-fin.md) · `main-theme.3` | Approved main theme. Preserve the centre mix and written ending. |
-| A city worth lingering in | [Under the Canopies](music-guide.md#founders-plaza) · `caelbridge-plaza-music.1` | The owner liked the feel. Use it as the Caelbridge reference. Approval remains open. |
+| A city worth lingering in | [Under the Canopies](music-guide.md#founders-plaza) · `caelbridge-plaza-music.1` | Approved Founders’ Plaza loop on 22 December 2026. |
 | A long hunt with a hint of danger | [Where the Reeds Rise](music-guide.md#reedbank-trail) · `reedbank-trail-music.1` | Approved Reedbank Trail loop. |
 | Recognising terrain by ear | [Glasswater underfoot](#movement-and-surfaces) · `glasswater-underfoot.2` | The owner identified firm ground, brass and grass in a blind test (3/3). |
 
-The desk holds the listening copies. The editable music study lives on
-the studio’s local `first-sound-study` branch. A fresh checkout can use
-the [music guide](music-guide.md) for notes, timings and mix measurements.
-If the desk is unavailable, state which listening checks remain open.
+The [published masters](../../assets/audio/music/) preserve the original
+centre mixes of *Keel & Fin* and *Where the Reeds Rise*. Both use the
+brass samples from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)
+listed as CC0 in the studio recording manifest. The editable scores,
+instrument parts and review players remain in the studio archive.
+See the [music guide](music-guide.md) for render details.
 
 ## Verify the December music delivery
 
-The [master manifest](masters.json) identifies the three stereo mixes by
-review revision, SHA-256 and exact length. Put the three named WAVs together
-in a local directory and run this check from the repository root.
+The [master manifest](masters.json) identifies the stereo mixes by review
+revision, SHA-256 and exact length. Verify the published masters from the
+repository root.
 
 ```sh
-python3 tools/audio/check_masters.py /path/to/masters
+python3 tools/audio/check_masters.py assets/audio/music
 ```
 
-The check reads the files without playing them. It checks all three,
-including the pending Plaza recording. A match establishes file identity
-only. The table above records creative approval. Keep the recordings,
-separate parts and listening pages in the studio archive until cleared for
-distribution. The [score notes](music-guide.md#check-the-loop-renders) and
-[main theme record](keel-and-fin.md) describe their source and rebuilds.
+Use `python3 tools/audio/check_masters.py --studio /path/to/masters` for
+a directory containing all three WAVs. The studio archive also holds
+the separate parts and private listening pages. File checks establish
+identity. Gameplay playback and hardware listening remain open.
 
 - Preserve the complete ending of *Keel & Fin*. Choose its in-game moment
   separately. Do not turn the tail into an ambient loop.
 - *Where the Reeds Rise* runs from frame 0 through frame 5,291,999 at
   44,100 Hz. In the Reedbank area, keep the same clock through combat.
-- Hold *Under the Canopies* for the Founders’ Plaza decision.
+- Keep the approved *Under the Canopies* master in the studio archive pending publication.
 
 The game's station player uses a 24,000 Hz context. When preparing runtime
 audio, use one output clock and account for sample rate conversion. Check

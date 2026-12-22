@@ -20,7 +20,8 @@
     "file": "Under-the-Canopies.wav",
     "sha256": "9db09a960e85fb1e94dc2ca6b1524b29cf418c7ef79d0c7df76cc2d398a815a8",
     "frames": 4410000,
-    "status": "pending",
-    "playback": "review only"
+    "status": "approved",
+    "playback": "loop",
+    "studio_only": true
   }
 ]

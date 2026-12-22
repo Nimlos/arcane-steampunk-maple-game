@@ -23,9 +23,14 @@ def verify(root, entry):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--studio", action="store_true",
+                        help="also require the private studio masters")
     args = parser.parse_args()
     manifest = Path(__file__).resolve().parents[2] / "docs/audio/masters.json"
     for entry in json.loads(manifest.read_text(encoding="utf-8")):
+        if entry.get("studio_only") and not args.studio:
+            print(f"{entry['revision']} skipped (studio archive)")
+            continue
         try:
             verify(args.directory, entry)
         except (OSError, ValueError, EOFError, wave.Error) as exc:
