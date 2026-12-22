@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glasswater · Creature studies</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#494254;--gold:#ffda8b;--mint:#8be3d3;--dim:#cdc5d3}
+html{background:#19182a}body{margin:0;color:#fff4db;font:16px/1.45 system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse at 14% 0%,#362c40,#19182a 68%)}
+main{width:min(1200px,96%);margin:0 auto;padding:24px 0}
+header,.bar,.controls,.modes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2,p{margin:0}
+h1,h2{font:normal 44px/1.18 Georgia,serif}
+h2{font-size:25px}
+h1{margin-top:5px}
+.small,button,output,span{font-size:14px}
+.small{color:var(--dim)}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--gold)}
+.facts{display:flex;gap:22px;border-left:1px solid var(--line);padding-left:22px}
+.facts b{display:block;color:var(--mint);font:24px Georgia,serif}
+.facts span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.top{display:grid;grid-template-columns:540fr 640fr;gap:20px}
+img,canvas{display:block;width:100%;border-radius:8px}
+img{aspect-ratio:3/2}
+canvas{image-rendering:pixelated}
+.caption{margin:7px 0 0;color:var(--dim);font-size:14px}
+p{margin-top:12px}
+#caption{color:var(--gold)}
+.controls{gap:8px;margin:12px 0 10px}
+button,select{cursor:pointer;background:#302c41;color:#fcefd7;border:1px solid #554b60;border-radius:6px;padding:8px 11px;font:inherit;font-size:14px}
+button[aria-pressed=true]{color:#231d30;background:var(--gold);border-color:var(--gold)}
+button:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+label{cursor:pointer;font-size:14px}
+input{accent-color:var(--mint);vertical-align:middle}
+#time{flex:1;min-width:60px;margin:0}
+#poses{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}
+.pose{border-radius:7px;background:#282638;overflow:hidden;text-align:center;padding:0 0 9px;border:1px solid var(--line)}
+.pose canvas{border-radius:0;background:#b9c9bb}
+.pose b{font-weight:550;display:block;font-size:15px;margin-top:8px;color:var(--gold)}
+.pose span{font-size:13px;color:var(--dim)}
+section{border-top:1px solid var(--line);padding-top:17px;margin-top:18px}
+#tips{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:12px;line-height:1.55}
+strong{color:var(--mint);font-weight:550}
+#ask{font:23px/1.3 Georgia,serif;color:#ffda8b}
+#timebar{display:flex;align-items:center;gap:12px}
+#play{min-width:70px}
+output{font-variant-numeric:tabular-nums;color:var(--dim)}
+@media(max-width:980px){main{max-width:640px}.top,#tips{grid-template-columns:1fr}.facts{padding:0;border:0}#poses{grid-template-columns:repeat(3,1fr)}h1{font-size:36px}}
+@media(max-width:500px){#poses{grid-template-columns:repeat(2,1fr)}.facts{gap:14px}.controls{gap:6px}h1{font-size:32px}.facts b{font-size:21px}}
+#trail{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#trail figure{margin:0;text-align:center;background:#282638;border-radius:7px;padding:8px 0}
+#trail canvas{width:120px;max-width:100%;margin:auto}
+#trail figcaption{font-size:14px;color:var(--gold)}
+#story .bar{margin-bottom:14px}
+#story label{color:var(--dim)}
+@media(max-width:500px){#trail{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header>
+<div><div class="kicker" id="location"></div><h1 id="name"></h1></div>
+<div class="facts" id="facts"></div>
+</header>
+<div class="top">
+<div>
+<img id="portrait" alt="">
+<div class="caption">Concept portrait &nbsp;·&nbsp; Draft <span id="revision"></span></div>
+<p id="design"></p>
+</div>
+<div>
+<canvas id="scene" width="640" height="360" aria-label="Gameplay-scale encounter study with a traveller for scale"></canvas>
+<div class="caption" id="caption"></div>
+<div class="controls">
+<button id="loop" aria-pressed="true">Patrol</button>
+<button id="test" aria-pressed="false"></button>
+<button id="key">Key moment</button>
+<label><input type="checkbox" id="bounds"> Contact areas</label>
+</div>
+<div id="timebar">
+<button id="play">Pause</button>
+<input type="range" id="time" min="0" value="0" aria-label="Replay tick">
+<output id="counter"></output>
+<select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+</div>
+</div>
+</div>
+<section id="story" hidden>
+<div class="bar"><h2>Trace the bite</h2>
+<div class="modes">
+<label><input type="checkbox" id="tipsTrial" checked> Preview magenta tips</label>
+<button id="near">At the fruit</button>
+</div></div>
+<div id="trail"></div>
+</section>
+<section>
+<div class="bar"><h2>Silhouette &amp; movement</h2>
+<div class="modes">
+<span class="small" id="scale"></span><button id="flip">Face left</button>
+<button id="restart">Replay poses</button>
+</div></div>
+<div id="poses"></div>
+<div id="tips"></div>
+</section>
+<section>
+<div class="kicker">Design review</div>
+<p id="ask"></p>
+<p class="small">The field study uses a temporary setting and the game's simulation on a flat bank. Final scenery and creature integration remain open.</p>
+</section>
+</main>
+<script>
+const data=/*STUDY*/;
+const $=id=>document.getElementById(id);
+const ram=data.ram;
+const name=ram?'River Ram':'Leaf-tailed Dormouse';
+const area=ram?'Hollow Sluice':'Bellfruit Orchard';
+const width=ram?40:20, height=ram?32:16;
+document.title=name+' · Glasswater';
+$('name').textContent=name;
+$('revision').textContent=ram?'01':'03';
+$('location').textContent='Glasswater   /   '+area+'   •   '+(ram?'02':'01');
+$('facts').innerHTML=[[width+' × '+height,'Body in px'],[ram?80:30,'HP'],[ram?25:10,'Contact'],[ram?25:10,'XP']].map(([n,k])=>'<div><b>'+n+'</b><span>'+k+'</span></div>').join('');
+$('design').textContent=ram?
+ 'The ram plants its forefeet and dips its head when it turns. The curve of the bronze horn echoes the old sluice ring. An ivory ruff separates the muzzle from the dark fleece.':
+ 'A bite exposes the corrupted aether in a fallen bellfruit. A drop clings to one tooth. The fork in the rind appears again on the cheek and at the tip of the leaf.';
+$('ask').textContent=ram?'Does the lowered head read as a turn, and can you tell when to jump?':'Can you tell what the dormouse ate from the marks on its cheek and tail?';
+$('test').textContent=ram?'Jump past':'Sweep both';
+$('portrait').alt=name+' in '+area;
+const images={};
+const canvas=$('scene'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const zoom=ram?4:8;
+$('scale').textContent=zoom+'× detail   ·   both facings';
+const poses=['Idle','Patrol','Turn','Pursuit','Hurt','Defeat'];
+const subtitles=[ram?'Resting':'On guard',ram?'45 px/s':'30 px/s',ram?'45 ticks':'30 ticks',ram?'75 px/s':'60 px/s',ram?'8 ticks':'12 ticks','Hold until return'];
+const sheets=poses.map((label,i)=>{
+ const box=document.createElement('div');
+ box.className='pose';
+ box.innerHTML='<canvas aria-label="'+label+'" width="192" height="146"></canvas><b>'+label+'</b><span>'+subtitles[i]+'</span>';
+ $('poses').append(box);
+ const g=box.firstChild.getContext('2d');g.imageSmoothingEnabled=false;return g;
+});
+$('tips').innerHTML=ram?
+ '<div><strong>Watch the turn.</strong> The ram pauses for ¾ of a second. It never charges. Walk toward it and jump as it finishes turning.</div><div><strong>Check the clearance.</strong> At takeoff their centres are 52 px apart. The jump lands after 41 steps with all 100 HP. All horn pixels stay inside the contact area.</div>':
+ '<div><strong>Watch the pair.</strong> The two dormice turn away when they meet. At the closest approach, four pixels separate their bodies. A surviving hit makes them chase.</div><div><strong>Check the recoil.</strong> Sweep hits both for 10 on step 164. The tails fold down. The traveller retreats while the pair recovers.</div>';
+let action=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,left=false,clock=0,poseTime=0;
+function timeline(){return action?data.action:data.patrol}
+function period(){return timeline().length+(action?60:0)}
+function stepNumber(){return Math.min(Math.floor(clock),timeline().length-1)}
+function positions(){
+ $('loop').setAttribute('aria-pressed',String(!action));
+ $('test').setAttribute('aria-pressed',String(action));
+ $('time').max=timeline().length-1;
+ $('caption').textContent=action?(ram?'Turn and jump   ·   48 px traveller   ·   640 × 360':'Sweep and retreat   ·   starts at step 104   ·   640 × 360'):'Gameplay scale   ·   48 px traveller   ·   640 × 360';
+}
+function drawPose(g,i,t){
+ const h=ram?[2,6]:[4,8];
+ const recoil=t%36;
+ const frame=[0,1+Math.floor(t/2)%8,9,1+Math.floor(t*(ram?5/6:1))%8,10+Number(recoil>=h[0])+Number(recoil>=h[1]),13+Number(t>=4)+Number(t>=12)][i]+(left?0:16);
+ g.clearRect(0,0,192,146);
+ g.fillStyle='#92a79f';g.fillRect(0,137,192,9);
+ g.drawImage(images.actor,frame*64,0,64,64,96-32*zoom,137-56*zoom,64*zoom,64*zoom);
+}
+// Preview only. Both studies reserve coat_l for active fork tips.
+// Keep the original strips available to compare against the locked palette.
+function trialTips(im){
+ const out=document.createElement('canvas');
+ out.width=im.width;out.height=im.height;
+ const g=out.getContext('2d');
+ g.drawImage(im,0,0);
+ const frame=g.getImageData(0,0,out.width,out.height),d=frame.data;
+ for(let i=0;i<d.length;i+=4){
+   if(d[i]===0x86 && d[i+1]===0x60 && d[i+2]===0x9a){
+     d[i]=255;d[i+1]=65;d[i+2]=185;
+   }
+ }
+ g.putImageData(frame,0,0);
+ return out;
+}
+function setupTrail(){
+ $('story').hidden=false;
+ const base={actor:images.actor,fruit:images.fruit};
+ const trial={actor:trialTips(base.actor),fruit:trialTips(base.fruit)};
+ const panels=['Ripe bellfruit','Forked rind','Bitten core','Leaf-tailed Dormouse'].map(label=>{
+   const fig=document.createElement('figure');
+   fig.innerHTML='<canvas width="120" height="96"></canvas><figcaption>'+label+'</figcaption>';
+   $('trail').append(fig);
+   const g=fig.firstChild.getContext('2d');g.imageSmoothingEnabled=false;return g;
+ });
+ function apply(){
+   Object.assign(images,$('tipsTrial').checked?trial:base);
+   panels.forEach((g,i)=>{
+     g.fillStyle='#b9c9bb';g.fillRect(0,0,120,96);
+     if(i===3)g.drawImage(images.actor,16*64+22,40,20,16,0,0,120,96);
+     else g.drawImage(images.fruit,i*16,0,16,16,12,0,96,96);
+   });
+ }
+ $('tipsTrial').onchange=()=>{apply();draw()};
+ $('near').onclick=()=>change(false,40,false);
+ apply();
+}
+function box(x,y,w,h){
+ ctx.strokeStyle='#ff6966';
+ ctx.strokeRect(x-w/2-.5,y-h-.5,w+1,h+1);
+}
+function scene(){
+ const n=stepNumber(),f=timeline()[n], tick=n+(action&&!ram?104:0);
+ const im=images;
+ ctx.drawImage(im.sky,0,0);
+ ctx.drawImage(im.horizon,-80,0);
+ for(const k of ['lake','flow'])ctx.drawImage(im[k],960*(Math.floor(tick/7.5)%16)+160,0,640,206,0,100,640,206);
+ ctx.drawImage(im.stage,ram?640:0,0,640,306,0,0,640,306);
+ for(const x of (ram?[0,95,555,591]:[0,470,588]))ctx.drawImage(im.reeds,48*(Math.floor(tick/7.5)%32),0,48,48,x,208,48,48);
+ if(!ram){
+   for(const [x,variant] of [[117,0],[198,2],[342,1]]){
+     ctx.drawImage(im.fruit,variant*16,0,16,16,x-8,241,16,16);
+   }
+ }
+ for(const [x,pose,hp] of f.Animals){
+  ctx.drawImage(im.actor,pose*64,0,64,64,x-32,200,64,64);
+  if(hp<(ram?80:30)){
+   ctx.fillStyle='#211b31';ctx.fillRect(x-10,230,20,5);
+   ctx.fillStyle='#ff9270';ctx.fillRect(x-9,231,Math.round(18*hp/30),3);
+  }
+  if($('bounds').checked)box(x,256,width,height);
+ }
+ ctx.save();
+ ctx.translate(f.X,f.Y);ctx.scale(f.Face,1);
+ ctx.drawImage(im.hero,(f.Frame%8)*64,Math.floor(f.Frame/8)*64,64,64,-32,-56,64,64);
+ if(f.Wave>=0)ctx.drawImage(im.wave,f.Wave*128,0,128,96,-56,-72,128,96);
+ ctx.restore();
+ if($('bounds').checked)box(f.X,f.Y-2,20,44);
+ ctx.fillStyle='#231e34';ctx.fillRect(0,306,640,54);
+ ctx.fillStyle='#f0bd6d';ctx.fillRect(0,306,640,1);
+ ctx.font='bold 16px Georgia';ctx.textAlign='left';ctx.fillStyle='#fff4db';ctx.fillText(area,16,329);
+ ctx.font='13px system-ui';ctx.fillStyle='#c8c0d2';ctx.fillText('Encounter study',16,348);
+ ctx.textAlign='center';ctx.fillStyle='#ffda8b';ctx.fillText('Traveller   '+f.HP+' HP',310,338);
+ ctx.textAlign='right';ctx.fillStyle='#89e8da';
+ ctx.fillText((ram?'Ram   ':'Dormice   ')+f.Animals.map(a=>a[2]).join('  /  ')+' HP',624,338);
+ $('time').value=n;
+ $('counter').textContent='Step '+tick;
+}
+function draw(){
+ scene();
+ sheets.forEach((g,i)=>drawPose(g,i,Math.floor(poseTime)%108));
+ $('play').textContent=playing?'Pause':'Play';
+}
+function change(script,at=0,play=true){
+ action=script;clock=at;playing=play;poseTime=0;positions();draw();
+}
+$('loop').onclick=()=>change(false);
+$('test').onclick=()=>change(true);
+$('key').onclick=()=>change(ram,ram?144:136,false);
+$('flip').onclick=()=>{left=!left;$('flip').textContent=left?'Face right':'Face left';draw()};
+$('restart').onclick=()=>{playing=true;poseTime=0;draw()};
+$('bounds').onchange=draw;
+$('play').onclick=()=>{playing=!playing;draw()};
+$('time').oninput=e=>{clock=Number(e.target.value);poseTime=clock;playing=false;draw()};
+async function start(){
+ await Promise.all(Object.entries(data.files).map(async([key,url])=>{
+   const im=key==='portrait'?$('portrait'):new Image();
+   im.src=url;await im.decode();images[key]=im;
+ }));
+ if(!ram)setupTrail();
+ positions();draw();document.body.dataset.ready='true';
+ let last=performance.now();
+ function frame(now){
+  const elapsed=Math.max(0,Math.min(now-last,100));last=now;
+  if(playing){
+   const delta=elapsed*.06*Number($('speed').value);
+   clock=(clock+delta)%period();poseTime+=delta;draw();
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+start();
+</script>
+</html>

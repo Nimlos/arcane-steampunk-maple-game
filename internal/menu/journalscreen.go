@@ -13,6 +13,21 @@ import (
 // selection stay the menu's own.
 func (m *Menu) UseJournalScreen() { m.Illustrated = true }
 
+// UseLiveJournal binds Journal 03 to the current expedition. Step keeps the
+// lists in sync as the expedition accepts, advances and reports quests.
+func (m *Menu) UseLiveJournal(j *quest.Journal) {
+	m.UseJournalScreen()
+	m.Quests, m.liveJournal = j, true
+	m.hudRequest, m.direct = false, false
+	if m.journalScreen() {
+		m.Modal = nil
+	}
+	m.syncJournal()
+}
+
+// LiveJournal reports whether the journal belongs to the expedition.
+func (m *Menu) LiveJournal() bool { return m.liveJournal }
+
 // journalScreen reports whether the current tab is shown as Journal 03.
 func (m *Menu) journalScreen() bool { return m.Illustrated && m.Tabs[m.Tab].Name == TabNames[3] }
 
@@ -82,7 +97,7 @@ func (m *Menu) stepJournal(b, prev Buttons, dir int) {
 		return
 	}
 	// F7 loads the review sample, four of the sample quests under way.
-	if b.CycleList && !prev.CycleList {
+	if !m.liveJournal && b.CycleList && !prev.CycleList {
 		m.Quests = quest.ReviewSample()
 		m.category[m.Tab], m.places[m.Tab] = 0, make([]Place, len(m.places[m.Tab]))
 		m.refreshJournal()
@@ -108,7 +123,8 @@ func (m *Menu) stepJournal(b, prev Buttons, dir int) {
 	case edge(settings.ZR), pressed(b.Right, prev.Right):
 		m.switchStatus(1)
 	case edge(settings.X):
-		m.Open, m.direct, m.hudRequest = false, false, true
+		// The expedition already draws the live tracker on its own HUD.
+		m.Open, m.direct, m.hudRequest = false, false, !m.liveJournal
 	case pressed(b.Confirm, prev.Confirm):
 		switch {
 		case st != quest.Active:
@@ -118,7 +134,7 @@ func (m *Menu) stepJournal(b, prev Buttons, dir int) {
 			_ = m.Quests.Untrack(m.Quests.Slot(id))
 			m.refreshJournal()
 		default:
-			m.Modal = &Modal{Title: m.Selected().Name, Kind: ModalTrack, Return: m.FocusNow(), Options: make([]string, quest.Slots)}
+			m.Modal = &Modal{questID: id, Title: m.Selected().Name, Kind: ModalTrack, Return: m.FocusNow(), Options: make([]string, quest.Slots)}
 			for i, held := range m.Quests.Tracker() {
 				if held == "" {
 					m.Modal.Selected = i
@@ -128,7 +144,7 @@ func (m *Menu) stepJournal(b, prev Buttons, dir int) {
 		}
 	case edge(settings.Y):
 		if st == quest.Active && id != "" {
-			m.Modal = &Modal{Title: m.Selected().Name, Kind: ModalAbandon, Return: m.FocusNow(), Options: []string{OptionKeep, OptionConfirm}}
+			m.Modal = &Modal{questID: id, Title: m.Selected().Name, Kind: ModalAbandon, Return: m.FocusNow(), Options: []string{OptionKeep, OptionConfirm}}
 		}
 	case dir != 0:
 		if n := len(m.Current().Items); n > 0 {
@@ -142,6 +158,10 @@ func (m *Menu) stepJournal(b, prev Buttons, dir int) {
 func (m *Menu) stepJournalDialog(b, prev Buttons, dir int) {
 	pressed := func(now, before bool) bool { return now && !before }
 	d := m.Modal
+	if d.questID != m.selectedQuest() {
+		m.Modal = nil
+		return
+	}
 	if d.Kind == ModalAbandon {
 		switch {
 		case pressed(b.Left, prev.Left):
@@ -154,7 +174,7 @@ func (m *Menu) stepJournalDialog(b, prev Buttons, dir int) {
 	case pressed(b.Cancel, prev.Cancel):
 		m.Modal = nil
 	case pressed(b.Confirm, prev.Confirm):
-		id := m.selectedQuest()
+		id := d.questID
 		switch {
 		case d.Kind == ModalTrack:
 			_ = m.Quests.Track(id, d.Selected)

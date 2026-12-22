@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "plaza", "name": "Founders’ Plaza",
+  "width": 640, "floor": 272, "cameraStops": [0], "spawn": [96, 272],
+  "exits": [
+    {"x": 48, "to": "station", "at": 528, "via": "Market arcade"},
+    {"x": 592, "to": "terminal", "at": 96, "via": "Arch with koi pennant"}
+  ],
+  "landmarks": [
+    {"name": "Market stairs", "x": 128, "y": 272},
+    {"name": "Fountain", "x": 224, "y": 272},
+    {"name": "Recovery", "x": 320, "y": 272},
+    {"name": "Commission", "x": 448, "y": 272},
+    {"name": "Lift", "x": 528, "y": 272}
+  ],
+  "shelves": [], "patrols": [], "safe": [[16, 624]]
+}

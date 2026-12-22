@@ -1,10 +1,10 @@
 // Package quest is the Quest Journal's logic: quests grouped by region, the
 // three-slot HUD tracker, and abandonment. It never imports Ebitengine and
-// reads no device or clock. The quests are sample data for the UI, not new
-// gameplay rules.
+// reads no device or clock.
 package quest
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"sort"
@@ -32,16 +32,46 @@ type Quest struct {
 	// Giver is the NPC who gives the quest, and Location a general place.
 	Giver, Location  string
 	Story, Objective string
-	// Goal is the progress needed to finish.
+	// Checklist entries each count once, in any order. Objective describes
+	// the whole task until only one entry remains.
+	Checklist []string
+	// ReportTo is the next objective at the goal. When set, the quest
+	// stays active until Report. Outcome replaces Story after completion.
+	ReportTo, Outcome string
+	// Goal is the progress needed to finish the objective.
 	Goal   int
 	Reward string
 	// Secret quests stay hidden from Available until Found.
 	Secret bool
 }
 
+// ActiveObjective gives the current instruction for an active quest.
+func (j *Journal) ActiveObjective(id string) string {
+	q, ok := j.Quest(id)
+	if !ok {
+		return ""
+	}
+	if q.ReportTo != "" && j.Progress(id) >= q.Goal {
+		return q.ReportTo
+	}
+	if j.Progress(id) == len(q.Checklist)-1 {
+		for i, text := range q.Checklist {
+			if !j.Checked(id, i) {
+				return text
+			}
+		}
+	}
+	return q.Objective
+}
+
+// Summary gives the outcome, falling back to the original story.
+func (q Quest) Summary() string { return cmp.Or(q.Outcome, q.Story) }
+
 // Errors the journal returns.
 var (
+	ErrChecklist  = errors.New("invalid checklist task")
 	ErrUnknown    = errors.New("unknown quest")
+	ErrNotReady   = errors.New("quest is not ready to report")
 	ErrNotActive  = errors.New("quest is not active")
 	ErrSlot       = errors.New("no such tracker slot")
 	ErrNotOffered = errors.New("quest is not offered")
@@ -50,6 +80,7 @@ var (
 type state struct {
 	status   Status
 	progress int
+	checked  []bool
 	found    bool
 	// abandoned is set from Abandon until the quest is accepted again.
 	abandoned bool
@@ -70,8 +101,11 @@ type Journal struct {
 // New returns a journal over quests, all Available, with no region
 // discovered and no secret quest found.
 func New(quests []Quest) *Journal {
-	j := &Journal{quests: quests, st: map[string]*state{}, discovered: map[string]bool{}}
-	for _, q := range quests {
+	j := &Journal{quests: append([]Quest(nil), quests...), st: map[string]*state{}, discovered: map[string]bool{}}
+	for i, q := range quests {
+		if len(q.Checklist) > 0 {
+			j.quests[i].Goal = len(q.Checklist)
+		}
 		j.st[q.ID] = &state{status: Available}
 	}
 	return j
@@ -123,8 +157,8 @@ func (j *Journal) Accept(id string) error {
 	return nil
 }
 
-// Advance adds n progress to an active quest, completing it at its goal.
-// A completed quest leaves the tracker.
+// Advance adds progress to an active quest. Only quests without a report
+// complete automatically at the goal.
 func (j *Journal) Advance(id string, n int) error {
 	q, ok := j.Quest(id)
 	if !ok {
@@ -134,14 +168,75 @@ func (j *Journal) Advance(id string, n int) error {
 	if s.status != Active {
 		return ErrNotActive
 	}
-	s.progress = min(s.progress+n, q.Goal)
-	if s.progress >= q.Goal {
-		s.status = Completed
-		if sl := j.Slot(id); sl >= 0 {
-			j.slots[sl] = ""
-		}
+	if len(q.Checklist) != 0 {
+		return ErrChecklist
+	}
+	j.advance(q, s, n)
+	return nil
+}
+
+// Checked reports whether one distinct task has been credited.
+func (j *Journal) Checked(id string, task int) bool {
+	s := j.st[id]
+	return s != nil && task >= 0 && task < len(s.checked) && s.checked[task]
+}
+
+// Check credits a task once, even when several events happen on one tick.
+func (j *Journal) Check(id string, task int) error {
+	q, ok := j.Quest(id)
+	if !ok {
+		return ErrUnknown
+	}
+	s := j.st[id]
+	if s.status != Active {
+		return ErrNotActive
+	}
+	if task < 0 || task >= len(q.Checklist) {
+		return ErrChecklist
+	}
+	if s.checked == nil {
+		s.checked = make([]bool, len(q.Checklist))
+	}
+	if !s.checked[task] {
+		s.checked[task] = true
+		j.advance(q, s, 1)
 	}
 	return nil
+}
+
+func (j *Journal) advance(q Quest, s *state, n int) {
+	s.progress = min(s.progress+n, q.Goal)
+	if s.progress == q.Goal && q.ReportTo == "" {
+		j.complete(q.ID)
+	}
+}
+
+// Ready reports whether the active quest is waiting for its report.
+func (j *Journal) Ready(id string) bool {
+	q, ok := j.Quest(id)
+	return ok && q.ReportTo != "" && j.Status(id) == Active && j.Progress(id) == q.Goal
+}
+
+// Report completes a ready quest once. The caller handles the conversation.
+func (j *Journal) Report(id string) error {
+	if j.st[id] == nil {
+		return ErrUnknown
+	}
+	if j.Status(id) != Active {
+		return ErrNotActive
+	}
+	if !j.Ready(id) {
+		return ErrNotReady
+	}
+	j.complete(id)
+	return nil
+}
+
+func (j *Journal) complete(id string) {
+	j.st[id].status = Completed
+	if sl := j.Slot(id); sl >= 0 {
+		j.slots[sl] = ""
+	}
 }
 
 // Entry is one journal line.
@@ -197,9 +292,9 @@ func (j *Journal) Detail(id string) []string {
 	case Available:
 		return []string{q.Region, "Giver: " + q.Giver, "Where: " + q.Location, "Meet them to hear the request."}
 	case Completed:
-		return []string{q.Region, "Outcome: " + q.Story, "Rewards: " + q.Reward}
+		return []string{q.Region, "Outcome: " + q.Summary(), "Rewards: " + q.Reward}
 	}
-	d := []string{q.Region, q.Story, "Objective: " + q.Objective, fmt.Sprintf("Progress: %d/%d", s.progress, q.Goal), "Rewards: " + q.Reward}
+	d := []string{q.Region, q.Story, "Objective: " + j.ActiveObjective(id), fmt.Sprintf("Progress: %d/%d", s.progress, q.Goal), "Rewards: " + q.Reward}
 	if sl := j.Slot(id); sl >= 0 {
 		d = append(d, fmt.Sprintf("Tracked in slot %d", sl+1))
 	}
@@ -298,6 +393,7 @@ func (j *Journal) Abandon(id string, keep bool) error {
 		j.slots[sl] = ""
 	}
 	s.status, s.progress, s.abandoned = Available, 0, true
+	s.checked = nil
 	return nil
 }
 

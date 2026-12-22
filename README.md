@@ -8,6 +8,64 @@ with Ebitengine and draw the pixel art in Lua with pixelaite.
 that idea in a shared brief. The factory builds approved assignments, one pull
 request per card. The owner plays the result and decides what to change.
 
+## Walk from the train to the ferry
+
+Run `make caelbridge` to start at [Central Station](docs/art/scenes/expedition-station/).
+Walk right from the train and tap Up under the sunlit arch when the plate
+turns gold. Cross Founders’ Plaza past the crystal fountain and take the
+arch under the koi pennant to the terminal. See the
+[round trip and controls](docs/production/caelbridge-expedition/playtest.md).
+Use `make game` for the original pumping station playtest. See the
+[gameplay handoff](docs/production/caelbridge-expedition/README.md)
+for the route code, animation and tests.
+
+## Take the first contract
+
+Press J beside the Commission clerk in Founders’ Plaza. Press Enter to
+advance and choose **Take contract**. Ride the ferry, defeat one Dewclaw
+on Reedbank Trail and speak to the pier steward at Glasswater Landing.
+Choose **Give report** to finish [A Clean Cut](docs/production/caelbridge-expedition/playtest.md#a-clean-cut).
+You can also walk past the desk and explore the whole route.
+
+## Investigate the bellfruit
+
+Speak to the pier steward again after the first report, or run
+`make landing` for a fresh practice run at the pier. In
+[Under the Rind](docs/production/caelbridge-expedition/playtest.md#under-the-rind),
+tap Up at the bitten core on the orchard floor and hunt one dormouse.
+Return to the steward with both findings.
+
+## Follow the water to Hollow Sluice
+
+Talk to the pier steward again or run `make current` to start at the last
+offer. In [Against the Flow](docs/production/caelbridge-expedition/playtest.md#against-the-flow),
+climb the high ledge, tap Up to inspect the water and follow the clue
+to the wheel. You can jump past the ram. Report back and ride home.
+
+Tab pauses the trip. From Character, Enter opens the relevant Journal
+entry and X opens the route map. Progress lasts for this run.
+The [offline browser build](docs/production/caelbridge-expedition/playtest.md#offline-play)
+also has an H menu with all seven starts.
+
+## Ride the Koi Ferry
+
+Run `make ferry` to start at the ticket clock. Walk right to the glowing
+hall and tap Up when the marker turns gold. Explore the saloon while
+the [river view](docs/art/scenes/expedition-terminal/) moves past the
+windows. When the door opens, walk left and tap Up again to disembark.
+You can sail back from Glasswater Landing or take the path to Reedbank.
+
+## Play the illustrated hunts
+
+Run `make reedbank` to start at [Reedbank Trail](docs/art/scenes/expedition-reedbank/).
+Hunt three Dewclaws for your first skill or jump across the five high banks.
+Run `make sluice` to try [Hollow Sluice](docs/art/scenes/expedition-sluice/)
+with Heavy Strike. Run `make orchard` to try
+[Bellfruit Orchard](docs/art/scenes/expedition-orchard/) with Sweep.
+Walk with Left and Right, jump with Space, attack with J and use your
+skill with L. Tap Up at a marked exit to change areas. Press V to
+compare the original blockout.
+
 ## Where to start
 
 Use these prompts in Codex. Start every new area with the Creative Director

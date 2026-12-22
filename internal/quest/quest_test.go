@@ -145,3 +145,61 @@ func TestCompletingLeavesTracker(t *testing.T) {
 		t.Fatal("completion")
 	}
 }
+
+func TestReportWaitsAtGoalAndCompletesOnce(t *testing.T) {
+	q := Quest{ID: "strap", Region: "Caelbridge", Goal: 1, Objective: "Hunt a Dewclaw", ReportTo: "See the steward", Outcome: "Straps reinforced."}
+	j := New([]Quest{q})
+	j.Discover(q.Region)
+	if j.Ready("unknown") || j.Report("unknown") != ErrUnknown || j.Report(q.ID) != ErrNotActive {
+		t.Fatal("invalid report before acceptance")
+	}
+	if err := j.Accept(q.ID); err != nil {
+		t.Fatal(err)
+	}
+	if j.Report(q.ID) != ErrNotReady || j.Ready(q.ID) || j.Detail(q.ID)[2] != "Objective: "+q.Objective {
+		t.Fatal("report before progress")
+	}
+	_ = j.Track(q.ID, 2)
+	_ = j.Advance(q.ID, 1)
+	_ = j.Advance(q.ID, 1)
+	if !j.Ready(q.ID) || j.Progress(q.ID) != 1 || j.Slot(q.ID) != 2 || j.Detail(q.ID)[2] != "Objective: "+q.ReportTo {
+		t.Fatal("report-ready quest must stay active and tracked at the goal")
+	}
+	if err := j.Report(q.ID); err != nil {
+		t.Fatal(err)
+	}
+	if j.Ready(q.ID) || j.Slot(q.ID) != -1 || j.Status(q.ID) != Completed || j.Detail(q.ID)[1] != "Outcome: "+q.Outcome {
+		t.Fatal("reported quest did not leave the tracker with its outcome")
+	}
+	if j.Report(q.ID) != ErrNotActive || j.Accept(q.ID) != ErrNotOffered {
+		t.Fatal("repeated the completed contract")
+	}
+}
+
+func TestDistinctTasksInEitherOrder(t *testing.T) {
+	q := Quest{ID: "pair", Region: "Glasswater", Objective: "Find both", Checklist: []string{"Inspect", "Hunt"}, ReportTo: "Report"}
+	for first := range 2 {
+		j := New([]Quest{q})
+		j.Discover(q.Region)
+		if j.Check(q.ID, first) != ErrNotActive || j.Accept(q.ID) != nil || j.ActiveObjective(q.ID) != q.Objective {
+			t.Fatal("unexpected initial checklist")
+		}
+		if j.Advance(q.ID, 2) != ErrChecklist || j.Check(q.ID, -1) != ErrChecklist || j.Check(q.ID, 2) != ErrChecklist {
+			t.Fatal("accepted invalid task")
+		}
+		for range 2 {
+			if err := j.Check(q.ID, first); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if j.Progress(q.ID) != 1 || j.ActiveObjective(q.ID) != q.Checklist[1-first] || j.Report(q.ID) != ErrNotReady {
+			t.Fatal("repeated credit or wrong remaining task")
+		}
+		if j.Check(q.ID, 1-first) != nil || !j.Ready(q.ID) || j.ActiveObjective(q.ID) != q.ReportTo {
+			t.Fatal("wrong report state")
+		}
+		if j.Abandon(q.ID, false) != nil || j.Accept(q.ID) != nil || j.Checked(q.ID, 0) || j.Checked(q.ID, 1) || j.Progress(q.ID) != 0 {
+			t.Fatal("tasks survived abandonment")
+		}
+	}
+}

@@ -653,3 +653,21 @@ func TestStackedMonsterBars(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildAtUsesOneCameraForHitsAndBars(t *testing.T) {
+	_, shots := replay(t, "hud-attack-ordinary")
+	s := shots["hit-impact"]
+	before := s.Frame
+	diff := image.Pt(17, -3)
+	after := BuildAt(&s.World, before.CamX+diff.X, before.CamY+diff.Y)
+	if len(after.Monsters) != 1 || after.Monsters[0].Rect != before.Monsters[0].Rect.Sub(diff) {
+		t.Fatalf("wounded bar before %v after %v", before.Monsters, after.Monsters)
+	}
+	if after.Cue.At != before.Cue.At.Sub(diff) || after.Cue.Box != before.Cue.Box.Sub(diff) ||
+		len(after.Cue.Targets) != 1 || after.Cue.Targets[0].At != after.Cue.At {
+		t.Errorf("hit cue before %+v after %+v", before.Cue, after.Cue)
+	}
+	if after.Player != before.Player || after.HPText != before.HPText {
+		t.Error("moving the camera moved the player HUD")
+	}
+}

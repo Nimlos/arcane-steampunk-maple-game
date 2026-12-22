@@ -4,9 +4,24 @@ The game builds these files into its binary. Change one, then run the game
 again; `ARCANE_TUNING=data/tuning.json go run ./cmd/game` reads it from disk
 instead, and stops with an error that names the file when the file is invalid.
 
-After you change a file, run `go run ./cmd/gamelint` from the repository root. It
+After you change tuning or the Tiled map, run `go run ./cmd/gamelint` from the repository root. It
 checks both files without opening a window and writes every problem it finds, with
 where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
+
+## Caelbridge blockout
+
+The eight version 1 records in [routes/caelbridge](routes/caelbridge/) follow
+the [reviewed layout](../docs/production/caelbridge-expedition/layout.md).
+Each filename matches its map ID. Coordinates use pixels. Floor and shelf
+edges use the 16 px grid. A shelf spans its left edge up to, excluding, its
+right edge. Patrols and safe intervals give inclusive centre positions.
+Keep the patrol list in marker order. Equal patrol bounds for the same
+body size give two creatures the same area.
+
+Run `go test ./internal/expedition` after changing route data. It compares
+the embedded maps with the layout and checks the compiled terrain, patrols,
+entrances and traversal. The game validates the whole graph when starting
+this test with `ARCANE_EXPEDITION=caelbridge go run ./cmd/game`.
 
 ## tuning.json
 

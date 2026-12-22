@@ -1,0 +1,20 @@
+{"criterion": "In Orchard practice, hit the pair with Sweep and retreat before contact.", "screen": [640, 360], "steps": [
+  {"press": "key:ArrowRight"},
+  {"advance": 1},
+  {"snapshot": "entry"},
+  {"advance": 135},
+  {"snapshot": "pair"},
+  {"advance": 19},
+  {"press": "key:L"},
+  {"advance": 1},
+  {"release": "key:L"},
+  {"advance": 8},
+  {"snapshot": "sweep"},
+  {"release": "key:ArrowRight"},
+  {"press": "key:ArrowLeft"},
+  {"advance": 12},
+  {"snapshot": "clear"},
+  {"advance": 60},
+  {"release": "key:ArrowLeft"},
+  {"snapshot": "retreat"}
+]}

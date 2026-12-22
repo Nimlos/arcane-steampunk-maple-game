@@ -60,6 +60,9 @@ func NewBody(p tuning.Player) Body {
 type Command struct {
 	// Move is the walking direction: negative is left, positive is right.
 	Move int
+	// Up is held while requesting travel. The expedition checks its
+	// rising edge and the active exit, outside the single-map simulation.
+	Up bool
 	// Jump reports whether the jump button is down. A jump starts on the tick
 	// it goes down, so holding it changes nothing.
 	Jump bool
@@ -110,7 +113,7 @@ type Player struct {
 	X, Y int
 	// VY is the vertical speed. Negative is up.
 	VY int
-	// Grounded reports whether the player stands on solid terrain.
+	// Grounded reports whether the player stands on terrain or a one-way top.
 	Grounded bool
 	// HP is the player's health in hit points, from Body.MaxHP down. It
 	// never reaches 0: a hit that would take the last of it defeats the
@@ -232,13 +235,35 @@ func (w *World) SpawnPoint() (x, y int) {
 // shove and no swing. They keep their health, mana and its recovery count,
 // and protection. Every monster that chased them roams again.
 func (w *World) spawn() {
-	x, y := w.SpawnPoint()
+	w.place(w.SpawnPoint())
+}
+
+func (w *World) place(x, y int) {
 	p := w.Player
 	w.Player = Player{X: x, Y: y, HP: p.HP, MP: p.MP, ManaTicks: p.ManaTicks, Protected: p.Protected, Facing: 1}
 	w.Player.Grounded = w.supported()
+	w.stopPursuit()
+}
+
+func (w *World) stopPursuit() {
 	for i := range w.Monsters {
 		w.Monsters[i].Chasing = false
 	}
+}
+
+// Arrive moves the traveller from another map to the given feet position
+// in pixels. Leave each map's monsters and timers in place. The caller
+// passes held controls before suppressing actions in a safe area.
+func (w *World) Arrive(from *World, x, y int, held Command) {
+	from.stopPursuit()
+	w.Player = from.Player
+	w.place(x*Unit, y*Unit)
+	w.Progress = from.Progress
+	w.RestartHeld, w.restartLatched = from.RestartHeld, from.restartLatched
+	w.prev, w.attackHeld = held, held.Attack
+	w.Choice = Choice{}
+	w.HitBy, w.Killed, w.KilledAll = -1, -1, nil
+	w.Earned, w.LeveledUp, w.Restarted = 0, false, false
 }
 
 // HP returns the player's current and maximum health in hit points.
@@ -388,8 +413,8 @@ func (w *World) moveX(dx int) {
 	}
 }
 
-// moveY moves the player dy units up or down, stopping at solid terrain. It
-// reports whether the player hit terrain. Landing on terrain grounds them.
+// moveY stops at solid terrain in either direction and at one-way tops
+// crossed on descent. A landing grounds the player.
 func (w *World) moveY(dy int) bool {
 	p, b, t := &w.Player, w.Body, w.tile()
 	for dy != 0 {
@@ -398,15 +423,17 @@ func (w *World) moveY(dy int) bool {
 		p.Y += d
 		left, right := w.cols()
 		if d > 0 {
-			row := floorDiv(p.Y-1, t)
-			if w.solidRow(row, left, right) {
+			// A substep spans less than a tile. The only possible top
+			// is in the row the feet reach, and only from at or above it.
+			row := floorDiv(p.Y, t)
+			if w.rowBlocks(row, left, right, p.Y-d <= row*t) {
 				p.Y = row * t
 				p.Grounded = true
 				return true
 			}
 		} else {
 			row := floorDiv(p.Y-b.Height, t)
-			if w.solidRow(row, left, right) {
+			if w.rowBlocks(row, left, right, false) {
 				p.Y = (row+1)*t + b.Height
 				return true
 			}
@@ -452,10 +479,10 @@ func (w *World) Bounds() (left, top, right, bottom int) {
 	return p.X - b.Width/2, p.Y - b.Height, p.X + b.Width/2, p.Y
 }
 
-// supported reports whether solid terrain is right under the player's feet.
+// supported reports whether a surface is right under the player's feet.
 func (w *World) supported() bool {
 	left, right := w.cols()
-	return w.Player.Y%w.tile() == 0 && w.solidRow(w.Player.Y/w.tile(), left, right)
+	return w.Player.Y%w.tile() == 0 && w.rowBlocks(w.Player.Y/w.tile(), left, right, true)
 }
 
 // cols returns the first and last tile columns the player's body covers.
@@ -488,9 +515,9 @@ func (w *World) solidColumn(col, top, bottom int) bool {
 	return false
 }
 
-func (w *World) solidRow(row, left, right int) bool {
+func (w *World) rowBlocks(row, left, right int, includeTops bool) bool {
 	for tx := left; tx <= right; tx++ {
-		if w.solid(tx, row) {
+		if w.solid(tx, row) || includeTops && w.Map.TopAt(tx, row) {
 			return true
 		}
 	}

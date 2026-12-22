@@ -18,6 +18,11 @@ job identity, animation readability, lighting, outlines, palette and consistency
 at native scale. Inspect grip and layering where applicable. Compare only what
 the card asks for. Leave changes to the art lock to the owner and Art Director.
 
+For a human NPC, independently compare the drawing at 1× with the Traveller
+idle and conductor linked under **Human NPCs** in `docs/art/style-guide.md`.
+Check scale, face construction, gesture and contacts. Account for the
+brief's build and pose. Identify any scene checks still awaiting assembly.
+
 For animation read assets/arcane/animation.md and examine the full sequence
 independently. For tagged studies use <art> motion at 1× and enlarge suspect
 poses. Follow knees, hands, props and cloth through crossings and recovery.

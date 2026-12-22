@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "terminal", "name": "Koi Ferry Terminal",
+  "width": 960, "floor": 288, "cameraStops": [0, 160, 320], "spawn": [96, 288],
+  "exits": [
+    {"x": 48, "to": "plaza", "at": 544, "via": "Canopy arch"},
+    {"x": 576, "to": "cabin", "at": 96, "via": "Board for Glasswater"}
+  ],
+  "landmarks": [
+    {"name": "Ticket clock", "x": 64, "y": 208},
+    {"name": "Attendant", "x": 672, "y": 288},
+    {"name": "Gold eye", "x": 880, "y": 176}
+  ],
+  "shelves": [], "patrols": [], "safe": [[16, 944]]
+}

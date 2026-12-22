@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caelbridge</title>
+<style>
+html,body{background:#16162a;color:#fff4db;font-family:system-ui;margin:0}
+canvas{image-rendering:pixelated}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 30% 20%,#44304a,#181728);pointer-events:none}
+#load small{text-transform:uppercase;letter-spacing:3px;color:#ffda8b}
+h1{font:normal 40px Georgia,serif;margin:12px}
+p{color:#8be3d3}
+#help{position:fixed;z-index:5;inset:0;display:grid;place-items:center;overflow:auto;background:#0d1023d9}
+[hidden]{display:none!important}
+#help section{width:min(548px,87vw);padding:16px 21px;background:#1f1b33;border:1px solid #d39455;box-shadow:inset 0 0 0 4px #1f1b33,inset 0 0 0 5px #614251,0 8px 48px #0f0b22;border-radius:12px}
+#help h1{font-size:26px;margin:0;color:#ffdb95}
+#help header,#help nav,#help footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#help button{background:#234651;border:1px solid #82ded5;border-radius:5px;color:#d9fff3;padding:6px 12px;font:inherit;cursor:pointer}
+#help dl{display:grid;grid-template-columns:repeat(2,auto 1fr);align-items:center;gap:9px 14px;padding:12px 0;margin:12px 0;border-block:1px solid #64465a;font-size:14px}
+#help dt{color:#8be3d3;text-align:right;font-weight:600}
+#help dd{margin:0}
+#help nav{font-size:14px;margin:10px 0}
+#help strong{font:16px Georgia,serif;color:#ffdb95}
+#help footer{font-size:12px;color:#c5bcdc;margin-top:12px}
+a{color:#9beddb;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3px}
+@media(max-width:540px){#help dl{grid-template-columns:auto 1fr}#help section{width:80vw}#help nav{justify-content:start}}
+</style>
+<body><main id="load"><small>Caelbridge</small><h1 id="area"></h1><p>Loading the game…</p>Press H for controls and starting points</main>
+<aside id="help" hidden aria-label="Paused"><section>
+<header><h1>Caelbridge</h1><button id="resume">H &nbsp; Resume</button></header>
+<dl>
+<dt>← →</dt><dd>Walk or select</dd><dt>Space</dt><dd>Jump</dd>
+<dt>J</dt><dd>Talk or attack</dd><dt>↑</dt><dd>Travel or inspect</dd>
+<dt>Enter</dt><dd>Confirm or learn</dd><dt>L</dt><dd>Use skill</dd>
+<dt>Tab</dt><dd>Pause or return</dd><dt>Q / E</dt><dd>Change menu tab</dd>
+<dt>Esc</dt><dd>Back</dd><dt>Hold R</dt><dd>Restart run</dd>
+</dl>
+<strong>Start a new run</strong>
+<nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
+<nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#reedbank">Reedbank</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
+<footer>Starting over clears progress. &nbsp; V compares the blockout. &nbsp; Y in Settings toggles station sound.</footer>
+</section></aside>
+<script>/*GO_RUNTIME*/
+const rooms={station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
+const hash=location.hash.slice(1)
+const start=Object.hasOwn(rooms,hash)?hash:'START_ROOM'
+document.title=rooms[start]+' · Caelbridge'
+document.getElementById('area').textContent=rooms[start]
+const help=document.getElementById('help')
+function toggleHelp(){
+ help.hidden=!help.hidden
+ if(help.hidden)document.querySelector('canvas')?.focus()
+ else document.getElementById('resume').focus()
+}
+document.getElementById('resume').onclick=toggleHelp
+addEventListener('keydown',e=>{
+ if(e.code==='KeyH'||(!help.hidden&&e.code==='Escape')){
+  if(!e.repeat)toggleHelp()
+  e.preventDefault()
+  return
+ }
+ if(help.hidden&&['Tab','Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault()
+})
+document.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash=a.hash;location.reload()})
+async function run(){
+ // Local files have an opaque origin. Chromium rejects Oto's blob worklet
+ // there, so let its built-in ScriptProcessor fallback handle offline audio.
+ if(location.protocol==='file:' && window.AudioContext && AudioContext.prototype.createScriptProcessor){
+  window.AudioContext=class extends AudioContext {get audioWorklet(){return undefined}}
+ }
+ const go=new Go()
+ go.env.ARCANE_EXPEDITION=start==='station'?'caelbridge':start
+ const binary=atob(document.getElementById('wasm').textContent)
+ const data=new Uint8Array(binary.length)
+ for(let i=0;i<binary.length;i++) data[i]=binary.charCodeAt(i)
+ const src=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const w=await WebAssembly.instantiate(await new Response(src).arrayBuffer(),go.importObject)
+ document.getElementById('wasm').remove()
+ document.getElementById('load').remove()
+ await go.run(w.instance)
+}
+addEventListener('load',()=>run().catch(e=>{document.body.innerText=String(e); console.error(e)}))
+</script><script id="wasm" type="application/octet-stream">WASM_GZIP</script></body></html>

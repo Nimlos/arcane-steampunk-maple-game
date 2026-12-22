@@ -371,14 +371,19 @@ func (p *painter) detail(v View, es []quest.Entry) {
 		}
 		p.paragraph(note, 373, 260+down, 233, 13, mint, charscreen.Left)
 	case quest.Completed:
-		p.paragraph(q.Story, 373, 122+down, 244, 13, cream, charscreen.Left)
+		p.paragraph(q.Summary(), 373, 122+down, 244, 13, cream, charscreen.Left)
 		p.rule(372, 209, 248)
 		p.text("Rewards received", 373, 236, 244, 13, mint, charscreen.Left)
 		p.paragraph(q.Reward, 373, 264, 244, 16, gold, charscreen.Left)
 	default:
 		p.paragraph(q.Story, 373, 122+down, 244, 13, cream, charscreen.Left)
 		n := v.Journal.Progress(e.ID)
-		p.text(q.Objective, 373, 200, 190, 13, gold, charscreen.Left)
+		objective := v.Journal.ActiveObjective(e.ID)
+		if p.m.Advance(objective, 13) <= 190 {
+			p.text(objective, 373, 200, 190, 13, gold, charscreen.Left)
+		} else {
+			p.title(objective, 373, 194, 190, 13, gold, charscreen.Left)
+		}
 		p.text(fmt.Sprintf("%d/%d", n, q.Goal), 616, 200, 50, 14, mint, charscreen.Right)
 		p.fill(374, 214, 242, 5, rgb(0x392b47))
 		if n > 0 {

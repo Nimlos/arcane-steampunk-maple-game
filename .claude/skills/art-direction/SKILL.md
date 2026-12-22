@@ -60,6 +60,12 @@ Turn an idea ("a tarnished steam rat for the sewers") into a brief:
 - how the world thread shows: which machinery, which arcane power, in what condition;
 - for gear, the slot and the skeleton layers it draws.
 
+For a human NPC, use the [Human NPCs guide](../../../docs/art/style-guide.md#human-npcs).
+Include both reference PNG paths, the pose, facing, anchors and shared prop
+contacts in the brief. Give each character a fresh artist session. Require
+the 1× comparison beside the Traveller and conductor, then check placement
+with the compositor at 640 × 360.
+
 ### File art cards for the factory
 
 Inventory the approved inputs first. Split the remaining work into one brief

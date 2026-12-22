@@ -90,6 +90,9 @@ asset is a folder under `assets/` with an `asset.json` (`{"kind": ..., "pole": "
   `assets/palette.lua`, `assets/skeleton.lua`, `assets/kinds.json`, `assets/golden/`,
   and `assets/concept/`. It changes only through the `/art-direction` skill, with the
   owner. Factory jobs can't change it.
+- **Human NPCs** follow [the NPC guide](docs/art/style-guide.md#human-npcs)
+  and the `character-design` skill. Assign one asset per fresh artist session.
+  Compare each person beside the Traveller and conductor at 1×.
 - **New art** goes in `assets/sprites/<name>/` (creatures, props, tiles) or
   `assets/gear/<name>/` (gear). Follow the `sprite` skill.
 - Sprites load the palette with `require("palette")`. Gear loads `require("skeleton")`

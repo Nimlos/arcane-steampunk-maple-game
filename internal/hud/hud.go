@@ -217,8 +217,14 @@ func Camera(w *sim.World) (x, y int) {
 
 // Build lays out the HUD and the feedback for the world's current state.
 func Build(w *sim.World) Frame {
-	var f Frame
-	f.CamX, f.CamY = Camera(w)
+	x, y := Camera(w)
+	return BuildAt(w, x, y)
+}
+
+// BuildAt projects world-space feedback through an explicit camera. The
+// Caelbridge blockout scrolls horizontally while keeping the deck at fixed Y.
+func BuildAt(w *sim.World, camX, camY int) Frame {
+	f := Frame{CamX: camX, CamY: camY}
 	hp, maxHP := w.HP()
 	f.Player = Bar{Rect: PlayerBarRect, HP: hp, MaxHP: maxHP, Fill: Fill(hp, maxHP, PlayerBarRect.Dx()-2)}
 	f.HPText = HPText(hp, maxHP)

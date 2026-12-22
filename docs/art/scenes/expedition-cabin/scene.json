@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "title": "Aboard the Koi · Observation Saloon",
+  "target": "koi-saloon-wide-v2",
+  "width": 640, "height": 360,
+  "cameraStops": [0, 320, 640],
+  "layers": [
+    {"id":"Passing river","image":"docs/art/studies/expedition-crossing/crossing.png","x":0,"y":0},
+    {"id":"Left door","image":"docs/art/studies/expedition-saloon/door.png","x":32,"y":207,"parallax":0,"animation":{"tag":"VoyageDoor"}},
+    {"id":"Saloon","image":"docs/art/studies/expedition-saloon/saloon.png","x":0,"y":0,"parallax":0},
+    {"id":"Cabin furnishings","image":"docs/art/studies/expedition-saloon/passengers.png","x":0,"y":0,"parallax":0},
+    {"id":"Samovar steam","image":"docs/art/studies/caelbridge-samovar/steam.png","x":91,"y":171,"parallax":0,"animation":{"tag":"Kettle"}},
+    {"id":"Koi chime","image":"docs/art/studies/caelbridge-chime/swing.png","x":256,"y":32,"parallax":0,"animation":{"tag":"Swing"}},
+    {"id":"NPC tea","image":"docs/art/studies/caelbridge-tea/serving.png","x":112,"y":208,"parallax":0,"animation":{"tag":"Serving"}},
+    {"id":"NPC buyer","image":"docs/art/studies/caelbridge-buyer/thanks.png","x":141,"y":208,"parallax":0,"animation":{"tag":"Thanks"}},
+    {"id":"NPC reader","image":"docs/art/studies/caelbridge-reader/leaf.png","x":359,"y":208,"parallax":0,"animation":{"tag":"Leaf"}},
+    {"id":"NPC student","image":"docs/art/studies/caelbridge-student/lesson.png","x":399,"y":208,"parallax":0,"animation":{"tag":"Lesson"}},
+    {"id":"NPC purser","image":"docs/art/studies/caelbridge-purser/watch.png","x":491,"y":208,"parallax":0,"animation":{"tag":"Watch"}},
+    {"id":"NPC observer","image":"docs/art/studies/caelbridge-observer/focus.png","x":550,"y":208,"parallax":0,"animation":{"tag":"Focus"}}
+  ]
+}

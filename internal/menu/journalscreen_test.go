@@ -293,3 +293,81 @@ func TestJournalReviewScales(t *testing.T) {
 		writePNG(t, filepath.Join(dir, "journal-beside-assembly-"+scale), enlarge(pair, n))
 	}
 }
+
+func TestLiveJournalFollowsContract(t *testing.T) {
+	q := quest.Quest{ID: "cut", Title: "A Clean Cut", Region: "Caelbridge", Giver: "Commission clerk", Location: "Founders’ Plaza",
+		Story: "Find out what sliced the basket strap.", Objective: "Hunt one Dewclaw on Reedbank Trail", Goal: 1, Reward: "An orchard lead",
+		ReportTo: "Report to the pier steward at Glasswater Landing", Outcome: "The steward will reinforce the straps."}
+	j := quest.New([]quest.Quest{q})
+	m := New(Fixture())
+	m.UseLiveJournal(j)
+	m.Tab, m.Open = 3, true
+	fm := newGameFont(t)
+	display := func() string {
+		t.Helper()
+		ops := m.JournalOps(fm)
+		paintOps(t, fm, ops)
+		var lines []string
+		for _, op := range ops {
+			if op.Kind == charscreen.Text {
+				lines = append(lines, op.Text)
+			}
+		}
+		return strings.Join(lines, " ")
+	}
+	taps(m, Buttons{CycleList: true}, jY, jA)
+	if !m.LiveJournal() || m.Quests != j || m.Selected() != nil || !strings.Contains(display(), "No available quests") {
+		t.Fatal("sample leaked into an empty live journal")
+	}
+	j.Discover(q.Region)
+	m.Step(Buttons{})
+	if shown := display(); m.selectedQuest() != q.ID || !strings.Contains(shown, q.Giver) || strings.Contains(shown, q.Story) {
+		t.Fatalf("available offer: %s", shown)
+	}
+	jtap(m, jX)
+	if m.Open || m.TakeHUDRequest() {
+		t.Fatal("View HUD should return to the expedition without starting the HUD study")
+	}
+	_ = j.Accept(q.ID)
+	taps(m, Buttons{Toggle: true}, jL, jA, jD, jA)
+	if j.Slot(q.ID) != 1 || !strings.Contains(display(), q.Objective) {
+		t.Fatal("did not track the accepted objective in slot two")
+	}
+	_ = j.Advance(q.ID, 1)
+	jtap(m, jA)
+	if j.Slot(q.ID) != -1 || !j.Ready(q.ID) || !strings.Contains(display(), q.ReportTo) {
+		t.Fatal("untracking lost the report objective")
+	}
+	taps(m, jA, jA, jY, jA)
+	if !j.Ready(q.ID) || j.Slot(q.ID) != 0 {
+		t.Fatal("default Keep quest changed report readiness")
+	}
+	taps(m, jY, jR, jA)
+	if j.Ready(q.ID) || j.Progress(q.ID) != 0 || j.Slot(q.ID) != -1 || m.Selected() != nil || !j.Abandoned(q.ID) {
+		t.Fatal("abandon failed to reset the last active contract")
+	}
+	_ = j.Accept(q.ID)
+	_ = j.Advance(q.ID, 1)
+	_ = j.Report(q.ID)
+	jtap(m, jL)
+	if shown := display(); !strings.Contains(shown, q.Outcome) || strings.Contains(shown, q.Story) {
+		t.Fatalf("completed entry: %s", shown)
+	}
+	m.UseLiveJournal(quest.New(nil))
+	if m.Selected() != nil || m.OpenQuest(q.ID) || !strings.Contains(display(), "No completed quests") {
+		t.Fatal("retained old journal after restart")
+	}
+}
+
+func TestJournalDialogCannotAbandonReplacement(t *testing.T) {
+	m := New(Fixture())
+	j := quest.Sample()
+	m.UseLiveJournal(j)
+	m.OpenQuest("pump")
+	taps(m, jY, jR)
+	_ = j.Advance("pump", 2)
+	jtap(m, jA)
+	if m.Modal != nil || j.Status("survey") != quest.Active {
+		t.Fatal("confirmation applied to a different quest after list changed")
+	}
+}

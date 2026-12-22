@@ -41,6 +41,12 @@ and say which change you need.
 The one exception: during an `/art-direction` session, the owner may ask you to draw a
 golden asset. Then you write under `assets/golden/`.
 
+For human NPCs, follow the **Human NPCs** section of `docs/art/style-guide.md`.
+Use one fresh artist session per asset. Check the figure at 1× beside the
+Traveller idle cel and conductor. Standalone NPC studies use the study
+workflow in `character-design` or the factory artist instructions. The
+registered body and gear workflow follows below.
+
 ## Set up the asset
 
 - Creatures, props, and tiles go in `assets/sprites/<name>/`. Gear goes in

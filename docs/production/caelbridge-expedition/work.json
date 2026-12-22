@@ -1,0 +1,377 @@
+[
+  {
+    "key": "schema",
+    "kind": "gameplay",
+    "title": "Compile a strict Caelbridge map description into level.Map",
+    "summary": "Give the route a typed loader independent of the box expedition’s required areas.",
+    "design": "Follow layout.json. Add optional top cells to level.Map and compile shelf intervals into them. Decode versioned data/routes/caelbridge JSON into terrain, spawn, named entrances, exits with optional shore, safe intervals, ordered actors and landmark metadata. Keep validation local until the full graph is bound. Expand patrol centre limits by half the tuned width for sim. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Load an in-memory safe room and a hunt with a shared patrol. Check tile conversion, half-open shelf coverage, feet, marker order, area and source coordinates.",
+      "Reject unknown fields or versions, duplicate IDs, misaligned surfaces, ambiguous exits, out-of-bounds spawns, unsafe patrols and unknown kinds with source context.",
+      "Run internal/level tests unchanged against the existing Tiled map."
+    ],
+    "exclude": "Production maps, ledge physics, rendering and changes to the box loader.",
+    "after": []
+  },
+  {
+    "key": "ledges",
+    "kind": "gameplay",
+    "title": "Land on one-way tops from above",
+    "summary": "Support the high paths without closing the walking lane under them.",
+    "design": "Use the optional one-way top cells in level.Map. In internal/sim test downward crossings per vertical substep, including exact contact in supported. Preserve solid collision and monster floor queries. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Test jumping through, landing, standing, walking off, crossing a seam and catching a fast fall at the first top.",
+      "Exercise one subpixel of horizontal overlap and an exact miss from both sides. Check no side or ceiling snag.",
+      "Run existing solid terrain, reach, patrol and movement tests unchanged."
+    ],
+    "exclude": "Drop-through, ladders, slopes, map authoring and tuning changes.",
+    "after": [
+      "schema"
+    ]
+  },
+  {
+    "key": "input",
+    "kind": "gameplay",
+    "title": "Route Up through gameplay input and replay",
+    "summary": "Make the same held Up state available after device routing and in command replays.",
+    "design": "Use sim.Command, cmd/game device translation, internal/menu Gate and internal/replay. Match ArrowUp, d-pad and left-stick thresholds, respecting the native vertical sign. The session owns the press edge. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare keyboard, d-pad and stick timelines including dead zone, diagonal movement, release and re-press. Exercise native translation with fixtures.",
+      "Prove menu open, close and reconnect suppress held Up until release. Verify menu navigation and existing commands still work."
+    ],
+    "exclude": "Triggering exits, changing bindings or modifying the box expedition.",
+    "after": []
+  },
+  {
+    "key": "city",
+    "kind": "gameplay",
+    "title": "Build station, plaza and quay map data",
+    "summary": "Place the three city floors, safe arrivals, landmarks and exit plates.",
+    "design": "Embed station, plaza and terminal records through data. Match layout.json including station start, plaza recovery and six extra right-edge pixels on the quay. Reserve the Commission approach. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare compiled records with the three reviewed layout entries. Stand a 24 × 48 body at every arrival, recovery and exit.",
+      "Walk both ways along each floor in sim. Verify no patrol, invisible obstruction or exit at the stairs, lift, ticket window or Commission."
+    ],
+    "exclude": "NPC interactions, travel code, shops, scene art and the other shore.",
+    "after": [
+      "schema"
+    ]
+  },
+  {
+    "key": "voyage",
+    "kind": "gameplay",
+    "title": "Build cabin and Glasswater Landing map data",
+    "summary": "Provide the walkable deck and safe pier with directional arrivals.",
+    "design": "Embed cabin and landing per layout.json. Keep one physical cabin door at x48 with mutually exclusive source shores. Place the tea cart, telescope, regroup spot and steward as landmarks. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Walk from cabin x96 to the far window and back to the door. Traverse both pier exits in sim without a collision or hit.",
+      "Assert the door resolves once for each valid shore and never for an unknown shore. Reject overlapping unconditional exits."
+    ],
+    "exclude": "Clock, boarding logic, furniture interaction, fares and illustration.",
+    "after": [
+      "schema"
+    ]
+  },
+  {
+    "key": "transfer",
+    "kind": "gameplay",
+    "title": "Carry one traveller across safe and hunting maps",
+    "summary": "Step a single active sim.World and preserve local hunt state on return.",
+    "design": "Implement an engine-independent internal/expedition session on fixture maps. Use a sim boundary helper for arrival, events and held actions. Resolve a fresh Up at floor centre ±16 before and after the step. Apply the recovery and restart rules in engineering.md. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Test both band edges and a subpixel outside. Reject walking, held Up, jump, push, menu and choice close. Step exactly once on a successful transfer.",
+      "Carry HP, protection, cooldown and progression. Clear pursuit, swings and stale events. Preserve wounds and freeze inactive respawns. Suppress combat in safe rooms until a fresh press in a hunt.",
+      "Test defeat at plaza x320, local fall and a single full reset after 60 held restart ticks, including across travel. Check visits are unique and reset."
+    ],
+    "exclude": "Cabin timing, UI, disk saves and progression changes.",
+    "after": [
+      "schema",
+      "input"
+    ]
+  },
+  {
+    "key": "sailing",
+    "kind": "gameplay",
+    "title": "Time one playable koi crossing in each direction",
+    "summary": "Resolve the shared cabin door from the boarding shore and active tick count.",
+    "design": "Use the terminal and landing records with the session. On boarding store origin and elapsed zero. Expose departure, crossing, arrival and direction without reading a wall clock. Keep movement and jumping available. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Assert phase and destination at ticks 0, 180, 181, 779 and 780 on both journeys. Pause for menu, choice and reconnect without advancing.",
+      "Reject Up through 780 and held Up after docking. Accept a fresh press at the door from 781. Verify correct arrival feet, indefinite waiting and a second reversed trip.",
+      "Restart during passage clears the voyage. No fare, XP or duplicate visit is awarded."
+    ],
+    "exclude": "Scheduling, purchases, moving collision and window animation.",
+    "after": [
+      "city",
+      "voyage",
+      "transfer"
+    ]
+  },
+  {
+    "key": "reedbank",
+    "kind": "gameplay",
+    "title": "Build Reedbank Trail and its discovery detour",
+    "summary": "Connect three isolated Dewclaw patrols to the long walk and optional vein.",
+    "design": "Embed the Reedbank record. Project the shelf intervals onto one-way tops. Use ordinary markers in layout order. Add one session flag for grounded feet in [1184,1248) at y128. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Replay a crossing along the bank and both directions across the shelves. Check safe arrivals and all three tuned centre limits.",
+      "Test the vein boundaries, airborne pass, repeated visit and full reset. Verify no XP, reputation or harvest.",
+      "Check three ordinary attack defeats grant the existing level and choice once. A moth must never appear in sim.Monsters."
+    ],
+    "exclude": "Gathering, flight, rewards beyond existing combat and illustrated actors.",
+    "after": [
+      "ledges",
+      "transfer"
+    ]
+  },
+  {
+    "key": "orchard",
+    "kind": "gameplay",
+    "title": "Build the Orchard group hunt and picking route",
+    "summary": "Place two ordinary dormice sharing a patrol beneath a connected line of shelves.",
+    "design": "Embed Orchard from layout.json. Use x480 then x640 in one area spanning [352,768). Keep x1168 scenic. Use the existing spacing, stagger and Sweep rules. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Replay the upper path both ways with the current jump. Test a floor retreat, patrol endpoints and both safe approaches.",
+      "Replay gameplay.md’s flat Sweep test from x96 with skill on step 156. Assert two confirmed hits, 20 HP each and pursuit after stagger. Match step 164 and compare continuing forward with retreat at step 176."
+    ],
+    "exclude": "Root-door travel, ladder input, fruit collection, species art and balance edits.",
+    "after": [
+      "ledges",
+      "schema"
+    ]
+  },
+  {
+    "key": "sluice",
+    "kind": "gameplay",
+    "title": "Build the Hollow Sluice turnaround and ram patrol",
+    "summary": "Offer a reversible crossing around one tough ram at level zero.",
+    "design": "Embed Sluice per layout.json. Match a 40 × 32 tough body in [528,752), two watch ledges, a clear lookout at x1200 and the single Orchard exit. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Replay clean left-to-right and right-to-left jumps past a moving ram without attacking. Assert safe landings and return. A failed route is layout feedback.",
+      "Test a mistimed jump for 25 damage, shove and protected recovery. Compare remaining HP of 70 after Basic and 60 after Heavy from a fresh target.",
+      "Check grounded Up at the lookout has no destination. Verify the ram respawns after 600 active ticks."
+    ],
+    "exclude": "New attacks, boss logic, a ninth area, tuning changes and graphics.",
+    "after": [
+      "ledges",
+      "schema"
+    ]
+  },
+  {
+    "key": "camera",
+    "kind": "gameplay",
+    "title": "Align the route camera, cues and world HUD",
+    "summary": "Project gameplay consistently into a 640 × 360 frame with a 54 px trial strip.",
+    "design": "Add a pure route projection and an explicit camera path in internal/hud. Clamp centred integer X, hold Y at zero and route HUD bars, destination cues, voyage phase and hit bounds through that same projection. Keep the existing default camera. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Check all layout camera stops, both clamps and a subpixel move. Verify y288 boots and the eye at x880 are visible at plate x576.",
+      "Assert cue anchors, contact bars and world positions agree at scroll edges. Show only eligible exits with their destination. Preserve legacy HUD tests."
+    ],
+    "exclude": "Connecting the atlas, changing the HUD study, final typography or painting scenes.",
+    "after": [
+      "sailing"
+    ]
+  },
+  {
+    "key": "blockout",
+    "kind": "gameplay",
+    "title": "Launch the eight playable maps in boxes",
+    "summary": "Expose a separate opt-in route from station through the lookout.",
+    "design": "Bind the eight embedded records and validate the graph in internal/expedition. Wire cmd/game to launch via ARCANE_EXPEDITION=caelbridge after normal menu routing. Draw test shapes, shelf tops, landmarks, actors, health, skill choice, return cues and the crossing clock. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Reject broken destinations, missing shore branches, unsafe arrivals and disconnected maps. Verify all fourteen directed links including both door conditions.",
+      "Capture the opening platform, boarding cue, moving cabin clock, landing and each encounter with HUD. Verify opening, closing and reconnecting resume the same session.",
+      "Check normal launch, room shortcuts, studies and release captures are unchanged. No debug room shortcuts may bypass the test trip."
+    ],
+    "exclude": "Finished visual assets, console release packaging, live atlas and alternate story branches.",
+    "after": [
+      "camera",
+      "reedbank",
+      "orchard",
+      "sluice"
+    ]
+  },
+  {
+    "key": "routes",
+    "kind": "gameplay",
+    "title": "Replay the round trip and a failed hunt",
+    "summary": "Turn the complete journey into reproducible regression evidence.",
+    "design": "Run the game’s command parser against the active expedition session. Add named input scenarios and snapshot assertions on the same initial conditions, with no position overrides or debug kills. Document the opt-in capture invocation. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "From station cross all eight maps to the lookout and return without attacking or losing HP. Check direction, every arrival, both 780-step voyages and the held-Up guard.",
+      "Replay training, choice, return during respawn, damage, defeat, plaza recovery and another crossing. Assert retained skill, no extra XP and no timer advancement off-map.",
+      "Run each trace twice and compare state at every named checkpoint. Run existing room and replay suites."
+    ],
+    "exclude": "Illustrated comparisons, scripted teleports, manual approval and hardware claims.",
+    "after": [
+      "blockout"
+    ]
+  },
+  {
+    "key": "visuals",
+    "kind": "integration",
+    "title": "Load approved Caelbridge scene exports in the route view",
+    "summary": "Provide one mechanical path from delivered scene data to gameplay, retaining the box comparison.",
+    "design": "Require a reviewed, delivered assembly as the fixture. Reuse compatible #146 work. Validate immutable export paths and hashes, anchors, crop, timing, layer order, parallax and actor slots. Build Ebitengine images before drawing. Keep per-map bindings separate. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Reject stale hashes, missing layers or clips, changed dimensions and invalid anchors with file context. Compare the fixture at fixed ticks and camera positions to its approved reference.",
+      "Toggle boxes and art without stepping or mutating gameplay. Verify animation clocks pause and no decoding or file access occurs in Draw.",
+      "Check existing studies and default rooms still use their original assets and registration."
+    ],
+    "exclude": "Generating artwork, commissioning scenes, replacing the Meridian study or deciding the #243 pilot.",
+    "after": [
+      "routes"
+    ]
+  },
+  {
+    "key": "station-art",
+    "kind": "integration",
+    "title": "Integrate the approved Central Station assembly",
+    "summary": "Place the opening platform, floating trunk and city arch around the live traveller.",
+    "design": "Bind only the owner-approved, delivered station assembly and actor exports. Record paths and digests. Keep the mechanic and violet lift behind the walk. Bind the station exit to the bright arch at x576. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "At x144 and x576 compare the door, boot line y272, trunk depth and arch to the reviewed frames. Verify the conductor never occludes the cue.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "plaza-art",
+    "kind": "integration",
+    "title": "Integrate the approved Founders’ Plaza assembly",
+    "summary": "Frame the fountain, recovery point and koi pennant at traveller scale.",
+    "design": "Bind only the owner-approved, delivered plaza assembly and actor exports. Record paths and digests. Use 48 px figures, keep room to the right of the fountain and preserve the separate Commission approach. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Check both arrivals, recovery at x320 and the two exit cues. Verify the lift, stairs and Commission have no travel markers and the HUD leaves the walk visible.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "terminal-art",
+    "kind": "integration",
+    "title": "Integrate the approved Koi Ferry Terminal assembly",
+    "summary": "Show the full-sized boarding ferry while the player walks the quay.",
+    "design": "Bind only the owner-approved, delivered terminal assembly and actor exports. Record paths and digests. Preserve the 954 px composition in the 960 px map. Match the forked tail, clock gap, separate side fin, attendant and brass threshold. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare the panorama and X 0, 160 and 320 crops. Verify both fork tips in the panorama and the gold eye, open doorway and feet at x576 y288 in the boarding view.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "cabin-art",
+    "kind": "integration",
+    "title": "Integrate the approved Aboard the Koi assembly",
+    "summary": "Move the outside view with the voyage while keeping the furnished deck steady.",
+    "design": "Bind only the owner-approved, delivered cabin assembly and actor exports. Record paths and digests. Bind the approved masked window layers to phase and direction. Keep the tea cart, luggage, chime, bench, pipe fitting, telescope and attendant anchored. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare ticks 0, 180, 181, 780 and docked waiting in each direction. Verify steady feet at y272, frozen view during pause, reversed shore order and one unlocked door only on arrival.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "landing-art",
+    "kind": "integration",
+    "title": "Integrate the approved Glasswater Landing assembly",
+    "summary": "Match the arrival crest and the paths back aboard and out to the hunt.",
+    "design": "Bind only the owner-approved, delivered landing assembly and actor exports. Record paths and digests. Bind the safe pier, steward and willow behind the traveller. Preserve the clear approach to both exits. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Check y256 at x176 and x544 arrivals. Compare the regroup view and both exit crops, with exactly one return boarding cue and no enemy bar.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "reedbank-art",
+    "kind": "integration",
+    "title": "Integrate the approved Reedbank Trail assembly",
+    "summary": "Scroll the wetland and bind three independent Dewclaws.",
+    "design": "Bind only the owner-approved, delivered reedbank assembly and actor exports. Record paths and digests. Match the approved Dewclaw clips to sorted markers, maintain foot anchors through turns and stagger, and keep the moth on a scenery layer only. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare every camera stop, shelf edges and the vein at y128. Verify three 20 × 16 contact overlays, no fourth actor, independent recoil and one defeat pose until respawn.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "orchard-art",
+    "kind": "integration",
+    "title": "Integrate the approved Bellfruit Orchard assembly",
+    "summary": "Keep the picking route and both leaf-tailed dormice readable during Sweep.",
+    "design": "Bind only the owner-approved, delivered orchard assembly and actor exports. Record paths and digests. Require the approved dormouse sheet. Bind two independent pose clocks by marker ID, separate fruit and roots by approved depth, and show hits only on simulation events. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare stops, picking shelves and the replayed double hit. Verify two 20 × 16 bodies, feet on the approved baseline, visible separation and one recoil per target.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "sluice-art",
+    "kind": "integration",
+    "title": "Integrate the approved Hollow Sluice assembly",
+    "summary": "Align the moving ram and water behind the broken iris.",
+    "design": "Bind only the owner-approved, delivered sluice assembly and actor exports. Record paths and digests. Require the approved ram sheet. Match its 40 × 32 body and horns to the grounded contact bounds. Preserve the quiet backdrop and far lookout. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Compare stops, watch ledges, both turns, jump passes and the missed jump. Verify the horn stays inside the body, hurt matches the damage tick and the lookout displays no exit cue.",
+      "Run automated frame comparisons at matching camera and ticks, separating live overlays from the approved static layers. Check actor anchors against the box view.",
+      "Replay the same inputs in both views and compare position, events and health. Verify pause and re-entry do not replay stale effects."
+    ],
+    "exclude": "Redrawing assets, changing the approved composition, changing simulation or wiring other maps.",
+    "after": [
+      "visuals"
+    ]
+  },
+  {
+    "key": "parity",
+    "kind": "integration",
+    "title": "Verify the illustrated trip against the box replay",
+    "summary": "Check the complete integrated route after all eight approved deliveries are wired.",
+    "design": "Extend the named route scenarios with deterministic frame checks at map changes, camera stops, boarding, docking, high paths and combat. Report the first divergent tick or layer and keep evidence outside the source tree. See docs/production/caelbridge-expedition/engineering.md.",
+    "checks": [
+      "Run both route scenarios twice per view. Compare state at each tick, matching camera and HUD bounds, and deterministic captures within each rendering mode.",
+      "Check for missing frames, wrong shore, stale bars or actor state across resets, pause, reconnect and defeat. Include a regression for the terminal tail panorama and furnished cabin.",
+      "Measure cold launch, active memory, frame-time distribution and worst transition on the same recorded PC setup for both views. Document a repeatable procedure for target hardware."
+    ],
+    "exclude": "Manual controller sign-off, automatic visual acceptance, hardware certification and art revisions.",
+    "after": [
+      "station-art",
+      "plaza-art",
+      "terminal-art",
+      "cabin-art",
+      "landing-art",
+      "reedbank-art",
+      "orchard-art",
+      "sluice-art"
+    ]
+  }
+]

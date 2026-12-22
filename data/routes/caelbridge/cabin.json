@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "cabin", "name": "Aboard the Koi",
+  "width": 640, "floor": 272, "cameraStops": [0], "spawn": [96, 272],
+  "exits": [
+    {"x": 48, "to": "landing", "at": 176, "via": "Arrived from city", "from": "terminal"},
+    {"x": 48, "to": "terminal", "at": 528, "via": "Arrived from wetland", "from": "landing"}
+  ],
+  "landmarks": [
+    {"name": "Tea cart", "x": 112, "y": 272},
+    {"name": "Koi chime", "x": 320, "y": 96},
+    {"name": "Bench", "x": 400, "y": 272},
+    {"name": "Mana pipe", "x": 544, "y": 272},
+    {"name": "Telescope", "x": 592, "y": 272}
+  ],
+  "shelves": [], "patrols": [], "safe": [[16, 624]]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "reedbank", "name": "Reedbank Trail",
+  "width": 2560, "floor": 272, "cameraStops": [0, 320, 640, 960, 1280, 1600, 1920], "spawn": [96, 272],
+  "exits": [
+    {"x": 48, "to": "landing", "at": 544, "via": "Pier posts"},
+    {"x": 2512, "to": "orchard", "at": 96, "via": "Willow arch"}
+  ],
+  "landmarks": [
+    {"name": "Grotto", "x": 1168, "y": 272},
+    {"name": "Vein candidate", "x": 1216, "y": 128},
+    {"name": "Footbridge", "x": 1392, "y": 272},
+    {"name": "Great willow", "x": 2480, "y": 272}
+  ],
+  "shelves": [[736,864,224],[896,1024,176],[1056,1280,128],[1312,1472,176],[1504,1616,224]],
+  "patrols": [
+    {"name": "Dewclaw", "kind": "ordinary", "x": 320, "min": 250, "max": 390},
+    {"name": "Dewclaw", "kind": "ordinary", "x": 544, "min": 474, "max": 614},
+    {"name": "Dewclaw", "kind": "ordinary", "x": 1776, "min": 1674, "max": 1878}
+  ],
+  "safe": [[16, 208],[416,448],[656,1632],[1920,2544]]
+}

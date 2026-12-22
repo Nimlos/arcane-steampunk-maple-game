@@ -1,4 +1,4 @@
-// Package scenestudy composes the Meridian Gateway scene definition into
+// Package scenestudy composes layered scene definitions into
 // placed, animated layers at a given camera and tick. It never imports
 // Ebitengine: cmd/game draws what Place returns.
 package scenestudy
@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// Scene size and camera limits, in scene pixels. The scene definition's
+// Scene size and camera limits, in scene pixels. The Meridian Gateway scene's
 // preview slider spans CamLimit either way.
 const (
 	SceneW   = 336
@@ -35,16 +35,66 @@ const ReferencePath = "targets/meridian-sunset-v2.png"
 type Clip struct {
 	Frames  int
 	FrameMs int
+	// A named subset such as one pose in the bellfruit sheet.
+	// Zero StripFrames means the clip occupies the whole strip.
+	First, StripFrames int
 }
 
 // Duration is the loop's length in milliseconds.
 func (c Clip) Duration() int { return c.Frames * c.FrameMs }
 
-// Clips are the tags the scene uses: koi.lua loops 36 frames of 100 ms and
-// trunk.lua loops 32 frames of 80 ms.
+// Clips mirrors the selected tags on the embedded Pixelaite strips.
 var Clips = map[string]Clip{
-	"Koi":   {Frames: 36, FrameMs: 100},
-	"Trunk": {Frames: 32, FrameMs: 80},
+	"Ripples":       {Frames: 32, FrameMs: 100},
+	"Fork":          {Frames: 48, FrameMs: 100},
+	"Aperture":      {Frames: 60, FrameMs: 100},
+	"Ticket":        {Frames: 60, FrameMs: 100},
+	"Pass":          {Frames: 72, FrameMs: 100},
+	"Pack":          {Frames: 72, FrameMs: 100},
+	"Welcome":       {Frames: 60, FrameMs: 100},
+	"Breeze":        {Frames: 32, FrameMs: 100},
+	"Bouquet":       {Frames: 48, FrameMs: 100},
+	"Inspect":       {Frames: 72, FrameMs: 100},
+	"Signature":     {Frames: 60, FrameMs: 100},
+	"Survey":        {Frames: 80, FrameMs: 100},
+	"Delivery":      {Frames: 8, FrameMs: 100},
+	"Swifts":        {Frames: 24, FrameMs: 100},
+	"Vapour":        {Frames: 48, FrameMs: 100},
+	"Valve":         {Frames: 60, FrameMs: 100},
+	"Crank":         {Frames: 60, FrameMs: 100},
+	"Ledger":        {Frames: 80, FrameMs: 100},
+	"WaterSurface":  {Frames: 16, FrameMs: 125},
+	"VioletCurrent": {Frames: 16, FrameMs: 125},
+	"Serving":       {Frames: 72, FrameMs: 100},
+	"Thanks":        {Frames: 72, FrameMs: 100},
+	"Leaf":          {Frames: 80, FrameMs: 100},
+	"Lesson":        {Frames: 80, FrameMs: 100},
+	"Watch":         {Frames: 60, FrameMs: 100},
+	"Focus":         {Frames: 48, FrameMs: 100},
+	"Swing":         {Frames: 48, FrameMs: 100},
+	"Kettle":        {Frames: 40, FrameMs: 100},
+	"VoyageDoor":    {Frames: 2, FrameMs: 13000},
+	"Mooring":       {Frames: 60, FrameMs: 100},
+	"Canopy":        {Frames: 40, FrameMs: 100},
+	"Leap":          {Frames: 60, FrameMs: 100},
+	"Hover":         {Frames: 48, FrameMs: 100},
+	"Falling":       {Frames: 60, FrameMs: 100},
+	"Vein":          {Frames: 40, FrameMs: 100},
+	"Runoff":        {Frames: 8, FrameMs: 125},
+	"Crown":         {Frames: 48, FrameMs: 100},
+	"Plume":         {Frames: 40, FrameMs: 100},
+	"Falls":         {Frames: 12, FrameMs: 100},
+	"Pendants":      {Frames: 48, FrameMs: 100},
+	"Moth":          {Frames: 60, FrameMs: 100},
+	"Sap":           {Frames: 40, FrameMs: 100},
+	"Blossom":       {Frames: 48, FrameMs: 100},
+	"BankReeds":     {Frames: 32, FrameMs: 125},
+	"ripe":          {Frames: 1, FrameMs: 1000, StripFrames: 3},
+	"tainted":       {Frames: 1, FrameMs: 1000, First: 1, StripFrames: 3},
+	"bitten":        {Frames: 1, FrameMs: 1000, First: 2, StripFrames: 3},
+	"Fountain":      {Frames: 12, FrameMs: 125},
+	"Koi":           {Frames: 36, FrameMs: 100},
+	"Trunk":         {Frames: 32, FrameMs: 80},
 }
 
 // Shadow is a contact rectangle in the layer's local pixels.
@@ -136,7 +186,41 @@ type Study struct {
 // Load reads the scene definition and every image from art, the filesystem
 // rooted at docs/art.
 func Load(art fs.FS) (*Study, error) {
-	data, err := fs.ReadFile(art, ScenePath)
+	st, err := LoadLayers(art, ScenePath, SceneW, SceneH)
+	if err != nil {
+		return nil, err
+	}
+	ref, err := readPNG(art, ReferencePath)
+	if err != nil {
+		return nil, err
+	}
+	st.Reference = resample(ref, ref.Bounds(), SceneW, SceneH)
+	return st, nil
+}
+
+type source struct {
+	path, tag string
+	scale     int
+}
+
+// Loader shares decoded frames between scenes from the same art filesystem.
+// Discard it after loading to release the cache. Treat frame pixels as read-only.
+type Loader struct {
+	art     fs.FS
+	decoded map[source]Sprite
+}
+
+func NewLoader(art fs.FS) *Loader {
+	return &Loader{art: art, decoded: make(map[source]Sprite)}
+}
+
+// LoadLayers loads a single playable scene without the comparison painting.
+func LoadLayers(art fs.FS, path string, width, height int) (*Study, error) {
+	return NewLoader(art).LoadLayers(path, width, height)
+}
+
+func (d *Loader) LoadLayers(path string, width, height int) (*Study, error) {
+	data, err := fs.ReadFile(d.art, path)
 	if err != nil {
 		return nil, err
 	}
@@ -144,12 +228,22 @@ func Load(art fs.FS) (*Study, error) {
 	if err := json.Unmarshal(data, &st.Scene); err != nil {
 		return nil, fmt.Errorf("scene: %w", err)
 	}
-	if st.Scene.Width != SceneW || st.Scene.Height != SceneH {
-		return nil, fmt.Errorf("scene is %dx%d, want %dx%d", st.Scene.Width, st.Scene.Height, SceneW, SceneH)
+	if st.Scene.Width != width || st.Scene.Height != height {
+		return nil, fmt.Errorf("scene is %dx%d, want %dx%d", st.Scene.Width, st.Scene.Height, width, height)
 	}
+	// Repeated foliage and prop layers share decoded frames, but each
+	// placement has its own phase and position.
 	for i := range st.Scene.Layers {
 		l := &st.Scene.Layers[i]
-		img, err := readPNG(art, strings.TrimPrefix(l.Image, "docs/art/"))
+		key := source{path: l.Image, scale: l.ScalePct()}
+		if l.Animation != nil {
+			key.tag = l.Animation.Tag
+		}
+		if sp, ok := d.decoded[key]; ok {
+			st.Sprites = append(st.Sprites, sp)
+			continue
+		}
+		img, err := readPNG(d.art, strings.TrimPrefix(l.Image, "docs/art/"))
 		if err != nil {
 			return nil, fmt.Errorf("layer %q: %w", l.ID, err)
 		}
@@ -157,13 +251,9 @@ func Load(art fs.FS) (*Study, error) {
 		if err != nil {
 			return nil, fmt.Errorf("layer %q: %w", l.ID, err)
 		}
+		d.decoded[key] = sp
 		st.Sprites = append(st.Sprites, sp)
 	}
-	ref, err := readPNG(art, ReferencePath)
-	if err != nil {
-		return nil, err
-	}
-	st.Reference = resample(ref, ref.Bounds(), SceneW, SceneH)
 	return st, nil
 }
 
@@ -175,6 +265,9 @@ func readPNG(art fs.FS, name string) (*image.NRGBA, error) {
 	img, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	if out, ok := img.(*image.NRGBA); ok {
+		return out, nil
 	}
 	out := image.NewNRGBA(img.Bounds())
 	draw.Draw(out, out.Bounds(), img, img.Bounds().Min, draw.Src)
@@ -190,15 +283,19 @@ func newSprite(l *Layer, img *image.NRGBA) (Sprite, error) {
 		if !ok {
 			return sp, fmt.Errorf("unknown animation tag %q", l.Animation.Tag)
 		}
-		if b.Dx()%clip.Frames != 0 {
-			return sp, fmt.Errorf("strip width %d is not %d equal frames", b.Dx(), clip.Frames)
+		count := clip.StripFrames
+		if count == 0 {
+			count = clip.Frames
 		}
-		sp.Clip, frames, frameW = clip, clip.Frames, b.Dx()/clip.Frames
+		if b.Dx()%count != 0 || clip.First+clip.Frames > count {
+			return sp, fmt.Errorf("strip width %d is not %d equal frames", b.Dx(), count)
+		}
+		sp.Clip, frames, frameW = clip, clip.Frames, b.Dx()/count
 	}
 	k := l.ScalePct()
 	sp.W = max(1, (frameW*k+50)/100)
 	sp.H = max(1, (b.Dy()*k+50)/100)
-	for f := 0; f < frames; f++ {
+	for f := sp.Clip.First; f < sp.Clip.First+frames; f++ {
 		src := image.Rect(f*frameW, 0, (f+1)*frameW, b.Dy())
 		sp.Frames = append(sp.Frames, resample(img, src, sp.W, sp.H))
 	}
@@ -211,12 +308,12 @@ func newSprite(l *Layer, img *image.NRGBA) (Sprite, error) {
 func resample(img *image.NRGBA, src image.Rectangle, w, h int) *image.NRGBA {
 	out := image.NewNRGBA(image.Rect(0, 0, w, h))
 	sw, sh := src.Dx(), src.Dy()
+	if sw == w && sh == h {
+		draw.Draw(out, out.Bounds(), img, src.Min, draw.Src)
+		return out
+	}
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
-			if sw == w && sh == h {
-				out.SetNRGBA(x, y, img.NRGBAAt(src.Min.X+x, src.Min.Y+y))
-				continue
-			}
 			if sw >= 2*w && sh >= 2*h {
 				out.SetNRGBA(x, y, average(img, src.Min.X+x*sw/w, src.Min.Y+y*sh/h,
 					src.Min.X+(x+1)*sw/w, src.Min.Y+(y+1)*sh/h))

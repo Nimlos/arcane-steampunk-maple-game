@@ -100,12 +100,20 @@ type Map struct {
 	// Solid holds one entry per tile, row by row: true where the terrain is
 	// solid. len(Solid) == W*H.
 	Solid []bool
+	// Tops, when present, parallels Solid and marks one-way surfaces at
+	// the top edge of each tile. They never obstruct movement from below.
+	Tops []bool
 	// Spawn is the point under the player's feet when they start.
 	Spawn Point
 	// Monsters are sorted by ID.
 	Monsters []Monster
 	// Areas are sorted by name.
 	Areas []Area
+}
+
+// TopAt reports whether the tile has a one-way surface.
+func (m *Map) TopAt(tx, ty int) bool {
+	return m.Tops != nil && tx >= 0 && ty >= 0 && tx < m.W && ty < m.H && m.Tops[ty*m.W+tx]
 }
 
 // SolidAt reports whether the tile at column tx and row ty is solid. A tile

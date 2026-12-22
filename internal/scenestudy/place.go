@@ -3,6 +3,11 @@ package scenestudy
 // TicksPerSecond is the logic rate. Scene time is derived from ticks only.
 const TicksPerSecond = 60
 
+// AmbientTicks wraps the expedition clock on a shared loop boundary.
+// This covers 48s crossings, 3.6s koi poses, the 2.56s trunk and water loops.
+// The ferry's panorama and door follow the voyage clock separately.
+const AmbientTicks = 576 * TicksPerSecond
+
 // PanSpeed is the camera's speed in scene pixels per tick while a pan input
 // is held: two pixels per tick crosses the full 128 px range in a second.
 const PanSpeed = 2
@@ -44,7 +49,7 @@ func (st *Study) Place(dst []Placement, camX, ms int) []Placement {
 		p := Placement{Layer: i, X: l.X - parallaxShift(camX, l.ParallaxPct()), Y: l.Y, Opacity: l.OpacityPct()}
 		if a := l.Animation; a != nil {
 			p.Frame = frameAt(sp.Clip, a, ms)
-			p.X = crossing(p.X, sp.W, a.TravelMs, ms)
+			p.X = crossing(p.X, st.Scene.Width, sp.W, a.TravelMs, ms)
 		}
 		dst = append(dst, p)
 	}
@@ -78,11 +83,11 @@ func frameAt(c Clip, a *Animation, ms int) int {
 
 // crossing moves an animated layer rightwards over travelMs, wrapping
 // after it has fully left the scene. Zero holds the origin.
-func crossing(origin, width, travelMs, ms int) int {
+func crossing(origin, viewport, width, travelMs, ms int) int {
 	if travelMs == 0 {
 		return origin
 	}
-	distance := SceneW + width
+	distance := viewport + width
 	shift := (ms % travelMs) * distance / travelMs
 	return mod(origin+width+shift, distance) - width
 }

@@ -56,6 +56,11 @@ to the golden assets of its pole, at 4x and 1x. Read the asset's `sprite.lua`
 and `asset.json` too. Changed files under `assets/` that belong to no asset
 folder are a finding.
 
+For human NPCs, include changed studies under `docs/art/studies/`.
+Use the [Human NPCs guide](../../docs/art/style-guide.md#human-npcs) to
+compare the PNG with the playable Traveller and conductor at 1×. Check
+the assigned pose, silhouette and contacts in any available scene.
+
 ## What to look for
 
 - **The world thread.** It carries brass or copper machinery and arcane power,

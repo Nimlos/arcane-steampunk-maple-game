@@ -156,3 +156,25 @@ func TestSpringRunOutsideComparison(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeTravelInput(t *testing.T) {
+	g := menu.NewGate(menu.New(menu.Fixture()))
+	for _, tc := range []struct {
+		x, y int
+		bits uint32
+		want sim.Command
+	}{
+		{2048, 2662, 0, sim.Command{}},
+		{2048, 2663, 0, sim.Command{Up: true}},
+		{4000, 4000, 0, sim.Command{Move: 1, Up: true}},
+		{2048, 100, 0, sim.Command{}},
+		{2048, 2048, licpad.ButtonUp | licpad.ButtonWest, sim.Command{Move: -1, Up: true}},
+		{2048, 2048, licpad.ButtonLeftFace | licpad.ButtonTop, sim.Command{Attack: true, Skill: true}},
+		{2048, 2048, licpad.ButtonPlus, sim.Command{Restart: true, Menu: true}},
+	} {
+		c, ok := route(g, licpad.Sample{X: tc.x, Y: tc.y, Buttons: tc.bits})
+		if !ok || c != tc.want {
+			t.Errorf("pad %+v mapped to %+v", tc, c)
+		}
+	}
+}

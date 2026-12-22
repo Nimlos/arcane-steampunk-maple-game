@@ -110,3 +110,45 @@ func TestEveryScenarioParses(t *testing.T) {
 		}
 	}
 }
+
+func TestTravelInputs(t *testing.T) {
+	s, err := Parse([]byte(`{"steps":[
+ {"press":"key:ArrowUp"},{"advance":2},{"release":"key:ArrowUp"},{"advance":1},
+ {"press":"gamepad:Up"},{"advance":1},{"release":"gamepad:Up"},
+ {"stick":{"stick":"left","x":0.4,"y":-0.29}},{"advance":1},
+ {"stick":{"stick":"left","x":0.4,"y":-0.3}},{"advance":1},
+ {"stick":{"stick":"left","x":0,"y":1}},{"advance":1}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []sim.Command{{Up: true}, {Up: true}, {}, {Up: true}, {Move: 1}, {Move: 1, Up: true}, {}}
+	if !slices.Equal(s.Commands, want) {
+		t.Fatalf("mapped travel commands %+v", s.Commands)
+	}
+}
+
+func TestTravelWithGuardedFaceButton(t *testing.T) {
+	s, err := Parse([]byte(`{"steps":[
+		{"stick":{"stick":"left","x":0.4,"y":-0.8}},
+		{"press":"gamepad:LT"},{"advance":1},
+		{"press":"gamepad:X"},{"advance":1},
+		{"release":"gamepad:LT"},{"advance":1},
+		{"release":"gamepad:X"},{"advance":1},
+		{"press":"gamepad:X"},{"advance":1}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The chord face cannot act as Talk or Attack until released, even
+	// when the stick requests travel on the same tick.
+	want := []sim.Command{
+		{Move: 1, Up: true, ZL: true},
+		{Move: 1, Up: true, ZL: true, Face: sim.FaceLeft},
+		{Move: 1, Up: true},
+		{Move: 1, Up: true},
+		{Move: 1, Up: true, Attack: true},
+	}
+	if !slices.Equal(s.Commands, want) {
+		t.Fatalf("travel/chord commands %+v, want %+v", s.Commands, want)
+	}
+}

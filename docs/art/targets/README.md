@@ -23,7 +23,7 @@ Visual target: settings-01-interface-v1
 
 ## Caelbridge
 
-The owner approved both views on 15 December 2026.
+The owner approved the panorama and original plaza view on 15 December 2026.
 
 The [opening direction](../../studio-direction.md#caelbridge) ties these views
 to the existing [station concept](meridian-sunset-v2.png). Its historical
@@ -60,6 +60,63 @@ the aether lift on the right and a clear view of the bridge behind them.
 Leave room for groups on the main path. Check silhouettes and footing
 with the 48 px traveller at 640×360. The artwork suggests routes and
 entrances. Exact platforms, collision and connections await level design.
+
+### Arrival and ferry crossing · gameplay views
+
+On 20 December 2026 the owner approved all eight views in the
+[fourth camera review](../../production/caelbridge-expedition/brief.md).
+The four new references below join Glasswater Landing, Reedbank Trail
+atmosphere, Bellfruit Orchard and Hollow Sluice. The studio generated these
+views from project artwork using the [recorded inputs and prompts](../../production/caelbridge-expedition/prompts.md).
+Use them to guide original deterministic Pixelaite drawings. Keep existing
+references available for earlier work.
+
+#### Central Station
+
+![The arriving train and a bright exit beyond the floating luggage](central-station-v1.png)
+
+```text
+Visual target: central-station-v1
+```
+
+Use this wider framing for the playable platform. Keep the traveller clear
+against the steam and the city exit visible past the floating trunk.
+Use Meridian Sunset v2 for close detail.
+
+#### Founders’ Plaza · gameplay camera
+
+![Market stairs, fountain and lift around an open meeting space](founders-plaza-camera-v1.png)
+
+```text
+Visual target: founders-plaza-camera-v1
+```
+
+Preserve space for friends to gather by the fountain, with the bridge visible
+between the stairs and lift. Check the people against the 48 px traveller.
+
+#### Koi Ferry Terminal
+
+![The enlarged koi at the departure quay with its forked tail and open boarding door](koi-terminal-v3.png)
+
+```text
+Visual target: koi-terminal-v3
+```
+
+The full quay spans 954 px at 360 px high. Pan the 640 px camera from
+the forked tail to the bow. Preserve the illuminated threshold and the
+passenger hall scale when the traveller stands beside the attendant.
+
+#### Aboard the Koi
+
+![Tea service, a suspended koi chime and a telescope beside the cabin windows](koi-saloon-wide-v2.png)
+
+```text
+Visual target: koi-saloon-wide-v2
+```
+
+Keep a clear deck between the tea cart and telescope. Frame the wetlands
+through the centre windows. Trace the liquid mana from the glass ceiling
+conduit down to the fitting beside the attendant.
 
 ## Glasswater
 
@@ -114,6 +171,59 @@ The image is 3:1, so a four-screen-wide view at 16:9 spans about 2.37
 screens vertically. Validate both routes with the actual HUD, jump arc,
 landing clearance and multiple players before setting dimensions, collision,
 spawn counts or gathering locations. The painted distances are provisional.
+
+### Bellfruit Orchard and Hollow Sluice
+
+On 20 December 2026 the owner accepted the two hunting ground landscapes
+from the [first camera review](../../production/caelbridge-expedition/brief.md).
+The studio generated both from the Reedbank atmosphere reference for original
+Pixelaite work. See the [prompts](../../production/caelbridge-expedition/prompts.md).
+Review at 640 × 360 with a 48 px traveller. Creature designs, collision,
+names and route order remain open.
+
+#### Bellfruit Orchard
+
+![Golden fruit above a flooded orchard and floating root shelves](bellfruit-orchard-v1.png)
+
+```text
+Visual target: bellfruit-orchard-v1
+```
+
+Preserve the long grassy bank, the violet drops rising through suspended
+roots and the glowing fruit overhead. Lower the first shelf in the blockout
+so the traveller can reach it. Check the return route past the ladder.
+
+#### Hollow Sluice
+
+![A river ram on the causeway below a broken bronze iris](hollow-sluice-v1.png)
+
+```text
+Visual target: hollow-sluice-v1
+```
+
+Keep the circular opening, the contrast between falling water and rising
+mana, and the light through the far arch. Test the crossing with a moving
+obstacle. The painted ram is too broad for a clean jump over its full bounds.
+
+### Bellfruit Orchard · Leaf-tailed Dormouse
+
+![A snarling dormouse beside a bitten bellfruit, with matching forks in the rind, cheek and leaf tail](bellfruit-dormouse-v3.png)
+
+```text
+Visual target: bellfruit-dormouse-v3
+```
+
+The owner approved the third concept on 20 December 2026. The studio generated
+this 1536 × 1024 portrait for this project by revising its own second portrait.
+See the [review and source history](../../production/caelbridge-creatures/).
+Use it as a reference for original Pixelaite drawings. Keep the portrait
+out of the runtime.
+
+Preserve the low snarl, gold eye and ivory teeth. A bead of corrupted aether
+on a tooth connects the bitten fruit to the forks on the cheek and teal leaf.
+Keep the surrounding orchard bright. Compare the [20 × 16 animal and 16 × 16
+fruit studies](../studies/bellfruit-dormouse/) beside the 48 px traveller.
+The magenta edge remains a preview treatment pending a separate palette decision.
 
 ### Pumping station · Yard 01 and Dewclaws
 

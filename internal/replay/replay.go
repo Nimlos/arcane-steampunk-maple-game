@@ -10,11 +10,11 @@
 // Start open the skill choice, Enter and A confirm it, Escape and B cancel
 // it, R and Start hold to restart the expedition, and K removes the nearest
 // monster on the tick after it goes down.
+// Up on the keyboard, d-pad or left stick marks a travel request.
 // Other inputs change no command.
 package replay
 
 import (
-	"arcanesteampunk/internal/chord"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -22,6 +22,7 @@ import (
 	"io/fs"
 	"strings"
 
+	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/sim"
 )
 
@@ -85,7 +86,7 @@ func Parse(b []byte) (Script, error) {
 	held := map[string]bool{}
 	var guard chord.Guard
 	removeFresh := false
-	var stickX float64
+	var stickX, stickY float64
 	for i, raw := range sc.Steps {
 		var st step
 		sd := json.NewDecoder(bytes.NewReader(raw))
@@ -99,7 +100,7 @@ func Parse(b []byte) (Script, error) {
 				return Script{}, fmt.Errorf("step %d: advance %d, want at least 1", i+1, *st.Advance)
 			}
 			for range *st.Advance {
-				s.Commands = append(s.Commands, command(held, stickX, removeFresh, &guard))
+				s.Commands = append(s.Commands, command(held, stickX, stickY, removeFresh, &guard))
 				removeFresh = false
 			}
 		case st.Press != nil:
@@ -116,7 +117,7 @@ func Parse(b []byte) (Script, error) {
 			}
 		case st.Stick != nil:
 			if st.Stick.Stick == "left" {
-				stickX = st.Stick.X
+				stickX, stickY = st.Stick.X, st.Stick.Y
 			}
 		case st.Snapshot != nil:
 			if _, dup := s.Snapshots[*st.Snapshot]; dup {
@@ -141,8 +142,9 @@ func normalize(in string) string {
 
 // command builds one tick's command from the held inputs, as cmd/game does:
 // a tilted stick wins over the arrow keys.
-func command(held map[string]bool, stickX float64, removeFresh bool, guard *chord.Guard) sim.Command {
+func command(held map[string]bool, stickX, stickY float64, removeFresh bool, guard *chord.Guard) sim.Command {
 	c := sim.Command{
+		Up:            held["key:arrowup"] || held["gamepad:Up"] || stickY <= -stickDeadZone,
 		Jump:          held["key:space"] || held["gamepad:A"],
 		Attack:        held["key:j"],
 		Skill:         held["key:l"],

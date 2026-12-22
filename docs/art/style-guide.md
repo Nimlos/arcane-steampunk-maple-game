@@ -81,10 +81,99 @@ crisp edge with a darker face beneath. Keep reeds, props, and support braces
 clear of takeoff and landing edges. Use softer contrast on scenery at other
 depths, and check the route with the player sprite standing on the floor.
 
-Draw people with slightly exaggerated proportions at about 48 px tall. A head
-roughly a quarter of that height, readable hands and substantial boots help
-a pose carry the action. The orange marsh landing studies a mechanic at a
-valve beside a heron-inspired crane. [Pixel concept, draft](../../assets/concept/orange-marsh-landing/render.png).
+## Human NPCs
+
+Use this standard for human NPCs in every district, hunting ground and
+interior, including background residents and speakers. Start with the
+[first idle pose of the playable Traveller](studies/first-crossing-motion/traveller.png)
+and the [approved station conductor](studies/caelbridge-conductor/conductor.png).
+The leftmost 64 × 64 cell of the Traveller strip is the gameplay reference.
+The conductor shows how to draw another person in the same style. The
+[orange marsh concept](../../assets/concept/orange-marsh-landing/render.png)
+remains a reference for the setting.
+
+### Brief one character
+
+**One asset per artist session.** Give each NPC a fresh artist session.
+Keep the character's poses and revisions together. Assign every other person
+and independently placed prop separately. Agree where hands meet shared
+objects before drawing. The compositor places the finished layers.
+
+Each brief includes both reference images above, the destination scene,
+role, action, facing, build, costume cue, canvas size, local anchor and its
+world position. Specify any hand, seat or counter contacts and which layer
+owns the object. Name the editable Lua and transparent PNG to deliver.
+For example, the [tea seller](studies/caelbridge-tea/tea.png) holds her palm
+under the saucer at world (150, 248). The [customer](studies/caelbridge-buyer/buyer.png)
+reaches for the handle at (155, 244). The [cabin](studies/expedition-saloon/passengers.lua)
+supplies the cup once.
+
+### Proportions and pose
+
+Start a standing adult at about 48 px from crown to sole, with an 8 × 8 px
+head before hats or loose hair. Use a high waist, long legs, narrow boots
+and a clear gap between the feet. The Traveller and conductor each span
+14 px across both boots. The conductor's low cap adds three rows.
+
+Use zero-based pixel rows, increasing downwards. The floor is the first row
+below the soles. For comparison, move the Traveller down eight rows on the
+sheet and align the anchors. Keep both drawings at one source pixel per game
+pixel. The rows below describe a straight adult at the Traveller's height.
+
+| Landmark | Idle cel, anchor (32, 56) | Standing study, anchor (24, 64) |
+| --- | --- | --- |
+| Head grid including hair at the crown | 8–15 | 16–23 |
+| Eye | 12 | 20 |
+| Collar and shoulder | 16–19 | 24–27 |
+| Waist strap | 26–27 | 34–35 |
+| Hip joint and hanging equipment | 29–33 | 37–41 |
+| Knees | 40–41 | 48–49 |
+| Sole | 55 | 63 |
+
+The last column translates the Traveller to a 48 × 64 study canvas.
+The conductor uses that canvas with a lower coat belt at rows 39–40.
+Keep each scene's assigned canvas and anchor. Registered bodies and gear
+still use the skeleton below.
+
+Vary height, age and build deliberately. A
+[porter](studies/caelbridge-porter/porter.png) leans into the load, a
+[reader](studies/caelbridge-reader/reader.png) bends at the hips and knees
+to meet the seat, and a [clerk](studies/caelbridge-clerk/clerk.png) keeps
+the same head scale above the counter. Draw the upper body at full scale
+before cropping. Compare cropped figures at the shoulder line.
+
+### Face, light and character
+
+- Build the profile around one dark eye pixel, a short nose and a clear
+  break between jaw and collar. A brow, curl or whisker can carry age.
+- Keep the outer contour one pixel wide. Let colour planes meet inside
+  the clothing. Group shadow on the far side and use small upper-left
+  highlights. Separate fingers from the object they hold.
+- Load `require("palette")`. See the [Traveller source](studies/first-crossing-motion/traveller.lua)
+  and [conductor source](studies/caelbridge-conductor/conductor.lua) for
+  the warm skin steps, deep plum study ink (`#21182f`), `outline` eye and
+  small `milk` and `sun` accents. These local study colours stay in studies.
+  Registered assets follow the master palette and outline rules.
+- Give each person an original silhouette, stance and expression. Let one
+  action convey the job. The conductor offers his open ledger. If a role
+  disappears at 1×, clarify the gesture or simplify the costume before
+  adding facial detail.
+
+### Review beside the Traveller
+
+1. Show the candidate, Traveller idle and conductor at 1× on a common
+   floor. Check the eye line, proportions, weight and action. For seated
+   or cropped poses, show where the body meets its support.
+2. Enlarge all three by the same integer factor with nearest-neighbour
+   scaling. Inspect the jaw, shoulder width, belt, knees, contours and
+   light. The [joint helper](../../assets/arcane/pose.lua) shows the
+   Traveller's knee, ankle and toe construction.
+3. Review the assembled scene at 640 × 360 with the Traveller nearby.
+   Check contact points, occlusion, contrast and the approach and dialogue
+   views where applicable. Check moving poses through their full cycle.
+   If placement is pending, carry this check to the compositor and director.
+4. Send specific corrections to that character's artist and recheck the
+   result before presenting the cast. Keep the comparison with the handoff.
 
 ## Sizes
 
@@ -96,8 +185,9 @@ Canvas sizes per kind live in `assets/kinds.json`. The art lint checks them.
 
 ## The palette
 
-Every world colour lives in `assets/palette.lua`, in named ramps. Sprites load it with
-`require("palette")`, and the art lint rejects any colour outside it.
+The master world colours live in `assets/palette.lua`, in named ramps.
+Sprites load it with `require("palette")`. Art lint rejects colours outside
+the master palette for registered assets.
 
 The palette is seeded from spike 1. The verdigris, rust, and corrupted rune ramps are
 added in the first art direction session.
@@ -156,6 +246,7 @@ and `art.py render` puts it next to every new sprite on the comparison sheet.
 | [Koi ferry from the quay](../../assets/concept/sky-fish-passage/render.png) and [passenger cabin](../../assets/concept/sky-fish-interior/render.png) | — | World concept reference for glass construction, exposed pipework, and liquid mana in everyday transport | approved 2026-12-01 |
 | [Pumping-station HUD](../../assets/concept/pumping-station-hud/render.png) | — | Dedicated bottom strip, readable meters and gamepad prompts, and an overhead monster health bar | approved 2026-12-03 for the first HUD trial |
 | [Arcane golem](../../assets/concept/arcane-golem-study/render.png) and [scale preview](../../assets/concept/arcane-golem-study/scene.png) | both | Dark red stone, blue-green arcane channels, and a chest crystal in a 55 px patrol pose | approved 2026-12-03 as a visual study |
+| [First Crossing idle](studies/first-crossing-motion/traveller.png) and [station conductor](studies/caelbridge-conductor/conductor.png) | both | [Human NPCs](#human-npcs) at gameplay scale | approved 2026-12-21 as the human NPC style references |
 | `assets/skeleton.lua` | both | Canvas, frames, draw order, and anchors every gear piece draws against | draft (ported from spike 1) |
 | `assets/golden/body` | both | The player's base body | draft (ported from spike 1) |
 | `assets/golden/hat` | good | Rigid gear on one anchor | draft (ported from spike 1) |

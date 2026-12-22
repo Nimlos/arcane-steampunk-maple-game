@@ -437,3 +437,32 @@ func TestBothViewsPlayTheSameGameInAllThreeRooms(t *testing.T) {
 		}
 	}
 }
+
+func TestStrideHalf(t *testing.T) {
+	r := newRig(t, mapOf(floor))
+	if r.a.StrideHalf() != -1 {
+		t.Fatal("idle footfall")
+	}
+	r.w.Body.WalkSpeed = 2 * sim.Unit
+	for i := 1; i <= 36; i++ {
+		r.step(right, 1)
+		if half := r.a.StrideHalf(); half != (i/18)%2 {
+			t.Fatalf("step %d foot %d", i, half)
+		}
+	}
+	// Reverse after 24 pixels. Spring reflects the stride and wraps
+	// to the other foot during the six turn samples.
+	r.step(right, 12)
+	for tick := range 6 {
+		r.step(left, 1)
+		body := r.a.Body(Spring)
+		phase := (body.Cells[0] - springTurn) % runStridePx
+		if got := r.a.StrideHalf(); got != phase/(runStridePx/2) {
+			t.Fatalf("turn tick %d: foot %d at Spring phase %d", tick, got, phase)
+		}
+	}
+	r.step(jump, 1)
+	if r.a.StrideHalf() != -1 {
+		t.Fatal("airborne footfall")
+	}
+}
