@@ -3,8 +3,11 @@
 Run `make pump` and press **8** to open the approved
 [HUD 06 assembly](../../docs/production/art-studio-seven/README.md).
 The [winged console](../../docs/art/studies/hud-06-console/README.md) has
-painted liquid levels and a fixed 67% XP fill. During play, the Caelbridge
-status strip shows the Traveller’s actual health, mana and XP.
+painted liquid levels and a fixed 67% XP fill in this study.
+Run `make game` for the [live Caelbridge console](../../docs/production/caelbridge-expedition/playtest.md#read-the-live-hud).
+It shares the brass frame and draws health, mana and XP from the current run.
+Press V in Caelbridge to compare the blockout’s text strip.
+
 `assets/` holds byte copies of the approved strips under `docs/art/studies`.
 The game draws the text in Liberation Serif Bold.
 

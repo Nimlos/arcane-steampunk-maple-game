@@ -1,10 +1,14 @@
 package menu
 
-// SelfEffects is the committed "Your effects" intensity, 0 to 100, for live
-// combat drawing. It is the value of the latest successful Apply, never the
-// draft, and 100 before Settings has ever been opened. Party and other
-// players' intensities have no live output.
+var tripEffects = [...]int{100, 50, 0}
+
+// SelfEffects is the intensity of the Traveller's skill effects. Trip
+// settings take effect immediately. In the pumping station only the last
+// applied setting counts. Enemy warnings use neither value.
 func (m *Menu) SelfEffects() int {
+	if m.liveJournal {
+		return tripEffects[m.tripEffectStep]
+	}
 	if m.Settings == nil {
 		return 100
 	}

@@ -49,14 +49,18 @@ func expeditionReference(s *expedition.Session, m *menu.Menu, pad bool) referenc
 			}
 			return "Off"
 		}
+		minimap, effects := "C", settings.Keyboard.Glyph[settings.ZR]
 		controls := "Space jumps. J talks or attacks. Up travels or inspects. Enter chooses a skill. L uses it."
 		if pad {
+			minimap, effects = "ZL", settings.Controller.Glyph[settings.ZR]
 			controls = "A jumps. X talks or attacks. Up travels or inspects. Start chooses a skill. " + expeditionSkillButton(s.World) + " uses it."
 		}
 		return referencePage{"Trip settings", "PalmWave", 6, [3]referenceEntry{
 			{"Controls   ·   Station sound " + state(m.StationSound()), controls},
-			{"Quest tracker   ·   " + state(m.TrackerVisible()), "Show the objective below the area name. Hiding it keeps your place in the Journal."},
-			{"Map motion   ·   " + state(m.MapMotion()), "Animate the dotted paths on the route map. Trip settings last until you close the game."},
+			{"Quest tracker " + state(m.TrackerVisible()) + "   ·   Minimap " + state(m.MinimapVisible()),
+				minimap + " toggles the minimap. Hiding the tracker keeps your progress in the Journal."},
+			{fmt.Sprintf("Map motion %s   ·   Your effects %d%%", state(m.MapMotion()), m.SelfEffects()),
+				effects + " cycles skill effects. Enemy warnings stay visible.\nMap motion animates paths. Settings reset on quit."},
 		}}
 	}
 	return referencePage{}

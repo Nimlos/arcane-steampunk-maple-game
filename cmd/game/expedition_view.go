@@ -62,12 +62,29 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 	f := hud.BuildAt(s.World, s.CameraX(), 0)
 	world := screen.SubImage(hud.World).(*ebiten.Image)
 	b := blockout{dst: world, x: -f.CamX}
+	ui := blockout{dst: screen}
+	console := &g.journey.hud
+	showField := s.Dialogue == nil && f.Choice == nil
+	focus := -1
+	if showField && g.gate.Menu.TrackerVisible() {
+		focus = g.shortcut.focused(s.Quests)
+	}
 	if area := g.journey.areas[s.Map.ID]; area != nil && !g.journey.boxes {
 		area.draw(world, f.CamX, s)
 		g.journey.fieldProps(world, s, f.CamX)
 	} else {
 		b.backdrop(s)
 		b.terrain(s)
+	}
+	if !g.journey.boxes {
+		console.instruments(ui, s.World)
+		minimap := g.gate.Menu.MinimapVisible()
+		if showField && minimap {
+			console.drawMinimap(ui, s)
+		}
+		if focus >= 0 {
+			console.drawSeals(ui, s.Quests, focus, minimap)
+		}
 	}
 	if f.Choice == nil {
 		b.signs(s, g.journey)
@@ -89,8 +106,12 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 	} else {
 		g.journey.drawActors(world, s, g.look, f.CamX)
 		// Illustrated attacks already show their reach and impact.
+		placeFieldBars(s.World, f)
 		for _, mb := range f.Monsters {
 			drawBar(world, mb.Bar)
+		}
+		if showField {
+			console.drawWarnings(blockout{dst: world}, s.World, f)
 		}
 	}
 	b.conversation(s, g.journey)
@@ -98,8 +119,13 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 		blockout{dst: world}.fieldChoice(s.World, f.Choice, g.journey.dispatch)
 	}
 	drawRestart(world, f.Restart)
-	strip := blockout{dst: screen, y: view.StripTop}
-	strip.status(s, f, g.gate.Menu.TrackerVisible())
+	if g.journey.boxes {
+		strip := blockout{dst: screen, y: view.StripTop}
+		strip.status(s, f, g.gate.Menu.TrackerVisible())
+		return
+	}
+	console.drawNavigation(ui, s, focus)
+	console.drawActions(ui, s, f, focus >= 0)
 }
 
 func (b blockout) terrain(s *expedition.Session) {

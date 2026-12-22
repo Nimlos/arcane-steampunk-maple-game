@@ -33,6 +33,18 @@ An explicit `ARCANE_EXPEDITION` selects the route. Without one, a custom
   and timing. [expedition_art.go](../../../cmd/game/expedition_art.go)
   drives the Traveller’s Spring run, creatures, speakers and sluice wheel.
   Keep hit and interaction decisions in the simulation.
+- **Live HUD.** [The expedition view](../../../cmd/game/expedition_view.go)
+  draws the [console](../../../cmd/game/expedition_console.go) from the current
+  world. The [compass](../../../cmd/game/expedition_navigation.go) and
+  [minimap](../../../cmd/game/expedition_minimap.go) use the route’s exits.
+  [Action prompts](../../../cmd/game/expedition_actions.go) follow the last
+  device and the learned skill. The square icons are controls. The live
+  layout has no item slots or sample buffs.
+- **Tracked contracts.** [Seals](../../../cmd/game/expedition_seals.go)
+  and [Journal shortcuts](../../../cmd/game/expedition_shortcut.go) share
+  the run’s tracker slots. [Trip settings](../../../internal/menu/reference.go)
+  control the minimap and tracker independently. See the
+  [in-game checks](playtest.md#read-the-live-hud).
 
 [Engineering](engineering.md), [gameplay](gameplay.md) and the [work list](work.json)
 are pre-implementation proposals. Skip work already built. The proposed
@@ -65,12 +77,12 @@ Restart clears it and restores the chosen start’s skills and Journal.
 
 ## Verify
 
-Run from the worktree root. On headless Linux prefix the last two commands
-with `xvfb-run -a`.
+Run from the worktree root. On headless Linux prefix each command with
+`xvfb-run -a`.
 
 ```sh
 go test -count=1 ./internal/expedition ./internal/menu ./internal/sim \
-  ./internal/skillscreen ./internal/scenestudy
+  ./internal/skillscreen ./internal/scenestudy ./internal/combathud ./cmd/game
 make check
 bash ../../factory/checks.sh
 ```
