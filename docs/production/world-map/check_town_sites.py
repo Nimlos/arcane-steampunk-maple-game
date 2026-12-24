@@ -15,6 +15,7 @@ def check(page, source):
     towns = [key for key in sites if key.startswith("town-")]
     assert towns == [f"town-{n:02}" for n in range(1, 17)], towns
     assert len(sites) == 24 and sites["city-N02"]["point"] == [396, 470]
+    assert page.locator("#status").text_content() == "Approved settlement spacing"
     assert page.evaluate("sites.B.pier") == [411, 485]
     assert page.evaluate("[painting.naturalWidth, painting.naturalHeight]") == [1536, 1024]
     for w, h in [(1440, 930), (1280, 720), (390, 844), (320, 620)]:
@@ -42,6 +43,7 @@ def check(page, source):
     # Check the copied source reference, then the actual curved SVG boundary.
     for key, site in sites.items():
         brief = page.evaluate("id => agentBrief(id)", key)
+        assert "approved settlement spacing of 8 major cities and 16 smaller towns" in brief, key
         assert f"town-sites.html#{key}-near" in brief and site["region"] in brief
         assert str(tuple(site["point"])) in brief and site["test"] in brief, key
         if key in towns:

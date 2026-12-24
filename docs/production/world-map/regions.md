@@ -95,8 +95,8 @@ Keep the reference scale. An N02 brief includes the approved shores of the
 [Caelbridge and Glasswater expedition](../caelbridge-expedition/README.md).
 Select **See Caelbridge & Glasswater** in N02 for a brief about the inlet
 itself. Check the [settlement map](town-sites.html#all) before studying
-a local site. It shows the [eight-city layout](city-sites.md) and
-[sixteen proposed towns](town-sites.md). Only Caelbridge has a fixed site.
+a local site. Preserve the [approved spacing](town-sites.md#review-record)
+of eight major cities and sixteen smaller towns. Only Caelbridge has a fixed site.
 Leave room for wild areas and inland societies.
 Further names, inhabitants, routes, connections, bosses, hunting grounds,
 levels and distances remain open.

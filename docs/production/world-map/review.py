@@ -64,15 +64,10 @@ if __name__ == "__main__":
     mode.add_argument("--regions", action="store_true", help="export the regional field guide")
     mode.add_argument("--continent", action="store_true", help="export the terrain drawing")
     args = parser.parse_args()
-    if args.towns:
+    if args.towns or args.cities:
         sys.stdout.write(illustrated(
-            "town-sites.html",
+            "town-sites.html" if args.towns else "city-sites.html",
             ("regions.js", "caelbridge-sites.js", "city-sites.js", "town-sites.js"),
-        ))
-    elif args.cities:
-        sys.stdout.write(illustrated(
-            "city-sites.html",
-            ("regions.js", "caelbridge-sites.js", "city-sites.js"),
         ))
     elif args.sites:
         sys.stdout.write(sites())

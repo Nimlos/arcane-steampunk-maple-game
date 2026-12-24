@@ -1,17 +1,26 @@
 # Sixteen smaller towns
 
-**Continent placement study · 24 December 2026 · Open for owner review.**
+**Settlement spacing approved for planning on 24 December 2026.**
 [See all 24 sites](town-sites.html#all), [isolate the towns](town-sites.html#towns)
-or [check the terrain](town-sites.html#all-terrain). The owner preferred
-[eight major cities](city-sites.md#review-record) and asked to try sixteen
-smaller towns around them. Review the distribution together before settling
-individual sites. The activities in the index are descriptions. Every new
-place name, route, hunting ground and boss location remains open.
+or [check the terrain](town-sites.html#all-terrain). Use the broad spacing of
+[eight major cities](city-sites.md#review-record) and sixteen smaller towns.
+Only Caelbridge has a fixed site. The activities in the index describe
+possible occupations. Every new name, route, hunting ground and boss
+location remains open.
 
-**Does this spacing leave enough country to get lost in?** Try hiding
-the cities first. A town on a sheltered bank should make the water beyond
-it feel bigger. Several settlements in a single valley can work if the
-far ridge still feels like a departure.
+## Review record
+
+The owner accepted the settlement density in `continent-town-sites.1`,
+tab `all`, from commit `894cb1b`. The library map keeps the same 24 points
+and updates the handoffs. Use the original gaps between settlements when
+weighing a local change. For example, a party leaving the two waterfall
+towns should still be able to lose sight of both in the forest.
+
+| Reviewed file | SHA-256 |
+| --- | --- |
+| Standalone review | `e009e58bce2c9cb2559baa117baa50f0423658bffb28d95b6d46b7001b561dfc` |
+| Town records | `0fcb21d841aa31a316bbf95ade77cf9d568979353fa4fc2cb7c5788e168927cf` |
+| City records | `6c37830680fca6ee65ad0699672c1b8846527491b98749c1806063c8105ebc7d` |
 
 ## Read the drawing
 
@@ -56,14 +65,14 @@ surrounding countryside. The earlier journey sketches use their own codes.
   Each pair can have different daily lives while sharing a horizon.
 - **Watch the east.** A button wheel at 12 and a drying loft at 13 give
   these small communities a different purpose from the lake exchange and
-  the coastal pilots. If the area still feels crowded, try removing a
-  marker before filling another valley.
+  the coastal pilots. If those places feel crowded in play, check the
+  wilderness between them before proposing a change in spacing.
 - **The coast can keep going.** Beyond 06 the watch gives out. Beyond 16
   the black rock breaks up into pale reefs. N15 has no proposed settlement.
   These spaces leave room for future exploration and independent societies.
   A blank patch makes no claim about who already lives there.
 
-At the [earlier comparison density](city-sites.html#eight-t24-routes), 24
+At the [reference route density](city-sites.html#eight-routes), 24
 settlement areas would suggest 32 overland links. This is only an estimate.
 The islands may need their own transport study. Neither proximity nor shared
 work establishes a connection. Defer travel times, access, stations, levels

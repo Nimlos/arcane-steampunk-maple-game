@@ -329,14 +329,14 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
     <nav id="rows" aria-label="City sites"></nav>
    </div>
    <div id="summary">
-    <h3>Scale to test</h3>
+    <h3>Settlements &amp; estimated routes</h3>
     <div class="balance">
      <dl><dd id="cityCount"></dd><dt>Major cities</dt></dl>
      <dl><dd id="townCount"></dd><dt>Small towns</dt></dl>
      <dl><dd id="routeCount"></dd><dt>Land routes</dt></dl>
     </div>
     <button class="primary" id="evidence" aria-haspopup="dialog">MapleStory &amp; route estimates →</button>
-    <p id="reserve">Town locations and routes are still open.</p>
+    <p id="reserve">The number of land routes is an estimate.</p>
    </div>
   </section>
   <section id="detail" hidden>
@@ -382,10 +382,10 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
  <div class="tools"><h2 id="routesTitle">How many routes?</h2><button data-close>Close</button></div>
  <div class="inside">
   <h3>Our continent · estimate</h3>
-  <div class="readout"><label for="total">Cities and towns together</label><output id="sum" for="total">18</output></div>
+  <div class="readout"><label for="total">Cities and towns together</label><output id="sum" for="total"></output></div>
   <div class="adjust">
    <button id="fewer" aria-label="Three fewer settlements">−3</button>
-   <input type="range" min="9" max="36" step="3" value="18" id="total">
+   <input type="range" min="9" max="36" step="3" id="total">
    <button id="more" aria-label="Three more settlements">+3</button>
   </div>
   <div class="density" role="group" aria-label="Land route estimate">
@@ -418,16 +418,19 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
 <script src="regions.js"></script>
 <script src="caelbridge-sites.js"></script>
 <script src="city-sites.js"></script>
+<script src="town-sites.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const {cities,plans,workingCount,east}=cityStudy;
+const townCount=Object.keys(townSites).length;
+const planningTotal=workingCount+townCount;
 const names={4:"four",6:"six",8:"eight"};
 const view=$("view"), sheet=$("sheet"), pins=$("pins"), panel=$("panel");
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 const pointOf=id=>id==="N02"?sites.B.city:cities[id].point;
 const titleOf=id=>id==="N02"?"Caelbridge":atlas.regions[id].label;
-let count=workingCount, selected="", total=18, density="classic", terrain=false, modal="";
+let count=workingCount, selected="", total=planningTotal, density="classic", terrain=false, modal="";
 let zoom=1, cx=.5, cy=.5, width=0, height=0, framed=false;
 const markers=new Map();
 function el(parent,tag,style,text=""){
@@ -441,8 +444,11 @@ function locate(node,[x,y]){
  node.style.setProperty("--x",x/1536*100+"%");
  node.style.setProperty("--y",y/1024*100+"%");
 }
+function matchesPlan(n){
+ return n===workingCount&&total===planningTotal;
+}
 function planStatus(n){
- return n===workingCount?"Working layout":"Comparison only";
+ return matchesPlan(n)?"Approved settlement spacing":"Comparison only";
 }
 function focusSite(id){
  for(const [key,{mark,row}] of markers){
@@ -520,7 +526,7 @@ function buildComparison(){
   for(const id of plan.sites)locate(el(map,"i","dot"+(id==="N02"?" fixed":"")),pointOf(id));
   const body=el(card,"div","inside");
   const heading=el(body,"div","");
-  el(heading,"div","overline",planStatus(n));
+  el(heading,"div","overline").dataset.plan=n;
   el(heading,"p","serif",plan.title);
   el(body,"p","",plan.pitch);
   el(body,"p","cost",plan.cost);
@@ -538,6 +544,10 @@ function buildComparison(){
 function updateEstimate(){
  const minimum=total-1, classic=total*8/6, more=total*10/6;
  const routes={min:minimum,classic,more}[density], extra=routes-minimum;
+ $("recommendation").textContent=planStatus(count);
+ for(const label of document.querySelectorAll("[data-plan]")){
+  label.textContent=planStatus(Number(label.dataset.plan));
+ }
  $("few").textContent=minimum;
  $("sample").textContent=classic;
  $("many").textContent=more;
@@ -567,14 +577,14 @@ function updateEstimate(){
   " land routes. Gold marks Caelbridge. Far reaches have no major city and share no border with a region that has one.";
  $("fewer").disabled=total<=9;
  $("more").disabled=total>=36;
- $("restore").disabled=total===18&&density==="classic";
+ $("restore").disabled=total===planningTotal&&density==="classic";
  $("back").href="#"+fragment(count,"");
  for(const [id,{mark,row}] of markers){
   mark.href=row.href="#"+fragment(count,id);
  }
 }
 function fragment(n,id){
- return [names[n],total===18?"":"t"+total,density==="classic"?"":density,id].filter(Boolean).join("-");
+ return [names[n],total===planningTotal?"":"t"+total,density==="classic"?"":density,id].filter(Boolean).join("-");
 }
 function stateHash(){
  const key=[fragment(count,selected),framed?"near":"",terrain?"terrain":"",modal].filter(Boolean).join("-");
@@ -596,7 +606,7 @@ function setTotal(value){
 $("total").oninput=e=>setTotal(e.target.valueAsNumber);
 $("fewer").onclick=()=>setTotal(total-3);
 $("more").onclick=()=>setTotal(total+3);
-$("restore").onclick=()=>{density="classic";setTotal(18)};
+$("restore").onclick=()=>{density="classic";setTotal(planningTotal)};
 for(const button of document.querySelectorAll("[data-density]")){
  button.onclick=()=>{density=button.dataset.density;updateEstimate();replaceHash()};
 }
@@ -632,7 +642,7 @@ function loadState(initial=false){
  const n=Number(Object.keys(names).find(k=>names[k]===name))||workingCount;
  const adjust=parts.find(k=>/^t\d+$/.test(k));
  const requested=Number(adjust?.slice(1));
- total=requested>=9&&requested<=36&&requested%3===0?requested:18;
+ total=requested>=9&&requested<=36&&requested%3===0?requested:planningTotal;
  density=parts.find(k=>k==="min"||k==="more")||"classic";
  const fromPanel=panel.contains(document.activeElement);
  if(modal){$(modal).close();modal=""}
@@ -645,7 +655,6 @@ function loadState(initial=false){
  for(const button of document.querySelectorAll("[data-count]")){
   button.setAttribute("aria-pressed",String(Number(button.dataset.count)===count));
  }
- $("recommendation").textContent=planStatus(count);
  $("planTitle").textContent=plan.title;
  $("pitch").textContent=plan.pitch;
  $("overview").classList.toggle("eight",count===8);
@@ -780,9 +789,9 @@ function agentBrief(id){
    "If missing, use git show on the local world-atlas branch. Check docs/studio-direction.md and regions.md.",
   "Use the approved 15-region layout. Reference point ("+pointOf(id).join(", ")+") from the top left of continent-01.png, 1536 × 1024. "+
    "Preserve approved site B in N02, Caelbridge on the northwest headland and Glasswater Landing on the wild southeast bank. "+
-   "Keep Aetherfall unplaced. The owner prefers "+workingCount+" major cities including Caelbridge. "+
-   (count===workingCount?"Use this working layout. ":"The "+count+"-city view is for comparison only. ")+
-   "Other city sites are proposals. Town and route estimates are adjustable.",
+   "Keep Aetherfall unplaced. Use the approved settlement spacing of "+workingCount+" major cities and "+townCount+
+   " smaller towns in town-sites.md. "+(matchesPlan(count)?"":"This view is for comparison only. ")+
+   "Other city sites are proposals. Route counts are estimates.",
   site.view+" "+site.land,
   site.work+" "+site.space,
   site.test+(count===workingCount&&east.includes(id)?

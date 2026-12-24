@@ -35,11 +35,11 @@ Caelbridge occupies the wooded northwest headland. Glasswater Landing
 sits on the southeast reed bank. Keep the bank wild as the city grows
 uphill. Both ends of the Grand Aetherbridge are within Caelbridge.
 
-For continent planning, use the owner's preferred
-[eight major cities](production/world-map/city-sites.md), including
-Caelbridge. The other seven pins suggest where to look for sites.
-Their positions and roles, the number of smaller towns and the routes
-between settlements remain open.
+Use the [approved settlement spacing](production/world-map/town-sites.md#review-record)
+for continent planning (24 December 2026). Allow for eight major cities,
+including Caelbridge, and sixteen smaller towns. Keep the stretches of
+wild country between them. The other 23 pins suggest where to look for
+sites. Exact locations, roles, names, routes and new hunts remain open.
 
 ## Caelbridge
 

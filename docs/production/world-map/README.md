@@ -3,8 +3,9 @@
 ## Towns and cities
 
 [Open all 24 sites](town-sites.html#all), [only towns](town-sites.html#towns)
-or [only cities](town-sites.html#cities). The [placement brief](town-sites.md)
-explains the sixteen numbered proposals and what to leave wild. Select a
+or [only cities](town-sites.html#cities). The owner approved the
+[spacing of eight cities and sixteen towns](town-sites.md#review-record)
+on 24 December 2026. Individual pins outside Caelbridge remain proposals. Select a
 number or crest, then **Zoom to site** to inspect the ground under it.
 **Terrain only** hides all markers. **Copy link** shares a view.
 **Copy agent brief** prepares one site for a later design session.
@@ -23,7 +24,8 @@ brief references. Inspect each site on the painting as well, since the
 regional shapes include water. Test the switches, close views and shared
 links on desktop and phone. For the [private site](../art-previews.md),
 capture the `#all` view at 1440 × 930 as the PNG cover. Publish under
-`continent-town-sites` with `--tab all`. Keep the city comparison intact.
+`continent-town-sites` with `--tab all` in the library. Keep the approved
+`continent-town-sites.1` in History. Reproduce that review at `894cb1b`.
 
 ## Major city sites
 
@@ -33,9 +35,10 @@ a pin to zoom or copy a brief. From the [ochre canyons](city-sites.html#eight-N0
 compare the three eastern cities. The [four and six city alternatives](city-sites.html#eight-compare)
 remain available for comparison. See the [review record](city-sites.md#review-record).
 
-Use **MapleStory & route estimates** to compare [10 smaller towns](city-sites.html#eight-routes)
-with [16 smaller towns](city-sites.html#eight-t24-routes) or to adjust
-the number of land routes independently. Both are examples. **Copy link**
+Use **MapleStory & route estimates** to vary the number of land routes
+for [24 settlements](city-sites.html#eight-routes). The previous
+[18-settlement comparison](city-sites.html#eight-t18-routes) is still
+available. Route counts remain estimates. **Copy link**
 preserves the layout, both estimates and the camera.
 
 Run these commands from this folder with Python 3.10 or later.
@@ -50,7 +53,8 @@ Verify the pin positions, approved shores, eastern site links, alternative
 layouts, scale control and copied briefs. Capture the eight-city view at
 1440 × 930 as the PNG cover. Use `continent-city-sites` with `--tab eight`
 in the [private library](../art-previews.md). To reproduce the original
-comparison, export at commit `3f674dc`. Keep the field guide separate.
+comparison, export at commit `3f674dc`. Revision 2 used `2e8c3c0`.
+Keep the field guide separate.
 
 ## Caelbridge and Glasswater
 

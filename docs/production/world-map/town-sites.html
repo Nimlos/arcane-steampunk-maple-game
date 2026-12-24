@@ -377,11 +377,11 @@ function createEntries(){
 function showIndex(){
  const city=layer==="cities";
  $("overview").classList.toggle("cities",city);
- $("status").textContent=city?"Working layout":"Placement proposal";
+ $("status").textContent="Approved settlement spacing";
  $("indexTitle").textContent=city?"Eight major cities":"Sixteen smaller towns";
  $("intro").textContent=city?
   "Caelbridge stays at the sheltered inlet. The seven other markers are possible sites.":
-  "Choose a number to see why people settled there. The outer reefs and high ice stay wild.";
+  "Choose a number to explore a proposed town site. Eight cities share the continent.";
  $("column").textContent=city?"Major city":"Town activity";
  $("jump").textContent=city?"Explore the sixteen towns →":"Explore the eight cities →";
  $("jump").href=city?"#towns":"#cities";
@@ -596,7 +596,8 @@ function agentBrief(id){
    " entry in regions.js. See docs/production/world-map/town-sites.html#"+id+"-near. "+
    "If absent, use git show on the local world-atlas branch. Check docs/studio-direction.md and the city study in city-sites.md.",
   "Start at ("+site.point.join(", ")+") from the top left of continent-01.png, 1536 × 1024. Keep the approved 15-region layout "+
-   "and the working plan of eight major cities. Sixteen smaller towns are under review. Preserve approved site B in N02, "+
+   "and the approved settlement spacing of "+cityIds.length+" major cities and "+towns.length+" smaller towns. "+
+   "Keep the surrounding wilderness open. Preserve approved site B in N02, "+
    "Caelbridge on the northwest headland and Glasswater Landing on the wild southeast bank. Keep the eight-area expedition intact "+
    "and leave Aetherfall unplaced.",
   site.view+" "+site.land,

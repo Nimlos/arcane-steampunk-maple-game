@@ -12,8 +12,9 @@ and districts remain open. Leave Aetherfall unplaced.
 The owner preferred **eight** in the [four, six and eight comparison](city-sites.html#eight-compare)
 on `continent-city-sites.1`, exported from `3f674dc`. That revision opens
 on `#six`, the earlier recommendation. The selected view is `#eight`.
-Use it for future briefs. The number of towns and routes, their positions
-and the scope of production were outside this choice.
+The [later settlement review](town-sites.md#review-record) established
+the spacing of eight cities and sixteen smaller towns. Use that map for
+future briefs. Routes and the scope of production remain open.
 
 Standalone review SHA-256 `e082f3cd641a8007fcb26cceaeeb04f7a229b813e8059b1cf2d7b5f0938e3ad2`
 
@@ -37,16 +38,16 @@ Keep the dry forks, island channels and fog forest open for exploration.
 
 ## Compare the sites
 
-For a fair comparison, hold the total at 18 gathering places. Promote
+For a fair comparison, hold the total at 24 gathering places. Promote
 a small town to a city each time a major centre is added to the study.
-That leaves ten smaller towns in the working layout. A field camp, a
+That leaves sixteen smaller towns in the working layout. A field camp, a
 district, a station and a safe landing count with their home area.
 
 | Proposal | Major centres | Smaller towns | Where it pays off | Cost to test |
 | --- | --- | ---: | --- | --- |
-| [Four](city-sites.html#four) | N02, N07, N10, N13 | 14 | Friends recognise the few big markets. Reaching the ice feels like a departure. | Small northern and southern settlements must support a hunter on a long trip. |
-| [Six](city-sites.html#six) | Add N03 and N12 | 12 | Winter repairs and river harvests bring people together in two very different parts of the continent. | Two more city districts and markets need distinct daily activity. The long eastern shore still needs a place to regroup. |
-| [Eight · working layout](city-sites.html#eight) | Also add N06 and N11 | 10 | The eastern mountains and coast could support their own adventuring communities. | Three similar eastern markets might divide one crowd. Each adds local architecture, inhabitants, services and sound. |
+| [Four](city-sites.html#four) | N02, N07, N10, N13 | 20 | Friends recognise the few big markets. Reaching the ice feels like a departure. | Small northern and southern settlements must support a hunter on a long trip. |
+| [Six](city-sites.html#six) | Add N03 and N12 | 18 | Winter repairs and river harvests bring people together in two very different parts of the continent. | Two more city districts and markets need distinct daily activity. The long eastern shore still needs a place to regroup. |
+| [Eight · working layout](city-sites.html#eight) | Also add N06 and N11 | 16 | The eastern mountains and coast could support their own adventuring communities. | Three similar eastern markets might divide one crowd. Each adds local architecture, inhabitants, services and sound. |
 
 The atlas reads the shared boundaries in [regions.js](regions.js). A far
 reach here has no major city and shares no boundary with a region hosting
@@ -108,17 +109,15 @@ is placed on our map.
 
 ## How much room to reserve
 
-**Start the comparison with [eight cities and ten smaller towns](city-sites.html#eight-routes).**
-At the reference density, 18 × 8 ÷ 6 gives 24 land routes. Across
+**Start with [eight cities and sixteen smaller towns](town-sites.html#all).**
+At the reference density, 24 × 8 ÷ 6 gives [32 estimated land routes](city-sites.html#eight-routes). Across
 the full group that averages 2.67 neighbours. A remote stop can have one
 way in while a busy crossroads has four. An extra branch to a hunt can
 still exist beside any of these links.
 
-The owner asked to try [sixteen smaller towns around the eight cities](town-sites.html#all).
-The [town study](town-sites.md) is open for review. This larger option
-keeps the earlier average of two towns per city and gives
-[32 land routes at the same density](city-sites.html#eight-t24-routes).
-Both estimates can change.
+The original [18-settlement comparison](city-sites.html#eight-t18-routes)
+used ten smaller towns. Changing the slider explores other totals while
+the settlement map keeps the agreed spacing.
 
 | Cities and towns | Land links at the same density | Minimum to connect all by land | Additional links for loops |
 | ---: | ---: | ---: | ---: |
@@ -143,15 +142,15 @@ names, difficulty bands, travel times, exits and connections open.
 
 ### More choice without adding more towns
 
-The [route control](city-sites.html#eight-routes) can hold the same 18 places
-and vary how many links we reserve. Compare all three before committing
-to a larger footprint.
+The [route control](city-sites.html#eight-routes) can hold the same 24
+places and vary how many links we reserve. Compare all three before
+committing to a route count.
 
 | Test | Routes | What to expect if connected |
 | --- | ---: | --- |
-| [Minimum](city-sites.html#eight-min-routes) | 17 | Every pair has a single simple journey. One blocked link separates parts of the continent. |
-| [Classic ratio](city-sites.html#eight-routes) | 24 | Seven additional links can create loops. Start here and test the journey home. |
-| [More loops](city-sites.html#eight-more-routes) | 30 | A 25% increase over the reference density allows thirteen independent loops. Six additional approaches need worthwhile scenery, hunts and return trips. |
+| [Minimum](city-sites.html#eight-min-routes) | 23 | Every pair has a single simple journey. One blocked link separates parts of the continent. |
+| [Classic ratio](city-sites.html#eight-routes) | 32 | Nine additional links can create loops. Start here and test the journey home. |
+| [More loops](city-sites.html#eight-more-routes) | 40 | A 25% increase over the reference density allows seventeen independent loops. Eight additional approaches need worthwhile scenery, hunts and return trips. |
 
 The higher density is our own comparison. Add links first where a crowded
 field, a hard crossing or an awkward long return trip leaves no good
