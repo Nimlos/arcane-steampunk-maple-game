@@ -1,5 +1,30 @@
 # World atlas studies
 
+## Major city sites
+
+[Compare four, six and eight cities](city-sites.html#six-compare),
+[explore the six-city proposal](city-sites.html#six) or
+[adjust the route estimate](city-sites.html#six-routes). The
+[placement study](city-sites.md) explains the MapleStory counts, the
+recommended scale and the questions for later sessions. Caelbridge is the
+only approved city site. Other markers use landscape labels. Select one to
+zoom or copy a brief. Under **MapleStory & route estimates**, vary the
+settlement count and land routes independently. **Copy link** preserves
+the scenario, both estimates and the camera.
+
+Run these commands from this folder with Python 3.10 or later.
+
+```sh
+python3 route_count.py
+python3 review.py --cities > /tmp/continent-city-sites.html
+```
+
+Check all eight candidate points against the terrain and region data,
+the approved pair of shores, the three comparisons, the scale control and
+the copied briefs. Capture the six-city view at 1440 × 930 as the PNG cover.
+Use `continent-city-sites` with `--tab six` on the [private site](../art-previews.md).
+Keep the field guide and the original approval records separate.
+
 ## Caelbridge and Glasswater
 
 The owner chose [B, the sheltered inlet](caelbridge-sites.md#review-record),
