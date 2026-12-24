@@ -1,17 +1,18 @@
 # Natural regions of the new continent
 
-**Proposal for owner review · 24 December 2026.** [Open the atlas](regions.html)
-and select a landscape. The owner accepted the **scale** of
-[terrain study 01](continent.md). This overlay proposes 15 natural regions
-at that scale. The five headings in the index help locate them on the page.
-Each N code identifies a landscape for discussion. The numbers carry no
+**The owner approved the 15-region layout for planning on 24 December 2026.**
+[Open the atlas](regions.html) and select a landscape. Use N01–N15 at
+the [accepted continent scale](continent.md). Each can hold many local
+areas. The five index headings help find a region. The numbers carry no
 travel order, difficulty or place count.
 
-## One decision
+Use the broad shapes as a reference. Exact boundaries, climate, wildlife
+and sound details remain suggestions for local studies. A region can
+include rivers, cities, wild country and many different ways through it.
 
-How much of the physical landscape should a single design brief cover?
+## The western gulf
 
-I recommend keeping the [barrier islands](regions.html#N01) and the
+Keep the [barrier islands](regions.html#N01) and the
 [reed delta](regions.html#N02) separate. Imagine standing on two shores
 within sight of the same high ridge. On the outer shore, a breaker rolls
 pebbles back down the beach and the trees bear scars from salt spray.
@@ -19,11 +20,19 @@ Inside the gulf, silt settles among roots. You notice the tide turning
 because the reeds lean upstream. Later artists, writers and audio designers
 can pick out either shore from that difference alone.
 
-A single gulf region would give both shores one strong silhouette and
-a simpler index. We would need to explain exposure and shelter again
-in each local brief. Dividing every inlet now would fix details that
-local designers can explore later. This middle scale gives each landscape
-a distinct set of conditions and leaves plenty of room inside it.
+## Review record
+
+The owner accepted the level of detail across the continent, including
+the split between N01 and N02. The reviewed overview was
+`continent-regions.1` (whole map, no tab), exported from `dc258d9`.
+The original review and its copied prompt use the earlier proposal wording.
+Use this decision for new briefs. The field guide updates the status text
+and the handoff while retaining the reviewed drawing and region data.
+
+| Reviewed file | SHA-256 |
+| --- | --- |
+| Standalone review | `6dd898233d076f7cdf39a68a46350f670c5024347181e187df73bccb34fcc659` |
+| Region records and boundaries | `fb24fc7652df0fde71dd9e70be174f28080e24a2c0fda796bf1c930a875bdd63` |
 
 ## Read the land in a side view
 

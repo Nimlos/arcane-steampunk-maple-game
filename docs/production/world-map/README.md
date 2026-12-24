@@ -2,8 +2,9 @@
 
 ## Natural regions
 
-Open the [interactive region proposal](regions.html) locally. Its
-[brief](regions.md) explains the scale and how to start a local design.
+Open the [interactive field guide](regions.html) locally. The owner
+approved the [15-region layout](regions.md#review-record) on 24 December
+2026. The [brief](regions.md) explains how to start a local design.
 Choose a landscape on the painting or in the index. Use **Zoom to region**
 for a closer look, **Fit** for the whole map and **Terrain only** to hide
 the overlay. **Copy link** shares a region and **Copy agent brief** prepares
@@ -18,8 +19,10 @@ python3 review.py --regions > /tmp/continent-regions.html
 
 Open the export at 1440 × 930 and capture the overview as the PNG cover.
 Check the phone layout, the edges and labels, selection from the map and
-list, a shared link, and the text of a copied brief. Publish this proposal
-under `continent-regions`. Keep the terrain review separate.
+list, a shared link, and the text of a copied brief. Publish the working
+reference under `continent-field-guide` in the library. Keep the approved
+`continent-regions.1` review and the terrain review intact. To reproduce
+the original regional review, run the exporter at commit `dc258d9`.
 
 ## Continent scale
 

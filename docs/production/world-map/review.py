@@ -45,7 +45,7 @@ def review():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--regions", action="store_true", help="export the region proposal")
+    mode.add_argument("--regions", action="store_true", help="export the regional field guide")
     mode.add_argument("--continent", action="store_true", help="export the terrain drawing")
     args = parser.parse_args()
     if args.continent or args.regions:

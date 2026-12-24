@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–20 December 2026. Use this reference for the full game when older
+Owner decisions, 12–24 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -26,9 +26,11 @@ isolated outposts and the edge of Commission maps. Other societies may thrive
 beyond them. Later expansions can extend the frontier. The old continent influences
 trade, politics and institutions. Travel there remains a future possibility.
 
-Use the [continent drawing](production/world-map/continent.md) as the
-scale reference for regional planning (24 December 2026). The opening
-expedition could fit in one inlet. Its exact position remains open.
+Use the [continent drawing](production/world-map/continent.md) for scale
+and the [15 natural regions](production/world-map/regions.md) for planning
+(24 December 2026). Keep the exposed western islands (N01) and sheltered
+reed delta (N02) separate. The opening expedition could fit in one inlet.
+Its exact position remains open.
 
 ## Caelbridge
 

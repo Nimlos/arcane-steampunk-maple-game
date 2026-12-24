@@ -7,8 +7,9 @@ as the starting point for regional sketches. At this scale, the entire
 Caelbridge and Glasswater expedition could fit into a single inlet.
 Leave room for many other settlements and hunting grounds.
 
-The western sound could hold an entire region. Long islands shelter the
-wetlands from the open ocean. A person standing on the innermost shore
+The [regional plan](regions.md) treats the western islands (N01) and the
+reed delta (N02) as distinct landscapes. Long islands shelter the wetlands
+from the open ocean. A person standing on the innermost shore
 would see the first wall of waterfalls. Above it, the green terraces
 continue beyond the floating stones. Even after climbing that far,
 there is still an inland sea to cross and a second coastline to discover.
@@ -41,7 +42,8 @@ grounds. The continent never has to show every local exit.
 
 The owner accepted the scale of terrain study 01, revision
 `continent-terrain.1` (whole drawing, no tab), from commit `fd763a9`.
-Exact geography, city placement, region boundaries and travel remain open.
+The [subsequent regional review](regions.md#review-record) settled the
+broad layout. Exact transitions, city placement and travel remain open.
 
 | Reviewed file | SHA-256 |
 | --- | --- |
