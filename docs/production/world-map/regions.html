@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Natural regions · New continent</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --sea:#09252f;--deep:#061922;--pale:#fdf4d9;--gold:#ecca87;--mint:#b8d5d0;
+ --paper:#f5efdf;--ink:#123638;--tan:#cfc4a9;--copper:#88512b;
+ font:15px/1.45 system-ui,sans-serif;color:var(--pale);background:var(--sea)
+}
+body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+h1,h2,h3,p{margin:0}
+h1,h2,.signature,.name{font:normal 30px/1.1 Georgia,serif}
+.eyebrow,h3,small{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:1.55px;text-transform:uppercase}
+.eyebrow{color:var(--gold)}
+h3,small{color:var(--copper)}
+header,.title,footer,.zoom,.actions,.nav,.row,.switch{display:flex;align-items:center}
+header{justify-content:space-between;padding:13px max(21px,env(safe-area-inset-right)) 13px max(21px,env(safe-area-inset-left));border-bottom:1px solid #ac925955;gap:12px}
+.title{gap:15px}
+.title svg{width:45px;height:45px;color:var(--gold)}
+h1{margin-top:2px;font-size:clamp(24px,2.4vw,32px)}
+button,a{cursor:pointer;touch-action:manipulation;text-decoration:none}
+button{color:inherit;font:600 14px/1.25 system-ui,sans-serif;background:transparent;border:1px solid #55747a;border-radius:5px;min-height:40px;padding:8px 13px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.switch{border:1px solid #678184;border-radius:7px;padding:3px;gap:3px;background:var(--deep)}
+.switch button{border:0;padding:7px 16px;min-height:36px;color:var(--mint)}
+.switch button:hover{color:white;background:#163946}
+.switch [aria-pressed=true],.switch [aria-pressed=true]:hover{color:var(--deep);background:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,26vw,412px)}
+main.terrain{grid-template-columns:1fr}
+#plate{min-height:0;min-width:0;display:grid;grid-template-rows:1fr auto}
+#view{position:relative;overflow:hidden;touch-action:none;user-select:none;outline-offset:-3px;
+ background:radial-gradient(ellipse at 50% 40%,#174757 20%,var(--deep))}
+#sheet{position:absolute;top:0;left:0;box-shadow:0 0 0 1px #bc9a64aa,0 6px 45px #0007}
+#sheet img,#layer{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#layer{overflow:hidden}
+.terrain #layer{display:none}
+#areas path{fill:transparent;pointer-events:fill}
+#labels rect{pointer-events:all}
+#areas path,#labels rect{cursor:pointer}
+#view.zoomed,#view.zoomed :is(#areas path,#labels rect){cursor:grab}
+#view.zoomed:active,#view.zoomed:active :is(#areas path,#labels rect){cursor:grabbing}
+#shade{fill:#021722;fill-rule:evenodd;opacity:.5}
+#borders path,#focusLine{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#borders .shadow{stroke:#112d32;stroke-width:3;opacity:.55}
+#borders .light{stroke:#fff1c8;stroke-width:1.25;opacity:.84}
+#focusLine{stroke:#ffdd91;stroke-width:2}
+#labels rect{stroke:#f5d490;stroke-width:1.2;fill:#0c303afa}
+#labels text{fill:#fff6d8;font:700 13px/1 system-ui,sans-serif;letter-spacing:.5px;text-anchor:middle}
+#labels g{filter:drop-shadow(0 1px 2px #001c29cc)}
+#labels .active rect{fill:#ffde9a;stroke:#122e35;stroke-width:1.5}
+#labels .active text{fill:#0a2b33}
+#labels .quiet{opacity:.62}
+footer{justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid #67818455;min-height:60px}
+.zoom{gap:6px;flex-shrink:0}
+.zoom button{min-width:40px;padding:6px}
+#plus,#minus{font-size:21px;line-height:1}
+#fit{padding-inline:13px}
+#scale{font:600 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;width:48px;text-align:center}
+#hint{font-size:14px;color:var(--mint)}
+#hint strong{color:var(--gold)}
+#panel{min-width:0;overflow-y:auto;scrollbar-color:#b4a07c var(--paper);scrollbar-width:thin;
+ border-left:1px solid #bba67b;color:var(--ink);background:linear-gradient(110deg,#fff8e980,transparent 58%),var(--paper);padding:21px clamp(19px,1.7vw,29px) 25px}
+#panel :focus-visible{outline-color:#884010;outline-offset:0}
+#panel a{color:inherit}
+#panel button,dialog button{border-color:#9c967d}
+#panel button:hover,dialog button:hover{border-color:var(--ink);background:#e5ddc7}
+#panel button.primary{background:var(--ink);color:var(--pale);border-color:var(--ink)}
+#panel button.primary:hover{background:#215254}
+#panel h2:focus{outline:none}
+#index{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#index h2{font-size:27px}
+#index p{font-size:14px;margin-top:6px;color:#40585a}
+.group h3{display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.group h3:after{content:"";flex:1;background:var(--tan);height:1px}
+.row{width:100%;gap:13px;padding:4px 6px;min-height:clamp(32px,3.8vh,44px);border-radius:4px}
+.row:after{content:"›";margin-left:auto;font:22px/1 Georgia,serif;color:#8e805e}
+.code{font:600 13px/1.2 ui-monospace,monospace;letter-spacing:.25px;color:#456763}
+.name{font-size:clamp(17px,1.32vw,20px)}
+.row.lit,.row:hover,.row:focus-visible{background:#dfd7bd}
+.nav{justify-content:space-between;gap:10px;border-bottom:1px solid var(--tan);margin-bottom:20px;padding-bottom:10px}
+.nav a{font-size:14px;font-weight:650;padding:9px 0}
+.nav a:hover{text-decoration:underline}
+#panel .nav button{min-height:36px;font-size:13px}
+#profile h2{margin:5px 0 13px}
+.signature{font-size:20px;line-height:1.28;color:#6b4828;font-style:italic}
+.actions{gap:8px;margin:17px 0 0;flex-wrap:wrap}
+.actions button{flex:1;white-space:nowrap;padding-inline:8px}
+#frameNote{margin:8px 0 0;color:#465d58;font-size:13px}
+.note{margin-top:19px}
+.note p{margin-top:4px}
+#adjacent{border-top:1px solid var(--tan);padding-top:17px}
+.boundary{display:block;border-bottom:1px solid var(--tan);padding:12px 0}
+.boundary:hover .name{text-decoration:underline}
+.boundary .code{margin-right:9px}
+.boundary p{color:#40585a;font-size:14px}
+#prompt{border-left:2px solid #bd8a46;padding-left:13px;margin:21px 0}
+#message{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep);color:var(--pale);padding:10px 16px;border:1px solid var(--gold);border-radius:5px;pointer-events:none;text-align:center}
+#message:empty{display:none}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--tan);border-radius:7px;width:min(95vw,510px)}
+dialog::backdrop{background:#011825aa}
+textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0;font:inherit}
+@media(min-width:901px) and (max-height:800px){
+ header{padding-block:9px}#panel{padding-block:14px}#index{gap:7px}
+ .row{min-height:28px;padding:2px 6px}.name{font-size:17px}
+ .group h3{margin:0}footer{min-height:54px;padding-block:6px}
+}
+@media(max-width:900px) and (min-height:521px),(max-width:660px){
+ body{height:auto;min-height:100dvh;display:block}
+ main{display:block}
+ header{padding:10px 14px}.title svg{display:none}
+ h1{font-size:24px}.eyebrow{font-size:10px;letter-spacing:1.1px}
+ #plate{position:sticky;top:0;z-index:1;background:var(--sea);grid-template-rows:min(66.67vw,44dvh) auto}
+ .terrain #plate{grid-template-rows:calc(100dvh - 125px) auto}
+ #panel{overflow:visible;border:0;padding:20px max(18px,5vw) 36px}
+ #index{gap:17px}.row{min-height:42px}
+ .name{font-size:19px}.signature{font-size:21px}
+ .switch button{padding-inline:10px;font-size:13px}
+ footer{min-height:50px;padding:5px 13px;gap:6px}
+ #hint{font-size:13px}
+ .row,.boundary,.nav a{scroll-margin-top:calc(min(66.67vw,44dvh) + 60px)}
+}
+@media(max-width:540px){
+ header{gap:4px;padding-inline:10px}
+ h1{font-size:21px}.eyebrow{font-size:9px;letter-spacing:.65px}
+ .switch{gap:1px;padding:2px}
+ .switch button{font-size:12px;min-height:36px;padding:6px 8px}
+ #hint{font-size:12px}footer{padding-inline:10px}
+ .zoom{gap:3px}#scale{width:42px;font-size:12px}#fit{padding-inline:8px}
+}
+@media(max-width:375px){
+ h1{font-size:18px}.eyebrow{font-size:8px}.switch button{padding-inline:5px}
+ header{padding-inline:6px}.zoom{gap:2px}#hint{font-size:11px}
+}
+@media(min-width:661px) and (max-height:520px){
+ main{grid-template-columns:minmax(0,1fr) 274px}
+ header{padding:5px 12px}.title svg,.eyebrow,#hint{display:none}
+ h1{font-size:22px}#panel{padding:12px}
+ footer{justify-content:center;min-height:48px;padding:4px}
+ .name{font-size:16px}.actions button{font-size:13px;padding-inline:5px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="title">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+   <circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="20" stroke-dasharray="1 3.19"/>
+   <path d="M24 1 29 19 46 24 29 29 24 47 19 29 2 24 19 19Z" fill="#09252f"/>
+   <path d="M24 1V24L19 19ZM46 24H24L29 19ZM24 47V24L29 29ZM2 24H24L19 29Z" fill="currentColor"/>
+  </svg>
+  <div><div class="eyebrow">New continent · Proposal</div><h1>Natural regions</h1></div>
+ </div>
+ <div class="switch" role="group" aria-label="Map layers">
+  <button id="regions" aria-pressed="true">Regions</button>
+  <button id="terrain" aria-pressed="false">Terrain only</button>
+ </div>
+</header>
+<main id="atlas">
+ <section id="plate" aria-label="Continent drawing">
+  <div id="view" tabindex="0" aria-label="Map. Plus and minus zoom, arrows pan, zero fits the map. Browse regions in the list.">
+   <div id="sheet">
+    <img id="map" src="continent-01.png" width="1536" height="1024" draggable="false" alt="Long western islands shelter a reed delta below forested waterfalls. Snowy mountains rise north of green terraces and an inland sea. In the south, black volcanic rock reaches into a turquoise reef.">
+    <svg id="layer" aria-hidden="true" viewBox="0 0 1536 1024">
+     <g id="borders"></g>
+     <path id="shade"></path>
+     <path id="focusLine"></path>
+     <g id="areas"></g>
+     <g id="labels"></g>
+    </svg>
+   </div>
+  </div>
+  <footer>
+   <div id="hint"></div>
+   <div class="zoom" role="group" aria-label="Zoom controls">
+    <button id="minus" aria-label="Zoom out">−</button>
+    <output id="scale" aria-label="Zoom relative to fit"></output>
+    <button id="plus" aria-label="Zoom in">+</button>
+    <button id="fit" title="Show the whole continent">Fit</button>
+   </div>
+  </footer>
+ </section>
+ <aside id="panel" aria-label="Region notes">
+  <section id="index">
+   <div><h2 tabindex="-1" id="indexTitle">Field guide</h2>
+   <p>Select a landscape on the map or below. Each line marks a change in terrain.</p></div>
+  </section>
+  <section id="profile" hidden>
+   <nav class="nav"><a href="#all" id="back">← All regions</a><button id="link">Copy link</button></nav>
+   <small id="group"></small>
+   <h2 tabindex="-1" id="title"></h2>
+   <p class="signature" id="signature"></p>
+   <div class="actions">
+    <button id="focus" class="primary">Zoom to region</button>
+    <button id="brief" title="Copy a starting prompt for a future design session">Copy agent brief</button>
+   </div>
+   <p id="frameNote"></p>
+   <div class="note"><h3>Geography</h3><p id="land"></p></div>
+   <div class="note"><h3>Climate</h3><p id="climate"></p></div>
+   <div class="note"><h3>Ecology</h3><p id="life"></p></div>
+   <div class="note"><h3>Sound</h3><p id="sound"></p></div>
+   <div class="note" id="prompt"><h3>Design question</h3><p id="question"></p></div>
+   <div id="adjacent"><h3>Where landscapes meet</h3><div id="edges"></div></div>
+  </section>
+ </aside>
+</main>
+<div id="message" role="status"></div>
+<dialog id="manual">
+ <label>Copy the selected text<textarea id="clip" readonly></textarea></label>
+ <button id="done">Done</button>
+</dialog>
+<script src="regions.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const view=$("view"), sheet=$("sheet"), panel=$("panel");
+const {regions,groups,edges}=atlas;
+const shapes=new Map();
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+let selected="", terrain=false, zoom=1, cx=.5, cy=.5, width=0, height=0;
+function svg(parent,tag,attributes){
+ const element=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
+ parent.append(element);
+ return element;
+}
+function textNode(parent,tag,style,text){
+ const node=document.createElement(tag);
+ node.className=style;
+ node.textContent=text;
+ parent.append(node);
+ return node;
+}
+
+// A shared transition is drawn once. Join its ends to the adjacent edges
+// to recover the outline for either landscape, including its open coast.
+// Midpoints give the same curve when the other region traces it in reverse.
+function curve(points){
+ const pairs=points.map(point=>point.split(",").map(Number));
+ let d="";
+ for(let i=1;i<pairs.length;i++){
+  const [x,y]=pairs[i-1],[u,v]=pairs[i];
+  d+=(i===1?"L":"Q"+points[i-1]+" ")+[(x+u)/2,(y+v)/2];
+ }
+ return d+"L"+points.at(-1);
+}
+function outline(id){
+ const pieces=edges.filter(([a,b])=>id===a||id===b).map(edge=>edge[2].split(" "));
+ const first=pieces.pop();
+ let d="M"+first[0]+curve(first);
+ let end=first.at(-1);
+ while(pieces.length){
+  const next=pieces.findIndex(p=>p[0]===end||p.at(-1)===end);
+  if(next<0)throw new Error("Unmatched edge for "+id);
+  const [part]=pieces.splice(next,1);
+  if(part[0]!==end)part.reverse();
+  d+=curve(part);
+  end=part.at(-1);
+ }
+ if(first[0]!==end)throw new Error("Open region "+id);
+ return d+"Z";
+}
+function neighbours(id){
+ return edges.filter(([a,b])=>b&&(a===id||b===id))
+  .map(([a,b,,note])=>[a===id?b:a,note]);
+}
+function build(){
+ const borders=edges.filter(edge=>edge[1]).map(edge=>{
+  const points=edge[2].split(" ");
+  return "M"+points[0]+curve(points);
+ }).join("");
+ for(const style of ["shadow","light"])svg($("borders"),"path",{class:style,d:borders});
+ $("indexTitle").textContent=Object.keys(regions).length+" landscapes";
+ for(const [group,ids] of Object.entries(groups)){
+  const section=textNode($("index"),"section","group","");
+  textNode(section,"h3","",group);
+  for(const id of ids){
+   const data=regions[id], d=outline(id);
+   const area=svg($("areas"),"path",{d,"data-id":id});
+   const label=svg($("labels"),"g",{});
+   const tag=svg(label,"rect",{x:-22,y:-12,width:44,height:24,rx:4,"data-id":id});
+   svg(label,"text",{x:0,y:4.5}).textContent=id;
+   const row=textNode(section,"a","row","");
+   row.href="#"+id;
+   textNode(row,"span","code",id);
+   textNode(row,"span","name",data.label);
+   shapes.set(id,{d,area,label,row,group});
+   row.onfocus=row.onmouseenter=()=>highlight(id);
+   row.onblur=row.onmouseleave=()=>highlight(selected);
+   tag.onpointerenter=area.onpointerenter=e=>{if(!selected&&!points.size&&e.pointerType==="mouse")highlight(id)};
+   tag.onpointerleave=area.onpointerleave=()=>highlight(selected);
+  }
+ }
+}
+function highlight(id){
+ const shape=shapes.get(id);
+ $("shade").setAttribute("d",shape?"M0 0H1536V1024H0Z"+shape.d:"");
+ $("focusLine").setAttribute("d",shape?shape.d:"");
+ for(const [key,{row,label}] of shapes){
+  row.classList.toggle("lit",key===id);
+  label.classList.toggle("active",key===id);
+  label.classList.toggle("quiet",!!id&&key!==id);
+ }
+ const hint=$("hint");
+ hint.textContent=innerWidth<541?"Pinch to zoom":"Scroll or pinch to zoom · Drag to pan";
+ if(shape&&!terrain){
+  hint.textContent="";
+  textNode(hint,"strong","",id+"  ");
+  hint.append(regions[id].label);
+ }
+}
+function showRegion(id){
+ const data=regions[id];
+ $("group").textContent=id+"  ·  "+shapes.get(id).group;
+ $("title").textContent=data.label;
+ for(const key of ["signature","land","climate","life","sound","question"]){
+  $(key).textContent=data[key];
+ }
+ $("edges").replaceChildren();
+ for(const [key,note] of neighbours(id)){
+  const link=textNode($("edges"),"a","boundary","");
+  link.href="#"+key;
+  textNode(link,"span","code",key);
+  textNode(link,"span","name",regions[key].label+" ›");
+  textNode(link,"p","",note);
+ }
+}
+function openSelection(initial=false){
+ const [id,...params]=location.hash.slice(1).split(",");
+ const [z,x,y]=params.map(Number);
+ const fromPanel=panel.contains(document.activeElement);
+ selected=shapes.has(id)?id:"";
+ $("index").hidden=!!selected;
+ $("profile").hidden=!selected;
+ if(selected)showRegion(selected);
+ if(terrain)setTerrain(false);
+ document.title=(selected?regions[selected].label+" · ":"")+"Natural regions · New continent";
+ highlight(selected);
+ if(!selected)reset();
+ else if(params.length===3&&z>=1&&z<=8&&x>=0&&x<=1&&y>=0&&y<=1){
+  zoom=z;cx=x;cy=y;draw();
+ }else if(zoom>1&&!params.length)focusRegion();
+ else reset();
+ if(fromPanel&&!initial)$(selected?"title":"indexTitle").focus({preventScroll:true});
+ panel.scrollTop=0;
+ if(getComputedStyle($("plate")).position==="sticky")window.scrollTo(0,0);
+}
+function setTerrain(value){
+ terrain=value;
+ $("terrain").setAttribute("aria-pressed",String(value));
+ $("regions").setAttribute("aria-pressed",String(!value));
+ $("atlas").classList.toggle("terrain",value);
+ panel.hidden=value;
+ highlight(selected);
+ draw();
+ window.scrollTo(0,0);
+}
+$("terrain").onclick=()=>setTerrain(true);
+$("regions").onclick=()=>setTerrain(false);
+window.addEventListener("hashchange",()=>openSelection());
+
+// Keep the layer, original art and pointer in the same coordinate system.
+function draw(){
+ const {width:w,height:h}=view.getBoundingClientRect();
+ const scale=Math.min(w/1536,h/1024)*zoom;
+ width=1536*scale; height=1024*scale;
+ const rx=Math.min(.5,w/(2*width)),ry=Math.min(.5,h/(2*height));
+ cx=clamp(cx,rx,1-rx);cy=clamp(cy,ry,1-ry);
+ Object.assign(sheet.style,{width:width+"px",height:height+"px",
+  left:(w/2-cx*width)+"px",top:(h/2-cy*height)+"px"});
+ const size=clamp(width/590,.78,1.08)/scale;
+ for(const [id,{label}] of shapes){
+  const [x,y]=regions[id].anchor;
+  label.setAttribute("transform","translate("+x+" "+y+") scale("+size+")");
+ }
+ $("scale").textContent=Number(zoom.toFixed(2))+"×";
+ $("minus").disabled=zoom<=1;
+ $("plus").disabled=zoom>=8;
+ view.classList.toggle("zoomed",zoom>1);
+ if(selected&&!terrain){
+  $("frameNote").textContent=localFocus(selected)
+   ?"Your agent brief includes this close-up."
+   :zoom>1?"Centre the map inside "+selected+" to include a close-up in the brief."
+   :"Zoom in to include a closer view in the brief.";
+ }
+}
+function change(factor,from=[0,0],to=from){
+ if(!width||!height)return;
+ const old=zoom;
+ zoom=clamp(zoom*factor,1,8);
+ cx+=(from[0]-to[0]*old/zoom)/width;
+ cy+=(from[1]-to[1]*old/zoom)/height;
+ draw();
+}
+function reset(){zoom=1;cx=cy=.5;draw()}
+function focusRegion(){
+ const bounds=shapes.get(selected).area.getBBox();
+ const w=view.clientWidth,h=view.clientHeight;
+ const scale=Math.min(w/bounds.width,h/bounds.height)*.85;
+ zoom=clamp(scale/Math.min(w/1536,h/1024),1,8);
+ cx=(bounds.x+bounds.width/2)/1536;
+ cy=(bounds.y+bounds.height/2)/1024;
+ draw();
+}
+$("focus").onclick=focusRegion;
+$("plus").onclick=()=>change(1.5);
+$("minus").onclick=()=>change(1/1.5);
+$("fit").onclick=reset;
+
+// A drag or a two-finger gesture must never pick a landscape on release.
+const points=new Map();
+let tap=null;
+function point(e){
+ const r=view.getBoundingClientRect();
+ return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+}
+function gesture(){
+ const [a,b=a]=points.values();
+ return [[(a[0]+b[0])/2,(a[1]+b[1])/2],Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+view.onpointerdown=e=>{
+ if(e.button!==0||points.size>=2)return;
+ const [x,y]=point(e);
+ tap=!points.size&&e.target.dataset.id?{id:e.target.dataset.id,x,y}:null;
+ view.setPointerCapture(e.pointerId);
+ points.set(e.pointerId,[x,y]);
+};
+view.onpointermove=e=>{
+ if(!points.has(e.pointerId))return;
+ const [x,y]=point(e);
+ if(tap&&Math.hypot(tap.x-x,tap.y-y)<6)return;
+ tap=null;
+ const [before,distance]=gesture();
+ points.set(e.pointerId,[x,y]);
+ const [after,newDistance]=gesture();
+ change(newDistance/distance,before,after);
+};
+view.onlostpointercapture=view.onpointercancel=e=>{
+ if(points.delete(e.pointerId))tap=null;
+};
+view.onpointerup=e=>{
+ if(!points.delete(e.pointerId))return;
+ if(tap&&tap.id!==selected)location.hash=fragment(tap.id);
+ tap=null;
+};
+view.addEventListener("wheel",e=>{
+ if(e.ctrlKey||e.metaKey)return;
+ e.preventDefault();
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1);
+ change(Math.exp(-clamp(pixels,-300,300)*.003),point(e));
+},{passive:false});
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$("manual").open)return;
+ const arrow={ArrowRight:[72,0],ArrowLeft:[-72,0],ArrowUp:[0,-72],ArrowDown:[0,72]}[e.key];
+ if(arrow&&e.target===view)change(1,arrow,[0,0]);
+ else if(["+","="].includes(e.key))change(1.5);
+ else if(e.key==="-")change(1/1.5);
+ else if(e.key==="0")reset();
+ else if(e.key==="Escape"&&terrain)setTerrain(false);
+ else if(e.key==="Escape"&&selected)location.hash="all";
+ else return;
+ e.preventDefault();
+});
+
+// A regional link can also carry the scale and centre used by continent.html.
+// Only hand a close-up to an artist when its centre belongs to this landscape.
+function fragment(id){
+ if(zoom===1)return id;
+ const camera=[zoom,cx,cy].map(v=>Number(v.toFixed(5)));
+ return [id,...camera].join(",");
+}
+function localFocus(id){
+ return zoom>1&&shapes.get(id).area.isPointInFill(new DOMPoint(cx*1536,cy*1024));
+}
+function agentBrief(id){
+ const data=regions[id];
+ return [
+  "$creative-director Explore one small part of "+id+" ("+data.label.toLowerCase()+") on the new continent.",
+  "Read docs/production/world-map/regions.md and the "+id+" entry in regions.js. Use continent-01.png as the scale reference. The regions are a proposal.",
+  "Open docs/production/world-map/regions.html#"+(localFocus(id)?fragment(id):id)+
+   (localFocus(id)?" and explore the landscape around pixel ("+Math.round(cx*1536)+", "+Math.round(cy*1024)+") measured from the top left of the original drawing.":"."),
+  data.signature+" "+data.land,
+  data.climate+" "+data.life,
+  data.sound,
+  "Consider how the land changes at one adjoining edge.",
+  neighbours(id).map(([key,note])=>key+" · "+regions[key].label+" — "+note).join("\n"),
+  data.question,
+  "Compare two local landscape sketches in words and recommend one for owner review. Keep names, travel, settlements, encounters and exact scale open. Leave the existing opening expedition intact. Do not start production."
+ ].join("\n\n");
+}
+let messageTimer;
+async function copy(text,confirmation){
+ const dialog=$("manual"), field=$("clip");
+ try{await navigator.clipboard.writeText(text)}
+ catch{
+  field.value=text;
+  field.rows=text.includes("\n")?14:4;
+  dialog.showModal();
+  field.select();
+  if(!document.execCommand?.("copy"))return;
+  dialog.close();
+ }
+ $("message").textContent=confirmation;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>$("message").textContent="",2000);
+}
+$("brief").onclick=()=>copy(agentBrief(selected),"Agent brief copied");
+$("link").onclick=()=>{
+ const link=new URL(location.href);
+ link.hash=fragment(selected);
+ copy(link.href,"Region link copied");
+};
+$("done").onclick=()=>$("manual").close();
+build();
+draw();
+openSelection(true);
+new ResizeObserver(()=>{draw();highlight(selected)}).observe(view);
+</script>
+</body>
+</html>

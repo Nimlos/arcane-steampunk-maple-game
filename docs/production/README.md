@@ -3,7 +3,9 @@
 ## Design a new area
 
 Start with the [new continent drawing](world-map/continent.html) and
-[terrain brief](world-map/continent.md). The earlier [route studies](world-map/README.md#earlier-route-studies)
+[terrain brief](world-map/continent.md). Use the [natural region proposal](world-map/regions.html)
+and its [brief](world-map/regions.md) to explore the landscape around a future
+location. The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 
 Start every town, hunting ground, interior or other playable location with

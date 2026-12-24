@@ -1,5 +1,26 @@
 # World atlas studies
 
+## Natural regions
+
+Open the [interactive region proposal](regions.html) locally. Its
+[brief](regions.md) explains the scale and how to start a local design.
+Choose a landscape on the painting or in the index. Use **Zoom to region**
+for a closer look, **Fit** for the whole map and **Terrain only** to hide
+the overlay. **Copy link** shares a region and **Copy agent brief** prepares
+a prompt for the next design session. Escape returns to the list.
+
+To export a standalone page for the [private site](../art-previews.md),
+run this in the current folder using standard Python 3.
+
+```sh
+python3 review.py --regions > /tmp/continent-regions.html
+```
+
+Open the export at 1440 × 930 and capture the overview as the PNG cover.
+Check the phone layout, the edges and labels, selection from the map and
+list, a shared link, and the text of a copied brief. Publish this proposal
+under `continent-regions`. Keep the terrain review separate.
+
 ## Continent scale
 
 Open the [continent drawing](continent.html) or the [original PNG](continent-01.png).

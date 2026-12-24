@@ -1,4 +1,4 @@
-"""Make a self-contained review of the continent drawing or route comparison."""
+"""Make a self-contained review of an atlas study."""
 import argparse
 import base64
 from pathlib import Path
@@ -8,8 +8,14 @@ import sys
 folder = Path(__file__).parent
 
 
-def continent():
-    template = (folder / "continent.html").read_text()
+def continent(*, regions=False):
+    template = (folder / ("regions.html" if regions else "continent.html")).read_text()
+    if regions:
+        tag = '<script src="regions.js"></script>'
+        script = (folder / "regions.js").read_text()
+        if template.count(tag) != 1 or "</script" in script.lower():
+            raise ValueError("Expected one safe region data script")
+        template = template.replace(tag, f"<script>\n{script}</script>")
     image = folder / "continent-01.png"
     source = f'src="{image.name}"'
     if template.count(source) != 1:
@@ -38,6 +44,11 @@ def review():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--continent", action="store_true", help="export the terrain drawing")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--regions", action="store_true", help="export the region proposal")
+    mode.add_argument("--continent", action="store_true", help="export the terrain drawing")
     args = parser.parse_args()
-    sys.stdout.write(continent() if args.continent else review())
+    if args.continent or args.regions:
+        sys.stdout.write(continent(regions=args.regions))
+    else:
+        sys.stdout.write(review())
