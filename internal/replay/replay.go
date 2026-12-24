@@ -46,6 +46,7 @@ type scenario struct {
 	Card      int               `json:"card"`
 	Criterion string            `json:"criterion"`
 	Screen    [2]int            `json:"screen"`
+	Route     string            `json:"route"`
 	Steps     []json.RawMessage `json:"steps"`
 }
 

@@ -1,0 +1,125 @@
+{
+  "card": 321,
+  "criterion": "Card 321: Show the live kit, contract counts and unlocked orchard letter. Compare either ring slot, including an empty one. Equip, replace and remove through the live menus. Check keyboard and controller focus, neutral release and readable comparison captures at 640\u00d7360, 2\u00d7 and 3\u00d7.",
+  "route": "caelbridge",
+  "screen": [
+    1280,
+    720
+  ],
+  "steps": [
+    {
+      "advance": 30
+    },
+    {
+      "press": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:RB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "live-inventory"
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "compare-ring2-empty"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "equip-dialog"
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Down"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "ring2-equipped"
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "remove-dialog"
+    }
+  ]
+}
