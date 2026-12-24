@@ -193,3 +193,46 @@ func TestPracticeKeepsTheSampleCharacterAndTheExpeditionItsOwn(t *testing.T) {
 		t.Fatalf("the expedition's screen shows base %v pool %d, want 3 Strength and 2 left", m.Char.Base, m.Char.Pool)
 	}
 }
+
+// Card 322's captures at 640x360, 2x and 3x: each file restarts the pumping
+// station, takes yard-training's route to level 1 and spends on the live
+// Character screen, the keyboard at 1x and 2x and the gamepad at 3x. The
+// draft leaves the world alone, the commit spends it once, and raising
+// maximum HP keeps current HP.
+func TestLiveAttributeCapturesAtEachScale(t *testing.T) {
+	replayLive = true
+	defer func() { replayLive = false }()
+	for _, c := range []struct {
+		name, suffix string
+		screen       [2]int
+	}{{"melee-moving", "", [2]int{640, 360}}, {"ui-menu-lists", "-2x", [2]int{1280, 720}}, {"ui-menu-sizes", "-3x", [2]int{1920, 1080}}} {
+		screen, s := replayScenario(t, c.name)
+		if screen != c.screen {
+			t.Errorf("%s: screen %v", c.name, screen)
+		}
+		pre, app := s["attributes-preview"+c.suffix], s["attributes-applied"+c.suffix]
+		for _, sh := range []shot{pre, app} {
+			if !sh.Menu.Open || sh.Frame.Tab != "Character" || sh.Char == nil || sh.Char.Read == nil || sh.World.Progress.Level != 1 {
+				t.Fatalf("%s: not the live Character screen at level 1: %+v", c.name, sh.Menu)
+			}
+		}
+		hp, maxHP := pre.World.HP()
+		if pre.Char.Delta != [5]int{2, 0, 0, 3, 0} || pre.Char.Pool != 5 || pre.World.Build.Alloc != (sim.Allocation{}) || maxHP != 100 {
+			t.Errorf("%s preview: draft %v pool %d world %v max %d", c.name, pre.Char.Delta, pre.Char.Pool, pre.World.Build.Alloc, maxHP)
+		}
+		if rd, _ := pre.Char.Readout(); rd.MaxHP != 115 || rd.HP != hp {
+			t.Errorf("%s preview readout %+v, want HP %d of 115", c.name, rd, hp)
+		}
+		ahp, amax := app.World.HP()
+		if app.World.Build.Alloc != (sim.Allocation{2, 0, 0, 3, 0}) || app.World.Progress.AttributePoints != 0 || amax != 115 || ahp != hp {
+			t.Errorf("%s applied: %v points %d HP %d/%d, want HP %d/115", c.name, app.World.Build.Alloc, app.World.Progress.AttributePoints, ahp, amax, hp)
+		}
+	}
+	_, s := replayScenario(t, "melee-moving")
+	if l1 := s["attributes-level-1"]; l1.Char.Pool != 5 || l1.Char.Editing {
+		t.Errorf("attributes-level-1: pool %d", l1.Char.Pool)
+	}
+	if c := s["attributes-cancelled"]; !c.Char.Editing || c.Char.Delta != [5]int{} || c.Char.Pool != 5 || c.World.Build.Alloc != (sim.Allocation{}) {
+		t.Errorf("attributes-cancelled: %+v", c.Char)
+	}
+}

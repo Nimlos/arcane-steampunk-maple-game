@@ -1,217 +1,957 @@
 {
   "card": 75,
-  "criterion": "Exercise the gamepad and keyboard while moving and airborne. Run the Go tests and go run ./cmd/gamelint. The separate COMBAT-001 check belongs to #11. Card 123: Keep undiscovered regions and hidden stories out of Available. Show ordinary quest givers and general locations. Replace a slot and untrack without losing progress. Default abandonment to Keep quest. On confirmation reset progress, clear only the matching slot and return the quest to Available. Check the last active quest. Snapshots journal-active, journal-available, journal-replaced, journal-abandon-confirm and journal-abandoned at 640x360. Card 122: Swap occupied bindings without losing a skill. Snapshot skills-bindings-swapped at 640x360. Card 273: Reject passive binding and swap two occupied slots without losing either skill. See here: skills-bindings-swapped shows both skills still bound after swapping two occupied slots. Card 274, journal-* snapshots at 640x360: Verify Active and Available grouped by region, giver and location (journal-completed shows both regions and a long name). Track three quests, replace slot two and untrack it; the other numbers remain stable. Show Keep quest selected by default.",
-  "screen": [640, 360],
+  "criterion": "Exercise the gamepad and keyboard while moving and airborne. Run the Go tests and go run ./cmd/gamelint. The separate COMBAT-001 check belongs to #11. Card 123: Keep undiscovered regions and hidden stories out of Available. Show ordinary quest givers and general locations. Replace a slot and untrack without losing progress. Default abandonment to Keep quest. On confirmation reset progress, clear only the matching slot and return the quest to Available. Check the last active quest. Snapshots journal-active, journal-available, journal-replaced, journal-abandon-confirm and journal-abandoned at 640x360. Card 122: Swap occupied bindings without losing a skill. Snapshot skills-bindings-swapped at 640x360. Card 273: Reject passive binding and swap two occupied slots without losing either skill. See here: skills-bindings-swapped shows both skills still bound after swapping two occupied slots. Card 274, journal-* snapshots at 640x360: Verify Active and Available grouped by region, giver and location (journal-completed shows both regions and a long name). Track three quests, replace slot two and untrack it; the other numbers remain stable. Show Keep quest selected by default. Card 322: Preview, cancel, reject overspending and commit once. Check keyboard and controller edits, focus return and legible captures at 640\u00d7360, 2\u00d7 and 3\u00d7. Raising maximum HP must leave current HP unchanged. Keep current HP within the cap. After a restart and yard-training's route to level 1 in the pumping station, the keyboard spends on the live Character screen at 640x360: attributes-level-1 (Lv. 1, 5 points), attributes-cancelled (a Strength draft cancelled with X), attributes-preview (Strength +2 and Vitality +3 drafted, HP 90/100 unchanged) and attributes-applied (committed once, HP 90/115, no points left).",
+  "screen": [
+    640,
+    360
+  ],
   "steps": [
-    {"advance": 30},
-    {"press": "key:ArrowRight"},
-    {"press": "key:J"},
-    {"advance": 1},
-    {"snapshot": "key-walk-swing-start"},
-    {"advance": 11},
-    {"snapshot": "key-walk-impact"},
-    {"advance": 9},
-    {"press": "key:Space"},
-    {"advance": 1},
-    {"release": "key:Space"},
-    {"snapshot": "key-air-swing-start"},
-    {"advance": 11},
-    {"snapshot": "key-air-impact"},
-    {"release": "key:J"},
-    {"release": "key:ArrowRight"},
-    {"advance": 45},
-    {"snapshot": "key-landed"},
-    {"stick": {"stick": "left", "x": -1, "y": 0}},
-    {"press": "gamepad:X"},
-    {"advance": 1},
-    {"snapshot": "pad-walk-swing-start"},
-    {"advance": 11},
-    {"snapshot": "pad-walk-impact"},
-    {"advance": 9},
-    {"press": "gamepad:A"},
-    {"advance": 1},
-    {"release": "gamepad:A"},
-    {"snapshot": "pad-air-swing-start"},
-    {"advance": 11},
-    {"snapshot": "pad-air-impact"},
-    {"release": "gamepad:X"},
-    {"stick": {"stick": "left", "x": 0, "y": 0}},
-    {"advance": 45},
-    {"snapshot": "pad-landed"},
-    {"press": "key:Tab"},
-    {"advance": 1},
-    {"release": "key:Tab"},
-    {"advance": 1},
-    {"press": "key:E"},
-    {"advance": 1},
-    {"release": "key:E"},
-    {"advance": 1},
-    {"press": "key:E"},
-    {"advance": 1},
-    {"release": "key:E"},
-    {"advance": 1},
-    {"press": "key:E"},
-    {"advance": 1},
-    {"release": "key:E"},
-    {"advance": 1},
-    {"press": "key:F7"},
-    {"advance": 1},
-    {"release": "key:F7"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:ArrowDown"},
-    {"advance": 1},
-    {"release": "key:ArrowDown"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:ArrowDown"},
-    {"advance": 1},
-    {"release": "key:ArrowDown"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"snapshot": "journal-active"},
-    {"press": "key:ArrowDown"},
-    {"advance": 1},
-    {"release": "key:ArrowDown"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:ArrowDown"},
-    {"advance": 1},
-    {"release": "key:ArrowDown"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"snapshot": "journal-replaced"},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:ArrowUp"},
-    {"advance": 1},
-    {"release": "key:ArrowUp"},
-    {"advance": 1},
-    {"press": "key:ArrowUp"},
-    {"advance": 1},
-    {"release": "key:ArrowUp"},
-    {"advance": 1},
-    {"press": "key:y"},
-    {"advance": 1},
-    {"release": "key:y"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 1},
-    {"release": "key:ArrowRight"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 1},
-    {"release": "key:ArrowRight"},
-    {"advance": 1},
-    {"snapshot": "journal-available"},
-    {"press": "key:ArrowLeft"},
-    {"advance": 1},
-    {"release": "key:ArrowLeft"},
-    {"advance": 1},
-    {"press": "key:y"},
-    {"advance": 1},
-    {"release": "key:y"},
-    {"advance": 1},
-    {"snapshot": "journal-abandon-confirm"},
-    {"press": "key:Escape"},
-    {"advance": 1},
-    {"release": "key:Escape"},
-    {"advance": 1},
-    {"press": "key:y"},
-    {"advance": 1},
-    {"release": "key:y"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 1},
-    {"release": "key:ArrowRight"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"snapshot": "journal-abandoned"},
-    {"press": "key:Q"},
-    {"advance": 1},
-    {"release": "key:Q"},
-    {"advance": 1},
-    {"press": "key:ArrowRight"},
-    {"advance": 1},
-    {"release": "key:ArrowRight"},
-    {"advance": 1},
-    {"press": "key:x"},
-    {"advance": 1},
-    {"release": "key:x"},
-    {"advance": 1},
-    {"press": "key:ArrowDown"},
-    {"advance": 1},
-    {"release": "key:ArrowDown"},
-    {"advance": 1},
-    {"press": "key:Enter"},
-    {"advance": 1},
-    {"release": "key:Enter"},
-    {"advance": 1},
-    {"press": "key:x"},
-    {"advance": 1},
-    {"release": "key:x"},
-    {"advance": 1},
-    {"snapshot": "skills-bindings-swapped"},
-    {"press": "key:Escape"},
-    {"advance": 1},
-    {"release": "key:Escape"},
-    {"advance": 1},
-    {"press": "key:E"},
-    {"advance": 1},
-    {"release": "key:E"},
-    {"advance": 1},
-    {"press": "key:ArrowLeft"},
-    {"advance": 1},
-    {"release": "key:ArrowLeft"},
-    {"advance": 1},
-    {"press": "key:ArrowUp"},
-    {"advance": 1},
-    {"release": "key:ArrowUp"},
-    {"advance": 1},
-    {"snapshot": "journal-completed"}
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "key-walk-swing-start"
+    },
+    {
+      "advance": 11
+    },
+    {
+      "snapshot": "key-walk-impact"
+    },
+    {
+      "advance": 9
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "snapshot": "key-air-swing-start"
+    },
+    {
+      "advance": 11
+    },
+    {
+      "snapshot": "key-air-impact"
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 45
+    },
+    {
+      "snapshot": "key-landed"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": -1,
+        "y": 0
+      }
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "pad-walk-swing-start"
+    },
+    {
+      "advance": 11
+    },
+    {
+      "snapshot": "pad-walk-impact"
+    },
+    {
+      "advance": 9
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "snapshot": "pad-air-swing-start"
+    },
+    {
+      "advance": 11
+    },
+    {
+      "snapshot": "pad-air-impact"
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "stick": {
+        "stick": "left",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "advance": 45
+    },
+    {
+      "snapshot": "pad-landed"
+    },
+    {
+      "press": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:F7"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:F7"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "journal-active"
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "journal-replaced"
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "journal-available"
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "journal-abandon-confirm"
+    },
+    {
+      "press": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "journal-abandoned"
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:x"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:x"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:x"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:x"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "skills-bindings-swapped"
+    },
+    {
+      "press": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Escape"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:E"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowLeft"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowUp"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "journal-completed"
+    },
+    {
+      "press": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Tab"
+    },
+    {
+      "advance": 10
+    },
+    {
+      "press": "key:R"
+    },
+    {
+      "advance": 70
+    },
+    {
+      "release": "key:R"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 76
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 120
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 141
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 5
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 51
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 57
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:Start"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Start"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:A"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:A"
+    },
+    {
+      "advance": 60
+    },
+    {
+      "press": "key:Tab"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Tab"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Q"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "attributes-level-1"
+    },
+    {
+      "press": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "attributes-cancelled"
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowDown"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "attributes-preview"
+    },
+    {
+      "press": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Enter"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "attributes-applied"
+    }
   ]
 }

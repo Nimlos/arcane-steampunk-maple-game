@@ -1,6 +1,6 @@
 {
   "card": 116,
-  "criterion": "Verify 640\u00d7360, 1280\u00d7720 and 1920\u00d71080 with long names. Confirm menu input cannot leak into gameplay. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 3x (1920x1080), and the long-name snapshots: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. Card 119 checks Settings controls, warning visibility, recovery and keyboard return. | #257: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 272: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Show the selected item, target slot and deltas together without clipping long names. | Card 289, snapshots equip-select-gauge-ring, equip-dialog, equip-ring2-inventory, equip-ring2-character, remove-ring2-character and remove-ring2-inventory at 3x 1920x1080: Equip from Inventory into either ring slot, return displaced items to the bag, cancel without changes, refresh both tabs after equip and removal, and compare the same states at native, 2x and 3x. Card 322: Capture the live Character screen at level 1 in the pumping station at 3x (1920x1080): attributes-preview-3x shows the draft with spent points and attributes-applied-3x the committed values.",
+  "criterion": "Verify 640\u00d7360, 1280\u00d7720 and 1920\u00d71080 with long names. Confirm menu input cannot leak into gameplay. Card 118, snapshots brass-meters, brass-scrolled and brass-empty at 3x (1920x1080), and the long-name snapshots: Compare panels and scrollbars against #114 at native and integer scales. Check long labels, empty states and focus contrast. Show both meter frames at three fill levels. Card 119 checks Settings controls, warning visibility, recovery and keyboard return. | #257: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Compare the named elements against the approved assembly at matching focus and state. Record any differences. A generic list, screenshot backdrop or browser rendering fails this check. Card 272: Provide reproducible game captures at 640\u00d7360 and nearest-scaled 2\u00d7 and 3\u00d7. Show the selected item, target slot and deltas together without clipping long names. | Card 289, snapshots equip-select-gauge-ring, equip-dialog, equip-ring2-inventory, equip-ring2-character, remove-ring2-character and remove-ring2-inventory at 3x 1920x1080: Equip from Inventory into either ring slot, return displaced items to the bag, cancel without changes, refresh both tabs after equip and removal, and compare the same states at native, 2x and 3x. Card 322: Preview, cancel, reject overspending and commit once. Check keyboard and controller edits, focus return and legible captures at 640\u00d7360, 2\u00d7 and 3\u00d7. Raising maximum HP must leave current HP unchanged. Keep current HP within the cap. After a restart and yard-training's route to level 1 in the pumping station, the gamepad drafts Strength +2 and Vitality +3 on the live Character screen at 3x (attributes-preview-3x, HP 90/100) and commits once with A (attributes-applied-3x, HP 90/115).",
   "screen": [
     1920,
     1080
@@ -1566,40 +1566,97 @@
       "advance": 10
     },
     {
-      "press": "key:V"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:V"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:Digit3"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Digit3"
-    },
-    {
-      "advance": 2
-    },
-    {
       "press": "key:R"
     },
     {
-      "advance": 60
+      "advance": 70
     },
     {
       "release": "key:R"
     },
     {
-      "advance": 2
+      "advance": 30
+    },
+    {
+      "advance": 30
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 76
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 120
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 30
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 141
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "key:ArrowRight"
+    },
+    {
+      "advance": 5
+    },
+    {
+      "press": "key:Space"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Space"
+    },
+    {
+      "advance": 51
+    },
+    {
+      "release": "key:ArrowRight"
+    },
+    {
+      "press": "key:J"
+    },
+    {
+      "advance": 57
+    },
+    {
+      "release": "key:J"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "advance": 1
     },
     {
       "press": "gamepad:Start"
@@ -1623,280 +1680,136 @@
       "release": "gamepad:A"
     },
     {
-      "advance": 20
+      "advance": 60
     },
     {
-      "advance": 10
-    },
-    {
-      "press": "key:Tab"
+      "press": "gamepad:Back"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:Tab"
+      "release": "gamepad:Back"
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "gamepad:LB"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:E"
+      "release": "gamepad:LB"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:E"
+      "press": "gamepad:X"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:E"
+      "release": "gamepad:X"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:E"
+      "press": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:E"
+      "release": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:E"
+      "press": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowDown"
+      "release": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowDown"
+      "press": "gamepad:Down"
     },
     {
       "advance": 1
     },
     {
-      "advance": 6
-    },
-    {
-      "advance": 14
-    },
-    {
-      "advance": 24
-    },
-    {
-      "press": "key:Enter"
+      "release": "gamepad:Down"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:Enter"
+      "press": "gamepad:Down"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowRight"
+      "release": "gamepad:Down"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowRight"
+      "press": "gamepad:Down"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:Enter"
+      "release": "gamepad:Down"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:Enter"
+      "press": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:X"
+      "release": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:X"
+      "press": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:ArrowUp"
+      "release": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:ArrowUp"
+      "press": "gamepad:Right"
     },
     {
       "advance": 1
     },
     {
-      "press": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Enter"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:Q"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Q"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:Q"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:Q"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:X"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:X"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowDown"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "press": "key:ArrowRight"
-    },
-    {
-      "advance": 1
-    },
-    {
-      "release": "key:ArrowRight"
+      "release": "gamepad:Right"
     },
     {
       "advance": 1
@@ -1905,13 +1818,13 @@
       "snapshot": "attributes-preview-3x"
     },
     {
-      "press": "key:Enter"
+      "press": "gamepad:A"
     },
     {
       "advance": 1
     },
     {
-      "release": "key:Enter"
+      "release": "gamepad:A"
     },
     {
       "advance": 1
