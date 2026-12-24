@@ -35,6 +35,12 @@ Caelbridge occupies the wooded northwest headland. Glasswater Landing
 sits on the southeast reed bank. Keep the bank wild as the city grows
 uphill. Both ends of the Grand Aetherbridge are within Caelbridge.
 
+For continent planning, use the owner's preferred
+[eight major cities](production/world-map/city-sites.md), including
+Caelbridge. The other seven pins suggest where to look for sites.
+Their positions and roles, the number of smaller towns and the routes
+between settlements remain open.
+
 ## Caelbridge
 
 The train arrives in **Caelbridge**. The Meridian Commission operates

@@ -1,35 +1,52 @@
 # Major cities on the new continent
 
-**Placement study · 24 December 2026 · Open for owner review.**
-[Compare four, six and eight cities](city-sites.html#six-compare) or
-[adjust the settlement count](city-sites.html#six-routes).
+**Use [eight major cities](city-sites.html#eight) for planning, including
+Caelbridge.** The owner preferred this layout on 24 December 2026. Keep
+the [approved inlet](caelbridge-sites.md), the [15 regions](regions.md),
+the original painting and the [existing expedition](../caelbridge-expedition/README.md)
+intact. The seven other pins are candidates. Their positions, occupations
+and districts remain open. Leave Aetherfall unplaced.
 
-**Try six major cities, including Caelbridge.** Give the northern coves and
-the southern rivers a gathering place each. Let the inhabited terraces be
-a surprise between long stretches of wild country. Keep the lake as the
-last large market before the eastern coast. From there, an expedition can
-put several ridges between the party and the last lights of a city.
+## Review record
 
-The decision here is **where a city would earn its size**. The first
-[approved inlet](caelbridge-sites.md) stays fixed. Every other pin is a
-candidate. None assigns Aetherfall, a new name, a district, a road or a
-playable area. Keep the [15 regions](regions.md), the original painting
-and the [existing expedition](../caelbridge-expedition/README.md) intact.
+The owner preferred **eight** in the [four, six and eight comparison](city-sites.html#eight-compare)
+on `continent-city-sites.1`, exported from `3f674dc`. That revision opens
+on `#six`, the earlier recommendation. The selected view is `#eight`.
+Use it for future briefs. The number of towns and routes, their positions
+and the scope of production were outside this choice.
+
+Standalone review SHA-256 `e082f3cd641a8007fcb26cceaeeb04f7a229b813e8059b1cf2d7b5f0938e3ad2`
+
+## Why visit three cities in the east?
+
+With six cities, the lake was the last large market before the far coast.
+Eight gives a party two more places to call home. Try a different meeting
+place in each. The city panels link to each other for comparison.
+
+- In the [ochre canyons](city-sites.html#eight-N06), meet beneath the cliff
+  where mechanics test a repaired pump. Friends can spot the jet from a distance.
+- At the [inland sea](city-sites.html#eight-N10), meet to trade the day's haul.
+  The weighhouse stays on dry ground as the floating stalls follow the water.
+- On the [fog coast](city-sites.html#eight-N11), meet at the last mirror
+  above the harbour. A flash tells families that a ship is coming home.
+
+In a playtest, ask friends to arrange a reunion after a hunt without using
+town names. Can they identify the same place from a single landmark? If
+everyone picks the lake for every trip, revisit the other two activities.
+Keep the dry forks, island channels and fog forest open for exploration.
 
 ## Compare the sites
 
 For a fair comparison, hold the total at 18 gathering places. Promote
 a small town to a city each time a major centre is added to the study.
-The suggested six cities and twelve smaller towns give two smaller places
-per city on average. A cluster of busy towns near the west and a long
-stretch without one in the east are both possible. A field camp, a
+That leaves ten smaller towns in the working layout. A field camp, a
 district, a station and a safe landing count with their home area.
 
 | Proposal | Major centres | Smaller towns | Where it pays off | Cost to test |
 | --- | --- | ---: | --- | --- |
 | [Four](city-sites.html#four) | N02, N07, N10, N13 | 14 | Friends recognise the few big markets. Reaching the ice feels like a departure. | Small northern and southern settlements must support a hunter on a long trip. |
 | [Six](city-sites.html#six) | Add N03 and N12 | 12 | Winter repairs and river harvests bring people together in two very different parts of the continent. | Two more city districts and markets need distinct daily activity. The long eastern shore still needs a place to regroup. |
-| [Eight](city-sites.html#eight) | Also add N06 and N11 | 10 | The eastern mountains and coast could support their own adventuring communities. | Three nearby eastern markets might divide one crowd. Each adds local architecture, inhabitants, services and sound. |
+| [Eight · working layout](city-sites.html#eight) | Also add N06 and N11 | 10 | The eastern mountains and coast could support their own adventuring communities. | Three similar eastern markets might divide one crowd. Each adds local architecture, inhabitants, services and sound. |
 
 The atlas reads the shared boundaries in [regions.js](regions.js). A far
 reach here has no major city and shares no boundary with a region hosting
@@ -47,14 +64,14 @@ study to identify proposals. Other towns and cities can share a region.
 
 | Site | Look for | Reason to visit again |
 | --- | --- | --- |
-| [N02 · Caelbridge](city-sites.html#six-N02-near) | Approved headland (396, 470) and safe pier (411, 485) | Meet friends near the Commission, then set out from the quays. Keep both ends of the bridge in the city. |
-| [N03 · Glacial inlets](city-sites.html#six-N03-near) | A rocky shelf at a deep cove (284, 280) | See ships lifted out of winter water for repairs. Test whether a sheltered yard alone would suffice. |
-| [N07 · Suspended uplands](city-sites.html#six-N07-near) | A broad bank above the falls (740, 450) | Watch lift crews bring loads to market. Can friends recognise the same deck from two heights? |
-| [N10 · Inland sea](city-sites.html#six-N10-near) | A low peninsula on the southern shore (1088, 579) | Find the fixed weighhouse above a moving line of boat slips. Distinguish the lake from the western tide. |
-| [N12 · Southern riverwoods](city-sites.html#six-N12-near) | Dry ground inside a river bend (840, 802) | Buy from raft crews sorting floating fruit. Keep a dry meeting place in sight of the forest. |
-| [N13 · Windward cape](city-sites.html#six-N13-near) | A grassy saddle between streams (375, 774) | See the sailcloth being tested. Look for its distinctive repairs on a cargo lift elsewhere. |
+| [N02 · Caelbridge](city-sites.html#eight-N02-near) | Approved headland (396, 470) and safe pier (411, 485) | Meet friends near the Commission, then set out from the quays. Keep both ends of the bridge in the city. |
+| [N03 · Glacial inlets](city-sites.html#eight-N03-near) | A rocky shelf at a deep cove (284, 280) | See ships lifted out of winter water for repairs. Test whether a sheltered yard alone would suffice. |
 | [N06 · Ochre canyons](city-sites.html#eight-N06-near) | A bank below the canyon wall (1086, 301) | A whole trade in collecting rain and repairing pumps could justify a larger settlement. |
-| [N11 · Fog peninsulas](city-sites.html#eight-N11-near) | A point inside the eastern bay (1317, 495) | Pilots test reflectors that can be seen through fog. Try a pilot station before a whole city. |
+| [N07 · Suspended uplands](city-sites.html#eight-N07-near) | A broad bank above the falls (740, 450) | Watch lift crews bring loads to market. Can friends recognise the same deck from two heights? |
+| [N10 · Inland sea](city-sites.html#eight-N10-near) | A low peninsula on the southern shore (1088, 579) | Find the fixed weighhouse above a moving line of boat slips. Distinguish the lake from the western tide. |
+| [N11 · Fog peninsulas](city-sites.html#eight-N11-near) | A point inside the eastern bay (1317, 495) | Watch the pilots pass a signal between ridges before the ship comes into view. |
+| [N12 · Southern riverwoods](city-sites.html#eight-N12-near) | Dry ground inside a river bend (840, 802) | Buy from raft crews sorting floating fruit. Keep a dry meeting place in sight of the forest. |
+| [N13 · Windward cape](city-sites.html#eight-N13-near) | A grassy saddle between streams (375, 774) | See the sailcloth being tested. Look for its distinctive repairs on a cargo lift elsewhere. |
 
 ## How many routes are in MapleStory?
 
@@ -91,12 +108,16 @@ is placed on our map.
 
 ## How much room to reserve
 
-**Test about 24 land routes for 18 settlement areas.** Six cities are a
-geographic judgement. Twelve smaller towns are an adjustable assumption.
-The reference gives the mathematical comparison, 18 × 8 ÷ 6 = 24. Across
+**Start the comparison with [eight cities and ten smaller towns](city-sites.html#eight-routes).**
+At the reference density, 18 × 8 ÷ 6 gives 24 land routes. Across
 the full group that averages 2.67 neighbours. A remote stop can have one
 way in while a busy crossroads has four. An extra branch to a hunt can
 still exist beside any of these links.
+
+For a larger world, try [eight cities and sixteen smaller towns](city-sites.html#eight-t24-routes).
+That keeps the earlier average of two towns per city and gives 32 land
+routes at the same density. Try placing the extra six towns where a long
+trip needs a refuge. Leave wilderness between them. Both estimates can change.
 
 | Cities and towns | Land links at the same density | Minimum to connect all by land | Additional links for loops |
 | ---: | ---: | ---: | ---: |
@@ -121,15 +142,15 @@ names, difficulty bands, travel times, exits and connections open.
 
 ### More choice without adding more towns
 
-The [route control](city-sites.html#six-routes) can hold the same 18 places
+The [route control](city-sites.html#eight-routes) can hold the same 18 places
 and vary how many links we reserve. Compare all three before committing
 to a larger footprint.
 
 | Test | Routes | What to expect if connected |
 | --- | ---: | --- |
-| [Minimum](city-sites.html#six-min-routes) | 17 | Every pair has a single simple journey. One blocked link separates parts of the continent. |
-| [Classic ratio](city-sites.html#six-routes) | 24 | Seven additional links can create loops. Start here and test the journey home. |
-| [More loops](city-sites.html#six-more-routes) | 30 | A 25% increase over the reference density allows thirteen independent loops. Six additional approaches need worthwhile scenery, hunts and return trips. |
+| [Minimum](city-sites.html#eight-min-routes) | 17 | Every pair has a single simple journey. One blocked link separates parts of the continent. |
+| [Classic ratio](city-sites.html#eight-routes) | 24 | Seven additional links can create loops. Start here and test the journey home. |
+| [More loops](city-sites.html#eight-more-routes) | 30 | A 25% increase over the reference density allows thirteen independent loops. Six additional approaches need worthwhile scenery, hunts and return trips. |
 
 The higher density is our own comparison. Add links first where a crowded
 field, a hard crossing or an awkward long return trip leaves no good
@@ -165,12 +186,12 @@ for comparing sites. They commission no new tracks, recordings or effects.
 | --- | --- | --- |
 | N02 | Preserve the plaza music, the quiet crossing into the reeds and the existing Reedbank music. Let quay voices return over the water. | Keep the boarding latch clear. Compare brass, timber and grass. |
 | N03 | Let cliff echoes give way to a low brass colour inside the sheltered yard. On departure bring the exposed water forward. | Sound the cradle catching only when the hull settles. Try stone to timber underfoot. |
+| N06 | Give the dry channel silence between distant echoes. Introduce a pulse at the working pumps. | Test a valve closing against the first rush of water. Keep flood cues clear. |
 | N07 | Keep the wind audible around a sparse current. Let the falls swell as the deck descends. | Play the lock when the deck is level. Compare brass and firm ground. |
 | N10 | Carry a gentle market sound over shallow waves, fading to shell rattle along the empty shore. | Weights touch down at the scales. Keep the sound distinct from a boarding signal. |
+| N11 | Leave space in the music for fog signals. On the outer point, keep the wind and distant surf. | Try the sound of the reflector latch with a matching visible movement. |
 | N12 | Keep the forest audible through gaps in the market music. On the way out, isolate the splashes between roots. | Compare hollow raft planks with the dry bank. Vary close creaks and leave long gaps. |
 | N13 | Let the wind drop before music enters in the sheltered valley. On return hear the ridge first. | Canvas tightens only at the end of a gust. Test grass and a hard workshop floor. |
-| N06 | Give the dry channel silence between distant echoes. Introduce a pulse at the working pumps. | Test a valve closing against the first rush of water. Keep flood cues clear. |
-| N11 | Leave space in the music for fog signals. On the outer point, keep the wind and distant surf. | Try the sound of the reflector latch with a matching visible movement. |
 
 For a selected place, revisit the approach in both directions with
 `$audio-director` in the shared area brief. Check the tenth visit with a
@@ -179,14 +200,16 @@ equivalent with sound off.
 
 ## Handoff
 
-Select a site in the [city study](city-sites.html#six) and choose **Copy
+Select a site in the [city study](city-sites.html#eight) and choose **Copy
 agent brief**. The prompt includes the scenario, one landscape ID, the
-position and a question. Example for the central terraces follows.
+position and a question. A comparison brief also records the preferred
+layout. For example, a study of the central terraces could start here.
 
 > $creative-director Explore only the proposed lift site in N07 using
-> docs/production/world-map/city-sites.md and city-sites.js. Compare a
-> major city with a smaller town at the same terrace. Keep the drawing and
-> the approved inlet fixed. Bring in $audio-director at concept stage.
+> docs/production/world-map/city-sites.md and city-sites.js. Use the eight-city
+> layout. Compare two gathering places beside the lift, one at the top
+> and one at the foot. Keep the drawing and the approved inlet fixed.
+> Bring in $audio-director at concept stage.
 > Leave roads and names open. Stop at owner review.
 
 Check for an existing brief first. When a location moves into concept

@@ -121,18 +121,20 @@ footer{min-height:64px;padding:10px 18px;gap:10px;border-top:1px solid #689aa855
 .balance dd{font:normal 29px/1.15 Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink)}
 #evidence{width:100%;padding-block:11px}
 #reserve{font-size:13px;text-align:center;line-height:1.4;color:#51655f;margin-top:8px}
-.nav{gap:5px;padding-bottom:12px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.nav{gap:5px;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .nav a{font-size:14px;font-weight:650;padding:9px 0}
 .nav a:hover{text-decoration:underline}
 .step{gap:5px}
 .step button{min-height:36px;width:39px;padding:4px;font-size:19px}
 .quote{font-size:21px;line-height:1.3;color:#704620;font-style:italic}
-.actions{gap:7px;margin:17px 0;flex-wrap:wrap}
+.actions{gap:7px;margin:14px 0;flex-wrap:wrap}
 .actions button{flex:1;padding-inline:7px;white-space:nowrap}
-.note{margin-top:19px}
+.note{margin-top:14px}
 .note p{margin-top:4px}
+#eastLinks{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+#eastLinks button{flex:auto;font-size:13px;padding:8px}
 #test{border-left:2px solid #bd8a46;padding-left:13px}
-#sourcePos{border-top:1px solid var(--line);padding-top:10px;color:#496059;font-size:13px;margin-top:20px}
+#sourcePos{border-top:1px solid var(--line);padding-top:10px;color:#496059;font-size:13px;margin-top:14px}
 dialog{border:1px solid #ad9c76;border-radius:7px;max-height:92dvh;width:min(95vw,740px);padding:0;overscroll-behavior:contain}
 dialog::backdrop{background:#001621d9}
 .tools{position:sticky;z-index:4;top:0;padding:16px 21px;gap:12px;background:var(--sea);color:var(--foam)}
@@ -339,7 +341,7 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
   </section>
   <section id="detail" hidden>
    <nav class="nav">
-    <a id="back" href="#six">← All sites</a>
+    <a id="back" href="#eight">← All sites</a>
     <div class="step"><button id="prev" aria-label="Previous city site">←</button><button id="next" aria-label="Next city site">→</button></div>
    </nav>
    <div id="region" class="overline"></div>
@@ -350,6 +352,10 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
    </div>
    <div class="note"><h3>Why here</h3><p id="land"></p></div>
    <div class="note"><h3>Life here</h3><p id="work"></p></div>
+   <nav class="note" id="east" aria-labelledby="eastTitle" hidden>
+    <h3 id="eastTitle">Compare the other eastern cities</h3>
+    <div id="eastLinks"></div>
+   </nav>
    <div class="note"><h3>Leave room</h3><p id="space"></p></div>
    <div class="note" id="test"><h3>Design question</h3><p id="question"></p></div>
    <p id="sourcePos"></p>
@@ -368,7 +374,7 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
  </svg>
 </template>
 <dialog id="compare" aria-labelledby="compareTitle">
- <div class="tools"><h2 id="compareTitle">Where should the big cities be?</h2><button data-close>Close</button></div>
+ <div class="tools"><h2 id="compareTitle">Compare city layouts</h2><button data-close>Close</button></div>
  <p id="compareNote"></p>
  <div id="cards"></div>
 </dialog>
@@ -415,13 +421,13 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const {cities,plans}=cityStudy;
+const {cities,plans,workingCount,east}=cityStudy;
 const names={4:"four",6:"six",8:"eight"};
 const view=$("view"), sheet=$("sheet"), pins=$("pins"), panel=$("panel");
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 const pointOf=id=>id==="N02"?sites.B.city:cities[id].point;
 const titleOf=id=>id==="N02"?"Caelbridge":atlas.regions[id].label;
-let count=6, selected="", total=18, density="classic", terrain=false, modal="";
+let count=workingCount, selected="", total=18, density="classic", terrain=false, modal="";
 let zoom=1, cx=.5, cy=.5, width=0, height=0, framed=false;
 const markers=new Map();
 function el(parent,tag,style,text=""){
@@ -435,8 +441,8 @@ function locate(node,[x,y]){
  node.style.setProperty("--x",x/1536*100+"%");
  node.style.setProperty("--y",y/1024*100+"%");
 }
-function recommendation(n){
- return n===6?"Recommended · Proposal":"Alternative · Proposal";
+function planStatus(n){
+ return n===workingCount?"Working layout":"Comparison only";
 }
 function focusSite(id){
  for(const [key,{mark,row}] of markers){
@@ -480,8 +486,18 @@ function showDetail(id){
  $("horizon").textContent=site.view;
  for(const key of ["land","work","space"])$(key).textContent=site[key];
  $("question").textContent=site.test;
+ const showEast=count===workingCount&&east.includes(id);
+ $("east").hidden=!showEast;
+ $("eastLinks").replaceChildren();
+ if(showEast){
+  for(const other of east){
+   if(other===id)continue;
+   const button=el($("eastLinks"),"button","",cities[other].role+" →");
+   button.onclick=()=>navigate(count,other,framed);
+  }
+ }
  $("sourcePos").textContent="Reference point ("+pointOf(id).join(", ")+") on the 1536 × 1024 drawing. "+
-  (fixed?"Keep the approved inlet.":"The city name, districts and routes remain open.");
+  (fixed?"Keep the approved inlet.":"The exact site, city name, districts and routes remain open.");
 }
 // Adjacency describes the terrain alone. An edge promises no path.
 function farRegions(ids){
@@ -504,14 +520,14 @@ function buildComparison(){
   for(const id of plan.sites)locate(el(map,"i","dot"+(id==="N02"?" fixed":"")),pointOf(id));
   const body=el(card,"div","inside");
   const heading=el(body,"div","");
-  el(heading,"div","overline",recommendation(n));
+  el(heading,"div","overline",planStatus(n));
   el(heading,"p","serif",plan.title);
   el(body,"p","",plan.pitch);
   el(body,"p","cost",plan.cost);
   const far=el(body,"div","far");
   el(far,"h3","","Far reaches");
   el(far,"p","",farRegions(plan.sites).map(id=>atlas.regions[id].label).join(" · "));
-  const choose=el(body,"button",n===6?"primary":"","Explore "+n+" cities →");
+  const choose=el(body,"button",n===workingCount?"primary":"","Explore "+n+" cities →");
   choose.dataset.choose=n;
   choose.onclick=()=>navigate(n,"");
  }
@@ -547,7 +563,7 @@ function updateEstimate(){
   more:"Try 25% more links than the Classic ratio. If every place connects by land, "+(more-minimum)+
    " links can close loops. The extra "+(more-classic)+" routes need a reason to take them again."
  }[density];
- $("compareNote").textContent="Each proposal keeps "+total+" settlements and roughly "+routes+
+ $("compareNote").textContent="Each layout has "+total+" settlements and an estimate of "+routes+
   " land routes. Gold marks Caelbridge. Far reaches have no major city and share no border with a region that has one.";
  $("fewer").disabled=total<=9;
  $("more").disabled=total>=36;
@@ -613,7 +629,7 @@ $("next").onclick=()=>step(1);
 function loadState(initial=false){
  const [key,...camera]=location.hash.slice(1).split(",");
  const [name,...parts]=key.split("-");
- const n=Number(Object.keys(names).find(k=>names[k]===name))||6;
+ const n=Number(Object.keys(names).find(k=>names[k]===name))||workingCount;
  const adjust=parts.find(k=>/^t\d+$/.test(k));
  const requested=Number(adjust?.slice(1));
  total=requested>=9&&requested<=36&&requested%3===0?requested:18;
@@ -629,7 +645,7 @@ function loadState(initial=false){
  for(const button of document.querySelectorAll("[data-count]")){
   button.setAttribute("aria-pressed",String(Number(button.dataset.count)===count));
  }
- $("recommendation").textContent=recommendation(count);
+ $("recommendation").textContent=planStatus(count);
  $("planTitle").textContent=plan.title;
  $("pitch").textContent=plan.pitch;
  $("overview").classList.toggle("eight",count===8);
@@ -764,12 +780,15 @@ function agentBrief(id){
    "If missing, use git show on the local world-atlas branch. Check docs/studio-direction.md and regions.md.",
   "Use the approved 15-region layout. Reference point ("+pointOf(id).join(", ")+") from the top left of continent-01.png, 1536 × 1024. "+
    "Preserve approved site B in N02, Caelbridge on the northwest headland and Glasswater Landing on the wild southeast bank. "+
-   "Keep Aetherfall unplaced. The "+count+"-city comparison is a proposal. Town and route estimates are adjustable.",
+   "Keep Aetherfall unplaced. The owner prefers "+workingCount+" major cities including Caelbridge. "+
+   (count===workingCount?"Use this working layout. ":"The "+count+"-city view is for comparison only. ")+
+   "Other city sites are proposals. Town and route estimates are adjustable.",
   site.view+" "+site.land,
   site.work+" "+site.space,
-  site.test,
+  site.test+(count===workingCount&&east.includes(id)?
+   " Distinguish the three proposed eastern gathering places by what brings people back. Test pumps in N06, trade the haul in N10 and watch for returning ships in N11.":""),
   fixed?"Keep the existing eight-area expedition intact. Read caelbridge-sites.md and the existing Caelbridge expedition brief. Compare two ways the city could grow uphill.":
-   "Compare a major city here with a smaller town serving the same purpose. Leave names, exact positions, levels, encounters and routes open.",
+   "Compare two ways to arrange this city's gathering place on the terrain. Leave names, exact positions, levels, encounters and routes open.",
   "Check for an existing shared area brief. Bring in $audio-director at concept stage for music, ambience, surfaces and effect triggers. "+
    "Recommend one direction for owner review. Do not start production."
  ].join("\n\n");

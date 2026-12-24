@@ -2,28 +2,30 @@
 
 ## Major city sites
 
-[Compare four, six and eight cities](city-sites.html#six-compare),
-[explore the six-city proposal](city-sites.html#six) or
-[adjust the route estimate](city-sites.html#six-routes). The
-[placement study](city-sites.md) explains the MapleStory counts, the
-recommended scale and the questions for later sessions. Caelbridge is the
-only approved city site. Other markers use landscape labels. Select one to
-zoom or copy a brief. Under **MapleStory & route estimates**, vary the
-settlement count and land routes independently. **Copy link** preserves
-the scenario, both estimates and the camera.
+Start with the [eight-city layout](city-sites.html#eight) preferred by the
+owner on 24 December 2026. Caelbridge is the only approved site. Select
+a pin to zoom or copy a brief. From the [ochre canyons](city-sites.html#eight-N06)
+compare the three eastern cities. The [four and six city alternatives](city-sites.html#eight-compare)
+remain available for comparison. See the [review record](city-sites.md#review-record).
+
+Use **MapleStory & route estimates** to compare [10 smaller towns](city-sites.html#eight-routes)
+with [16 smaller towns](city-sites.html#eight-t24-routes) or to adjust
+the number of land routes independently. Both are examples. **Copy link**
+preserves the layout, both estimates and the camera.
 
 Run these commands from this folder with Python 3.10 or later.
 
 ```sh
 python3 route_count.py
-python3 review.py --cities > /tmp/continent-city-sites.html
+python3 review.py --cities > /tmp/continent-eight-cities.html
 ```
 
-Check all eight candidate points against the terrain and region data,
-the approved pair of shores, the three comparisons, the scale control and
-the copied briefs. Capture the six-city view at 1440 × 930 as the PNG cover.
-Use `continent-city-sites` with `--tab six` on the [private site](../art-previews.md).
-Keep the field guide and the original approval records separate.
+Open the export without a fragment and check that eight cities appear.
+Verify the pin positions, approved shores, eastern site links, alternative
+layouts, scale control and copied briefs. Capture the eight-city view at
+1440 × 930 as the PNG cover. Use `continent-city-sites` with `--tab eight`
+in the [private library](../art-previews.md). To reproduce the original
+comparison, export at commit `3f674dc`. Keep the field guide separate.
 
 ## Caelbridge and Glasswater
 
