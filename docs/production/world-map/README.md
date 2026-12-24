@@ -1,11 +1,11 @@
 # World atlas studies
 
-## Current review
+## Continent scale
 
 Open the [continent drawing](continent.html) or the [original PNG](continent-01.png).
-The [terrain brief](continent.md) explains the scale and records the image
-prompts. The owner wants room for many settlements and hunts. Keep the
-terrain clear while reviewing the outline and relative size of the regions.
+The owner accepted the [scale of terrain study 01](continent.md) on
+24 December 2026. Use it as the reference for regional sketches. Keep
+routes, new names and settlement locations open.
 
 Use the mouse wheel, pinch or + and − to zoom. Drag or use arrow keys to
 pan. Use **Fill** to cover the screen or press 0 to see the whole

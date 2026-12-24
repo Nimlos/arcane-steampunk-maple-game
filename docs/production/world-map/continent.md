@@ -1,9 +1,11 @@
 # The new continent
 
-**Terrain study 01 · 24 December 2026 · Proposal.** [Explore the drawing](continent.html)
-or [open the original PNG](continent-01.png). The owner asked for more room
-than the three route studies suggested, a mix of the coast in A and the
-interior in B, and a drawing before we plan connections.
+**Scale reference accepted by the owner on 24 December 2026.**
+[Explore the drawing](continent.html) or [open the original PNG](continent-01.png).
+Use the island-sheltered coast from A and the terraced highlands from B
+as the starting point for regional sketches. At this scale, the entire
+Caelbridge and Glasswater expedition could fit into a single inlet.
+Leave room for many other settlements and hunting grounds.
 
 The western sound could hold an entire region. Long islands shelter the
 wetlands from the open ocean. A person standing on the innermost shore
@@ -18,12 +20,11 @@ limit on how many places a region can contain. Keep the existing
 and [studio direction](../../studio-direction.md) intact. The gulf is a
 possible setting for that expedition. Its exact position is open.
 
-## Review the scale
+## Planning at this scale
 
-Could the whole first expedition occupy one small inlet on the western
-shore? Look at the rest of the coast with that scale in mind. Then look
-inland and consider how many distinct landscapes could lie between the
-first waterfall and the far side of the lake.
+Start a regional sketch by choosing a small part of the drawing. Keep
+the outline of the shore and nearby high ground recognisable when
+adding detail. Leave the continent drawing clear of routes and markers.
 
 **Copy view** shares the current focus without drawing on the terrain.
 The fragment holds the magnification relative to Fit and the centre as
@@ -32,11 +33,20 @@ fractions of the full width and height from the top left. For example,
 [the central terraces](continent.html#2.5,0.49,0.47) use the same scale.
 Viewers with different screen proportions may see different margins.
 
-If the shape works, keep the continent as the common reference. A regional
-drawing can enlarge a single shore or valley and add detail at its own
-scale. Keep future locations and connections on separate layers. A city
-marker can lead to many districts. A patch of woods can contain several
-hunting grounds. The continent never has to show every local exit.
+Keep future locations and connections on separate layers. A city marker
+can lead to many districts. A patch of woods can contain several hunting
+grounds. The continent never has to show every local exit.
+
+## Review record
+
+The owner accepted the scale of terrain study 01, revision
+`continent-terrain.1` (whole drawing, no tab), from commit `fd763a9`.
+Exact geography, city placement, region boundaries and travel remain open.
+
+| Reviewed file | SHA-256 |
+| --- | --- |
+| Standalone review | `1519fa9d3d0f35250bffacd7f9d6151e4a4a839c966690d17c0649aafb95cff1` |
+| Original PNG | `726a7d38506c4ebb4f8376992d30971c2eb545ee0c2a4a3bc3735fd6431a0b47` |
 
 ## Artwork
 

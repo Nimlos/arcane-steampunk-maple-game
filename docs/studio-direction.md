@@ -26,6 +26,10 @@ isolated outposts and the edge of Commission maps. Other societies may thrive
 beyond them. Later expansions can extend the frontier. The old continent influences
 trade, politics and institutions. Travel there remains a future possibility.
 
+Use the [continent drawing](production/world-map/continent.md) as the
+scale reference for regional planning (24 December 2026). The opening
+expedition could fit in one inlet. Its exact position remains open.
+
 ## Caelbridge
 
 The train arrives in **Caelbridge**. The Meridian Commission operates
