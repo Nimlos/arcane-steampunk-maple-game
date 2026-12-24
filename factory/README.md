@@ -118,10 +118,16 @@ Review the seven PNGs and their manifest together. Jobs never run the gallery
 or need the review branch.
 
 Game captures stay in `frames/`. Compare those with the corresponding
-reference PNGs. Reference images never count against the 18-scenario or
+reference PNGs. Reference images never count against the 21-scenario or
 24-snapshot limits. If the archive cannot render, the job stops before starting
 a worker. Check Chromium and the archive with
 `.venv/bin/python -m unittest discover -s factory/tests -p test_ui_refs.py`.
+
+Scenarios default to the pumping station. Add `"route": "caelbridge"` to
+the top-level JSON object to start at Central Station. Only `pump` and
+`caelbridge` are allowed. The host sets this for one guest at a time.
+The 21 files share the same 15-minute budget. Preserve the 18 existing
+pump scenarios when adding the three live menu scales.
 
 The coder's `checks.sh --worker` validates scenario counts and flags new
 snapshots with unchanged criteria. Reusing an existing scenario is fine.

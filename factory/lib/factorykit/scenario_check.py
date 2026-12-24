@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 
-MAX_SCENARIOS = 18
+MAX_SCENARIOS = 21  # Preserve the 18 pump runs plus three Caelbridge scales.
 MAX_SNAPSHOTS = 24  # Keep in sync with factory/capture/scenario.go.
 
 
@@ -23,6 +23,8 @@ def check(root: Path, base: str | None):
             continue
         try:
             scenario = json.loads(path.read_text())
+            if scenario.get("route", "pump") not in ("pump", "caelbridge"):
+                yield f"{path.name}: route must be pump or caelbridge"
             names = snapshots(scenario)
             if not 1 <= len(names) <= MAX_SNAPSHOTS or len(set(names)) != len(names):
                 yield f"{path.name}: need 1 to {MAX_SNAPSHOTS} unique snapshots, found {len(names)}"

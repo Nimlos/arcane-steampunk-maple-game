@@ -170,7 +170,7 @@ def _scenario(host: Path, guest: Path, scenario: Path, worktree: Path, out_dir: 
               judge: Path, env: dict, guest_env: dict, timeout: float) -> list[str]:
     """Run one scenario. Its capture.md line, with the log tail under a FAIL.
 
-    The host runs with env; it gives the guest exactly guest_env, plus its endpoint.
+    The host runs with env; it gives the guest guest_env with its route override and endpoint.
     """
     stem = scenario.stem
     if not _STEM.match(stem):
@@ -235,7 +235,7 @@ def _capture(worktree: Path, out_dir: Path, judge: Path, timeout: float,
     except OSError as e:
         return _fail(f"building the capture host failed: {e}")
     guest_env = sandbox.guest_env(os.environ, judge)
-    # The scenarios/ suite exercises the pumping station even when the game opens in Caelbridge.
+    # The host overrides this default only for a validated per-scenario route.
     guest_env["ARCANE_EXPEDITION"] = "pump"
     scratch = Path(tempfile.mkdtemp(prefix="capture-host-"))
     try:
