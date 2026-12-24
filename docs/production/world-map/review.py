@@ -8,20 +8,33 @@ import sys
 folder = Path(__file__).parent
 
 
-def continent(*, regions=False):
-    template = (folder / ("regions.html" if regions else "continent.html")).read_text()
-    if regions:
-        tag = '<script src="regions.js"></script>'
-        script = (folder / "regions.js").read_text()
-        if template.count(tag) != 1 or "</script" in script.lower():
-            raise ValueError("Expected one safe region data script")
-        template = template.replace(tag, f"<script>\n{script}</script>")
-    image = folder / "continent-01.png"
-    source = f'src="{image.name}"'
-    if template.count(source) != 1:
-        raise ValueError(f"Expected one reference to {image.name}")
-    data = base64.b64encode(image.read_bytes()).decode("ascii")
-    return template.replace(source, f'src="data:image/png;base64,{data}"')
+def illustrated(page, script=None, images=()):
+    template = (folder / page).read_text()
+    if script:
+        tag = f'<script src="{script}"></script>'
+        source = (folder / script).read_text()
+        if template.count(tag) != 1 or "</script" in source.lower():
+            raise ValueError(f"Expected one safe script for {script}")
+        template = template.replace(tag, f"<script>\n{source}</script>")
+    for image in ("continent-01.png", *images):
+        tag = f'src="{image}"'
+        if template.count(tag) != 1:
+            raise ValueError(f"Expected one reference to {image}")
+        data = base64.b64encode((folder / image).read_bytes()).decode("ascii")
+        template = template.replace(tag, f'src="data:image/png;base64,{data}"')
+    return template
+
+
+def sites():
+    return illustrated(
+        "caelbridge-sites.html",
+        "caelbridge-sites.js",
+        (
+            "caelbridge-shores-01.png",
+            "../../art/targets/caelbridge-panorama-v1.png",
+            "../../art/targets/glasswater-landing-v2.png",
+        ),
+    )
 
 
 def review():
@@ -45,10 +58,15 @@ def review():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sites", action="store_true", help="compare Caelbridge sites")
     mode.add_argument("--regions", action="store_true", help="export the regional field guide")
     mode.add_argument("--continent", action="store_true", help="export the terrain drawing")
     args = parser.parse_args()
-    if args.continent or args.regions:
-        sys.stdout.write(continent(regions=args.regions))
+    if args.sites:
+        sys.stdout.write(sites())
+    elif args.regions:
+        sys.stdout.write(illustrated("regions.html", "regions.js"))
+    elif args.continent:
+        sys.stdout.write(illustrated("continent.html"))
     else:
         sys.stdout.write(review())

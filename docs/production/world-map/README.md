@@ -1,5 +1,29 @@
 # World atlas studies
 
+## Caelbridge and Glasswater
+
+[See three possible sites](caelbridge-sites.html) in the western wetlands
+or open the [side-by-side comparison](caelbridge-sites.html#compare).
+The [placement brief](caelbridge-sites.md) recommends B. The owner has
+yet to choose a site. Keep this study separate from the approved regions.
+
+Use **Banks** to inspect the two shores, **Continent** to see where they
+sit, and **Art references** to compare the established views. Select a
+painting to enlarge it. Use the arrows to switch paintings. **Copy link**
+shares the selected site and map scale. **Copy brief** prepares a prompt
+for one possible site.
+
+Export the standalone page from this folder using standard Python 3.
+
+```sh
+python3 review.py --sites > /tmp/caelbridge-sites.html
+```
+
+Check the six markers against the coordinates in the brief, the three
+paintings, the full map and both art references. Use the initial view at
+1440 × 930 as the PNG cover. Publish under `caelbridge-sites` on the
+[private site](../art-previews.md). Keep the field guide intact.
+
 ## Natural regions
 
 Open the [interactive field guide](regions.html) locally. The owner

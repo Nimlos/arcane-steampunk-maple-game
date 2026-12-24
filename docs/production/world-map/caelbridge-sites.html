@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caelbridge &amp; Glasswater · Three sites</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --sea:#0a2b35;--deep:#061e28;--dark:#051922;--pale:#fff5da;--gold:#ffda8b;
+ --mint:#95ecd5;--faint:#b5cfcd;--rule:#416067;--paper:#f7f1e2;--ink:#143637;
+ --copper:#8c4c22;--line:#cfc1a6;color:var(--pale);background:var(--deep);
+ font:15px/1.45 system-ui,sans-serif
+}
+body,h1,h2,h3,p,figure{margin:0}
+body{max-width:1800px;margin:auto}
+h1,h2,h3,.serif{font-family:Georgia,serif;font-weight:400;line-height:1.12}
+h1{font-size:clamp(24px,2.4vw,36px);margin-top:3px}
+h2{font-size:clamp(24px,2.1vw,35px)}
+h3{font-size:23px}
+.kicker,.subhead{font-size:11px;font-weight:750;line-height:1.4;text-transform:uppercase;letter-spacing:1.55px;color:var(--gold)}
+.subhead{color:var(--copper)}
+.flex,header,.brand,nav,.switch,.mapbar,.mapkey,.actions,.tab,.legend,.cap,.place h3,.tools,.reference-text,.foot{display:flex;align-items:center}
+header,.mapbar,.mapkey,.actions,.cap,.tools,.foot{justify-content:space-between}
+header,.mapbar,.mapkey,.actions,.brand,nav,.tools,.foot{gap:10px}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button,.button{background:transparent;font-size:14px;font-weight:600;min-height:40px;padding:8px 14px;border:1px solid #5b787d;border-radius:5px}
+button:hover,.button:hover{border-color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.gold,.gold{background:var(--gold);color:var(--deep);border-color:transparent}
+.gold:hover{background:#ffebb4}
+header{padding:15px clamp(16px,2vw,34px);background:#0b2d36}
+.brand{gap:15px}
+.brand>svg{width:53px;height:53px;color:var(--gold)}
+nav{flex-shrink:0}
+#tabs{display:grid;gap:0;grid-template-columns:repeat(3,1fr);background:var(--sea);border-block:1px solid var(--rule)}
+.tab{gap:12px;justify-content:center;position:relative;min-height:64px;color:#d4e5e0;border-right:1px solid var(--rule)}
+.tab:last-child{border-right:none}
+.tab .serif{font-size:clamp(18px,1.58vw,26px)}
+.tab:hover{background:#133d46}
+.tab:focus-visible,.art:focus-visible,.reference:focus-visible{outline-offset:-4px}
+.tab[aria-current=true]{color:var(--gold);background:#14414a;box-shadow:inset 0 -3px var(--gold)}
+.letter,.badge{display:grid;place-items:center;flex:none;width:31px;height:31px;border:1px solid;border-radius:50%;font:700 15px/1 system-ui,sans-serif}
+.tab[aria-current=true] .letter,.current .badge{color:#0a2931;background:var(--gold);border-color:var(--gold)}
+#study{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:calc(100dvh - 151px)}
+.mapcard{min-width:0;display:grid;grid-template-rows:auto minmax(365px,1fr) auto auto;border-right:1px solid #c1a97866}
+.mapbar,.mapkey,.actions{background:var(--sea);padding:11px clamp(14px,1.5vw,25px)}
+.mapbar{border-bottom:1px solid var(--rule)}
+.switch{gap:2px;background:#031d25;border:1px solid #4f7277;border-radius:7px;padding:3px}
+.switch button{border:0;min-height:33px;padding:6px 13px;color:#bbd7d4}
+.switch button[aria-pressed=true]{color:var(--deep);background:#f8edcf}
+.switch button:hover{color:white;background:#295663}
+.switch button[aria-pressed=true]:hover{color:var(--deep);background:#f8edcf}
+#world{padding:6px 10px;display:flex;gap:7px;align-items:center}
+#world svg{width:18px;height:18px}
+#mapView{position:relative;overflow:hidden;background:var(--dark);isolation:isolate}
+#terrain{position:absolute;user-select:none;pointer-events:none}
+#mapView:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 38px #031c2b54}
+#north{position:absolute;right:14px;top:15px;width:32px;height:60px;color:#fff4d8;filter:drop-shadow(0 1px 2px #092029);pointer-events:none}
+#north text{font:bold 14px/1 Georgia,serif;fill:currentColor;text-anchor:middle}
+.ring,.point,.callout,.tag{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
+.ring{display:block;width:var(--size);height:var(--size);border-radius:50%;border:1.6px solid #fff4d6;
+ box-shadow:0 0 0 1.5px #042738bd,inset 0 0 0 1px #042738ab,0 1px 6px #06212788}
+.ring.current{border:2.5px solid #ffde8d;box-shadow:0 0 0 2px #062127dc,0 0 0 5px #f7ce8866,inset 0 0 0 1px #062127}
+.ring:hover,.ring:focus-visible{box-shadow:0 0 0 2px var(--dark),0 0 0 5px var(--pale)}
+.tag,.callout{display:flex;align-items:center;gap:6px;white-space:nowrap;position:absolute;filter:drop-shadow(0 2px 3px #0006);background:#092932f5;
+ border:1px solid #fbefca;color:#fff3ce;border-radius:24px;padding:3px 12px 3px 3px;font-size:14px;font-weight:650}
+.tag{left:auto;top:50%;right:calc(100% + 9px);transform:translateY(-50%)}
+.current .tag{border-color:var(--gold);color:var(--gold)}
+.tag .badge{width:27px;height:27px;font-size:14px}
+#mapView.compact .tag{padding:2px;right:calc(100% + 5px)}
+#mapView.compact .tag .name{display:none}
+.point,.symbol{display:inline-block;background:var(--gold);border:1.5px solid #092f34;
+ box-shadow:0 0 0 1px #fff3da,0 1px 4px #062127;flex:none;width:11px;height:11px}
+.pier{background:var(--mint);border-radius:50%}
+.point{pointer-events:none}
+#mapView.compact .point{height:8px;width:8px;border-width:1px}
+#mapView.close .point{height:14px;width:14px;border-width:2px}
+.callout{font-size:14px;border-radius:4px;padding:5px 10px;transform:translate(-50%,-50%);border-color:var(--gold);color:var(--gold)}
+.callout.wild{color:var(--mint);border-color:var(--mint)}
+.leaders{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.mapkey{justify-content:center;gap:22px;border-top:1px solid var(--rule)}
+.legend{font-size:14px;gap:8px;color:var(--pale)}
+.actions{border-top:1px solid var(--rule);background:#09232c;justify-content:center;padding-block:12px}
+.actions button{min-width:118px}
+.story,.sheet{color:var(--ink);background:linear-gradient(112deg,#fff8e9,#f2e9d5)}
+.story{display:flex;flex-direction:column;min-width:0}
+.art,.reference{display:block;position:relative;overflow:hidden;border:0;border-radius:0;padding:0;width:100%;background:#063640}
+.art,.panorama{aspect-ratio:2/1;min-height:0}
+.panorama{overflow:hidden;position:relative;display:block;width:100%}
+/* Keep the two fine dividing lines on the original plate outside the aperture. */
+.panorama img{position:absolute;display:block;width:101.6%;height:304.8%;left:-.8%;top:calc(-.8% - var(--row)*101.6%)}
+.loupe{background:#05252fe8;color:var(--pale);border:1px solid #ffe6b7b0;border-radius:6px;display:grid;place-items:center;width:39px;height:39px;position:absolute;right:14px;bottom:14px}
+.loupe svg{width:20px;height:20px}
+.art:hover .loupe{background:var(--deep);border-color:white}
+.details{padding:clamp(16px,1.55vw,28px) clamp(20px,2vw,40px);flex:1;display:grid;gap:16px;align-content:space-evenly}
+.cap{gap:8px;flex-wrap:wrap}
+.cap .subhead{letter-spacing:1.3px}
+.pick{font-size:12px;font-weight:750;color:#236053;line-height:1.3}
+#experience{font:italic clamp(23px,2vw,34px)/1.18 Georgia,serif;margin-top:7px;max-width:40ch}
+.banks{display:grid;grid-template-columns:1fr 1fr;gap:clamp(15px,2vw,34px)}
+.place h3{gap:10px;font-size:22px;margin-bottom:6px}
+.place .symbol{border-color:#6e5c37;box-shadow:none;width:13px;height:13px}
+.place .pier{border-color:#377968}
+.cost{border-top:1px solid var(--line);padding-top:13px}
+.cost strong{color:var(--copper);margin-right:5px}
+.foot{padding:13px 22px;font-size:13px;color:var(--faint);border-top:1px solid #416067}
+.foot a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#comparison{background:var(--deep);padding:23px clamp(16px,2vw,34px) 25px}
+#comparison>h2{margin-bottom:20px}
+#columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sheet{display:flex;flex-direction:column;min-width:0;border-radius:6px;overflow:hidden}
+.sheet .label{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:17px}
+.sheet .label h3{font-size:clamp(19px,1.58vw,26px)}
+.sheet .letter{display:inline-grid;margin-right:8px;font-size:14px}
+.sheet .art{border-top:1px solid var(--line)}
+.sheet .summary{padding:19px;display:grid;gap:11px}
+.sheet .cost{margin:0 18px 16px}
+.sheet p{font-size:15px;margin-top:4px}
+.sheet .button{color:var(--pale);background:var(--sea);display:block;text-align:center;padding:11px 15px;margin:auto 17px 17px}
+.sheet .button:focus-visible{outline-color:var(--copper)}
+#verdict{margin:20px 0 0;max-width:78ch;font:20px/1.4 Georgia,serif}
+#verdict strong{color:var(--gold)}
+dialog{background:var(--sea);border:1px solid #ad9161;color:var(--pale);border-radius:8px;box-shadow:0 20px 90px #0009;padding:0;max-width:96vw;max-height:96dvh}
+dialog::backdrop{background:#010f17da}
+dialog .tools{padding:13px 18px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+dialog h2{font-size:23px}
+#lightbox{width:min(96vw,1540px)}
+#large{overflow:auto;max-height:calc(96dvh - 134px);overscroll-behavior:contain}
+#large:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#large .panorama{width:min(100%,calc(190dvh - 285px));margin:auto}
+#large.expanded .panorama{width:clamp(1024px,190%,2440px);cursor:grab}
+#large.expanded img{user-select:none;pointer-events:none}
+#large.expanded:active .panorama{cursor:grabbing}
+#lightbox .tools .flex{gap:8px}
+#lightbox .tools button{min-width:42px}
+#lightbox p{padding:11px 17px;color:#d6e5df;text-align:center;font-size:14px}
+#whole{width:min(96vw,calc(142dvh - 122px),1536px)}
+#whole figure{position:relative}
+#whole img,.reference img{display:block;width:100%;height:auto}
+#worldMark{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border:2px solid #ffda84;box-shadow:0 0 0 2px #092c34,0 0 0 6px #ffd98770;width:5%;min-width:26px;aspect-ratio:1;border-radius:50%}
+#worldMark .badge{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);color:var(--gold);background:var(--sea)}
+#references{width:min(96vw,1640px)}
+.refgrid{display:grid;grid-template-columns:1fr 1fr}
+.reference-text{padding:16px 21px;align-items:flex-start;flex-direction:column;gap:5px;color:var(--faint)}
+.reference-text h3{color:var(--gold)}
+#references>p{margin:0 20px;padding:13px 0;border-top:1px solid var(--rule)}
+#manual{width:min(95vw,560px);padding:18px}
+textarea{display:block;width:100%;min-height:110px;max-height:48dvh;margin:12px 0;font:inherit}
+#status{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 20px;color:var(--pale);border:1px solid var(--gold);background:var(--deep);border-radius:6px;pointer-events:none;z-index:5}
+#status:empty{display:none}
+@media(min-width:901px) and (max-height:820px){
+ header{padding-block:9px}.brand>svg{width:45px;height:45px}
+ .tab{min-height:50px}#study{min-height:calc(100dvh - 121px)}
+ .details{gap:10px;padding:12px 22px}
+ #experience{font-size:23px;margin-top:3px}
+ .cost{padding-top:9px}.place h3{margin-bottom:4px;font-size:21px}
+ .details p{font-size:14px}
+}
+@media(min-width:1100px) and (max-height:750px){
+ #study{grid-template-columns:41% minmax(0,1fr)}
+ .details{gap:8px;padding:10px 21px}
+}
+@media(min-width:901px){
+ .sheet{display:grid;grid-template-rows:subgrid;grid-row:span 8}
+ #columns{row-gap:0}
+ .sheet .summary{display:contents}
+ .sheet .summary>div{padding:12px 17px 0}
+ .sheet .cost{margin:14px 17px 17px}
+ .sheet .button{margin:auto 17px 17px}
+}
+@media(max-width:1090px){
+ .mapbar,.mapkey,.actions{padding-inline:10px;gap:14px}
+ .switch button{padding-inline:9px}
+ .place h3{font-size:21px}
+ .sheet .label{align-items:flex-start;flex-direction:column}
+ .details{gap:14px}#experience{font-size:24px}
+ .sheet .label,.sheet .summary{padding:14px}
+}
+@media(max-width:900px){
+ header{padding:12px 15px}.brand>svg{display:none}nav button{padding-inline:10px;font-size:13px}
+ .tab{min-height:54px;gap:7px}.tab .serif{font-size:19px}
+ #study{grid-template-columns:1fr;min-height:auto}
+ .mapcard{grid-template-rows:auto min(55vw,350px) auto;border:0;position:relative}
+ .mapbar{padding:6px 15px}.mapkey{padding:8px 10px;justify-content:flex-start;padding-left:17px}
+ .actions{position:absolute;bottom:0;right:0;padding:5px 12px;gap:6px;border:0;background:transparent}
+ .actions button{min-width:0;font-size:13px;min-height:36px;padding:5px 9px}
+ .mapkey{min-height:46px}.legend{font-size:13px}
+ #columns{grid-template-columns:1fr}
+ .sheet .label{flex-direction:row;align-items:center}
+ .sheet .summary{grid-template-columns:1fr 1fr}
+ .details{padding:19px 24px}#experience{max-width:none}
+ .refgrid{grid-template-columns:1fr}
+}
+@media(max-width:670px){
+ .brand .kicker{font-size:10px;letter-spacing:1px}
+ h1{font-size:22px}
+ nav{gap:5px}nav button{font-size:12px;min-height:36px;padding:6px 8px}
+ .tab{min-height:49px}.tab .serif{font-size:16px}
+ .tab .letter{width:24px;height:24px;font-size:13px}
+ .foot{flex-wrap:wrap;gap:7px}
+ #lightbox .tools h2{flex-basis:100%}
+ #large{max-height:calc(96dvh - 185px)}
+}
+@media(max-width:540px){
+ header{padding:10px 12px;gap:5px}
+ .brand .kicker{font-size:9px;letter-spacing:.8px}
+ h1{font-size:20px;max-width:210px}
+ .desktop{display:none}
+ .tab{flex-direction:column;gap:4px;min-height:67px;padding:5px 2px}
+ .tab .serif{font:600 12px/1.2 system-ui,sans-serif;text-align:center}
+ .tab .letter{height:23px;width:23px;font-size:13px}
+ .mapcard{grid-template-rows:auto clamp(226px,31dvh,300px) auto}
+ .mapbar{padding:5px 10px}
+ .switch{padding:2px}.switch button,#world{font-size:13px}
+ #world{min-height:36px}
+ #north{width:24px;right:11px;top:11px}
+ .legend{font-size:12px;gap:6px}.mapkey{padding:6px 10px 6px 13px;gap:12px}
+ .actions{padding:6px 9px;gap:5px}.actions button{font-size:12px;min-height:34px;padding:5px 7px}
+ .point,.symbol{width:10px;height:10px}
+ .callout{font-size:12px;padding:4px 7px}
+ .loupe{bottom:8px;right:8px;width:34px;height:34px}
+ .details{padding:16px}.banks,.sheet .summary{grid-template-columns:1fr;gap:15px}
+ #experience{font-size:23px}.cap{gap:6px}.cap .subhead{font-size:10px;letter-spacing:.8px}
+ .pick{font-size:11px}
+ .subhead{font-size:11px}
+ .actions button{min-width:40px}
+ #comparison{padding:16px 10px}.sheet p{font-size:14px}
+ .foot{padding:12px 15px}
+ dialog h2{font-size:20px}dialog .tools{padding:11px 12px}
+ #whole .tools h2{font-size:17px}
+}
+@media(max-width:380px){
+ h1{font-size:17px}
+ .brand .kicker{font-size:8px}
+ nav button{font-size:11px;padding:6px}
+ .tab .serif{font-size:11px}
+ .legend{font-size:11px;gap:5px}.mapkey{gap:9px}
+ .actions button{font-size:11px;padding:5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #whole{width:96vw}#lightbox .panorama{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 56 56">
+   <path d="M5 29A23 23 0 1 1 51 29M2 27H54M4 36V30H52V36M18 37C18 27 38 27 38 37M6 36Q10 26 15 36M41 36Q46 26 50 36"/>
+   <path d="M12 26V22L18 17 24 22V26M26 26V15H34V26M25 14L30 7 35 14ZM38 26V21L42 18 46 21V26M8 40Q13 37 18 40T28 40T38 40T48 40M14 45Q18 42 23 45T33 45T43 45M22 50Q27 47 33 50"/>
+   <circle cx="30" cy="19" r="1.5"/>
+  </svg>
+  <div><div class="kicker">N02 · Reed delta · Three sites</div><h1>Caelbridge &amp; Glasswater</h1></div>
+ </div>
+ <nav aria-label="Comparison tools">
+  <button id="artRefs" aria-label="Approved art references">Art<span class="desktop"> references</span></button>
+  <button id="showCompare" class="gold"><span id="compareButton">Compare<span class="desktop"> all</span></span><span id="mapButton" hidden>Back to map</span></button>
+ </nav>
+</header>
+<nav id="tabs" aria-label="Choose a proposed site"></nav>
+<main>
+ <div id="study">
+  <section class="mapcard" aria-label="Possible locations">
+   <div class="mapbar">
+    <div class="switch" role="group" aria-label="Map scale">
+     <button id="delta" aria-pressed="true">Delta</button>
+     <button id="banks" aria-pressed="false">Banks</button>
+    </div>
+    <button id="world">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12H22M4 6Q12 10 20 6M4 18Q12 14 20 18"/></svg>
+     Continent
+    </button>
+   </div>
+   <div id="mapView">
+    <img id="terrain" src="continent-01.png" alt="The western reed delta, sheltered by wooded islands on the left with high ground to the north and east." draggable="false">
+    <div id="marks"></div>
+    <svg id="north" viewBox="0 0 34 63" aria-hidden="true">
+     <text x="17" y="13">N</text>
+     <path d="M17 18 25 52 17 46 9 52Z" fill="#082a35" stroke="currentColor" stroke-width="1.6"/>
+     <path d="M17 18 17 46 9 52Z" fill="currentColor"/>
+    </svg>
+   </div>
+   <div class="mapkey">
+    <span class="legend"><i class="symbol"></i>Caelbridge</span>
+    <span class="legend"><i class="symbol pier"></i>Glasswater</span>
+   </div>
+   <div class="actions">
+    <button id="share" aria-label="Copy link to this site and scale">Copy link</button>
+    <button id="brief" aria-label="Copy an agent brief for this proposal">Copy brief</button>
+   </div>
+  </section>
+  <section class="story" aria-label="The two shores">
+   <button id="hero" class="art"></button>
+   <div class="details" aria-live="polite">
+    <div>
+     <div class="cap">
+      <span class="subhead" id="viewTitle"></span>
+      <span class="pick" id="preferred">★ Recommended</span>
+     </div>
+     <h2 id="experience"></h2>
+    </div>
+    <div class="banks">
+     <div class="place"><h3><i class="symbol"></i>Caelbridge</h3><p id="cityNote"></p></div>
+     <div class="place"><h3><i class="symbol pier"></i>Glasswater</h3><p id="pierNote"></p></div>
+    </div>
+    <p class="cost"><strong>Trade-off</strong> <span id="cost"></span></p>
+   </div>
+  </section>
+ </div>
+ <section id="comparison" hidden>
+  <h2>Which shore should feel like home?</h2>
+  <div id="columns"></div>
+  <p id="verdict"><strong>I’d choose B.</strong> From the train you see the marsh through the arch. From the landing you see the same arch across the water. A single willow can then hide it as you leave the pier.</p>
+ </section>
+</main>
+<footer class="foot">
+ <span>Three alternatives for one city and its safe landing. The paintings imagine the view from the wetland. Distances and routes remain open.</span>
+ <a href="#compare" id="footLink">Compare the sites →</a>
+</footer>
+<template id="zoomIcon">
+ <span class="loupe" aria-hidden="true">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.5 15.5L21.5 21.5M7 10.5H14M10.5 7V14"/></svg>
+ </span>
+</template>
+<dialog id="lightbox" aria-labelledby="pictureTitle">
+ <div class="tools"><h2 id="pictureTitle"></h2>
+  <div class="flex">
+   <button id="previous" aria-label="Previous painting">←</button>
+   <button id="next" aria-label="Next painting">→</button>
+   <button id="enlarge" aria-pressed="false">Zoom in</button>
+   <button data-close>Close</button>
+  </div>
+ </div>
+ <div id="large" tabindex="0" aria-label="Painting. When enlarged, drag or use the arrow keys to pan."></div>
+ <p id="pictureNote"></p>
+</dialog>
+<dialog id="whole" aria-labelledby="worldTitle">
+ <div class="tools"><h2 id="worldTitle"></h2><button data-close>Close</button></div>
+ <figure>
+  <img id="continent" alt="Full continent with the chosen site circled in the western wetlands.">
+  <div id="worldMark"><span class="badge" id="worldLetter"></span></div>
+ </figure>
+</dialog>
+<dialog id="references" aria-labelledby="refTitle">
+ <div class="tools"><h2 id="refTitle">Approved views</h2><button data-close>Close</button></div>
+ <div class="refgrid">
+  <figure>
+   <div class="reference"><img src="../../art/targets/caelbridge-panorama-v1.png" alt="The Grand Aetherbridge supports a train and a neighbourhood above an open arch. The wetlands are visible below."></div>
+   <figcaption class="reference-text"><h3>From the city</h3>
+   <p>The train crosses the inhabited bridge. Keep a view through the main arch to the wetlands and room for a koi to glide beneath it.</p></figcaption>
+  </figure>
+  <figure>
+   <div class="reference"><img src="../../art/targets/glasswater-landing-v2.png" alt="A glass koi moors at the safe pier beneath a willow. Caelbridge is visible across the lake through floating reed beds."></div>
+   <figcaption class="reference-text"><h3>From Glasswater Landing</h3>
+   <p>Look back across the lake to the clock tower. Floating reeds and a violet current draw the eye inland from the safe pier.</p></figcaption>
+  </figure>
+ </div>
+ <p>All three sites keep the bridge inside Caelbridge. A short ride aboard the koi separates the city from the first expedition on foot.</p>
+</dialog>
+<dialog id="manual"><label>Copy the selected text<textarea id="clipboard" readonly></textarea></label><button data-close>Done</button></dialog>
+<div id="status" role="status"></div>
+<img hidden id="sheet" src="caelbridge-shores-01.png" alt="">
+<script src="caelbridge-sites.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ids=Object.keys(sites);
+const mapView=$("mapView"),marks=$("marks");
+const centre=site=>site.city.map((v,i)=>(v+site.pier[i])/2);
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+let selected="B",closeUp=false,comparing=false,painting="B";
+function node(parent,tag,style,text=""){
+ const el=document.createElement(tag);
+ el.className=style;
+ el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function position(el,[x,y]){
+ el.style.setProperty("--x",x+"px");
+ el.style.setProperty("--y",y+"px");
+}
+function plate(parent,id){
+ const {row,alt}=sites[id];
+ parent.replaceChildren();
+ const aperture=node(parent,"span","panorama");
+ aperture.style.setProperty("--row",row);
+ const img=node(aperture,"img","");
+ img.src=$("sheet").src;
+ img.alt=alt;
+ if(parent.tagName==="BUTTON"){
+  parent.append($("zoomIcon").content.cloneNode(true));
+  parent.setAttribute("aria-label","Enlarge "+sites[id].title+" painting");
+  parent.onclick=()=>openPainting(id);
+ }
+}
+function fillComparison(){
+ for(const id of ids){
+  const site=sites[id];
+  const tab=node($("tabs"),"a","tab");
+  tab.dataset.site=id;
+  node(tab,"span","letter",id);
+  node(tab,"span","serif",site.title);
+  const card=node($("columns"),"article","sheet");
+  const heading=node(card,"div","label");
+  const title=node(heading,"h3","");
+  node(title,"span","letter",id);
+  title.append(site.title);
+  if(id==="B")node(heading,"span","pick","★ Recommended");
+  plate(node(card,"button","art"),id);
+  const summary=node(card,"div","summary");
+  for(const [text,key] of [["From the train","train"],["At the landing","outlook"],["Room to grow","growth"],["What you hear","sound"]]){
+   const section=node(summary,"div","");
+   node(section,"div","subhead",text);
+   node(section,"p","",site[key]);
+  }
+  node(card,"p","cost",site.cost);
+  node(card,"a","button","Inspect the banks →").href="#"+id+"-banks";
+ }
+}
+
+// One projection for the map and every marker. Source pixels locate an area
+// of interest on the painting and have no distance or travel-time meaning.
+function drawMap(){
+ if(comparing)return;
+ const w=mapView.clientWidth,h=mapView.clientHeight;
+ if(!w||!h)return;
+ const focus=closeUp?centre(sites[selected]):[374,469];
+ const scale=Math.max(w/1536,h/1024,closeUp?Math.min(w/130,h/110,4):Math.min(w/372,h/345,2));
+ const dx=clamp(w/2-focus[0]*scale,w-1536*scale,0);
+ const dy=clamp(h/2-focus[1]*scale,h-1024*scale,0);
+ const project=([x,y])=>[x*scale+dx,y*scale+dy];
+ Object.assign($("terrain").style,{width:1536*scale+"px",height:1024*scale+"px",left:dx+"px",top:dy+"px"});
+ const compact=w<465||h<380;
+ mapView.classList.toggle("compact",compact);
+ mapView.classList.toggle("close",closeUp);
+ marks.replaceChildren();
+ if(closeUp){
+  const lines=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  lines.setAttribute("class","leaders");
+  lines.setAttribute("aria-hidden","true");
+  marks.append(lines);
+  const site=sites[selected];
+  for(const key of ["city","pier"]){
+   const city=key==="city";
+   const [x,y]=project(site[key]);
+   const direction=x<w/2?-1:1;
+   const vertical=y<h/2?-1:1;
+   const tx=clamp(x+direction*Math.min(95,w*.22),67,w-67);
+   const ty=clamp(y+vertical*54,25,h-25);
+   const line=document.createElementNS(lines.namespaceURI,"path");
+   line.setAttribute("d","M"+x+" "+y+" L"+x+" "+ty+" H"+tx);
+   line.setAttribute("stroke","#0c2731");
+   line.setAttribute("stroke-width",4);
+   line.setAttribute("fill","none");
+   const colour=line.cloneNode();
+   colour.setAttribute("stroke",city?"#ffda8b":"#95ecd5");
+   colour.setAttribute("stroke-width",2);
+   lines.append(line,colour);
+   const label=node(marks,"span","callout"+(city?"":" wild"),city?"Caelbridge":"Glasswater");
+   position(label,[tx,ty]);
+   position(node(marks,"i","point "+key),[x,y]);
+  }
+ }else{
+  for(const id of ids){
+   const site=sites[id],active=id===selected;
+   const size=Math.max(36,Math.hypot(site.city[0]-site.pier[0],site.city[1]-site.pier[1])*scale+26);
+   const ring=node(marks,"a","ring"+(active?" current":""));
+   ring.href="#"+id+(active?"-banks":"");
+   ring.dataset.site=id;
+   ring.setAttribute("aria-label",(active?"Inspect both banks at ":"View ")+site.title);
+   ring.style.setProperty("--size",size+"px");
+   position(ring,project(centre(site)));
+   const tag=node(ring,"span","tag");
+   node(tag,"span","badge",id);
+   node(tag,"span","name",site.title);
+   for(const key of ["city","pier"])position(node(marks,"i","point "+key),project(site[key]));
+  }
+ }
+}
+function render(){
+ const hash=location.hash.slice(1);
+ const [,id,scale]=hash.match(/^([ABC])(-banks)?$/)||[];
+ const wasComparing=comparing;
+ comparing=hash==="compare";
+ if(!comparing){selected=id||"B";closeUp=!!scale}
+ const site=sites[selected];
+ $("study").hidden=comparing;
+ $("tabs").hidden=comparing;
+ $("comparison").hidden=!comparing;
+ $("compareButton").hidden=comparing;
+ $("mapButton").hidden=!comparing;
+ $("footLink").textContent=comparing?"Back to map →":"Compare the sites →";
+ $("footLink").href=comparing?mapHash():"#compare";
+ document.title=(comparing?"Three sites":site.title)+" · Caelbridge & Glasswater";
+ if(!comparing){
+  $("delta").setAttribute("aria-pressed",String(!closeUp));
+  $("banks").setAttribute("aria-pressed",String(closeUp));
+  for(const tab of $("tabs").children){
+   tab.setAttribute("aria-current",String(tab.dataset.site===selected));
+   tab.href="#"+tab.dataset.site+(closeUp?"-banks":"");
+  }
+  plate($("hero"),selected);
+  $("viewTitle").textContent=selected+"  ·  "+site.title+"  /  Looking "+site.view.toLowerCase();
+  $("preferred").hidden=selected!=="B";
+  for(const key of ["experience","cityNote","pierNote","cost"])$(key).textContent=site[key];
+  drawMap();
+ }
+ if(wasComparing!==comparing)window.scrollTo(0,0);
+}
+function mapHash(){return "#"+selected+(closeUp?"-banks":"")}
+$("showCompare").onclick=()=>location.hash=comparing?mapHash():"#compare";
+$("delta").onclick=()=>location.hash=selected;
+$("banks").onclick=()=>location.hash=selected+"-banks";
+$("world").onclick=()=>{
+ const site=sites[selected],[x,y]=centre(site);
+ $("worldTitle").textContent="N02 · "+site.title;
+ $("worldLetter").textContent=selected;
+ $("worldMark").style.setProperty("--x",100*x/1536+"%");
+ $("worldMark").style.setProperty("--y",100*y/1024+"%");
+ $("continent").src=$("terrain").src;
+ $("whole").showModal();
+};
+$("artRefs").onclick=()=>$("references").showModal();
+function enlarge(value){
+ const box=$("large");
+ box.classList.toggle("expanded",value);
+ $("enlarge").setAttribute("aria-pressed",String(value));
+ $("enlarge").textContent=value?"Fit":"Zoom in";
+ box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+ box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
+}
+$("enlarge").onclick=()=>enlarge(!$("large").classList.contains("expanded"));
+$("large").onpointerdown=e=>{
+ if(e.pointerType==="mouse"&&e.button===0&&$("large").classList.contains("expanded")){
+  $("large").setPointerCapture(e.pointerId);
+ }
+};
+$("large").onpointermove=e=>{
+ if(e.pointerType==="mouse"&&$("large").hasPointerCapture(e.pointerId)){
+  $("large").scrollBy(-e.movementX,-e.movementY);
+ }
+};
+function openPainting(id){
+ painting=id;
+ const site=sites[id];
+ $("pictureTitle").textContent=id+" · "+site.title;
+ $("pictureNote").textContent=site.test;
+ plate($("large"),id);
+ if(!$("lightbox").open)$("lightbox").showModal();
+ enlarge(false);
+}
+function step(n){openPainting(ids[(ids.indexOf(painting)+n+ids.length)%ids.length])}
+$("previous").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("lightbox").onkeydown=e=>{
+ if(e.key==="ArrowLeft")step(-1);
+ if(e.key==="ArrowRight")step(1);
+};
+for(const button of document.querySelectorAll("[data-close]")){
+ button.onclick=()=>button.closest("dialog").close();
+}
+for(const modal of document.querySelectorAll("dialog")){
+ modal.addEventListener("click",event=>{
+  if(event.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();
+ });
+}
+
+function brief(id){
+ const site=sites[id];
+ return [
+  "$creative-director Review proposed site "+id+" ("+site.title.toLowerCase()+") for Caelbridge and Glasswater in N02.",
+  "Read docs/production/world-map/caelbridge-sites.md and open caelbridge-sites.html#"+id+"-banks in the same folder. If missing, read those files from the local world-atlas branch with git show.",
+  "The continent scale and 15-region layout are approved. This site is an option. On continent-01.png, use ("+site.city.join(", ")+") for Caelbridge and ("+site.pier.join(", ")+") for Glasswater Landing in pixels from the top left.",
+  site.cityNote+" "+site.pierNote,site.cost,site.sound,
+  "Keep the inhabited bridge inside the city, the short koi crossing and the safe landing. Preserve the existing eight-area expedition and approved art.",
+  site.test+" Review the placement only. Leave routes, names, exact distances and production open."
+ ].join("\n\n");
+}
+let timer;
+async function copy(value,success){
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  const field=$("clipboard");
+  field.value=value;
+  field.rows=value.includes("\n")?14:4;
+  $("manual").showModal();
+  field.select();
+  if(!document.execCommand?.("copy"))return;
+  $("manual").close();
+ }
+ $("status").textContent=success;
+ clearTimeout(timer);
+ timer=setTimeout(()=>$("status").textContent="",2000);
+}
+$("share").onclick=()=>{
+ const url=new URL(location.href);
+ url.hash=mapHash();
+ copy(url.href,"View link copied");
+};
+$("brief").onclick=()=>copy(brief(selected),"Site brief copied");
+fillComparison();
+render();
+window.addEventListener("hashchange",render);
+new ResizeObserver(drawMap).observe(mapView);
+</script>
+</body>
+</html>
