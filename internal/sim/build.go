@@ -68,3 +68,17 @@ func (w *World) Hit(base int) int {
 func (w *World) Touch(base int) int {
 	return touch(base, w.Build.Worn.Defence-w.Build.Reference.Defence)
 }
+
+// Preview is the effects of alloc on this world's tuned values and worn gear.
+// It is the calculation the committed numbers come from, so a draft shows
+// what committing it gives.
+func (w *World) Preview(alloc Allocation) Effects {
+	base := Base{
+		MaxHP:         w.Body.MaxHP,
+		AttackDamage:  w.Attack.Damage,
+		HeavyDamage:   w.Skills.HeavyStrike.Damage,
+		SweepDamage:   w.Skills.Sweep.Damage,
+		ReferenceGear: w.Build.Reference,
+	}
+	return Calculate(base, alloc, w.Build.Worn)
+}

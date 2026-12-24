@@ -35,10 +35,13 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 	held := func(x settings.Buttons) bool {
 		return b.SettingsInput.Held&x != 0 && prev.SettingsInput.Held&x == 0
 	}
-	if m.liveJournal {
-		// The expedition profile is read-only. Keep review fixture inputs and
-		// attribute editing inside the standalone Character study.
+	if m.liveJournal && !m.charDeep {
+		// The expedition opens on its profile page. Y goes on to the
+		// Character screen, where attributes are spent.
 		switch {
+		case held(settings.Y):
+			m.charDeep = m.charLive
+			m.Char.Reopen()
 		case now(b.Toggle, prev.Toggle), now(b.Cancel, prev.Cancel):
 			m.Open, m.direct, m.held = false, false, 0
 		case now(b.PrevTab, prev.PrevTab):
@@ -62,6 +65,11 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 		FailNext: now(b.FailNext, prev.FailNext), Skip: now(b.SkipTime, prev.SkipTime),
 		CycleList: now(b.CycleList, prev.CycleList),
 	}
+	if m.liveJournal {
+		// The expedition has no review fixtures: no armed failures, no sample
+		// effect clock, no sample lists.
+		in.FailNext, in.Skip, in.CycleList = false, false, false
+	}
 	if now(b.Click, prev.Click) {
 		in.Click = &image.Point{X: b.ClickX, Y: b.ClickY}
 	}
@@ -70,6 +78,14 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 		// A press may have equipped or removed gear: the Inventory tab's
 		// lists follow the shared bag at once.
 		m.refreshInventory()
+	}
+	if m.liveJournal && exit != charscreen.Stay {
+		// Leaving the screen goes back to the profile page, never to a menu
+		// that closes under a draft.
+		m.charDeep = false
+		if exit == charscreen.Close {
+			exit = charscreen.Stay
+		}
 	}
 	switch exit {
 	case charscreen.Close:

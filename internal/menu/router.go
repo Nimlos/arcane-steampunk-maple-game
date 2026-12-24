@@ -127,13 +127,14 @@ func (r *Router) Owner() Owner {
 		o.Kind = OwnerModal
 		o.Return = returnName(m.Modal.Return)
 		o.Prompts = []settings.Prompt{pr(0, g(settings.B), OptionClose, true), pr(1, g(settings.A), "Choose", true)}
-	case m.liveJournal && m.CharacterActive():
+	case m.liveJournal && m.CharacterActive() && !m.charDeep:
 		o.Kind = OwnerTab
 		o.Prompts = []settings.Prompt{
 			pr(0, g(settings.A), "Journal", true),
 			pr(1, g(settings.X), "Map", true),
-			pr(2, g(settings.L)+"/"+g(settings.R), "Tabs", true),
-			pr(3, toggle, "Close", true),
+			pr(2, g(settings.Y), "Attributes", m.charLive),
+			pr(3, g(settings.L)+"/"+g(settings.R), "Tabs", true),
+			pr(4, toggle, "Close", true),
 		}
 	case m.ReferenceActive():
 		o.Kind = OwnerTab
