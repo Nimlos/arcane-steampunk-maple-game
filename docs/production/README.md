@@ -2,10 +2,9 @@
 
 ## Design a new area
 
-Compare [three possible journeys](world-map/compare.html) and read the
-[world design investigation](world-map/research.md). Use a proposal letter
-and place ID to explore one location. The [first sketch](world-map/brief.md)
-is a separate draft. The owner has yet to select a world shape.
+Start with the [new continent drawing](world-map/continent.html) and
+[terrain brief](world-map/continent.md). The earlier [route studies](world-map/README.md#earlier-route-studies)
+explore possible journeys. Their markers and place counts remain open.
 
 Start every town, hunting ground, interior or other playable location with
 `$creative-director`. Save the concept in `docs/production/<slug>/brief.md`.

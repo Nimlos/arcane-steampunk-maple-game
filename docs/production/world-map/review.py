@@ -1,13 +1,26 @@
-"""Render the studio comparison as a standalone page with its research appendix."""
+"""Make a self-contained review of the continent drawing or route comparison."""
+import argparse
+import base64
 from pathlib import Path
 import re
 import sys
 
-from markdown_it import MarkdownIt
+folder = Path(__file__).parent
+
+
+def continent():
+    template = (folder / "continent.html").read_text()
+    image = folder / "continent-01.png"
+    source = f'src="{image.name}"'
+    if template.count(source) != 1:
+        raise ValueError(f"Expected one reference to {image.name}")
+    data = base64.b64encode(image.read_bytes()).decode("ascii")
+    return template.replace(source, f'src="data:image/png;base64,{data}"')
 
 
 def review():
-    folder = Path(__file__).parent
+    from markdown_it import MarkdownIt
+
     template = (folder / "compare.html").read_text()
     report = (folder / "research.md").read_text()
     # Local references are useful in Git. The review site serves only the export.
@@ -24,4 +37,7 @@ def review():
 
 
 if __name__ == "__main__":
-    sys.stdout.write(review())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--continent", action="store_true", help="export the terrain drawing")
+    args = parser.parse_args()
+    sys.stdout.write(continent() if args.continent else review())

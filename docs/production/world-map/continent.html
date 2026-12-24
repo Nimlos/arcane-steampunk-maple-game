@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New continent · Terrain study 01</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#ffda98;--dim:#b3cdca;--edge:#37525a}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#071923;color:#fff4db;font:15px/1.35 system-ui,sans-serif}
+header,footer,.tools,.zoom{display:flex;align-items:center;gap:8px}
+header,footer{background:#0b232c;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+header{border-bottom:1px solid var(--edge);padding-top:max(10px,env(safe-area-inset-top))}
+footer{border-top:1px solid var(--edge);padding-bottom:max(10px,env(safe-area-inset-bottom));justify-content:center;gap:24px}
+h1{font:normal clamp(22px,2.4vw,31px)/1.15 Georgia,serif;margin:0}
+small{display:block;color:var(--gold);font:700 11px/1.5 system-ui,sans-serif;letter-spacing:1.75px;text-transform:uppercase}
+a,button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:42px;border:1px solid #49636a;border-radius:6px;color:#ffedc9;background:#12333d;font:600 14px system-ui,sans-serif;text-decoration:none;padding:6px 13px;cursor:pointer;touch-action:manipulation}
+button:hover,a:hover{border-color:var(--gold)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#view{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;outline-offset:-3px;background:radial-gradient(ellipse,#0d3743,#06141e)}
+#view.zoomed{cursor:grab}
+#view.zoomed:active{cursor:grabbing}
+#view img{position:absolute;top:0;left:0;transform-origin:top left;pointer-events:none;box-shadow:0 0 0 1px #b58b51,0 6px 42px #0007}
+#view:fullscreen{width:100%;height:100%}
+#view:fullscreen #leave{display:block;position:absolute;bottom:15px;right:15px}
+#leave{display:none}
+#minus,#plus{font-size:21px;padding:2px}
+output{width:51px;text-align:center;font-variant-numeric:tabular-nums}
+#hint{color:var(--dim);font-size:14px}
+#manual{position:absolute;top:70px;right:10px;background:#102e38;padding:12px;border:1px solid var(--gold);border-radius:8px;max-width:94vw;z-index:1}
+input{display:block;font:inherit;width:min(400px,80vw);padding:10px}
+@media(max-width:700px){header{flex-wrap:wrap;padding:9px 10px}.tools{gap:6px}a,button{font-size:13px;padding:6px 9px}#hint{display:none}footer{padding-top:8px;gap:10px}small{font-size:9px}#manual{top:105px}}
+@media(max-width:490px){header{justify-content:center}h1{text-align:center}.tools{width:100%;justify-content:center}}
+@media(max-height:500px){small,#hint{display:none}header,footer{padding:4px 10px}h1{font-size:19px}}
+@media(max-height:500px) and (min-width:650px){
+ header{padding-right:308px}header h1{display:none}
+ footer{position:absolute;top:0;right:0;border:none}
+ .zoom,.tools{gap:5px}
+}
+@media(max-height:500px) and (min-width:790px){header h1{display:block}}
+</style>
+<header>
+<div><small>Arcane Steampunk &nbsp; / &nbsp; Terrain study 01</small><h1>New continent</h1></div>
+<div class="tools">
+<button id="share">Copy view</button>
+<a id="save" download="new-continent-01.png">Save PNG</a>
+<button id="expand">Full screen</button>
+</div>
+</header>
+<div id="manual" hidden>
+<label>Copy this view link<input id="address" readonly></label>
+<button id="done">Done</button>
+</div>
+<main id="view" tabindex="0" aria-label="Continent drawing. Plus and minus zoom, arrows pan, zero fits the drawing.">
+<img id="map" src="continent-01.png" draggable="false" alt="A western gulf fringed by long wooded islands opens into branching wetlands. Waterfalls step down green central terraces. Snowy ridges cross the north, ochre canyons surround an eastern lake and forest gives way to a dark volcanic peninsula in the southeast.">
+<button id="leave">Exit full screen</button>
+</main>
+<footer>
+<div class="zoom">
+<button id="minus" aria-label="Zoom out">−</button>
+<output id="scale" aria-label="Zoom relative to fit"></output>
+<button id="plus" aria-label="Zoom in">+</button>
+<button id="fit" title="Show the whole continent">Fit</button>
+<button id="fill" title="Fill the available space">Fill</button>
+</div>
+<span id="hint">Scroll or pinch to zoom · Drag to explore · Double-click to look closer</span>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const view=$("view"), map=$("map"), points=new Map();
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+let zoom=1, cx=.5, cy=.5, width=0, height=0;
+$("save").href=map.src;
+
+// Keep the focal point in fractions of the original painting at every size.
+function draw(){
+ if(!map.naturalWidth)return;
+ const {width:w,height:h}=view.getBoundingClientRect();
+ const fit=Math.min(w/map.naturalWidth,h/map.naturalHeight);
+ width=map.naturalWidth*fit*zoom;
+ height=map.naturalHeight*fit*zoom;
+ const rx=Math.min(.5,w/(2*width)),ry=Math.min(.5,h/(2*height));
+ cx=clamp(cx,rx,1-rx);cy=clamp(cy,ry,1-ry);
+ map.style.transform="translate("+(w/2-cx*width)+"px,"+(h/2-cy*height)+"px) scale("+(fit*zoom)+")";
+ $("scale").textContent=Number(zoom.toFixed(2))+"×";
+ $("minus").disabled=zoom<=1;
+ $("plus").disabled=zoom>=8;
+ view.classList.toggle("zoomed",zoom>1);
+}
+function change(factor,from=[0,0],to=from){
+ if(!width||!height)return;
+ const old=zoom;
+ zoom=clamp(zoom*factor,1,8);
+ cx+=(from[0]-to[0]*old/zoom)/width;
+ cy+=(from[1]-to[1]*old/zoom)/height;
+ draw();
+}
+function reset(){zoom=1;cx=cy=.5;draw()}
+function loadView(){
+ const [z,x,y]=location.hash.slice(1).split(",").map(Number);
+ if(![z,x,y].every(Number.isFinite))return reset();
+ zoom=clamp(z,1,8);cx=x;cy=y;draw();
+}
+function point(e){
+ const r=view.getBoundingClientRect();
+ return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+}
+function gesture(){
+ const [a,b=a]=points.values();
+ return [[(a[0]+b[0])/2,(a[1]+b[1])/2],Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+view.onpointerdown=e=>{
+ if(e.target!==view||e.button!==0||points.size>=2)return;
+ view.setPointerCapture(e.pointerId);
+ points.set(e.pointerId,point(e));
+};
+view.onpointermove=e=>{
+ if(!points.has(e.pointerId))return;
+ const [before,distance]=gesture();
+ points.set(e.pointerId,point(e));
+ const [after,newDistance]=gesture();
+ change(newDistance/distance,before,after);
+};
+view.onlostpointercapture=view.onpointercancel=view.onpointerup=e=>points.delete(e.pointerId);
+view.addEventListener("wheel",e=>{
+ e.preventDefault();
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1);
+ change(Math.exp(-clamp(pixels,-300,300)*.003),point(e));
+},{passive:false});
+view.ondblclick=e=>{if(e.target===view)zoom>=4?reset():change(2,point(e))};
+$("plus").onclick=()=>change(1.5);
+$("minus").onclick=()=>change(1/1.5);
+$("fit").onclick=reset;
+$("fill").onclick=()=>{
+ const box=view.getBoundingClientRect();
+ change(Math.max(box.width/width,box.height/height));
+};
+$("expand").hidden=!document.fullscreenEnabled;
+$("expand").onclick=async()=>{
+ try{await view.requestFullscreen();view.focus()}catch{$("expand").hidden=true}
+};
+$("leave").onclick=()=>document.exitFullscreen();
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==="INPUT")return;
+ const arrow={ArrowRight:[72,0],ArrowLeft:[-72,0],ArrowUp:[0,-72],ArrowDown:[0,72]}[e.key];
+ if(arrow)change(1,arrow,[0,0]);
+ else if(["+","="].includes(e.key))change(1.5);
+ else if(e.key==="-")change(1/1.5);
+ else if(e.key==="0")reset();
+ else return;
+ e.preventDefault();
+});
+$("share").onclick=async()=>{
+ const url=new URL(location.href);
+ url.hash=[zoom,cx,cy].map(v=>Number(v.toFixed(5))).join(",");
+ const field=$("address");
+ try{await navigator.clipboard.writeText(url.href)}
+ catch{
+  $("manual").hidden=false;
+  field.value=url.href;
+  field.select();
+  if(!document.execCommand?.("copy"))return;
+  $("manual").hidden=true;
+ }
+ $("share").textContent="Copied";
+ setTimeout(()=>$("share").textContent="Copy view",1800);
+};
+$("done").onclick=()=>{$("manual").hidden=true;$("share").focus()};
+window.addEventListener("hashchange",loadView);
+new ResizeObserver(draw).observe(view);
+if(map.complete)loadView();else map.onload=loadView;
+</script>
+</html>
