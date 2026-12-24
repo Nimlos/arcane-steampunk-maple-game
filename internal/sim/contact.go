@@ -49,7 +49,7 @@ func (w *World) contact() {
 	w.Hits++
 	w.HitBy = i
 	p.Protected = w.Body.Protection
-	p.HP -= m.Body.ContactDamage
+	p.HP -= w.Touch(m.Body.ContactDamage)
 	if p.HP <= 0 {
 		w.defeat()
 		return
@@ -78,6 +78,6 @@ func shoveDir(x int, m *Monster) int {
 // and the monsters stay as they are.
 func (w *World) defeat() {
 	w.Defeats++
-	w.Player.HP = w.Body.MaxHP
+	w.Player.HP = w.MaxHP()
 	w.spawn()
 }

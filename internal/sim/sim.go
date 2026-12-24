@@ -169,6 +169,9 @@ type World struct {
 	// Progress is the player's XP, level, and unspent points. Only defeats by
 	// the player's attacks change it, and the player's respawns keep it.
 	Progress Progress
+	// Build is the committed attributes and the worn gear this world fights
+	// with. A fresh world starts with the zero Build.
+	Build Build
 	// Progression is how the player levels up, from the tuning data.
 	Progression ProgressBody
 	// Earned is the XP the last Step added to Progress, after the cap at the
@@ -258,7 +261,8 @@ func (w *World) Arrive(from *World, x, y int, held Command) {
 	from.stopPursuit()
 	w.Player = from.Player
 	w.place(x*Unit, y*Unit)
-	w.Progress = from.Progress
+	w.Progress, w.Build = from.Progress, from.Build
+	w.clampHP()
 	w.RestartHeld, w.restartLatched = from.RestartHeld, from.restartLatched
 	w.prev, w.attackHeld = held, held.Attack
 	w.Choice = Choice{}
@@ -268,7 +272,7 @@ func (w *World) Arrive(from *World, x, y int, held Command) {
 
 // HP returns the player's current and maximum health in hit points.
 func (w *World) HP() (current, maximum int) {
-	return w.Player.HP, w.Body.MaxHP
+	return w.Player.HP, w.MaxHP()
 }
 
 // MP returns the player's current and maximum mana.
