@@ -133,6 +133,8 @@ type Menu struct {
 	// for Ring 1 and 1 for Ring 2.
 	Bag     *inventory.Bag
 	Compare int
+	// kit is the expedition's journal counts and letter.
+	kit Kit
 	// Skills is the Skills tab's jobs, ranks and bindings, and jobScroll
 	// the first visible job in the job history.
 	Skills    *skills.State
@@ -394,6 +396,9 @@ func ScrollFor(selected, scroll, n, rows int) int {
 // openModal opens the selected entry's dialog, remembering the row it came
 // from.
 func (m *Menu) openModal() {
+	if m.openRings() {
+		return
+	}
 	it := m.Selected()
 	if it == nil {
 		return
@@ -453,6 +458,9 @@ func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 			m.toggleFavourite()
 		default:
 			if isEquipOption(d.Options[d.Selected]) && !m.equipSelected(d.Options[d.Selected]) {
+				return
+			}
+			if isRemoveOption(d.Options[d.Selected]) && !m.removeSelected(d.Options[d.Selected]) {
 				return
 			}
 		}

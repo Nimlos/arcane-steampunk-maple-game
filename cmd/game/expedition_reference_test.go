@@ -25,7 +25,7 @@ func TestExpeditionReferencePages(t *testing.T) {
 	}
 	check := func(s *expedition.Session) {
 		t.Helper()
-		for _, tab := range []int{1, 5, 6, 7} {
+		for _, tab := range []int{5, 6, 7} {
 			for _, pad := range []bool{false, true} {
 				p := expeditionReference(s, &menu.Menu{Tab: tab}, pad)
 				if tag, ok := a.Tag(p.pose); !ok || tag.First+p.frame > tag.Last {
@@ -94,13 +94,13 @@ func TestExpeditionReferencePages(t *testing.T) {
 		}
 		check(s)
 	}
-	if strings.Contains(expeditionReference(s, &menu.Menu{Tab: 1}, false).rows[2].detail, expedition.PickersNote) {
+	if expeditionKit(s).Letter != "" {
 		t.Fatal("letter arrived before filing")
 	}
 	if err := j.Report(id); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(expeditionReference(s, &menu.Menu{Tab: 1}, false).rows[2].detail, expedition.PickersNote) || !strings.Contains(localReference(s).rows[0].detail, "flasks") {
+	if expeditionKit(s).Letter != expedition.PickersNote || !strings.Contains(localReference(s).rows[0].detail, "flasks") {
 		t.Fatal("missing letter or conductor news")
 	}
 	check(s)

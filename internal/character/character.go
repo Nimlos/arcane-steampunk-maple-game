@@ -131,6 +131,17 @@ func New() *Sheet {
 	return s
 }
 
+// Live returns the expedition's starting loadout: the blue cape and the
+// travelling boots, bare hands and both ring slots empty. Its attributes are
+// the sample's. The expedition fights unarmed.
+func Live() *Sheet {
+	s := &Sheet{Base: Values{12, 10, 8, 14, 6}, Total: SamplePoints, Points: SamplePoints, Preset: Custom}
+	s.Draft = s.Base
+	s.Worn[Cape] = Item{Name: "Blue cape"}
+	s.Worn[Boots] = Item{Name: "Travelling boots"}
+	return s
+}
+
 // SetPreset equips preset i, wrapping.
 func (s *Sheet) SetPreset(i int) {
 	s.Preset = (i%len(Presets) + len(Presets)) % len(Presets)
