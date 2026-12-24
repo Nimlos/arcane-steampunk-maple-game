@@ -94,10 +94,10 @@ the whole region. A small study could start here.
 Keep the reference scale. An N02 brief includes the approved shores of the
 [Caelbridge and Glasswater expedition](../caelbridge-expedition/README.md).
 Select **See Caelbridge & Glasswater** in N02 for a brief about the inlet
-itself. Check the [eight-city layout](city-sites.html#eight) before
-studying a settlement. The [city brief](city-sites.md) records the owner's
-preference. Only Caelbridge has a fixed site. Leave room for smaller
-towns, wild areas and inland societies.
+itself. Check the [settlement map](town-sites.html#all) before studying
+a local site. It shows the [eight-city layout](city-sites.md) and
+[sixteen proposed towns](town-sites.md). Only Caelbridge has a fixed site.
+Leave room for wild areas and inland societies.
 Further names, inhabitants, routes, connections, bosses, hunting grounds,
 levels and distances remain open.
 Touching regions tell us where conditions change. They promise no passage.

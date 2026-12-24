@@ -1,5 +1,30 @@
 # World atlas studies
 
+## Towns and cities
+
+[Open all 24 sites](town-sites.html#all), [only towns](town-sites.html#towns)
+or [only cities](town-sites.html#cities). The [placement brief](town-sites.md)
+explains the sixteen numbered proposals and what to leave wild. Select a
+number or crest, then **Zoom to site** to inspect the ground under it.
+**Terrain only** hides all markers. **Copy link** shares a view.
+**Copy agent brief** prepares one site for a later design session.
+
+Export the page with Python 3.10 or later from this folder. Run the check
+with the project's Python environment and Chromium.
+
+```sh
+python3 review.py --towns > /tmp/continent-town-sites.html
+python3 check_town_sites.py /tmp/continent-town-sites.html
+```
+
+The check also runs without an argument on the local page. It checks all
+24 points against the region guide, marker spacing, click targets and
+brief references. Inspect each site on the painting as well, since the
+regional shapes include water. Test the switches, close views and shared
+links on desktop and phone. For the [private site](../art-previews.md),
+capture the `#all` view at 1440 × 930 as the PNG cover. Publish under
+`continent-town-sites` with `--tab all`. Keep the city comparison intact.
+
 ## Major city sites
 
 Start with the [eight-city layout](city-sites.html#eight) preferred by the

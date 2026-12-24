@@ -58,12 +58,18 @@ def review():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--towns", action="store_true", help="explore towns and cities together")
     mode.add_argument("--cities", action="store_true", help="compare major city placements")
     mode.add_argument("--sites", action="store_true", help="compare Caelbridge sites")
     mode.add_argument("--regions", action="store_true", help="export the regional field guide")
     mode.add_argument("--continent", action="store_true", help="export the terrain drawing")
     args = parser.parse_args()
-    if args.cities:
+    if args.towns:
+        sys.stdout.write(illustrated(
+            "town-sites.html",
+            ("regions.js", "caelbridge-sites.js", "city-sites.js", "town-sites.js"),
+        ))
+    elif args.cities:
         sys.stdout.write(illustrated(
             "city-sites.html",
             ("regions.js", "caelbridge-sites.js", "city-sites.js"),

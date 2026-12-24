@@ -7,9 +7,9 @@ Start with the [new continent drawing](world-map/continent.html) and
 and its [brief](world-map/regions.md) to choose a landscape and a small part
 of it for a future location. In N02, preserve the
 [approved shores of Caelbridge and Glasswater](world-map/caelbridge-sites.md).
-Use the [eight-city layout](world-map/city-sites.html#eight) for planning.
-Select a pin to copy a brief. The [site notes](world-map/city-sites.md)
-separate the owner's preferred scale from the seven proposed sites.
+See the [settlement map](world-map/town-sites.html#all) for the
+[eight-city layout](world-map/city-sites.md) and [sixteen proposed towns](world-map/town-sites.md).
+Select a pin to copy a brief for one place. Only Caelbridge has a fixed site.
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 

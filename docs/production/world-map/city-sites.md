@@ -114,10 +114,11 @@ the full group that averages 2.67 neighbours. A remote stop can have one
 way in while a busy crossroads has four. An extra branch to a hunt can
 still exist beside any of these links.
 
-For a larger world, try [eight cities and sixteen smaller towns](city-sites.html#eight-t24-routes).
-That keeps the earlier average of two towns per city and gives 32 land
-routes at the same density. Try placing the extra six towns where a long
-trip needs a refuge. Leave wilderness between them. Both estimates can change.
+The owner asked to try [sixteen smaller towns around the eight cities](town-sites.html#all).
+The [town study](town-sites.md) is open for review. This larger option
+keeps the earlier average of two towns per city and gives
+[32 land routes at the same density](city-sites.html#eight-t24-routes).
+Both estimates can change.
 
 | Cities and towns | Land links at the same density | Minimum to connect all by land | Additional links for loops |
 | ---: | ---: | ---: | ---: |
