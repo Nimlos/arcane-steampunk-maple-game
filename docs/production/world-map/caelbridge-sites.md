@@ -1,18 +1,21 @@
-# Where should Caelbridge and Glasswater sit?
+# Caelbridge and Glasswater at the sheltered inlet
 
-**Placement study · 24 December 2026 · Open for owner review.**
-[Compare the three shores](caelbridge-sites.html#compare) or
-[see the sites in the delta](caelbridge-sites.html#B). The choice is one
-pair of facing shores for the existing opening expedition. All three are
-in the sheltered reed delta, N02, inside the [western islands](regions.md).
-The [continent scale](continent.md) and the [15-region layout](regions.md#review-record)
-are approved. This study leaves them intact.
+**The owner chose B, the sheltered inlet, on 24 December 2026.**
+[Open the two shores in the field guide](regions.html#inlet). Place Caelbridge
+on the wooded northwest headland at (396, 470) and Glasswater Landing on
+the southeast reed bank at (411, 485). Both sit in the reed delta (N02),
+sheltered by the [western islands](regions.md#the-western-gulf).
 
-## Recommendation
+Use these points to locate the opening expedition at the
+[approved continent scale](continent.md). Leave the exact waterline, city
+districts, distances and new routes open. The [15 regions](regions.md#review-record)
+and the existing expedition keep their approved scope.
 
-**B, the sheltered inlet.** Standing on the train, look past a koi under
-the bridge and see the reed beds you will visit. At the landing, turn the
-view around. A friend can point to the tower and show you where you started.
+## Why this inlet
+
+From the train, look past a koi under the bridge and see the reed beds you
+will visit. At the landing, turn around. A friend can point to the tower
+and show you where you started.
 A short walk behind the first willow can then take the city out of sight.
 
 The wooded rise has space for districts at different heights. The inlet
@@ -21,9 +24,15 @@ The inner shore can stay quiet even as the city grows. The important
 constraint is to keep the opposite waterfront wild. Filling it with
 warehouses would put the landing back inside the city.
 
-Choose A if the first impression should be the height of the bridge and
-the scale of its engineering. Choose C if the first impression should be
-how many different directions an explorer might take after arriving.
+## Review record
+
+The owner selected **B** in `caelbridge-sites.1` (full comparison, no tab),
+exported from `b5ab700`. The [original comparison](caelbridge-sites.html#compare)
+preserves A and C as alternatives considered for the same city and pier.
+Neither reserves a place on the map. Only the broad placement was approved.
+The paintings illustrate possible views.
+
+Standalone review SHA-256 `9515a8a979f0da14b425f6502e3cb6a619a55e81304bbd7a76e5696dd013b2a5`
 
 ## What changes between sites
 
@@ -75,7 +84,7 @@ quay. Keep boarding and movement cues clear in both directions. Revisit
 these ideas with the Audio Director in the shared area brief if the journey
 changes.
 
-## Review and handoff
+## Using the comparison
 
 Switch between **Delta** and **Banks**. **Continent** locates the selected
 pair on the whole painting. Open any panorama to compare the same view from
@@ -90,11 +99,13 @@ bridge and point home? On the return trip, check that they can recognise
 the safe landing before they reach it. At B also check where the first
 willow hides the last roof. That is the moment the wetland can feel wild.
 
-**Copy brief** starts a design conversation about one option. It preserves
-the status of the choice. Choosing a shore would settle the broad site
-only. Leave detailed geography, production and further place assignments
-for separate decisions. The original options in the earlier route study
-use unrelated letters.
+## Handoff
+
+Use **Copy agent brief** in the [field guide](regions.html#inlet) to explore
+the view home. It carries the approved shores and references into the next
+design session. The original comparison's **Copy brief** still describes
+an open choice. This record supersedes that wording. The letters in the
+earlier route study refer to a different decision.
 
 ## Artwork record
 

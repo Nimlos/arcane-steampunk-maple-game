@@ -8,9 +8,9 @@ import sys
 folder = Path(__file__).parent
 
 
-def illustrated(page, script=None, images=()):
+def illustrated(page, scripts=(), images=()):
     template = (folder / page).read_text()
-    if script:
+    for script in scripts:
         tag = f'<script src="{script}"></script>'
         source = (folder / script).read_text()
         if template.count(tag) != 1 or "</script" in source.lower():
@@ -28,7 +28,7 @@ def illustrated(page, script=None, images=()):
 def sites():
     return illustrated(
         "caelbridge-sites.html",
-        "caelbridge-sites.js",
+        ("caelbridge-sites.js",),
         (
             "caelbridge-shores-01.png",
             "../../art/targets/caelbridge-panorama-v1.png",
@@ -65,7 +65,11 @@ if __name__ == "__main__":
     if args.sites:
         sys.stdout.write(sites())
     elif args.regions:
-        sys.stdout.write(illustrated("regions.html", "regions.js"))
+        sys.stdout.write(illustrated(
+            "regions.html",
+            ("regions.js", "caelbridge-sites.js"),
+            ("caelbridge-shores-01.png",),
+        ))
     elif args.continent:
         sys.stdout.write(illustrated("continent.html"))
     else:

@@ -2,16 +2,17 @@
 
 ## Caelbridge and Glasswater
 
-[See three possible sites](caelbridge-sites.html) in the western wetlands
-or open the [side-by-side comparison](caelbridge-sites.html#compare).
-The [placement brief](caelbridge-sites.md) recommends B. The owner has
-yet to choose a site. Keep this study separate from the approved regions.
+The owner chose [B, the sheltered inlet](caelbridge-sites.md#review-record),
+on 24 December 2026. [Open the inlet](regions.html#inlet) to see Caelbridge
+and Glasswater Landing in N02. Select the painting to enlarge the view from
+the pier. **Show continent** locates the inlet on the whole map.
+**Centre inlet** returns to the two shores. **Copy agent brief** starts
+a study of the view home with the approved placement in hand.
 
-Use **Banks** to inspect the two shores, **Continent** to see where they
-sit, and **Art references** to compare the established views. Select a
-painting to enlarge it. Use the arrows to switch paintings. **Copy link**
-shares the selected site and map scale. **Copy brief** prepares a prompt
-for one possible site.
+The [original comparison](caelbridge-sites.html#compare) preserves three
+possible sites for the same pair of shores. Use **Banks** to inspect them
+and **Art references** for the established views. Its prompt predates the
+decision. Use the field guide for new work.
 
 Export the standalone page from this folder using standard Python 3.
 
@@ -19,10 +20,8 @@ Export the standalone page from this folder using standard Python 3.
 python3 review.py --sites > /tmp/caelbridge-sites.html
 ```
 
-Check the six markers against the coordinates in the brief, the three
-paintings, the full map and both art references. Use the initial view at
-1440 × 930 as the PNG cover. Publish under `caelbridge-sites` on the
-[private site](../art-previews.md). Keep the field guide intact.
+The output should match the [reviewed file](caelbridge-sites.md#review-record).
+Keep `caelbridge-sites.1` intact on the [private site](../art-previews.md).
 
 ## Natural regions
 
@@ -32,7 +31,8 @@ approved the [15-region layout](regions.md#review-record) on 24 December
 Choose a landscape on the painting or in the index. Use **Zoom to region**
 for a closer look, **Fit** for the whole map and **Terrain only** to hide
 the overlay. **Copy link** shares a region and **Copy agent brief** prepares
-a prompt for the next design session. Escape returns to the list.
+a prompt for the next design session. Escape returns from the inlet to
+the delta and from a region to the list.
 
 To export a standalone page for the [private site](../art-previews.md),
 run this in the current folder using standard Python 3.
@@ -41,19 +41,21 @@ run this in the current folder using standard Python 3.
 python3 review.py --regions > /tmp/continent-regions.html
 ```
 
-Open the export at 1440 × 930 and capture the overview as the PNG cover.
-Check the phone layout, the edges and labels, selection from the map and
-list, a shared link, and the text of a copied brief. Publish the working
-reference under `continent-field-guide` in the library. Keep the approved
-`continent-regions.1` review and the terrain review intact. To reproduce
-the original regional review, run the exporter at commit `dc258d9`.
+Open the export at 1440 × 930 with `#inlet` and capture the PNG cover.
+Check both shore positions against the placement record, the middle painting,
+the phone layout, the region edges and labels, selection from the map and
+list, a shared link and the text of a copied brief. Publish the working
+reference under `continent-field-guide` with `--tab inlet` in the library.
+Keep the approved `continent-regions.1` review and terrain review intact.
+To reproduce the original regional review, run the exporter at commit
+`dc258d9`.
 
 ## Continent scale
 
 Open the [continent drawing](continent.html) or the [original PNG](continent-01.png).
 The owner accepted the [scale of terrain study 01](continent.md) on
 24 December 2026. Use it as the reference for regional sketches. Keep
-routes, new names and settlement locations open.
+new routes, names and additional settlement locations open.
 
 Use the mouse wheel, pinch or + and − to zoom. Drag or use arrow keys to
 pan. Use **Fill** to cover the screen or press 0 to see the whole

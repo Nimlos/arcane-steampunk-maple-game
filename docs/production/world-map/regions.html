@@ -57,6 +57,12 @@ main.terrain{grid-template-columns:1fr}
 #labels .active rect{fill:#ffde9a;stroke:#122e35;stroke-width:1.5}
 #labels .active text{fill:#0a2b33}
 #labels .quiet{opacity:.62}
+#places g{filter:drop-shadow(0 1px 2px #001c29cc);color:#ffdc91}
+#places .pier{color:#8cebd7}
+#places rect,#places circle{fill:currentColor;stroke:var(--deep);stroke-width:2}
+#places path{stroke:currentColor;stroke-width:2}
+#places .plaque{fill:var(--sea);stroke:currentColor;stroke-width:1}
+#places text{font:700 14px system-ui,sans-serif;fill:currentColor;text-anchor:middle}
 footer{justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid #67818455;min-height:60px}
 .zoom{gap:6px;flex-shrink:0}
 .zoom button{min-width:40px;padding:6px}
@@ -77,6 +83,9 @@ footer{justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px s
 #index{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 #index h2{font-size:27px}
 #index p{font-size:14px;margin-top:6px;color:#40585a}
+#panel .inlet-link{display:block;color:#734421;font-size:14px;font-weight:650;padding-block:6px}
+.inlet-link:hover{text-decoration:underline}
+#visit{margin-top:8px}
 .group h3{display:flex;gap:12px;align-items:center;margin-bottom:4px}
 .group h3:after{content:"";flex:1;background:var(--tan);height:1px}
 .row{width:100%;gap:13px;padding:4px 6px;min-height:clamp(32px,3.8vh,44px);border-radius:4px}
@@ -101,6 +110,15 @@ footer{justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px s
 .boundary .code{margin-right:9px}
 .boundary p{color:#40585a;font-size:14px}
 #prompt{border-left:2px solid #bd8a46;padding-left:13px;margin:21px 0}
+.panorama{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:2/1;padding:0}
+.panorama img{position:absolute;width:101.6%;height:304.8%;left:-.8%;top:calc(-.8% - var(--row)*101.6%)}
+#painting{margin-top:16px;cursor:zoom-in;border:0;box-shadow:0 0 0 1px #9c967d}
+#painting span{position:absolute;bottom:7px;right:7px;background:var(--sea);color:var(--pale);font-size:12px;padding:4px 8px;border-radius:4px}
+#inletNotes h3:before{content:"";display:inline-block;width:10px;height:10px;border:1px solid var(--ink);background:#ffdc91;margin-right:8px;vertical-align:-1px}
+#inletNotes .pier:before{background:#8cebd7;border-radius:50%}
+#artView{width:min(96vw,160dvh,1060px);padding:0}
+#artView .nav{margin:0;padding:10px 14px;border:0}
+#artView p{font:19px/1.2 Georgia,serif}
 #message{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep);color:var(--pale);padding:10px 16px;border:1px solid var(--gold);border-radius:5px;pointer-events:none;text-align:center}
 #message:empty{display:none}
 dialog{background:var(--paper);color:var(--ink);border:1px solid var(--tan);border-radius:7px;width:min(95vw,510px)}
@@ -110,6 +128,10 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
  header{padding-block:9px}#panel{padding-block:14px}#index{gap:7px}
  .row{min-height:28px;padding:2px 6px}.name{font-size:17px}
  .group h3{margin:0}footer{min-height:54px;padding-block:6px}
+ #profile.inlet .nav{margin-bottom:10px;padding-bottom:6px}
+ #profile.inlet h2{margin-bottom:7px}
+ #profile.inlet :is(#painting,.actions,.note){margin-top:11px}
+ #inletNotes p{font-size:14px}
 }
 @media(max-width:900px) and (min-height:521px),(max-width:660px){
  body{height:auto;min-height:100dvh;display:block}
@@ -124,7 +146,7 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
  .switch button{padding-inline:10px;font-size:13px}
  footer{min-height:50px;padding:5px 13px;gap:6px}
  #hint{font-size:13px}
- .row,.boundary,.nav a{scroll-margin-top:calc(min(66.67vw,44dvh) + 60px)}
+ #panel :is(a,button){scroll-margin-top:calc(min(66.67vw,44dvh) + 60px)}
 }
 @media(max-width:540px){
  header{gap:4px;padding-inline:10px}
@@ -173,6 +195,7 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
      <path id="focusLine"></path>
      <g id="areas"></g>
      <g id="labels"></g>
+     <g id="places"></g>
     </svg>
    </div>
   </div>
@@ -189,24 +212,42 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
  <aside id="panel" aria-label="Region notes">
   <section id="index">
    <div><h2 tabindex="-1" id="indexTitle">Field guide</h2>
-   <p>Select a landscape on the map or below. Each line marks a change in terrain.</p></div>
+   <p>Choose a region or visit the inlet.</p>
+   <a class="inlet-link" href="#inlet">Caelbridge &amp; Glasswater →</a></div>
   </section>
   <section id="profile" hidden>
    <nav class="nav"><a href="#all" id="back">← All regions</a><button id="link">Copy link</button></nav>
    <small id="group"></small>
    <h2 tabindex="-1" id="title"></h2>
    <p class="signature" id="signature"></p>
+   <a id="visit" class="inlet-link" href="#inlet" hidden>See Caelbridge &amp; Glasswater →</a>
+   <button id="painting" class="panorama" hidden aria-label="Enlarge the view from Glasswater Landing" aria-haspopup="dialog">
+    <img id="shore" src="caelbridge-shores-01.png" alt="">
+    <span>Enlarge ↗</span>
+   </button>
    <div class="actions">
     <button id="focus" class="primary">Zoom to region</button>
     <button id="brief" title="Copy a starting prompt for a future design session">Copy agent brief</button>
    </div>
    <p id="frameNote"></p>
-   <div class="note"><h3>Geography</h3><p id="land"></p></div>
-   <div class="note"><h3>Climate</h3><p id="climate"></p></div>
-   <div class="note"><h3>Ecology</h3><p id="life"></p></div>
-   <div class="note"><h3>Sound</h3><p id="sound"></p></div>
-   <div class="note" id="prompt"><h3>Design question</h3><p id="question"></p></div>
-   <div id="adjacent"><h3>Where landscapes meet</h3><div id="edges"></div></div>
+   <section id="inletNotes" hidden>
+    <div class="note">
+     <h3>Caelbridge</h3>
+     <p>The city climbs the wooded northwest headland. The train crosses the Grand Aetherbridge above a passing koi. Both ends of the bridge are in the city.</p>
+    </div>
+    <div class="note">
+     <h3 class="pier">Glasswater Landing</h3>
+     <p>A short koi ferry ride ends at a safe pier on the southeast reed bank. Look back at the clock tower, then walk into the reeds.</p>
+    </div>
+   </section>
+   <div id="landscape">
+    <div class="note"><h3>Geography</h3><p id="land"></p></div>
+    <div class="note"><h3>Climate</h3><p id="climate"></p></div>
+    <div class="note"><h3>Ecology</h3><p id="life"></p></div>
+    <div class="note"><h3>Sound</h3><p id="sound"></p></div>
+    <div class="note" id="prompt"><h3>Design question</h3><p id="question"></p></div>
+    <div id="adjacent"><h3>Where landscapes meet</h3><div id="edges"></div></div>
+   </div>
   </section>
  </aside>
 </main>
@@ -215,15 +256,24 @@ textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0
  <label>Copy the selected text<textarea id="clip" readonly></textarea></label>
  <button id="done">Done</button>
 </dialog>
+<dialog id="artView" aria-labelledby="outlook">
+ <div class="panorama" id="largeShore"></div>
+ <div class="nav"><p id="outlook">Looking northwest from Glasswater Landing</p>
+ <button id="closeArt">Close</button></div>
+</dialog>
 <script src="regions.js"></script>
+<script src="caelbridge-sites.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const view=$("view"), sheet=$("sheet"), panel=$("panel");
 const {regions,groups,edges}=atlas;
+const inlet=sites.B;
+const centre=inlet.city.map((v,i)=>(v+inlet.pier[i])/2);
 const shapes=new Map();
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
-let selected="", terrain=false, zoom=1, cx=.5, cy=.5, width=0, height=0;
+let selected="", inletMode=false, frameShores=false, terrain=false;
+let zoom=1, cx=.5, cy=.5, width=0, height=0;
 function svg(parent,tag,attributes){
  const element=document.createElementNS("http://www.w3.org/2000/svg",tag);
  for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
@@ -269,6 +319,30 @@ function outline(id){
 function neighbours(id){
  return edges.filter(([a,b])=>b&&(a===id||b===id))
   .map(([a,b,,note])=>[a===id?b:a,note]);
+}
+// Draw a single locator at continent scale, then separate the two shores
+// once there is room for their symbols. No line crosses the water.
+function marker(kind,caption,w,dy){
+ const g=svg($("places"),"g",{class:kind});
+ svg(g,"path",{d:"M0 0V"+dy});
+ if(kind==="city")svg(g,"rect",{x:-7,y:-7,width:14,height:14});
+ else svg(g,"circle",{r:7});
+ svg(g,"rect",{x:-w/2,y:dy-15,width:w,height:30,rx:4,class:"plaque"});
+ svg(g,"text",{y:dy+5}).textContent=caption;
+ return g;
+}
+const cityMark=marker("city","Caelbridge",102,-48);
+const pierMark=marker("pier","Glasswater Landing",162,48);
+const inletMark=marker("inlet",inlet.title,134,-39);
+function drawPlaces(scale){
+ $("labels").style.display=inletMode?"none":"";
+ $("places").style.display=inletMode?"":"none";
+ if(!inletMode)return;
+ const separate=scale>=.95;
+ for(const [mark,[x,y],visible] of [[cityMark,inlet.city,separate],[pierMark,inlet.pier,separate],[inletMark,centre,!separate]]){
+  mark.style.display=visible?"":"none";
+  mark.setAttribute("transform","translate("+x+" "+y+") scale("+1/scale+")");
+ }
 }
 function build(){
  const borders=edges.filter(edge=>edge[1]).map(edge=>{
@@ -317,6 +391,18 @@ function highlight(id){
 }
 function showRegion(id){
  const data=regions[id];
+ $("profile").classList.toggle("inlet",inletMode);
+ $("back").href=inletMode?"#N02":"#all";
+ $("back").textContent=inletMode?"← "+data.label:"← All regions";
+ $("visit").hidden=inletMode||id!=="N02";
+ $("landscape").hidden=inletMode;
+ $("painting").hidden=$("inletNotes").hidden=!inletMode;
+ if(inletMode){
+  $("group").textContent=id+"  ·  Approved site B";
+  $("title").textContent=inlet.title;
+  $("signature").textContent=inlet.experience;
+  return;
+ }
  $("group").textContent=id+"  ·  "+shapes.get(id).group;
  $("title").textContent=data.label;
  for(const key of ["signature","land","climate","life","sound","question"]){
@@ -332,7 +418,10 @@ function showRegion(id){
  }
 }
 function openSelection(initial=false){
- const [id,...params]=location.hash.slice(1).split(",");
+ const [key,...params]=location.hash.slice(1).split(",");
+ inletMode=key==="inlet";
+ frameShores=false;
+ const id=inletMode?"N02":key;
  const [z,x,y]=params.map(Number);
  const fromPanel=panel.contains(document.activeElement);
  selected=shapes.has(id)?id:"";
@@ -340,12 +429,13 @@ function openSelection(initial=false){
  $("profile").hidden=!selected;
  if(selected)showRegion(selected);
  if(terrain)setTerrain(false);
- document.title=(selected?regions[selected].label+" · ":"")+"Natural regions · New continent";
+ document.title=(selected?$("title").textContent+" · ":"")+"Natural regions · New continent";
  highlight(selected);
  if(!selected)reset();
  else if(params.length===3&&z>=1&&z<=8&&x>=0&&x<=1&&y>=0&&y<=1){
   zoom=z;cx=x;cy=y;draw();
- }else if(zoom>1&&!params.length)focusRegion();
+ }else if(inletMode)focusInlet();
+ else if(zoom>1&&!params.length)focusRegion();
  else reset();
  if(fromPanel&&!initial)$(selected?"title":"indexTitle").focus({preventScroll:true});
  panel.scrollTop=0;
@@ -363,17 +453,35 @@ function setTerrain(value){
 }
 $("terrain").onclick=()=>setTerrain(true);
 $("regions").onclick=()=>setTerrain(false);
+document.documentElement.style.setProperty("--row",inlet.row);
+$("painting").onclick=()=>{
+ if(!$("largeShore").firstChild){
+  const image=new Image();
+  image.src=$("shore").src;
+  image.alt=inlet.alt;
+  $("largeShore").append(image);
+ }
+ $("artView").showModal();
+};
+$("closeArt").onclick=()=>$("artView").close();
 window.addEventListener("hashchange",()=>openSelection());
 
 // Keep the layer, original art and pointer in the same coordinate system.
 function draw(){
  const {width:w,height:h}=view.getBoundingClientRect();
- const scale=Math.min(w/1536,h/1024)*zoom;
+ const fitScale=Math.min(w/1536,h/1024);
+ if(frameShores){
+  zoom=clamp(2.4/fitScale,1,8);
+  cx=centre[0]/1536;
+  cy=centre[1]/1024;
+ }
+ const scale=fitScale*zoom;
  width=1536*scale; height=1024*scale;
  const rx=Math.min(.5,w/(2*width)),ry=Math.min(.5,h/(2*height));
  cx=clamp(cx,rx,1-rx);cy=clamp(cy,ry,1-ry);
  Object.assign(sheet.style,{width:width+"px",height:height+"px",
   left:(w/2-cx*width)+"px",top:(h/2-cy*height)+"px"});
+ drawPlaces(scale);
  const size=clamp(width/590,.78,1.08)/scale;
  for(const [id,{label}] of shapes){
   const [x,y]=regions[id].anchor;
@@ -383,7 +491,11 @@ function draw(){
  $("minus").disabled=zoom<=1;
  $("plus").disabled=zoom>=8;
  view.classList.toggle("zoomed",zoom>1);
- if(selected&&!terrain){
+ if(inletMode){
+  $("focus").textContent=frameShores?"Show continent":"Centre inlet";
+  $("frameNote").textContent="Exact distances and routes remain open.";
+ }else if(selected&&!terrain){
+  $("focus").textContent="Zoom to region";
   $("frameNote").textContent=localFocus(selected)
    ?"Your agent brief includes this close-up."
    :zoom>1?"Centre the map inside "+selected+" to include a close-up in the brief."
@@ -392,13 +504,14 @@ function draw(){
 }
 function change(factor,from=[0,0],to=from){
  if(!width||!height)return;
+ frameShores=false;
  const old=zoom;
  zoom=clamp(zoom*factor,1,8);
  cx+=(from[0]-to[0]*old/zoom)/width;
  cy+=(from[1]-to[1]*old/zoom)/height;
  draw();
 }
-function reset(){zoom=1;cx=cy=.5;draw()}
+function reset(){frameShores=false;zoom=1;cx=cy=.5;draw()}
 function focusRegion(){
  const bounds=shapes.get(selected).area.getBBox();
  const w=view.clientWidth,h=view.clientHeight;
@@ -408,7 +521,12 @@ function focusRegion(){
  cy=(bounds.y+bounds.height/2)/1024;
  draw();
 }
-$("focus").onclick=focusRegion;
+function focusInlet(){frameShores=true;draw()}
+$("focus").onclick=()=>{
+ if(!inletMode)focusRegion();
+ else if(frameShores)reset();
+ else focusInlet();
+};
 $("plus").onclick=()=>change(1.5);
 $("minus").onclick=()=>change(1/1.5);
 $("fit").onclick=reset;
@@ -456,14 +574,14 @@ view.addEventListener("wheel",e=>{
  change(Math.exp(-clamp(pixels,-300,300)*.003),point(e));
 },{passive:false});
 window.addEventListener("keydown",e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||$("manual").open)return;
+ if(e.ctrlKey||e.altKey||e.metaKey||$("manual").open||$("artView").open)return;
  const arrow={ArrowRight:[72,0],ArrowLeft:[-72,0],ArrowUp:[0,-72],ArrowDown:[0,72]}[e.key];
  if(arrow&&e.target===view)change(1,arrow,[0,0]);
  else if(["+","="].includes(e.key))change(1.5);
  else if(e.key==="-")change(1/1.5);
  else if(e.key==="0")reset();
  else if(e.key==="Escape"&&terrain)setTerrain(false);
- else if(e.key==="Escape"&&selected)location.hash="all";
+ else if(e.key==="Escape"&&selected)location.hash=inletMode?"N02":"all";
  else return;
  e.preventDefault();
 });
@@ -471,12 +589,30 @@ window.addEventListener("keydown",e=>{
 // A regional link can also carry the scale and centre used by continent.html.
 // Only hand a close-up to an artist when its centre belongs to this landscape.
 function fragment(id){
- if(zoom===1)return id;
+ if(id==="inlet"&&frameShores)return id;
+ if(zoom===1&&id!=="inlet")return id;
  const camera=[zoom,cx,cy].map(v=>Number(v.toFixed(5)));
  return [id,...camera].join(",");
 }
 function localFocus(id){
  return zoom>1&&shapes.get(id).area.isPointInFill(new DOMPoint(cx*1536,cy*1024));
+}
+const approvedShores="Preserve approved site B, the sheltered inlet in N02. "+
+ "Caelbridge sits on the wooded northwest headland ("+inlet.city.join(", ")+"). "+
+ "Glasswater Landing is the safe pier on the wild southeast reed bank ("+inlet.pier.join(", ")+"). "+
+ "These are reference points from the top left of continent-01.png, 1536 × 1024. "+
+ "Read docs/production/world-map/caelbridge-sites.md and see docs/production/world-map/regions.html#inlet.";
+function inletBrief(){
+ return [
+  "$creative-director Explore the view home from Glasswater Landing in the approved 15-region layout.",
+  approvedShores+" If the atlas is missing from this checkout, read the files from the local world-atlas branch with git show.",
+  "Use docs/production/caelbridge-expedition/brief.md and the approved city and landing views in docs/art/targets/README.md. "+
+   "Keep both ends of the Grand Aetherbridge in the city, with the train above a passing koi. "+
+   "Keep the short koi ferry ride from the quays, the safe landing and the walk into the wetlands.",
+  inlet.pierNote+" "+inlet.sound+" "+inlet.test,
+  "Compare two ways to frame that change in a side view and recommend one for owner review. "+
+   "Preserve the eight-area expedition. Leave district layouts, exact distances and new routes open. Do not start production."
+ ].join("\n\n");
 }
 function agentBrief(id){
  const data=regions[id];
@@ -487,6 +623,7 @@ function agentBrief(id){
    "Use the approved 15-region layout and the scale of continent-01.png. "+
    (id==="N01"||id==="N02"?"Keep the western islands (N01) and reed delta (N02) distinct. ":"")+
    "Local landscape and sound details remain open.",
+  ...(id==="N02"?[approvedShores]:[]),
   "Open docs/production/world-map/regions.html#"+(localFocus(id)?fragment(id):id)+
    (localFocus(id)?" and explore the landscape around pixel ("+Math.round(cx*1536)+", "+Math.round(cy*1024)+") measured from the top left of the original drawing.":"."),
   data.signature+" "+data.land,
@@ -495,7 +632,7 @@ function agentBrief(id){
   "Consider how the land changes at one adjoining edge.",
   neighbours(id).map(([key,note])=>key+" · "+regions[key].label+" — "+note).join("\n"),
   data.question,
-  "Compare two local landscape sketches in words and recommend one for owner review. Keep names, travel, settlements, encounters and exact scale open. Leave the existing opening expedition intact. Do not start production."
+  "Compare two local landscape sketches in words and recommend one for owner review. Leave new names, routes, settlements, encounters and exact scale open. Keep the existing opening expedition intact. Do not start production."
  ].join("\n\n");
 }
 let messageTimer;
@@ -514,11 +651,11 @@ async function copy(text,confirmation){
  clearTimeout(messageTimer);
  messageTimer=setTimeout(()=>$("message").textContent="",2000);
 }
-$("brief").onclick=()=>copy(agentBrief(selected),"Agent brief copied");
+$("brief").onclick=()=>copy(inletMode?inletBrief():agentBrief(selected),"Agent brief copied");
 $("link").onclick=()=>{
  const link=new URL(location.href);
- link.hash=fragment(selected);
- copy(link.href,"Region link copied");
+ link.hash=fragment(inletMode?"inlet":selected);
+ copy(link.href,inletMode?"Inlet link copied":"Region link copied");
 };
 $("done").onclick=()=>$("manual").close();
 build();

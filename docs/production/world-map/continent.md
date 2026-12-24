@@ -4,7 +4,7 @@
 [Explore the drawing](continent.html) or [open the original PNG](continent-01.png).
 Use the island-sheltered coast from A and the terraced highlands from B
 as the starting point for regional sketches. At this scale, the entire
-Caelbridge and Glasswater expedition could fit into a single inlet.
+Caelbridge and Glasswater expedition fits into a single inlet.
 Leave room for many other settlements and hunting grounds.
 
 The [regional plan](regions.md) treats the western islands (N01) and the
@@ -14,12 +14,13 @@ would see the first wall of waterfalls. Above it, the green terraces
 continue beyond the floating stones. Even after climbing that far,
 there is still an inland sea to cross and a second coastline to discover.
 
-The drawing proposes landforms only. Leave place names, inhabited areas,
-distances, counts and transport for later. The previous diagrams set no
+The drawing proposes landforms only. Leave further place names, inhabited
+areas, distances, counts and transport for later. The previous diagrams set no
 limit on how many places a region can contain. Keep the existing
 [Caelbridge and Glasswater expedition](../caelbridge-expedition/README.md)
-and [studio direction](../../studio-direction.md) intact. The gulf is a
-possible setting for that expedition. Its exact position is open.
+and [studio direction](../../studio-direction.md) intact. The
+[field guide](regions.html#inlet) shows the approved shores in N02 on a
+separate layer.
 
 ## Planning at this scale
 
@@ -43,7 +44,9 @@ grounds. The continent never has to show every local exit.
 The owner accepted the scale of terrain study 01, revision
 `continent-terrain.1` (whole drawing, no tab), from commit `fd763a9`.
 The [subsequent regional review](regions.md#review-record) settled the
-broad layout. Exact transitions, city placement and travel remain open.
+broad layout. The [placement review](caelbridge-sites.md#review-record)
+settled the opening inlet. Exact transitions, additional settlements and
+new routes remain open.
 
 | Reviewed file | SHA-256 |
 | --- | --- |

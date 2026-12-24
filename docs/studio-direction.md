@@ -29,8 +29,11 @@ trade, politics and institutions. Travel there remains a future possibility.
 Use the [continent drawing](production/world-map/continent.md) for scale
 and the [15 natural regions](production/world-map/regions.md) for planning
 (24 December 2026). Keep the exposed western islands (N01) and sheltered
-reed delta (N02) separate. The opening expedition could fit in one inlet.
-Its exact position remains open.
+reed delta (N02) separate. The opening expedition takes place at the
+[sheltered inlet in N02](production/world-map/caelbridge-sites.md).
+Caelbridge occupies the wooded northwest headland. Glasswater Landing
+sits on the southeast reed bank. Keep the bank wild as the city grows
+uphill. Both ends of the Grand Aetherbridge are within Caelbridge.
 
 ## Caelbridge
 

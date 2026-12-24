@@ -20,6 +20,12 @@ Inside the gulf, silt settles among roots. You notice the tide turning
 because the reeds lean upstream. Later artists, writers and audio designers
 can pick out either shore from that difference alone.
 
+The opening expedition occupies [one sheltered inlet](regions.html#inlet)
+in N02. Caelbridge climbs the wooded northwest headland. Glasswater Landing
+sits across the water on the southeast reed bank. Keep the reed bank wild
+and leave the city room uphill. The [placement record](caelbridge-sites.md)
+gives the approved reference points and the view back to the city.
+
 ## Review record
 
 The owner accepted the level of detail across the continent, including
@@ -85,11 +91,12 @@ the whole region. A small study could start here.
 > sheltered by N01. Use docs/production/world-map/regions.md and regions.js.
 > Compare two ways the shore could reveal the turning tide from the side.
 
-Keep the reference scale. The entire
-[Caelbridge and Glasswater expedition](../caelbridge-expedition/README.md)
-could fit in one inlet. Its position is open. Leave room for multiple
-cities, towns, wild areas and inland societies. Names, inhabitants, routes,
-connections, bosses, hunting grounds, levels and distances remain open.
+Keep the reference scale. An N02 brief includes the approved shores of the
+[Caelbridge and Glasswater expedition](../caelbridge-expedition/README.md).
+Select **See Caelbridge & Glasswater** in N02 for a brief about the inlet
+itself. Leave room for multiple cities, towns, wild areas and inland societies.
+Further names, inhabitants, routes, connections, bosses, hunting grounds,
+levels and distances remain open.
 Touching regions tell us where conditions change. They promise no passage.
 
 Once the owner chooses a playable place, start its own
