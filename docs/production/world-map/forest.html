@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Waterfall forest · World atlas</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --sea:#092933;--deep:#051d27;--foam:#fff6dd;--paper:#f8f2e3;--ink:#113539;
+ --muted:#425f5a;--line:#cfc3a8;--gold:#ffda90;--teal:#9ce2d3;--umber:#87471d;
+ color:var(--foam);background:var(--sea);font:15px/1.45 system-ui,sans-serif
+}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2,h3,.serif{font:normal 32px/1.1 Georgia,serif;text-wrap:balance}
+h1{font-size:clamp(26px,2.4vw,36px);margin-top:3px}
+h2{font-size:clamp(30px,2.4vw,38px);margin:7px 0 12px}
+h3{font-size:25px;margin-bottom:8px}
+h2:focus{outline:none}
+.eyebrow,summary{font:750 11px/1.4 system-ui,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:var(--umber)}
+button,a,summary{cursor:pointer;touch-action:manipulation}
+button,a{color:inherit;text-decoration:none}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;
+ border:1px solid #6c898b;min-height:42px;border-radius:6px;padding:8px 13px;font:650 14px/1.2 system-ui,sans-serif}
+button:hover,.button:hover{background:#ffffff18}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #0799af;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;background:var(--sea);border-bottom:1px solid #557271;padding:15px clamp(18px,2.2vw,38px)}
+header .eyebrow{color:var(--gold)}
+nav,.switch,.actions,.bar,.actions>div{display:flex;align-items:center;gap:10px}
+.switch{border:1px solid #527176;border-radius:9px;background:var(--deep);gap:3px;padding:4px}
+.switch a{border:0;min-width:76px;white-space:nowrap}
+.switch [aria-current=true],.switch a[aria-current=true]:hover{background:var(--gold);color:var(--deep)}
+#compare svg,.locator svg{width:18px;height:18px}
+#compare{min-height:49px}
+main{display:grid;grid-template-columns:1fr clamp(365px,31vw,475px);min-height:0}
+#field{position:relative;overflow:hidden;background:#092531;isolation:isolate}
+.frame{position:relative;overflow:hidden;background:var(--deep)}
+.sheet{position:absolute;pointer-events:none}
+.sheet>img,.sheet>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sheet>img{display:block}
+.shade{fill:#052332;fill-opacity:.68;fill-rule:evenodd}
+.line{fill:none;stroke:#ffe4a1;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#field:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 92px #051d2777;background:linear-gradient(transparent 84%,#001821a8)}
+.locator,.bar{position:absolute;z-index:5}
+.locator{top:18px;left:18px;background:#082a32ec;border-color:#c3caac;color:var(--foam);box-shadow:0 2px 6px #041e284d}
+.locator:hover{background:#113f46}
+.bar{bottom:18px;left:50%;transform:translateX(-50%);box-shadow:0 3px 12px #041e2859;border-color:#abbaa6}
+.bar a{font-size:13px;min-height:38px}
+.compass{position:absolute;top:17px;right:20px;text-align:center;width:44px;color:var(--foam);font:15px Georgia,serif;filter:drop-shadow(0 1px 3px #011b23)}
+.compass svg{width:100%;display:block}
+.H{--tint:#adf1bc;--base:#114837}
+.D{--tint:#ffcc7b;--base:#713716}
+.S{--tint:#e1caff;--base:#49386a}
+.F{--tint:#ffb5a5;--base:#782834}
+.T{--tint:#ffe4a0;--base:#102f3b}
+.badge{display:inline-flex;align-items:center;justify-content:center;position:relative;color:var(--tint);background:var(--base);
+ height:1em;width:1em;border-radius:50%;border:2px solid currentColor;box-shadow:0 0 0 1.5px #061e24}
+.badge svg{width:73%;height:73%;pointer-events:none}
+.D .badge{border-radius:26%;transform:rotate(45deg) scale(.9)}
+.D .badge svg{transform:rotate(-45deg)}
+.S .badge{border-style:dashed}
+.F .badge{border-radius:27% 27% 50% 50%}
+.T .badge{background:var(--tint);color:var(--base);border-radius:28%;border:2px solid #fff3cc}
+.pin{font-size:var(--size);width:1.12em;height:1.12em;display:grid;place-items:center;position:absolute;
+ transform:translate(-50%,-50%);z-index:1;pointer-events:auto;border-radius:50%;filter:drop-shadow(0 2px 3px #03161ac4)}
+.pin .badge{pointer-events:none}
+.pin b{position:absolute;bottom:-.36em;left:50%;transform:translateX(-50%);font:800 .29em/1.15 system-ui;
+ padding:1px .42em 2px;border-radius:4px;background:var(--base);color:#fffbe8;border:1px solid var(--tint);letter-spacing:.04em}
+.pin.T b{background:#ffe5a6;color:#122e33;border-color:#092b35}
+.pin:hover,.pin[aria-current=true],.pin:focus-visible{z-index:3;outline:none}
+.pin:is(:hover,[aria-current=true],:focus-visible):before{content:"";position:absolute;inset:-.14em;border:3px solid white;
+ border-radius:50%;box-shadow:0 0 0 2px #092933,0 0 15px #fff3b6;background:#09293388}
+.pin[aria-current=true] b{background:white;border-color:#092933;color:#092933}
+#field:has(.pin[aria-current=true]) .pin:not([aria-current=true],:hover,:focus-visible){opacity:.76}
+#field.small .pin b{font-size:11px;padding:0 3px 1px}
+#field.small .compass{display:none}
+#field.small .locator{top:10px;left:10px;padding:6px 9px;min-height:36px;font-size:12px}
+#field.small .bar{bottom:9px}
+#field.small .bar a{padding:7px 10px}
+#field.small:after{box-shadow:inset 0 0 35px #051d2755}
+.panel,dialog{background:var(--paper);color:var(--ink)}
+.panel{overflow:auto;padding:clamp(22px,2.1vw,36px);border-left:1px solid #eadabb;scrollbar-color:#adac97 transparent}
+.panel p{max-width:49ch}
+.intro{color:var(--muted);font-size:16px;line-height:1.55}
+.groups{margin-top:21px;border-top:1px solid var(--line)}
+.group{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between}
+.group .label{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;min-height:38px}
+.group .badge{font-size:25px;border-width:1.5px;flex-shrink:0;box-shadow:none}
+.codes{display:flex;gap:5px;flex-wrap:wrap}
+.codes a{border-color:#b6b59e;min-width:40px;min-height:38px;font-size:13px;padding:6px 8px;background:#fffcf3;color:var(--base)}
+.panel .button:hover,.panel button:hover,dialog button:hover,dialog a:hover{color:#fffdf0;background:#17544d}
+.T.group{margin-top:5px}
+.note{font-size:13px;color:var(--muted);margin:14px 0}
+.callout{padding:16px 18px;background:#e6ecdc;border-radius:6px;border-left:3px solid #57836e;margin:20px 0 0}
+.callout .eyebrow{color:#305747;display:block;margin-bottom:6px}
+.callout p{font-size:15px}
+.actions{justify-content:space-between;flex-wrap:wrap;margin-top:22px}
+.panel button,.panel .button{border-color:#98a797}
+.panel .primary,dialog .primary{color:var(--foam);background:var(--sea);border-color:var(--sea)}
+.back{display:inline-flex;align-items:center;min-height:40px;gap:8px;font-size:14px;font-weight:700;color:#225f56}
+.back:hover{text-decoration:underline}
+.related{font-weight:700;color:#116052;text-decoration:underline;text-underline-offset:2px}
+#detailHead{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+#detailHead div{display:flex;gap:6px}
+#detailHead .button{font-size:19px;width:40px;padding:4px}
+.quote{font:italic 21px/1.4 Georgia,serif;color:#30574b}
+.info{margin-top:22px}
+.info .eyebrow{display:block;margin-bottom:6px}
+details{border-block:1px solid var(--line);margin-top:22px}
+summary{padding:13px 0}
+details p{padding:0 0 15px}
+#copyState{font-size:14px;color:#245747;margin-top:8px}
+textarea{display:block;width:100%;padding:10px;border:1px solid var(--muted);background:#fffaf0;color:var(--ink);font:14px/1.45 system-ui}
+dialog{padding:clamp(17px,2vw,30px);border:none;max-width:min(1120px,95vw);max-height:92dvh;border-radius:12px}
+dialog::backdrop{background:#021c26cc}
+dialog .close{float:right;padding:8px 12px;border-color:#859681}
+dialog h2{margin-right:72px}
+dialog p{max-width:68ch;color:var(--muted);margin:10px 0}
+#options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0 2px}
+.option{display:flex;flex-direction:column;align-items:stretch}
+.option .frame{height:clamp(210px,35vh,360px);border-radius:7px;margin-bottom:15px}
+.dot{position:absolute;font-size:clamp(12px,1.3vw,20px);transform:translate(-50%,-50%);display:flex}
+.dot .badge{border-width:1px;box-shadow:0 0 0 1px #082a32}
+.option h3{margin:5px 0 0}
+.option p{font-size:14px}
+.option .button{margin-top:auto;border-color:#839b92}
+#locatorDialog{width:min(980px,94vw)}
+#locatorMap{aspect-ratio:3/2;max-height:65dvh;background:var(--sea);border-radius:6px}
+#locatorMap .shade{fill-opacity:.55}
+#locatorMap .line{stroke-width:2}
+@media(min-width:901px) and (max-height:780px){
+ header{padding-block:10px}.panel{padding-block:20px}.group{padding-block:8px}.groups{margin-top:14px}
+ .callout{margin-top:14px;padding-block:12px}.intro{font-size:15px}
+}
+@media(max-width:900px),(max-height:530px){
+ body{height:auto;display:block}
+ header{gap:10px;padding:12px 16px;flex-wrap:wrap}
+ main{display:block}
+ #field{height:clamp(455px,63vh,660px);height:clamp(455px,63dvh,660px)}
+ .panel{border:0;overflow:visible;padding:22px max(18px,calc((100vw - 600px)/2)) 36px}
+ .panel p{max-width:none}
+ .bar{bottom:10px}
+}
+@media(max-width:720px){
+ #options{grid-template-columns:1fr;gap:26px}
+ .option .frame{height:270px}
+ #compareDialog{width:min(460px,95vw)}
+ header{display:grid;grid-template-columns:1fr auto;gap:10px}
+ header nav{display:contents}
+ header .switch{grid-area:2/1/3/3;width:100%}
+ header .switch a{flex:1}
+ #compare{font-size:13px;min-height:40px;padding:8px 10px}
+ header .eyebrow{font-size:10px}
+ .panel .button,.panel button{min-height:42px}
+ .group .codes{gap:4px}
+ .codes a{min-width:39px}
+}
+@media(max-width:450px){
+ header{padding:10px 12px}h1{font-size:24px}
+ #compare svg{display:none}
+ .group .label{font-size:14px}
+ .group.H{flex-direction:column;align-items:flex-start}
+ .bar a{min-width:0}
+ .intro{font-size:15px}
+}
+@media(max-width:355px){
+ header{padding:9px;gap:7px}h1{font-size:21px}#compare{padding:6px}
+ .codes a{min-width:36px;padding:5px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="icon-H" viewBox="0 0 24 24">
+   <path fill="currentColor" d="M4 13Q3 4 21 3Q21 20 9 18L6 19Z"/>
+   <path d="M3 21L16 9M9 15V10M12 12H17" fill="none" stroke="var(--base)" stroke-width="1.7" stroke-linecap="round"/>
+   <path d="M3 21L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-D" viewBox="0 0 24 24">
+   <path d="M10 3H14L13.5 14H10.5Z" fill="currentColor"/><circle cx="12" cy="18.5" r="2" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-S" viewBox="0 0 24 24">
+   <path d="M1 12Q12 -2 23 12Q12 26 1 12Z" stroke="currentColor" fill="none" stroke-width="2"/>
+   <circle cx="12" cy="12" r="3.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-F" viewBox="0 0 24 24">
+   <path d="M2 5L8 10L12 3L16 10L22 5L19 16H5ZM5 18H19V20H5Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-T" viewBox="0 0 24 24">
+   <path d="M1 11L12 2L17 6V3H20V9L23 11V13H20V20H14V14H10V20H4V13H1Z" fill="currentColor"/>
+  </symbol>
+ </defs>
+</svg>
+<header>
+ <div><div class="eyebrow">World atlas &nbsp; / &nbsp; N08</div><h1>Waterfall forest</h1></div>
+ <nav aria-label="Wild places">
+  <div id="plans" class="switch"></div>
+  <button type="button" id="compare"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2"/><path d="M7 3V17M13 3V17"/></svg>Compare</button>
+ </nav>
+</header>
+<main>
+ <section id="field" aria-label="Waterfall forest study">
+  <div class="sheet" id="painting"><img id="continent" src="continent-01.png" alt="The river breaks into cascades down a forested slope. The nursery lies below the mist."></div>
+  <button id="locate" class="locator" aria-label="Locate the forest on the continent"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.4" ry="8"/><path d="M2 10H18"/></svg>Continent</button>
+  <div class="compass" aria-hidden="true">N<svg viewBox="0 0 44 52" fill="none" stroke="currentColor"><circle cx="22" cy="26" r="15"/><path d="M22 1L26 22L43 26L26 30L22 51L18 30L1 26L18 22Z" fill="#143b41"/><path d="M22 1V26L18 22ZM1 26H22L18 30ZM22 51V26L26 30ZM43 26H22L26 22Z" fill="currentColor"/></svg></div>
+  <nav class="bar switch" aria-label="Map layers" id="layers"></nav>
+ </section>
+ <aside class="panel" id="panel" aria-label="Study notes" tabindex="-1">
+  <div id="content"></div>
+  <div id="copyState" role="status"></div>
+  <textarea id="manual" rows="6" readonly aria-label="Select and copy this text" hidden></textarea>
+ </aside>
+</main>
+<dialog id="compareDialog" aria-labelledby="compareTitle">
+ <button class="close" type="button">Close</button>
+ <div class="eyebrow">N08 &nbsp; / &nbsp; Density study</div>
+ <h2 id="compareTitle">How full should the forest feel?</h2>
+ <p>Both towns stay put. Each step adds two ordinary hunts, one danger and one secret. The single field boss stays in its own optional ground.</p>
+ <div id="options"></div>
+</dialog>
+<dialog id="locatorDialog" aria-labelledby="locatorTitle">
+ <button class="close" type="button">Close</button>
+ <div class="eyebrow">New continent &nbsp; / &nbsp; N08</div>
+ <h2 id="locatorTitle">Waterfall forest</h2>
+ <div id="locatorMap" class="frame"></div>
+ <p>The high streams of the ice basins spill down through the forest into the reed delta. Suspended uplands rise to the east.</p>
+</dialog>
+<script src="regions.js"></script>
+<script src="town-sites.js"></script>
+<script src="forest.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const groups={
+ H:["Ordinary hunt","Ordinary hunts"], D:["Dangerous area","Dangerous areas"],
+ S:["Hidden place","Hidden places"], F:["Field boss ground","Field boss grounds"], T:["Town","Towns"]
+};
+const sites={...forestSites};
+for(const id of ["09","10"]){
+ const town=townSites["town-"+id];
+ sites["T"+id]={...town,plan:"a",title:town.role,play:town.work};
+}
+const plans=Object.keys(forestPlans);
+const kinds=Object.keys(groups);
+const ids=Object.keys(sites).sort((a,b)=>kinds.indexOf(a[0])-kinds.indexOf(b[0])||a.localeCompare(b));
+const places=plan=>ids.filter(id=>sites[id].plan<=plan);
+const count=plan=>places(plan).filter(id=>id[0]!=="T").length;
+const label=id=>id[0]==="T"?id.slice(1):id;
+const ref=(plan,id)=>["N08",plan.toUpperCase(),id].join("/");
+const badge=kind=>`<span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-${kind}"/></svg></span>`;
+const escapeHTML=text=>text.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const mark=(x,y)=>`left:${100*x/1536}%;top:${100*y/1024}%`;
+const hash=(plan,key="")=>"#"+plan+(key?"-"+key.toLowerCase():"");
+const views={all:"All places",first:"First visit",terrain:"Terrain"};
+let state;
+function readState(){
+ const match=/^#([abc])(?:-(first|terrain|compare|[a-z][0-9]+))?(?:-(t09|t10))?$/.exec(location.hash);
+ const plan=match?.[1]||"b", option=match?.[2]||"";
+ const view=Object.hasOwn(views,option)?option:"all";
+ const id=places(plan).find(k=>k.toLowerCase()===(view==="first"?match[3]:option));
+ return {plan,view,id,comparing:option==="compare"};
+}
+// Use the same midpoint curves as the atlas, including at the narrow lower fan.
+function curve(points){
+ const pairs=points.map(point=>point.split(",").map(Number));
+ let d="";
+ for(let i=1;i<pairs.length;i++){
+  const [x,y]=pairs[i-1],[u,v]=pairs[i];
+  d+=(i===1?"L":"Q"+points[i-1]+" ")+[(x+u)/2,(y+v)/2];
+ }
+ return d+"L"+points.at(-1);
+}
+function outline(id){
+ const pieces=atlas.edges.filter(([a,b])=>id===a||id===b).map(edge=>edge[2].split(" "));
+ const first=pieces.pop();
+ let d="M"+first[0]+curve(first);
+ let end=first.at(-1);
+ while(pieces.length){
+  const next=pieces.findIndex(p=>p[0]===end||p.at(-1)===end);
+  if(next<0)throw new Error("Unmatched edge for "+id);
+  const [part]=pieces.splice(next,1);
+  if(part[0]!==end)part.reverse();
+  d+=curve(part);
+  end=part.at(-1);
+ }
+ if(first[0]!==end)throw new Error("Open region "+id);
+ return d+"Z";
+}
+const regionPath=outline("N08");
+function decorate(sheet){
+ sheet.insertAdjacentHTML("beforeend",`<svg class="border" viewBox="0 0 1536 1024" aria-hidden="true">
+   <path class="shade" d="M0 0H1536V1024H0Z${regionPath}"/><path class="line" d="${regionPath}"/></svg>`);
+}
+decorate($("painting"));
+function fit(frame,world=false,mini=false){
+ const w=frame.clientWidth,h=frame.clientHeight;
+ const small=w<590||h<575;
+ const top=world||mini?0:small?43:6, bottom=world||mini?0:small?60:72;
+ const scale=world?Math.min(w/1536,h/1024):Math.min(w/322,(h-top-bottom)/370);
+ const sheet=frame.querySelector(".sheet");
+ sheet.style.cssText=`width:${1536*scale}px;height:${1024*scale}px;
+ left:${w/2-(world?768:550)*scale}px;top:${(h+top-bottom)/2-(world?512:410)*scale}px`;
+ if(mini){
+  frame.style.setProperty("--dot",Math.min(21,scale*27)+"px");
+ }else if(!world){
+  frame.classList.toggle("small",small);
+  frame.style.setProperty("--size",Math.min(48,scale*36)+"px");
+ }
+}
+function miniature(frame,plan){
+ const sheet=document.createElement("div");
+ sheet.className="sheet";
+ const img=$("continent").cloneNode();
+ img.removeAttribute("id");
+ img.alt="";
+ sheet.append(img);
+ decorate(sheet);
+ if(plan){
+  sheet.insertAdjacentHTML("beforeend",places(plan).map(id=>
+   `<span class="dot ${id[0]}" style="${mark(...sites[id].point)};font-size:var(--dot)">${badge(id[0])}</span>`).join(""));
+ }
+ frame.append(sheet);
+}
+const resize=new ResizeObserver(entries=>{
+ for(const {target} of entries){
+  if(target.clientWidth)fit(target,target.id==="locatorMap",target.classList.contains("mini"));
+ }
+});
+resize.observe($("field"));
+function placeHash(plan,key,view=state.view){
+ return hash(plan,view==="first"?"first-"+key:key);
+}
+function drawNav(){
+ const {plan,view,id}=state;
+ for(const p of plans){
+  const a=$("option-"+p);
+  a.href=id&&places(p).includes(id)?placeHash(p,id):hash(p,view==="all"?"":view);
+  a.setAttribute("aria-current",String(plan===p));
+ }
+ for(const v of Object.keys(views)){
+  const a=$("view-"+v);
+  a.href=hash(plan,v==="all"?"":v);
+  a.setAttribute("aria-current",String(view===v));
+ }
+}
+function drawMap(){
+ const {view,plan,id}=state;
+ $("painting").querySelector(".border").style.display=view==="terrain"?"none":"";
+ for(const key of ids){
+  const pin=$("pin-"+key);
+  pin.hidden=sites[key].plan>plan || view==="terrain" || (view==="first"&&key[0]!=="T");
+  pin.href=placeHash(plan,key);
+  pin.setAttribute("aria-current",String(id===key));
+ }
+}
+function rows(plan,first=false){
+ return '<div class="groups">'+kinds.filter(kind=>!first||kind==="T").map(kind=>{
+  const list=places(plan).filter(key=>key[0]===kind);
+  const title=groups[kind][Number(list.length>1)];
+  return `<div class="group ${kind}"><div class="label">${badge(kind)}${list.length} ${title.toLowerCase()}</div>
+   <div class="codes">${list.map(key=>`<a class="button" href="${placeHash(plan,key)}" title="${escapeHTML(sites[key].title)}"
+   aria-label="${key} · ${escapeHTML(sites[key].title)}">${label(key)}</a>`).join("")}</div></div>`;
+ }).join("")+'</div>';
+}
+function note(title,text){
+ return `<div class="callout"><span class="eyebrow">${title}</span><p>${text}</p></div>`;
+}
+function overview(){
+ const {plan,view}=state,study=forestPlans[plan];
+ const start=`<div class="eyebrow">Plan ${plan.toUpperCase()} &nbsp; / &nbsp; ${plan==="b"?"Recommended":"Alternative"}</div>`;
+ if(view==="first")return `<div class="eyebrow">Commission chart &nbsp; / &nbsp; First visit</div>
+  <h2 tabindex="-1">Only the towns</h2>
+  <p class="intro">You know where the clockmakers live and where the moss grows. Between them the paper shows a river that disappears into cloud.</p>
+  ${rows(plan,true)}
+  ${note("Still to discover","Hunting grounds, their connections and secrets emerge through exploration. Select a town to read about it without revealing the forest.")}
+  <div class="actions"><a class="button primary" href="${hash(plan)}">Reveal all places</a></div>`;
+ if(view==="terrain")return `<div class="eyebrow">N08 &nbsp; / &nbsp; Terrain</div>
+  <h2 tabindex="-1">Under the canopy</h2><p class="intro">${atlas.regions.N08.land}</p>
+  <div class="info"><span class="eyebrow">Wildlife</span><p>${atlas.regions.N08.life}</p></div>
+  ${note("Listen for the change",atlas.regions.N08.sound)}
+  <div class="actions"><a class="button primary" href="${hash(plan)}">Show all places</a></div>`;
+ return start+`<h2 tabindex="-1">${count(plan)} wild places</h2>
+  <p class="intro">${study.pitch}</p>${rows(plan)}
+  <p class="note">Select a marker or code for a site brief. Each wild place can span several screens. Towns are counted separately. Roads and names remain open.</p>
+  ${note(plan==="b"?"Why try ten?":"What changes?",plan==="b"?
+    "When a party takes the nearest bank, a solo hunter can still find a different fight close to home. The middle woods stay wild.":study.cost)}
+  <div class="actions"><button id="copyLink">Copy link</button><button class="primary" id="compareAgain">Compare plans</button></div>`;
+}
+function detail(){
+ const {id,plan}=state;
+ const first=state.view==="first";
+ const s=sites[id],list=places(plan).filter(key=>!first||key[0]==="T"),index=list.indexOf(id);
+ const play=escapeHTML(s.play).replace(/\b[HDSF][1-9]\b/g,key=>list.includes(key)?
+  `<a class="related" href="${hash(plan,key)}" title="${escapeHTML(sites[key].title)}">${key}</a>`:key);
+ const step=n=>placeHash(plan,list[(index+n+list.length)%list.length]);
+ const town=id[0]==="T";
+ return `<div id="detailHead"><a class="back" href="${hash(plan,first?"first":"")}">← ${first?"First visit":"Plan "+plan.toUpperCase()}</a>
+  <div><a class="button" href="${step(-1)}" aria-label="Previous place">‹</a>
+  <a class="button" href="${step(1)}" aria-label="Next place">›</a></div></div>
+  <div class="eyebrow">${ref(plan,id)} &nbsp; / &nbsp; ${groups[id[0]][0]}</div>
+  <h2 tabindex="-1">${s.title}</h2><p class="quote">${s.view}</p>
+  <div class="info"><span class="eyebrow">${town?"Life in town":id[0]==="S"?"Discovery":"The hunt"}</span><p>${play}</p></div>
+  ${town?`<div class="info"><span class="eyebrow">Keep open</span><p>${s.space}</p></div>`:""}
+  <details><summary>Sound direction</summary><p>${s.sound}</p></details>
+  ${note("Playtest question",s.test)}
+  <div class="actions"><button id="copyLink">Copy link</button><button class="primary" id="copyBrief">Copy agent brief</button></div>
+  <p class="note">Concept only · ${town?"Town from the settlement study":"Appears from plan "+s.plan.toUpperCase()} · ${s.point.join(", ")} on the original drawing.</p>`;
+}
+function brief(){
+ const {plan,id}=state,s=sites[id];
+ const town=id[0]==="T";
+ return [
+  "$creative-director Explore only "+ref(plan,id)+" · "+groups[id[0]][0]+" · "+s.title+". This is a proposal for the waterfall forest density study, plan "+plan.toUpperCase()+" ("+count(plan)+" wild places).",
+  "Read docs/production/waterfall-forest/brief.md and docs/production/world-map/forest.html"+hash(plan,id)+". Check the N08 terrain and towns 09 and 10. Source point "+s.point.join(", ")+" on continent-01.png (1536 × 1024, top left).",
+  s.view+" "+s.play+(town?" "+s.space:""),
+  "With $audio-director, test this sound idea in both directions. "+s.sound,
+  s.test,
+  "Keep the spacing of eight cities and sixteen towns. Only Caelbridge has a fixed site. Keep roads, names, levels and rewards open. "+(town?"Check the existing settlement study. ":"Keep discoveries off the initial chart and the optional field boss inside F1. ")+
+  "Check for an existing shared area brief. Ask $game-designer about the player's choice and $level-designer about sightlines. Stop at concept review before commissioning work."
+ ].join("\n\n");
+}
+async function copy(text,button){
+ const manual=$("manual"),status=$("copyState");
+ const done=()=>{status.textContent=button.id==="copyLink"?"Link copied.":"Agent brief copied.";manual.hidden=true;};
+ try{
+  await navigator.clipboard.writeText(text);
+  if(button.isConnected)done();
+ }catch{
+  if(!button.isConnected)return;
+  manual.value=text; manual.hidden=false;
+  manual.focus(); manual.select();
+  let copied=false;
+  try{copied=document.execCommand("copy");}catch{}
+  if(copied){done();button.focus();}
+  else status.textContent="Copy the selected text below.";
+ }
+}
+function compare(){
+ const options=$("options");
+ for(const plan of plans){
+  options.querySelector('[href="'+hash(plan)+'"]').classList.toggle("primary",plan===state.plan);
+ }
+ $("compareDialog").showModal();
+ $("compareDialog").scrollTop=0;
+}
+function render(){
+ state=readState();
+ const {id,plan}=state;
+ const wasPanel=$("panel").contains(document.activeElement);
+ drawNav();
+ drawMap();
+ $("content").innerHTML=id?detail():overview();
+ $("copyState").textContent="";
+ $("manual").hidden=true;
+ $("manual").value="";
+ $("panel").scrollTop=0;
+ if(state.comparing&&!$("compareDialog").open)compare();
+ if(wasPanel&&!state.comparing)$("content").querySelector("h2").focus({preventScroll:true});
+ if($("copyLink"))$("copyLink").onclick=e=>copy(location.href,e.currentTarget);
+ if(id)$("copyBrief").onclick=e=>copy(brief(),e.currentTarget);
+ else if($("compareAgain"))$("compareAgain").onclick=compare;
+ document.title=(id?sites[id].title:"Plan "+plan.toUpperCase())+" · Waterfall forest";
+}
+// Anchor links keep Back and direct review links useful on the static site.
+for(const p of plans){
+ const option=forestPlans[p];
+ const text=p.toUpperCase()+" · "+count(p);
+ $("plans").insertAdjacentHTML("beforeend",`<a id="option-${p}" class="button" aria-label="Plan ${p.toUpperCase()}, ${count(p)} wild places">${text}</a>`);
+ $("options").insertAdjacentHTML("beforeend",`<section class="option">
+   <div class="frame mini" id="mini-${p}" aria-hidden="true"></div>
+   <div class="eyebrow">${text} wild places${p==="b"?" · Recommended":""}</div>
+   <h3>${option.title}</h3><p>${option.cost}</p>
+   <a class="button" href="${hash(p)}">Explore plan ${p.toUpperCase()}</a></section>`);
+ const frame=$("mini-"+p);
+ miniature(frame,p);
+ resize.observe(frame);
+}
+miniature($("locatorMap"));
+resize.observe($("locatorMap"));
+for(const [v,title] of Object.entries(views)){
+ $("layers").insertAdjacentHTML("beforeend",`<a class="button" id="view-${v}">${title}</a>`);
+}
+for(const id of ids){
+ const s=sites[id],title=label(id)+" · "+groups[id[0]][0]+" · "+s.title;
+ $("painting").insertAdjacentHTML("beforeend",`<a class="pin ${id[0]}" id="pin-${id}" style="${mark(...s.point)}"
+  title="${escapeHTML(title)}" aria-label="${escapeHTML(title)}">${badge(id[0])}<b>${label(id)}</b></a>`);
+}
+$("compare").onclick=compare;
+$("locate").onclick=()=>$("locatorDialog").showModal();
+for(const dialog of document.querySelectorAll("dialog")){
+ dialog.querySelector(".close").onclick=()=>dialog.close();
+ dialog.onclose=()=>{
+  if(readState().comparing){
+   history.replaceState(null,"",hash(state.plan));
+   state=readState();
+  }
+ };
+}
+function stacked(){return matchMedia("(max-width:900px),(max-height:530px)").matches;}
+document.addEventListener("click",event=>{
+ const a=event.target.closest('a[href^="#"]');
+ if(!a||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ const fromDialog=a.closest("dialog");
+ if(fromDialog)fromDialog.close();
+ if(stacked()){
+  const next=a.classList.contains("pin")||a.closest(".codes,.related")||
+   (a.closest("#detailHead")&&!a.classList.contains("back"));
+  requestAnimationFrame(()=>{
+   if(next){
+    const y=$("panel").getBoundingClientRect().top+scrollY;
+    window.scrollTo(0,Math.max(0,y-54));
+   }
+   else if(fromDialog||a.closest("#content"))window.scrollTo(0,0);
+  });
+ }
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&state.id&&!document.querySelector("dialog[open]")){
+  location.hash=hash(state.plan);
+ }
+});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>

@@ -1,5 +1,35 @@
 # World atlas studies
 
+## Waterfall forest · N08
+
+[Compare three densities](forest.html#b-compare) for the woods around
+towns 09 and 10. Start with [ten wild places](forest.html#b). Choose a
+pin or code for a concept and **Copy agent brief**. Switch to
+[First visit](forest.html#b-first) to see both towns with the forest
+undiscovered. **Terrain** hides the markers and boundary. **Continent**
+shows the forest in its wider setting.
+
+Read the [shared concept and audio brief](../waterfall-forest/brief.md)
+before taking a single place further. All three plans are proposals.
+Use the full reference, such as [N08/B/D1](forest.html#b-d1), in feedback.
+The same place keeps its ID between plans. The added places are cumulative.
+Use the original settlement map for town positions and the region guide
+for borders. Keep all routes open.
+
+From this folder, export with Python 3.10 or later. Run the check with the
+project's Python environment and Chromium.
+
+```sh
+python3 review.py --forest > /tmp/forest-study.html
+python3 check_forest.py /tmp/forest-study.html
+```
+
+Without a file argument, the check opens the local page. Verify the three
+comparison thumbnails, first-visit chart and clipboard on desktop and
+phone. For the [private site](../art-previews.md), use a 1440 × 930
+capture of `#b` as the cover. Publish under `waterfall-forest-density`
+with `--tab b`. Ask about the density separately from individual places.
+
 ## Towns and cities
 
 [Open all 24 sites](town-sites.html#all), [only towns](town-sites.html#towns)

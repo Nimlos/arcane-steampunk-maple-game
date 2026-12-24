@@ -11,6 +11,8 @@ Use the [settlement map](world-map/town-sites.html#all) for the
 [approved spacing](world-map/town-sites.md#review-record) of eight major
 cities and sixteen smaller towns.
 Select a pin to copy a brief for one place. Only Caelbridge has a fixed site.
+For a regional example, compare [three waterfall forest densities](world-map/forest.html#b-compare)
+and read the [open study](waterfall-forest/brief.md).
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 
