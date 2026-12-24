@@ -144,8 +144,12 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
 ```
 
 - **Top-level keys.** Only `card` (the issue number from the Card header),
-  `criterion` (the acceptance criterion, word for word), `screen`, and `steps`. An
+  `criterion` (the acceptance criterion, word for word), `screen`, `steps` and optional `route`. An
   unknown key fails the scenario.
+- **`route`** defaults to `"pump"`. Use `"route": "caelbridge"` at the top level
+  to open Central Station for live expedition menus. These are the only two
+  values. For three scales use separate files with screens [640, 360],
+  [1280, 720] and [1920, 1080]. Preserve the existing pump runs.
 - **`screen`** is `[width, height]`, each from 1 to 4096: the window size the
   game's `Layout` gets. Use `[640, 360]` unless the criterion names another size.
 - **Each step has exactly one key:**
@@ -161,7 +165,7 @@ name, without `.json`, must match `^[A-Za-z0-9_-]+$`.
     is `"left"` or `"right"`, and `x` and `y` are each from -1 to 1.
   - `{"snapshot": "<name>"}` draws the current frame and saves it as
     `<name>.png`. A name matches `^[a-z0-9-]+$` and appears once per file. Every
-    scenario needs 1 to 24 snapshots. The factory runs at most 18 scenario
+    scenario needs 1 to 24 snapshots. The factory runs at most 21 scenario
     files across the whole game. Check the counts before adding snapshots.
     When reusing a scenario for another card, keep its existing coverage and
     extend `criterion` with the exact additional criteria it demonstrates.
