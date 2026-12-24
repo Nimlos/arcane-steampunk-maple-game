@@ -11,6 +11,11 @@
     "needs_human": "factory:needs-human"
   },
   "art_intake": {
+    "323": {
+      "role": "coder",
+      "no_art": "Package and regression-test both Mac playtest modes using existing embedded assets. No artwork changes.",
+      "brief": "d172c7e606cf2e7a9fd93b9b8ba7f895ae64cbe19fefb3f81d69880224d66963"
+    },
     "322": {
       "role": "coder",
       "delivery": "character-inventory",
