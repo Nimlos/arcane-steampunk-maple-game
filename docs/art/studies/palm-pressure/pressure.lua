@@ -114,6 +114,16 @@ for i,ms in ipairs({17,17,33,33,34,33}) do
   end
   ridge(2,5,inner[i],i)
   ridge(1,0,outer[i],i)
+  if i==1 then
+    -- Fold a second lip under the crest at ground level on contact.
+    line("violet",71,43,72,43)
+    line("lilac",68,44,73,44)
+    line("bloom",64,45,74,45)
+    line("light",69,45,73,45)
+    line("cream",71,46,75,46)
+    line("gold",69,47,73,47)
+    line("ember",63,47,68,47)
+  end
   if i<=2 then
     stroke("air",{{22,18},{31,25},{37,28},{44,30},{52,31},{61,31},{70,30}},i-1)
     stroke("violet",{{23,20},{26,24},{31,28},{37,31},{44,33},{52,34},{60,34},{66,33}},i-1)

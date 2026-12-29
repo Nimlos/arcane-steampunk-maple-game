@@ -54,6 +54,14 @@ func TestPulseReachesLowTargetsThenCollapses(t *testing.T) {
 	var prevAlpha int
 	for age := range 10 {
 		rect, offset := Wave(age)
+		if age == 0 {
+			// A facing Dewclaw one pixel inside the sweep presents a
+			// low claw here in hurt cell 16 (38 when mirrored).
+			tip := rect.Min.Add(image.Pt(reach-1, -2).Sub(offset))
+			if _, _, _, a := sheet.At(tip.X, tip.Y).RGBA(); a != 0xffff {
+				t.Error("impact misses the low claw at the last reachable column")
+			}
+		}
 		var ink image.Rectangle
 		edge, alpha := 0, 0
 		for q := range rect.Dy() {
