@@ -1,6 +1,6 @@
 # Waterfall forest · N08
 
-**Concept review 1 · 24 December 2026 · Open.** How many distinct places
+**Density review · 24 December 2026 · Open.** How many distinct places
 should a hunter remember between two towns? Compare [six](../world-map/forest.html#a),
 [ten](../world-map/forest.html#b) and [fourteen](../world-map/forest.html#c).
 These are alternate densities for one stretch of forest. A marker reserves
@@ -42,14 +42,19 @@ belong to N08 only. For example, a plan B prompt cites **N08/B/H2**.
 Do not infer connections from proximity. Distances on the painting suggest
 relative spacing only.
 
-## One crossing or two?
+## Two independent crossings
 
-**Route sketch · 29 December 2026 · Open.** Hold B's ten places still
-while comparing connections. The lines show possible travel between sites.
-A bend in a line says nothing about distance, exits or how many screens
-a hunter crosses. Keep both layouts off the fresh chart.
+**Owner approved [Option 1](../world-map/forest.html#b-fork) on 29 December
+2026.** Travellers can reach either town through the mist or along the
+cliff. Each route works both ways without entering the other danger area.
+Neither requires a boss kill or a secret. Keep the trails off the fresh chart.
 
-Try [two crossings](../world-map/forest.html#b-fork) first. Leaving 09,
+The reviewed illustration uses B as an example. The ten places, exact
+connections to individual hunts, distances and screen counts remain open.
+The original six-place sketch lacks the cliff. A sparse revision would
+need to make room for both crossings.
+
+**Example walk.** Leaving 09,
 follow the floats to the mist or hop the gravel bars toward the ledge.
 The first choice is about timing. Watch the branch bend and dash under
 the patrol as it moves away. The second is about shelter. When a shadow
@@ -59,14 +64,13 @@ and see the forest from a different height. Friends who split up can
 meet at the nursery bench. Each approach needs its own warning and a
 safe place to turn back in both directions.
 
-With [one shared crossing](../world-map/forest.html#b-mist), the two
-upper hunts feed into the same mist. Friends can meet under the bending
-branch before choosing the clearing or the fern pools. The cliff becomes
-a side trip from the pools. This gives the forest one unmistakable meeting
-place. A crowd or a patrol at that branch affects every traveller. Test
-whether a group can wait safely while someone else slips past.
+**Review record.** The owner chose the two crossings in
+`waterfall-forest-crossings.1`, tab `b-fork`, reproduced from `cf66b74`.
+The standalone HTML has SHA-256
+`4015cb8f027bb512ecb3efd82311ca44270c758daedabac98fc8adee8986034b`.
+Keep the [shared patrol](../world-map/forest.html#b-mist) for comparison only.
 
-In both sketches, let hunters turn aside from the bank for S1, follow
+In B, let hunters turn aside from the bank for S1, follow
 the silver grass to S2 or watch the boss from the lip of the basin off H3.
 Keep all three optional. In a future side view, cover the map and ask
 two friends to describe where they will meet. Have one retreat before
@@ -95,9 +99,8 @@ For the cliff crossing, carry the same musical pulse from the gravel
 bars to the pools. A few pebbles roll on landing. A longer scatter of
 stones precedes the shadow, audible over the falls. Shelter cuts the spray.
 Climbing back, let the pools fade before the first loose stone. Restore the
-bowl's brass only above the stream. In the shared version, bring the
-branch creak into both approaches and keep stone warnings on the side
-climb. Compare wet gravel against bark underfoot in both directions.
+bowl's brass only above the stream. Keep the branch creak in the mist.
+Compare wet gravel against bark underfoot in both directions.
 Avoid restarting the music on a retreat.
 
 For a second visit, mute the music and ask where the mist ends. Try again
@@ -114,7 +117,7 @@ All audio here is direction for a future playtest. No cues commissioned.
    another to slip through towards H2. Can both explain the risk before
    taking a hit? Have a second group occupy H1 or H3. Where does a solo
    visitor go? Can someone remember a clearing by its landmark alone?
-3. If both alternatives near town go unused, test A again. If distinct
+3. If both alternatives near town go unused, try a sparser plan with both crossings. If distinct
    groups still compete for the same prey, test the extra interior grounds
    in C before adding a new town. Check whether ordinary hunting stays
    possible while the boss is active.

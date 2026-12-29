@@ -229,7 +229,7 @@ dialog p{max-width:68ch;color:var(--muted);margin:10px 0}
  <button class="close" type="button">Close</button>
  <div class="eyebrow">N08 &nbsp; / &nbsp; Density study</div>
  <h2 id="compareTitle">How full should the forest feel?</h2>
- <p>Both towns stay put. Each step adds two ordinary hunts, one danger and one secret. The single field boss stays in its own optional ground.</p>
+ <p>Keep both the mist and cliff crossings. The original six-place study would need a new cliff route. The number of places remains open.</p>
  <div id="options"></div>
 </dialog>
 <dialog id="locatorDialog" aria-labelledby="locatorTitle">
@@ -417,7 +417,7 @@ function crossingNotes(){
  const mist=uphill?"From the dry root, watch the branch bend. Wait for the patrol to pass before climbing toward the floats.":"Leave the bent alder. A branch bows in the mist. Slip past the patrol and find small prey under a giant dry root.";
  const cliff=uphill?"Climb out of the fern pools. When the shadow crosses the ledge, drop under the lip. The stream above leads to the clockmakers.":"Hop the gravel bars. A shadow races down the cliff. Duck under the lip, then descend to the fern pools.";
  const shared=uphill?"Follow the pools up to the mist. Once the patrol passes, climb to the gravel bars. The cliff is a detour from the pools.":"Follow the stream into the same patrol. After it passes, take the lower fork to the pools. Climb the cliff only if you want to explore.";
- return `<div class="eyebrow">N08 · Plan B · Route proposal</div>
+ return `<div class="eyebrow">N08 · ${fork?"Approved crossings":"Earlier alternative"} · B example</div>
   <h2 tabindex="-1">${fork?"Two ways through":"One shared crossing"}</h2>
   <p class="intro">${fork?"Would you rather time a dash through the mist or dodge a shadow on the cliff?":"Everyone meets at the bending branch. Friends can find each other here, but the same patrol stands in every traveller’s way."}</p>
   <nav class="choice" aria-label="Crossing options">${["fork","mist"].map((key,i)=>
@@ -447,8 +447,8 @@ function overview(){
   <div class="actions"><a class="button primary" href="${hash(plan)}">Show all places</a></div>`;
  return start+`<h2 tabindex="-1">${count(plan)} wild places</h2>
   <p class="intro">${study.pitch}</p>
-  ${plan==="b"?'<a class="back" href="#b-fork">Compare the crossings →</a>':""}${rows(plan)}
-  <p class="note">Select a marker or code for a site brief. Each wild place can span several screens. Towns are counted separately. Roads and names remain open.</p>
+  ${plan==="b"?'<a class="back" href="#b-fork">View both approved crossings →</a>':""}${rows(plan)}
+  <p class="note">Select a marker or code for a site brief. Each wild place can span several screens. Towns are counted separately. Keep both crossings. Exact trails and names remain open.</p>
   ${note(plan==="b"?"Why try ten?":"What changes?",plan==="b"?
     "When a party takes the nearest bank, a solo hunter can still find a different fight close to home. The middle woods stay wild.":study.cost)}
   <div class="actions"><button id="copyLink">Copy link</button><button class="primary" id="compareAgain">Compare plans</button></div>`;
@@ -482,7 +482,7 @@ function brief(){
   s.view+" "+s.play+(town?" "+s.space:""),
   "With $audio-director, test this sound idea in both directions. "+s.sound,
   s.test,
-  "Keep the spacing of eight cities and sixteen towns. Only Caelbridge has a fixed site. Keep roads, names, levels and rewards open. "+(town?"Check the existing settlement study. ":"Keep discoveries off the initial chart and the optional field boss inside F1. ")+
+  "Keep the spacing of eight cities and sixteen towns. Only Caelbridge has a fixed site. Preserve the two independent crossings through the mist and along the cliff in both directions. Keep density, exact trails, names, levels and rewards open. "+(town?"Check the existing settlement study. ":"Keep discoveries off the initial chart and the optional field boss inside F1. ")+
   "Check for an existing shared area brief. Ask $game-designer about the player's choice and $level-designer about sightlines. Stop at concept review before commissioning work."
  ].join("\n\n");
 }

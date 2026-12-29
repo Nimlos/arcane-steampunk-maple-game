@@ -63,6 +63,7 @@ def check(page, source):
             text = page.evaluate("brief()")
             assert f"N08/{plan.upper()}/{key}" in text
             assert f"forest.html#{plan}-{key.lower()}" in text
+            assert "two independent crossings" in text
             assert "$audio-director" in text and "waterfall-forest/brief.md" in text
             assert all(site[k] in text for k in ("view", "play", "test", "sound"))
         page.locator("#view-first").click()
@@ -86,6 +87,8 @@ def check(page, source):
             page.wait_for_function("key=>state.crossing===key", arg=crossing)
             page.evaluate("window.scrollTo(0,0); fit($('field'))")
             check_pins(page, records, set(page.evaluate('places("b")')))
+            heading = page.locator("#content .eyebrow").first.inner_text().lower()
+            assert ("approved crossings" in heading) == (crossing == "fork")
             paths = page.locator(".trails .thread")
             assert paths.count() == (5 if crossing == "fork" else 6)
             outside = paths.evaluate_all("""paths => {

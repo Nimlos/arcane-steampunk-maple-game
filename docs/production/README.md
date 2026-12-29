@@ -12,7 +12,7 @@ Use the [settlement map](world-map/town-sites.html#all) for the
 cities and sixteen smaller towns.
 Select a pin to copy a brief for one place. Only Caelbridge has a fixed site.
 For a regional example, compare [three waterfall forest densities](world-map/forest.html#b-compare)
-and read the [open study](waterfall-forest/brief.md).
+and preserve the [two approved crossings](waterfall-forest/brief.md#two-independent-crossings).
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 

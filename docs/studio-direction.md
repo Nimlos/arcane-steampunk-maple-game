@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–24 December 2026. Use this reference for the full game when older
+Owner decisions, 12–29 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -39,7 +39,13 @@ Use the [approved settlement spacing](production/world-map/town-sites.md#review-
 for continent planning (24 December 2026). Allow for eight major cities,
 including Caelbridge, and sixteen smaller towns. Keep the stretches of
 wild country between them. The other 23 pins suggest where to look for
-sites. Exact locations, roles, names, routes and new hunts remain open.
+sites. Exact locations, roles, names, trail alignments and new hunts remain open.
+
+In the [Waterfall Forest](production/waterfall-forest/brief.md#two-independent-crossings)
+(N08), give travellers between towns 09 and 10 two independent crossings
+(29 December 2026). They can slip past a patrol in the mist or use shelter
+on the cliff. Both ways work in either direction, so the trip home can
+reveal a different part of the forest. The number of places is still open.
 
 ## Caelbridge
 

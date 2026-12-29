@@ -14,7 +14,7 @@ before taking a single place further. All three plans are proposals.
 Use the full reference, such as [N08/B/D1](forest.html#b-d1), in feedback.
 The same place keeps its ID between plans. The added places are cumulative.
 Use the original settlement map for town positions and the region guide
-for borders. Keep all routes open.
+for borders. Preserve both crossings in future density studies.
 
 From this folder, export with Python 3.10 or later. Run the check with the
 project's Python environment and Chromium.
@@ -30,15 +30,16 @@ phone. For the [private site](../art-previews.md), use a 1440 × 930
 capture of `#b` as the cover. Publish under `waterfall-forest-density`
 with `--tab b`. Ask about the density separately from individual places.
 
-### Crossing proposals
+### Approved crossings
 
-Compare [two independent crossings](forest.html#b-fork) with
-[one shared crossing](forest.html#b-mist) using B as an example.
+The owner chose [two independent crossings](forest.html#b-fork) on
+29 December 2026. B illustrates the choice. The density remains open.
+The [shared crossing](forest.html#b-mist) is an earlier alternative.
 **Walk back** reverses both walks. Switch layouts to keep the direction.
-Read the [route and sound notes](../waterfall-forest/brief.md#one-crossing-or-two).
-Keep the original density review at `1d844a1`. For the route review,
-use the same export and checks above with a 1440 × 930 cover of
-`#b-fork`, slug `waterfall-forest-crossings` and `--tab b-fork`.
+Read the [route and sound notes](../waterfall-forest/brief.md#two-independent-crossings).
+Reproduce the original density study at `1d844a1` and the approved
+`waterfall-forest-crossings.1` at `cf66b74` with the export above.
+Use `#b-fork` to open the two routes.
 
 ## Towns and cities
 
