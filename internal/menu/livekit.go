@@ -24,6 +24,7 @@ const LetterName = "From the orchard pickers"
 // hands, no letter. A restart calls it through UseLiveJournal.
 func (m *Menu) resetKit() {
 	m.Bag, m.Sheet = inventory.Live(), character.Live()
+	m.refGear, m.charDeep = gearOf(m.Sheet), false
 	m.Compare, m.kit = 0, Kit{}
 	for t := range m.places {
 		if m.Tabs[t].Name == TabNames[1] {

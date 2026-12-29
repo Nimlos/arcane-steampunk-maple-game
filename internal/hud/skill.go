@@ -178,7 +178,7 @@ func choicePanel(w *sim.World) *ChoicePanel {
 // many targets it hits, its damage beside the basic attack's, its reach, and
 // its MP cost, from the world's tuning.
 func Effects(w *sim.World, sk sim.Skill) []string {
-	b, basic := w.SkillBody(sk), w.Attack
+	b, basic := w.SkillBody(sk), w.SkillBody(sim.NoSkill)
 	targets, damage := "ONE TARGET", fmt.Sprintf("DAMAGE %d (BASIC %d)", b.Damage, basic.Damage)
 	if sk.MultiTarget() {
 		targets, damage = "EVERY TARGET IN REACH", fmt.Sprintf("DAMAGE %d EACH", b.Damage)

@@ -37,22 +37,22 @@ func TestAttributesZeroPreservesTunedValues(t *testing.T) {
 
 func TestAttributesSplitAndAllFive(t *testing.T) {
 	b := testBase(t)
-	split := Calculate(b, Allocation{Strength: 2, Constitution: 1, Dexterity: 1, Wisdom: 1}, StartingGear)
+	split := Calculate(b, Allocation{Strength: 2, Vitality: 1, Dexterity: 1, Luck: 1}, StartingGear)
 	if split.AttackDamage != 12 || split.HeavyDamage != 22 || split.SweepDamage != b.SweepDamage+2 || split.MaxHP != 105 {
 		t.Fatalf("split: %+v", split)
 	}
-	if split.Spent != 5 || split.Unspent != 0 || split.Alloc[Dexterity] != 1 || split.Alloc[Wisdom] != 1 {
+	if split.Spent != 5 || split.Unspent != 0 || split.Alloc[Dexterity] != 1 || split.Alloc[Luck] != 1 {
 		t.Fatalf("tracking: %+v", split)
 	}
 	str := Calculate(b, Allocation{Strength: 5}, StartingGear)
 	if str.AttackDamage != 15 || str.MaxHP != 100 {
 		t.Fatalf("all strength: %+v", str)
 	}
-	con := Calculate(b, Allocation{Constitution: 5}, StartingGear)
+	con := Calculate(b, Allocation{Vitality: 5}, StartingGear)
 	if con.MaxHP != 125 || con.AttackDamage != 10 {
 		t.Fatalf("all constitution: %+v", con)
 	}
-	for _, a := range []Attribute{Dexterity, Intelligence, Wisdom, Charisma} {
+	for _, a := range []Attribute{Dexterity, Intelligence, Luck} {
 		var al Allocation
 		al[a] = 5
 		e := Calculate(b, al, StartingGear)
@@ -66,12 +66,12 @@ func TestAttributesSplitAndAllFive(t *testing.T) {
 
 func TestAttributesNegativeAndOverspend(t *testing.T) {
 	b := testBase(t)
-	neg := Calculate(b, Allocation{Strength: -3, Constitution: 2}, StartingGear)
+	neg := Calculate(b, Allocation{Strength: -3, Vitality: 2}, StartingGear)
 	if neg.AttackDamage != 10 || neg.MaxHP != 110 || neg.Alloc[Strength] != 0 {
 		t.Fatalf("negative: %+v", neg)
 	}
-	over := Calculate(b, Allocation{Strength: 4, Constitution: 4, Charisma: 4}, StartingGear)
-	if over.Spent != AttributePoints || over.Alloc != (Allocation{Strength: 4, Constitution: 1}) {
+	over := Calculate(b, Allocation{Strength: 4, Vitality: 4, Luck: 4}, StartingGear)
+	if over.Spent != AttributePoints || over.Alloc != (Allocation{Strength: 4, Vitality: 1}) {
 		t.Fatalf("overspend: %+v", over)
 	}
 	big := Calculate(b, Allocation{Strength: 100}, StartingGear)
@@ -91,10 +91,10 @@ func TestAttributesSkillPointIndependent(t *testing.T) {
 
 func TestAttributesPreviewDoesNotMutate(t *testing.T) {
 	b := testBase(t)
-	al := Allocation{Strength: -1, Constitution: 9}
+	al := Allocation{Strength: -1, Vitality: 9}
 	base := b
 	Calculate(b, al, Gear{Attack: 100})
-	if al != (Allocation{Strength: -1, Constitution: 9}) || b != base {
+	if al != (Allocation{Strength: -1, Vitality: 9}) || b != base {
 		t.Fatal("caller values changed")
 	}
 }
@@ -121,7 +121,7 @@ func TestAttributesEquipmentFixtures(t *testing.T) {
 	// restores every value, with a non-empty allocation and after a floored total.
 	alloc := Allocation{}
 	alloc[Strength] = 2
-	alloc[Constitution] = 1
+	alloc[Vitality] = 1
 	before := Calculate(b, alloc, StartingGear)
 	for _, g := range []Gear{{Attack: 2, Defence: 1}, {Attack: 4, Defence: 8}, {Attack: 8}, {Attack: -500, Defence: 500}} {
 		if Calculate(b, alloc, g) == before && g != StartingGear {

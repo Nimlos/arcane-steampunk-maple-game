@@ -141,7 +141,16 @@ type Menu struct {
 	jobScroll int
 	// world, study, liveOn and liveKey bind the Skills tab to the expedition:
 	// see UseExpedition.
-	world      func() *sim.World
+	world func() *sim.World
+	// refGear is the gear total the mode starts with, charLive says the
+	// Character screen shows the world's attributes, charStudy holds the
+	// sample's meanwhile, and charDeep shows that screen on the expedition
+	// instead of its profile page.
+	refGear    sim.Gear
+	charLive   bool
+	charDeep   bool
+	charKey    charLiveKey
+	charStudy  charscreen.Study
 	study      *skills.State
 	liveOn     bool
 	liveKey    liveKey

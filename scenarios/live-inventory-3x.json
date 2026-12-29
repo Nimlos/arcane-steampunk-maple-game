@@ -1,6 +1,6 @@
 {
   "card": 321,
-  "criterion": "Card 321: Show the live kit, contract counts and unlocked orchard letter. Compare either ring slot, including an empty one. Equip, replace and remove through the live menus. Check keyboard and controller focus, neutral release and readable comparison captures at 640\u00d7360, 2\u00d7 and 3\u00d7.",
+  "criterion": "Card 321: Show the live kit, contract counts and unlocked orchard letter. Compare either ring slot, including an empty one. Equip, replace and remove through the live menus. Check keyboard and controller focus, neutral release and readable comparison captures at 640\u00d7360, 2\u00d7 and 3\u00d7. Card 322: Show the live Character screen with the worn ring's attack and defence, the live level, HP and MP, and no points to spend at level zero. Snapshots character-profile, character-live and character-editing at this scale.",
   "route": "caelbridge",
   "screen": [
     1920,
@@ -120,6 +120,63 @@
     },
     {
       "snapshot": "remove-dialog"
+    },
+    {
+      "press": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:B"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "press": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:LB"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "character-profile"
+    },
+    {
+      "press": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:Y"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "character-live"
+    },
+    {
+      "press": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "gamepad:X"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "snapshot": "character-editing"
     }
   ]
 }

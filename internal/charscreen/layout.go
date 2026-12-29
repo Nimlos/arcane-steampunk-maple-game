@@ -241,8 +241,9 @@ func (p *painter) icon(id string, size, x, y int, focus bool) {
 // eight tab names, the first being this one.
 func Layout(s *State, tabs []string, g Prompts) []Op {
 	p := &painter{}
-	p.shell(tabs, g)
-	p.scene(s.Pair)
+	rd, live := s.Readout()
+	p.shell(tabs, g, rd, live)
+	p.scene(s.Pair, rd, live)
 	for i := range Slots {
 		r := slotRect(i)
 		p.icon(s.Item(i), 38, r.Min.X, r.Min.Y, s.Selected && !s.Editing && !s.Picking && i == s.Slot)
@@ -255,10 +256,14 @@ func Layout(s *State, tabs []string, g Prompts) []Op {
 	}
 	p.part("character-plaque/plaque.png", 0, 0, 146, 24, 105, 283)
 	p.text(name, 178, 296, 136, 12, cream, Centre)
+	hpText, mpText := "HP  90/120", "MP  48/80"
+	if live {
+		hpText, mpText = fmt.Sprintf("HP  %d/%d", rd.HP, rd.MaxHP), fmt.Sprintf("MP  %d/%d", rd.MP, rd.MaxMP)
+	}
 	for _, v := range []struct {
 		sheet, reading string
 		x              int
-	}{{vesselHP, "HP  90/120", 384}, {vesselMP, "MP  48/80", 521}} {
+	}{{vesselHP, hpText, 384}, {vesselMP, mpText, 521}} {
 		p.box(v.x+10, 56, 94, 22, 8, color.NRGBA{}, rgb(0xe3a650))
 		p.centre(v.reading, v.x+64, 67, 73, 13)
 		p.part(v.sheet, 0, 0, 60, 60, v.x-30, 37)
@@ -280,7 +285,7 @@ func Layout(s *State, tabs []string, g Prompts) []Op {
 	return p.ops
 }
 
-func (p *painter) shell(tabs []string, g Prompts) {
+func (p *painter) shell(tabs []string, g Prompts, rd Readout, live bool) {
 	p.fill(0, 0, 640, 360, rgb(0x0c091b))
 	for i, t := range tabs {
 		x, c := 40+70*i, rgb(0xe7d8c6)
@@ -310,7 +315,11 @@ func (p *painter) shell(tabs []string, g Prompts) {
 			p.diamond(x, y, 3)
 		}
 	}
-	for i, v := range [][2]string{{"Attack", "Attack  24"}, {"Defence", "Defence  18"}, {"Crit", "Crit  5%"}} {
+	stats := [][2]string{{"Attack", "Attack  24"}, {"Defence", "Defence  18"}, {"Crit", "Crit  5%"}}
+	if live {
+		stats = [][2]string{{"Attack", fmt.Sprintf("Attack  %d", rd.Hit)}, {"Defence", fmt.Sprintf("Defence  +%d", rd.Guard)}, {"Crit", "Crit  0%"}}
+	}
+	for i, v := range stats {
 		x := []int{355, 449, 549}[i]
 		if i > 0 {
 			p.fill(x-5, 270, 1, 17, rgb(0x84512f))
@@ -333,7 +342,7 @@ var shadows = []struct {
 var Figures = [3]string{"character-guard/guard.png", "character-dual/dual.png", "character-staff/staff.png"}
 
 // scene is the Caelbridge terrace and Liora's still pose.
-func (p *painter) scene(pair int) {
+func (p *painter) scene(pair int, rd Readout, live bool) {
 	p.part("character-caelbridge/caelbridge.png", 0, 0, 232, 232, 57, 54)
 	for _, s := range shadows {
 		p.fill(57+15+s.x, 54+22+s.y, s.w, 1, rgba(s.c))
@@ -342,7 +351,11 @@ func (p *painter) scene(pair int) {
 	p.part("character-surround/surround.png", 0, 0, 326, 270, 10, 38)
 	p.part("character-nameplate/nameplate.png", 0, 0, 138, 46, 112, 31)
 	p.centre("Liora", 181, 50, 100, 18)
-	p.text("Lv. 8   ·   Beginner", 181, 66, 130, 11, rgb(0xf6deae), Centre)
+	level := "Lv. 8   ·   Beginner"
+	if live {
+		level = fmt.Sprintf("Lv. %d   ·   Beginner", rd.Level)
+	}
+	p.text(level, 181, 66, 130, 11, rgb(0xf6deae), Centre)
 }
 
 func (p *painter) attributes(s *State, g Prompts) {
@@ -398,6 +411,9 @@ func (p *painter) attributes(s *State, g Prompts) {
 			}
 			p.part("character-adjust/adjust.png", frame*17, 0, 17, 17, x, y+4)
 		}
+	}
+	if s.Read != nil && s.Editing && s.Dialog == NoDialog && !s.Failed {
+		p.text(StatHints[s.Row], 491, 304, 250, 12, cream, Centre)
 	}
 	if s.Failed && s.Editing && s.Dialog == NoDialog {
 		p.text(fmt.Sprintf("Apply failed.  %s  Retry    %s  Back", g.A, g.B), 491, 304, 260, 12, rgb(0xffb39e), Centre)

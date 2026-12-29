@@ -28,7 +28,7 @@ type liveKey struct {
 // sample jobs and ranks. The sample state is kept, and comes back whenever
 // world returns nil.
 func (m *Menu) UseExpedition(world func() *sim.World) {
-	m.world = world
+	m.world, m.refGear = world, gearOf(m.Sheet)
 	m.syncLive()
 }
 
@@ -43,12 +43,14 @@ func (m *Menu) syncLive() {
 	}
 	w := m.world()
 	if w == nil {
+		m.leaveBuild()
 		if m.liveOn {
 			m.liveOn, m.Skills = false, m.study
 			m.skillsChanged(false)
 		}
 		return
 	}
+	m.pushBuild(w)
 	key := liveKey{w.Progress, w.SkillBody(sim.HeavyStrike), w.SkillBody(sim.Sweep)}
 	if m.liveOn && key == m.liveKey {
 		return
