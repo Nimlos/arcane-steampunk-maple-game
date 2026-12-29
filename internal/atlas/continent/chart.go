@@ -6,6 +6,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"image"
+	"slices"
 
 	"arcanesteampunk/data"
 )
@@ -32,12 +33,13 @@ type Site struct {
 }
 
 type Region struct {
-	ID          string `json:"id"`
-	Label       string `json:"label"`
-	Anchor      Point  `json:"anchor"`
-	LabelOffset [2]int `json:"labelOffset"` // native pixels
-	Detail      string `json:"detail"`
-	Sites       []Site `json:"sites"`
+	ID          string    `json:"id"`
+	Label       string    `json:"label"`
+	Anchor      Point     `json:"anchor"`
+	LabelOffset [2]int    `json:"labelOffset"` // native pixels
+	Detail      string    `json:"detail"`
+	Sites       []Site    `json:"sites"`
+	Outline     [][]Point `json:"-"` // closed chain of coast and shared boundary curves
 }
 
 func (r Region) Caption() image.Point {
@@ -67,6 +69,10 @@ func Load() (*Chart, error) {
 type document struct {
 	Version int       `json:"version"`
 	Service [2]string `json:"ferry"`
+	Edges   []struct {
+		Regions []string `json:"regions"`
+		Points  []Point  `json:"points"`
+	} `json:"edges"`
 	Chart
 }
 
@@ -117,7 +123,66 @@ func compile(b []byte) (*Chart, error) {
 	if cities != 8 || towns != 16 {
 		return nil, fmt.Errorf("expected eight cities and sixteen towns")
 	}
+	if err := c.outlines(); err != nil {
+		return nil, err
+	}
 	return &c.Chart, nil
+}
+
+// Each coast belongs to one region. Inland boundaries share the same
+// control points, even when the two outlines trace them in reverse.
+func (c *document) outlines() error {
+	parts := make(map[string][][]Point)
+	for _, r := range c.Regions {
+		parts[r.ID] = nil
+	}
+	for i, edge := range c.Edges {
+		ids := edge.Regions
+		if len(ids) < 1 || len(ids) > 2 || len(ids) == 2 && ids[0] == ids[1] || len(edge.Points) < 2 {
+			return fmt.Errorf("invalid boundary edge %d", i)
+		}
+		for _, p := range edge.Points {
+			if !p.valid() {
+				return fmt.Errorf("edge %d outside the continent", i)
+			}
+		}
+		for _, id := range ids {
+			if _, ok := parts[id]; !ok {
+				return fmt.Errorf("edge %d has unknown region %q", i, id)
+			}
+			parts[id] = append(parts[id], edge.Points)
+		}
+	}
+	for i := range c.Regions {
+		r := &c.Regions[i]
+		edges := parts[r.ID]
+		if len(edges) == 0 {
+			return fmt.Errorf("missing outline for %s", r.ID)
+		}
+		start := edges[0][0]
+		end := start
+		for len(edges) > 0 {
+			j := slices.IndexFunc(edges, func(e []Point) bool { return e[0] == end || e[len(e)-1] == end })
+			if j < 0 {
+				return fmt.Errorf("disconnected outline for %s at %v", r.ID, end)
+			}
+			e := edges[j]
+			edges = slices.Delete(edges, j, j+1)
+			if e[0] != end {
+				e = slices.Clone(e)
+				slices.Reverse(e)
+			}
+			r.Outline = append(r.Outline, e)
+			end = e[len(e)-1]
+			if end == start && len(edges) > 0 {
+				return fmt.Errorf("multiple outlines for %s", r.ID)
+			}
+		}
+		if end != start {
+			return fmt.Errorf("open outline for %s", r.ID)
+		}
+	}
+	return nil
 }
 
 // Neighbour ranks labels in the pressed direction. Prefer a straight move

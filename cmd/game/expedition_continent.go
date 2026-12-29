@@ -11,6 +11,7 @@ import (
 	"arcanesteampunk/internal/view"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 var atlasContinent *ebiten.Image
@@ -60,6 +61,7 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 	op.GeoM.Scale(float64(lens.scale), float64(lens.scale))
 	op.GeoM.Translate(float64(lens.origin.X), float64(lens.origin.Y))
 	m.dst.DrawImage(atlasContinent, &op)
+	m.regionOutline(lens, region)
 
 	// Connect the regions' anchors. No docks or land trails are implied.
 	service := a.World.Ferry
@@ -69,33 +71,25 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 		to := lens.pin(a.World.Regions[service[1]].Anchor)
 		m.atlasPath(atlas.Stop{X: from.X, Y: from.Y}, atlas.Stop{X: to.X, Y: to.Y}, a.Tick, true)
 	}
+	selected := inspectedSite(a)
 	for i, r := range a.World.Regions {
 		if a.Inspect && i != a.Region {
 			continue
 		}
 		for j, site := range r.Sites {
 			p := lens.pin(site.Point)
-			focus := i == a.Region && (!a.Inspect || j == a.Site)
+			focus := selected == &r.Sites[j]
 			m.settlement(p, site.Kind, focus)
 			if a.Inspect {
 				m.worldLabel(lens.siteLabel(r, j), site.Label, focus)
 			}
 		}
 		if !a.Inspect {
-			m.worldLabel(lens.origin.Add(r.Caption()), r.Label, i == a.Region)
+			m.worldLabel(lens.regionLabel(a.World, i), r.Label, i == a.Region)
 		}
 	}
 	if !a.Inspect || a.Region == a.World.Home {
-		p := lens.you(a.World, s)
-		if !a.Inspect && p != lens.pin(a.World.Regions[a.World.Home].Sites[0].Point) {
-			// The entire crossing spans four pixels here. Point from the
-			// east to keep the city visible on the far bank.
-			x, y := p.X+7, p.Y
-			m.shape(dialogueNavy, x, y, x+12, y-8, x+12, y+8)
-			m.shape(mint, x+3, y, x+10, y-5, x+10, y+5)
-		} else {
-			m.youArrow(p.X, p.Y-10)
-		}
+		m.locationRing(lens.you(a.World, s), lens.ringRadius())
 	}
 	if a.Inspect {
 		title := "Region  /  " + region.Label
@@ -106,7 +100,7 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 			bank := lens.pin(a.World.Landing)
 			m.rect(bank.X-4, bank.Y-4, 8, 8, dialogueNavy)
 			m.rect(bank.X-2, bank.Y-2, 4, 4, mint)
-			m.worldLabel(bank.Add(image.Pt(66, 0)), s.Name("landing"), false)
+			m.worldLabel(bank.Add(image.Pt(86, 0)), s.Name("landing"), false)
 		}
 		if coast {
 			for end, index := range service {
@@ -120,7 +114,74 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 		m.label(65, 59, 15, gold, "World")
 	}
 	m.worldKey()
-	b.worldNotes(a, s, coast)
+	b.worldNotes(a, s, coast, selected)
+}
+
+// On World only the region is selected. Inspection can focus one site,
+// except in the Reef shallows, where there are no settlements.
+func inspectedSite(a menu.AtlasState) *continent.Site {
+	sites := a.World.Regions[a.Region].Sites
+	if !a.Inspect || len(sites) == 0 {
+		return nil
+	}
+	return &sites[a.Site]
+}
+
+// Match the atlas study's quadratic curves between successive midpoints.
+// Layer the outline below pins, labels, the ferry and the location ring.
+func (b blockout) regionOutline(l worldLens, r continent.Region) {
+	var path vector.Path
+	start := l.pin(r.Outline[0][0])
+	path.MoveTo(float32(start.X), float32(start.Y))
+	for _, edge := range r.Outline {
+		prev := l.pin(edge[0])
+		for i, point := range edge[1:] {
+			next := l.pin(point)
+			mid := prev.Add(next)
+			x, y := float32(mid.X)/2, float32(mid.Y)/2
+			if i == 0 {
+				path.LineTo(x, y)
+			} else {
+				path.QuadTo(float32(prev.X), float32(prev.Y), x, y)
+			}
+			prev = next
+		}
+		path.LineTo(float32(prev.X), float32(prev.Y))
+	}
+	path.Close()
+
+	// Leave the selected landscape at full brightness, as in the field guide.
+	var shade vector.Path
+	shade.AddPath(&path, nil)
+	bounds := b.dst.Bounds()
+	x0, y0 := float32(bounds.Min.X), float32(bounds.Min.Y)
+	x1, y1 := float32(bounds.Max.X), float32(bounds.Max.Y)
+	shade.MoveTo(x0, y0)
+	shade.LineTo(x1, y0)
+	shade.LineTo(x1, y1)
+	shade.LineTo(x0, y1)
+	shade.Close()
+	var dim vector.DrawPathOptions
+	dim.ColorScale.ScaleWithColor(pigment(dialogueNavy))
+	dim.ColorScale.ScaleAlpha(0.42)
+	vector.FillPath(b.dst, &shade, &vector.FillOptions{FillRule: vector.FillRuleEvenOdd}, &dim)
+
+	stroke := func(width float32, color int) {
+		var op vector.DrawPathOptions
+		op.ColorScale.ScaleWithColor(pigment(color))
+		vector.StrokePath(b.dst, &path, &vector.StrokeOptions{Width: width, LineJoin: vector.LineJoinRound}, &op)
+	}
+	stroke(4, dialogueNavy)
+	stroke(2, gold)
+}
+
+func (l worldLens) regionLabel(c *continent.Chart, i int) image.Point {
+	p := l.origin.Add(c.Regions[i].Caption())
+	if i == c.Home {
+		// Clear the inlet without moving the D-pad target between the two sites.
+		p.X -= 51
+	}
+	return p
 }
 
 func (l worldLens) siteLabel(r continent.Region, i int) image.Point {
@@ -129,16 +190,22 @@ func (l worldLens) siteLabel(r continent.Region, i int) image.Point {
 	// Keep paired labels apart and leave space under the region heading.
 	dy := 24
 	if site.ID == "caelbridge" {
-		dy = -34 // space for the traveller's arrow
+		dy = -34 // space for the traveller's ring
 	} else if p.Y >= 110 && len(r.Sites) == 2 && site.Point[1] < r.Sites[1-i].Point[1] {
 		dy = -24
 	}
 	return p.Add(image.Pt(0, dy))
 }
 
-func (b blockout) youArrow(x, y int) {
-	b.shape(dialogueNavy, x-8, y-11, x+8, y-11, x, y+2)
-	b.shape(mint, x-5, y-9, x+5, y-9, x, y-1)
+// Leave the gold selection visible even at the opposite end of the inlet.
+func (l worldLens) ringRadius() int {
+	return 8 + 7*l.scale
+}
+
+func (b blockout) locationRing(p image.Point, radius int) {
+	x, y := float32(b.x+p.X), float32(b.y+p.Y)
+	vector.StrokeCircle(b.dst, x, y, float32(radius), 4, pigment(dialogueNavy), false)
+	vector.StrokeCircle(b.dst, x, y, float32(radius), 2, pigment(mint), false)
 }
 
 func (b blockout) settlement(p image.Point, kind string, focus bool) {
@@ -169,8 +236,11 @@ func (b blockout) worldLabel(p image.Point, label string, selected bool) {
 }
 
 func (b blockout) worldKey() {
-	b.plaque(17, 277, 286, 24, 5, dialogueNavy)
-	b.youArrow(32, 294)
+	// Southern coasts run underneath the key.
+	bg := pigment(dialogueNavy)
+	bg.A = 175
+	vector.FillRect(b.dst, 17, 277, 286, 24, bg, false)
+	b.locationRing(image.Pt(32, 289), 6)
 	b.label(55, 289, 12, ivory, "You")
 	b.settlement(image.Pt(86, 289), "city", false)
 	b.label(111, 289, 12, ivory, "City")
@@ -182,7 +252,7 @@ func (b blockout) worldKey() {
 	b.label(256, 289, 12, ivory, "Reef ferry")
 }
 
-func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast bool) {
+func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast bool, site *continent.Site) {
 	const mid = 562
 	r := a.World.Regions[a.Region]
 	b.label(mid, 54, 12, mint, "Meridian Commission")
@@ -191,8 +261,7 @@ func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast boo
 	b.atlasParagraph(102, r.Detail)
 	b.line(501, 166, 623, 166, 1, copper)
 	b.atlasGoal(mid, 166)
-	if a.Inspect && len(r.Sites) > 0 {
-		site := r.Sites[a.Site]
+	if site != nil {
 		title := "Town"
 		if site.Kind == "city" {
 			title = "City"

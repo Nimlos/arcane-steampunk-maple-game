@@ -54,7 +54,7 @@ func TestChartRouteAndDiscovery(t *testing.T) {
 			t.Fatalf("visited stop hidden: %s", stop.ID)
 		}
 	}
-	s.Map = s.Route()[3]
+	s.Map = s.Room("cabin")
 	for origin, want := range map[string]string{"terminal": "Glasswater", "landing": "Caelbridge"} {
 		s.Origin = origin
 		s.Elapsed = 0
@@ -163,7 +163,7 @@ func TestAtlasCrossingAndReturnHints(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		s.Route()[5].Exits[0].Secret = secret
+		s.Room("reedbank").Exits[0].Secret = secret
 		chart, err := atlas.Load(s.Route())
 		if err != nil {
 			t.Fatal(err)
@@ -203,7 +203,7 @@ func TestSecretGuidance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.Route()[7].Secret = true
+	s.Room("sluice").Secret = true
 	if err := s.Quests.Accept(expedition.SluiceContractID); err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +220,11 @@ func TestSecretGuidance(t *testing.T) {
 	s.Map.Exits[1].Secret = true
 	s.World.Player.X = 592 * sim.Unit
 	_, exits := minimapMarkers(s)
-	if len(exits) != 1 || exits[0].To != "cabin" || strings.Contains(navigation(s, -1).cue, "Reedbank") || strings.Contains(exitDirections(s, "Ferry", "Reedbank"), "Reedbank") {
+	chart, err := atlas.Load(s.Route())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(exits) != 1 || exits[0].To != "cabin" || strings.Contains(navigation(s, chart, -1).cue, "Reedbank") {
 		t.Fatal("hidden entrance in minimap or field directions")
 	}
 	s.Step(sim.Command{Up: true})

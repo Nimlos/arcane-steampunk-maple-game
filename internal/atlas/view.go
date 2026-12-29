@@ -13,6 +13,22 @@ type View struct {
 	chart    *Chart
 }
 
+// KnownDestination resolves a visible entrance for the field and Local.
+// Visiting both rooms leaves an unpublished connection unknown until used.
+// Callers filter secret entrances first, including untravelled return doors.
+func (c *Chart) KnownDestination(d expedition.Discovery, from, to string) *Stop {
+	for _, link := range c.Links {
+		a, b := &c.Stops[link.From], &c.Stops[link.To]
+		if a.ID == to {
+			a, b = b, a
+		}
+		if a.ID == from && b.ID == to && (link.Charted || d.Travelled(from, to)) {
+			return b
+		}
+	}
+	return nil
+}
+
 // Browse never fills in the route to a contract or practice start. A public
 // exit gives one unnamed marker beyond a visited area, without a line.
 func (c *Chart) Browse(d expedition.Discovery, here, target string, offset int) View {

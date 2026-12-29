@@ -18,9 +18,12 @@ An explicit `ARCANE_EXPEDITION` selects the route. Without one, a custom
 
 ## Where to make a change
 
-- **Terrain and travel.** [Route files](../../../data/routes/caelbridge/)
-  define spawns, exits, landmarks, shelves and patrols. [The loader](../../../internal/expedition/maps.go)
-  builds each map. Keep [layout.json](layout.json) in sync for `TestRouteMatchesLayout`.
+- **Terrain and travel.** [The route manifest](../../../data/routes/caelbridge/route.json)
+  supplies room IDs and the start. [The loader](../../../internal/expedition/maps.go)
+  builds the maps and checks each exit against its destination by ID.
+  Keep [layout.json](layout.json) in sync for `TestRouteMatchesLayout`.
+  [TestLoopRoute](../../../internal/expedition/route_test.go) checks the
+  Landing–Orchard fork in test data only. See the [authoring rules](../../../data/README.md#caelbridge-route).
 - **Map tab.** The [regional chart](../../../data/README.md#regional-chart)
   supplies markers, preview cameras and guidance. The [atlas](../../../internal/atlas/)
   combines the route exits with the current run’s visits and contract target.
@@ -79,6 +82,97 @@ player assign one of nine trigger combinations to the learned attack.
 [World.BindLocked](../../../internal/sim/chord.go) blocks edits during a
 swing, hit recovery or pursuit. Travel and defeat keep the binding.
 Restart clears it and restores the chosen start’s skills and Journal.
+
+## Loop traversal tests
+
+Run [`make loop`](playtest.md#try-the-loop) to try the optional circuit
+from Central Station. The [build overlay](../../../internal/expedition/testdata/loop/overlay.json)
+substitutes two room files for this command alone. The regular expedition,
+practice starts, level 1 cap and reviewed layout stay unchanged.
+
+Run `go test -count=1 -run TestLoop ./internal/expedition` from the
+worktree root. These tests add a direct path between Glasswater Landing
+and Bellfruit Orchard. The regular expedition still goes through Reedbank.
+
+Both trips start at Central Station with the
+[outward replay](../../../internal/expedition/testdata/outward.json).
+Continue from the named snapshot in the same session.
+
+| Stop the outward replay at | Continue with | Path back to Landing |
+| --- | --- | --- |
+| `orchard` | [home.json](../../../internal/expedition/testdata/loop/home.json) | Take the shortcut after visiting Reedbank. |
+| `landing` | [reverse.json](../../../internal/expedition/testdata/loop/reverse.json) | Take the shortcut first, then return through Reedbank. |
+
+The [map test](../../../internal/expedition/loop_atlas_test.go) pauses
+at the orchard entrance. Both places have been visited. The path appears
+on the regional chart only after crossing it. Holding Up while closing
+Local must leave the traveller in the orchard until a fresh press.
+
+**Three exits.** On the first visit to the pier, compare **East exit 1**
+at x432 and **East exit 2** at x592 on Local. Both destinations stay
+unknown. After returning from Reedbank in the reverse replay, the
+traveller stands at x544. The [compass](../../../cmd/game/expedition_navigation.go)
+should point left to Orchard and right to Reedbank. The ferry remains
+on the minimap and Local. Check both exit orders and a hidden return with
+`go test -run 'TestNavigationForks|TestLoopLocalExits' ./cmd/game ./internal/expedition`.
+
+### Replay with a simulated controller
+
+The [controller test](../../../internal/expedition/loop_controller_test.go)
+combines the walks above with both sailings and menu input. Each capture
+starts at the terminal to fit the driver's 3,600-tick limit. Both finish
+on the quay with full health at level 0. The station approach is covered
+by `TestLoopCircuits`.
+
+Run these commands from the worktree root on Linux. Keep frames outside
+the checkout.
+
+```sh
+out=$(mktemp -d)
+go test -count=1 -run '^TestLoopController$' ./internal/expedition -args -loop-out "$out"
+go build -overlay internal/expedition/testdata/loop/overlay.json \
+  -tags ebitenginevmguest -o "$out/game" ./cmd/game
+(cd factory/capture && go build -o "$out/host" .)
+for trip in home reverse
+do
+  xvfb-run -a "$out/host" -env ARCANE_EXPEDITION=terminal \
+    -scenario "$out/$trip.json" -out "$out/$trip" -sock "$out/s" -- "$out/game"
+done
+```
+
+Compare `fork` and `crossed` for the entrances. Compare `arrival-chart`,
+`before-chart` and `after-chart` for the new line. Check both Local previews
+and the World marker. The `landing` and `terminal` groups show the same
+cabin door before and after docking. Repeat at 1280 × 720 by setting
+`screen` in the exported scenarios to `[1280,720]`.
+
+## Discovery reload proof
+
+Run the [two-traveller test](../../../internal/expedition/loop_reload_test.go)
+and [damaged record checks](../../../internal/expedition/discovery_reload_test.go)
+from the repository root.
+
+```sh
+go test -count=1 -run 'TestLoopDiscoveryReload|TestInvalidDiscovery' ./internal/expedition
+```
+
+The test writes a temporary version 1 file for each traveller. It stores
+visited room IDs, directed crossings and the Reedbank vein flag. The
+atlas rebuilds its lines and station access follows visits. The menu
+cursor, ferry clock and departure shore stay out of the record.
+
+Traveller A finds the vein, takes the secret orchard path to Landing and
+saves aboard the return ferry. A new process reads the file at Central
+Station with the room order reversed. Compare seven visits, the same
+regional lines, the discovered orchard door and the still-hidden return
+on the pier. Traveller B has just one visit and no crossings. An invalid
+record must leave an ongoing voyage intact.
+
+The storage code compiles only in tests. Both `make game` and `make loop`
+still clear the run on restart. Before enabling saves, decide how to
+identify characters, where each platform stores files, when to save,
+where to resume and how to migrate removed IDs. Quests, progression and
+discovery need a consistent resume point.
 
 ## Verify
 

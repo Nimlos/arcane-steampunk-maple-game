@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"slices"
+	"strings"
 
 	"arcanesteampunk/data"
 	"arcanesteampunk/internal/level"
@@ -14,6 +15,8 @@ import (
 )
 
 const (
+	routeDir  = "routes/caelbridge/"
+	routeFile = routeDir + "route.json"
 	routeTile = 16
 	// ExitHalfWidth is the inclusive activation distance in world pixels.
 	ExitHalfWidth = 16
@@ -78,17 +81,49 @@ func Load() ([]*Map, error) {
 	return LoadWithTuning(t)
 }
 
-// LoadWithTuning returns the maps in outward travel order. Use the same
+// LoadWithTuning returns the maps in manifest order. Use the same
 // tuning when constructing the simulation so patrol bounds agree.
 func LoadWithTuning(t tuning.Tuning) ([]*Map, error) {
-	return loadRoute(data.FS, t)
+	r, err := loadRoute(data.FS, t)
+	if err != nil {
+		return nil, err
+	}
+	return r.rooms, nil
 }
 
-func loadRoute(fsys fs.FS, t tuning.Tuning) ([]*Map, error) {
-	ids := []string{"station", "plaza", "terminal", "cabin", "landing", "reedbank", "orchard", "sluice"}
-	maps := make([]*Map, len(ids))
-	for i, id := range ids {
-		file := "routes/caelbridge/" + id + ".json"
+type route struct {
+	start string
+	rooms []*Map
+	byID  map[string]*Map
+}
+
+func loadRoute(fsys fs.FS, t tuning.Tuning) (*route, error) {
+	b, err := fs.ReadFile(fsys, routeFile)
+	if err != nil {
+		return nil, err
+	}
+	var manifest struct {
+		Version int      `json:"version"`
+		Start   string   `json:"start"`
+		Rooms   []string `json:"rooms"`
+	}
+	if err := json.Unmarshal(b, &manifest, json.RejectUnknownMembers(true)); err != nil {
+		return nil, fmt.Errorf("%s: %w", routeFile, err)
+	}
+	if manifest.Version != 1 || len(manifest.Rooms) == 0 {
+		return nil, fmt.Errorf("%s: expected version 1 and at least one room", routeFile)
+	}
+	r := &route{start: manifest.Start, byID: make(map[string]*Map, len(manifest.Rooms))}
+	for i, id := range manifest.Rooms {
+		// Each room is one file beside the manifest.
+		if !fs.ValidPath(id) || id == "." || id == "route" ||
+			strings.ContainsAny(id, "/\\") || strings.TrimSpace(id) != id {
+			return nil, fmt.Errorf("%s: invalid room ID %q at index %d", routeFile, id, i)
+		}
+		if r.byID[id] != nil {
+			return nil, fmt.Errorf("%s: duplicate room ID %q", routeFile, id)
+		}
+		file := routeDir + id + ".json"
 		b, err := fs.ReadFile(fsys, file)
 		if err != nil {
 			return nil, err
@@ -106,12 +141,19 @@ func loadRoute(fsys fs.FS, t tuning.Tuning) ([]*Map, error) {
 		if err := raw.compile(file, t); err != nil {
 			return nil, fmt.Errorf("%s: %w", file, err)
 		}
-		maps[i] = &raw.Map
+		r.rooms = append(r.rooms, &raw.Map)
+		r.byID[id] = &raw.Map
 	}
-	if err := checkLinks(maps); err != nil {
+	if r.byID[r.start] == nil || r.start == "cabin" {
+		return nil, fmt.Errorf("%s: invalid start %q, choose a room on land", routeFile, r.start)
+	}
+	if r.byID["plaza"] == nil {
+		return nil, fmt.Errorf("%s: missing plaza for defeat recovery", routeFile)
+	}
+	if err := r.checkLinks(); err != nil {
 		return nil, err
 	}
-	return maps, nil
+	return r, nil
 }
 
 func (m *Map) clear(x, radius int) bool {
@@ -207,49 +249,79 @@ func (m *Map) compile(file string, t tuning.Tuning) error {
 	return nil
 }
 
-// checkLinks enforces one connection in each direction between neighbouring
-// stops. Each arrival must be clear of patrols and every exit band.
-func checkLinks(maps []*Map) error {
-	for i, m := range maps {
-		neighbours := map[string]*Map{}
-		if i > 0 {
-			neighbours[maps[i-1].ID] = maps[i-1]
+// A crossing is identified by its two room IDs. Each direction has
+// its own door and discovery state, even when the return is secret.
+func (r *route) checkLinks() error {
+	for _, m := range r.rooms {
+		if m.ID == "cabin" && len(m.Exits) != 2 {
+			return fmt.Errorf("%s: expected two shores for the shared cabin door", m.Level.File)
 		}
-		if i+1 < len(maps) {
-			neighbours[maps[i+1].ID] = maps[i+1]
-		}
-		if len(m.Exits) != len(neighbours) {
-			return fmt.Errorf("%s: expected %d exits", m.Level.File, len(neighbours))
-		}
+		seen := map[string]bool{}
 		for j, e := range m.Exits {
-			dest := neighbours[e.To]
-			if dest == nil || e.Via == "" || !m.clear(e.X, ExitHalfWidth) || !dest.clear(e.At, 0) {
-				return fmt.Errorf("%s: invalid exit %d at x%d to %s x%d", m.Level.File, j, e.X, e.To, e.At)
+			dest := r.byID[e.To]
+			switch {
+			case dest == nil:
+				return fmt.Errorf("%s: exit %d has unknown destination %q", m.Level.File, j, e.To)
+			case dest == m:
+				return fmt.Errorf("%s: exit %d leads back to the same room", m.Level.File, j)
+			case seen[e.To]:
+				return fmt.Errorf("%s: exit %d repeats destination %q", m.Level.File, j, e.To)
+			}
+			seen[e.To] = true
+			if e.Via == "" || !m.clear(e.X, ExitHalfWidth) {
+				return fmt.Errorf("%s: unlabelled or unsafe exit %d at x%d to %s", m.Level.File, j, e.X, e.To)
+			}
+			if !dest.clear(e.At, 0) {
+				return fmt.Errorf("%s: exit %d has unsafe arrival at %s x%d", m.Level.File, j, dest.Level.File, e.At)
 			}
 			if e.To == "cabin" && !m.Station {
-				return fmt.Errorf("%s: boarding requires a departure station", m.Level.File)
+				return fmt.Errorf("%s: exit %d boarding requires a departure station", m.Level.File, j)
 			}
-			delete(neighbours, e.To)
 			if e.contains(m.Spawn[0]) || (m.ID == "plaza" && e.contains(320)) {
 				return fmt.Errorf("%s: spawn or recovery inside exit %d", m.Level.File, j)
 			}
 			if m.ID == "cabin" {
-				if e.From == e.To || (e.From != "terminal" && e.From != "landing") || e.X != m.Exits[0].X {
-					return fmt.Errorf("%s: invalid shared cabin door from %q to %q", m.Level.File, e.From, e.To)
+				crossing := e.From == "terminal" && e.To == "landing" ||
+					e.From == "landing" && e.To == "terminal"
+				if !crossing || e.X != m.Exits[0].X {
+					return fmt.Errorf("%s: invalid shared cabin door at exit %d from %q to %q", m.Level.File, j, e.From, e.To)
 				}
 			} else if e.From != "" {
-				return fmt.Errorf("%s: departure shore outside cabin", m.Level.File)
+				return fmt.Errorf("%s: departure shore outside cabin at exit %d", m.Level.File, j)
 			}
-			for _, prev := range m.Exits[:j] {
+			for k, prev := range m.Exits[:j] {
 				if prev.From == e.From && prev.X >= e.X-2*ExitHalfWidth && prev.X <= e.X+2*ExitHalfWidth {
-					return fmt.Errorf("%s: ambiguous exits at x%d and x%d", m.Level.File, prev.X, e.X)
+					return fmt.Errorf("%s: overlapping exits %d and %d at x%d and x%d", m.Level.File, k, j, prev.X, e.X)
 				}
 			}
+			back := false
 			for _, door := range dest.Exits {
 				if door.contains(e.At) {
-					return fmt.Errorf("%s: arrival at %s x%d inside exit", m.Level.File, e.To, e.At)
+					return fmt.Errorf("%s: exit %d arrival at %s x%d inside exit", m.Level.File, j, dest.Level.File, e.At)
+				}
+				if door.To == m.ID {
+					back = true
 				}
 			}
+			if !back {
+				return fmt.Errorf("%s: exit %d to %s has no return exit", m.Level.File, j, dest.Level.File)
+			}
+		}
+	}
+
+	reached := map[string]bool{r.start: true}
+	queue := []*Map{r.byID[r.start]}
+	for i := 0; i < len(queue); i++ {
+		for _, e := range queue[i].Exits {
+			if !reached[e.To] {
+				reached[e.To] = true
+				queue = append(queue, r.byID[e.To])
+			}
+		}
+	}
+	for _, m := range r.rooms {
+		if !reached[m.ID] {
+			return fmt.Errorf("%s: unreachable from %q", m.Level.File, r.start)
 		}
 	}
 	return nil

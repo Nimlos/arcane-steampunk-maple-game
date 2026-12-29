@@ -11,13 +11,38 @@ where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
 
 ## Caelbridge route
 
-The eight version 1 records in [routes/caelbridge](routes/caelbridge/) follow
+[route.json](routes/caelbridge/route.json) lists the normal starting room
+(`start`) and the ordered room IDs (`rooms`). Set each ID once. Keep
+`plaza` for defeat recovery and choose a start on land. Practice starts
+override the starting room. Room order controls loading only. The
+[regional chart](#regional-chart) has its own browse order and home marker.
+
+The eight version 1 room records in [routes/caelbridge](routes/caelbridge/) follow
 the [reviewed layout](../docs/production/caelbridge-expedition/layout.md).
 Each filename matches its map ID. Coordinates use pixels. Floor and shelf
 edges use the 16 px grid. A shelf spans its left edge up to, excluding, its
 right edge. Patrols and safe intervals give inclusive centre positions.
 Keep the patrol list in marker order. Equal patrol bounds for the same
 body size give two creatures the same area.
+
+Connect rooms through their `exits`. Every room must be reachable from
+`start`. Give each connection one exit in each direction, including
+secret paths. Set `to` to the other room’s ID and `via` to the entrance
+label. Keep the whole exit band (`x` ±16 px) on safe ground, clear of
+other bands, spawns and recovery. The arrival position (`at`) must be
+safe and outside all destination exit bands.
+
+The compass uses the nearest visible exits on either side of the
+traveller. Standing at a door gives its Up prompt priority. Local lists
+every visible exit from left to right. Uncharted paths use the west or
+east half of the room for their labels. When several visible doors share
+one half, number them from left to right, counting known doors too.
+Hidden doors take no number until discovered. Reordering the records
+leaves the labels unchanged.
+
+The cabin alone shares one door between two exits. Each `from` names
+one departure shore (`terminal` or `landing`), and `to` names the opposite
+shore. Both shores must be stations.
 
 Run `go test ./internal/expedition` after changing route data. It compares
 the embedded maps with the layout and checks the compiled terrain, patrols,
@@ -33,6 +58,13 @@ landscape from [the field guide](../docs/production/world-map/regions.js).
 Use the original 1536 × 1024 coordinates for anchors and points.
 Only `labelOffset` uses pixels on the 468 × 268 game sheet. Directional
 selection follows these adjusted labels.
+
+The `edges` list follows the field guide’s 1536 × 1024 control points.
+Give a coastline one region ID and a shared boundary two. For each
+region the ends must join into one closed outline. The World map traces
+the selected region, including regions without settlements. Only site
+inspection highlights an individual place. These outlines are visual
+guidance and grant no travel access.
 
 - Use the [eight-city study](../docs/production/world-map/city-sites.js)
   and [16 towns](../docs/production/world-map/town-sites.js) for spacing.
@@ -102,7 +134,10 @@ The playable route records carry discovery flags. Update the matching
   The Reedbank vein remains a field discovery outside the regional chart.
 
 Run `go test ./internal/atlas ./cmd/game` after editing the chart.
-The playable expedition still requires a linear route.
+The regular trip still follows the reviewed path through Reedbank.
+[The loop fixture](../internal/expedition/testdata/loop/) replaces two
+rooms for [loader and traversal tests](../docs/production/caelbridge-expedition/README.md#loop-traversal-tests).
+The game embeds neither replacement.
 
 ## Local maps
 

@@ -62,6 +62,9 @@ an area adds its local map.
   marks your selection. The mint arrow tracks your position only on the
   current map. Check the upper shelves and lower path on Reedbank Trail.
   The vein appears here only once you find it in the field.
+- Check the east exit on your first visit to Glasswater Landing. Its
+  position identifies it until you cross. A contract can name a hunting
+  ground while the connection to it is still unknown.
 - Select an exit to preview the other side. A question mark keeps an
   unknown route hidden. Published routes show a landscape in advance.
   Press Enter or A to browse through a known exit to a visited area.
@@ -72,10 +75,12 @@ an area adds its local map.
   pass. Use Up in the field to board or step ashore.
 
 - Press Esc or B from Glasswater to see **World**. Move between region
-  names with the arrows, D-pad or left stick. Gold marks the selection.
-  The mint arrow stays at the traveller's shore or follows the koi ferry.
+  names with the arrows, D-pad or left stick. The gold outline follows
+  the selected region. The mint ring stays on the traveller’s shore or
+  follows the koi ferry.
 - Press Enter or A to inspect a region. Use Left and Right to compare sites.
-  Diamonds mark cities and circles mark towns. In the Reed delta, select
+  Only the selected site gets a gold circle. Diamonds mark cities and
+  circles mark towns. In the Reed delta, select
   Caelbridge and press Enter or A to reopen the route map.
 - On the Basalt shore or Reef shallows, check the dotted ferry line. The
   service is charted, but the docks are still uncharted. Turn map motion
@@ -401,6 +406,38 @@ to reproduce the timings. The route has its own embedded maps. Run
 | Open a visible tracked contract | Down or 1–3 | D-pad Down |
 | Pause for the menu | Tab | Back |
 | Restart the whole trip | Hold R for one second | Hold Start for one second |
+
+## Try the loop
+
+Run `make loop` from the repository root. Start at Central Station with
+the usual equipment. This playtest adds a second way between the pier and
+the orchard. Only this build includes the extra entrances. Restart clears
+discovery and keeps the playtest route. Use `make game` for the regular trip.
+
+Give a first-time controller player this goal before showing the route.
+
+> Reach Bellfruit Orchard without accepting a contract. Find a different
+> way back to the pier and sail home. Show which way you came on the map.
+
+Record whether the player finds the alternative unaided, which prompt or
+map helped and where they hesitated. Record the device, display and build
+separately for PC and Switch. Physical controller results are still open.
+
+### Route checks after the first attempt
+
+1. Cross Reedbank Trail to Bellfruit Orchard. Open **Back → X** on
+   arrival. Both places are familiar but there should be no direct line
+   between Landing and Orchard.
+2. Press **B** for World, **X** to return and **A** for Local. Inspect
+   **East exit 1**. Close with **Back**. Continue across the orchard and
+   tap **Up** on that plate, below the last shelf. Check for the new
+   line and the orchard preview on the pier's Local map.
+3. Restart. Take **East exit 1** at the pier before entering Reedbank.
+   Return through Reedbank. The pier compass should point left to Orchard
+   and right to Reedbank. Both trips work at level 0.
+4. On each sailing, open Local during the countdown. Check the arrival
+   shore. Wait in the menu and confirm the clock only resumes after
+   closing it. Use the left door once the ferry docks.
 
 ## Try a round trip
 

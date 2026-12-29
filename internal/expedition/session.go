@@ -1,6 +1,9 @@
 package expedition
 
 import (
+	"fmt"
+
+	"arcanesteampunk/data"
 	"arcanesteampunk/internal/quest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -30,12 +33,13 @@ type Session struct {
 	worlds       map[string]*sim.World
 	prev, hidden sim.Command
 	start        string
+	practice     string
 	skill        sim.Skill
 	gateClosed   bool
 }
 
 func New(t tuning.Tuning) (*Session, error) {
-	return newSession(t, "station", sim.NoSkill)
+	return newSession(t, "", sim.NoSkill)
 }
 
 // NewTerminal starts at the quay. Boarding and the return trip use the
@@ -72,15 +76,28 @@ func NewSluice(t tuning.Tuning) (*Session, error) {
 	return newSession(t, "sluice", sim.HeavyStrike)
 }
 
-func newSession(t tuning.Tuning, start string, skill sim.Skill) (*Session, error) {
-	maps, err := LoadWithTuning(t)
+func newSession(t tuning.Tuning, practice string, skill sim.Skill) (*Session, error) {
+	r, err := loadRoute(data.FS, t)
 	if err != nil {
 		return nil, err
 	}
-	s := &Session{start: start, skill: skill, route: maps, maps: make(map[string]*Map, len(maps))}
-	for _, m := range maps {
-		s.maps[m.ID] = m
+	return r.newSession(t, practice, skill)
+}
+
+// Only practice starts can grant a skill or file reports in advance.
+// A normal start at Landing is still a fresh expedition.
+func (r *route) newSession(t tuning.Tuning, practice string, skill sim.Skill) (*Session, error) {
+	start := r.start
+	if practice != "" {
+		start = practice
+		if practice == "current" {
+			start = "landing"
+		}
+		if r.byID[start] == nil || start == "cabin" {
+			return nil, fmt.Errorf("%s: invalid practice start %q for %s", routeFile, start, practice)
+		}
 	}
+	s := &Session{start: start, practice: practice, skill: skill, route: r.rooms, maps: r.byID}
 	s.reset(t)
 	return s, nil
 }
@@ -91,21 +108,18 @@ func (s *Session) reset(t tuning.Tuning) {
 		s.worlds[id] = sim.New(t, m.Level)
 	}
 	room := s.start
-	if room == "current" {
-		room = "landing"
-	}
 	s.Map, s.World = s.maps[room], s.worlds[room]
 	s.Discovery = Discovery{Visited: map[string]bool{room: true}, crossings: make(map[[2]string]bool)}
 	s.Quests = quest.New([]quest.Quest{firstContract, orchardContract, sluiceContract})
 	s.gateClosed = false
 	s.Dialogue, s.hidden = nil, sim.Command{}
 	s.discoverRegion()
-	if room == "landing" {
+	if s.practice == "landing" || s.practice == "current" {
 		s.Quests.Discover(firstContract.Region)
 		_ = s.Quests.Accept(ContractID)
 		_ = s.Quests.Advance(ContractID, firstContract.Goal)
 		s.fileReport(ContractID)
-		if s.start == "current" {
+		if s.practice == "current" {
 			_ = s.Quests.Accept(OrchardContractID)
 			for i := range orchardContract.Checklist {
 				_ = s.Quests.Check(OrchardContractID, i)
@@ -119,10 +133,13 @@ func (s *Session) reset(t tuning.Tuning) {
 	s.Origin, s.Elapsed = "", 0
 }
 
-// Route returns the loaded area definitions in travel order for read-only use.
+// Route returns the loaded area definitions in manifest order for read-only use.
 func (s *Session) Route() []*Map { return s.route }
 
-func (s *Session) Name(id string) string { return s.maps[id].Name }
+// Room looks up a read-only area definition by ID, or returns nil if absent.
+func (s *Session) Room(id string) *Map { return s.maps[id] }
+
+func (s *Session) Name(id string) string { return s.Room(id).Name }
 
 // CameraX rounds once before projecting everything into the same view.
 func (s *Session) CameraX() int {

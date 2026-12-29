@@ -1,8 +1,11 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 
+	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/quest"
 	"arcanesteampunk/internal/sim"
@@ -18,8 +21,7 @@ type fieldNavigation struct {
 
 const navigationWidth = 122
 
-func (h *fieldHUD) drawNavigation(b blockout, s *expedition.Session, focused int) {
-	n := navigation(s, focused)
+func (h *fieldHUD) drawNavigation(b blockout, s *expedition.Session, n fieldNavigation) {
 	b.label(157, 318, navigationSize(n.title), ivory, n.title)
 	b.label(157, 335, navigationSize(n.cue), n.accent, n.cue)
 	if s.Map.ID == "cabin" && s.Elapsed >= expedition.CountdownTicks && s.Elapsed < expedition.ArrivalTick {
@@ -33,10 +35,14 @@ func navigationSize(line string) int {
 	if fonts.Fits(engineMetrics{}, line, 13, navigationWidth) {
 		return 13
 	}
-	return 12
+	if fonts.Fits(engineMetrics{}, line, 12, navigationWidth) {
+		return 12
+	}
+	// The longest pair (Orchard and Reedbank) fits at 11 px.
+	return 11
 }
 
-func navigation(s *expedition.Session, focused int) fieldNavigation {
+func navigation(s *expedition.Session, chart *atlas.Chart, focused int) fieldNavigation {
 	if s.Dialogue != nil || s.World.Choice.Open {
 		return fieldNavigation{s.Map.Name, "Journey paused", mint}
 	}
@@ -50,86 +56,106 @@ func navigation(s *expedition.Session, focused int) fieldNavigation {
 		n.title = goal
 	}
 	if exit, ok := s.AtExit(); ok {
-		dest := s.Name(exit.To)
-		if exit.To == "cabin" {
-			dest = "Sail to Glasswater"
-			if s.Map.ID == "landing" {
-				dest = "Sail to Caelbridge"
-			}
-		}
-		return fieldNavigation{n.title, "Up " + dest, gold}
+		return fieldNavigation{n.title, "Up " + exitName(s, chart, exit, false), gold}
 	}
 
-	switch s.Map.ID {
-	case "station":
-		n.cue = toward(s, "Founders’ Plaza", "")
-	case "plaza":
-		n.cue = toward(s, "Station", "Ferry")
-	case "terminal":
-		n.cue = toward(s, "Plaza", "Glasswater")
-	case "landing":
-		n.cue = toward(s, "Ferry", "Reedbank")
-	default:
-		if _, _, _, near := s.Core(); near {
-			return fieldNavigation{s.Map.Name, "Up   Inspect fruit", gold}
+	if _, _, _, near := s.Core(); near {
+		return fieldNavigation{s.Map.Name, "Up   Inspect fruit", gold}
+	}
+	_, _, target, near := s.SluiceTarget()
+	switch {
+	case near && target == "Watch":
+		return fieldNavigation{s.Map.Name, "Up   Watch current", gold}
+	case near && target == "Gate":
+		return fieldNavigation{s.Map.Name, "Up   Gate wheel", gold}
+	case s.Map.ID == "sluice" && pixels(s.World.Player.X) >= s.Map.Width-160:
+		if target == "Watch" {
+			return fieldNavigation{s.Map.Name, "← Climb the ledges", mint}
 		}
-		_, _, target, near := s.SluiceTarget()
-		switch {
-		case near && target == "Watch":
-			return fieldNavigation{s.Map.Name, "Up   Watch current", gold}
-		case near && target == "Gate":
-			return fieldNavigation{s.Map.Name, "Up   Gate wheel", gold}
-		case s.Map.ID == "sluice" && pixels(s.World.Player.X) >= s.Map.Width-160:
-			if target == "Watch" {
-				return fieldNavigation{s.Map.Name, "← Climb the ledges", mint}
+		if target == "Gate" {
+			wheel := "Gate wheel →"
+			if s.World.Player.X > expedition.GateWheelX*sim.Unit {
+				wheel = "← Gate wheel"
 			}
-			if target == "Gate" {
-				wheel := "Gate wheel →"
-				if s.World.Player.X > expedition.GateWheelX*sim.Unit {
-					wheel = "← Gate wheel"
-				}
-				return fieldNavigation{s.Map.Name, wheel, mint}
-			}
-			if len(s.Exits()) > 0 {
-				n.cue = "← Return to orchard"
-			}
-			if s.GateClosed() && goal == "" {
-				n.title = "Feeder shut"
-			}
-		case s.Map.ID == "reedbank" && s.Vein:
-			n.cue = "Hidden vein found"
-		case goal != "":
-			n.title, n.cue = s.Map.Name, goal
-		case len(s.Map.Patrols) != 0:
-			n.cue = "Hunt   " + s.Map.Patrols[0].Name
+			return fieldNavigation{s.Map.Name, wheel, mint}
 		}
+		n.cue = toward(s, chart)
+		if s.GateClosed() && goal == "" {
+			n.title = "Feeder shut"
+		}
+	case s.Map.ID == "reedbank" && s.Vein:
+		n.cue = "Hidden vein found"
+	case compactSigns(s.Map.ID) || len(s.Exits()) > 2:
+		n.cue = toward(s, chart)
+	case goal != "":
+		n.title, n.cue = s.Map.Name, goal
+	case len(s.Map.Patrols) != 0:
+		n.cue = "Hunt   " + s.Map.Patrols[0].Name
 	}
 	return n
 }
 
-// A player can pass either door. When both are on the same side, list
-// the nearest one first and point both arrows in the direction of travel.
-func toward(s *expedition.Session, left, right string) string {
-	x, exits := s.World.Player.X, s.Exits()
+// A name on a contract identifies the goal, never the path to it. Only
+// a published or travelled link can name the destination on a sign.
+func exitName(s *expedition.Session, chart *atlas.Chart, e expedition.Exit, short bool) string {
+	dest := chart.KnownDestination(s.Discovery, s.Map.ID, e.To)
+	if dest == nil {
+		if short {
+			return atlas.ExitPosition(s, s.Map, e)
+		}
+		return atlas.ExitLabel(s, s.Map, e)
+	}
+	if e.To == "cabin" {
+		if s.Map.ID == "landing" {
+			if short {
+				return "Ferry"
+			}
+			return "Sail to Caelbridge"
+		}
+		if short {
+			return "Glasswater"
+		}
+		return "Sail to Glasswater"
+	}
+	if short && s.Map.ID != "station" {
+		if e.To == "terminal" {
+			return "Ferry"
+		}
+		return dest.Label
+	}
+	return s.Name(e.To)
+}
+
+// Choose neighbours in screen order without rearranging the route. Beyond
+// either end of the row, put the nearer door first. Local retains them all.
+func toward(s *expedition.Session, chart *atlas.Chart) string {
+	var row [3]expedition.Exit
+	exits := append(row[:0], s.Exits()...)
 	if len(exits) == 0 {
 		return ""
 	}
+	slices.SortFunc(exits, func(a, b expedition.Exit) int { return cmp.Compare(a.X, b.X) })
+	x := s.World.Player.X
+	cue := func(e expedition.Exit) string {
+		name := exitName(s, chart, e, true)
+		if x > e.X*sim.Unit {
+			return "← " + name
+		}
+		return name + " →"
+	}
 	if len(exits) == 1 {
-		if right != "" && exits[0] != s.Map.Exits[0] {
-			left = right
-		}
-		if x > exits[0].X*sim.Unit {
-			return "← " + left
-		}
-		return left + " →"
+		return cue(exits[0])
 	}
-	if x < exits[0].X*sim.Unit {
-		return left + " →  " + right + " →"
+	i := slices.IndexFunc(exits, func(e expedition.Exit) bool { return e.X*sim.Unit >= x })
+	switch i {
+	case -1:
+		n := len(exits)
+		return cue(exits[n-1]) + "  " + cue(exits[n-2])
+	case 0:
+		return cue(exits[0]) + "  " + cue(exits[1])
+	default:
+		return cue(exits[i-1]) + "  " + cue(exits[i])
 	}
-	if x > exits[1].X*sim.Unit {
-		return "← " + right + "  ← " + left
-	}
-	return "← " + left + "  " + right + " →"
 }
 
 func ferryNavigation(s *expedition.Session) fieldNavigation {
@@ -147,7 +173,14 @@ func ferryNavigation(s *expedition.Session) fieldNavigation {
 	if _, ok := s.AtExit(); ok {
 		return fieldNavigation{"Docked", "Up   " + dest, gold}
 	}
-	return fieldNavigation{"Docked at " + dest, toward(s, "Exit", ""), mint}
+	cue := ""
+	if exits := s.Exits(); len(exits) != 0 {
+		cue = "← Exit"
+		if s.World.Player.X < exits[0].X*sim.Unit {
+			cue = "Exit →"
+		}
+	}
+	return fieldNavigation{"Docked at " + dest, cue, mint}
 }
 
 // Name the destination before giving local instructions so the Traveller
