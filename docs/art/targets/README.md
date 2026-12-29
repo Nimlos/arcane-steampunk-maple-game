@@ -355,6 +355,15 @@ camera in any translation unless the owner explicitly revises it. Recompose
 the steam, simplify trim and reserve clear space around small figures.
 Do not trace or shrink the concept into the game.
 
+## Pools in the ferns · Waterfall forest H3
+
+[Concept 01](pools-in-the-ferns-v1.png) is an original studio image made for
+this project. The owner selected it for environmental asset production on
+29 December 2026. Preserve the sheltering root, three different fern cups,
+twin curls at the low pool and the continuous dry path. Translate one
+640 × 360 view. The painted figure gives scale. Keep actors out of the
+scenery. See the [area brief](../../production/fern-pools/brief.md).
+
 ## Approval and handoff
 
 1. Show the concept alongside the existing study. Record the owner's choice
