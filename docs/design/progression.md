@@ -15,8 +15,10 @@ once on reaching 200. Further XP cannot raise the character to 201 or grant
 another level-up reward. Keep the level 1 playtests independent.
 
 **Decided.** Players can reach 200 and keep playing at the cap without
-returning to earlier regions. [Late hunting routes](../production/world-map/levels.md#the-road-to-200)
-and their precise ranges are proposals.
+returning to earlier regions. Players can follow either of the
+[two main routes](../production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
+to Storm headlands or Fog peninsulas. Reef shallows is an optional
+third route. Exact ranges and reef access remain open.
 
 From level 0 there are 200 level-ups. At the current grant rates they
 supply 200 skill points and 1,000 attribute points before any starting
@@ -71,9 +73,10 @@ See [Combat](combat.md#mana-and-attack-recovery) for MP costs and repeat use.
 
 ## Acceptance criteria
 
-- [ ] In a full-game test, follow a late route through 199, reach 200
-      and complete an endgame outing. Verify that required travel, supplies
-      and character upgrades never send the player back to an earlier region.
+- [ ] Test Storm and Fog separately. On each route, reach 200 and
+      complete an endgame outing without using the reef or the other
+      main route. Verify that travel, supplies and character upgrades
+      never send the player back to an earlier region.
 - [ ] In a full-game test, cross from 199 to 200 with surplus XP. Check
       that only one level-up occurs. Award more XP, save and reload.
       Verify level 200 and no duplicate skill or attribute grants.

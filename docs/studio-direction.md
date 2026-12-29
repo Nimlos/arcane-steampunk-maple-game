@@ -215,6 +215,11 @@ Keep the way to 200 and endgame play free of required trips back to
 earlier regions (29 December 2026). Check travel, services, advancement
 and materials as well as hunting. Players can still choose to go back.
 
+Use [Storm headlands and Fog peninsulas](production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
+as the two main routes to 200 (29 December 2026). Each supports endgame
+play independently. Reef shallows offers a third, optional route. Its
+crossing and local supply arrangements remain open.
+
 The owner expects roughly **10–20% of players** to reach 200. Use this
 estimate when deciding how much of the world players see before the cap.
 XP pacing and the way we measure that share remain open.

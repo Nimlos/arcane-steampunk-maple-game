@@ -3,10 +3,12 @@
 ## Where to hunt
 
 Use [overlapping hunting ranges](levels.md#review-record) and a full-game
-cap of 200. [Follow the routes to 200](levels.html#wide-180-all)
-and read the [proposal and playtest questions](levels.md#the-road-to-200). Change the hunter level
-or select a place. Green marks a region with an ordinary hunt. Gold
-shows a smaller hunt beyond danger when the ordinary range does not fit.
+cap of 200. The [approved routes](levels.md#two-mainland-routes-and-an-optional-reef)
+lead to Storm headlands and Fog peninsulas, with Reef shallows as
+an optional third destination. [Open the atlas](levels.html#wide-180-all),
+change the hunter level or select a place. Green marks a region with
+an ordinary hunt. Gold shows a smaller hunt beyond danger when the
+ordinary range does not fit.
 Use **Level chart** to see all ranges at once and **Routes** to check
 the proposed links. Choose **Storm**, **Fog** or **Reef** for numbered
 stops from Caelbridge. The last reef crossing is unconfirmed.

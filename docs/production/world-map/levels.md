@@ -34,7 +34,14 @@ single continuous range there in this study.
 
 ### Two mainland routes and an optional reef
 
-Review `frontier-200.2`, tab `wide-180-all`, SHA-256
+**Owner approved the route structure on 29 December 2026.** Storm
+headlands and Fog peninsulas are the two main routes to 200. Either
+route supports the full climb and play at the cap. Reef shallows is
+an optional third route. Exact levels, encounters, settlement links
+and the reef crossing remain open.
+
+Reproduce `frontier-200.2` from `c0c5430` with the [atlas export](README.md#where-to-hunt).
+The reviewed tab was `wide-180-all` and the HTML has SHA-256
 `a11c170651b2b8a9095a933b394069d7fe9392270e0008964bdc992f51d7f97a`.
 
 **Proposal.** Begin the last stretches of the journey well before 200.
@@ -57,10 +64,9 @@ are recommendations. Nothing checks character level at a border.
 
 **Recommendation.** Prove Storm and Fog first. They give a running
 hunter and a patient solo hunter different reasons to stay. Both reach
-a settlement on the proposed walking network. A third route adds a
-paired hunt, but needs a crossing from the basalt shore and a way to
-resupply without sending players back. Keep the reef optional while
-those questions are open.
+a settlement on the proposed walking network. For Reef, test a paired
+hunt, a crossing from the basalt shore and a way to resupply without
+sending players back.
 
 At [180 in the fog](levels.html#east-180-N11) the hunter can already
 climb above the pilots’ mirrors. At 185 they can try the final hunt
