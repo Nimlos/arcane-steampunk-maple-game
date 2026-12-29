@@ -15,6 +15,28 @@ func names(m *Menu, st quest.Status) []string {
 	return out
 }
 
+func TestExpeditionAfterJournalReview(t *testing.T) {
+	m := New(Fixture())
+	m.UseJournalScreen()
+	m.BeginExpedition()
+	m.Open, m.Tab = true, 3
+	jtap(m, Buttons{CycleList: true}) // F7 replaces the expedition journal.
+	closeMenu(m)
+
+	m.ObserveExpedition(false, false)
+	if _, ok := m.Quests.Quest(quest.SpringID); ok {
+		t.Fatal("resuming play added the spring to the review sample")
+	}
+	m.ObserveExpedition(false, true)
+	if _, ok := m.Quests.Quest(quest.SpringID); !ok || m.Quests.Status(quest.SpringID) != quest.Active || m.Quests.Slot(quest.SpringID) < 0 {
+		t.Fatal("restart did not restore and track the spring")
+	}
+	m.ObserveExpedition(true, false)
+	if m.Quests.Status(quest.SpringID) != quest.Completed {
+		t.Fatal("the restored spring did not complete on arrival")
+	}
+}
+
 func TestSpringObjectiveInTheLiveJournal(t *testing.T) {
 	m := New(Fixture())
 	m.BeginExpedition()
