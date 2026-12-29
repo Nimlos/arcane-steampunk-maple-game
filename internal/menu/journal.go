@@ -191,12 +191,16 @@ func (m *Menu) BeginExpedition() {
 // objective's status or the tracker changed. Never call it for a practice room.
 func (m *Menu) ObserveExpedition(reached, restarted bool) {
 	j := m.Quests
-	status, tracker := j.Status(quest.SpringID), j.Tracker()
-	if _, ok := j.Quest(quest.SpringID); !ok {
-		status = -1
+	// F7's review sample has no spring objective. A restart adds it back.
+	var status quest.Status
+	if _, ok := j.Quest(quest.SpringID); ok {
+		status = j.Status(quest.SpringID)
+	} else if !restarted {
+		return
 	}
+	tracker := j.Tracker()
 	j.ObserveExpedition(reached, restarted)
-	if _, ok := j.Quest(quest.SpringID); ok && (restarted || status != j.Status(quest.SpringID) || tracker != j.Tracker()) {
+	if restarted || status != j.Status(quest.SpringID) || tracker != j.Tracker() {
 		m.syncJournal()
 	}
 }
