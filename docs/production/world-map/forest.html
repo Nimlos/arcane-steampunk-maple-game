@@ -170,6 +170,16 @@ dialog p{max-width:68ch;color:var(--muted);margin:10px 0}
  header{padding:9px;gap:7px}h1{font-size:21px}#compare{padding:6px}
  .codes a{min-width:36px;padding:5px}
 }
+.trails path{fill:none;stroke:#0a2330;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.trails .thread{stroke:#fff1b8;stroke-width:3}
+.trails .cliff{stroke:#99fff1}
+.trails .spur{stroke:#fff;stroke-dasharray:1 5;stroke-width:2}
+.trails .under{stroke-width:4}
+.walk{border-block:1px solid var(--line);margin:18px 0;padding:16px 0}
+.walk p+p{margin-top:12px}
+.walk strong{display:block;color:#12534a;margin-bottom:3px}
+.choice{display:flex;gap:6px;margin:17px 0}
+.choice a{flex:1;text-align:center}
 </style>
 </head>
 <body>
@@ -257,6 +267,8 @@ const hash=(plan,key="")=>"#"+plan+(key?"-"+key.toLowerCase():"");
 const views={all:"All places",first:"First visit",terrain:"Terrain"};
 let state;
 function readState(){
+ const walk=/^#b-(fork|mist)(-return)?$/.exec(location.hash);
+ if(walk)return {plan:"b",view:"all",crossing:walk[1],uphill:!!walk[2]};
  const match=/^#([abc])(?:-(first|terrain|compare|[a-z][0-9]+))?(?:-(t09|t10))?$/.exec(location.hash);
  const plan=match?.[1]||"b", option=match?.[2]||"";
  const view=Object.hasOwn(views,option)?option:"all";
@@ -346,7 +358,34 @@ function drawNav(){
   a.setAttribute("aria-current",String(view===v));
  }
 }
+// Only the studio walk shows links. Each chain is reversible.
+const approaches={
+ fork:[["T09","H1","D1","H2","T10"],["T09","H4","D2","H3","T10"]],
+ mist:[["T09","H1","D1","H2","T10"],["T09","H4","D1","H3","T10"]]
+};
+// Keep the sketch inside the narrow shoulders of N08.
+const bends={
+ "H4-D2":" Q548,365 ",
+ "H2-T10":" Q559,455 ",
+ "H1-S1":" Q461,311 "
+};
+function trails(crossing){
+ const spurs=[["H1","S1"],["T10","H5","S2"],["H3","F1"]];
+ if(crossing==="mist")spurs.push(["H3","D2"]);
+ const paths=[...approaches[crossing],...spurs].map((chain,i)=>{
+  let d="M"+sites[chain[0]].point;
+  for(let n=1;n<chain.length;n++){
+   const key=chain[n], bend=bends[chain[n-1]+"-"+key];
+   d+=(bend||" L")+sites[key].point;
+  }
+  const kind=i>1?"spur":i===1?"cliff":"";
+  return `<path class="${i>1?"under":""}" d="${d}"/><path class="thread ${kind}" d="${d}"/>`;
+ });
+ return `<svg class="trails" viewBox="0 0 1536 1024" aria-hidden="true">${paths.join("")}</svg>`;
+}
 function drawMap(){
+ $("painting").querySelector(".trails")?.remove();
+ if(state.crossing)$("painting").querySelector(".border").insertAdjacentHTML("afterend",trails(state.crossing));
  const {view,plan,id}=state;
  $("painting").querySelector(".border").style.display=view==="terrain"?"none":"";
  for(const key of ids){
@@ -368,7 +407,31 @@ function rows(plan,first=false){
 function note(title,text){
  return `<div class="callout"><span class="eyebrow">${title}</span><p>${text}</p></div>`;
 }
+function crossingNotes(){
+ const {crossing,uphill}=state, fork=crossing==="fork";
+ const toggle=key=>hash("b",key+(uphill?"-return":""));
+ const chain=i=>{
+  const path=approaches[crossing][i].slice();
+  return (uphill?path.reverse():path).map(label).join(" → ");
+ };
+ const mist=uphill?"From the dry root, watch the branch bend. Wait for the patrol to pass before climbing toward the floats.":"Leave the bent alder. A branch bows in the mist. Slip past the patrol and find small prey under a giant dry root.";
+ const cliff=uphill?"Climb out of the fern pools. When the shadow crosses the ledge, drop under the lip. The stream above leads to the clockmakers.":"Hop the gravel bars. A shadow races down the cliff. Duck under the lip, then descend to the fern pools.";
+ const shared=uphill?"Follow the pools up to the mist. Once the patrol passes, climb to the gravel bars. The cliff is a detour from the pools.":"Follow the stream into the same patrol. After it passes, take the lower fork to the pools. Climb the cliff only if you want to explore.";
+ return `<div class="eyebrow">N08 · Plan B · Route proposal</div>
+  <h2 tabindex="-1">${fork?"Two ways through":"One shared crossing"}</h2>
+  <p class="intro">${fork?"Would you rather time a dash through the mist or dodge a shadow on the cliff?":"Everyone meets at the bending branch. Friends can find each other here, but the same patrol stands in every traveller’s way."}</p>
+  <nav class="choice" aria-label="Crossing options">${["fork","mist"].map((key,i)=>
+    `<a class="button ${key===crossing?"primary":""}" aria-current="${key===crossing}" href="${toggle(key)}">${i?"One crossing":"Two crossings"}</a>`).join("")}</nav>
+  <div class="eyebrow">${uphill?"Uphill to the clocks":"Downhill to the nursery"}</div>
+  <div class="walk"><p><strong>Gold · ${chain(0)}</strong>${mist}</p>
+   <p><strong>Aqua · ${chain(1)}</strong>${fork?cliff:shared}</p></div>
+  <p class="note">Dotted paths are optional. Both walks work in reverse. No boss fight or secret is required. Select a pin for its study and use Back to return.</p>
+  <div class="actions"><a class="button primary" href="${hash("b",crossing+(uphill?"":"-return"))}">Walk back</a><button id="copyLink">Copy link</button></div>
+  ${note("Try with a friend",fork?"Meet under the tipping bowl or by the nursery bench. Can you describe the other crossing without opening the map?":"Meet before the branch bends. If a party is already hunting there, would you wait or head home?")}
+  <a class="back" href="#b">← All ten places</a>`;
+}
 function overview(){
+ if(state.crossing)return crossingNotes();
  const {plan,view}=state,study=forestPlans[plan];
  const start=`<div class="eyebrow">Plan ${plan.toUpperCase()} &nbsp; / &nbsp; ${plan==="b"?"Recommended":"Alternative"}</div>`;
  if(view==="first")return `<div class="eyebrow">Commission chart &nbsp; / &nbsp; First visit</div>
@@ -383,7 +446,8 @@ function overview(){
   ${note("Listen for the change",atlas.regions.N08.sound)}
   <div class="actions"><a class="button primary" href="${hash(plan)}">Show all places</a></div>`;
  return start+`<h2 tabindex="-1">${count(plan)} wild places</h2>
-  <p class="intro">${study.pitch}</p>${rows(plan)}
+  <p class="intro">${study.pitch}</p>
+  ${plan==="b"?'<a class="back" href="#b-fork">Compare the crossings →</a>':""}${rows(plan)}
   <p class="note">Select a marker or code for a site brief. Each wild place can span several screens. Towns are counted separately. Roads and names remain open.</p>
   ${note(plan==="b"?"Why try ten?":"What changes?",plan==="b"?
     "When a party takes the nearest bank, a solo hunter can still find a different fight close to home. The middle woods stay wild.":study.cost)}

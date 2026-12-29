@@ -30,6 +30,16 @@ phone. For the [private site](../art-previews.md), use a 1440 × 930
 capture of `#b` as the cover. Publish under `waterfall-forest-density`
 with `--tab b`. Ask about the density separately from individual places.
 
+### Crossing proposals
+
+Compare [two independent crossings](forest.html#b-fork) with
+[one shared crossing](forest.html#b-mist) using B as an example.
+**Walk back** reverses both walks. Switch layouts to keep the direction.
+Read the [route and sound notes](../waterfall-forest/brief.md#one-crossing-or-two).
+Keep the original density review at `1d844a1`. For the route review,
+use the same export and checks above with a 1440 × 930 cover of
+`#b-fork`, slug `waterfall-forest-crossings` and `--tab b-fork`.
+
 ## Towns and cities
 
 [Open all 24 sites](town-sites.html#all), [only towns](town-sites.html#towns)

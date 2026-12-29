@@ -77,6 +77,46 @@ def check(page, source):
         page.locator("#view-all").click()
         page.wait_for_function("state.view==='all' && !state.id")
 
+    # The studio can walk either way. No trail belongs on the fresh chart.
+    for width, height in [(1440, 930), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(source.as_uri() + "#b-fork")
+        for crossing in ("fork", "mist"):
+            page.locator(f'.choice [href="#b-{crossing}"]').click()
+            page.wait_for_function("key=>state.crossing===key", arg=crossing)
+            page.evaluate("window.scrollTo(0,0); fit($('field'))")
+            check_pins(page, records, set(page.evaluate('places("b")')))
+            paths = page.locator(".trails .thread")
+            assert paths.count() == (5 if crossing == "fork" else 6)
+            outside = paths.evaluate_all("""paths => {
+                const border = document.querySelector('#painting .line');
+                return paths.flatMap(path => {
+                    const points = [];
+                    for(let i=0; i<=path.getTotalLength(); i++){
+                        const p = path.getPointAtLength(i);
+                        if(!border.isPointInFill(p))points.push([p.x,p.y]);
+                    }
+                    return points;
+                });
+            }""")
+            assert not outside, (crossing, outside[:3])
+            walks = page.locator(".walk strong")
+            downhill = [line.split(" · ")[1].split(" → ") for line in walks.all_text_contents()]
+            assert downhill[0] == ["09", "H1", "D1", "H2", "10"]
+            assert downhill[1] == ["09", "H4", "D2" if crossing == "fork" else "D1", "H3", "10"]
+            page.get_by_text("Walk back", exact=True).click()
+            page.wait_for_function("state.uphill")
+            assert [line.split(" · ")[1].split(" → ") for line in walks.all_text_contents()] == [
+                route[::-1] for route in downhill
+            ]
+            page.get_by_text("Walk back", exact=True).click()
+            page.wait_for_function("!state.uphill")
+        page.locator("#view-first").click()
+        page.wait_for_function("state.view==='first'")
+        assert not page.locator(".trails").count()
+        page.evaluate("window.scrollTo(0,0); fit($('field'))")
+        check_pins(page, records, {"T09", "T10"})
+
     page.goto((folder / "regions.html").as_uri())
     assert boundary == page.evaluate("outline('N08')")
     for key, site in records.items():

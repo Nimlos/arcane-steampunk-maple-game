@@ -42,6 +42,38 @@ belong to N08 only. For example, a plan B prompt cites **N08/B/H2**.
 Do not infer connections from proximity. Distances on the painting suggest
 relative spacing only.
 
+## One crossing or two?
+
+**Route sketch · 29 December 2026 · Open.** Hold B's ten places still
+while comparing connections. The lines show possible travel between sites.
+A bend in a line says nothing about distance, exits or how many screens
+a hunter crosses. Keep both layouts off the fresh chart.
+
+Try [two crossings](../world-map/forest.html#b-fork) first. Leaving 09,
+follow the floats to the mist or hop the gravel bars toward the ledge.
+The first choice is about timing. Watch the branch bend and dash under
+the patrol as it moves away. The second is about shelter. When a shadow
+sweeps the cliff, step under the lip and let the threat pass overhead.
+A hunter who went down through the mist can [come home by the pools](../world-map/forest.html#b-fork-return)
+and see the forest from a different height. Friends who split up can
+meet at the nursery bench. Each approach needs its own warning and a
+safe place to turn back in both directions.
+
+With [one shared crossing](../world-map/forest.html#b-mist), the two
+upper hunts feed into the same mist. Friends can meet under the bending
+branch before choosing the clearing or the fern pools. The cliff becomes
+a side trip from the pools. This gives the forest one unmistakable meeting
+place. A crowd or a patrol at that branch affects every traveller. Test
+whether a group can wait safely while someone else slips past.
+
+In both sketches, let hunters turn aside from the bank for S1, follow
+the silver grass to S2 or watch the boss from the lip of the basin off H3.
+Keep all three optional. In a future side view, cover the map and ask
+two friends to describe where they will meet. Have one retreat before
+contact. On the way home, see whether either chooses a different route
+without prompting. If everyone takes the same trail, ask what they saw
+before changing rewards.
+
 ## Audio
 
 Use the [studio palette](../../audio/README.md). Walk both ways on paper.
@@ -58,6 +90,15 @@ a brass grating to grass and a return in the opposite direction. Wet bark,
 hollow roots and slick stone need listening tests. Keep hit, hurt and
 danger cues clear above the water, even with several players. Let incidental
 drops vary. Never repeat a discovery flourish on every pass.
+
+For the cliff crossing, carry the same musical pulse from the gravel
+bars to the pools. A few pebbles roll on landing. A longer scatter of
+stones precedes the shadow, audible over the falls. Shelter cuts the spray.
+Climbing back, let the pools fade before the first loose stone. Restore the
+bowl's brass only above the stream. In the shared version, bring the
+branch creak into both approaches and keep stone warnings on the side
+climb. Compare wet gravel against bark underfoot in both directions.
+Avoid restarting the music on a retreat.
 
 For a second visit, mute the music and ask where the mist ends. Try again
 with all sound off. Can leaf movement and shelter alone explain the change?
