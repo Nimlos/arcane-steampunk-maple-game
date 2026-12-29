@@ -26,6 +26,11 @@ and press **8** at the [pumping station](docs/box-playtest.md).
 The [gameplay handoff](docs/production/caelbridge-expedition/README.md)
 covers the route code, animation and tests.
 
+For a separate [combat study](spikes/02-combat/README.md), run
+`make combat-study`. Compare Heavy Strike and Palm Wave against their
+original effects, then steer a returning Brass Disc. Press **T** for a
+demonstration or **Tab** for controls.
+
 ## Take the first contract
 
 Press J beside the Commission clerk in Founders’ Plaza. Press Enter to
@@ -96,6 +101,7 @@ project, start with the Producer.
 | Explore a location | `$creative-director Let's design a hunting ground beyond Glasswater.` |
 | Plan how a place sounds | `$audio-director Walk through the route in docs/production/<slug>/brief.md and propose what players hear.` |
 | Make a music cue or sound effect | `$audio-director` or `$sound-designer` with the [audio guidelines](docs/audio/README.md) |
+| [Design a new attack](docs/production/attack-feel.md) | `$combat-design Pitch a thrust that rewards careful spacing. When would I still choose Heavy Strike?` |
 | Decide a rule that affects the whole game | `$game-direction` |
 | Review progress on one ground | `$producer ground <slug>` |
 | Investigate stopped work | `$producer blockers` |

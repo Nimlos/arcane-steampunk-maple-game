@@ -14,6 +14,9 @@ Adapted from the [Claude Code Game Studios game designer](https://github.com/Don
 
 In Arcane Steampunk, use $game-direction for design decisions and changes to system documents.
 
+For the feel of a player attack, use [`$combat-design`](../../../.claude/skills/combat-design/SKILL.md)
+to compare input, impact and recovery with the [playable references](../../../spikes/02-combat/README.md).
+
 For every [new area](../../../docs/production/README.md#design-a-new-area),
 work with $audio-director to identify which actions need audible feedback.
 Record the confirmed game event that triggers each effect in the shared brief.

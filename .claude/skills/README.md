@@ -10,6 +10,7 @@ Written for this project.
 |---|---|
 | `art-direction` | Working with the owner on the art lock: the style guide, palette, concept sheets, and golden set; briefing art and filing art issues |
 | `game-direction` | Working with the owner on what the game is: the vision, the systems and their design documents, scope, and filing design cards |
+| `combat-design` | [Designing or reviewing a player attack](combat-design/SKILL.md) with [three playable references](../../spikes/02-combat/README.md), from controller input and impact to repeated hunting |
 | `enemy-design` | [Designing a monster](../../docs/production/monster-library/design.md) with the owner, checking reuse and previewing requested poses |
 | `sprite` | Drawing any pixel art asset with pixelaite's loop, checked against the art lock |
 | `background-generator` | Drawing a layered aetherpunk background from an area name or description |
