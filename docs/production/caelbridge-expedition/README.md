@@ -146,6 +146,34 @@ and the World marker. The `landing` and `terminal` groups show the same
 cabin door before and after docking. Repeat at 1280 × 720 by setting
 `screen` in the exported scenarios to `[1280,720]`.
 
+## Discovery reload proof
+
+Run the [two-traveller test](../../../internal/expedition/loop_reload_test.go)
+and [damaged record checks](../../../internal/expedition/discovery_reload_test.go)
+from the repository root.
+
+```sh
+go test -count=1 -run 'TestLoopDiscoveryReload|TestInvalidDiscovery' ./internal/expedition
+```
+
+The test writes a temporary version 1 file for each traveller. It stores
+visited room IDs, directed crossings and the Reedbank vein flag. The
+atlas rebuilds its lines and station access follows visits. The menu
+cursor, ferry clock and departure shore stay out of the record.
+
+Traveller A finds the vein, takes the secret orchard path to Landing and
+saves aboard the return ferry. A new process reads the file at Central
+Station with the room order reversed. Compare seven visits, the same
+regional lines, the discovered orchard door and the still-hidden return
+on the pier. Traveller B has just one visit and no crossings. An invalid
+record must leave an ongoing voyage intact.
+
+The storage code compiles only in tests. Both `make game` and `make loop`
+still clear the run on restart. Before enabling saves, decide how to
+identify characters, where each platform stores files, when to save,
+where to resume and how to migrate removed IDs. Quests, progression and
+discovery need a consistent resume point.
+
 ## Verify
 
 Run from the worktree root. On headless Linux prefix each command with
