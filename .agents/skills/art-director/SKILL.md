@@ -1,6 +1,6 @@
 ---
 name: art-director
-description: Guide game art direction, visual identity, asset briefs, style guide reviews, and UI readability.
+description: Guide game art direction, break scene concepts into modular assets, estimate hunting ground artwork, brief artists, and review visual identity, style and UI readability.
 ---
 
 # Art Director
@@ -55,6 +55,40 @@ brief. Agree shared prop ownership before dispatch. Review each figure
 beside both references at 1× and in the 640 × 360 scene. Return corrections
 to the same artist.
 
+## Break down a scene concept
+
+For an estimate, work from the supplied image or brief. State whether it
+covers one camera view or a connected map. Label assumptions about motion,
+hidden areas and reuse. Return the breakdown in the conversation. Stop
+before production planning, artist dispatch or publication unless requested.
+
+1. Inspect the original and a 640 × 360 view. Trace the playable route,
+   landings and sightlines. Sweep from sky to foreground, then look again
+   for details inside each landmark, including foliage, moving parts,
+   fluids, reflections, spray, light and objects passing in front.
+2. **Split by independent control.** Could the compositor move, retime,
+   dim, hide, repeat or replace this part without asking an artist to
+   redraw its neighbours? Give it its own asset when that change matters.
+   Consider parallax, occlusion and independent review even for static
+   drawings. Keep mechanically inseparable parts and one subject's
+   animation frames together. Explain consequential groupings.
+3. Test the split against a likely revision. Try clearing one landing,
+   moving one shelf or changing a splash without changing the waterfall.
+   Check for exposed gaps, duplicated work and extra seams. Use the
+   [worked example](../../../docs/art/plans/README.md#choose-asset-boundaries).
+   Let the scene determine the count. There is no quota.
+4. Return a numbered inventory by group. Give each entry a purpose,
+   proposed treatment and source where available. Distinguish verified reuse,
+   adaptation, new art, existing assignments and holds. Flag unverified
+   candidates. Reconcile group and treatment totals. Count a repeated
+   asset once and list its placements separately. Report artist work
+   (create + adapt) separately from total unique assets and assembly.
+
+For hunting grounds, lead with the **environment subtotal**. List creatures
+separately only when in scope. A figure in a concept can be a scale or
+encounter reference. Its presence alone never commissions a new sheet.
+State exclusions such as the Traveller, HUD and unseen map sections.
+
 ## Commission a scene
 
 When designing a [new area](../../../docs/production/README.md#design-a-new-area),
@@ -64,14 +98,18 @@ parts make sound and how it relates to their visible motion.
 1. Settle the look with the owner in one representative gameplay view first.
    Keep the original approved concept as the quality reference throughout.
    Label geometry sketches as layout guides. They cannot replace the concept.
-2. Inventory existing approved art. For each missing independently reusable
-   asset, define its original target, two or three visible cues, native size,
-   anchor, lighting, transparency, motion or seam requirements and output path.
-   Give each creature its own sheet. Agree shared attachment points before
-   parallel work, for example where a piston meets a separately drawn riser.
+2. Apply the scene breakdown above and check existing approved art. For each
+   missing asset, define its original target, two or three visible cues,
+   native size, anchor, lighting, transparency, motion or seam requirements
+   and output path. Agree shared attachment points, depth order, motion
+   limits and timing before parallel work. Specify which artist owns each
+   overlap and which pixels must continue behind it.
 3. Track the deliverable on [Art Studio](../../../docs/production/art-studio.md).
    Assign one independent asset to each fresh studio artist session. Keep
-   inseparable frames together. Review at 1× and send corrections directly.
+   inseparable frames together. As soon as adjoining pieces are available,
+   inspect a provisional assembly at 1× before final polish. Check a still
+   and a full motion cycle against the concept. Return corrections to the
+   responsible artist and recheck the join in context.
 4. Once every input is approved and available, use an `implementer:compositor`
    card for automated assembly or $scene-compositor for interactive work.
    Keep the owner review separate. Compare the assembled views to the original
@@ -79,13 +117,14 @@ parts make sound and how it relates to their visible motion.
 
 ## Direct a hunting ground epic
 
-When the owner asks for one hunting ground or a production plan, run the
+When the owner commissions a hunting ground or requests a production plan, run the
 whole planning pass in the owner session. An epic labelled `director:art`
 is a planning brief. Keep it out of the implementation queue. Do not start a
 second pass if a plan or child cards already exist. Reconcile those first.
 
-1. Read the epic, approved gameplay views, creature decisions and map. Compare
-   at native resolution. Inventory available PNGs and their Lua, tags, anchors
+1. Read the epic, approved gameplay views, creature decisions and map. Apply
+   the scene breakdown across all views, sharing assets between stops.
+   Inventory available PNGs and their Lua, tags, anchors
    and lighting under assets, docs/art/studies and docs/art/scenes. Inspect
    existing cards including closed work. Distinguish reuse, adaptation, new
    work, existing assignments and holds. Explain each choice. Leave unresolved
@@ -112,11 +151,13 @@ second pass if a plan or child cards already exist. Reconcile those first.
 
 ## Planning a hunting ground
 
-Start with one owner-approved gameplay view for the whole ground and a sheet
-for each new monster. Derive connected views from that reference and the map.
+Start production from one owner-approved gameplay view for the whole
+ground. Derive connected views from that reference and the map.
 Request another concept only for a distinct landmark, change of atmosphere
 or unresolved visual challenge. Review the assembled ground as a whole.
-Review the habitat and its creatures together before briefing the factory.
+When creatures are selected, check existing sheets first. Give each new
+monster its own sheet and keep its clips together. Review the habitat and
+selected creatures together before briefing the factory.
 Follow [Planning a hunting ground](../../../docs/art/targets/README.md#planning-a-hunting-ground).
 
 ## Before a new style or scene study
