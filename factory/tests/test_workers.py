@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 import signal
 import subprocess
 import sys
@@ -12,7 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from factorykit import config, gitx, workers  # noqa: E402
+from factorykit import bwrap, config, gitx, workers  # noqa: E402
 from test_gitx import commit, make_repo  # noqa: E402
 from test_sandbox import slow_go  # noqa: E402
 from factorykit.config import Role  # noqa: E402
@@ -319,7 +318,7 @@ class WorkersTest(unittest.TestCase):
         workers.make_deny_targets(common, "main")
         self.assertTrue((common / "refs/replace" / sha).is_file())
 
-    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    @unittest.skipUnless(bwrap.available(), "bubblewrap cannot start on this host")
     def test_a_worker_still_cant_move_the_base_branch_without_the_lock_deny(self):
         card_tree = Path(self._tmp.name) / "card-tree"
         gitx.git(self.wt, "worktree", "add", "-q", "-b", "card", str(card_tree))
@@ -345,7 +344,7 @@ class WorkersTest(unittest.TestCase):
         self.assertEqual(gitx.git(self.wt, "rev-parse", base), main)
         self.assertEqual((common / "logs/refs/heads" / base).read_text(), reflog)
 
-    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    @unittest.skipUnless(bwrap.available(), "bubblewrap cannot start on this host")
     def test_other_sessions_git_works_while_a_worker_sandbox_runs(self):
         """Emulate Claude Code's Linux sandbox: a read-only bind over every denied path.
 
