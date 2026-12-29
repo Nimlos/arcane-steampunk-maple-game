@@ -10,3 +10,4 @@ document.
 | Progression | Combat | 3 | draft | [Progression](progression.md) |
 | Player HUD | Movement and world navigation, Combat, Progression | 4 | draft | [Player HUD](player-hud.md) |
 | Discovery and the Adventurer’s Journal | Movement and world navigation, Combat, Progression | Open | draft | [Discovery and the Adventurer’s Journal](exploration.md) |
+| Monsters | Movement and world navigation, Combat, Progression | Open | draft | [Monsters](monsters.md) |
