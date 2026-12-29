@@ -15,6 +15,8 @@ For a regional example, compare [three waterfall forest densities](world-map/for
 and preserve the [two approved crossings](waterfall-forest/brief.md#two-independent-crossings).
 For journeys between settlements, use [regional loops](world-map/journeys.html#b-overview).
 The [travel decision](world-map/journeys.md#review-record) leaves individual links open.
+For hunting difficulty, compare [two level distributions](world-map/levels.html#wide-10-all)
+and read the [open study](world-map/levels.md). Keep the numbers provisional.
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 

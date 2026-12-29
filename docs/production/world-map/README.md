@@ -1,5 +1,25 @@
 # World atlas studies
 
+## Where to hunt
+
+[Compare hunting ranges](levels.html#wide-10-all) and read the
+[proposal and playtest questions](levels.md). Change the hunter level
+or select a place. Green marks a region with an ordinary hunt. Gold
+shows a smaller hunt beyond danger when the ordinary range does not fit.
+Use **Level chart** to see all ranges at once and **Routes** to check
+the proposed links. **Copy link** keeps the level, view and region.
+
+From this directory, export with Python 3.10 or later. Run the tests
+with the project's Python environment and Chromium.
+
+```sh
+python3 review.py --levels > /tmp/frontier-levels.html
+python3 check_levels.py /tmp/frontier-levels.html
+```
+
+For the [private desk](../art-previews.md), use a 1440 × 930 cover of
+`#wide-10-all`, slug `frontier-levels` and `--tab wide-10-all`.
+
 ## Across the continent
 
 Use [B · Regional loops](journeys.html#b-overview) for travel between
