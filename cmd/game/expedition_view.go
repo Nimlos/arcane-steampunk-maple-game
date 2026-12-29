@@ -164,6 +164,9 @@ func compactSigns(id string) bool {
 // plate first when the two markers are on the same side.
 func exitDirections(s *expedition.Session, left, right string) string {
 	exits := s.Exits()
+	if len(exits) < 2 {
+		return toward(s, left, right)
+	}
 	x := s.World.Player.X
 	if x < (min(exits[0].X, exits[1].X)-expedition.ExitHalfWidth)*sim.Unit {
 		return "Right   " + left + " and " + right
@@ -400,9 +403,12 @@ func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool) {
 	}
 	switch s.Map.ID {
 	case "station":
-		note = "Right   Founders’ Plaza"
-		if s.World.Player.X > (s.Map.Exits[0].X+expedition.ExitHalfWidth)*sim.Unit {
+		if len(s.Exits()) == 0 {
+			note = ""
+		} else if s.World.Player.X > (s.Map.Exits[0].X+expedition.ExitHalfWidth)*sim.Unit {
 			note = "Left   Founders’ Plaza"
+		} else {
+			note = "Right   Founders’ Plaza"
 		}
 	case "plaza":
 		note = exitDirections(s, "Station", "Ferry")

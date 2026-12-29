@@ -15,10 +15,9 @@ const (
 // Session advances one room at a time. Inactive hunts retain all their
 // local state, including respawn clocks. The traveller moves between them.
 type Session struct {
-	Map      *Map
-	World    *sim.World
-	Visited  map[string]bool
-	Vein     bool
+	Map   *Map
+	World *sim.World
+	Discovery
 	Quests   *quest.Journal
 	Dialogue *Dialogue
 
@@ -96,7 +95,7 @@ func (s *Session) reset(t tuning.Tuning) {
 		room = "landing"
 	}
 	s.Map, s.World = s.maps[room], s.worlds[room]
-	s.Visited = map[string]bool{room: true}
+	s.Discovery = Discovery{Visited: map[string]bool{room: true}, crossings: make(map[[2]string]bool)}
 	s.Quests = quest.New([]quest.Quest{firstContract, orchardContract, sluiceContract})
 	s.gateClosed = false
 	s.Dialogue, s.hidden = nil, sim.Command{}
@@ -117,7 +116,7 @@ func (s *Session) reset(t tuning.Tuning) {
 	if s.skill != sim.NoSkill {
 		s.World.Progress = sim.Progress{Level: 1, XP: s.World.Progression.Level1XP, Skill: s.skill, AttributePoints: sim.Level1AttributePoints}
 	}
-	s.Vein, s.Origin, s.Elapsed = false, "", 0
+	s.Origin, s.Elapsed = "", 0
 }
 
 // Route returns the loaded area definitions in travel order for read-only use.
@@ -143,9 +142,8 @@ func (s *Session) WindowX() int {
 	return offset
 }
 
-// Exits returns only the visible directions. The single cabin door cannot
-// reopen on the departure side, even if the player waits there throughout.
-func (s *Session) Exits() []Exit {
+// The single cabin door cannot reopen on the departure side.
+func (s *Session) openExits() []Exit {
 	if s.Map.ID != "cabin" {
 		return s.Map.Exits
 	}
@@ -159,12 +157,35 @@ func (s *Session) Exits() []Exit {
 	return nil
 }
 
-// AtExit tests exact foot coordinates. Rounding to display pixels would
-// allow travel a fraction of a pixel outside the boarding plate.
+// Exits supplies the same set of visible entrances to signs and minimaps.
+// Ordinary rooms need no copy. Never remove hidden doors from the route.
+func (s *Session) Exits() []Exit {
+	exits := s.openExits()
+	for i, e := range exits {
+		if s.visibleExit(e) {
+			continue
+		}
+		visible := exits[:i:i]
+		for _, other := range exits[i+1:] {
+			if s.visibleExit(other) {
+				visible = append(visible, other)
+			}
+		}
+		return visible
+	}
+	return exits
+}
+
 func (s *Session) AtExit() (Exit, bool) {
+	return s.atExit(s.Exits())
+}
+
+// atExit tests exact foot coordinates. Rounding to display pixels would
+// allow travel a fraction of a pixel outside the boarding plate.
+func (s *Session) atExit(exits []Exit) (Exit, bool) {
 	p := s.World.Player
 	if p.Grounded && p.Knockback == 0 && p.Y == s.Map.Floor*sim.Unit && !s.World.Choice.Open {
-		for _, e := range s.Exits() {
+		for _, e := range exits {
 			if p.X >= (e.X-ExitHalfWidth)*sim.Unit && p.X <= (e.X+ExitHalfWidth)*sim.Unit {
 				return e, true
 			}
@@ -197,7 +218,7 @@ func (s *Session) Step(c sim.Command) {
 		return
 	}
 	up := c.Up && !prev.Up
-	before, eligible := s.AtExit()
+	before, eligible := s.atExit(s.openExits())
 	choosing, defeats, falls := w.Choice.Open, w.Defeats, w.Respawns
 	held := c
 	if len(s.Map.Patrols) == 0 {
@@ -231,7 +252,11 @@ func (s *Session) Step(c sim.Command) {
 		s.Vein = true
 	}
 	if up && eligible && !c.Jump && w.HitBy < 0 {
-		if after, ok := s.AtExit(); ok && after == before {
+		if before.To == "cabin" && !s.StationDiscovered(s.Map.ID) {
+			return
+		}
+		if after, ok := s.atExit(s.openExits()); ok && after == before {
+			s.crossings[[2]string{s.Map.ID, before.To}] = true
 			s.enter(before.To, before.At, held)
 		}
 	}

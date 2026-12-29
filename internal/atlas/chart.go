@@ -17,6 +17,8 @@ type Stop struct {
 	Label    string `json:"label"`
 	Detail   string `json:"detail"`
 	Charted  bool   `json:"charted"`
+	Secret   bool   `json:"-"` // from the playable area
+	Station  bool   `json:"-"`
 	Ferry    bool   `json:"ferry"`
 	X        int    `json:"x"`
 	Y        int    `json:"y"`
@@ -26,19 +28,49 @@ type Stop struct {
 	Guidance []struct {
 		Targets []string `json:"targets"`
 		Text    string   `json:"text"`
+		Via     string   `json:"via"`
+		secret  bool
 	} `json:"guidance"`
 }
 
-func (s Stop) Known(visited map[string]bool) bool {
-	return s.Charted || visited[s.ID]
+type Knowledge int
+
+const (
+	Unknown Knowledge = iota
+	Charted
+	Visited
+)
+
+func (s Stop) Knowledge(visited map[string]bool) Knowledge {
+	if visited[s.ID] {
+		return Visited
+	}
+	if s.Charted {
+		return Charted
+	}
+	return Unknown
 }
 
-func (s Stop) Description(visited map[string]bool, target string) string {
-	if !s.Known(visited) {
+// Progress omits undiscovered secrets even from totals and profile dots.
+func (c *Chart) Progress(visited map[string]bool) []int {
+	stops := make([]int, 0, len(c.Stops))
+	for i, stop := range c.Stops {
+		if !stop.Secret || visited[stop.ID] {
+			stops = append(stops, i)
+		}
+	}
+	return stops
+}
+
+func (s Stop) Description(d expedition.Discovery, target string) string {
+	if s.Knowledge(d.Visited) == Unknown {
 		return "Visit this area to add its landscape to the chart."
 	}
 	for _, hint := range s.Guidance {
-		if slices.Contains(hint.Targets, target) {
+		if !slices.Contains(hint.Targets, target) {
+			continue
+		}
+		if hint.Via == "" || d.UsedExit(s.ID, hint.Via) || (!hint.secret && d.UsedExit(hint.Via, s.ID)) {
 			return hint.Text
 		}
 	}
@@ -46,17 +78,19 @@ func (s Stop) Description(visited map[string]bool, target string) string {
 }
 
 // A Link joins two stop indices. A return exit shares the same line.
-type Link struct{ From, To int }
+type Link struct {
+	From, To int
+	Charted  bool
+}
 
 type Chart struct {
-	Region     string `json:"region"`
-	Title      string `json:"title"`
-	Start      string `json:"start"`
-	Stops      []Stop `json:"stops"` // browsing and profile order only
-	Links      []Link `json:"-"`
-	neighbours [][]int
-	parent     []int
-	traversal  []int
+	Region   string  `json:"region"`
+	Title    string  `json:"title"`
+	Start    string  `json:"start"`
+	Stops    []Stop  `json:"stops"` // browsing and profile order only
+	Links    []Link  `json:"-"`
+	ordinary [][]int // destinations of ordinary outgoing exits
+	incident [][]int // link indices at each stop
 }
 
 func Load(route []*expedition.Map) (*Chart, error) {
@@ -74,7 +108,8 @@ func Load(route []*expedition.Map) (*Chart, error) {
 
 func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	var c struct {
-		Version int `json:"version"`
+		Version      int         `json:"version"`
+		ChartedLinks [][2]string `json:"chartedLinks"`
 		Chart
 	}
 	if err := json.Unmarshal(b, &c, json.RejectUnknownMembers(true)); err != nil {
@@ -99,13 +134,30 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	if !ok || !c.Stops[start].Charted {
 		return nil, fmt.Errorf("invalid starting stop %q", c.Start)
 	}
-	c.neighbours = make([][]int, len(route))
+	// Commission lines must correspond to real, public connections.
+	charted := make(map[[2]int]bool)
+	for _, pair := range c.ChartedLinks {
+		i, okA := index[pair[0]]
+		j, okB := index[pair[1]]
+		key := [2]int{min(i, j), max(i, j)}
+		if !okA || !okB || !c.Stops[i].Charted || !c.Stops[j].Charted || charted[key] {
+			return nil, fmt.Errorf("invalid charted connection %v", pair)
+		}
+		charted[key] = true
+	}
+	c.ordinary = make([][]int, len(route))
+	neighbours := make([][]int, len(route))
 	for _, room := range route {
 		i, ok := index[room.ID]
 		if !ok {
 			return nil, fmt.Errorf("missing stop for %q", room.ID)
 		}
+		c.Stops[i].Secret = room.Secret
+		c.Stops[i].Station = room.Station
 		stop := c.Stops[i]
+		if stop.Secret && stop.Charted {
+			return nil, fmt.Errorf("%s: secret area cannot be charted", room.ID)
+		}
 		// Aboard the ferry the camera pans the scenery beyond the cabin.
 		limit := room.Width - view.WorldWidth
 		if stop.Ferry {
@@ -115,9 +167,16 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 			return nil, fmt.Errorf("%s: invalid preview camera %d", room.ID, stop.Camera)
 		}
 		seen := map[string]bool{}
-		for _, hint := range stop.Guidance {
+		for k, hint := range stop.Guidance {
 			if len(hint.Targets) == 0 || hint.Text == "" {
 				return nil, fmt.Errorf("%s: empty guidance", room.ID)
+			}
+			if hint.Via != "" {
+				exit := slices.IndexFunc(room.Exits, func(e expedition.Exit) bool { return e.To == hint.Via })
+				if exit < 0 {
+					return nil, fmt.Errorf("%s: guidance via missing exit %q", room.ID, hint.Via)
+				}
+				stop.Guidance[k].secret = room.Exits[exit].Secret
 			}
 			for _, target := range hint.Targets {
 				if _, ok := index[target]; !ok || seen[target] {
@@ -131,33 +190,39 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 			if !ok || i == j {
 				return nil, fmt.Errorf("%s: invalid exit to %q", room.ID, exit.To)
 			}
-			if slices.Contains(c.neighbours[i], j) {
+			if !exit.Secret {
+				c.ordinary[i] = append(c.ordinary[i], j)
+			} else if charted[[2]int{min(i, j), max(i, j)}] {
+				return nil, fmt.Errorf("%s: secret exit to %s cannot be charted", room.ID, exit.To)
+			}
+			if slices.Contains(neighbours[i], j) {
 				continue
 			}
-			c.neighbours[i] = append(c.neighbours[i], j)
-			c.neighbours[j] = append(c.neighbours[j], i)
+			neighbours[i] = append(neighbours[i], j)
+			neighbours[j] = append(neighbours[j], i)
 		}
 	}
 
-	// A shortest path from the start keeps practice starts and distant
-	// contract targets connected without showing unrelated branches.
-	c.parent = make([]int, len(route))
-	for i := range c.parent {
-		c.parent[i] = -1
-	}
-	c.parent[start] = start
+	// Orient lines outwards for animation and check connectivity.
+	c.incident = make([][]int, len(route))
+	queued := make([]bool, len(route))
+	queued[start] = true
 	drawn := make([]bool, len(route))
 	queue := []int{start}
 	for head := 0; head < len(queue); head++ {
 		i := queue[head]
 		drawn[i] = true
-		for _, j := range c.neighbours[i] {
+		for _, j := range neighbours[i] {
 			// Keep both sides of loops, oriented away from the start.
 			if !drawn[j] {
-				c.Links = append(c.Links, Link{i, j})
+				key := [2]int{min(i, j), max(i, j)}
+				c.incident[i] = append(c.incident[i], len(c.Links))
+				c.incident[j] = append(c.incident[j], len(c.Links))
+				c.Links = append(c.Links, Link{i, j, charted[key]})
+				delete(charted, key)
 			}
-			if c.parent[j] == -1 {
-				c.parent[j] = i
+			if !queued[j] {
+				queued[j] = true
 				queue = append(queue, j)
 			}
 		}
@@ -165,6 +230,8 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	if len(queue) != len(route) {
 		return nil, fmt.Errorf("disconnected chart from %s", c.Start)
 	}
-	c.traversal = queue
+	if len(charted) != 0 {
+		return nil, fmt.Errorf("charted connection has no playable exit")
+	}
 	return &c.Chart, nil
 }

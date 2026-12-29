@@ -3,6 +3,10 @@
   "region": "N02",
   "title": "Glasswater",
   "start": "station",
+  "chartedLinks": [
+    ["station", "plaza"], ["plaza", "terminal"],
+    ["terminal", "cabin"], ["cabin", "landing"]
+  ],
   "stops": [
     {
       "id": "station", "label": "Station", "charted": true,
@@ -33,22 +37,22 @@
     {
       "id": "landing", "label": "Landing", "charted": true,
       "x": 352, "y": 185, "labelDY": 28, "glyph": 4, "camera": 0,
-      "detail": "Ferry to the left. Follow the pier right to the trail."
+      "detail": "The pier steward waits near the ferry."
     },
     {
       "id": "reedbank", "label": "Reedbank", "charted": false,
       "x": 426, "y": 123, "labelDY": 28, "glyph": 5, "camera": 960,
-      "detail": "Dewclaws patrol the bank. Head east past the willow.",
+      "detail": "Dewclaws patrol the bank beneath the willow.",
       "guidance": [
-        {"targets": ["landing", "plaza"], "text": "Head left along the bank to the pier."}
+        {"targets": ["landing", "plaza"], "via": "landing", "text": "Head left along the bank to the pier."}
       ]
     },
     {
       "id": "orchard", "label": "Orchard", "charted": false,
       "x": 354, "y": 84, "labelDY": 28, "glyph": 5, "camera": 320,
-      "detail": "Dormice feed below the picking shelves. Follow the roots east.",
+      "detail": "Dormice feed below the picking shelves.",
       "guidance": [
-        {"targets": ["landing", "plaza"], "text": "Take the high path west to Reedbank Trail."}
+        {"targets": ["landing", "plaza"], "via": "reedbank", "text": "Take the high path west to Reedbank Trail."}
       ]
     },
     {
@@ -56,7 +60,7 @@
       "x": 246, "y": 94, "labelDY": -28, "glyph": 1, "camera": 320,
       "detail": "Two ledges overlook the river ram and broken iris.",
       "guidance": [
-        {"targets": ["landing", "plaza"], "text": "Cross the ram’s path and head left to the orchard."}
+        {"targets": ["landing", "plaza"], "via": "orchard", "text": "Cross the ram’s path and head left to the orchard."}
       ]
     }
   ]

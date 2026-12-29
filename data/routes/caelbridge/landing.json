@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "landing", "name": "Glasswater Landing",
+  "id": "landing", "name": "Glasswater Landing", "station": true,
   "width": 640, "floor": 256, "cameraStops": [0], "spawn": [176, 256],
   "exits": [
     {"x": 128, "to": "cabin", "at": 96, "via": "Board for Caelbridge"},

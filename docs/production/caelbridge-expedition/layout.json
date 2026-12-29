@@ -6,7 +6,7 @@
   "exitHalfWidth": 16,
   "maps": [
     {
-      "id": "station", "name": "Central Station",
+      "id": "station", "name": "Central Station", "station": true,
       "width": 640, "floor": 272, "cameraStops": [0], "spawn": [144, 272],
       "exits": [
         {"x": 576, "to": "plaza", "at": 96, "via": "Sunlit arch"}
@@ -36,7 +36,7 @@
       "shelves": [], "patrols": [], "safe": [[16, 624]]
     },
     {
-      "id": "terminal", "name": "Koi Ferry Terminal",
+      "id": "terminal", "name": "Koi Ferry Terminal", "station": true,
       "width": 960, "floor": 288, "cameraStops": [0, 160, 320], "spawn": [96, 288],
       "exits": [
         {"x": 48, "to": "plaza", "at": 544, "via": "Canopy arch"},
@@ -66,7 +66,7 @@
       "shelves": [], "patrols": [], "safe": [[16, 624]]
     },
     {
-      "id": "landing", "name": "Glasswater Landing",
+      "id": "landing", "name": "Glasswater Landing", "station": true,
       "width": 640, "floor": 256, "cameraStops": [0], "spawn": [176, 256],
       "exits": [
         {"x": 128, "to": "cabin", "at": 96, "via": "Board for Caelbridge"},

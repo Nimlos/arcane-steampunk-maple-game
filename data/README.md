@@ -36,12 +36,31 @@ route exits, so moving a marker or changing the browse order leaves travel intac
   with `labelDY` and choose a zero-based [glyph](../docs/art/studies/map-01-markers/).
 - Set `camera` to the horizontal preview position in world pixels. A
   `ferry` stop uses the passing scenery and colours both crossing segments.
-- Use `charted` for locations the Commission shows from the start. Other
-  stops require a visit for landscape previews and descriptive text.
-  A tracked objective can name an unvisited stop. Its approach from
-  `start` can show unnamed markers. Keep secrets off this chart.
+- Use `charted` for locations the Commission shows from the start. In
+  `chartedLinks`, list each published pair of stop IDs once. Both ends
+  must be charted and connected by a public exit. The other lines appear
+  only after a crossing, even if the traveller knows both ends.
+- Ordinary exits from visited stops can suggest an unnamed neighbour.
+  A tracked contract can name an unvisited destination. Neither reveals
+  a route, landscape or description for an uncharted hunting ground.
 - Use `detail` for the default description. Optional `guidance` entries
   replace it when the current objective matches one of their `targets`.
+  Give directions along an unpublished connection a `via` field with
+  the next stop ID. This waits for the traveller to learn the connection.
+  Keep ungated text, including quest and dialogue clues, safe to read
+  without knowing any secrets.
+
+The playable route records carry discovery flags. Update the matching
+[layout](../docs/production/caelbridge-expedition/layout.json) too.
+
+- Set `station` on a station or dock. Entering the area discovers that
+  station. Boarding requires only the departure station. The opposite
+  shore is discovered when the traveller steps off the ferry.
+- Set `secret` on an area to omit it from the chart, progress totals and
+  entrance signs until visited. Set `secret` on an exit to hide just that
+  entrance until the traveller uses Up there. The return entrance can
+  be hidden independently. Its directions stay hidden until used as well.
+  The Reedbank vein remains a field discovery outside the regional chart.
 
 Run `go test ./internal/atlas ./cmd/game` after editing the chart.
 The playable expedition still requires a linear route.

@@ -24,24 +24,34 @@ type atlasGuide struct {
 }
 
 func expeditionGuide(s *expedition.Session) atlasGuide {
-	j := s.Quests
+	guide := contractGuide(s.Quests)
+	if s.Hidden(guide.target) {
+		return atlasGuide{"", "Journal", "Explore to discover your destination."}
+	}
+	return guide
+}
+
+func contractTarget(j *quest.Journal, id string) string {
+	switch {
+	case j.Ready(id):
+		return "landing"
+	case id == expedition.ContractID:
+		return "reedbank"
+	case id == expedition.OrchardContractID:
+		return "orchard"
+	case id == expedition.SluiceContractID:
+		return "sluice"
+	}
+	return ""
+}
+
+func contractGuide(j *quest.Journal) atlasGuide {
 	for _, id := range j.Tracker() {
 		if id == "" {
 			continue
 		}
 		q, _ := j.Quest(id)
-		target := ""
-		switch {
-		case j.Ready(id):
-			target = "landing"
-		case id == expedition.ContractID:
-			target = "reedbank"
-		case id == expedition.OrchardContractID:
-			target = "orchard"
-		case id == expedition.SluiceContractID:
-			target = "sluice"
-		}
-		return atlasGuide{target, q.Title, j.ActiveObjective(id)}
+		return atlasGuide{contractTarget(j, id), q.Title, j.ActiveObjective(id)}
 	}
 	if len(j.Flat(quest.Active)) > 0 {
 		return atlasGuide{"", "Journal", "Track your contract to mark it on this chart."}
@@ -71,7 +81,25 @@ func atlasDescription(stop atlas.Stop, s *expedition.Session, target string) str
 		}
 		return "Bound for " + to + ". Leave by the left door after docking."
 	}
-	return stop.Description(s.Visited, target)
+	return stop.Description(s.Discovery, target)
+}
+
+func atlasStatus(stop atlas.Stop, s *expedition.Session, target string) string {
+	switch {
+	case stop.ID == s.Map.ID:
+		return "You are here"
+	case s.StationDiscovered(stop.ID):
+		return "Station found"
+	case stop.Knowledge(s.Visited) == atlas.Visited:
+		return "Visited"
+	case stop.Charted && stop.Station:
+		return "Charted station"
+	case stop.Charted:
+		return "Charted"
+	case stop.ID == target:
+		return "Contract destination"
+	}
+	return "Uncharted"
 }
 
 var atlasRegion, atlasMarkers *ebiten.Image
@@ -107,15 +135,12 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	b := blockout{dst: screen}
 	guide := expeditionGuide(s)
 	chart := g.journey.chart
-	browse := chart.Browse(s.Visited, s.Map.ID, guide.target, state.Offset)
+	browse := chart.Browse(s.Discovery, s.Map.ID, guide.target, state.Offset)
 	var paper ebiten.DrawImageOptions
 	paper.GeoM.Translate(10, 40)
 	paper.ColorScale.Scale(.8, .83, .9, 1)
 	screen.DrawImage(atlasRegion, &paper)
-	for _, link := range chart.Links {
-		if !browse.Visible[link.From] || !browse.Visible[link.To] {
-			continue
-		}
+	for _, link := range browse.Links {
 		from, to := chart.Stops[link.From], chart.Stops[link.To]
 		phase := state.Tick
 		if browse.Reverse(link, s.Origin) {
@@ -125,12 +150,12 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	}
 	for i, stop := range chart.Stops {
 		if browse.Visible[i] {
-			b.atlasPoint(stop, stop.ID == s.Map.ID, i == browse.Selected, stop.ID == guide.target, stop.Known(s.Visited))
+			b.atlasPoint(stop, stop.ID == s.Map.ID, i == browse.Selected, stop.ID == guide.target, stop.Knowledge(s.Visited) != atlas.Unknown)
 		}
 	}
 	b.plaque(18, 48, 184, 28, 6, dialogueNavy)
 	b.label(70, 62, 15, ivory, chart.Title)
-	b.label(155, 62, 12, mint, fmt.Sprintf("%d / %d visited", len(s.Visited), len(chart.Stops)))
+	b.label(155, 62, 12, mint, fmt.Sprintf("%d / %d visited", len(s.Visited), len(chart.Progress(s.Visited))))
 	b.plaque(213, 273, 256, 26, 6, dialogueNavy)
 	b.shape(mint, 225, 282, 237, 282, 231, 291)
 	b.label(256, 286, 13, ivory, "You")
@@ -141,25 +166,16 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	b.label(427, 286, 13, ivory, "Contract")
 
 	stop := chart.Stops[browse.Selected]
-	title, status := "Unknown", "Uncharted"
-	if stop.Known(s.Visited) || stop.ID == guide.target {
+	title := "Unknown"
+	if stop.Knowledge(s.Visited) != atlas.Unknown || stop.ID == guide.target {
 		title = s.Name(stop.ID)
 	}
-	switch {
-	case stop.ID == s.Map.ID:
-		status = "You are here"
-	case s.Visited[stop.ID]:
-		status = "Visited"
-	case stop.Known(s.Visited):
-		status = "Charted"
-	case stop.ID == guide.target:
-		status = "Contract destination"
-	}
+	status := atlasStatus(stop, s, guide.target)
 	const mid = 562
 	b.label(mid, 55, 14, gold, title)
 	b.label(mid, 74, 12, mint, status)
 	b.plaque(496, 87, 132, 66, 2, copper)
-	if stop.Known(s.Visited) {
+	if stop.Knowledge(s.Visited) != atlas.Unknown {
 		g.atlasPreview(screen, stop)
 	} else {
 		b.rect(498, 89, 128, 62, dialogueNavy)
@@ -198,6 +214,10 @@ func (g *game) atlasPreview(screen *ebiten.Image, stop atlas.Stop) {
 	dst := screen.SubImage(image.Rect(498, 89, 626, 151)).(*ebiten.Image)
 	area := g.journey.areas[stop.ID]
 	for _, p := range area.place(nil, stop.ID, stop.Camera, g.route) {
+		// Keep the glow that hints at the vein out of the route preview.
+		if area.study.Scene.Layers[p.Layer].ID == "Heartwood pulse" {
+			continue
+		}
 		img, x := area.layer(stop.ID, g.route.GateClosed(), p)
 		if img == nil {
 			continue

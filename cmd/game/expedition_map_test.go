@@ -6,6 +6,7 @@ import (
 
 	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/expedition"
+	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/uiparts/fonts"
 )
@@ -25,7 +26,7 @@ func TestChartRouteAndDiscovery(t *testing.T) {
 	}
 	check := func(target string, count int) {
 		t.Helper()
-		b := chart.Browse(s.Visited, s.Map.ID, target, 0)
+		b := chart.Browse(s.Discovery, s.Map.ID, target, 0)
 		if b.Selected != 0 {
 			t.Fatal("expected to start at the station")
 		}
@@ -44,12 +45,12 @@ func TestChartRouteAndDiscovery(t *testing.T) {
 		if stop.ID == "" || s.Name(stop.ID) == "" {
 			t.Fatalf("missing route %q", stop.ID)
 		}
-		if i >= 5 && (stop.Known(s.Visited) || atlasDescription(stop, s, "") == stop.Detail) {
+		if i >= 5 && (stop.Knowledge(s.Visited) != atlas.Unknown || atlasDescription(stop, s, "") == stop.Detail) {
 			t.Fatalf("unvisited ground leaked: %s", stop.ID)
 		}
 		s.Visited[stop.ID] = true
 		check("", min(8, max(5, i+2)))
-		if !stop.Known(s.Visited) {
+		if stop.Knowledge(s.Visited) != atlas.Visited {
 			t.Fatalf("visited stop hidden: %s", stop.ID)
 		}
 	}
@@ -149,5 +150,84 @@ func TestAtlasGuidanceAndFit(t *testing.T) {
 			}
 		}
 		check("landing")
+	}
+}
+
+func TestAtlasCrossingAndReturnHints(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, secret := range []bool{false, true} {
+		s, err := expedition.NewLanding(tu)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.Route()[5].Exits[0].Secret = secret
+		chart, err := atlas.Load(s.Route())
+		if err != nil {
+			t.Fatal(err)
+		}
+		reedbank := chart.Stops[5]
+		view := chart.Browse(s.Discovery, s.Map.ID, "sluice", 1)
+		if !view.Visible[7] || view.Visible[6] || view.Selected != 5 || len(view.Links) != 4 || reedbank.Knowledge(s.Visited) != atlas.Unknown {
+			t.Fatal("contract revealed route or unvisited landscape")
+		}
+		if atlasStatus(chart.Stops[2], s, "") != "Charted station" || s.StationDiscovered("terminal") || s.Travelled("landing", "reedbank") || s.Map.ID != "landing" {
+			t.Fatal("browsing advanced travel")
+		}
+		s.World.Player.X = 592 * sim.Unit
+		s.Step(sim.Command{Up: true})
+		view = chart.Browse(s.Discovery, s.Map.ID, "landing", 0)
+		if view.Selected != 5 || len(view.Links) != 5 || !view.Reverse(view.Links[4], "") || atlasStatus(chart.Stops[4], s, "") != "Station found" {
+			t.Fatalf("crossing did not add the route to the station: %+v", view)
+		}
+		if got := atlasDescription(reedbank, s, "landing"); (got == reedbank.Detail) != secret {
+			t.Fatalf("secret=%t return hint %q", secret, got)
+		}
+		s.Step(sim.Command{})
+		s.World.Player.X = 48 * sim.Unit
+		s.Step(sim.Command{Up: true})
+		if got := atlasDescription(reedbank, s, "landing"); got == reedbank.Detail || len(chart.Browse(s.Discovery, s.Map.ID, "", 0).Links) != 5 {
+			t.Fatalf("expected one known connection and a return hint, got %q", got)
+		}
+	}
+}
+
+func TestSecretGuidance(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewCurrent(tu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Route()[7].Secret = true
+	if err := s.Quests.Accept(expedition.SluiceContractID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Quests.Track(expedition.SluiceContractID, 0); err != nil {
+		t.Fatal(err)
+	}
+	if guide := expeditionGuide(s); guide.target != "" || strings.Contains(guide.direction, "Sluice") || navigationGoal(s, 0) != "" {
+		t.Fatalf("undiscovered destination leaked: %+v", guide)
+	}
+	s.Visited["sluice"] = true
+	if guide := expeditionGuide(s); guide.target != "sluice" || navigationGoal(s, 0) == "" {
+		t.Fatal("discovering the area did not restore guidance")
+	}
+	s.Map.Exits[1].Secret = true
+	s.World.Player.X = 592 * sim.Unit
+	_, exits := minimapMarkers(s)
+	if len(exits) != 1 || exits[0].To != "cabin" || strings.Contains(navigation(s, -1).cue, "Reedbank") || strings.Contains(exitDirections(s, "Ferry", "Reedbank"), "Reedbank") {
+		t.Fatal("hidden entrance in minimap or field directions")
+	}
+	s.Step(sim.Command{Up: true})
+	s.Step(sim.Command{})
+	s.World.Player.X = 48 * sim.Unit
+	s.Step(sim.Command{Up: true})
+	if _, exits := minimapMarkers(s); len(exits) != 2 {
+		t.Fatal("discovered entrance missing on re-entry")
 	}
 }

@@ -24,6 +24,8 @@ const (
 type Map struct {
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`
+	Secret      bool       `json:"secret,omitempty"`
+	Station     bool       `json:"station,omitempty"`
 	Width       int        `json:"width"`
 	Floor       int        `json:"floor"`
 	CameraStops []int      `json:"cameraStops"`
@@ -39,11 +41,12 @@ type Map struct {
 // Exit places the player at At on the destination floor. From selects the
 // departure shore when both directions share the same cabin door.
 type Exit struct {
-	X    int    `json:"x"`
-	To   string `json:"to"`
-	At   int    `json:"at"`
-	Via  string `json:"via"`
-	From string `json:"from,omitempty"`
+	X      int    `json:"x"`
+	To     string `json:"to"`
+	At     int    `json:"at"`
+	Via    string `json:"via"`
+	From   string `json:"from,omitempty"`
+	Secret bool   `json:"secret,omitempty"`
 }
 
 func (e Exit) contains(x int) bool {
@@ -222,6 +225,9 @@ func checkLinks(maps []*Map) error {
 			dest := neighbours[e.To]
 			if dest == nil || e.Via == "" || !m.clear(e.X, ExitHalfWidth) || !dest.clear(e.At, 0) {
 				return fmt.Errorf("%s: invalid exit %d at x%d to %s x%d", m.Level.File, j, e.X, e.To, e.At)
+			}
+			if e.To == "cabin" && !m.Station {
+				return fmt.Errorf("%s: boarding requires a departure station", m.Level.File)
 			}
 			delete(neighbours, e.To)
 			if e.contains(m.Spawn[0]) || (m.ID == "plaza" && e.contains(320)) {

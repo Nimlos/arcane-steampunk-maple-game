@@ -1,56 +1,89 @@
 package atlas
 
-import "slices"
+import "arcanesteampunk/internal/expedition"
 
 // View holds temporary browser state. Visible includes unnamed question
-// marks. Only Known stops may show their description and landscape.
+// marks. Links includes only published or personally travelled connections.
 type View struct {
 	Visible  []bool
+	Links    []Link
 	Selected int
-	homeward []bool
+	homeward []int
 	chart    *Chart
 }
 
-// Browse preserves the Commission's chart, reveals one step beyond visited
-// stops, and lets a contract point at a destination before the first visit.
-func (c *Chart) Browse(visited map[string]bool, here, target string, offset int) View {
+// Browse never fills in the route to a contract or practice start. A public
+// exit gives one unnamed marker beyond a visited area, without a line.
+func (c *Chart) Browse(d expedition.Discovery, here, target string, offset int) View {
 	n := len(c.Stops)
-	v := View{chart: c, Visible: make([]bool, n), homeward: make([]bool, n)}
-	// Propagate paths back to the start in one pass. Add the adjacent
-	// question marks afterwards so they never open another path.
-	for _, i := range slices.Backward(c.traversal) {
-		id := c.Stops[i].ID
-		v.homeward[i] = v.homeward[i] || id == here
-		v.Visible[i] = v.Visible[i] || visited[id] || id == target || id == here
-		parent := c.parent[i]
-		if v.Visible[i] {
-			v.Visible[parent] = true
-		}
-		if v.homeward[i] {
-			v.homeward[parent] = true
-		}
+	v := View{
+		chart: c, Visible: make([]bool, n),
+		homeward: make([]int, n), Links: make([]Link, 0, len(c.Links)),
 	}
 	for i, stop := range c.Stops {
-		if stop.Charted {
-			v.Visible[i] = true
-		}
-		if visited[stop.ID] {
-			for _, j := range c.neighbours[i] {
-				v.Visible[j] = true
+		if d.Visited[stop.ID] {
+			for _, j := range c.ordinary[i] {
+				if !c.Stops[j].Secret {
+					v.Visible[j] = true
+				}
 			}
 		}
 	}
 	order := make([]int, 0, n)
-	current := 0
+	current, hereIndex, start := 0, 0, 0
 	for i, stop := range c.Stops {
-		if stop.ID == here {
-			current = len(order)
+		v.homeward[i] = -1
+		if stop.ID == c.Start {
+			start = i
 		}
-		if v.Visible[i] {
+		if stop.ID == here {
+			current, hereIndex = len(order), i
+		}
+		if v.Visible[i] || stop.Knowledge(d.Visited) != Unknown || (stop.ID == target && !stop.Secret) {
+			v.Visible[i] = true
 			order = append(order, i)
 		}
 	}
 	v.Selected = order[((current+offset)%len(order)+len(order))%len(order)]
+
+	// Homeward animation follows only the visible network. A practice
+	// start may have no known path back to Central Station yet.
+	known := make([]bool, len(c.Links))
+	for k, link := range c.Links {
+		i, j := link.From, link.To
+		if link.Charted || d.Travelled(c.Stops[i].ID, c.Stops[j].ID) {
+			v.Links = append(v.Links, link)
+			known[k] = true
+		}
+	}
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	queue := append(order[:0], start)
+	parent[start] = start
+	for head := 0; head < len(queue); head++ {
+		i := queue[head]
+		for _, k := range c.incident[i] {
+			if !known[k] {
+				continue
+			}
+			link := c.Links[k]
+			j := link.To
+			if i == j {
+				j = link.From
+			}
+			if parent[j] == -1 {
+				parent[j] = i
+				queue = append(queue, j)
+			}
+		}
+	}
+	if parent[hereIndex] != -1 {
+		for i := hereIndex; i != start; i = parent[i] {
+			v.homeward[i] = parent[i]
+		}
+	}
 	return v
 }
 
@@ -66,5 +99,5 @@ func (v View) Reverse(link Link, origin string) bool {
 			return from.ID != origin
 		}
 	}
-	return v.homeward[link.To] && v.homeward[link.From]
+	return v.homeward[link.To] == link.From
 }

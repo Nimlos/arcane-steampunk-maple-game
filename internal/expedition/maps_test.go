@@ -124,6 +124,7 @@ func TestRouteRejectsBadData(t *testing.T) {
 		{"station", `"width": 640`, `"width": 640, "width": 640`},
 		{"station", "[144, 272]", "[144, 272, 42]"},
 		{"station", "[144, 272]", "[2, 272]"},
+		{"terminal", `"station": true`, `"station": false`},
 		{"terminal", `"floor": 288`, `"floor": 286`},
 		{"plaza", `"x": 592`, `"x": 64`},
 		{"plaza", `"to": "station"`, `"to": "orchard"`},
