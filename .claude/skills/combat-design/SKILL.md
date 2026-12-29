@@ -49,6 +49,10 @@ and [audio guide](../../../docs/audio/README.md#shape-the-sound).
 
 ## Diagnose an existing move
 
+For an apparent hit that dealt no damage, compare the moving and stationary
+cases in the [Palm Wave study](../../../docs/production/attack-study/README.md).
+Check whether the visible edge still advances after damage has resolved.
+
 Trace one concrete input through [tuning](../../../data/tuning.json),
 [swing resolution](../../../internal/sim/attack.go),
 [presentation](../../../internal/travellerview/travellerview.go) and

@@ -4,6 +4,11 @@ Research notes for designing and reviewing combat skills, 29 December 2026.
 The examples are experiments. The [combat rules](../design/combat.md) and
 [full-game direction](../studio-direction.md#combat-and-growth) still govern play.
 
+**[Second round · When does a skill feel like it connected?](attack-study/README.md)**
+compares player studies with 164 simulated approaches. Step through the
+[Palm Wave hit and miss](attack-study/palm-wave.html) to see how movement
+can carry an effect over a creature after the attack has resolved.
+
 Start a skill pitch with **what the player will do differently**. A hunter
 facing two Dewclaws might wait for them to line up, step closer to isolate
 one, or jump to attack on the way down. Each choice suggests a different

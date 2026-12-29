@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palm Wave · A single tick at the edge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08222a;color:#fff4de;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1060px,94%);margin:clamp(16px,4vw,48px) auto}
+h1,h2,p{margin:0}
+h1{font:normal clamp(32px,5vw,55px)/1.15 Georgia,serif;margin:9px 0 12px}
+h2{font:normal 24px/1.25 Georgia,serif}
+p{max-width:79ch;color:#d0e0df}
+a,strong{color:#ffda8d}
+section,footer{margin-top:22px}
+.row,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.small,output{font:bold 12px/1.6 system-ui,sans-serif;color:#ffda8d;letter-spacing:1.6px;text-transform:uppercase}
+.slider{display:flex;align-items:center;gap:16px}
+input[type=range]{width:100%;margin:16px 0;min-height:30px}
+input,button,select{cursor:pointer;accent-color:#ffda8d;font:inherit}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+button,select{border:1px solid #679497;background:#10353c;color:inherit;padding:8px 13px;border-radius:6px;min-height:42px}
+button:disabled{opacity:.5;cursor:default}
+button:hover:enabled,button[aria-pressed=true]{color:#102a31;background:#ffda8d}
+:focus-visible{outline:3px solid #8eecd6;outline-offset:3px}
+#time,.value{font-variant-numeric:tabular-nums}
+#time{font-size:16px;letter-spacing:.5px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{overflow:hidden;background:#10333b;border:1px solid #49666c;border-radius:10px}
+article .row{padding:13px 15px;gap:5px}
+canvas{display:block;width:100%;image-rendering:pixelated;background:#254b55}
+.value{font-size:14px;color:#c1e6e2}
+.hp{color:#96ecd1;font-weight:bold}
+#finding{padding:14px 18px;border-left:3px solid #ffda8d;background:#12343c}
+#finding p{max-width:none}
+footer{padding-top:15px;border-top:1px solid #41626b;font-size:14px}
+footer p{max-width:95ch;margin:6px 0}
+@media(max-width:740px){.pair{grid-template-columns:1fr;gap:10px}.controls{gap:7px}article .row{padding:8px 11px}button{padding:7px 10px;font-size:14px}section{margin-top:14px}}
+</style>
+<main>
+<header>
+<div class="row"><span class="small">Arcane Steampunk &nbsp; / &nbsp; Combat study 02</span><a href="README.md">Research notes</a></div>
+<h1>Palm Wave at the edge of reach</h1>
+<p>The player presses once and keeps moving right in both runs. The second Dewclaw starts just 2.5 pixels farther away. Compare tick 8, when damage resolves, with tick 18, when the wave crosses both creatures.</p>
+</header>
+<section aria-label="Trace controls">
+<div class="row"><output for="tick" id="time">Tick 8</output>
+<div class="controls"><button data-at="0">Press</button><button data-at="8">Damage check</button><button data-at="18">Wave overlap</button></div></div>
+<div class="slider"><button id="back" aria-label="Previous tick">−1</button><input id="tick" type="range" min="0" max="20" value="8" aria-label="Simulation tick"><button id="next" aria-label="Next tick">+1</button></div>
+<div class="row">
+<label>Personal effects &nbsp;<select id="alpha"><option value="1">100%</option><option value=".5">50%</option><option value="0">0%</option></select></label>
+<label><input type="checkbox" id="boxes" checked> Show target bounds and active attack area</label>
+</div>
+</section>
+<section class="pair" aria-label="Two matched runs">
+<article>
+<div class="row"><h2>In range on tick 8</h2><span class="hp"></span></div>
+<canvas width="170" height="82" role="img" aria-label="First run"></canvas>
+<div class="row value"><span class="event"></span><span class="overlap"></span></div>
+</article>
+<article>
+<div class="row"><h2>In range on tick 9</h2><span class="hp"></span></div>
+<canvas width="170" height="82" role="img" aria-label="Second run"></canvas>
+<div class="row value"><span class="event"></span><span class="overlap"></span></div>
+</article>
+</section>
+<section id="finding" aria-live="polite"><p id="note">Loading the project’s sprite sheets…</p></section>
+<footer>
+<p><strong>Reading the trace.</strong> Gold shows the attack area only when it can deal damage. Mint shows the target’s collision box. Edge contact alone misses. Overlap counts pixels shared by the wave and creature sprites before the hit flash. It has no role in damage.</p>
+<p><strong>Method.</strong> These are recorded simulation states at 60 ticks per second from revision 30f5cea, displayed with the local sprite sheets. One ordinary monster has a fixed patrol point. Both casts spend 6 MP. The background and outlines are guides. This figure omits the HUD and audio. It measures timing and overlap, leaving player perception for a playtest.</p>
+</footer>
+</main>
+<script>
+// Right-facing trace from the travellerview arena. Each row gives the three
+// Spring body cells, Dewclaw cell, rounded relative X, Palm pose, flash frame,
+// remaining HP, shared nontransparent pixels and rounded player displacement.
+const runs = [
+[
+  [417,911,426,22,103,0,-1,30,0,3],
+  [417,913,426,22,101,0,-1,30,0,5],
+  [433,916,442,22,98,1,-1,30,0,8],
+  [450,918,458,22,96,2,-1,30,0,10],
+  [466,921,474,22,93,3,-1,30,0,13],
+  [467,923,473,22,91,4,-1,30,0,15],
+  [483,926,489,22,88,5,-1,30,0,18],
+  [499,928,505,22,86,6,-1,30,0,20],
+  [532,931,539,38,83,7,79,20,0,23],
+  [532,933,539,38,81,7,79,20,0,25],
+  [533,936,539,38,78,7,79,20,0,28],
+  [549,938,555,38,76,8,80,20,0,30],
+  [980,941,553,39,73,8,80,20,0,33],
+  [980,943,553,39,71,8,81,20,0,35],
+  [983,946,569,39,68,9,81,20,0,38],
+  [984,948,570,39,66,9,81,20,1,40],
+  [984,951,570,40,63,9,82,20,10,43],
+  [988,953,586,40,61,10,83,20,19,45],
+  [988,956,586,40,58,10,83,20,16,48],
+  [988,958,586,40,56,10,83,20,20,50],
+  [595,961,601,22,53,11,-1,20,12,53],
+],
+[
+  [417,911,426,22,106,0,-1,30,0,3],
+  [417,913,426,22,104,0,-1,30,0,5],
+  [433,916,442,22,101,1,-1,30,0,8],
+  [450,918,458,22,99,2,-1,30,0,10],
+  [466,921,474,22,96,3,-1,30,0,13],
+  [467,923,473,22,94,4,-1,30,0,15],
+  [483,926,489,22,91,5,-1,30,0,18],
+  [499,928,505,22,89,6,-1,30,0,20],
+  [532,931,539,22,86,7,-1,30,0,23],
+  [532,933,539,22,84,7,-1,30,0,25],
+  [533,936,539,22,81,7,-1,30,0,28],
+  [549,938,555,22,79,8,-1,30,0,30],
+  [980,941,553,22,76,8,-1,30,0,33],
+  [980,943,553,22,74,8,-1,30,0,35],
+  [983,946,569,22,71,9,-1,30,0,38],
+  [984,948,570,22,69,9,-1,30,0,40],
+  [984,951,570,22,66,9,-1,30,1,43],
+  [988,953,586,22,64,10,-1,30,13,45],
+  [988,956,586,22,61,10,-1,30,22,48],
+  [988,958,586,22,59,10,-1,30,18,50],
+  [595,961,601,22,56,11,-1,30,6,53],
+]
+];
+const el=id=>document.getElementById(id);
+const tick=el('tick'), alpha=el('alpha'), boxes=el('boxes');
+const paths=['../../art/motion/play/combat-layers.png','../../art/motion/play/ordinary.png',
+  '../../../internal/travellerframes/fx-palm-wave.png','../../../internal/travellerframes/atlas.png'];
+const sheets=paths.map(src=>{const img=new Image();img.src=src;return img});
+function frame(canvas,row,n) {
+  const [back,legs,front,foe,dx,pose,flash,hp,shared,travel]=row;
+  const g=canvas.getContext('2d'), x=27+travel,y=68,m=x+dx;
+  g.imageSmoothingEnabled=false;
+  g.fillStyle='#254b55';g.fillRect(0,0,170,82);
+  g.fillStyle='#2e5960';
+  for(let i=0;i<170;i+=10)g.fillRect(i,0,1,69);
+  g.fillStyle='#18363e';g.fillRect(0,y,170,14);
+  g.fillStyle='#77918c';g.fillRect(0,y,170,1);
+  if(boxes.checked&&n===8){
+    g.fillStyle='#ffda8d26';g.fillRect(x,y-48,76,48);
+    g.strokeStyle='#ffda8d';g.strokeRect(x+.5,y-47.5,75,47);
+  }
+  g.drawImage(sheets[1],foe*64,0,64,64,m-32,y-56,64,64);
+  for(const cell of [back,legs,front])
+    g.drawImage(sheets[0],cell%16*64,Math.floor(cell/16)*64,64,64,x-32,y-56,64,64);
+  g.globalAlpha=Number(alpha.value);
+  g.drawImage(sheets[2],pose*128,0,128,96,x-56,y-72,128,96);
+  g.globalAlpha=1;
+  if(flash>=0)g.drawImage(sheets[3],flash%8*64,Math.floor(flash/8)*64,64,64,m-55,y-8-22,64,64);
+  if(boxes.checked){g.strokeStyle='#99e7cf';g.strokeRect(m-9.5,y-15.5,19,15)}
+  const article=canvas.closest('article');
+  const status=n<8?'Preparing':n===8?(flash>=0?'Hit':'Miss'):(flash>=0?'Hit flash':'No hit flash');
+  article.querySelector('.hp').textContent=hp+' / 30 HP';
+  article.querySelector('.event').textContent=status;
+  const count=Number(alpha.value)?shared:0;
+  article.querySelector('.overlap').textContent=count+' shared '+(count===1?'pixel':'pixels');
+  canvas.setAttribute('aria-label',status+', '+hp+' HP, '+count+' overlapping wave pixels');
+}
+function update(){
+  const n=Number(tick.value);
+  el('time').textContent='Tick '+n+' / 20   ·   '+Math.round(n*1000/60)+' ms';
+  tick.setAttribute('aria-valuetext','Tick '+n);
+  el('back').disabled=n===0;el('next').disabled=n===20;
+  document.querySelectorAll('[data-at]').forEach(b=>b.setAttribute('aria-pressed', Number(b.dataset.at)===n));
+  document.querySelectorAll('canvas').forEach((canvas,i)=>frame(canvas,runs[i][n],n));
+  el('note').textContent=n<8?'Both casts have started. The player moves 2.5 pixels per tick. Neither creature has taken damage yet.':
+    n===8?'The first target overlaps by 2.5 pixels. The second only touches the boundary. The first target loses 10 HP and flashes before the wave reaches it.':
+    n<16?'Both targets would now be within reach, but the attack has resolved. The first target’s flash and recoil tell you which one was hit.':
+    !Number(alpha.value)?'With the wave hidden, compare the two creatures. The hit flash is independent of the personal effects setting and ends before tick 20.':
+    'The moving wave now overlaps both creatures. Only the first lost HP. Would a new player expect the second one to chase?';
+}
+Promise.all(sheets.map(s=>s.decode())).then(()=>{
+  for(const control of [tick,alpha,boxes])control.addEventListener('input',update);
+  el('back').onclick=()=>{tick.stepDown();update()};
+  el('next').onclick=()=>{tick.stepUp();update()};
+  document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{tick.value=b.dataset.at;update()});
+  update();
+}).catch(()=>{el('note').textContent='Could not load the sprites. Open this page inside the project checkout with the art and internal folders present.'});
+</script>
+</html>
