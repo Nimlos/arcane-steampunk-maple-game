@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 import gallery
+import monsters
 from artkit.context import ArtContext
 from artkit.lua import ArtError
 
@@ -102,8 +103,27 @@ def preview(args, source):
                    source, data, suffix, cover, args.tab)
 
 
+def monster_preview(ctx, source):
+    from playwright.sync_api import sync_playwright
+
+    html = monsters.page(ctx)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        tab = browser.new_page(viewport={"width": 1200, "height": 675}, offline=True,
+                               reduced_motion="reduce")
+        tab.set_content(html)
+        tab.wait_for_selector(".card", timeout=5000)
+        cover = tab.screenshot()
+        browser.close()
+    return prepare("monster-library", "Monster Library", "Creative Director",
+                   "Which forms fit the habitat and the encounter?",
+                   "Monster Library", None, source, html.encode(), ".html", cover)
+
+
 def library(ctx, source):
     """Reuse the gallery player, with one small page per searchable asset."""
+    if (ctx.root / "docs/production/monster-library").is_dir():
+        yield monster_preview(ctx, source)
     for item in gallery.items(ctx):
         path = Path(item["path"])
         name = path.parent.name
@@ -176,6 +196,10 @@ def main():
     update.add_argument("revision")
     update.add_argument("stage", choices=STAGES + DECISIONS)
     sub.add_parser("library", help="refresh searchable gallery assets from a trusted checkout")
+    monster = sub.add_parser("monsters", help="publish the current Monster Library")
+    mode = monster.add_mutually_exclusive_group()
+    mode.add_argument("--out", type=Path, help="write standalone HTML instead of publishing")
+    mode.add_argument("--check", action="store_true", help="validate only")
     sub.add_parser("index", help="install or refresh the static index")
     args = parser.parse_args()
     site = args.home / "public"
@@ -185,7 +209,17 @@ def main():
         rows = publish(site)
     else:
         source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        if args.action == "library":
+        if args.action == "monsters":
+            ctx = ArtContext.from_env(ROOT)
+            if args.check:
+                monsters.package(ctx)
+                print("Monster Library checked")
+                return
+            if args.out:
+                atomic(args.out, monsters.page(ctx).encode())
+                return
+            rows = publish(site, [monster_preview(ctx, source)])
+        elif args.action == "library":
             rows = publish(site, list(library(ArtContext.from_env(ROOT), source)))
         else:
             rows = publish(site, [preview(args, source)], stage=args.stage)

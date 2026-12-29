@@ -89,6 +89,45 @@ class ReviewTest(unittest.TestCase):
             self.assertEqual(thumb.size, (8, 8))
 
     @unittest.skipUnless(_chromium(), "needs Chromium")
+    def test_monster_library_permalinks(self):
+        from playwright.sync_api import sync_playwright
+
+        def publish(title, slug="monster-library"):
+            entry = review.prepare(slug, title, "Studio", "Inspect", "Catalogue",
+                                   None, "a" * 40, f"<html>{title}</html>".encode(), ".html",
+                                   self.png.read_bytes())
+            return review.publish(self.site, [entry])[0]
+
+        first = publish("First")
+        latest = publish("Latest")
+        publish("Study only", "glasswater-monster-library")
+        desk = "https://studio.test/"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            page.set_default_timeout(4000)
+            page.route("**/*", lambda route: route.fulfill(
+                path=review_server.resource(self.site, route.request.url.split(".test")[1])))
+            page.goto(desk + "#monster-library.1")
+            page.wait_for_selector("#detail")
+            self.assertEqual(page.get_attribute("#launch", "href"), "files/" + first["file"])
+            for slug, fragment in [("", ""), ("/dewclaw-tough", "#profile/dewclaw-tough")]:
+                page.goto(desk + "#monster-library" + slug)
+                page.wait_for_url(desk + "files/" + latest["file"] + fragment)
+            page.goto(desk + "#monster-library/../bad")
+            page.wait_for_selector("#failure")
+            self.assertIn("unavailable", page.inner_text("#failure"))
+            rows = self.rows()
+            for row in rows:
+                if row["slug"] == "monster-library":
+                    row["file"] = "../invalid.html"
+            (self.site / "reviews.json").write_text(json.dumps(rows))
+            page.goto(desk + "?reload#monster-library")
+            page.wait_for_selector("#failure")
+            self.assertIn("unavailable", page.inner_text("#failure"))
+            browser.close()
+
+    @unittest.skipUnless(_chromium(), "needs Chromium")
     def test_review_desk(self):
         from playwright.sync_api import sync_playwright
         review.publish(self.site, [self.entry()], "director")
