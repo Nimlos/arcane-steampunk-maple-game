@@ -120,8 +120,9 @@ The playable route records carry discovery flags. Update the matching
 
 Run `go test ./internal/atlas ./cmd/game` after editing the chart.
 The regular trip still follows the reviewed path through Reedbank.
-[The loop fixture](../internal/expedition/testdata/loop/) supplies just
-two replacement rooms for loader tests. The game embeds neither file.
+[The loop fixture](../internal/expedition/testdata/loop/) replaces two
+rooms for [loader and traversal tests](../docs/production/caelbridge-expedition/README.md#loop-traversal-tests).
+The game embeds neither replacement.
 
 ## Local maps
 

@@ -83,6 +83,32 @@ player assign one of nine trigger combinations to the learned attack.
 swing, hit recovery or pursuit. Travel and defeat keep the binding.
 Restart clears it and restores the chosen start’s skills and Journal.
 
+## Loop traversal tests
+
+Run `go test -count=1 -run TestLoop ./internal/expedition` from the
+worktree root. These tests add a direct path between Glasswater Landing
+and Bellfruit Orchard. The regular expedition still goes through Reedbank.
+
+Both trips start at Central Station with the
+[outward replay](../../../internal/expedition/testdata/outward.json).
+Continue from the named snapshot in the same session.
+
+| Stop the outward replay at | Continue with | Path back to Landing |
+| --- | --- | --- |
+| `orchard` | [home.json](../../../internal/expedition/testdata/loop/home.json) | Take the shortcut after visiting Reedbank. |
+| `landing` | [reverse.json](../../../internal/expedition/testdata/loop/reverse.json) | Take the shortcut first, then return through Reedbank. |
+
+The [map test](../../../internal/expedition/loop_atlas_test.go) pauses
+at the orchard entrance. Both places have been visited. The path appears
+on the regional chart only after crossing it. Holding Up while closing
+Local must leave the traveller in the orchard until a fresh press.
+
+**Known limitation in the test rooms.** After returning from Reedbank,
+the traveller stands at x544 on the pier. The Reedbank entrance is on
+the right at x592, but the [compass](../../../cmd/game/expedition_navigation.go)
+points left because it assumes two exits. Check this arrival again when
+adding directions for three exits.
+
 ## Verify
 
 Run from the worktree root. On headless Linux prefix each command with
