@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boughkeeper · The mist crossing</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#082932;color:#fff4db;font:16px/1.5 system-ui;max-width:1090px;padding:4vh 24px}
+h1,h2{font:normal 46px/1.15 Georgia;margin:4px 0 12px}
+h2{font-size:26px}
+p{margin:0 0 14px}
+small,strong{font:bold 12px/1.6 system-ui;letter-spacing:1.55px;text-transform:uppercase;color:#ffda8d}
+main{display:grid;grid-template-columns:640px minmax(290px,1fr);gap:24px;margin-top:22px}
+aside{background:#fcf5e5;color:#103740;align-self:start}
+aside img{display:block;width:100%}
+aside div{padding:18px 22px}
+aside p:last-child{margin:0}
+aside strong{color:#176459}
+canvas{image-rendering:pixelated;display:block;width:100%;height:auto}
+button{color:#fff4db;font:600 15px system-ui;background:#133e47;border:1px solid #85a9a7;border-radius:5px;padding:10px 14px;cursor:pointer}
+button:hover:enabled,#go{background:#ffda8d;color:#03232b;border-color:#ffda8d}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#pause{margin-left:auto}
+.row{gap:20px;font-size:14px;color:#c3dfda}
+label{cursor:pointer}
+input{accent-color:#ffda8d;vertical-align:middle}
+#message{font-size:18px;color:#ffda8d}
+@media(max-width:1010px){main{grid-template-columns:minmax(0,640px)}body{max-width:688px;padding:18px}#pause{margin-left:0}}
+</style>
+<small>Wave 1 &nbsp; / &nbsp; Waterfall forest · N08 D1</small>
+<h1>Boughkeeper</h1>
+<p>Choose when to run beneath the basket. Reach the other bank without taking a hit.</p>
+<main>
+<section>
+<canvas id="scene" width="640" height="360" aria-label="The Traveller and a pruning machine hanging from a bending branch."></canvas>
+<nav aria-label="Crossing controls">
+<button id="go">Run across</button>
+<button id="back" disabled>Retreat</button>
+<button id="reverse">Start opposite</button>
+<button id="reset">Reset</button>
+<button id="pause">Pause</button>
+</nav>
+<div class="row"><label><input id="boxes" type="checkbox"> Contact areas</label>
+<label><input id="slow" type="checkbox"> Half speed</label>
+<span>640 × 360 · Silent motion study</span></div>
+<p role="status" id="message"></p>
+</section>
+<aside>
+<img id="portrait" alt="The Boughkeeper clips a twig above a waterfall.">
+<div><strong>Tough · Climbing machine</strong><h2>Read the branch</h2>
+<p>The hooks take the weight. The branch bows, bringing the basket down to head height.</p>
+<p>The branch springs back as the machine moves away. That’s your opening.</p>
+<p>Contact hurts. It keeps pruning unless you strike it.</p></div>
+</aside>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const ctx=$('scene').getContext('2d');
+const image=bytes=>{const img=new Image();img.src='data:image/png;base64,'+bytes;return img};
+const forest=image(data.forest),hero=image(data.hero),keeper=image(data.keeper.image);
+$('portrait').src='data:image/png;base64,'+data.portrait;
+const floor=266, centre=320, home=158, far=640-home;
+const [ax,ay]=data.anchor,[cw,ch]=data.contact;
+const branchY=126, grip=14, drop=floor-data.lift-ay+grip-branchY;
+const duration=clip=>clip.ms.reduce((sum,n)=>sum+n,0);
+function indexAt(clip,ms){
+  let t=ms%duration(clip);
+  for(let i=0;i<clip.ms.length;i++) if((t-=clip.ms[i])<0)return i;
+  return 0;
+}
+// The machine traverses six complete strides between the stout sections.
+// The hooks plant two pixels farther along per pose. Turn on the spot.
+const gait=duration(data.clips.patrol.right), traverse=6*gait;
+const turn=duration(data.clips.turn.right), idle=duration(data.clips.idle.right);
+const half=traverse+turn+idle;
+function patrol(time){
+  const forward=time%(2*half)<half, dir=forward?1:-1;
+  const clips=dir===1?'right':'left',t=time%half;
+  let x=centre-dir*96, action='patrol', local=t;
+  if(t>=traverse){
+    x+=dir*192;
+    action=t<traverse+idle?'idle':'turn';
+    local=t-traverse-(action==='turn'?idle:0);
+  }else{
+    x+=dir*(32*Math.floor(t/gait)+2*indexAt(data.clips.patrol[clips],t));
+  }
+  const clip=data.clips[action][clips];
+  // The branch carries the weight through the centre. It lifts when the rear hook clears.
+  const u=Math.min(1,Math.max(0,(Math.abs(x-centre)-52)/30));
+  const bow=Math.round(drop*(1-u*u*(3-2*u)));
+  return {x,bow,frame:clip.frames[indexAt(clip,local)],bottom:branchY+bow+ay-grip};
+}
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let side=1, time, x, state, elapsed;
+function change(next,text){
+  state=next;
+  elapsed=0;
+  $('go').disabled=!['ready','done'].includes(state);
+  $('go').textContent=state==='done'?'Run back':'Run across';
+  $('back').disabled=state!=='run';
+  $('message').textContent=text;
+}
+function reset(){
+  time=traverse/2;
+  x=side===1?home:far;
+  change('ready','Watch the patrol from the bank.');
+  draw();
+}
+function pause(value){
+  paused=value;
+  $('pause').textContent=paused?'Resume':'Pause';
+}
+$('pause').onclick=()=>pause(!paused);
+$('reset').onclick=reset;
+$('reverse').onclick=()=>{side=-side;reset()};
+$('go').onclick=()=>{pause(false);change('run','Crossing…')};
+$('back').onclick=()=>{pause(false);change('back','Returning to cover…')};
+$('boxes').onchange=draw;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+
+// Only the central chassis and basket count. Contact sends the runner back
+// to safety for a fresh attempt. No health, combat or XP simulation here.
+function tick(dt){
+  time+=dt;
+  elapsed+=dt;
+  if(state==='hit'){
+    if(elapsed>=duration(data.player.hurt))change('back','Returning to cover…');
+    return;
+  }
+  if(state!=='run'&&state!=='back')return;
+  const moving=state==='run'?side:-side;
+  const target=moving===1?far:home;
+  x+=moving*Math.min(Math.abs(target-x),dt*.12);
+  const m=patrol(time);
+  // Once past the obstacle, finish at the far bank instead of reversing through it.
+  if(state==='run'&&(x-m.x)*side>cw/2+7)$('back').disabled=true;
+  if(state==='run'&&Math.abs(m.x-x)<cw/2+7&&m.bottom>floor-48){
+    x-=side*12;
+    change('hit','The basket clipped you. The patrol continues.');
+  }else if(Math.abs(x-target)<.01){
+    x=target;
+    if(state==='back')change('ready','Back in cover. Try another opening.');
+    else{
+      side=-side;
+      change('done','Across safely. Try the return trip.');
+    }
+  }
+}
+function box(x,y,w,h,colour){
+  ctx.strokeStyle=colour;
+  ctx.strokeRect(Math.round(x-w/2)+.5,y-h+.5,w-1,h-1);
+}
+function draw(){
+  const m=patrol(time);
+  ctx.drawImage(forest,0,0,640,360,0,0,640,360);
+  // Bend only the flexible limb. Keep both hooks level and both ends fixed.
+  for(let i=44;i<=604;i++){
+    const dx=Math.abs(i-m.x);
+    const reach=i<m.x?m.x-45:602-m.x;
+    const u=Math.max(0,Math.min(1,(dx-42)/(reach-42)));
+    const offset=Math.round(m.bow*(1-u*u*(3-2*u)));
+    ctx.drawImage(forest,640+i,56,1,100,i,56+offset,1,100);
+  }
+  const {w,h}=data.keeper;
+  ctx.drawImage(keeper,m.frame*w,0,w,h,m.x-ax,m.bottom-ay,w,h);
+  const pose=state==='hit'?'hurt':state==='run'||state==='back'?'run':'idle';
+  const clip=data.player[pose],frame=clip.frames[indexAt(clip,elapsed)];
+  ctx.save();
+  ctx.translate(Math.round(x),floor);
+  ctx.scale(state==='back'?-side:side,1);
+  ctx.drawImage(hero,frame*64,0,64,64,-32,-56,64,64);
+  ctx.restore();
+  if($('boxes').checked){
+    box(x,floor,14,48,'#18529b');
+    box(m.x,m.bottom,cw,ch,'#bd233f');
+  }
+}
+let previous;
+function loop(now){
+  let dt=Math.min(100,now-previous||0)*($('slow').checked ? 0.5 : 1);
+  previous=now;
+  if(!paused){
+    while(dt>0){const step=Math.min(1000/60,dt);tick(step);dt-=step}
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+Promise.all([hero,keeper,forest].map(img=>img.decode())).then(()=>{
+  reset();pause(paused);document.body.dataset.ready='yes';requestAnimationFrame(loop);
+}).catch(()=>{$('message').textContent='The study could not load its sprite sheets.'});
+</script>
+</html>

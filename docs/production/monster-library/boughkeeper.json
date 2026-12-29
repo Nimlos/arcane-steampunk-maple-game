@@ -1,0 +1,42 @@
+{
+  "id": "boughkeeper",
+  "name": "Boughkeeper",
+  "distribution": "Localised",
+  "habitats": ["Waterfall forest", "Nursery canopy"],
+  "notes": {
+    "Ecology": "A retired moss nursery machine still prunes the wet canopy. It hangs from springy limbs, collecting cuttings in its basket. The dry clearing lacks continuous overhead branches.",
+    "Library match": "The River Ram and Tough Dewclaw both patrol on foot. Neither can load a branch overhead. The Boughkeeper needs its own climbing gait and warning."
+  },
+  "forms": [
+    {
+      "id": "boughkeeper",
+      "name": "Boughkeeper",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": ["Retaliatory"],
+      "roles": ["Melee"],
+      "movement": ["Climbing"],
+      "source": "docs/art/studies/boughkeeper/boughkeeper-motion.lua",
+      "anchor": [52, 81],
+      "lift": 22,
+      "contact": [38, 40],
+      "concept": "docs/production/boughkeeper/portrait-v1.png",
+      "stats": {
+        "Study patrol": "20 px/s",
+        "Study pursuit": "40 px/s",
+        "Study turn": "0.55 s"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Look for the two brass hooks, the violet glass counterweight and the low wicker basket. Wait while the branch bends. Slip under it as it springs back.",
+        "Behaviour": "The basket and central body hurt on contact. Brushing past or missing a strike leaves it on patrol. A surviving hit starts pursuit along the limb. The shears prune foliage and have no attack.",
+        "Motion": "The hooks alternate every half stride. A turn starts facing the named direction and ends facing the other way. Defeat leaves the unpowered machine hanging. The studio shows the lowest patrol height.",
+        "Audio": "Proposed cues only. A low wood creak marks the branch taking weight. Brass clicks follow hook plants. A leaf shake marks release. Keep pruning quiet. No effects recorded.",
+        "Appearances": "Proposed for the mist crossing at N08 D1. The cliff crossing stays independent. No live placement.",
+        "Production": "Portrait approved 29 December 2026, revision boughkeeper-concept.2. Motion and contact are studies. Rank, distribution and habitat are proposals. Level, HP, damage, defence, XP and drops remain open."
+      }
+    }
+  ]
+}

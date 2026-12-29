@@ -50,7 +50,7 @@ input{accent-color:var(--gold)}
 .card{display:flex;flex-direction:column;max-width:420px;color:inherit;text-decoration:none}
 .plate{position:relative;background:radial-gradient(ellipse at 50% 64%,#f0efd1,var(--tone,#8cbeba));height:180px;display:grid;place-items:end center;overflow:hidden}
 .plate:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#193d4310 1px,transparent 1px),linear-gradient(90deg,#193d4310 1px,transparent 1px);background-size:20px 20px;background-position:50% 50%}
-.plate canvas{position:relative;max-width:100%;max-height:100%}
+.plate canvas{position:relative;max-width:100%;max-height:100%;object-fit:contain}
 .plate span{position:absolute;top:11px;left:13px;font:600 12px monospace;letter-spacing:.08em;color:#173740}
 .card .info{display:flex;flex-direction:column;gap:9px;padding:17px;flex:1}
 .card h3{margin-bottom:4px}
@@ -265,7 +265,9 @@ function thumbnails(t){
     if(!f.thumbnail)continue;
     const ctx=f.thumbnail, c=ctx.canvas,pose=Object.values(defaultClip(f))[0];
     ctx.clearRect(0,0,c.width,c.height);
-    paint(ctx,f,pose,phase(pose,t),Math.floor(c.width/2),Math.floor(c.height/2)+f.lift+Math.floor((f.contact?.[1]||0)/2));
+    // A suspended actor can extend far above its contact area. Show its entire cell.
+    const bottom=Math.floor(c.height/2)+Math.floor((f.contact?.[1]||0)/2);
+    paint(ctx,f,pose,phase(pose,t),Math.floor(c.width/2),f.lift?f.anchor[1]+f.lift:bottom);
   }
 }
 $('motion').onclick=()=>{animate=!animate;thumbnails(0)};

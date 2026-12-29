@@ -24,12 +24,23 @@ class MonsterLibraryTest(unittest.TestCase):
         self.assertEqual({"hover", "recoil"}, set(forms["lantern-moth"]["clips"]))
         self.assertFalse(forms["river-ram"]["effects"])
 
+    def test_boughkeeper_motion_study(self):
+        forms = monsters.package(self.ctx)["forms"]
+        keeper = next(f for f in forms if f["id"] == "boughkeeper")
+        for action in ("idle", "patrol", "turn", "pursuit", "hurt", "defeat"):
+            faces = keeper["clips"][action]
+            self.assertEqual({"left", "right"}, set(faces))
+            self.assertEqual(faces["left"]["ms"], faces["right"]["ms"])
+        for gait, ms in (("patrol", 100), ("pursuit", 50)):
+            self.assertEqual([ms] * 16, keeper["clips"][gait]["right"]["ms"])
+
     def test_failed_build_preserves_export(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "library.html"
             path.write_text("last revision")
             records = monsters.monster_records.load(REPO)
-            records[0]["sounds"]["missing"] = next(iter(records[0]["sounds"].values()))
+            sounds = next(row["sounds"] for row in records if row["sounds"])
+            sounds["missing"] = next(iter(sounds.values()))
             with patch.object(monsters.monster_records, "load", return_value=records), \
                     patch("sys.argv", ["review", "monsters", "--out", str(path)]):
                 with self.assertRaisesRegex(ValueError, "unknown clip"):
