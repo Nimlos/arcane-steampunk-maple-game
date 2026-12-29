@@ -18,7 +18,8 @@ another level-up reward. Keep the level 1 playtests independent.
 returning to earlier regions. Players can follow either of the
 [two main routes](../production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
 to Storm headlands or Fog peninsulas. Reef shallows is an optional
-third route. Exact ranges and reef access remain open.
+third route reached by [scheduled ferry](movement-and-world-navigation.md#reef-ferry)
+from the Basalt shore. Exact level ranges remain open.
 
 From level 0 there are 200 level-ups. At the current grant rates they
 supply 200 skill points and 1,000 attribute points before any starting

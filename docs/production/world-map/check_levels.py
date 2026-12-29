@@ -51,8 +51,11 @@ def check_bands(page):
             if path[-1] != places[b]:
                 path.append(places[b])
         if name == "south":
-            assert path[-1] == "N14" and route["crossing"] == "N15"
-            path.append(route["crossing"])
+            assert route["ferry"] == {"from": "N14", "to": "N15"}
+            assert path[-1] == route["ferry"]["from"]
+            path.append(route["ferry"]["to"])
+        else:
+            assert "ferry" not in route
         assert path == page.evaluate("name=>itinerary(huntRoutes[name])", name)
         assert len(set(path)) == len(path), path
         bands = [areas[key]["base"] for key in path]
@@ -101,8 +104,8 @@ def check(page, source):
     page.locator("#loops").check()
     page.locator("#roads").wait_for()
     assert page.locator("#roads circle").count() == 24
-    assert page.locator("#roads .trail").count() == 35  # Two independent paths between 09 and 10
-    assert page.locator("#roads .boat").count() == 2
+    assert page.locator("#roads .trail").count() == 36  # Includes two trails between 09 and 10
+    assert page.locator("#roads .boat").count() == 3
     for key in page.evaluate("ids"):
         page.locator(f'.tag[data-id="{key}"]').click()
         page.wait_for_function("key=>state.id===key", arg=key)
@@ -119,6 +122,8 @@ def check(page, source):
         page.locator("#" + name).click()
         page.wait_for_function("name=>state.pattern===name", arg=name)
         assert page.locator(".tag[data-step]").count() == page.locator(".pick").count()
+        if name == "south":
+            assert "scheduled ferry" in page.locator("#content").inner_text().lower()
         page.locator(f'.tag.match[data-step][data-id="{key}"]').click()
         page.locator("#content .pick.active").last.click()
         page.wait_for_function("state.level<200")

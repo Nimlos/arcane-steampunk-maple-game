@@ -11,7 +11,9 @@ an ordinary hunt. Gold shows a smaller hunt beyond danger when the
 ordinary range does not fit.
 Use **Level chart** to see all ranges at once and **Routes** to check
 the proposed links. Choose **Storm**, **Fog** or **Reef** for numbered
-stops from Caelbridge. The last reef crossing is unconfirmed.
+stops from Caelbridge. The [Reef ferry](levels.html#south-150-all-roads)
+runs from the Basalt shore. The dotted line shows the regional connection.
+Dock sites remain open.
 **Copy link** keeps the route, level, view and region.
 
 From this directory, export with Python 3.10 or later. Run the tests
@@ -23,7 +25,9 @@ python3 check_levels.py /tmp/level-200.html
 ```
 
 For the [private desk](../art-previews.md), use a 1440 × 930 cover of
-`#wide-180-all`, slug `frontier-200` and `--tab wide-180-all`.
+`#south-150-all-roads`, slug `frontier-200` and `--tab south-150-all-roads`
+for the ferry reference. The [approved route study](levels.md#two-mainland-routes-and-an-optional-reef)
+uses `#wide-180-all` and predates the ferry decision.
 Keep the approved overlap study `frontier-levels.1` intact. Reproduce
 it from `5c8e5c3` with the same export and open `#wide-10-all`.
 

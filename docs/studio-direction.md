@@ -217,8 +217,12 @@ and materials as well as hunting. Players can still choose to go back.
 
 Use [Storm headlands and Fog peninsulas](production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
 as the two main routes to 200 (29 December 2026). Each supports endgame
-play independently. Reef shallows offers a third, optional route. Its
-crossing and local supply arrangements remain open.
+play independently. Reef shallows offers a third, optional route.
+
+Use a [scheduled ferry from the Basalt shore](production/world-map/levels.md#reef-ferry)
+to reach the Reef shallows from the first visit (29 December 2026).
+Discover the departure dock and board without a tidal crossing. Dock
+sites, timetable, exact fare and local supplies remain open.
 
 The owner expects roughly **10–20% of players** to reach 200. Use this
 estimate when deciding how much of the world players see before the cap.

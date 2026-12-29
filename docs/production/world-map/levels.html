@@ -218,13 +218,19 @@ for(const id of ids){
  $("labels").append(tag);
  tags.set(id,tag);
 }
+function drawLink(d,boat){
+ $("roads").insertAdjacentHTML("beforeend",'<path d="'+d+'"/><path class="trail'+(boat?' boat':'')+'" d="'+d+'"/>');
+}
 for(const {key,a,b,boat} of links("b")){
  const shapes=key==="09-10"?["Q454 398","Q620 394"]:[curves[key]];
  for(const shape of shapes){
   const d="M"+settlements.get(a).point+" "+shape+" "+settlements.get(b).point;
-  $("roads").insertAdjacentHTML("beforeend",'<path d="'+d+'"/><path class="trail'+(boat?' boat':'')+'" d="'+d+'"/>');
+  drawLink(d,boat);
  }
 }
+// Connect the regional labels without implying either dock has a chosen site.
+const reefFerry=huntRoutes.south.ferry;
+drawLink("M"+regions[reefFerry.from].anchor+" Q1360 780 "+regions[reefFerry.to].anchor,true);
 for(const [id,{point:[x,y]}] of settlements){
  $("roads").insertAdjacentHTML("beforeend",'<circle cx="'+x+'" cy="'+y+'" r="'+(id.startsWith("N")?9:6)+'"/>');
 }
@@ -326,17 +332,17 @@ function overview(){
  const route=huntRoutes[pattern];
  if(route){
   const path=itinerary(route);
-  return label(route.crossing?"Proposal · Crossing unresolved":"Proposal · On foot")+
+  return label(route.ferry?"Optional route · Scheduled ferry":"Main route · On foot")+
    '<h2>'+route.name+'</h2><p class="desc">'+route.text+'</p>'+
    '<h3>From Caelbridge</h3>'+rows(path,false,true)+
    '<p class="note">Follow the numbers in order. Green rows fit level '+level+'. Select a region for the hunts along the way.</p>'+
-   note("Settlement links",route.via.map(site=>settlements.get(site).name).join(" → ")+(route.crossing?" → Unconfirmed reef crossing":""))+
+   note("Journey",route.via.map(site=>settlements.get(site).name).join(" → ")+(route.ferry?" → Basalt shore ferry → Reef shallows":""))+
    '<button class="wideButton" data-overview>All regions at level '+level+'</button>';
  }
  const ordinary=sorted().filter(id=>opportunities(id,level).ordinary);
  const pockets=sorted().filter(id=>!ordinary.includes(id)&&includesLevel(hunts[id].beyond,level));
  const access=ordinary.includes("N01")?"The barrier islands depend on the proposed kelp ferry.":
-   ordinary.includes("N15")?"Storm and Fog follow proposed walking routes to 200. The reef still needs a crossing from the basalt shore.":"";
+   ordinary.includes("N15")?"Walk to Storm or Fog, or take the scheduled ferry from the Basalt shore to the Reef shallows.":"";
  return label("Proposal · Level "+level)+
    '<h2>'+ordinary.length+' region'+(ordinary.length===1?"":"s")+' to hunt in</h2><p class="desc">'+context(level)+'</p>'+
    '<h3>Ordinary hunts</h3>'+rows(ordinary)+
@@ -352,7 +358,7 @@ function detail(id){
  const fit=ordinary?(level===cap?"Stay here to hunt at the cap.":"A hunt here fits your level.") :sheltered?"Only the sheltered hunt fits.":level<area.base[0]?"The ordinary hunts are ahead of you.":"No ordinary hunt is proposed here at this level.";
  const steps=stages[id]?.map(g=>'<button class="pick'+(includesLevel(g,level)?" active":"")+'" data-level="'+g[0]+'">'+g[2]+'<b>'+rangeText(g)+'</b></button>').join("");
  return label(id+" · Level "+level)+'<h2>'+regions[id].label+'</h2><p class="desc">'+fit+'</p>'+
-   (id==="N15"?note("Access still open","The reef has no settlement or confirmed route. Test an approach from the basalt shore."):"")+
+   (id==="N15"?note("Scheduled ferry","Discover the dock on the Basalt shore and check the departure countdown. You can sail on your first visit. The tide plays no part in boarding."):"")+
    (steps?'<h3>Hunts along the way</h3>'+steps+'<p class="note">Select a hunt to try its starting level.</p>':"")+
    episode("Ordinary hunts",rangeText(area.base),area.home,area.hunt)+
    episode("Lower trail · Threat","Lv. "+area.threat,"Read the warning",area.risk,true)+
@@ -376,7 +382,7 @@ function render(){
  if(chart)graph();else{paint();resize()}
  $("content").innerHTML=(id==="all"?overview():detail(id))+
    '<p class="note">'+(chart?"The white line marks your level. Gold strips show sheltered hunts. ":"")+
-   (roads&&!chart?"Lines show proposed routes. Dotted lines indicate ferries. ":"")+
+   (roads&&!chart?"Dotted lines show ferries. The Reef line connects regions. Dock locations remain open. ":"")+
    'Ranges suggest where to hunt. You can travel earlier. The full-game cap is 200.</p>'+
    '<details><summary>How to read this study</summary><p>Each region holds several grounds. A level can suit one bank while a stronger patrol dominates the next. The slider changes your perspective. The prey stay the same.</p>'+
    '<p>Numbered stops suggest one journey. Other paths stay open. The example threat is a local enemy level. No kill, job or level is required to pass it. Travel services still require discovery.</p>'+

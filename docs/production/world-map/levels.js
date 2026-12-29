@@ -102,25 +102,25 @@ const hunts = {
  N15:{
   base:[150,200], threat:186, beyond:[141,155],
   home:"The outer reef", shelter:"A lagoon behind the breaker",
-  hunt:"Cross the pale shelves to hunt among the reef grazers. Leave the shallows wild. Access from the basalt shore is still a proposal.",
+  hunt:"Step off the ferry and follow the pale shelves to the grazing herds. The shallows stay wild.",
   risk:"The white breaker opens around a moving fin. Wait on dry stone until the line closes again.",
   find:"A pool of translucent fry draws smaller grazers close to shore. Watch the fin from the same shelf on the way back."
  }
 };
 const cap=200;
-// Follow existing settlement links in travel order. No settlement or service
-// has been placed on the reef. Its last crossing is deliberately separate.
+// The Reef ferry joins regions. Its docks are unsited and it adds no town
+// to the settlement network.
 const huntRoutes={
  north:{name:"Storm headlands",via:["N02","10","N07","08","N06","06"],
   text:"Climb from the flood line to the wind-bent crowns. Follow flocks along the ridge for a long running fight."},
  east:{name:"Fog peninsulas",via:["N02","02","11","N12","14","N10","N11"],
   text:"Walk the lake shore to the harbour. Watch for a flash above the canopy and pick off one glider at a time."},
- south:{name:"Reef shallows",via:["N02","02","11","N12","16"],crossing:"N15",
-  text:"Follow the warm slabs to the breakers. Two friends could split between the reef shelves and meet at the far end. The last crossing is still open."}
+ south:{name:"Reef shallows",via:["N02","02","11","N12","16"],ferry:{from:"N14",to:"N15"},
+  text:"Take the scheduled ferry from the Basalt shore on your first trip. Once ashore, split up to hunt the two reef shelves and meet at the far end."}
 };
 function itinerary(route){
  const regions=route.via.map(site=>settlements.get(site).region);
- if(route.crossing)regions.push(route.crossing);
+ if(route.ferry)regions.push(route.ferry.to);
  return regions.filter((id,i)=>id!==regions[i-1]);
 }
 // Examples of the rhythm within each wide band, not individual map counts.

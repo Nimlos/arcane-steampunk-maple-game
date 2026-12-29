@@ -37,6 +37,14 @@ discovery. See [Discovery and the Adventurer’s Journal](exploration.md).
 **Open.** Settle the precise HUD placement, artwork, controls for changing
 map views and exit prompt wording during interface design.
 
+## Reef ferry
+
+**Decided.** Take the scheduled ferry from the Basalt shore to the
+Reef shallows on the [optional Reef route](../production/world-map/levels.md#reef-ferry).
+Discover the departure dock to board on the first visit. Neither a prior
+visit to the reef nor a tidal crossing is required. Show the departure
+countdown under the [travel rules](../studio-direction.md#recognition-and-discovery).
+
 ## Jump controls
 
 **Decided:** Pressing jump on the gamepad gives the explorer a full jump. A quick
@@ -54,6 +62,9 @@ tap and a long hold produce the same jump arc under the same conditions.
 - [ ] Start a fresh character. Check that the Commission chart shows major
       settlements and routes while the unexplored hunting ground stays hidden.
       Visit it and verify its details and the connection back.
+- [ ] With a character who has never visited the reef, discover the
+      Basalt shore dock and check the departure countdown. Board the
+      scheduled ferry and reach the reef without crossing on foot.
 - [ ] In a map with several exit types, compare their identical blue dots.
       Discover a secret path and exit, re-enter and check that they persist.
       Check another character on the same account has neither discovery.

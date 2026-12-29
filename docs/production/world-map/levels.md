@@ -37,8 +37,8 @@ single continuous range there in this study.
 **Owner approved the route structure on 29 December 2026.** Storm
 headlands and Fog peninsulas are the two main routes to 200. Either
 route supports the full climb and play at the cap. Reef shallows is
-an optional third route. Exact levels, encounters, settlement links
-and the reef crossing remain open.
+an optional third route. Exact levels, encounters and settlement links
+remain open. The [ferry decision](#reef-ferry) follows this review.
 
 Reproduce `frontier-200.2` from `c0c5430` with the [atlas export](README.md#where-to-hunt).
 The reviewed tab was `wide-180-all` and the HTML has SHA-256
@@ -60,13 +60,12 @@ are recommendations. Nothing checks character level at a border.
 | --- | --- | --- | --- |
 | [Storm](levels.html#north-120-all) | Ochre canyons, along the dry aqueduct | Storm headlands from 130 | From 185, follow flocks along the storm wall between gusts. |
 | [Fog](levels.html#east-120-all) | Inland sea, along the old moorings | Fog peninsulas from 140 | From 185, pick off single gliders over the harbour. |
-| [Reef](levels.html#south-120-all) | Basalt shore, between steam plumes | Reef shallows from 150, subject to access | From 180, split a pair across the shelves and regroup at the far breaker. |
+| [Reef](levels.html#south-120-all) | Basalt shore, between steam plumes | Reef shallows from 150 by scheduled ferry | From 180, split a pair across the shelves and regroup at the far breaker. |
 
 **Recommendation.** Prove Storm and Fog first. They give a running
 hunter and a patient solo hunter different reasons to stay. Both reach
 a settlement on the proposed walking network. For Reef, test a paired
-hunt, a crossing from the basalt shore and a way to resupply without
-sending players back.
+hunt and a way to resupply without sending players back.
 
 At [180 in the fog](levels.html#east-180-N11) the hunter can already
 climb above the pilots’ mirrors. At 185 they can try the final hunt
@@ -82,6 +81,21 @@ overlap at each handoff. From level 8 through 200, at least two regions
 with mainland bases offer ordinary hunts at each integer level. The
 test excludes sheltered hunts and the two offshore regions from that
 count. It cannot verify the last walk, local supplies or the XP pace.
+
+### Reef ferry
+
+**Owner chose A on 29 December 2026.** A scheduled ferry carries
+travellers from the [Basalt shore to the Reef shallows](levels.html#south-150-all-roads)
+on their first trip and later visits. Discover the departure dock and
+use the countdown to catch the boat. There is no tidal path to find or
+cross before boarding.
+
+The dotted line links N14 and N15. It leaves dock placement open.
+Town 16 is one possible stop on the walk to the coast. The reef stays
+free of settlements. Keep the two proposed ferries in the
+[settlement study](journeys.md#the-first-chart-and-the-first-boat)
+separate. Test a missed departure during a short session before choosing
+the timetable and fare.
 
 ### Pacing and the last level
 

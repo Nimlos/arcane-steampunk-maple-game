@@ -90,6 +90,10 @@ Show all settlements, terrain and the two proposed services on a
 undiscovered. The studio planner assumes a traveller can board at the
 chosen departure. A charted line grants no station access.
 
+The [scheduled Reef ferry](levels.md#reef-ferry) connects the Basalt shore
+to the wild Reef shallows. The settlement comparison below counts only
+services between settlements. The Reef ferry appears on the hunting atlas.
+
 - The gulf ferry would carry kelp to Caelbridge. Town 01 on the barrier
   islands depends on this crossing. Test discovering the departure dock
   in person, riding out and discovering the return dock on arrival.
@@ -98,7 +102,7 @@ chosen departure. A charted line grants no station access.
   The shore walk through 14 stays open if someone misses the boat.
   Friends can agree to meet at the scales above the floating stalls.
 
-Keep the last walk to most hunts. Leave the first boarding rule, the wider
+Keep the last walk to most hunts. Leave boarding rules for the gulf and lake, the wider
 rail and airship network, regional level ranges and specific roads for later
 decisions.
 No locations, sounds or production cards are commissioned.
