@@ -211,7 +211,7 @@ func run(ctx context.Context, cfg Config, ref, out string) (Result, string, erro
 	defer os.RemoveAll(staging)
 
 	src := filepath.Join(staging, "src")
-	if err := export(ctx, top, rev, src); err != nil {
+	if err := Export(ctx, top, rev, src); err != nil {
 		return fail("export source", rev, err)
 	}
 	goVersion, err := goEnv(ctx, cfg.Go, src, "GOVERSION")
@@ -337,9 +337,9 @@ func git(ctx context.Context, dir string, args ...string) (string, error) {
 	return strings.TrimSpace(string(b)), nil
 }
 
-// export writes the tree of commit rev into dir, so the build never reads the
+// Export writes the tree of commit rev into dir, so the build never reads the
 // checkout's working files.
-func export(ctx context.Context, repo, rev, dir string) error {
+func Export(ctx context.Context, repo, rev, dir string) error {
 	cmd := exec.CommandContext(ctx, "git", "-C", repo, "archive", "--format=tar", rev)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
