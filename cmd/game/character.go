@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image"
 	"image/color"
 	"log"
 	"maps"
@@ -72,8 +73,11 @@ var whitePixel *ebiten.Image
 
 func blendRect(dst *ebiten.Image, op charscreen.Op) {
 	if whitePixel == nil {
-		whitePixel = ebiten.NewImage(1, 1)
-		whitePixel.Fill(color.White)
+		// A stretched texel can sample its neighbour at the right or bottom
+		// edge on Mac. Keep the surrounding texels white as well.
+		tile := ebiten.NewImage(3, 3)
+		tile.Fill(color.White)
+		whitePixel = tile.SubImage(image.Rect(1, 1, 2, 2)).(*ebiten.Image)
 	}
 	o := &ebiten.DrawImageOptions{}
 	o.GeoM.Scale(float64(op.At.Dx()), float64(op.At.Dy()))
