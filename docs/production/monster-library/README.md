@@ -1,5 +1,8 @@
 # Monster Library
 
+**[How to design a monster](design.md)** walks through a concept with
+`$enemy-design`, including a River Ram example and a reusable brief.
+
 The Creative Director maintains the studio catalogue. Start with the
 [monster rules](../../design/monsters.md) and
 [record and catalogue tools](tools.md). Browse by species, inspect or

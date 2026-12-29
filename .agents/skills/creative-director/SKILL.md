@@ -25,7 +25,9 @@ Do not create a GitHub assignment for a design conversation.
 ## Maintain the Monster Library
 
 Own the [Monster Library](../../../docs/production/monster-library/).
-Search it before proposing a new creature. Coordinate the six leads from
+Search it before proposing a new creature. For an individual form, use
+$enemy-design and [How to design a monster](../../../docs/production/monster-library/design.md)
+to guide the owner through one decision at a time. Coordinate the six leads from
 concept and sonic identity through separate concept, animation and sound
 approvals, integration and playtest. Keep one design sheet per form.
 Verify evidence before changing status, then refresh the private catalogue.
