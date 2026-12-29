@@ -5,6 +5,31 @@ plan an existing epic. The director coordinates the individual refinement
 sessions in that chat. A `director:art` label identifies an epic for people.
 The PM continues to watch implementation cards only.
 
+## Choose asset boundaries
+
+Start with the changes the director expects to make at gameplay scale.
+For each large object, ask what needs its own placement, depth, timing,
+visibility or approval. Keep parts together when separating them buys no
+useful control. A single use can justify a separate drawing.
+
+| Likely revision | Asset boundary | Shared check |
+|---|---|---|
+| Move one of three landings and clear the flowers from its edge | Place one shelf drawing three times. Place the flower clusters independently. | Align each top with its collision row and keep the takeoff edge visible. |
+| Retime a waterwheel splash | Keep rim, spokes and paddles on one rotor. Separate the fixed pier, falling water and impact spray. | Agree the pivot, paddle radius, spill lip and contact phase. Draw the full rotor behind the pier. |
+| Reduce glare without slowing the current | Give the reflection its own strip over the water. | Check the shoreline and foreground rocks through the loop and camera pan. |
+
+For a quick estimate, describe these choices and count unique inputs by
+treatment. A shelf used three times adds one input, three placements and
+at most one artist assignment. Count the environment separately from
+creature sheets. Record any assumptions that could change the estimate.
+
+For production, put the drawing boundaries and exclusions in each
+`brief`, testable joins in `checks`, and placement, overlap and timing
+agreements in `assembly`. Verify the [scene layer limit](../scenes/README.md#version-1)
+using actual placements, including repeats. Compare an early assembly at
+1× to the approved concept before polishing adjoining pieces. The final
+owner review still covers the full assembled scene.
+
 ## Preview
 
 The director records the plan as JSON. [Glasswater](glasswater.json) is a
