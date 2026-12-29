@@ -97,13 +97,21 @@ Movement determines which encounters an explorer can slip past. Combat establish
 how those enemies fight, and progression determines what changes on a return visit.
 See the [systems index](design/README.md).
 
+## Full-game progression
+
+**Decided.** Characters can reach [level 200](design/progression.md#full-game-level-cap).
+Ordinary hunting ranges [overlap across regions](production/world-map/levels.md#review-record)
+so adventurers can choose where to train. The first playable keeps its own scope.
+
 ## Jobs
 
 **Decided:** A job is the character's starting class or a later specialty. The first
 playable has one starting job with a melee basic attack. Future jobs include ranged options.
 
-**Decided:** A character starts their first job at level 0 and chooses a new job
-at level 10 and again at level 30. Each job has roughly five to seven skills.
+**Decided.** The first playable gives the character a job at level 0.
+In the [full game](studio-direction.md#characters-and-jobs), characters
+start classless and choose a permanent job at 10. Each job has roughly
+five to seven skills.
 Players choose which skills to unlock and which to raise first. They can reach
 the maximum level of every skill in a job during that job. Later job milestones are open.
 

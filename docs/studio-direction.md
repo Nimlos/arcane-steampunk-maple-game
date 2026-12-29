@@ -206,9 +206,10 @@ Use [overlapping hunting ranges](production/world-map/levels.md#review-record)
 across regions (29 December 2026). Give hunters another place to practise
 a new skill or escape a crowd. Individual ranges remain open.
 
-Reward short sessions. Higher levels take more effort, with a high achievable
-cap. Keep hunting, bosses, crafting, rare gear and build refinement worthwhile
-at endgame. Expansions may raise the cap.
+The full game caps character level at **200** (29 December 2026).
+Reward short sessions. Higher levels take more effort. Keep hunting, bosses,
+crafting, rare gear and build refinement worthwhile at 200. Any expansion
+increase needs a separate decision. See the [progression budget](design/progression.md#full-game-level-cap).
 
 ## Sharing the world
 
