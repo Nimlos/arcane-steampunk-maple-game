@@ -10,6 +10,7 @@
 package menu
 
 import (
+	"arcanesteampunk/internal/atlas/continent"
 	"arcanesteampunk/internal/character"
 	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/inventory"
@@ -125,6 +126,8 @@ type Menu struct {
 	Quests                   *quest.Journal
 	liveJournal              bool
 	atlas                    AtlasState
+	continent                *continent.Chart
+	localMap                 func(offset int, from string) LocalPage
 	hideTracker, hideMinimap bool
 	stillMap, stationSound   bool
 	tripEffectStep           int
@@ -265,7 +268,7 @@ func (m *Menu) Step(b Buttons) {
 
 	if pressed(b.Toggle, prev.Toggle) {
 		m.Open = !m.Open
-		m.atlas = AtlasState{}
+		m.resetAtlas()
 		m.direct = false
 		m.Modal = nil
 		m.held = 0
@@ -370,7 +373,7 @@ func (m *Menu) switchTab(dir int) {
 	n := len(m.Tabs)
 	m.Tab = (m.Tab + dir + n) % n
 	m.refreshLoadout()
-	m.atlas = AtlasState{}
+	m.resetAtlas()
 	m.Focus = Categories
 	if m.gridTab() || m.skillsScreen() || m.journalScreen() {
 		m.Focus = List

@@ -90,7 +90,9 @@ func navigation(s *expedition.Session, focused int) fieldNavigation {
 				}
 				return fieldNavigation{s.Map.Name, wheel, mint}
 			}
-			n.cue = "← Return to orchard"
+			if len(s.Exits()) > 0 {
+				n.cue = "← Return to orchard"
+			}
 			if s.GateClosed() && goal == "" {
 				n.title = "Feeder shut"
 			}
@@ -109,7 +111,13 @@ func navigation(s *expedition.Session, focused int) fieldNavigation {
 // the nearest one first and point both arrows in the direction of travel.
 func toward(s *expedition.Session, left, right string) string {
 	x, exits := s.World.Player.X, s.Exits()
-	if right == "" {
+	if len(exits) == 0 {
+		return ""
+	}
+	if len(exits) == 1 {
+		if right != "" && exits[0] != s.Map.Exits[0] {
+			left = right
+		}
 		if x > exits[0].X*sim.Unit {
 			return "← " + left
 		}
@@ -151,7 +159,7 @@ func navigationGoal(s *expedition.Session, focused int) string {
 	j := s.Quests
 	id := j.Tracker()[focused]
 	switch {
-	case id == "":
+	case id == "" || s.Hidden(contractTarget(j, id)):
 		return ""
 	case j.Ready(id):
 		return "Report at the pier"

@@ -105,14 +105,16 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 	b.atlasGoal(331, 76)
 	b.label(331, 94, 14, ivory, guide)
 
-	b.label(536, 57, 16, gold, fmt.Sprintf("Areas visited    %d / %d", len(s.Visited), len(atlasRoute)))
-	for i, stop := range atlasRoute {
+	progress := g.journey.chart.Progress(s.Visited)
+	b.label(536, 57, 16, gold, fmt.Sprintf("Areas visited    %d / %d", len(s.Visited), len(progress)))
+	for i, index := range progress {
+		stop := g.journey.chart.Stops[index]
 		x := 466 + i*20
 		b.dot(x, 78, 6, slate)
-		if s.Visited[stop.id] {
+		if s.Visited[stop.ID] {
 			b.dot(x, 78, 4, mint)
 		}
-		if s.Map.ID == stop.id {
+		if s.Map.ID == stop.ID {
 			b.atlasGoal(x, 78)
 		}
 	}

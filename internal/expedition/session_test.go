@@ -49,7 +49,7 @@ func TestExitBand(t *testing.T) {
 			s.World.Player.KnockbackDir = 1
 		}
 		s.Step(test.cmd)
-		if s.Map.ID != "station" {
+		if s.Map.ID != "station" || s.Travelled("station", "plaza") {
 			t.Errorf("%s caused travel", test.name)
 		}
 	}
@@ -61,8 +61,14 @@ func TestVoyage(t *testing.T) {
 		plate    int
 	}{{"terminal", "landing", 576}, {"landing", "terminal", 128}} {
 		s := freshTrip(t)
+		if !s.StationDiscovered("station") || s.StationDiscovered(tc.from) || s.StationDiscovered(tc.to) {
+			t.Fatal("only Central Station should be discovered")
+		}
 		s.enter(tc.from, tc.plate, sim.Command{})
 		s.Step(sim.Command{Up: true})
+		if !s.StationDiscovered(tc.from) || !s.Travelled(tc.from, "cabin") || s.StationDiscovered("cabin") {
+			t.Fatal("boarding did not record the departure leg")
+		}
 		if s.Elapsed != 0 || s.Origin != tc.from || s.Map.ID != "cabin" {
 			t.Fatal("wrong departure", s.Origin)
 		}
@@ -79,12 +85,15 @@ func TestVoyage(t *testing.T) {
 		for range 120 {
 			s.Step(sim.Command{Up: true})
 		}
+		if s.StationDiscovered(tc.to) || s.Travelled("cabin", tc.to) {
+			t.Fatal("docking discovered the destination before leaving the cabin")
+		}
 		if s.Elapsed != 780 || len(s.Exits()) != 1 || s.Exits()[0].To != tc.to {
 			t.Fatal("incorrect docking")
 		}
 		s.Step(sim.Command{})
 		s.Step(sim.Command{Up: true})
-		if s.Map.ID != tc.to || s.Origin != "" || s.Elapsed != 0 {
+		if s.Map.ID != tc.to || s.Origin != "" || s.Elapsed != 0 || !s.StationDiscovered(tc.to) || !s.Travelled("cabin", tc.to) {
 			t.Fatal("wrong destination")
 		}
 	}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "terminal", "name": "Koi Ferry Terminal",
+  "id": "terminal", "name": "Koi Ferry Terminal", "station": true,
   "width": 960, "floor": 288, "cameraStops": [0, 160, 320], "spawn": [96, 288],
   "exits": [
     {"x": 48, "to": "plaza", "at": 544, "via": "Canopy arch"},

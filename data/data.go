@@ -11,5 +11,5 @@ const ExpeditionFile = "maps/box-expedition.tmj"
 
 // FS holds the data files.
 //
-//go:embed tuning.json maps/box-expedition.tmj routes/caelbridge/*.json
+//go:embed tuning.json maps/box-expedition.tmj routes/caelbridge/*.json world/*.json
 var FS embed.FS

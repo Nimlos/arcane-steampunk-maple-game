@@ -24,6 +24,107 @@ the embedded maps with the layout and checks the compiled terrain, patrols,
 entrances and traversal. The game validates the whole graph on the
 default launch at Central Station.
 
+## Commission world map
+
+[continent.json](world/continent.json) supplies public geography for the
+Caelbridge Map tab. The [loader](../internal/atlas/continent/chart.go)
+reads the 15 regions in N01 to N15 order. Each includes the anchor and
+landscape from [the field guide](../docs/production/world-map/regions.js).
+Use the original 1536 × 1024 coordinates for anchors and points.
+Only `labelOffset` uses pixels on the 468 × 268 game sheet. Directional
+selection follows these adjusted labels.
+
+- Use the [eight-city study](../docs/production/world-map/city-sites.js)
+  and [16 towns](../docs/production/world-map/town-sites.js) for spacing.
+  Preserve unique site IDs. Apart from Caelbridge, positions, role labels
+  and descriptions are working references.
+- Keep Caelbridge first in N02 at (396, 470) and the separate landing at
+  (411, 485). Only Caelbridge opens the live regional chart.
+- The scheduled N14 to N15 ferry links regions. Its dotted line conveys
+  no dock location or travel permission. Keep the reef free of settlements.
+  Playable exits and personal discoveries stay on the regional chart.
+
+Run `go test ./internal/atlas/... ./internal/menu ./cmd/game` to check the
+data, navigation, text fit and [controls](../docs/production/caelbridge-expedition/playtest.md#find-your-way).
+
+## Regional chart
+
+[world/caelbridge.json](world/caelbridge.json) places the Glasswater expedition
+in the Reed delta (N02). Give each playable area one stop with the same ID.
+The Map tab and Character progress dots follow the order of the stops.
+The [atlas loader](../internal/atlas/chart.go) draws connections from the
+route exits, so moving a marker or changing the browse order leaves travel intact.
+
+- Set `x` and `y` in 640 × 360 screen pixels. Offset the label vertically
+  with `labelDY` and choose a zero-based [glyph](../docs/art/studies/map-01-markers/).
+- Set `camera` to the horizontal preview position in world pixels. A
+  `ferry` stop uses the passing scenery and colours both crossing segments.
+- Use `charted` for locations the Commission shows from the start. In
+  `chartedLinks`, list each published pair of stop IDs once. Both ends
+  must be charted and connected by a public exit. The other lines appear
+  only after a crossing, even if the traveller knows both ends.
+- Ordinary exits from visited stops can suggest an unnamed neighbour.
+  A tracked contract can name an unvisited destination. Neither reveals
+  a route, landscape or description for an uncharted hunting ground.
+- Use `detail` for the default description. Optional `guidance` entries
+  replace it when the current objective matches one of their `targets`.
+  Give directions along an unpublished connection a `via` field with
+  the next stop ID. This waits for the traveller to learn the connection.
+  Keep ungated text, including quest and dialogue clues, safe to read
+  without knowing any secrets.
+
+### Hunting guidance
+
+Give every stop with patrols one entry in `hunts`, keyed by stop ID.
+Leave safe stops out. Supply both `min` and `max` as inclusive suggested
+hunter levels from 0 to 200. Equal endpoints suggest a single level.
+Ranges may overlap. Add one line of `advice` about fighting or crossing
+this ground, without naming hidden features or other destinations.
+
+The regional card appears after entry. It names one encounter from the
+route’s patrols, preferring the first tough patrol on a mixed ground.
+The rank belongs to the monster. The suggested levels describe the
+hunter and never affect travel, combat or XP. The expedition still caps
+at level 1. Check the text at 640 × 360 with `TestHuntCardFit`.
+
+### Discovery
+
+The playable route records carry discovery flags. Update the matching
+[layout](../docs/production/caelbridge-expedition/layout.json) too.
+
+- Set `station` on a station or dock. Entering the area discovers that
+  station. Boarding requires only the departure station. The opposite
+  shore is discovered when the traveller steps off the ferry.
+- Set `secret` on an area to omit it from the chart, progress totals and
+  entrance signs until visited. Set `secret` on an exit to hide just that
+  entrance until the traveller uses Up there. The return entrance can
+  be hidden independently. Its directions stay hidden until used as well.
+  The Reedbank vein remains a field discovery outside the regional chart.
+
+Run `go test ./internal/atlas ./cmd/game` after editing the chart.
+The playable expedition still requires a linear route.
+
+## Local maps
+
+[Local inspection](../internal/atlas/local.go) uses the selected stop’s
+route geometry. Give each landmark a matching entry under `landmarks`
+in [caelbridge.json](world/caelbridge.json), keyed by its exact route
+name. Supply a short `heading` and a `detail` of up to four lines.
+Set `npc` for a person and use `label` to replace an internal name.
+For example, the Commission anchor marks the Commission clerk. Scene
+extras without route anchors remain in the illustration.
+
+Keep these notes safe to read before discovering neighbouring areas.
+Local shows a visited room’s visible exits and uses the regional chart’s
+known links to decide which destinations to preview. The boarding gate
+determines which shore the cabin door previews. While aboard, the live
+journey takes precedence. The room illustration follows the paused scene
+and the sluice state. Only the traveller who found the vein sees its
+local marker and glow.
+
+Run `go test ./internal/atlas ./internal/menu ./cmd/game` to verify the
+notes, marker spacing, discovery rules and controller navigation.
+
 ## tuning.json
 
 Both routes share this tuning. Every value is a whole number above zero, and an

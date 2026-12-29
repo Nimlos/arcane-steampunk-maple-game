@@ -45,9 +45,45 @@ release the triggers to return to **MAIN**.
 
 Tab or controller Back pauses play and reopens the last tab. From Character,
 Enter or A finds the relevant Journal entry. X opens the route map. Browse
-with Left and Right, then press Enter or A to find yourself again. The
-diamond follows the tracked destination. Visiting an area adds its landscape.
-Browsing never moves the traveller. Esc or B returns to Character.
+with Left and Right. The diamond follows the tracked destination. Visiting
+an area adds its local map.
+
+- Select a hunt on **Glasswater**. A tracked contract can name the
+  destination before you arrive. The hunting card appears only after
+  your first visit. Compare the suggested hunter levels with your own
+  and check the creature’s rank separately.
+- At level 0, try Reedbank Trail (0–1) and reach Bellfruit Orchard (1)
+  without training. Check for **Below range**. At Hollow Sluice (1),
+  time a jump past the tough ram. The suggestions never block travel.
+  After levelling up, check that all three visited grounds show
+  **In range** and the ram is still tough.
+- Press Enter or A on a visited stop to open **Local**. Use Left and
+  Right to inspect exits, people and landmarks in order. The gold ring
+  marks your selection. The mint arrow tracks your position only on the
+  current map. Check the upper shelves and lower path on Reedbank Trail.
+  The vein appears here only once you find it in the field.
+- Select an exit to preview the other side. A question mark keeps an
+  unknown route hidden. Published routes show a landscape in advance.
+  Press Enter or A to browse through a known exit to a visited area.
+  Esc or B returns to Glasswater with that stop selected.
+- Check the koi ferry in both directions. Its single door shows the
+  arrival shore. While aboard, compare the departure countdown, the
+  docking countdown and the docked prompt. Close the menu to let time
+  pass. Use Up in the field to board or step ashore.
+
+- Press Esc or B from Glasswater to see **World**. Move between region
+  names with the arrows, D-pad or left stick. Gold marks the selection.
+  The mint arrow stays at the traveller's shore or follows the koi ferry.
+- Press Enter or A to inspect a region. Use Left and Right to compare sites.
+  Diamonds mark cities and circles mark towns. In the Reed delta, select
+  Caelbridge and press Enter or A to reopen the route map.
+- On the Basalt shore or Reef shallows, check the dotted ferry line. The
+  service is charted, but the docks are still uncharted. Turn map motion
+  off in Settings to freeze both charts' paths.
+- Esc or B backs out of inspection to World and again to Character.
+  X from any map finds your current stop on the Glasswater chart.
+  Back or Tab closes the menu. Browsing leaves play paused and reveals
+  no new hunts, exits or stations.
 
 Use Q and E or the shoulder buttons for other tabs. Inventory is the
 illustrated grid: one loaned Gauge Ring (+2 Attack, +1 Defence, no level
@@ -233,7 +269,8 @@ Use V to compare the illustrated hunts with the blockout during play.
   [learn your first skill](#learn-and-bind-a-skill).
 - Jump from the bank beyond the second patrol. Climb the five bright
   grass edges and walk across the top of the grotto. Watch the HUD
-  for a discovery. The vein has no collectible or map marker.
+  for a discovery. The vein then appears on **Local** only. There is
+  nothing to collect in this trial.
 - Look for the last Dewclaw from the fifth shelf. Step down and wait for
   it to turn away, then jump right. Take the exit under the great willow.
   Return at ground level over the rope bridge and through the arch.

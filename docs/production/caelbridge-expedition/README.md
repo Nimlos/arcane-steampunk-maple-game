@@ -21,6 +21,11 @@ An explicit `ARCANE_EXPEDITION` selects the route. Without one, a custom
 - **Terrain and travel.** [Route files](../../../data/routes/caelbridge/)
   define spawns, exits, landmarks, shelves and patrols. [The loader](../../../internal/expedition/maps.go)
   builds each map. Keep [layout.json](layout.json) in sync for `TestRouteMatchesLayout`.
+- **Map tab.** The [regional chart](../../../data/README.md#regional-chart)
+  supplies markers, preview cameras and guidance. The [atlas](../../../internal/atlas/)
+  combines the route exits with the current run’s visits and contract target.
+  [Local maps](../../../data/README.md#local-maps) pair the route’s
+  geometry with [paused scene illustrations](../../../cmd/game/expedition_local.go).
 - **Simulation.** [Session.Step](../../../internal/expedition/session.go)
   advances only the current `sim.World` at 60 Hz. Inactive hunts freeze.
   [World.Arrive](../../../internal/sim/sim.go) carries progress, bindings and
@@ -81,7 +86,7 @@ Run from the worktree root. On headless Linux prefix each command with
 `xvfb-run -a`.
 
 ```sh
-go test -count=1 ./internal/expedition ./internal/menu ./internal/sim \
+go test -count=1 ./internal/atlas ./internal/expedition ./internal/menu ./internal/sim \
   ./internal/skillscreen ./internal/scenestudy ./internal/combathud ./cmd/game
 make check
 bash ../../factory/checks.sh

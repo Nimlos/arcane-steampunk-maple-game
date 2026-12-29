@@ -182,13 +182,45 @@ func (r *Router) Owner() Owner {
 		}
 	case m.MapActive():
 		o.Kind = OwnerTab
-		o.Prompts = []settings.Prompt{
-			pr(0, "← →", "Browse", true),
-			pr(1, g(settings.A), "Find me", true),
-			pr(2, g(settings.B), "Character", true),
-			pr(3, g(settings.L)+"/"+g(settings.R), "Tabs", true),
-			pr(4, toggle, "Close", true),
+		add := func(key, label string) { o.Prompts = append(o.Prompts, pr(len(o.Prompts), key, label, true)) }
+		back := "World"
+		switch a := m.atlas; {
+		case a.Local != nil:
+			add("← →", "Point")
+			if _, _, ok := a.Local.Portal(a.Point); ok {
+				add(g(settings.A), "Far side")
+			}
+			add(g(settings.X), "Find me")
+			back = "Region"
+		case a.World == nil && m.localMap != nil:
+			add("← →", "Browse")
+			if a.ready != nil {
+				add(g(settings.A), "Local")
+			}
+			add(g(settings.X), "Find me")
+		case a.World == nil:
+			add("← →", "Browse")
+			add(g(settings.A)+" / "+g(settings.X), "Find me")
+			if m.continent == nil {
+				back = "Character"
+			}
+		case !a.Inspect:
+			add("← ↑ ↓ →", "Region")
+			add(g(settings.A), "Inspect")
+			add(g(settings.X), "Find me")
+			back = "Character"
+		default:
+			if len(a.World.Regions[a.Region].Sites) > 1 {
+				add("← →", "Site")
+			}
+			if a.opensRoute() {
+				add(g(settings.A), "Route map")
+			}
+			add(g(settings.X), "Find me")
 		}
+		add(g(settings.B), back)
+		add(g(settings.L)+"/"+g(settings.R), "Tabs")
+		add(toggle, "Close")
 	case m.gridTab():
 		o.Kind = OwnerTab
 		a := "Favourite"
