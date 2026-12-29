@@ -8,6 +8,7 @@ type View struct {
 	Visible  []bool
 	Links    []Link
 	Selected int
+	Hunt     *Hunt // selected and visited grounds only
 	homeward []int
 	chart    *Chart
 }
@@ -45,6 +46,10 @@ func (c *Chart) Browse(d expedition.Discovery, here, target string, offset int) 
 		}
 	}
 	v.Selected = order[((current+offset)%len(order)+len(order))%len(order)]
+
+	if id := c.Stops[v.Selected].ID; d.Visited[id] {
+		v.Hunt = c.hunts[id]
+	}
 
 	// Homeward animation follows only the visible network. A practice
 	// start may have no known path back to Central Station yet.

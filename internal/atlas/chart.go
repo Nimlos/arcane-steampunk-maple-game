@@ -6,9 +6,11 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"slices"
+	"strings"
 
 	"arcanesteampunk/data"
 	"arcanesteampunk/internal/expedition"
+	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/view"
 )
 
@@ -91,7 +93,40 @@ type Link struct {
 	Charted  bool
 }
 
+// Hunt suggests hunter levels. The route supplies the species and ranks.
+type Hunt struct {
+	Min, Max          int
+	Encounter, Advice string
+}
+
+type huntSpec struct {
+	Min    *int   `json:"min"`
+	Max    *int   `json:"max"`
+	Advice string `json:"advice"`
+}
+
+func (h huntSpec) compile(room *expedition.Map) (*Hunt, error) {
+	if h.Min == nil || h.Max == nil || *h.Min < 0 || *h.Max > 200 ||
+		*h.Min > *h.Max || strings.TrimSpace(h.Advice) == "" || strings.ContainsAny(h.Advice, "\r\n") {
+		return nil, fmt.Errorf("%s: expected hunter levels 0 to 200 in order and one line of hunting advice", room.ID)
+	}
+	// One encounter fits the card. Prefer the first tough patrol on a
+	// mixed ground so a nearby ordinary monster cannot mask the danger.
+	pick := room.Patrols[0]
+	for _, p := range room.Patrols {
+		if p.Kind == level.KindTough {
+			pick = p
+			break
+		}
+	}
+	return &Hunt{
+		Min: *h.Min, Max: *h.Max, Advice: h.Advice,
+		Encounter: pick.Name + " · " + pick.Kind,
+	}, nil
+}
+
 type Chart struct {
+	hunts    map[string]*Hunt
 	Region   string  `json:"region"`
 	Title    string  `json:"title"`
 	Start    string  `json:"start"`
@@ -116,8 +151,9 @@ func Load(route []*expedition.Map) (*Chart, error) {
 
 func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	var c struct {
-		Version      int         `json:"version"`
-		ChartedLinks [][2]string `json:"chartedLinks"`
+		Version      int                 `json:"version"`
+		ChartedLinks [][2]string         `json:"chartedLinks"`
+		Hunts        map[string]huntSpec `json:"hunts"`
 		Chart
 	}
 	if err := json.Unmarshal(b, &c, json.RejectUnknownMembers(true)); err != nil {
@@ -153,6 +189,7 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 		}
 		charted[key] = true
 	}
+	c.hunts = make(map[string]*Hunt, len(c.Hunts))
 	c.ordinary = make([][]int, len(route))
 	neighbours := make([][]int, len(route))
 	for _, room := range route {
@@ -163,6 +200,14 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 		c.Stops[i].Secret = room.Secret
 		c.Stops[i].Station = room.Station
 		stop := c.Stops[i]
+		if len(room.Patrols) > 0 {
+			hunt, err := c.Hunts[room.ID].compile(room)
+			if err != nil {
+				return nil, err
+			}
+			c.hunts[room.ID] = hunt
+			delete(c.Hunts, room.ID)
+		}
 		if len(stop.Landmarks) != len(room.Landmarks) {
 			return nil, fmt.Errorf("%s: expected one note per landmark", room.ID)
 		}
@@ -217,6 +262,10 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 			neighbours[i] = append(neighbours[i], j)
 			neighbours[j] = append(neighbours[j], i)
 		}
+	}
+
+	for id := range c.Hunts {
+		return nil, fmt.Errorf("%s: hunt without a patrol", id)
 	}
 
 	// Orient lines outwards for animation and check connectivity.

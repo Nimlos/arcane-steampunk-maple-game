@@ -170,7 +170,7 @@ func TestAtlasCrossingAndReturnHints(t *testing.T) {
 		}
 		reedbank := chart.Stops[5]
 		view := chart.Browse(s.Discovery, s.Map.ID, "sluice", 1)
-		if !view.Visible[7] || view.Visible[6] || view.Selected != 5 || len(view.Links) != 4 || reedbank.Knowledge(s.Visited) != atlas.Unknown {
+		if view.Hunt != nil || !view.Visible[7] || view.Visible[6] || view.Selected != 5 || len(view.Links) != 4 || reedbank.Knowledge(s.Visited) != atlas.Unknown {
 			t.Fatal("contract revealed route or unvisited landscape")
 		}
 		if atlasStatus(chart.Stops[2], s, "") != "Charted station" || s.StationDiscovered("terminal") || s.Travelled("landing", "reedbank") || s.Map.ID != "landing" {
@@ -179,7 +179,7 @@ func TestAtlasCrossingAndReturnHints(t *testing.T) {
 		s.World.Player.X = 592 * sim.Unit
 		s.Step(sim.Command{Up: true})
 		view = chart.Browse(s.Discovery, s.Map.ID, "landing", 0)
-		if view.Selected != 5 || len(view.Links) != 5 || !view.Reverse(view.Links[4], "") || atlasStatus(chart.Stops[4], s, "") != "Station found" {
+		if view.Hunt == nil || view.Selected != 5 || len(view.Links) != 5 || !view.Reverse(view.Links[4], "") || atlasStatus(chart.Stops[4], s, "") != "Station found" {
 			t.Fatalf("crossing did not add the route to the station: %+v", view)
 		}
 		if got := atlasDescription(reedbank, s, "landing"); (got == reedbank.Detail) != secret {
@@ -229,5 +229,55 @@ func TestSecretGuidance(t *testing.T) {
 	s.Step(sim.Command{Up: true})
 	if _, exits := minimapMarkers(s); len(exits) != 2 {
 		t.Fatal("discovered entrance missing on re-entry")
+	}
+}
+
+func TestHuntLevels(t *testing.T) {
+	m := engineMetrics{}
+	for _, tc := range []struct {
+		low, high, level    int
+		suggested, you, fit string
+	}{
+		{0, 1, 0, "Suggested Lv 0–1", "You  Lv 0", "In range"},
+		{0, 1, 1, "Suggested Lv 0–1", "You  Lv 1", "In range"},
+		{1, 1, 0, "Suggested Lv 1", "You  Lv 0", "Below range"},
+		{1, 1, 1, "Suggested Lv 1", "You  Lv 1", "In range"},
+		{1, 1, 200, "Suggested Lv 1", "You  Lv 200", "Above range"},
+		{100, 200, 150, "Suggested Lv 100–200", "You  Lv 150", "In range"},
+	} {
+		h := atlas.Hunt{Min: tc.low, Max: tc.high}
+		suggested, you, fit := huntLevels(h, tc.level)
+		if suggested != tc.suggested || you != tc.you || fit != tc.fit {
+			t.Errorf("%+v: got %s, %s, %s", tc, suggested, you, fit)
+		}
+		if !fonts.Fits(m, suggested, 13, 124) || !fonts.Fits(m, you, 13, 72) || !fonts.Fits(m, fit, 12, 72) {
+			t.Errorf("card overflow: %+v", tc)
+		}
+	}
+}
+
+func TestHuntCardFit(t *testing.T) {
+	route, err := expedition.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	chart, err := atlas.Load(route)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := engineMetrics{}
+	for _, room := range route {
+		if len(room.Patrols) == 0 {
+			continue
+		}
+		d := expedition.Discovery{Visited: map[string]bool{room.ID: true}}
+		h := chart.Browse(d, room.ID, "", 0).Hunt
+		if h == nil {
+			t.Fatalf("no hunt at %s", room.ID)
+		}
+		suggested, _, _ := huntLevels(*h, 0)
+		if !fonts.Fits(m, suggested, 13, 124) || !fonts.Fits(m, h.Encounter, 12, 124) || !fonts.Fits(m, h.Advice, 12, 200) {
+			t.Errorf("card overflow at %s: %+v", room.ID, h)
+		}
 	}
 }

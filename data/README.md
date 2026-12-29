@@ -73,6 +73,22 @@ route exits, so moving a marker or changing the browse order leaves travel intac
   Keep ungated text, including quest and dialogue clues, safe to read
   without knowing any secrets.
 
+### Hunting guidance
+
+Give every stop with patrols one entry in `hunts`, keyed by stop ID.
+Leave safe stops out. Supply both `min` and `max` as inclusive suggested
+hunter levels from 0 to 200. Equal endpoints suggest a single level.
+Ranges may overlap. Add one line of `advice` about fighting or crossing
+this ground, without naming hidden features or other destinations.
+
+The regional card appears after entry. It names one encounter from the
+route’s patrols, preferring the first tough patrol on a mixed ground.
+The rank belongs to the monster. The suggested levels describe the
+hunter and never affect travel, combat or XP. The expedition still caps
+at level 1. Check the text at 640 × 360 with `TestHuntCardFit`.
+
+### Discovery
+
 The playable route records carry discovery flags. Update the matching
 [layout](../docs/production/caelbridge-expedition/layout.json) too.
 

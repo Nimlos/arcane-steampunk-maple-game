@@ -181,6 +181,9 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	b.atlasGoal(388, 286)
 	b.label(427, 286, 13, ivory, "Contract")
 
+	if browse.Hunt != nil {
+		b.atlasHunt(*browse.Hunt, s.World.Progress.Level)
+	}
 	stop := chart.Stops[browse.Selected]
 	title := "Unknown"
 	if stop.Knowledge(s.Visited) != atlas.Unknown || stop.ID == guide.target {
@@ -204,6 +207,39 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	b.atlasParagraph(260, guide.direction)
 
 	return true
+}
+
+func huntLevels(h atlas.Hunt, level int) (suggested, you, fit string) {
+	suggested = fmt.Sprintf("Suggested Lv %d", h.Min)
+	if h.Max != h.Min {
+		suggested += fmt.Sprintf("–%d", h.Max)
+	}
+	you = fmt.Sprintf("You  Lv %d", level)
+	fit = "In range"
+	if level < h.Min {
+		fit = "Below range"
+	} else if level > h.Max {
+		fit = "Above range"
+	}
+	return suggested, you, fit
+}
+
+// Leave the preview and live contract visible while comparing hunts.
+func (b blockout) atlasHunt(h atlas.Hunt, level int) {
+	suggested, you, fit := huntLevels(h, level)
+	b.plaque(90, 217, 216, 52, 6, gold)
+	b.plaque(91, 218, 214, 50, 5, dialogueNavy)
+	b.rect(225, 222, 1, 24, copper)
+	b.label(158, 227, 13, gold, suggested)
+	b.label(158, 240, 12, ivory, h.Encounter)
+	b.label(265, 227, 13, ivory, you)
+	tone := mint
+	if level < h.Min {
+		tone = gold
+	}
+	b.label(265, 240, 12, tone, fit)
+	b.rect(98, 248, 200, 1, copper)
+	b.label(198, 258, 12, ivory, h.Advice)
 }
 
 func (b blockout) atlasParagraph(y int, text string) {

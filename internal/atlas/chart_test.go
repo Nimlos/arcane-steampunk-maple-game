@@ -175,8 +175,15 @@ func TestInvalidChart(t *testing.T) {
 		{`"x": 52`, `"x": 0`},
 		{`"camera": 960`, `"camera": 3000`},
 		{`"targets": ["plaza"]`, `"targets": ["other"]`},
+		{`"reedbank": {`, `"missing": {`},
+		{`"hunts": {`, `"hunts": {"landing": {"min": 1, "max": 1, "advice": "Rest"},`},
+		{`"hunts": {`, `"hunts": {"extra": {"min": 1, "max": 1, "advice": "Rest"},`},
 	} {
 		bad := strings.Replace(string(raw), tc.old, tc.repl, 1)
+		if bad == string(raw) {
+			t.Errorf("missing test input %q", tc.old)
+			continue
+		}
 		if _, err := compile([]byte(bad), route); err == nil {
 			t.Errorf("accepted %s", tc.repl)
 		}
@@ -197,13 +204,16 @@ func TestSecretLocationsAndExits(t *testing.T) {
 	d := expedition.Discovery{Visited: map[string]bool{"reedbank": true}}
 	for offset := -8; offset <= 8; offset++ {
 		v := c.Browse(d, "reedbank", "orchard", offset)
+		if v.Hunt != nil && v.Hunt.Encounter != "Dewclaw · ordinary" {
+			t.Fatal("undiscovered hunt on the chart")
+		}
 		if v.Visible[6] || v.Selected == 6 || len(v.Links) != 4 || slices.Contains(c.Progress(d.Visited), 6) {
 			t.Fatal("hidden area appeared in browsing, target, progress or connections")
 		}
 	}
 	d.Visited["orchard"] = true
 	v := c.Browse(d, "orchard", "", 0)
-	if !v.Visible[6] || v.Selected != 6 || len(c.Progress(d.Visited)) != 8 || len(v.Links) != 4 {
+	if !v.Visible[6] || v.Selected != 6 || v.Hunt == nil || len(c.Progress(d.Visited)) != 8 || len(v.Links) != 4 {
 		t.Fatal("discovery should reveal only the area")
 	}
 	route[4].Exits[1].Secret = true
@@ -218,5 +228,85 @@ func TestSecretLocationsAndExits(t *testing.T) {
 	route[4].Exits[0].Secret = true
 	if _, err := Load(route); err == nil {
 		t.Fatal("accepted a charted secret connection")
+	}
+}
+
+func TestHuntRecommendations(t *testing.T) {
+	route, err := expedition.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(route)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A named destination and an unnamed neighbour both stay blank.
+	d := expedition.Discovery{Visited: map[string]bool{"landing": true}}
+	for offset, id := range []string{"reedbank", "sluice"} {
+		v := c.Browse(d, "landing", "sluice", offset+1)
+		if c.Stops[v.Selected].ID != id || v.Hunt != nil {
+			t.Fatalf("unvisited %s: %+v", id, v)
+		}
+	}
+
+	for _, room := range route {
+		d.Visited[room.ID] = true
+	}
+	for i, room := range route {
+		h := c.Browse(d, "station", "sluice", i).Hunt
+		if len(room.Patrols) == 0 {
+			if h != nil {
+				t.Errorf("hunt on safe stop %q", room.ID)
+			}
+			continue
+		}
+		p := room.Patrols[0]
+		if h == nil || h.Encounter != p.Name+" · "+p.Kind || h.Advice == "" {
+			t.Fatalf("expected one entry for repeated patrols in %q, got %+v", room.ID, h)
+		}
+	}
+}
+
+func TestHuntData(t *testing.T) {
+	const prefix = `{
+		"version":1,"region":"test","title":"Test","start":"bank",
+		"stops":[{"id":"bank","label":"Bank","x":100,"y":110,"detail":"River","charted":true}],
+		"hunts":{"bank":`
+	route := []*expedition.Map{{ID: "bank", Width: 640, Patrols: []expedition.Patrol{
+		{Name: "Dewclaw", Kind: "ordinary"}, {Name: "River ram", Kind: "tough"},
+	}}}
+	load := func(record string) (*Chart, error) {
+		return compile([]byte(prefix+record+"}}"), route)
+	}
+	for _, bad := range []string{
+		`{"max":1,"advice":"Jump"}`,
+		`{"min":0,"advice":"Jump"}`,
+		`{"min":null,"max":1,"advice":"Jump"}`,
+		`{"min":-1,"max":1,"advice":"Jump"}`,
+		`{"min":2,"max":1,"advice":"Jump"}`,
+		`{"min":1,"max":201,"advice":"Jump"}`,
+		`{"min":0,"max":1,"advice":"  "}`,
+		`{"min":0,"max":1,"advice":"One\nTwo"}`,
+	} {
+		if _, err := load(bad); err == nil {
+			t.Errorf("accepted %s", bad)
+		}
+	}
+	if _, err := load(`{"min":0,"max":0,"advice":"Jump"}`); err != nil {
+		t.Errorf("rejected 0–0: %v", err)
+	}
+	const mixed = `{"min":0,"max":200,"advice":"Jump"}`
+	c, err := load(mixed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := expedition.Discovery{Visited: map[string]bool{"bank": true}}
+	h := c.Browse(d, "bank", "", 0).Hunt
+	if h == nil || h.Min != 0 || h.Max != 200 || h.Encounter != "River ram · tough" || h.Advice != "Jump" {
+		t.Fatalf("missed edited range or patrol: %+v", h)
+	}
+	route[0].Patrols = nil
+	if _, err := load(mixed); err == nil {
+		t.Fatal("accepted guidance after patrols were removed")
 	}
 }

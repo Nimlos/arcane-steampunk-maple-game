@@ -48,6 +48,15 @@ Enter or A finds the relevant Journal entry. X opens the route map. Browse
 with Left and Right. The diamond follows the tracked destination. Visiting
 an area adds its local map.
 
+- Select a hunt on **Glasswater**. A tracked contract can name the
+  destination before you arrive. The hunting card appears only after
+  your first visit. Compare the suggested hunter levels with your own
+  and check the creature’s rank separately.
+- At level 0, try Reedbank Trail (0–1) and reach Bellfruit Orchard (1)
+  without training. Check for **Below range**. At Hollow Sluice (1),
+  time a jump past the tough ram. The suggestions never block travel.
+  After levelling up, check that all three visited grounds show
+  **In range** and the ram is still tough.
 - Press Enter or A on a visited stop to open **Local**. Use Left and
   Right to inspect exits, people and landmarks in order. The gold ring
   marks your selection. The mint arrow tracks your position only on the
@@ -260,7 +269,8 @@ Use V to compare the illustrated hunts with the blockout during play.
   [learn your first skill](#learn-and-bind-a-skill).
 - Jump from the bank beyond the second patrol. Climb the five bright
   grass edges and walk across the top of the grotto. Watch the HUD
-  for a discovery. The vein has no collectible or map marker.
+  for a discovery. The vein then appears on **Local** only. There is
+  nothing to collect in this trial.
 - Look for the last Dewclaw from the fifth shelf. Step down and wait for
   it to turn away, then jump right. Take the exit under the great willow.
   Return at ground level over the rope bridge and through the arch.
