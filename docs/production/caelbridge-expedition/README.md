@@ -18,9 +18,12 @@ An explicit `ARCANE_EXPEDITION` selects the route. Without one, a custom
 
 ## Where to make a change
 
-- **Terrain and travel.** [Route files](../../../data/routes/caelbridge/)
-  define spawns, exits, landmarks, shelves and patrols. [The loader](../../../internal/expedition/maps.go)
-  builds each map. Keep [layout.json](layout.json) in sync for `TestRouteMatchesLayout`.
+- **Terrain and travel.** [The route manifest](../../../data/routes/caelbridge/route.json)
+  supplies room IDs and the start. [The loader](../../../internal/expedition/maps.go)
+  builds the maps and checks each exit against its destination by ID.
+  Keep [layout.json](layout.json) in sync for `TestRouteMatchesLayout`.
+  [TestLoopRoute](../../../internal/expedition/route_test.go) checks the
+  Landing–Orchard fork in test data only. See the [authoring rules](../../../data/README.md#caelbridge-route).
 - **Map tab.** The [regional chart](../../../data/README.md#regional-chart)
   supplies markers, preview cameras and guidance. The [atlas](../../../internal/atlas/)
   combines the route exits with the current run’s visits and contract target.

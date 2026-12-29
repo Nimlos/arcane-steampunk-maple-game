@@ -100,7 +100,8 @@ func TestLocalMapsFit(t *testing.T) {
 		s.Visited[room.ID] = true
 	}
 	s.Vein = true
-	for i, room := range s.Route() {
+	for i, stop := range c.Stops {
+		room := s.Room(stop.ID)
 		l := c.Browse(s.Discovery, s.Map.ID, "", i).Local(s, "")
 		if l == nil || l.Room != room {
 			t.Fatalf("missing %s", room.ID)

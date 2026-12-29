@@ -88,6 +88,8 @@ func TestCaelbridge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The profile follows the published chart even when rooms load backwards.
+	slices.Reverse(route)
 	c, err := Load(route)
 	if err != nil {
 		t.Fatal(err)
@@ -95,8 +97,9 @@ func TestCaelbridge(t *testing.T) {
 	if c.Region != "N02" || len(c.Stops) != 8 || len(c.Links) != 7 {
 		t.Fatalf("unexpected chart: %+v", c)
 	}
+	order := []string{"station", "plaza", "terminal", "cabin", "landing", "reedbank", "orchard", "sluice"}
 	for i, stop := range c.Stops {
-		if stop.ID != route[i].ID {
+		if stop.ID != order[i] {
 			t.Fatal("profile order changed")
 		}
 		v := c.Browse(expedition.Discovery{Visited: map[string]bool{stop.ID: true}}, stop.ID, "", 0)
@@ -122,6 +125,17 @@ func TestCaelbridge(t *testing.T) {
 	}
 }
 
+func chartRoom(t *testing.T, route []*expedition.Map, id string) *expedition.Map {
+	t.Helper()
+	for _, room := range route {
+		if room.ID == id {
+			return room
+		}
+	}
+	t.Fatalf("missing room %s", id)
+	return nil
+}
+
 func TestHomewardDetour(t *testing.T) {
 	route, err := expedition.Load()
 	if err != nil {
@@ -129,8 +143,9 @@ func TestHomewardDetour(t *testing.T) {
 	}
 	// A hypothetical shortcut changes the full graph's orientation. It
 	// must not affect the route home until the traveller actually uses it.
-	route[0].Exits = append(route[0].Exits, expedition.Exit{To: "landing"})
-	route[4].Exits = append(route[4].Exits, expedition.Exit{To: "station"})
+	station, landing := chartRoom(t, route, "station"), chartRoom(t, route, "landing")
+	station.Exits = append(station.Exits, expedition.Exit{To: "landing"})
+	landing.Exits = append(landing.Exits, expedition.Exit{To: "station"})
 	c, err := Load(route)
 	if err != nil {
 		t.Fatal(err)
@@ -195,8 +210,8 @@ func TestSecretLocationsAndExits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	route[6].Secret = true
-	route[5].Exits[0].Secret = true
+	chartRoom(t, route, "orchard").Secret = true
+	chartRoom(t, route, "reedbank").Exits[0].Secret = true
 	c, err := Load(route)
 	if err != nil {
 		t.Fatal(err)
@@ -216,7 +231,8 @@ func TestSecretLocationsAndExits(t *testing.T) {
 	if !v.Visible[6] || v.Selected != 6 || v.Hunt == nil || len(c.Progress(d.Visited)) != 8 || len(v.Links) != 4 {
 		t.Fatal("discovery should reveal only the area")
 	}
-	route[4].Exits[1].Secret = true
+	landing := chartRoom(t, route, "landing")
+	landing.Exits[1].Secret = true
 	c, err = Load(route)
 	if err != nil {
 		t.Fatal(err)
@@ -225,7 +241,7 @@ func TestSecretLocationsAndExits(t *testing.T) {
 	if v := c.Browse(d, "landing", "", 0); v.Visible[5] {
 		t.Fatal("secret entrance revealed an adjacent question mark")
 	}
-	route[4].Exits[0].Secret = true
+	landing.Exits[0].Secret = true
 	if _, err := Load(route); err == nil {
 		t.Fatal("accepted a charted secret connection")
 	}
@@ -252,7 +268,8 @@ func TestHuntRecommendations(t *testing.T) {
 	for _, room := range route {
 		d.Visited[room.ID] = true
 	}
-	for i, room := range route {
+	for i, stop := range c.Stops {
+		room := chartRoom(t, route, stop.ID)
 		h := c.Browse(d, "station", "sluice", i).Hunt
 		if len(room.Patrols) == 0 {
 			if h != nil {

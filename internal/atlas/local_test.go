@@ -17,7 +17,7 @@ func TestLocalDiscovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.Route()[5].Exits[0].Secret = true
+	s.Room("reedbank").Exits[0].Secret = true
 	c, err := Load(s.Route())
 	if err != nil {
 		t.Fatal(err)

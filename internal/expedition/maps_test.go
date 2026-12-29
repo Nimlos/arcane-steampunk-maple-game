@@ -45,11 +45,18 @@ func TestRouteMatchesLayout(t *testing.T) {
 	if layout.Grid != routeTile || layout.Viewport != [2]int{view.WorldWidth, view.WorldHeight} || layout.ExitHalfWidth != ExitHalfWidth || len(maps) != len(layout.Maps) {
 		t.Fatal("route dimensions or map count changed")
 	}
-	for i, m := range maps {
+	reviewed := make(map[string]*Map, len(layout.Maps))
+	for _, record := range layout.Maps {
+		if reviewed[record.ID] != nil {
+			t.Fatalf("duplicate layout record for %q", record.ID)
+		}
+		reviewed[record.ID] = record
+	}
+	for _, m := range maps {
 		t.Run(m.ID, func(t *testing.T) {
 			copy := *m
 			copy.Level = nil
-			if !reflect.DeepEqual(&copy, layout.Maps[i]) {
+			if !reflect.DeepEqual(&copy, reviewed[m.ID]) {
 				t.Fatalf("runtime record differs from layout.json: %+v", copy)
 			}
 			l := m.Level
@@ -99,7 +106,8 @@ func TestRouteMatchesLayout(t *testing.T) {
 	}
 }
 
-func TestRouteRejectsBadData(t *testing.T) {
+func routeFiles(t *testing.T) fstest.MapFS {
+	t.Helper()
 	base := fstest.MapFS{}
 	files, err := data.FS.ReadDir("routes/caelbridge")
 	if err != nil {
@@ -113,6 +121,11 @@ func TestRouteRejectsBadData(t *testing.T) {
 		}
 		base[path] = &fstest.MapFile{Data: b}
 	}
+	return base
+}
+
+func TestRouteRejectsBadData(t *testing.T) {
+	base := routeFiles(t)
 	tune := mapTuning(t)
 	if _, err := loadRoute(base, tune); err != nil {
 		t.Fatal(err)
@@ -120,14 +133,22 @@ func TestRouteRejectsBadData(t *testing.T) {
 	for _, tc := range []struct{ id, old, repl string }{
 		{"station", `"version": 1`, `"version": 2`},
 		{"station", `"id": "station"`, `"id": "plaza"`},
+		{"station", `"to": "plaza"`, `"to": "missing"`},
+		{"station", `"to": "plaza"`, `"to": "station"`},
+		{"station", `"x": 576`, `"x": 144`},
 		{"station", `"width"`, `"depth"`},
 		{"station", `"width": 640`, `"width": 640, "width": 640`},
 		{"station", "[144, 272]", "[144, 272, 42]"},
 		{"station", "[144, 272]", "[2, 272]"},
 		{"terminal", `"station": true`, `"station": false`},
 		{"terminal", `"floor": 288`, `"floor": 286`},
+		{"plaza", `"to": "terminal"`, `"to": "station"`},
+		{"plaza", `"x": 592`, `"x": 320`},
+		{"plaza", `"x": 48`, `"x": 560`},
 		{"plaza", `"x": 592`, `"x": 64`},
 		{"plaza", `"to": "station"`, `"to": "orchard"`},
+		{"cabin", `"to": "landing"`, `"to": "plaza"`},
+		{"cabin", `"x": 48`, `"x": 64`},
 		{"cabin", `"from": "terminal"`, `"from": "landing"`},
 		{"cabin", `"from": "terminal"`, `"from": ""`},
 		{"orchard", "[224,352,208]", "[223,352,208]"},

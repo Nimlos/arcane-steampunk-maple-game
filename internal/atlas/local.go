@@ -51,8 +51,7 @@ func (v View) Local(s *expedition.Session, from string) *Local {
 	if !s.Visited[stop.ID] {
 		return nil
 	}
-	i := slices.IndexFunc(s.Route(), func(m *expedition.Map) bool { return m.ID == stop.ID })
-	room := s.Route()[i]
+	room := s.Room(stop.ID)
 	l := &Local{Room: room}
 	for _, mark := range room.Landmarks {
 		if mark.Name == "Vein candidate" && !s.Vein {

@@ -54,7 +54,7 @@ func TestChartRouteAndDiscovery(t *testing.T) {
 			t.Fatalf("visited stop hidden: %s", stop.ID)
 		}
 	}
-	s.Map = s.Route()[3]
+	s.Map = s.Room("cabin")
 	for origin, want := range map[string]string{"terminal": "Glasswater", "landing": "Caelbridge"} {
 		s.Origin = origin
 		s.Elapsed = 0
@@ -163,7 +163,7 @@ func TestAtlasCrossingAndReturnHints(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		s.Route()[5].Exits[0].Secret = secret
+		s.Room("reedbank").Exits[0].Secret = secret
 		chart, err := atlas.Load(s.Route())
 		if err != nil {
 			t.Fatal(err)
@@ -203,7 +203,7 @@ func TestSecretGuidance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.Route()[7].Secret = true
+	s.Room("sluice").Secret = true
 	if err := s.Quests.Accept(expedition.SluiceContractID); err != nil {
 		t.Fatal(err)
 	}

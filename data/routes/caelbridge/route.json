@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "start": "station",
+  "rooms": ["station", "plaza", "terminal", "cabin", "landing", "reedbank", "orchard", "sluice"]
+}
