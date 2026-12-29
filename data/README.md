@@ -88,6 +88,27 @@ The playable route records carry discovery flags. Update the matching
 Run `go test ./internal/atlas ./cmd/game` after editing the chart.
 The playable expedition still requires a linear route.
 
+## Local maps
+
+[Local inspection](../internal/atlas/local.go) uses the selected stop’s
+route geometry. Give each landmark a matching entry under `landmarks`
+in [caelbridge.json](world/caelbridge.json), keyed by its exact route
+name. Supply a short `heading` and a `detail` of up to four lines.
+Set `npc` for a person and use `label` to replace an internal name.
+For example, the Commission anchor marks the Commission clerk. Scene
+extras without route anchors remain in the illustration.
+
+Keep these notes safe to read before discovering neighbouring areas.
+Local shows a visited room’s visible exits and uses the regional chart’s
+known links to decide which destinations to preview. The boarding gate
+determines which shore the cabin door previews. While aboard, the live
+journey takes precedence. The room illustration follows the paused scene
+and the sluice state. Only the traveller who found the vein sees its
+local marker and glow.
+
+Run `go test ./internal/atlas ./internal/menu ./cmd/game` to verify the
+notes, marker spacing, discovery rules and controller navigation.
+
 ## tuning.json
 
 Both routes share this tuning. Every value is a whole number above zero, and an

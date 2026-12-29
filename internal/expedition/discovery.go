@@ -32,11 +32,12 @@ func (s *Session) Hidden(id string) bool {
 	return m != nil && m.Secret && !s.Visited[id]
 }
 
+// VisibleExit checks discovery from any visited room, independent of docking.
 // A secret door is found by using it. An ordinary entrance to a hidden
 // location stays unmarked until the traveller has been there.
-func (s *Session) visibleExit(e Exit) bool {
+func (s *Session) VisibleExit(from string, e Exit) bool {
 	if e.Secret {
-		return s.UsedExit(s.Map.ID, e.To)
+		return s.UsedExit(from, e.To)
 	}
 	return !s.Hidden(e.To)
 }

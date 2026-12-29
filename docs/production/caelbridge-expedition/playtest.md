@@ -45,8 +45,22 @@ release the triggers to return to **MAIN**.
 
 Tab or controller Back pauses play and reopens the last tab. From Character,
 Enter or A finds the relevant Journal entry. X opens the route map. Browse
-with Left and Right. Enter or A centres this chart. The diamond follows the
-tracked destination. Visiting an area adds its landscape.
+with Left and Right. The diamond follows the tracked destination. Visiting
+an area adds its local map.
+
+- Press Enter or A on a visited stop to open **Local**. Use Left and
+  Right to inspect exits, people and landmarks in order. The gold ring
+  marks your selection. The mint arrow tracks your position only on the
+  current map. Check the upper shelves and lower path on Reedbank Trail.
+  The vein appears here only once you find it in the field.
+- Select an exit to preview the other side. A question mark keeps an
+  unknown route hidden. Published routes show a landscape in advance.
+  Press Enter or A to browse through a known exit to a visited area.
+  Esc or B returns to Glasswater with that stop selected.
+- Check the koi ferry in both directions. Its single door shows the
+  arrival shore. While aboard, compare the departure countdown, the
+  docking countdown and the docked prompt. Close the menu to let time
+  pass. Use Up in the field to board or step ashore.
 
 - Press Esc or B from Glasswater to see **World**. Move between region
   names with the arrows, D-pad or left stick. Gold marks the selection.

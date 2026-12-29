@@ -11,11 +11,24 @@
     {
       "id": "station", "label": "Station", "charted": true,
       "x": 52, "y": 248, "labelDY": 28, "glyph": 6, "camera": 0,
+      "landmarks": {
+        "Train door": {"heading": "Arrivals", "detail": "The train stands at the west end of the platform."},
+        "Conductor": {"heading": "Arrivals", "detail": "Ask the conductor for directions to the Commission.", "npc": true},
+        "Floating trunk": {"heading": "Platform", "detail": "Look between the conductor and the mechanic for the hovering luggage."},
+        "Mechanic": {"heading": "Platform", "detail": "The mechanic works beside the lift valve.", "npc": true}
+      },
       "detail": "Go right through the sunlit arch to the plaza."
     },
     {
       "id": "plaza", "label": "Plaza", "charted": true,
       "x": 76, "y": 158, "labelDY": -28, "glyph": 2, "camera": 0,
+      "landmarks": {
+        "Market stairs": {"heading": "Market", "detail": "The stalls line the west side of the square."},
+        "Fountain": {"heading": "City centre", "detail": "Look for the floating crystal west of the clerk."},
+        "Recovery": {"heading": "Safe ground", "detail": "After a defeat, you return here to the plaza."},
+        "Commission": {"heading": "Commission", "detail": "Ask the clerk about hunting work near the fountain.", "npc": true, "label": "Commission clerk"},
+        "Lift": {"heading": "East plaza", "detail": "The glass lift stands beside the pennant."}
+      },
       "detail": "Find the clerk just past the crystal fountain.",
       "guidance": [
         {"targets": ["landing", "reedbank", "orchard", "sluice"], "text": "The koi pennant marks the way to the terminal."}
@@ -24,6 +37,11 @@
     {
       "id": "terminal", "label": "Terminal", "charted": true,
       "x": 161, "y": 185, "labelDY": -28, "glyph": 4, "camera": 160,
+      "landmarks": {
+        "Ticket clock": {"heading": "Quay", "detail": "The clock hangs over the west end of the quay."},
+        "Attendant": {"heading": "Boarding", "detail": "Look for the bright boarding arch to the left of the attendant.", "npc": true},
+        "Gold eye": {"heading": "Ferry bow", "detail": "Look up at the koi’s eye at the east end of the quay."}
+      },
       "detail": "Board under the bright arch by the koi’s head.",
       "guidance": [
         {"targets": ["plaza"], "text": "Take the arch on the left back to the plaza."}
@@ -32,16 +50,34 @@
     {
       "id": "cabin", "label": "Koi Ferry", "charted": true, "ferry": true,
       "x": 245, "y": 175, "labelDY": 28, "glyph": 3, "camera": 320,
+      "landmarks": {
+        "Tea cart": {"heading": "Saloon", "detail": "The tea cart stands beside the left door."},
+        "Koi chime": {"heading": "Saloon", "detail": "Look above the centre window for the hanging koi."},
+        "Bench": {"heading": "Saloon", "detail": "The bench faces the windows to the right of the chime."},
+        "Mana pipe": {"heading": "Saloon", "detail": "Look for the violet pipe beside the telescope."},
+        "Telescope": {"heading": "Saloon", "detail": "The telescope stands at the far right window."}
+      },
       "detail": "When the ship docks, use the door on the left."
     },
     {
       "id": "landing", "label": "Landing", "charted": true,
       "x": 352, "y": 185, "labelDY": 28, "glyph": 4, "camera": 0,
+      "landmarks": {
+        "Pier steward": {"heading": "Reports", "detail": "Bring your reports to the steward beside the ferry.", "npc": true},
+        "Regroup": {"heading": "Safe ground", "detail": "Meet on the open pier between the steward and the willow."},
+        "Willow": {"heading": "East pier", "detail": "The willow shades the far end of the pier."}
+      },
       "detail": "The pier steward waits near the ferry."
     },
     {
       "id": "reedbank", "label": "Reedbank", "charted": false,
       "x": 426, "y": 123, "labelDY": 28, "glyph": 5, "camera": 960,
+      "landmarks": {
+        "Grotto": {"heading": "Lower bank", "detail": "Walk below the high shelves to reach the footbridge."},
+        "Vein candidate": {"heading": "Discovered", "detail": "On the highest shelf above the grotto.", "label": "Hidden vein"},
+        "Footbridge": {"heading": "Lower bank", "detail": "The bridge carries the low path beneath the floating banks."},
+        "Great willow": {"heading": "East bank", "detail": "Rest under the willow beyond the last patrol."}
+      },
       "detail": "Dewclaws patrol the bank beneath the willow.",
       "guidance": [
         {"targets": ["landing", "plaza"], "via": "landing", "text": "Head left along the bank to the pier."}
@@ -50,6 +86,12 @@
     {
       "id": "orchard", "label": "Orchard", "charted": false,
       "x": 354, "y": 84, "labelDY": 28, "glyph": 5, "camera": 320,
+      "landmarks": {
+        "Bitten core": {"heading": "Orchard floor", "detail": "Look below the picking shelves, in the path of the dormice."},
+        "Fruit tree": {"heading": "High path", "detail": "Jump across the shelves to pass above the dormice."},
+        "Picking ladder": {"heading": "High path", "detail": "Drop down east of the ladder to avoid the patrol."},
+        "Root door": {"heading": "East bank", "detail": "The small door sits at the foot of the tree, past the last shelf."}
+      },
       "detail": "Dormice feed below the picking shelves.",
       "guidance": [
         {"targets": ["landing", "plaza"], "via": "reedbank", "text": "Take the high path west to Reedbank Trail."}
@@ -58,6 +100,11 @@
     {
       "id": "sluice", "label": "Sluice", "charted": false,
       "x": 246, "y": 94, "labelDY": -28, "glyph": 1, "camera": 320,
+      "landmarks": {
+        "Watch ledge": {"heading": "High path", "detail": "Jump up both ledges for a view over the causeway."},
+        "Broken iris": {"heading": "Spillways", "detail": "The causeway passes below the broken ring."},
+        "Lookout arch": {"heading": "Sluice gates", "detail": "The wheel stands beside the far arch."}
+      },
       "detail": "Two ledges overlook the river ram and broken iris.",
       "guidance": [
         {"targets": ["landing", "plaza"], "via": "orchard", "text": "Cross the ram’s path and head left to the orchard."}

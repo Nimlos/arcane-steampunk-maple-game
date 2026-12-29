@@ -850,6 +850,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+		mm.UseLocalMap(g.localPage)
 		ebiten.SetWindowTitle("Arcane Steampunk · Caelbridge")
 	} else {
 		mm.BeginExpedition()

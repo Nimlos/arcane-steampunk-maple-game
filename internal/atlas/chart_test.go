@@ -170,6 +170,7 @@ func TestInvalidChart(t *testing.T) {
 		{`"id": "plaza"`, `"id": "station"`},
 		{`"id": "plaza"`, `"id": "unknown"`},
 		{`"start": "station"`, `"start": "orchard"`},
+		{`"Train door":`, `"Lost door":`},
 		{`"glyph": 6`, `"glyph": 7`},
 		{`"x": 52`, `"x": 0`},
 		{`"camera": 960`, `"camera": 3000`},

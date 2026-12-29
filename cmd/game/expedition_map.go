@@ -141,6 +141,10 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 		}
 		b.label((2*i+1)*320/len(owner.Prompts), 340, 13, ivory, p.Glyph+"  "+p.Label)
 	}
+	if state.Local != nil {
+		g.drawLocal(b, state)
+		return true
+	}
 	if state.World != nil {
 		b.worldMap(state, s)
 		return true
@@ -211,24 +215,36 @@ func (b blockout) atlasParagraph(y int, text string) {
 // Use the same landscape layers in miniature. Read the paused clocks and
 // clip each layer to the inset so looking ahead never advances a room.
 func (g *game) atlasPreview(screen *ebiten.Image, stop atlas.Stop) {
-	dst := screen.SubImage(image.Rect(498, 89, 626, 151)).(*ebiten.Image)
+	g.atlasScene(screen, stop, image.Rect(498, 89, 626, 151), .2, 0, 0, false)
+}
+
+func (g *game) atlasScene(screen *ebiten.Image, stop atlas.Stop, frame image.Rectangle, scale float64, left, top int, local bool) {
+	dst := screen.SubImage(frame).(*ebiten.Image)
 	area := g.journey.areas[stop.ID]
+	draw := func(img *ebiten.Image, x, y, opacity int) {
+		var op ebiten.DrawImageOptions
+		op.Filter = ebiten.FilterLinear
+		op.GeoM.Translate(float64(x-left), float64(y-top))
+		op.GeoM.Scale(scale, scale)
+		op.GeoM.Translate(float64(frame.Min.X), float64(frame.Min.Y))
+		op.ColorScale.ScaleAlpha(float32(opacity) / 100)
+		dst.DrawImage(img, &op)
+	}
 	for _, p := range area.place(nil, stop.ID, stop.Camera, g.route) {
 		// Keep the glow that hints at the vein out of the route preview.
-		if area.study.Scene.Layers[p.Layer].ID == "Heartwood pulse" {
+		if area.study.Scene.Layers[p.Layer].ID == "Heartwood pulse" && !(local && g.route.Vein) {
 			continue
 		}
 		img, x := area.layer(stop.ID, g.route.GateClosed(), p)
 		if img == nil {
 			continue
 		}
-		var op ebiten.DrawImageOptions
-		op.Filter = ebiten.FilterLinear
-		op.GeoM.Translate(float64(x), float64(p.Y))
-		op.GeoM.Scale(.2, .2)
-		op.GeoM.Translate(498, 89)
-		op.ColorScale.ScaleAlpha(float32(p.Opacity) / 100)
-		dst.DrawImage(img, &op)
+		draw(img, x, p.Y, p.Opacity)
+	}
+	if local && stop.ID == "sluice" {
+		sheet, cell := g.journey.wheelCell(g.route.GateClosed())
+		wheel := sheet.SubImage(image.Rect(cell*48, 0, (cell+1)*48, 64)).(*ebiten.Image)
+		draw(wheel, expedition.GateWheelX-24-stop.Camera, 192, 100)
 	}
 }
 

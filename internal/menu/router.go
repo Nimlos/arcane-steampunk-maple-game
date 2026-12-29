@@ -185,6 +185,19 @@ func (r *Router) Owner() Owner {
 		add := func(key, label string) { o.Prompts = append(o.Prompts, pr(len(o.Prompts), key, label, true)) }
 		back := "World"
 		switch a := m.atlas; {
+		case a.Local != nil:
+			add("← →", "Point")
+			if _, _, ok := a.Local.Portal(a.Point); ok {
+				add(g(settings.A), "Far side")
+			}
+			add(g(settings.X), "Find me")
+			back = "Region"
+		case a.World == nil && m.localMap != nil:
+			add("← →", "Browse")
+			if a.ready != nil {
+				add(g(settings.A), "Local")
+			}
+			add(g(settings.X), "Find me")
 		case a.World == nil:
 			add("← →", "Browse")
 			add(g(settings.A)+" / "+g(settings.X), "Find me")

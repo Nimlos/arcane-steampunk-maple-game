@@ -12,20 +12,28 @@ import (
 	"arcanesteampunk/internal/view"
 )
 
+type LandmarkNote struct {
+	Label   string `json:"label"`
+	NPC     bool   `json:"npc"`
+	Heading string `json:"heading"`
+	Detail  string `json:"detail"`
+}
+
 type Stop struct {
-	ID       string `json:"id"`
-	Label    string `json:"label"`
-	Detail   string `json:"detail"`
-	Charted  bool   `json:"charted"`
-	Secret   bool   `json:"-"` // from the playable area
-	Station  bool   `json:"-"`
-	Ferry    bool   `json:"ferry"`
-	X        int    `json:"x"`
-	Y        int    `json:"y"`
-	LabelDY  int    `json:"labelDY"`
-	Glyph    int    `json:"glyph"`
-	Camera   int    `json:"camera"`
-	Guidance []struct {
+	Landmarks map[string]LandmarkNote `json:"landmarks"`
+	ID        string                  `json:"id"`
+	Label     string                  `json:"label"`
+	Detail    string                  `json:"detail"`
+	Charted   bool                    `json:"charted"`
+	Secret    bool                    `json:"-"` // from the playable area
+	Station   bool                    `json:"-"`
+	Ferry     bool                    `json:"ferry"`
+	X         int                     `json:"x"`
+	Y         int                     `json:"y"`
+	LabelDY   int                     `json:"labelDY"`
+	Glyph     int                     `json:"glyph"`
+	Camera    int                     `json:"camera"`
+	Guidance  []struct {
 		Targets []string `json:"targets"`
 		Text    string   `json:"text"`
 		Via     string   `json:"via"`
@@ -155,6 +163,14 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 		c.Stops[i].Secret = room.Secret
 		c.Stops[i].Station = room.Station
 		stop := c.Stops[i]
+		if len(stop.Landmarks) != len(room.Landmarks) {
+			return nil, fmt.Errorf("%s: expected one note per landmark", room.ID)
+		}
+		for _, mark := range room.Landmarks {
+			if note := stop.Landmarks[mark.Name]; note.Heading == "" || note.Detail == "" {
+				return nil, fmt.Errorf("%s: missing note for %s", room.ID, mark.Name)
+			}
+		}
 		if stop.Secret && stop.Charted {
 			return nil, fmt.Errorf("%s: secret area cannot be charted", room.ID)
 		}

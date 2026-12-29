@@ -162,12 +162,12 @@ func (s *Session) openExits() []Exit {
 func (s *Session) Exits() []Exit {
 	exits := s.openExits()
 	for i, e := range exits {
-		if s.visibleExit(e) {
+		if s.VisibleExit(s.Map.ID, e) {
 			continue
 		}
 		visible := exits[:i:i]
 		for _, other := range exits[i+1:] {
-			if s.visibleExit(other) {
+			if s.VisibleExit(s.Map.ID, other) {
 				visible = append(visible, other)
 			}
 		}

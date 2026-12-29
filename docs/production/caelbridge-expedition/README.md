@@ -24,6 +24,8 @@ An explicit `ARCANE_EXPEDITION` selects the route. Without one, a custom
 - **Map tab.** The [regional chart](../../../data/README.md#regional-chart)
   supplies markers, preview cameras and guidance. The [atlas](../../../internal/atlas/)
   combines the route exits with the current run’s visits and contract target.
+  [Local maps](../../../data/README.md#local-maps) pair the route’s
+  geometry with [paused scene illustrations](../../../cmd/game/expedition_local.go).
 - **Simulation.** [Session.Step](../../../internal/expedition/session.go)
   advances only the current `sim.World` at 60 Hz. Inactive hunts freeze.
   [World.Arrive](../../../internal/sim/sim.go) carries progress, bindings and
