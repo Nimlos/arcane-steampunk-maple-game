@@ -76,7 +76,7 @@ an area adds its local map.
 
 - Press Esc or B from Glasswater to see **World**. Move between region
   names with the arrows, D-pad or left stick. Gold marks the selection.
-  The mint arrow stays at the traveller's shore or follows the koi ferry.
+  The mint ring stays on the traveller’s shore or follows the koi ferry.
 - Press Enter or A to inspect a region. Use Left and Right to compare sites.
   Diamonds mark cities and circles mark towns. In the Reed delta, select
   Caelbridge and press Enter or A to reopen the route map.

@@ -11,6 +11,7 @@ import (
 	"arcanesteampunk/internal/view"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 var atlasContinent *ebiten.Image
@@ -82,20 +83,11 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 			}
 		}
 		if !a.Inspect {
-			m.worldLabel(lens.origin.Add(r.Caption()), r.Label, i == a.Region)
+			m.worldLabel(lens.regionLabel(a.World, i), r.Label, i == a.Region)
 		}
 	}
 	if !a.Inspect || a.Region == a.World.Home {
-		p := lens.you(a.World, s)
-		if !a.Inspect && p != lens.pin(a.World.Regions[a.World.Home].Sites[0].Point) {
-			// The entire crossing spans four pixels here. Point from the
-			// east to keep the city visible on the far bank.
-			x, y := p.X+7, p.Y
-			m.shape(dialogueNavy, x, y, x+12, y-8, x+12, y+8)
-			m.shape(mint, x+3, y, x+10, y-5, x+10, y+5)
-		} else {
-			m.youArrow(p.X, p.Y-10)
-		}
+		m.locationRing(lens.you(a.World, s), lens.ringRadius())
 	}
 	if a.Inspect {
 		title := "Region  /  " + region.Label
@@ -106,7 +98,7 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 			bank := lens.pin(a.World.Landing)
 			m.rect(bank.X-4, bank.Y-4, 8, 8, dialogueNavy)
 			m.rect(bank.X-2, bank.Y-2, 4, 4, mint)
-			m.worldLabel(bank.Add(image.Pt(66, 0)), s.Name("landing"), false)
+			m.worldLabel(bank.Add(image.Pt(86, 0)), s.Name("landing"), false)
 		}
 		if coast {
 			for end, index := range service {
@@ -123,22 +115,37 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 	b.worldNotes(a, s, coast)
 }
 
+func (l worldLens) regionLabel(c *continent.Chart, i int) image.Point {
+	p := l.origin.Add(c.Regions[i].Caption())
+	if i == c.Home {
+		// Clear the inlet without moving the D-pad target between the two sites.
+		p.X -= 51
+	}
+	return p
+}
+
 func (l worldLens) siteLabel(r continent.Region, i int) image.Point {
 	site := r.Sites[i]
 	p := l.pin(site.Point)
 	// Keep paired labels apart and leave space under the region heading.
 	dy := 24
 	if site.ID == "caelbridge" {
-		dy = -34 // space for the traveller's arrow
+		dy = -34 // space for the traveller's ring
 	} else if p.Y >= 110 && len(r.Sites) == 2 && site.Point[1] < r.Sites[1-i].Point[1] {
 		dy = -24
 	}
 	return p.Add(image.Pt(0, dy))
 }
 
-func (b blockout) youArrow(x, y int) {
-	b.shape(dialogueNavy, x-8, y-11, x+8, y-11, x, y+2)
-	b.shape(mint, x-5, y-9, x+5, y-9, x, y-1)
+// Leave the gold selection visible even at the opposite end of the inlet.
+func (l worldLens) ringRadius() int {
+	return 8 + 7*l.scale
+}
+
+func (b blockout) locationRing(p image.Point, radius int) {
+	x, y := float32(b.x+p.X), float32(b.y+p.Y)
+	vector.StrokeCircle(b.dst, x, y, float32(radius), 4, pigment(dialogueNavy), false)
+	vector.StrokeCircle(b.dst, x, y, float32(radius), 2, pigment(mint), false)
 }
 
 func (b blockout) settlement(p image.Point, kind string, focus bool) {
@@ -170,7 +177,7 @@ func (b blockout) worldLabel(p image.Point, label string, selected bool) {
 
 func (b blockout) worldKey() {
 	b.plaque(17, 277, 286, 24, 5, dialogueNavy)
-	b.youArrow(32, 294)
+	b.locationRing(image.Pt(32, 289), 6)
 	b.label(55, 289, 12, ivory, "You")
 	b.settlement(image.Pt(86, 289), "city", false)
 	b.label(111, 289, 12, ivory, "City")

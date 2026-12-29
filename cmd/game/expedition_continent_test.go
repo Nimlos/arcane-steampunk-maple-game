@@ -30,10 +30,19 @@ func TestWorldSheetFit(t *testing.T) {
 		return image.Rect(p.X-w/2, p.Y-9, p.X-w/2+w, p.Y+9)
 	}
 	bounds := image.Rect(10, 40, 478, 308)
+	overview := lensFor(menu.AtlasState{World: c})
+	city := overview.pin(c.Regions[c.Home].Sites[0].Point)
+	bank := overview.pin(c.Landing)
+	// Reserve the whole ferry crossing, including the ring's dark border.
+	inlet := image.Rectangle{Min: city, Max: bank}.Canon().Inset(-overview.ringRadius() - 2)
 	for i, r := range c.Regions {
 		check(r.Label, r.Detail)
-		if !plaque(r.Caption().Add(bounds.Min), r.Label).In(bounds) {
+		label := plaque(overview.regionLabel(c, i), r.Label)
+		if !label.In(bounds) {
 			t.Errorf("world label clipped at %s", r.ID)
+		}
+		if label.Overlaps(inlet) {
+			t.Errorf("%s obscures the location ring", r.ID)
 		}
 		lens := lensFor(menu.AtlasState{World: c, Inspect: true, Region: i})
 		for j, site := range r.Sites {
