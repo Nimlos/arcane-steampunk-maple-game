@@ -20,57 +20,62 @@ to move on, though a missed boat can leave them training in the delta.
 ## The road to 200
 
 **Decided.** The [full-game level cap is 200](../../design/progression.md#full-game-level-cap).
-**Open.** Should levels 121–200 take hunters back to places they once
-saw from below, or concentrate late hunting in the outer frontier?
-Try [Return expeditions](levels.html#wide-180-all) first. Switch plans
-without changing levels. Open the [level chart](levels.html#wide-200-all-chart)
-for a view of the full climb.
+**Decided on 29 December 2026.** Players can advance to 200 and keep
+playing there without going back to earlier regions. They can still
+revisit a favourite hunt, help friends or take another path through the
+forest. The owner expects roughly 10–20% of players to reach the cap.
+We have no measured completion rate or target XP curve yet.
 
-Both proposals preserve overlapping ranges and the same hunts through 120.
-A band describes a group of grounds. One encounter need not last for
-forty levels. Keep the low routes intact, the local threats fixed and the
-last walk to the hunt meaningful. All endpoints below are tuning examples.
+This supersedes the return expeditions in `frontier-200.1`, tab
+`wide-180-all`, exported from `9055416` with SHA-256
+`60674569f140d2e0e93c7d1c60d670ed889902aa5a23953ed0e6494c47eb6b9e`.
+Both earlier plans included a second trip to the ice basins. Keep a
+single continuous range there in this study.
 
-### Return expeditions · recommended
+### Two mainland routes and an optional reef
 
-At [6](levels.html#wide-6-N08), a hunter waits for a branch to bend and
-dashes past the patrol. A dry root shelters smaller prey. Looking up,
-they see water flowing along the underside of branches. At
-[180](levels.html#wide-180-N08), the same root leads into the canopy.
-This time the river overhead is the hunting ground. Preserve both low
-crossings and their existing retreat options. Keep the canopy separate
-from the unresolved density count between towns 09 and 10.
+Review `frontier-200.2`, tab `wide-180-all`, SHA-256
+`a11c170651b2b8a9095a933b394069d7fe9392270e0008964bdc992f51d7f97a`.
 
-| Hunter levels | New ground in a familiar region | How the hunt plays |
-| --- | --- | --- |
-| [121–158](levels.html#wide-121-N07) | Suspended uplands · the drifting escarpment | Chase a herd across the hills that cast moving shadows on the freight deck. |
-| [135–175](levels.html#wide-135-N06) | Ochre canyons · the dry aqueduct | Sweep a trough or cross a spillway to hunt a smaller group. |
-| [150–190](levels.html#wide-150-N14) | Basalt shore · the black fingers | Read the withdrawing foam and move between steam plumes. |
-| [160–200](levels.html#wide-160-N11) | Fog peninsulas · above the mirrors | Pick off single gliders from the high path. |
-| [175–200](levels.html#wide-175-N08) | Waterfall forest · the river overhead | Follow groups along the branches above the mist patrol. |
-| [185–200](levels.html#wide-185-N10) | Inland sea · the drowned causeway | Friends split between parallel shelves and regroup at the broken road. |
+**Proposal.** Begin the last stretches of the journey well before 200.
+Give each coast local goals, a place to meet friends and enough nearby
+supplies to keep hunting. Let a player finish a local story or earn a
+prized item even if they stop levelling there. At 200, the same grounds
+can support gear hunts, crafting and bosses.
 
-Give each route an early sightline and a way to turn back before contact.
-Separate the upper spawns from beginner paths. Test what a player remembers
-without a quest marker. The cost is six additional approaches, each with
-its own warning, encounter rhythm and return trip. A nearby landing or a
-job choice must never pull a beginner into an endgame fight.
+Select [Storm](levels.html#north-180-all), [Fog](levels.html#east-180-all)
+or [Reef](levels.html#south-180-all) to follow the numbered regions.
+These are examples of continuous journeys through the regional loops.
+Players can switch paths, explore early or skip a hunt. The endpoints
+are recommendations. Nothing checks character level at a border.
 
-### Outer frontier · alternative
+| Journey | Approach at 120 | New territory | Last hunts |
+| --- | --- | --- | --- |
+| [Storm](levels.html#north-120-all) | Ochre canyons, along the dry aqueduct | Storm headlands from 130 | From 185, follow flocks along the storm wall between gusts. |
+| [Fog](levels.html#east-120-all) | Inland sea, along the old moorings | Fog peninsulas from 140 | From 185, pick off single gliders over the harbour. |
+| [Reef](levels.html#south-120-all) | Basalt shore, between steam plumes | Reef shallows from 150, subject to access | From 180, split a pair across the shelves and regroup at the far breaker. |
 
-Keep building out from the [three remote hunts](levels.html#outer-180-all).
-Continue past the storm ridge into the storm wall at 141–200, beyond
-the ice shelf to the glacier crown at 146–200 and across the reef to the
-far breaker at 156–200. Friends have fewer bases to search when meeting
-up. The same three landscapes carry the full 80-level stretch. Each needs
-a series of distinct grounds. The reef still needs an access route.
+**Recommendation.** Prove Storm and Fog first. They give a running
+hunter and a patient solo hunter different reasons to stay. Both reach
+a settlement on the proposed walking network. A third route adds a
+paired hunt, but needs a crossing from the basalt shore and a way to
+resupply without sending players back. Keep the reef optional while
+those questions are open.
 
-Across the 80 levels from 121 to 200, the [map check](check_levels.py)
-finds at least two matching regions with mainland bases at every level
-in both plans. Return expeditions offer three or more at 75 levels.
-The outer frontier offers two throughout. These counts exclude sheltered
-hunts, the barrier islands and reef shallows. They cannot establish
-whether the last walk is feasible or the hunting rewards feel fair.
+At [180 in the fog](levels.html#east-180-N11) the hunter can already
+climb above the pilots’ mirrors. At 185 they can try the final hunt
+while the previous one still suits them. At 200 they might join friends
+for rare gear. No trip to the starting city sits between those outings.
+Test the same journey through an advancement, a defeat, a full bag and
+a crafting session. A compulsory trainer or material back west would
+break the promise just as surely as a missing path.
+
+The [atlas check](check_levels.py) traces every proposed settlement
+link on both mainland routes, checks that no region repeats and verifies
+overlap at each handoff. From level 8 through 200, at least two regions
+with mainland bases offer ordinary hunts at each integer level. The
+test excludes sheltered hunts and the two offshore regions from that
+count. It cannot verify the last walk, local supplies or the XP pace.
 
 ### Pacing and the last level
 
@@ -90,7 +95,7 @@ of the [Caelbridge trial](../caelbridge-expedition/playtest.md) intact.
 3. At 199, try the last level without a mandatory boss or completed
    collection. At 200, finish a hunt and choose the next outing without
    another level as the incentive. Try rare gear above the mirrors,
-   materials on the causeway or a boss with friends. Keep exact drops,
+   materials on the storm ridge or a boss with friends. Keep exact drops,
    excess XP, death at cap and advancement timing open.
 
 ## Ordinary hunts and risky crossings
@@ -101,37 +106,32 @@ of the [Caelbridge trial](../caelbridge-expedition/playtest.md) intact.
 - **Threat** is an example enemy level at one visible hazard. Leave
   room to watch it, turn back or slip past. **Beyond** suggests a smaller
   hunt reached by taking that risk. No boss, secret or job is required.
-  These examples stay fixed in both proposals.
+  These examples stay fixed when the slider moves.
 - Keep towns and Glasswater Landing safe. The ranges belong to hunts
   outside the settlements. The studio map reveals every region for review.
   Preserve [character discovery](../../design/exploration.md) in play.
   Keep undiscovered hunts and secret exits off the fresh chart.
 
 The original narrow-band comparison remains in the reviewed revision.
-These ordinary hunting ranges apply to both level-200 proposals.
+These provisional ranges describe the [current study](levels.html#wide-200-all-chart).
 
 | Landscape | Hunter levels | Threat | Beyond |
 | --- | ---: | ---: | ---: |
 | [Reed delta](levels.html#wide-0-N02) | 0–12 | 6 | 0–3 |
 | [Barrier islands](levels.html#wide-6-N01) | 5–18 | 24 | 4–8 |
 | [Waterfall forest](levels.html#wide-6-N08) | 8–24 | 32 | 6–12 |
-| [Windward cape](levels.html#wide-10-N13) | 12–30 | 36 | 8–13 |
+| [Violet foothills](levels.html#wide-10-N09) | 10–42 | 54 | 8–14 |
+| [Windward cape](levels.html#wide-12-N13) | 12–30 | 36 | 8–13 |
 | [Glacial inlets](levels.html#wide-20-N03) | 16–32 | 38 | 11–18 |
-| [Violet foothills](levels.html#wide-30-N09) | 22–42 | 54 | 16–25 |
-| [Suspended uplands](levels.html#wide-30-N07) | 27–52 | 65 | 21–29 |
-| [Southern riverwoods](levels.html#wide-50-N12) | 35–64 | 78 | 28–37 |
-| [Ice basins](levels.html#wide-50-N04) | 42–70 | 82 | 32–45 |
-| [Inland sea](levels.html#wide-70-N10) | 48–82 | 96 | 39–50 |
-| [Ochre canyons](levels.html#wide-70-N06) | 60–92 | 108 | 50–63 |
-| [Basalt shore](levels.html#wide-70-N14) | 68–105 | 118 | 56–71 |
-| [Fog peninsulas](levels.html#wide-70-N11) | 78–115 | 128 | 66–82 |
-| [Storm headlands](levels.html#wide-120-N05) | 94–140 | 138 | 85–98 |
-| [Reef shallows](levels.html#wide-120-N15) | 104–155 | 145 | 92–106 |
-
-Both studies add a separate **110–145 upper ridge** in the [Ice basins](levels.html#wide-120-N04).
-At 50 a hunter chasing grazers can see giant shadows move across the ice
-far above. At 120 they can return to hunt on that shelf. Keep the original
-snow line useful to the next group at 50. The lower patrol stays in place.
+| [Suspended uplands](levels.html#wide-30-N07) | 22–72 | 65 | 19–27 |
+| [Southern riverwoods](levels.html#wide-50-N12) | 35–85 | 78 | 28–37 |
+| [Ice basins](levels.html#wide-50-N04) | 42–85 | 90 | 32–45 |
+| [Ochre canyons](levels.html#wide-70-N06) | 65–145 | 108 | 55–68 |
+| [Inland sea](levels.html#wide-90-N10) | 75–155 | 106 | 65–78 |
+| [Basalt shore](levels.html#wide-90-N14) | 80–165 | 118 | 69–85 |
+| [Storm headlands](levels.html#wide-130-N05) | 130–200 | 165 | 121–135 |
+| [Fog peninsulas](levels.html#wide-140-N11) | 140–200 | 172 | 130–143 |
+| [Reef shallows](levels.html#wide-150-N15) | 150–200 | 186 | 141–155 |
 
 ## What changes in play
 
@@ -149,12 +149,12 @@ snow line useful to the next group at 50. The lower patrol stays in place.
 3. **After a job choice.** At [30](levels.html#wide-30-all-chart), try
    moving between the glacial inlets, the cape, the violet foothills
    and the uplands. At [70](levels.html#wide-70-all-chart), compare ice,
-   lake, canyon and basalt. Give one hunt to a full party. Ask where a
+   canyon, uplands and riverwoods. Give one hunt to a full party. Ask where a
    solo hunter goes, why, and how they would meet a friend afterwards.
-4. **Long return.** At [120](levels.html#wide-120-all-chart), see whether
-   someone remembers the upper ridge without a marker. A second mainland
-   hunt faces the wind on the storm headlands. Reef access still needs
-   a proposal from the basalt shore.
+4. **Late journey.** At [120](levels.html#wide-120-all-chart), choose a
+   coast. Try reaching a satisfying local goal by 150 or 180. Ask what
+   made the trip worthwhile and what the player would do next. Test the
+   final levels separately with players who want the long climb.
 
 ## Original overlap review · levels 0–130
 

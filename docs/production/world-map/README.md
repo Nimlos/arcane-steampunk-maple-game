@@ -3,12 +3,14 @@
 ## Where to hunt
 
 Use [overlapping hunting ranges](levels.md#review-record) and a full-game
-cap of 200. [Compare two late-game routes](levels.html#wide-180-all)
+cap of 200. [Follow the routes to 200](levels.html#wide-180-all)
 and read the [proposal and playtest questions](levels.md#the-road-to-200). Change the hunter level
 or select a place. Green marks a region with an ordinary hunt. Gold
 shows a smaller hunt beyond danger when the ordinary range does not fit.
 Use **Level chart** to see all ranges at once and **Routes** to check
-the proposed links. **Copy link** keeps the level, view and region.
+the proposed links. Choose **Storm**, **Fog** or **Reef** for numbered
+stops from Caelbridge. The last reef crossing is unconfirmed.
+**Copy link** keeps the route, level, view and region.
 
 From this directory, export with Python 3.10 or later. Run the tests
 with the project's Python environment and Chromium.

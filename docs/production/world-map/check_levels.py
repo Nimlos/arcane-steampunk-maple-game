@@ -1,5 +1,4 @@
 """Check the hunting study offline against the approved atlas and regional loops."""
-from collections import Counter
 from pathlib import Path
 import sys
 
@@ -22,39 +21,49 @@ def check_bands(page):
     assert mainland == set(areas) - {"N01", "N15"}
     for row in areas.values():
         assert 0 <= row["beyond"][0] <= row["beyond"][1] < row["threat"]
-    first = None
-    for pattern in ("wide", "outer"):
-        ranges = page.evaluate("""p=>Object.fromEntries(ids.map(id=>
-            [id,grounds(id,p).map(g=>g.range)]))""", pattern)
-        for key, bands in ranges.items():
-            previous = -1
-            for low, high in bands:
-                assert previous < low <= high <= cap, (key, bands)
-                previous = high
-        results = page.evaluate("""p=>Array.from({length:cap+1},(_,level)=>
-            ids.map(id=>[id, opportunities(id,p,level)]))""", pattern)
-        if first is None:
-            first = results[:121]
-        assert first == results[:121]
-        counts, walking = [], []
-        for level, answer in enumerate(results):
-            expected = {key: {"ordinary": any(fits(band, level) for band in ranges[key]),
-                              "sheltered": fits(row["beyond"], level)}
-                        for key, row in areas.items()}
-            assert dict(answer) == expected
-            matches = {key for key, value in expected.items() if value["ordinary"]}
-            counts.append(len(matches))
-            walking.append(len(matches & mainland))
-            if level in (0, 10, 70, 120, 150, 180, 200):
-                print(pattern, level, sorted(matches))
-        assert matches == ({"N08", "N10", "N11"} if pattern == "wide" else {"N04", "N05", "N15"})
-        print(pattern, "mainland", sorted(Counter(walking).items()))
-        print(pattern, "mainland 121–200", sorted(Counter(walking[121:]).items()))
-        assert min(walking) >= 1
-        assert min(walking[8:]) >= 2
-        assert min(counts[5:]) >= 2
-    assert page.evaluate('opportunities("N08","wide",6)') == {"ordinary": False, "sheltered": True}
-    assert page.evaluate('opportunities("N02","wide",0)') == {"ordinary": True, "sheltered": True}
+    results = page.evaluate("""Array.from({length:cap+1},(_,level)=>
+        ids.map(id=>[id, opportunities(id,level)]))""")
+    for level, answer in enumerate(results):
+        expected = {key: {"ordinary": fits(row["base"], level),
+                          "sheltered": fits(row["beyond"], level)}
+                    for key, row in areas.items()}
+        assert dict(answer) == expected
+        matches = {key for key, value in expected.items() if value["ordinary"]}
+        assert len(matches & mainland) >= (2 if level >= 8 else 1), level
+        assert len(matches) >= (2 if level >= 5 else 1), level
+        if level in (0, 10, 70, 120, 150, 180, 200):
+            print(level, sorted(matches))
+    assert matches == {"N05", "N11", "N15"}
+    assert page.evaluate('opportunities("N08",6)') == {"ordinary": False, "sheltered": True}
+    assert page.evaluate('opportunities("N02",0)') == {"ordinary": True, "sheltered": True}
+
+    # Trace the actual links. A count of suitable regions alone can hide a detour.
+    places = page.evaluate("Object.fromEntries([...settlements].map(([k,v])=>[k,v.region]))")
+    links = {frozenset((edge["a"], edge["b"])) for edge in page.evaluate("footLinks")}
+    routes = page.evaluate("huntRoutes")
+    assert set(routes) == {"north", "east", "south"}
+    for name, route in routes.items():
+        via = route["via"]
+        assert via[0] == "N02" and len(set(via)) == len(via)
+        path = [places[via[0]]]
+        for a, b in zip(via, via[1:]):
+            assert frozenset((a, b)) in links, (name, a, b)
+            if path[-1] != places[b]:
+                path.append(places[b])
+        if name == "south":
+            assert path[-1] == "N14" and route["crossing"] == "N15"
+            path.append(route["crossing"])
+        assert path == page.evaluate("name=>itinerary(huntRoutes[name])", name)
+        assert len(set(path)) == len(path), path
+        bands = [areas[key]["base"] for key in path]
+        assert bands[0][0] == 0 and bands[-1][1] == cap
+        for (lo, hi), (start, end) in zip(bands, bands[1:]):
+            assert lo < start <= hi < end, (name, path, bands)
+        print(name, path)
+    for key, steps in page.evaluate("stages").items():
+        assert [steps[0][0], steps[-1][1]] == areas[key]["base"]
+        for (lo, hi, _), (start, end, _) in zip(steps, steps[1:]):
+            assert lo < start <= hi < end <= cap, key
 
 
 def check(page, source):
@@ -97,7 +106,7 @@ def check(page, source):
     for key in page.evaluate("ids"):
         page.locator(f'.tag[data-id="{key}"]').click()
         page.wait_for_function("key=>state.id===key", arg=key)
-        assert page.locator(".episode").count() == 2 + page.evaluate("k=>grounds(k,state.pattern).length", key)
+        assert page.locator(".episode").count() == 3
         assert page.locator("#content h2").inner_text() == page.evaluate("key=>regions[key].label", key)
     page.locator("#choose").select_option("all")
     page.locator('[data-level="6"]').click()
@@ -106,16 +115,20 @@ def check(page, source):
     page.locator('[data-level="10"]').click()
     page.locator('.tag.match[data-id="N08"]').wait_for()
     page.locator('[data-level="200"]').click()
-    page.locator('.tag.match[data-id="N08"]').click()
-    page.get_by_text("The river overhead", exact=True).wait_for()
-    page.locator("#outer").click()
-    page.locator('.tag.match[data-id="N04"]').click()
-    page.get_by_text("The glacier crown", exact=True).wait_for()
+    for name, key in [("north", "N05"), ("south", "N15"), ("east", "N11")]:
+        page.locator("#" + name).click()
+        page.wait_for_function("name=>state.pattern===name", arg=name)
+        assert page.locator(".tag[data-step]").count() == page.locator(".pick").count()
+        page.locator(f'.tag.match[data-step][data-id="{key}"]').click()
+        page.locator("#content .pick.active").last.click()
+        page.wait_for_function("state.level<200")
+        page.locator('.stops [data-level="200"]').click()
+        page.wait_for_function("state.level===200")
     page.locator("#barsView").click()
     page.locator("#graph").wait_for()
     page.locator("#level").press("ArrowLeft")
     page.reload()
-    assert page.evaluate('state.id==="N04" && state.level===199 && state.pattern==="outer" && state.chart && state.roads')
+    assert page.evaluate('state.id==="N11" && state.level===199 && state.pattern==="east" && state.chart && state.roads')
     borders = page.evaluate('Object.fromEntries(borders)')
     page.goto((folder / "regions.html").as_uri())
     assert borders == page.evaluate('Object.fromEntries([...shapes].map(([key,v])=>[key,v.d]))')
