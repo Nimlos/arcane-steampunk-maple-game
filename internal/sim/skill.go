@@ -67,13 +67,15 @@ func NewSkillBodies(t tuning.Skills) SkillBodies {
 // SkillBody returns the tuned body of the skill s. NoSkill gives the basic
 // attack with no MP cost.
 func (w *World) SkillBody(s Skill) SkillBody {
+	b := SkillBody{AttackBody: w.Attack}
 	switch s {
 	case HeavyStrike:
-		return w.Skills.HeavyStrike
+		b = w.Skills.HeavyStrike
 	case Sweep:
-		return w.Skills.Sweep
+		b = w.Skills.Sweep
 	}
-	return SkillBody{AttackBody: w.Attack}
+	b.Damage = w.Hit(b.Damage)
+	return b
 }
 
 // Move returns the swing of the skill s: the basic attack for NoSkill.

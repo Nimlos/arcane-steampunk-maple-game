@@ -37,6 +37,8 @@ type Stack struct {
 	Rarity string
 	// Require is the requirement line, such as "Level 3", or "".
 	Require string
+	// Loan marks a playtest item whose level requirement is waived.
+	Loan bool
 	// Note is a line of description.
 	Note string
 	// Unit is the sale value of one item. It is shown only for sale-only
@@ -100,6 +102,23 @@ func Sample() *Bag {
 	return b
 }
 
+// LiveRingName is the one item the expedition's bag starts with.
+const LiveRingName = "Gauge Ring"
+
+// Live returns the expedition's bag: the playtest Gauge Ring on loan, with
+// its +2 Attack and +1 Defence and the sample's level requirement waived, and
+// nothing else. The categories have the sample's capacities.
+func Live() *Bag {
+	b := &Bag{Capacity: [CategoryCount]int{20, 20, 40, 10, 20}}
+	b.stacks[Gear] = []Stack{{Name: LiveRingName, Qty: 1, Rarity: "Uncommon", Wearable: true, Slot: character.Ring1,
+		Attack: 2, Defence: 1, Loan: true, Note: "Playtest loan: the level requirement is waived."}}
+	return b
+}
+
+// SetQuestItems replaces the Quest Items stacks, such as a letter the
+// expedition unlocked.
+func (b *Bag) SetQuestItems(s []Stack) { b.stacks[QuestItems] = s }
+
 // Stacks returns the category's stacks in display order. The slice is the
 // bag's own: do not change it.
 func (b *Bag) Stacks(c Category) []Stack { return b.stacks[c] }
@@ -108,6 +127,10 @@ func (b *Bag) Stacks(c Category) []Stack { return b.stacks[c] }
 func (b *Bag) Remove(c Category, i int) {
 	b.stacks[c] = append(b.stacks[c][:i], b.stacks[c][i+1:]...)
 }
+
+// Add puts stack s in its category's list unsorted. It is for tests and
+// fixtures.
+func (b *Bag) Add(c Category, s Stack) { b.stacks[c] = append(b.stacks[c], s) }
 
 // Used is how many slots the category fills.
 func (b *Bag) Used(c Category) int { return len(b.stacks[c]) }
@@ -226,6 +249,9 @@ func (b *Bag) Detail(c Category, i int, sh *character.Sheet, cmp int) []string {
 	out = append(out, s.Rarity)
 	if s.Require != "" {
 		out = append(out, "Requires "+s.Require)
+	}
+	if s.Loan {
+		out = append(out, "Playtest loan: no level needed")
 	}
 	if s.Qty > 1 {
 		out = append(out, fmt.Sprintf("Stack %d", s.Qty))

@@ -132,10 +132,38 @@ func TestParseScenarioAcceptsTheMostSnapshots(t *testing.T) {
 
 func TestGuestEnvIsOnlyTheGivenListAndTheEndpoint(t *testing.T) {
 	t.Setenv("HOST_ONLY_SECRET", "x")
-	got := guestEnv([]string{"HOME=/judge/home", "TMPDIR=/judge/tmp"}, "unix:///s")
+	got := guestEnv([]string{"HOME=/judge/home", "TMPDIR=/judge/tmp"}, "unix:///s", "")
 	want := []string{"HOME=/judge/home", "TMPDIR=/judge/tmp", "EBITENGINE_VM_ENDPOINT=unix:///s"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("guestEnv = %q, want %q", got, want)
+	}
+}
+
+func TestScenarioRoute(t *testing.T) {
+	env := []string{"ARCANE_EXPEDITION=pump", "LC_ALL=C"}
+	for _, route := range []string{"caelbridge", "pump", ""} {
+		data := specExample
+		if route != "" {
+			data = strings.Replace(data, "{", fmt.Sprintf(`{"route":%q,`, route), 1)
+		}
+		sc, err := ParseScenario([]byte(data))
+		if err != nil || sc.Route != route {
+			t.Fatalf("route %q: parsed %q, err %v", route, sc.Route, err)
+		}
+		got := strings.Join(guestEnv(env, "unix:///s", sc.Route), " ")
+		want := "ARCANE_EXPEDITION=pump LC_ALL=C"
+		if route != "" {
+			want = "LC_ALL=C ARCANE_EXPEDITION=" + route
+		}
+		if got != want+" EBITENGINE_VM_ENDPOINT=unix:///s" {
+			t.Errorf("route %q: unexpected environment %q", route, got)
+		}
+	}
+	for _, bad := range []string{`null`, `""`, `"unknown"`, `"pump=1"`, `true`, `[]`} {
+		data := strings.Replace(specExample, "{", `{"route":`+bad+",", 1)
+		if _, err := ParseScenario([]byte(data)); err == nil || !strings.Contains(err.Error(), "route") {
+			t.Errorf("route %s: got %v", bad, err)
+		}
 	}
 }
 

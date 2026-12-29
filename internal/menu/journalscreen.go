@@ -17,7 +17,11 @@ func (m *Menu) UseJournalScreen() { m.Illustrated = true }
 // lists in sync as the expedition accepts, advances and reports quests.
 func (m *Menu) UseLiveJournal(j *quest.Journal) {
 	m.UseJournalScreen()
-	m.Quests, m.liveJournal = j, true
+	if m.Quests != j || !m.liveJournal {
+		// A new run, including a restart, starts with the starting kit.
+		m.Quests, m.liveJournal = j, true
+		m.resetKit()
+	}
 	m.hudRequest, m.direct = false, false
 	if m.journalScreen() {
 		m.Modal = nil

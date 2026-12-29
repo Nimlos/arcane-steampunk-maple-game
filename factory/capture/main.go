@@ -20,7 +20,7 @@
 //	host -scenario <file.json> -out <dir> -sock <path> [-env KEY=VALUE]... -- <guest argv...>
 //
 // The guest argv runs a binary built with -tags ebitenginevmguest. Its environment is exactly the -env
-// variables plus EBITENGINE_VM_ENDPOINT, never the host's own, so the guest's RunGame connects to this
+// variables with any scenario route override plus EBITENGINE_VM_ENDPOINT, never the host's own, so the guest's RunGame connects to this
 // host instead of opening a window.
 //
 // Exit codes: 0 when every snapshot was written as <dir>/<name>.png, with a line "snapshot <name>" on
@@ -241,9 +241,19 @@ func (e *envList) Set(v string) error {
 	return nil
 }
 
-// guestEnv is the guest's environment: exactly env, then the endpoint the guest connects to.
-func guestEnv(env []string, endpoint string) []string {
-	return append(append([]string{}, env...), "EBITENGINE_VM_ENDPOINT="+endpoint)
+// Keep direct host callers' -env choices unless the scenario selects a route.
+// A validated override replaces only ARCANE_EXPEDITION for this guest.
+func guestEnv(env []string, endpoint, route string) []string {
+	out := make([]string, 0, len(env)+2)
+	for _, item := range env {
+		if route == "" || !strings.HasPrefix(item, "ARCANE_EXPEDITION=") {
+			out = append(out, item)
+		}
+	}
+	if route != "" {
+		out = append(out, "ARCANE_EXPEDITION="+route)
+	}
+	return append(out, "EBITENGINE_VM_ENDPOINT="+endpoint)
 }
 
 const usage = "usage: host -scenario <file.json> -out <dir> -sock <path> [-env KEY=VALUE]... -- <guest argv...>"
@@ -300,7 +310,7 @@ func xmain(args []string) error {
 	}
 
 	cmd := exec.Command(guestArgv[0], guestArgv[1:]...)
-	cmd.Env = guestEnv(env, endpoint)
+	cmd.Env = guestEnv(env, endpoint, sc.Route)
 	// Stdout carries the host's "snapshot <name>" lines, so the guest's output goes to stderr.
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr

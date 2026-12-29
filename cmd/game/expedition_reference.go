@@ -15,6 +15,16 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
+// expeditionKit is what the live Inventory shows from the run: the contract
+// counts, and the pickers' letter once the Sluice report is filed.
+func expeditionKit(s *expedition.Session) menu.Kit {
+	k := menu.Kit{Active: len(s.Quests.Flat(quest.Active)), Filed: len(s.Quests.Flat(quest.Completed))}
+	if s.Quests.Status(expedition.SluiceContractID) == quest.Completed {
+		k.Letter = expedition.PickersNote
+	}
+	return k
+}
+
 type referenceEntry struct{ title, detail string }
 
 type referencePage struct {
@@ -26,18 +36,7 @@ type referencePage struct {
 // Derive the pages from the current run. In particular, seeing an area
 // doesn't imply speaking to someone, filing a report or finding a vein.
 func expeditionReference(s *expedition.Session, m *menu.Menu, pad bool) referencePage {
-	tab := m.Tab
-	switch tab {
-	case 1:
-		letter := referenceEntry{"Letters", "No letters in your satchel."}
-		if s.Quests.Status(expedition.SluiceContractID) == quest.Completed {
-			letter = referenceEntry{"From the orchard pickers", "“" + expedition.PickersNote + "”"}
-		}
-		return referencePage{"Travelling kit", "Walk", 2, [3]referenceEntry{
-			{"Equipped", "Blue cape and travelling boots.\nYou fight with your bare hands."},
-			{"Commission journal", fmt.Sprintf("Active contracts   %d     ·     Reports filed   %d", len(s.Quests.Flat(quest.Active)), len(s.Quests.Flat(quest.Completed)))},
-			letter,
-		}}
+	switch m.Tab {
 	case 5:
 		return fieldReference(s)
 	case 6:

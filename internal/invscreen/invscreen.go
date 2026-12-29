@@ -86,6 +86,14 @@ type View struct {
 	Tabs    []string
 	Prompts Prompts
 	Dialog  *Dialog
+	// Live is the expedition's kit, or nil on the studies.
+	Live *Kit
+}
+
+// Kit is what the expedition's Inventory shows besides the bag: the
+// Commission journal's counts and the sheet's worn items.
+type Kit struct {
+	Active, Filed int
 }
 
 // goodsCell is the approved goods drawing that depicts an item. Items that are
@@ -299,7 +307,41 @@ func (p *painter) grid(v View) {
 			p.symbol(favouriteCell, x+6, y+5)
 		}
 	}
-	p.text(fmt.Sprintf("%d / %d slots", v.Bag.Used(v.Category), capacity), 25, 288, 200, 13, gold, charscreen.Left)
+	p.text(fmt.Sprintf("%d / %d slots", v.Bag.Used(v.Category), capacity), 25, 288, 120, 13, gold, charscreen.Left)
+	if k := v.Live; k != nil {
+		p.text(fmt.Sprintf("Contracts %d  ·  Reports %d", k.Active, k.Filed), 322, 288, 170, 12, cream, charscreen.Right)
+		p.text("Rings  "+wornRings(v.Sheet), 25, 302, 300, 11, dim, charscreen.Left)
+	}
+}
+
+// kitWorn lists the worn items outside the ring slots.
+func kitWorn(sh *character.Sheet) string {
+	out := ""
+	for _, sl := range []character.Slot{character.Cape, character.Boots} {
+		if n := sh.Worn[sl].Name; n != "" {
+			if out != "" {
+				out += ", "
+			}
+			out += n
+		}
+	}
+	return out
+}
+
+// wornRings names what each ring slot holds.
+func wornRings(sh *character.Sheet) string {
+	out := ""
+	for i, sl := range []character.Slot{character.Ring1, character.Ring2} {
+		name := sh.Worn[sl].Name
+		if name == "" {
+			name = "empty"
+		}
+		if i > 0 {
+			out += "  ·  "
+		}
+		out += fmt.Sprintf("%d %s", i+1, name)
+	}
+	return out
 }
 
 // wrap breaks s into lines of at most width, at the largest of sizes that
@@ -324,8 +366,17 @@ func (p *painter) rule(y int) {
 func (p *painter) detail(v View) {
 	stacks := v.Bag.Stacks(v.Category)
 	if v.Selected < 0 || v.Selected >= len(stacks) {
+		if v.Live != nil && v.Category == inventory.QuestItems {
+			p.text("No letters in your satchel.", 490, 160, 250, 16, cream, charscreen.Centre)
+			p.text(v.Category.String(), 490, 184, 250, 12, dim, charscreen.Centre)
+			return
+		}
 		p.text("Nothing carried", 490, 160, 250, 16, cream, charscreen.Centre)
 		p.text(v.Category.String(), 490, 184, 250, 12, dim, charscreen.Centre)
+		if v.Live != nil && v.Category == inventory.Gear {
+			p.text("Worn: "+kitWorn(v.Sheet), 490, 214, 250, 12, cream, charscreen.Centre)
+			p.text("Bare hands", 490, 232, 250, 12, dim, charscreen.Centre)
+		}
 		return
 	}
 	s := stacks[v.Selected]
@@ -388,7 +439,11 @@ func (p *painter) gear(v View, s inventory.Stack) {
 	targets := inventory.Compare(s)
 	slot := targets[v.Ring%len(targets)]
 	worn, _ := v.Sheet.Occupant(slot)
-	p.text(s.Require, 365, 139, 250, 12, dim, charscreen.Left)
+	req := s.Require
+	if s.Loan {
+		req = "Playtest loan  ·  no level needed"
+	}
+	p.text(req, 365, 139, 250, 12, dim, charscreen.Left)
 	p.text(slot.String(), 365, 165, 70, 12, gold, charscreen.Left)
 	name := worn.Name
 	if name == "" {
@@ -458,6 +513,8 @@ func (p *painter) footer(v View) {
 	a := "Favourite"
 	if s := v.Bag.Stacks(v.Category); v.Selected < len(s) && s[v.Selected].Favourite {
 		a = "Unmark"
+	} else if v.Selected >= len(s) && v.Live != nil {
+		a = "Rings"
 	}
 	g := v.Prompts
 	for i, f := range [][2]string{{g.A, a}, {g.X, "Sort"}, {g.ZL + "  " + g.ZR, "Category"}, {g.B, "Character"}} {

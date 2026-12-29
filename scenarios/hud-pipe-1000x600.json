@@ -1,6 +1,6 @@
 {
   "card": 76,
-  "criterion": "Replay fixed inputs and save frames outside the repo for approach, jump apex, miss, hit and defeat. Check 640×360, 1280×720 and letterboxing at 1000×600. On a gamepad at handheld size, identify the landing during the jump and read both health bars while deciding whether to retreat. Card 120, snapshots char-shield, char-dual-wield, char-two-handed-linked, char-ring-2, char-ring-1, char-attr-preview, char-attr-cancelled and char-attr-applied at 1000x600: Inspect both hands with shield, dual wield and a linked two-handed sample. Select either ring independently. Apply and cancel a point allocation and inspect effects. | #257: Verify all 26 inputs. Show the Caelbridge terrace, figure, slot frames and icons, resource vessels, stat summary and focus treatment. Check all 12 slots and both ring selections. Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Apply 12 to 13, preview 14, visit Effects, cancel back to 13 and check the remaining point pool. Capture the dirty exit, failed commit and effect expiry.",
+  "criterion": "Replay fixed inputs and save frames outside the repo for approach, jump apex, miss, hit and defeat. Check 640×360, 1280×720 and letterboxing at 1000×600. On a gamepad at handheld size, identify the landing during the jump and read both health bars while deciding whether to retreat. Card 120, snapshots char-shield, char-dual-wield, char-two-handed-linked, char-ring-2, char-ring-1, char-attr-preview, char-attr-cancelled and char-attr-applied at 1000x600: Inspect both hands with shield, dual wield and a linked two-handed sample. Select either ring independently. Apply and cancel a point allocation and inspect effects. | #257: Verify all 26 inputs. Show the Caelbridge terrace, figure, slot frames and icons, resource vessels, stat summary and focus treatment. Check all 12 slots and both ring selections. Switch shield, dual and linked staff poses using the hand picker. Verify the linked bonus counts once and B restores focus. Exercise pointer deselection without unequipping. Apply 12 to 13, preview 14, visit Effects, cancel back to 13 and check the remaining point pool. Capture the dirty exit, failed commit and effect expiry. Card 322: the char-* snapshots are taken in the arena practice room (key 3), where the Character screen keeps its sample values; the pumping station's live screen starts at level 0 with no points.",
   "screen": [
     1000,
     600
@@ -181,6 +181,18 @@
         "x": 0,
         "y": 0
       }
+    },
+    {
+      "advance": 2
+    },
+    {
+      "press": "key:Digit3"
+    },
+    {
+      "advance": 1
+    },
+    {
+      "release": "key:Digit3"
     },
     {
       "advance": 2

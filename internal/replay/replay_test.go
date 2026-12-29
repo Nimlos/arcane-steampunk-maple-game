@@ -100,7 +100,7 @@ func TestEveryScenarioParses(t *testing.T) {
 		t.Fatalf("no scenarios: %v", err)
 	}
 	// Keep in sync with MAX_SCENARIOS in factory/lib/factorykit/scenario_check.py.
-	const maxScenarios = 18
+	const maxScenarios = 21
 	if len(names) > maxScenarios {
 		t.Errorf("%d scenarios; capture runs at most %d", len(names), maxScenarios)
 	}

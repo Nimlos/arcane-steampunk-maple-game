@@ -70,7 +70,7 @@ func profileSkill(w *sim.World, pad bool) (string, string) {
 
 func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 	m, s := g.gate.Menu, g.route
-	if s == nil || !m.CharacterActive() || !m.LiveJournal() {
+	if s == nil || !m.CharacterActive() || !m.LiveJournal() || m.CharacterDeep() {
 		return false
 	}
 	_, device := m.Atlas()
@@ -95,6 +95,9 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 	hp, maxHP := w.HP()
 	b.profileMeter(264, "HP", hp, maxHP, 0xff8167)
 	b.profileMeter(289, "XP", w.Progress.XP, w.Progression.Level1XP, mint)
+	if n := w.Progress.AttributePoints; n > 0 {
+		b.label(115, 306, 13, mint, fmt.Sprintf("%d attribute %s to spend", n, map[bool]string{true: "point", false: "points"}[n == 1]))
+	}
 
 	skill, guide := profileSkill(w, pad)
 	b.label(331, 59, 17, gold, skill)
@@ -161,10 +164,11 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 	if pad {
 		toggle = "Back"
 	}
-	b.label(85, 340, 14, ivory, keys[settings.A]+"   Journal")
-	b.label(239, 340, 14, ivory, keys[settings.X]+"   Map")
-	b.label(391, 340, 14, ivory, keys[settings.L]+" / "+keys[settings.R]+"   Tabs")
-	b.label(543, 340, 14, ivory, toggle+"   Close")
+	b.label(64, 340, 14, ivory, keys[settings.A]+"   Journal")
+	b.label(192, 340, 14, ivory, keys[settings.X]+"   Map")
+	b.label(320, 340, 14, ivory, keys[settings.Y]+"   Attributes")
+	b.label(448, 340, 14, ivory, keys[settings.L]+" / "+keys[settings.R]+"   Tabs")
+	b.label(576, 340, 14, ivory, toggle+"   Close")
 	return true
 }
 

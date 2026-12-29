@@ -64,6 +64,22 @@ var StatNames = [5]string{"Strength", "Dexterity", "Intelligence", "Vitality", "
 // StartPoints is the sample's unspent points.
 const StartPoints = 3
 
+// Readout is the live character's numbers for the screen: the same values
+// combat uses. Level, HP, MP, the basic hit and the gear's defence change.
+type Readout struct {
+	Level, HP, MaxHP, MP, MaxMP int
+	Hit, Guard                  int
+}
+
+// StatHints say what one point of each attribute does, in row order.
+var StatHints = [5]string{
+	"+1 damage on every attack",
+	"Recorded only: no effect yet",
+	"Recorded only: no effect yet",
+	"+5 maximum HP; current HP stays",
+	"Recorded only: no effect yet",
+}
+
 // Effect is one sample active effect. Seconds is -1 when permanent.
 type Effect struct {
 	Name, Source, Stat string
@@ -166,6 +182,12 @@ type State struct {
 	// and move items to and from the bag.
 	Sheet *character.Sheet
 	Bag   *inventory.Bag
+	// Read, when set, makes the screen show the live character: it returns
+	// the numbers for an attribute allocation, and Commit spends a draft in
+	// the world, reporting whether it was accepted. Apply fails, and keeps the
+	// draft, when Commit refuses.
+	Read   func(alloc [5]int) Readout
+	Commit func(delta [5]int) bool
 	// pressed is the adjust button shown down (2*row+add), for pressTicks.
 	pressed, pressTicks int
 }
@@ -186,6 +208,43 @@ func (s *State) load(list int) {
 		s.Entries = append(s.Entries, sampleEffects[1])
 	}
 	s.Focused, s.ScrollAt = 0, 0
+}
+
+// SetLive shows the live character: its applied attributes and points to
+// spend, with no sample effects. It drops any draft. A nil read goes back to
+// the sample screen, whose own values the caller keeps through Study.
+func (s *State) SetLive(base [5]int, pool int) {
+	s.Base, s.Pool, s.Delta = base, pool, [5]int{}
+	s.Dialog, s.Failed = NoDialog, false
+	s.load(ListEmpty)
+}
+
+// Study is the sample screen's attributes, points and effects list.
+type Study struct {
+	Base, Delta [5]int
+	Pool, List  int
+}
+
+// Study returns the sample values to bring back after a live view.
+func (s *State) Study() Study { return Study{s.Base, s.Delta, s.Pool, s.list} }
+
+// RestoreStudy brings the sample values back.
+func (s *State) RestoreStudy(v Study) {
+	s.Base, s.Delta, s.Pool = v.Base, v.Delta, v.Pool
+	s.Dialog, s.Failed = NoDialog, false
+	s.load(v.List)
+}
+
+// Readout is the numbers to show for the draft, and whether the screen is live.
+func (s *State) Readout() (Readout, bool) {
+	if s.Read == nil {
+		return Readout{}, false
+	}
+	var a [5]int
+	for i := range a {
+		a[i] = s.Base[i] + s.Delta[i]
+	}
+	return s.Read(a), true
 }
 
 // Reopen closes every overlay when the menu opens again. The slot, row,
@@ -393,6 +452,10 @@ func (s *State) Options() []string {
 func (s *State) apply() bool {
 	if s.failNext {
 		s.failNext, s.Failed = false, true
+		return false
+	}
+	if s.Commit != nil && !s.Commit(s.Delta) {
+		s.Failed = true
 		return false
 	}
 	s.Pool = s.Left()

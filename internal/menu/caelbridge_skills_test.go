@@ -39,8 +39,8 @@ func TestCaelbridgeSkillsBetweenInventoryAndJournal(t *testing.T) {
 	})
 	tap(m, Buttons{Toggle: true})
 	tap(m, Buttons{NextTab: true})
-	if !m.ReferenceActive() || m.Tab != 1 {
-		t.Fatal("expected the travelling kit")
+	if !m.InventoryActive() || m.Tab != 1 {
+		t.Fatal("expected the live Inventory")
 	}
 	tap(m, Buttons{NextTab: true})
 	if m.ReferenceActive() || !m.SkillsActive() || !m.Live() {

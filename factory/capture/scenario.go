@@ -24,6 +24,7 @@ const maxSnapshots = 24
 
 // Scenario is one scripted run of the guest, read from a scenarios/*.json file.
 type Scenario struct {
+	Route     string // Empty keeps the caller’s route (pump in the factory).
 	Card      int
 	Criterion string
 	Screen    [2]int
@@ -48,10 +49,11 @@ type Stick struct {
 
 // rawScenario and rawStep are the JSON shapes. Pointers tell a missing field from a zero one.
 type rawScenario struct {
-	Card      int       `json:"card"`
-	Criterion string    `json:"criterion"`
-	Screen    []int     `json:"screen"`
-	Steps     []rawStep `json:"steps"`
+	Route     json.RawMessage `json:"route"`
+	Card      int             `json:"card"`
+	Criterion string          `json:"criterion"`
+	Screen    []int           `json:"screen"`
+	Steps     []rawStep       `json:"steps"`
 }
 
 type rawStep struct {
@@ -86,6 +88,13 @@ func ParseScenario(data []byte) (Scenario, error) {
 		Criterion: raw.Criterion,
 		Screen:    [2]int{raw.Screen[0], raw.Screen[1]},
 		Steps:     make([]Step, 0, len(raw.Steps)),
+	}
+
+	// Explicit null, empty strings and arbitrary environment values are invalid.
+	if raw.Route != nil {
+		if err := json.Unmarshal(raw.Route, &s.Route); err != nil || (s.Route != "pump" && s.Route != "caelbridge") {
+			return Scenario{}, errors.New("route must be pump or caelbridge")
+		}
 	}
 
 	ticks := 0

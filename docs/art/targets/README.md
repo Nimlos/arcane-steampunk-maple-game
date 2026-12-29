@@ -274,13 +274,15 @@ poses to check contact. Verify directional lighting and animation in production.
 
 ## Planning a hunting ground
 
-For production, aim to develop the hunting ground and its monsters together
-before commissioning pixel art. Quick experiments can still start from a brief.
+The landscape can be designed and [broken down into assets](../plans/README.md#choose-asset-boundaries)
+before the creature roster is settled. Quick experiments can start from a brief.
 
 1. Sketch the ground from the gameplay camera with the traveller for scale.
-   Show the routes, landing areas, local light and one landmark. Include rough
-   monster silhouettes where players will encounter them.
-2. Make a side-view sheet for each new monster. Show what ties it to the
+   Show the routes, landing areas, local light and one landmark. Leave space
+   for encounters. Use rough silhouettes when they help judge clearance or
+   when a particular creature shapes the habitat.
+2. Review creature choices separately. Check existing sheets for a fit.
+   Make a side-view sheet for each new monster. Show what ties it to the
    habitat, its size beside the traveller and how it moves and reacts to a hit.
    Pick two or three features that should survive at native resolution.
 3. Review the sheets together with the owner. Register each approved PNG and

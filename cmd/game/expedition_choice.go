@@ -67,7 +67,7 @@ func fieldSkill(w *sim.World, skill sim.Skill) fieldOption {
 }
 
 func basicComparison(w *sim.World) string {
-	return fmt.Sprintf("Basic attack     ·     %d damage     ·     %d px reach     ·     Free", w.Attack.Damage, hud.Pixels(w.Attack.Reach))
+	return fmt.Sprintf("Basic attack     ·     %d damage     ·     %d px reach     ·     Free", w.SkillBody(sim.NoSkill).Damage, hud.Pixels(w.Attack.Reach))
 }
 
 func (b blockout) fieldChoice(w *sim.World, p *hud.ChoicePanel, sheet *ebiten.Image) {

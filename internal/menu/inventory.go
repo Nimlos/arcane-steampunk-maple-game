@@ -140,6 +140,9 @@ func (m *Menu) openInventory() bool {
 		o = OptionUnfavourite
 	}
 	opts := append([]string{o}, m.equipOptions()...)
+	if m.Category() == int(inventory.Gear) {
+		opts = append(opts, m.ringOptions()...)
+	}
 	opts = append(opts, OptionClose)
 	m.Modal = &Modal{Title: m.Selected().Name, Options: opts, Return: m.FocusNow()}
 	return true

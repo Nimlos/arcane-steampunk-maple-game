@@ -133,13 +133,24 @@ type Menu struct {
 	// for Ring 1 and 1 for Ring 2.
 	Bag     *inventory.Bag
 	Compare int
+	// kit is the expedition's journal counts and letter.
+	kit Kit
 	// Skills is the Skills tab's jobs, ranks and bindings, and jobScroll
 	// the first visible job in the job history.
 	Skills    *skills.State
 	jobScroll int
 	// world, study, liveOn and liveKey bind the Skills tab to the expedition:
 	// see UseExpedition.
-	world      func() *sim.World
+	world func() *sim.World
+	// refGear is the gear total the mode starts with, charLive says the
+	// Character screen shows the world's attributes, charStudy holds the
+	// sample's meanwhile, and charDeep shows that screen on the expedition
+	// instead of its profile page.
+	refGear    sim.Gear
+	charLive   bool
+	charDeep   bool
+	charKey    charLiveKey
+	charStudy  charscreen.Study
 	study      *skills.State
 	liveOn     bool
 	liveKey    liveKey
@@ -394,6 +405,9 @@ func ScrollFor(selected, scroll, n, rows int) int {
 // openModal opens the selected entry's dialog, remembering the row it came
 // from.
 func (m *Menu) openModal() {
+	if m.openRings() {
+		return
+	}
 	it := m.Selected()
 	if it == nil {
 		return
@@ -453,6 +467,9 @@ func (m *Menu) stepModal(dir int, confirm, cancel bool) {
 			m.toggleFavourite()
 		default:
 			if isEquipOption(d.Options[d.Selected]) && !m.equipSelected(d.Options[d.Selected]) {
+				return
+			}
+			if isRemoveOption(d.Options[d.Selected]) && !m.removeSelected(d.Options[d.Selected]) {
 				return
 			}
 		}

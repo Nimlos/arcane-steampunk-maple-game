@@ -75,16 +75,27 @@ class EvidenceTest(unittest.TestCase):
             {"snapshot": f"frame-{n}"} for n in range(count)]}))
         return path
 
+    def test_scenario_routes(self):
+        path = self.scenario(1)
+        data = json.loads(path.read_text())
+        for route in ("pump", "caelbridge", "", "other", None, True, []):
+            path.write_text(json.dumps(dict(data, route=route)))
+            errors = list(scenario_check.check(self.root, None))
+            if route in ("pump", "caelbridge"):
+                self.assertEqual(errors, [])
+            else:
+                self.assertIn("route must be pump or caelbridge", errors[0])
+
     def test_snapshot_and_file_limits(self):
         self.scenario(25)
         self.assertIn("found 25", next(scenario_check.check(self.root, None)))
         path = self.scenario(24)
         self.assertEqual(list(scenario_check.check(self.root, None)), [])
-        for i in range(17):
+        for i in range(20):
             path.with_name(f"other-{i}.json").write_text(path.read_text())
         self.assertEqual(list(scenario_check.check(self.root, None)), [])
         path.with_name("overflow.json").write_text(path.read_text())
-        self.assertIn("19 scenarios", next(scenario_check.check(self.root, None)))
+        self.assertIn("22 scenarios", next(scenario_check.check(self.root, None)))
 
     def test_unchanged_criterion_warning_only_when_new_snapshots_are_added(self):
         old = self.scenario(1).read_text()
