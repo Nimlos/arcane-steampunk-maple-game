@@ -59,6 +59,13 @@ Use the original 1536 × 1024 coordinates for anchors and points.
 Only `labelOffset` uses pixels on the 468 × 268 game sheet. Directional
 selection follows these adjusted labels.
 
+The `edges` list follows the field guide’s 1536 × 1024 control points.
+Give a coastline one region ID and a shared boundary two. For each
+region the ends must join into one closed outline. The World map traces
+the selected region, including regions without settlements. Only site
+inspection highlights an individual place. These outlines are visual
+guidance and grant no travel access.
+
 - Use the [eight-city study](../docs/production/world-map/city-sites.js)
   and [16 towns](../docs/production/world-map/town-sites.js) for spacing.
   Preserve unique site IDs. Apart from Caelbridge, positions, role labels

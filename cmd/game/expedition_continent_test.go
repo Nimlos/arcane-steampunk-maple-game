@@ -55,6 +55,33 @@ func TestWorldSheetFit(t *testing.T) {
 	}
 }
 
+func TestWorldSelection(t *testing.T) {
+	c, err := continent.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, r := range c.Regions {
+		a := menu.AtlasState{World: c, Region: i}
+		if inspectedSite(a) != nil {
+			t.Errorf("%s selected a settlement on World", r.ID)
+		}
+		a.Inspect = true
+		if len(r.Sites) == 0 && inspectedSite(a) != nil {
+			t.Errorf("%s selected a nonexistent settlement", r.ID)
+		}
+		for j := range r.Sites {
+			a.Site = j
+			if inspectedSite(a) != &r.Sites[j] {
+				t.Errorf("%s did not focus %s", r.ID, r.Sites[j].ID)
+			}
+		}
+		a.Inspect = false
+		if inspectedSite(a) != nil {
+			t.Errorf("%s kept a settlement selected after backing out", r.ID)
+		}
+	}
+}
+
 func TestWorldInlet(t *testing.T) {
 	c, err := continent.Load()
 	if err != nil {
