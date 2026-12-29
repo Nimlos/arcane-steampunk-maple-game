@@ -1,0 +1,52 @@
+{
+  "id": "veilwing",
+  "name": "Veilwing",
+  "distribution": "Regional",
+  "habitats": ["Waterfall forest", "Spray cliffs"],
+  "notes": {
+    "Ecology": "This raptor sweeps the sunlit ledge for insects blown out of the spray. The twin tail plumes steer it through gusts. Dense nursery branches leave too little room to bank.",
+    "Sound identity": "A low push of air followed by the whisper of separated feathers. Long glides fall quiet. Save the piercing call for a deliberate dive.",
+    "Library match": "The Lantern Moth has a delicate hover and recoil. This crossing needs a heavy flier with a long, low glide, a readable turn and enough downwash to scatter stones."
+  },
+  "forms": [
+    {
+      "id": "veilwing",
+      "name": "Veilwing",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": ["Retaliatory"],
+      "roles": ["Melee"],
+      "movement": ["Flying"],
+      "source": "docs/art/studies/veilwing/veilwing.lua",
+      "anchor": [64, 68],
+      "lift": 40,
+      "contact": [28, 18],
+      "concept": "docs/production/veilwing/portrait-v1.png",
+      "sounds": {
+        "idle": "docs/production/veilwing/audio/wing-2.wav",
+        "patrol": "docs/production/veilwing/audio/wing-1.wav",
+        "pursuit": "docs/production/veilwing/audio/wing-3.wav",
+        "hurt": "docs/production/veilwing/audio/hurt-1.wav",
+        "defeat": "docs/production/veilwing/audio/defeat-1.wav",
+        "dive": "docs/production/veilwing/audio/dive-1.wav"
+      },
+      "stats": {
+        "Study patrol": "2 wing cycles per pass",
+        "Study pursuit": "0.4 s per beat",
+        "Study turn": "0.5 s"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Look for turquoise wing tips, an ivory mask and twin orange streamers. Loose scree and a moving shadow warn of a low pass. Wait under either lip until the bird climbs.",
+        "Behaviour": "The breast can clip the Traveller. Wings and tail are safe. Touch and missed swings leave the flight path alone. A surviving hit starts pursuit. On defeat the wings fold and the bird drops.",
+        "Talon Dive · draft": "After provocation a raised crest and open beak warn of a dive. Break away or duck under rock. The bird tucks at 500 ms, rakes once at 700–900 ms and brakes for 300 ms.",
+        "Audio": "Vary three downbeats. Skip distant beats before masking the cliff’s stone scatter. On a hit, play a short chirrup or replace it with a failing call on defeat. Cut the dive warning if interrupted. The talons slice air even on a miss. Keep the jacket sound for confirmed damage.",
+        "Motion": "The studio holds the breast at the bottom of the glide. The crossing supplies flight and descent. A turn starts in the named direction and ends reversed.",
+        "Appearances": "Proposed for the N08 cliff crossing. The mist route stays independent. No live placement.",
+        "Production": "Portrait, motion, contact, sound, rank and habitat are drafts for batch review. Level, HP, damage, defence, XP and drops remain open."
+      }
+    }
+  ]
+}

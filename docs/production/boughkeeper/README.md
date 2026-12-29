@@ -25,7 +25,8 @@ The [forest and limb](../../art/studies/boughkeeper-crossing/mist.lua)
 are temporary layers for checking scale at N08 D1.
 
 The [strip](../../art/studies/boughkeeper/boughkeeper-motion.png) holds
-72 poses facing right, then 72 facing left. Each cell is 104 × 88.
+72 poses facing right, then 72 facing left. The draft strike adds
+20 more facing right and 20 facing left. Each cell is 104 × 88.
 On the 60 Hz clock, play these tags with suffixes `_right` or `_left`.
 
 | Clip | Poses | Ticks per pose | Playback |
@@ -36,6 +37,7 @@ On the 60 Hz clock, play these tags with suffixes `_right` or `_left`.
 | Pursuit | 16 | 3 | Same distance per pose at twice the speed |
 | Hurt | 7 | 3 | Recoil against the fixed hooks and recover |
 | Defeat | 10 | 6 | Hold the unlit final pose until removal |
+| Pruning Strike | 20 | 6 × 6, 10 × 3, 4 × 6 | Hold both hooks in place |
 
 The two resting grips sit at (28, 14) and (76, 14). Each hand holds
 its world position for half a stride. The anchor at (52, 81) is the
@@ -48,13 +50,62 @@ returns the player to cover. The study has no combat or rewards.
 
 ### Sound plan
 
-Keep the movement audible above the falls without masking hits.
-The branch creaks once on loading. Alternate two light brass clicks on
-hook plants at patrol poses 1 and 9. Thin these out during pursuit.
-Leaves shake once on release. Keep pruning and turns quiet.
-On hurt, try a short shell tap with a glass slosh. On defeat, let a
-ratchet slow as the eye goes dark. These are proposals for listening
-tests after visual review. No audio files are bound.
+**Proposal.** A patient gardener should sound busy even when the path
+is clear. The leather strap takes the strain just before each brass
+click. Save the hollow gulp of liquid mana for a jolt. The Tough form
+gets a heavier catch. Its idle shears and turn stay quiet.
+
+| Moment | Trigger and sound | What the player can read |
+|---|---|---|
+| Branch loads | One low creak when the limb starts bending under the hooks. | Wait on the bank or turn back. |
+| Hook seats | On entering gait poses 1 and 9, alternate a short and a muted brass catch. Skip a planted start after idle. | Follow the patrol through mist. Clicking alone says nothing about clearance. |
+| Basket clears | Shake wet leaves once when the rising contact area clears the Traveller’s head. Suppress this cue if the path remains blocked. | Run under the rebounding branch from either side. |
+| Contact | Reuse the jacket shove only when the Traveller takes damage. | A brush hurts and the machine keeps moving. |
+| Surviving hit | Tap the casing on impact. Let the glass slosh trail the recoil. A missed swing gets only the existing sleeve sound. | Prepare for pursuit after a landed hit. |
+| Defeat | Replace the hurt sound with a slowing ratchet. Let the last tooth catch as the eye goes dark for good at pose 7, 600 ms into defeat. | The hanging machine has stopped. |
+
+**Pruning Strike remains a proposal.** Only after provocation, start a
+rising spring whine when the eye turns amber and the shears spread.
+Step out of reach. Cut the whine if interrupted. Snap the blades only
+on closure, including a miss. Play the jacket only on confirmed player
+damage. A soft latch as the head lifts marks the recovery opening.
+Keep that warning out of routine pruning. The draft opens with amber
+flashes at 0 and 400 ms. It lunges at 600 ms,
+snaps at 750 ms and latches at 1.1 s. The right blade reaches from
+(90, 68) to (100, 79) in the cell. Mirror that line on the left.
+Try one hit on closure. The review scripts the response. Actual reach,
+damage and interruption rules remain open.
+
+#### Placement and mix
+
+The [D1 crossing](../waterfall-forest/brief.md#audio) owns the wood,
+foliage and falls. Keep the forest music moving through the encounter.
+Thin the spray under the creak and leaf shake. Leave the cliff's
+stone scatter distinct. If a warning coincides with hook movement,
+drop the click first. Preserve the jacket's first 45 ms.
+
+The [draft effects](audio/) use mono 16-bit PCM WAV at 44.1 kHz. Try three
+hook takes under 120 ms each. Use one movement voice for the nearest
+machine. Hook plants are 800 ms apart on patrol and 400 ms in pursuit.
+Try one audible plant per pursuit cycle in a crowd. Suppress stale
+events on pause, restart or a held pose.
+
+#### Event and listening checks
+
+- The [field observer](../../../cmd/game/field_events.go) already reads
+  `HitBy`, `Swing.Hits` and `KilledAll`. Monster movement and reactions
+  currently select Dewclaws. Boughkeeper needs its own routing and
+  hook events. The branch exists only in the study.
+- The [library](../monster-library/tools.md#edit-records) plays one
+  example at clip start. Check the second hook and clearance against
+  the moving branch separately. The gait, hit, defeat and strike clips
+  have draft sounds bound.
+- Each effect had its own sound designer session. Review
+  takes alone and in sync on the private desk as a batch. Test both
+  directions muted, then with falls, a second hunter and repeated hits.
+  Can a listener distinguish waiting, passing and taking damage after
+  ten crossings? For Pruning Strike, compare a miss and an
+  interrupted windup. Check again in the game mix before release.
 
 ### Reproduce the review
 
@@ -63,13 +114,17 @@ From the repository root with the art environment active, set
 when running in a worktree.
 
 ```sh
-python3 docs/production/boughkeeper/review.py > /tmp/boughkeeper-crossing.html
+python3 docs/production/monster-library/crossings/render.py
+python3 docs/production/monster-library/crossings/review.py > /tmp/crossings.html
 tools/art/review monsters --check
 ```
 
-Open the export at native size. Starting from Reset, run immediately
-to see contact. Wait for the branch to rise to cross safely. Try retreat
+Open the export at native size. The second tab holds the
+[Veilwing study](../veilwing/). Select **Play with sound** for the mix.
+For a reliable contact check, seek to 4.8 s on Boughkeeper and run.
+Wait for the branch to rise to cross safely. Try retreat
 and repeat from the opposite bank. Compare the hooks and contact box at
-half speed. In the Monster Library, inspect both facings and the power
+half speed. Compare **Pruning Strike** with each attack response.
+In the Monster Library, inspect both facings and the power
 down pose. Before integration, test the crossing and return on controller
 with first-time players, first muted and then with sound.

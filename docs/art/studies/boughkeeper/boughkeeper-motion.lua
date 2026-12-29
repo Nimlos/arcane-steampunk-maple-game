@@ -120,9 +120,23 @@ local function chassis(x,y)
  pivot(56,39)
 end
 
--- The pruning blades close around their pin. This is a tool idle,
--- never a strike or an extension of the contact box.
-local function surveyor(x,y,open,eye,droop,turn)
+-- Strike only. Two 15 px blades pivot around the same pin. The outside
+-- edges are bevelled, the cutting edges meet along the centre line.
+local function cuttingBlade(angle,side)
+ local theta=math.rad(angle)
+ local ux,uy=math.cos(theta),math.sin(theta)
+ local function point(length,width)
+  return {ox+78+round(length*ux-side*width*uy),
+          oy+50+round(length*uy+side*width*ux)}
+ end
+ local tip=point(15,0)
+ c:poly({point(0,0),point(1,4),point(7,3),point(12,2),tip},ink)
+ c:poly({point(1,0),point(2,3),point(8,2),point(12,1),tip},
+        side<0 and "iron_l" or "iron")
+ c:path({point(3,0),point(10,0),tip},side<0 and "sun" or "linen_l")
+end
+
+local function surveyor(x,y,open,eye,droop,turn,cut)
  origin(x-70,y-42)
  local f=turn or 0
  p("plum",55+f,35,62,31,74,31,81,39,80,48,74,53,64,53,57+f,48)
@@ -130,7 +144,17 @@ local function surveyor(x,y,open,eye,droop,turn)
  e("pants_d",69,44,9,7)
  e("copper",73-f,43,5,5)
  e(ink,73-f,43,4,4)
- if eye>0 then
+ if cut and cut.flash>0 then
+  e("copper",73,43,4,4)
+  e("amber",73,43,3,3)
+  e("gold",74,43,2,2)
+  r("sun",73,42,2,2)
+  if cut.flash==2 then
+   l("gold",72,43,82,43)
+   l("sun",70,43,79,43)
+   l("sun",74,40,74,46)
+  end
+ elseif eye>0 then
   e("rune",73-f,43,3,eye)
   e("rune_l",74-f,42,2,math.min(eye,2))
   r("sun",73-f,41,2,1)
@@ -152,7 +176,10 @@ local function surveyor(x,y,open,eye,droop,turn)
  r("mint",67,28,3,2)
  local h=50-open+droop
  local j=50+open+droop
- if f<3 then
+ if cut then
+  cuttingBlade(cut.angle+open,1)
+  cuttingBlade(cut.angle-open,-1)
+ elseif f<3 then
   p(ink,77,47,86-2*f,h,92-5*f,h-3,90-4*f,h+1,83-2*f,50,78,51)
   p("iron_l",78,47,86-2*f,h,91-5*f,h-2,89-4*f,h+1,82-2*f,49)
   p("iron",77,49,85-2*f,j,91-5*f,j-1,86-3*f,j+2,77,54)
@@ -259,7 +286,7 @@ local defeat={
  {0,4,0,0,0,0,6,1,-1,8},
 }
 
-local function draw(name,i,pose,left)
+local function draw(name,i,pose,left,cut)
  local dx,dy,lag,drop,flick,slope,dip,open,eye,droop=table.unpack(pose)
  local x,y=52+dx,47+dy
  local a,b,u,v=28,14,76,14
@@ -279,7 +306,7 @@ local function draw(name,i,pose,left)
  chassis(x,y)
  basket(x,y,lag,drop,flick)
  local lean=name=="pursuit" and 1 or 0
- surveyor(x+23-retreat+lean,y+1+dip+lean,open,eye,droop or 0,pivoting)
+ surveyor(x+23-retreat+lean,y+1+dip+lean,open,eye,droop or 0,pivoting,cut)
  c:outline(ink)
  if left then
   for row=0,87 do
@@ -309,5 +336,48 @@ for _,face in ipairs({"right","left"}) do
   end
   s:tag(tag.."_"..face,start,frame)
  end
+end
+
+-- Optional Pruning Strike draft. The two hooks remain planted throughout.
+-- The first seven fields follow the original pose format above. Then:
+-- half jaw spread (degrees), lens aperture, cutting axis (degrees), flash.
+-- Only the snap is an attack. Ordinary idle tool motions remain harmless.
+local pruning={
+ -- 0–600 ms: pull up and back. The amber signal repeats at full spread.
+ { 0, 0, 0, 0, 0, 0, 0,18,3,-4,2},
+ {-1,-1, 1, 1, 0, 1,-1,24,3,-4,1},
+ {-3,-3, 3, 1, 1, 2,-2,32,3, 0,1},
+ {-5,-4, 3, 1, 1, 1,-2,42,3, 6,1},
+ {-6,-5, 2, 0, 0, 0,-1,51,3,12,2},
+ {-6,-5, 0, 0,-1,-1, 0,55,3,16,1},
+ -- 600–750 ms: extend, let the basket and ballast trail behind.
+ {-4,-4,-2,-1,-1,-2, 1,53,3,18,1},
+ { 0,-1,-5,-2,-1,-3, 3,42,3,24,1},
+ { 3, 3,-5,-3, 1,-3, 6,25,3,38,1},
+ -- 750 ms: jaws shut. The weight catches up as the brake engages.
+ { 7, 5,-6,-2, 2,-2, 7, 0,2,46,2},
+ { 7, 5,-2,-1, 3, 0, 7, 0,2,46,1},
+ { 6, 4, 2, 1, 2, 2, 6, 0,1,44,0},
+ { 4, 3, 5, 1, 1, 3, 5, 0,2,40,0},
+ { 2, 1, 6, 2, 0, 3, 4, 0,3,33,0},
+ { 0,-1, 5, 2,-1, 2, 2, 0,3,25,0},
+ {-1,-2, 3, 1,-2, 1, 1, 0,3,15,0},
+ -- 1100 ms: soft latch. Release and settle in the original idle pose.
+ {-1,-2, 0, 0,-2,-1, 0, 0,3, 6,0},
+ { 0,-1,-2, 0,-1,-2, 0, 5,3, 1,0},
+ { 0, 0,-1,-1, 1,-1, 0,12,3,-2,0},
+ idle[1],
+}
+for _,face in ipairs({"right","left"}) do
+ local start=frame+1
+ for i,pose in ipairs(pruning) do
+  frame=frame+1
+  c=s:cel("Boughkeeper",frame)
+  local cut=i<#pruning and {angle=pose[10],flash=pose[11]} or nil
+  draw("pruning_strike",i,pose,face=="left",cut)
+  local ticks=(i<=6 or i>=17) and 6 or 3
+  s:duration(frame,ticks*1000//60)
+ end
+ s:tag("pruning_strike_"..face,start,frame)
 end
 return s

@@ -82,6 +82,20 @@ during the pause or back away? Once audio is available, repeat with sound.
 If the answer changes, check the sound cue before changing the patrol.
 The Ram's portrait is still a draft. Its level and dedicated sounds remain open.
 
+## 4. Plan sound with the Audio Director
+
+Bring in `$audio-director` at concept. Describe what a returning hunter
+recognises with eyes closed. Put the family sound in the species notes,
+differences in the form notes and local ambience in the area brief.
+For example, the [Boughkeeper](../boughkeeper/README.md#sound-plan)
+carries its brass clicks everywhere. The creaking branch belongs to D1.
+
+For each cue, name the visible action, the event that starts or cancels
+the sound and the player's response. Include deliberate silence and
+reuse. Check triggers with the Game Designer and Technical Director.
+Keep proposals in notes until the events and recordings exist.
+On a crowded return visit, which sounds should give way first?
+
 ## Capture the decision
 
 Use this short brief in conversation. Transfer agreed details into the
@@ -93,6 +107,7 @@ in the area brief.
 - **Identity** — Species, form, habitat, range and distinguishing features.
 - **Encounter** — Fixed level, rank, condition, behaviour, movement and role.
 - **Cues** — Gesture, sound or silence, triggering event and player response.
+- **Sound plan** — Species signature, form variation, local cues, mix priority and a repeated listening check.
 - **Test** — What should a player be able to predict before contact?
 - **Decision** — What is agreed, what remains open and which choice comes next?
 

@@ -5,6 +5,7 @@
   "habitats": ["Waterfall forest", "Nursery canopy"],
   "notes": {
     "Ecology": "A retired moss nursery machine still prunes the wet canopy. It hangs from springy limbs, collecting cuttings in its basket. The dry clearing lacks continuous overhead branches.",
+    "Sound identity": "A leather strap pulls tight, then a brass hook seats with a short click. The glass counterweight gives a hollow gulp when jolted. Routine pruning stays quiet.",
     "Library match": "The River Ram and Tough Dewclaw both patrol on foot. Neither can load a branch overhead. The Boughkeeper needs its own climbing gait and warning."
   },
   "forms": [
@@ -23,6 +24,13 @@
       "lift": 22,
       "contact": [38, 40],
       "concept": "docs/production/boughkeeper/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/audio/patrol.wav",
+        "pursuit": "docs/production/boughkeeper/audio/pursuit.wav",
+        "hurt": "docs/production/boughkeeper/audio/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/audio/defeat-1.wav",
+        "pruning_strike": "docs/production/boughkeeper/audio/strike-1.wav"
+      },
       "stats": {
         "Study patrol": "20 px/s",
         "Study pursuit": "40 px/s",
@@ -31,11 +39,14 @@
       "placements": [],
       "notes": {
         "Read at 1×": "Look for the two brass hooks, the violet glass counterweight and the low wicker basket. Wait while the branch bends. Slip under it as it springs back.",
-        "Behaviour": "The basket and central body hurt on contact. Brushing past or missing a strike leaves it on patrol. A surviving hit starts pursuit along the limb. The shears prune foliage and have no attack.",
+        "Behaviour": "The basket and central body hurt on contact. Brushing past or missing a strike leaves it on patrol. A surviving hit starts pursuit along the limb. During patrol the shears only prune foliage.",
         "Motion": "The hooks alternate every half stride. A turn starts facing the named direction and ends facing the other way. Defeat leaves the unpowered machine hanging. The studio shows the lowest patrol height.",
-        "Audio": "Proposed cues only. A low wood creak marks the branch taking weight. Brass clicks follow hook plants. A leaf shake marks release. Keep pruning quiet. No effects recorded.",
+        "Crossing · listening study": "A low creak as the branch bows means wait. A single shake of wet leaves marks the rising basket clearing head height. These sounds belong to the forest. Hear both in the mist crossing preview.",
+        "Machine · listening study": "A weighty brass click follows each planted hook, 800 ms apart on patrol. Pursuit doubles the pace. If the machine survives a hit, its casing rattles and the mana sloshes. On defeat, a ratchet winds down as the eye goes dark. Player damage keeps its familiar jacket sound.",
+        "Pruning Strike · draft": "After provocation, an amber eye and a rising spring whine would warn you to step back. The blades snap even on a miss. A soft latch marks recovery. An interruption cuts the whine short. The draft lunges at 600 ms, snaps at 750 ms and latches at 1.1 s. The hooks stay planted.",
+        "Listening check": "After ten crossings, can you still hear the opening over the falls and another hunter’s attacks? Drop hook clicks first. Repeat from both banks with sound off to check the visual cues.",
         "Appearances": "Proposed for the mist crossing at N08 D1. The cliff crossing stays independent. No live placement.",
-        "Production": "Portrait approved 29 December 2026, revision boughkeeper-concept.2. Motion and contact are studies. Rank, distribution and habitat are proposals. Level, HP, damage, defence, XP and drops remain open."
+        "Production": "Portrait approved 29 December 2026, revision boughkeeper-concept.2. Motion, contact and sound are studies. The clips have draft audio for review only. Rank, distribution and habitat are proposals. Level, HP, damage, defence, XP and drops remain open."
       }
     }
   ]

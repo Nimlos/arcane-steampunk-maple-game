@@ -34,6 +34,19 @@ class MonsterLibraryTest(unittest.TestCase):
         for gait, ms in (("patrol", 100), ("pursuit", 50)):
             self.assertEqual([ms] * 16, keeper["clips"][gait]["right"]["ms"])
 
+    def test_crossing_attacks_and_cues(self):
+        forms = {f["id"]: f for f in monsters.package(self.ctx)["forms"]}
+        for name, attack, start, end in [("boughkeeper", "pruning_strike", 750, 1500),
+                                         ("veilwing", "dive", 700, 1200)]:
+            form = forms[name]
+            self.assertTrue({"patrol", "pursuit", "hurt", "defeat", attack} <= form["effects"].keys())
+            for action in ("idle", "patrol", "turn", "pursuit", "hurt", "defeat", attack):
+                faces = form["clips"][action]
+                self.assertEqual(faces["left"]["ms"], faces["right"]["ms"])
+            attack_ms = form["clips"][attack]["right"]["ms"]
+            self.assertEqual(start, sum(attack_ms[:9 if name == "boughkeeper" else 7]))
+            self.assertEqual(end, sum(attack_ms))
+
     def test_failed_build_preserves_export(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "library.html"
