@@ -1,26 +1,28 @@
 # Where to hunt
 
-**Level study 1 · 29 December 2026 · Open.** How much should neighbouring
-regions overlap for ordinary hunting? Compare [overlapping bands](levels.html#wide-10-all)
-with [narrow bands](levels.html#narrow-10-all) at the same character level.
-Keep the [regional loops](journeys.md#review-record), the
-[two forest crossings](../waterfall-forest/brief.md#two-independent-crossings)
-and all 15 landscapes. The decision concerns the distribution of ordinary
-hunts. Every individual number, location and encounter below is a proposal.
+## Review record
 
-**Try overlapping bands first.** A new level 10 adventurer can practise a
+**Owner approved overlapping ranges for ordinary hunts on 29 December 2026.**
+The owner chose the wide view of `frontier-levels.1`, tab `wide-10-all`.
+Reproduce the original comparison from `5c8e5c3` with the [atlas export](README.md#where-to-hunt).
+The reviewed HTML has SHA-256
+`2c8feb2c17064eae638c308a00dc67b2a1fd81b15d82572a266ae24c017bda5a`.
+The original numbers and encounters remain proposals. Keep the
+[regional loops](journeys.md#review-record), the [two forest crossings](../waterfall-forest/brief.md#two-independent-crossings)
+and all 15 landscapes.
+
+**Example at level 10.** A new level 10 adventurer can practise a
 job in the reeds, try the forest or seek out the kelp ferry. A party on
 one bank gives the player a reason to remember another. In the narrow study,
 the next ordinary forest hunt comes at 11. The player gets a clearer signal
 to move on, though a missed boat can leave them training in the delta.
 
-## What the numbers mean
+## Original comparison · levels 0–130
 
 Follow [full-game growth](../../studio-direction.md#characters-and-jobs).
 Start classless at 0. Choose a permanent job at 10. Treat 30, 70 and 120
-as trial milestones. The slider samples 0 through 130. A plus sign leaves
-the upper end open. The cap, XP curve, time to advance and final job
-milestones need their own decisions. Keep the level 1 cap and tuning of the
+as trial milestones. The original study sampled 0 through 130. A plus sign
+left the upper end open. XP costs, pacing and later job milestones remain open. Keep the level 1 cap and tuning of the
 [Caelbridge trial](../caelbridge-expedition/playtest.md) intact.
 
 - Each range suggests **hunter levels** for several ordinary grounds in
@@ -109,4 +111,4 @@ narrow study on the same terrain.
 Use the [interactive records](levels.js) and [offline check](check_levels.py)
 for new comparisons. Individual hunting grounds still need their own
 [area briefs](../README.md#design-a-new-area), including audio direction.
-This study commissions no assets or levels and changes no gameplay rules.
+This study commissions no assets or levels.
