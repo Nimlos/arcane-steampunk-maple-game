@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "landing": [411, 485],
+  "ferry": ["N14", "N15"],
+  "regions": [
+    {
+      "id": "N01", "label": "Barrier islands", "anchor": [162, 421], "labelOffset": [2, -10],
+      "detail": "On one side of the trees, white surf. On the other, a perfect reflection.",
+      "sites": [
+        {"id": "town-01", "kind": "town", "label": "Kelp gardens", "point": [157, 462], "detail": "A curtain of green rises out of the water with a little rain of its own."}
+      ]
+    },
+    {
+      "id": "N02", "label": "Reed delta", "anchor": [412, 515], "labelOffset": [-5, 8],
+      "detail": "A whole field of reeds leans upstream as the tide turns.",
+      "sites": [
+        {"id": "caelbridge", "kind": "city", "label": "Caelbridge", "point": [396, 470], "detail": "Look back from the reeds and find the clock tower reflected in the inlet."},
+        {"id": "town-02", "kind": "town", "label": "Reed weaving", "point": [414, 610], "detail": "A row of walls rolls up and the houses become one long porch."}
+      ]
+    },
+    {
+      "id": "N03", "label": "Glacial inlets", "anchor": [212, 193], "labelOffset": [2, -7],
+      "detail": "The last snow of winter hangs just above the tide line.",
+      "sites": [
+        {"id": "city-N03", "kind": "city", "label": "Northern shipyards", "point": [284, 280], "detail": "From the snow line, the ships look as if they have been pulled up the cliff."},
+        {"id": "town-03", "kind": "town", "label": "Fish curing", "point": [156, 241], "detail": "Under the hanging valley, every chimney leans its smoke the same way."}
+      ]
+    },
+    {
+      "id": "N04", "label": "Ice basins", "anchor": [647, 137], "labelOffset": [9, -19],
+      "detail": "Blue water shines through a crack in a white valley floor.",
+      "sites": [
+        {"id": "town-04", "kind": "town", "label": "Ice cutting", "point": [582, 114], "detail": "A roomful of blue daylight glows beneath a thick roof of straw."},
+        {"id": "town-05", "kind": "town", "label": "Thaw pastures", "point": [774, 193], "detail": "A white line moves across the slope. Then the first animal turns its head."}
+      ]
+    },
+    {
+      "id": "N05", "label": "Storm headlands", "anchor": [1178, 102], "labelOffset": [1, -7],
+      "detail": "Every crown on the ridge points away from the same wind.",
+      "sites": [
+        {"id": "town-06", "kind": "town", "label": "Storm watch", "point": [1170, 156], "detail": "The great brass bird folds its wings while the trees are still."}
+      ]
+    },
+    {
+      "id": "N06", "label": "Ochre canyons", "anchor": [1167, 276], "labelOffset": [-3, -16],
+      "detail": "A bright band of leaves marks the height of water that has already gone.",
+      "sites": [
+        {"id": "city-N06", "kind": "city", "label": "Canyon cisterns", "point": [1086, 301], "detail": "The highest windows in the wall are the mouths of empty water tanks."},
+        {"id": "town-07", "kind": "town", "label": "Rain jars", "point": [1291, 267], "detail": "A hundred open mouths face a cloudless sky."}
+      ]
+    },
+    {
+      "id": "N07", "label": "Suspended uplands", "anchor": [785, 375], "labelOffset": [19, -18],
+      "detail": "The only moving shade on the grass belongs to pieces of the hillside.",
+      "sites": [
+        {"id": "city-N07", "kind": "city", "label": "Terrace lifts", "point": [740, 450], "detail": "A whole freight platform rises until its deck is level with the market floor."},
+        {"id": "town-08", "kind": "town", "label": "Kite school", "point": [928, 385], "detail": "The shadow of a giant fin crosses the schoolyard before the wind arrives."}
+      ]
+    },
+    {
+      "id": "N08", "label": "Waterfall forest", "anchor": [560, 394], "labelOffset": [-5, -6],
+      "detail": "Under the canopy it keeps raining long after the sky clears.",
+      "sites": [
+        {"id": "town-09", "kind": "town", "label": "Water clocks", "point": [527, 300], "detail": "The clock has no hands. Noon is a bucket tipping over a roof."},
+        {"id": "town-10", "kind": "town", "label": "Moss nurseries", "point": [547, 504], "detail": "Even in sunlight the garden sheds drip from the inside."}
+      ]
+    },
+    {
+      "id": "N09", "label": "Violet foothills", "anchor": [693, 614], "labelOffset": [11, -7],
+      "detail": "Dark beads climb a violet trunk and collect under the leaves.",
+      "sites": [
+        {"id": "town-11", "kind": "town", "label": "Moth watching", "point": [675, 670], "detail": "The lamps go out for the evening and the violet trees light up."}
+      ]
+    },
+    {
+      "id": "N10", "label": "Inland sea", "anchor": [1060, 508], "labelOffset": [4, -17],
+      "detail": "A line of empty shells runs through the grass above the water.",
+      "sites": [
+        {"id": "city-N10", "kind": "city", "label": "Lake exchange", "point": [1088, 579], "detail": "A row of empty mooring posts runs straight through a meadow."},
+        {"id": "town-12", "kind": "town", "label": "Shell buttons", "point": [996, 505], "detail": "Each coat in the square carries a tiny piece of the lake."}
+      ]
+    },
+    {
+      "id": "N11", "label": "Fog peninsulas", "anchor": [1349, 461], "labelOffset": [1, -10],
+      "detail": "Trees appear as dark teeth in the fog, then the whole hillside emerges.",
+      "sites": [
+        {"id": "city-N11", "kind": "city", "label": "Coastal pilots", "point": [1317, 495], "detail": "A bright edge of sail shows above the mist long before the hull does."},
+        {"id": "town-13", "kind": "town", "label": "Glider care", "point": [1361, 367], "detail": "A row of small blankets opens its eyes, stretches and sails away."}
+      ]
+    },
+    {
+      "id": "N12", "label": "Southern riverwoods", "anchor": [875, 756], "labelOffset": [-13, -6],
+      "detail": "A second forest hangs upside down in the dark water between roots.",
+      "sites": [
+        {"id": "city-N12", "kind": "city", "label": "River market", "point": [840, 802], "detail": "The stall roofs sit at eye level from the bank. Look down to see the streets float."},
+        {"id": "town-14", "kind": "town", "label": "Floating orchards", "point": [999, 673], "detail": "A tree full of fruit drifts past the kitchen window."}
+      ]
+    },
+    {
+      "id": "N13", "label": "Windward cape", "anchor": [357, 777], "labelOffset": [0, -21],
+      "detail": "Ribbons of silver move through the grass from one hill to the next.",
+      "sites": [
+        {"id": "city-N13", "kind": "city", "label": "Cape sailmakers", "point": [375, 774], "detail": "A wall of dyed canvas folds away all at once and reveals a valley full of roofs."},
+        {"id": "town-15", "kind": "town", "label": "Rope making", "point": [220, 764], "detail": "Three lengths of silver grass vanish into one turning hook."}
+      ]
+    },
+    {
+      "id": "N14", "label": "Basalt shore", "anchor": [1191, 810], "labelOffset": [5, -15],
+      "detail": "White breath rises from black stone each time a wave withdraws.",
+      "sites": [
+        {"id": "town-16", "kind": "town", "label": "Steam baths", "point": [1091, 821], "detail": "Fern leaves uncurl above a row of steaming stone seats."}
+      ]
+    },
+    {
+      "id": "N15", "label": "Reef shallows", "anchor": [1327, 923], "labelOffset": [6, 11],
+      "detail": "A white line breaks far offshore while the water at your feet barely moves.",
+      "sites": []
+    }
+  ]
+}

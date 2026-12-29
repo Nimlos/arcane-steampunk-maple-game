@@ -24,6 +24,29 @@ the embedded maps with the layout and checks the compiled terrain, patrols,
 entrances and traversal. The game validates the whole graph on the
 default launch at Central Station.
 
+## Commission world map
+
+[continent.json](world/continent.json) supplies public geography for the
+Caelbridge Map tab. The [loader](../internal/atlas/continent/chart.go)
+reads the 15 regions in N01 to N15 order. Each includes the anchor and
+landscape from [the field guide](../docs/production/world-map/regions.js).
+Use the original 1536 × 1024 coordinates for anchors and points.
+Only `labelOffset` uses pixels on the 468 × 268 game sheet. Directional
+selection follows these adjusted labels.
+
+- Use the [eight-city study](../docs/production/world-map/city-sites.js)
+  and [16 towns](../docs/production/world-map/town-sites.js) for spacing.
+  Preserve unique site IDs. Apart from Caelbridge, positions, role labels
+  and descriptions are working references.
+- Keep Caelbridge first in N02 at (396, 470) and the separate landing at
+  (411, 485). Only Caelbridge opens the live regional chart.
+- The scheduled N14 to N15 ferry links regions. Its dotted line conveys
+  no dock location or travel permission. Keep the reef free of settlements.
+  Playable exits and personal discoveries stay on the regional chart.
+
+Run `go test ./internal/atlas/... ./internal/menu ./cmd/game` to check the
+data, navigation, text fit and [controls](../docs/production/caelbridge-expedition/playtest.md#find-your-way).
+
 ## Regional chart
 
 [world/caelbridge.json](world/caelbridge.json) places the Glasswater expedition

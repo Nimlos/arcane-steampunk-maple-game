@@ -133,6 +133,18 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	drawOps(screen, invscreen.Panel(image.Rect(489, 34, 636, 314)))
 	drawOps(screen, invscreen.FooterFrame())
 	b := blockout{dst: screen}
+	owner := g.gate.Owner()
+	for i, p := range owner.Prompts {
+		if owner.Kind == menu.OwnerReconnect {
+			b.label(320, 340, 13, gold, p.Label)
+			break
+		}
+		b.label((2*i+1)*320/len(owner.Prompts), 340, 13, ivory, p.Glyph+"  "+p.Label)
+	}
+	if state.World != nil {
+		b.worldMap(state, s)
+		return true
+	}
 	guide := expeditionGuide(s)
 	chart := g.journey.chart
 	browse := chart.Browse(s.Discovery, s.Map.ID, guide.target, state.Offset)
@@ -186,19 +198,7 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	b.atlasGoal(mid, 226)
 	b.label(mid, 243, 14, gold, guide.title)
 	b.atlasParagraph(260, guide.direction)
-	if g.gate.Holding() {
-		b.label(320, 340, 13, gold, "Reconnect the controller and release every button")
-		return true
-	}
-	toggle := "Tab"
-	if profile == settings.Controller {
-		toggle = "Back"
-	}
-	b.label(70, 340, 13, ivory, "← →   Browse")
-	b.label(192, 340, 13, ivory, keys[settings.A]+"   Find me")
-	b.label(320, 340, 13, ivory, keys[settings.B]+"   Character")
-	b.label(452, 340, 13, ivory, keys[settings.L]+" / "+keys[settings.R]+"   Tabs")
-	b.label(572, 340, 13, ivory, toggle+"   Close")
+
 	return true
 }
 

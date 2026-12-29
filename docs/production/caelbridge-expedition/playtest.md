@@ -45,9 +45,22 @@ release the triggers to return to **MAIN**.
 
 Tab or controller Back pauses play and reopens the last tab. From Character,
 Enter or A finds the relevant Journal entry. X opens the route map. Browse
-with Left and Right, then press Enter or A to find yourself again. The
-diamond follows the tracked destination. Visiting an area adds its landscape.
-Browsing never moves the traveller. Esc or B returns to Character.
+with Left and Right. Enter or A centres this chart. The diamond follows the
+tracked destination. Visiting an area adds its landscape.
+
+- Press Esc or B from Glasswater to see **World**. Move between region
+  names with the arrows, D-pad or left stick. Gold marks the selection.
+  The mint arrow stays at the traveller's shore or follows the koi ferry.
+- Press Enter or A to inspect a region. Use Left and Right to compare sites.
+  Diamonds mark cities and circles mark towns. In the Reed delta, select
+  Caelbridge and press Enter or A to reopen the route map.
+- On the Basalt shore or Reef shallows, check the dotted ferry line. The
+  service is charted, but the docks are still uncharted. Turn map motion
+  off in Settings to freeze both charts' paths.
+- Esc or B backs out of inspection to World and again to Character.
+  X from any map finds your current stop on the Glasswater chart.
+  Back or Tab closes the menu. Browsing leaves play paused and reveals
+  no new hunts, exits or stations.
 
 Use Q and E or the shoulder buttons for other tabs. Inventory is the
 illustrated grid: one loaned Gauge Ring (+2 Attack, +1 Defence, no level

@@ -10,6 +10,7 @@
 package menu
 
 import (
+	"arcanesteampunk/internal/atlas/continent"
 	"arcanesteampunk/internal/character"
 	"arcanesteampunk/internal/charscreen"
 	"arcanesteampunk/internal/inventory"
@@ -125,6 +126,7 @@ type Menu struct {
 	Quests                   *quest.Journal
 	liveJournal              bool
 	atlas                    AtlasState
+	continent                *continent.Chart
 	hideTracker, hideMinimap bool
 	stillMap, stationSound   bool
 	tripEffectStep           int

@@ -1,11 +1,17 @@
 package menu
 
-import "arcanesteampunk/internal/menu/settings"
+import (
+	"arcanesteampunk/internal/atlas/continent"
+	"arcanesteampunk/internal/menu/settings"
+)
 
-// AtlasState browses relative to the current stop. The expedition chooses
-// which stops are known. The menu never changes the traveller's position.
+// A nil World shows the playable chart, with Offset relative to the live
+// stop. The other views only select public regions or settlement notes.
 type AtlasState struct {
 	Offset, Tick int
+	World        *continent.Chart
+	Region, Site int
+	Inspect      bool
 }
 
 func (m *Menu) MapActive() bool {
@@ -20,22 +26,68 @@ func (m *Menu) Atlas() (AtlasState, *settings.Profile) {
 	return m.atlas, profile
 }
 
+func (m *Menu) UseWorldMap(chart *continent.Chart) { m.continent = chart }
+
+func (a AtlasState) opensRoute() bool {
+	return a.Inspect && a.Region == a.World.Home && a.Site == 0
+}
+
 func (m *Menu) stepAtlas(b, prev Buttons) {
+	a := &m.atlas
 	if m.MapMotion() {
-		m.atlas.Tick = (m.atlas.Tick + 1) % 120
+		a.Tick = (a.Tick + 1) % 120
 	}
 	switch {
 	case b.Cancel && !prev.Cancel:
-		m.switchTab(-m.Tab)
+		switch {
+		case a.Inspect:
+			a.Inspect = false
+		case a.World == nil && m.continent != nil:
+			a.World = m.continent
+			a.Region = a.World.Home
+		default:
+			m.switchTab(-m.Tab)
+		}
 	case b.PrevTab && !prev.PrevTab:
 		m.switchTab(-1)
 	case b.NextTab && !prev.NextTab:
 		m.switchTab(1)
+	case b.SettingsInput.Held&^prev.SettingsInput.Held&settings.X != 0:
+		*a = AtlasState{Tick: a.Tick}
 	case b.Confirm && !prev.Confirm:
-		m.atlas.Offset = 0
-	case b.Right && !prev.Right && !b.Left:
-		m.atlas.Offset++
-	case b.Left && !prev.Left && !b.Right:
-		m.atlas.Offset--
+		switch {
+		case a.World == nil:
+			a.Offset = 0
+		case !a.Inspect:
+			a.Inspect = true
+		case a.opensRoute():
+			*a = AtlasState{Tick: a.Tick, Offset: a.Offset}
+		}
+	default:
+		dx, dy := 0, 0
+		switch {
+		case b.Right && !prev.Right && !b.Left:
+			dx = 1
+		case b.Left && !prev.Left && !b.Right:
+			dx = -1
+		case b.Down && !prev.Down && !b.Up:
+			dy = 1
+		case b.Up && !prev.Up && !b.Down:
+			dy = -1
+		default:
+			return
+		}
+		switch {
+		case a.World == nil:
+			a.Offset += dx
+		case a.Inspect:
+			if n := len(a.World.Regions[a.Region].Sites); n > 0 {
+				a.Site = (a.Site + n + dx + dy) % n
+			}
+		default:
+			if i := a.World.Neighbour(a.Region, dx, dy); i != a.Region {
+				a.Region, a.Site = i, 0
+			}
+		}
 	}
 }

@@ -31,6 +31,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
+	"arcanesteampunk/internal/atlas/continent"
 	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/combathud"
 	"arcanesteampunk/internal/expedition"
@@ -834,6 +835,11 @@ func main() {
 	}
 	if g.route != nil {
 		mm.UseLiveJournal(g.route.Quests)
+		worldMap, err := continent.Load()
+		if err != nil {
+			log.Fatal(err)
+		}
+		mm.UseWorldMap(worldMap)
 		// Travel and restart replace the active world.
 		mm.UseExpedition(func() *sim.World { return g.route.World })
 		g.look, err = loadTraveller()
