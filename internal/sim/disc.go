@@ -10,7 +10,7 @@ const (
 	discHeight       = 16 * Unit
 	discOutTicks     = 20
 	discSpeed        = 7 * Unit
-	discReturnSpeed  = 10 * Unit
+	discReturnSpeed  = 8 * Unit
 	discDamage       = 8
 	discReturnDamage = 12
 )

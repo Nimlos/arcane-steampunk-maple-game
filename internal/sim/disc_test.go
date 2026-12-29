@@ -17,13 +17,13 @@ func TestDiscPasses(t *testing.T) {
 		tip := addMonster(t, w, level.KindOrdinary, w.Player.X+dir*(px(178)-1))
 		edge := addMonster(t, w, level.KindOrdinary, w.Player.X+dir*px(178))
 		var d Disc
-		for tick := 0; tick <= 45; tick++ {
+		for tick := 0; tick <= 49; tick++ {
 			// A second tap in flight and holding from just before the catch
 			// must both leave this a single throw.
-			d.Step(w, Command{Skill: tick == 0 || tick == 21 || tick >= 43, Attack: tick == 0})
+			d.Step(w, Command{Skill: tick == 0 || tick == 21 || tick >= 47, Attack: tick == 0})
 			if d.Started != (tick == 0) || d.Released != (tick == 8) || d.Turned != (tick == 28) ||
-				d.Caught != (tick == 44) || d.Flying != (tick >= 8 && tick < 44) ||
-				d.Returning != (tick > 28 && tick <= 44) || d.Ready(w) != (tick >= 44) {
+				d.Caught != (tick == 48) || d.Flying != (tick >= 8 && tick < 48) ||
+				d.Returning != (tick > 28 && tick <= 48) || d.Ready(w) != (tick >= 48) {
 				t.Fatalf("dir %d tick %d disagrees with flight timing, got %+v", dir, tick, d)
 			}
 			if s := w.Player.Swing; s.Skill != Sweep || s.Resolved != (tick >= 8) || s.Hit || len(s.Hits) != 0 {
@@ -43,11 +43,11 @@ func TestDiscPasses(t *testing.T) {
 				}
 			}
 			switch tick {
-			case 12, 28, 36:
+			case 12, 28, 38:
 				target, hp, push := near, 22, dir
 				if tick == 28 {
 					target = tip
-				} else if tick == 36 {
+				} else if tick == 38 {
 					hp, push = 10, -dir
 				}
 				m := w.Monsters[target]
@@ -79,16 +79,17 @@ func TestDiscReturnFollowsJump(t *testing.T) {
 		high := addMonster(t, w, level.KindOrdinary, w.Player.X+px(64))
 		w.Monsters[high].Y -= px(48)
 		var d Disc
-		var hits []int
-		for tick := range 45 {
+		type hit struct{ tick, target int }
+		var hits []hit
+		for tick := range 49 {
 			d.Step(w, Command{Skill: tick == 0, Jump: jump && tick == 28})
 			for _, h := range d.Hits {
-				hits = append(hits, h.Target)
+				hits = append(hits, hit{tick, h.Target})
 			}
 		}
-		want := []int{low, low}
+		want := []hit{{12, low}, {38, low}}
 		if jump {
-			want[1] = high
+			want[1] = hit{39, high}
 		}
 		if !slices.Equal(hits, want) || !d.Caught || d.X != w.Player.X || d.Y != w.Player.Y-px(16) {
 			t.Fatalf("jump %v got targets %v, want %v and a catch at the current height, disc %+v", jump, hits, want, d)
@@ -100,19 +101,19 @@ func TestDiscTurnAway(t *testing.T) {
 	w := arena(t)
 	w.Player.X = px(320)
 	var d Disc
-	for tick := range 58 {
+	for tick := range 69 {
 		move := 1
 		if tick == 0 {
 			move = -1
 		}
-		d.Step(w, Command{Skill: tick == 0 || tick == 57, Move: move})
+		d.Step(w, Command{Skill: tick == 0 || tick == 68, Move: move})
 		if tick == 8 && (d.Dir != -1 || d.X != w.Player.X-px(20)) {
 			t.Fatal("turning in wind-up redirected the throw")
 		}
 		if tick == 28 && (d.Dir != -1 || d.X != px(177)+Unit/2) {
 			t.Fatal("running away dragged the outbound disc")
 		}
-		if tick == 56 && (!d.Caught || d.X != w.Player.X || d.Dir != 1 || !d.Ready(w)) {
+		if tick == 67 && (!d.Caught || d.X != w.Player.X || d.Dir != 1 || !d.Ready(w)) {
 			t.Fatal("failed to catch up with the retreating player")
 		}
 	}
@@ -121,12 +122,35 @@ func TestDiscTurnAway(t *testing.T) {
 	}
 }
 
+func TestDiscCrossing(t *testing.T) {
+	// Jump over the creature behind the player after release. The return
+	// crosses it on the way to the new landing spot.
+	w := arena(t)
+	w.Player.X = px(320)
+	front := addMonster(t, w, level.KindOrdinary, w.Player.X+px(64))
+	rear := addMonster(t, w, level.KindTough, w.Player.X-px(60))
+	var d Disc
+	for tick := range 68 {
+		move := 0
+		if tick >= 9 {
+			move = -1
+		}
+		d.Step(w, Command{Skill: tick == 0, Move: move, Jump: tick == 9})
+		if tick == 53 && (len(d.Hits) != 1 || d.Hits[0].Target != rear || !d.Returning) {
+			t.Fatalf("missed the rear target on the return, got %+v", d)
+		}
+	}
+	if w.Hits != 0 || !d.Caught || w.Monsters[front].HP != 22 || w.Monsters[rear].HP != 68 {
+		t.Fatalf("expected a clean crossing and one hit per target, got %+v, %+v", d, w.Monsters)
+	}
+}
+
 func TestDiscAndBasicKillTogether(t *testing.T) {
 	w := arena(t)
 	near := addMonster(t, w, level.KindOrdinary, w.Player.X+px(34))
-	high := addMonster(t, w, level.KindOrdinary, w.Player.X+px(134))
+	high := addMonster(t, w, level.KindOrdinary, w.Player.X+px(136))
 	w.Monsters[high].Y -= px(16)
-	far := addMonster(t, w, level.KindOrdinary, w.Player.X+px(133))
+	far := addMonster(t, w, level.KindOrdinary, w.Player.X+px(135))
 	w.Monsters[near].HP, w.Monsters[far].HP, w.Monsters[high].HP = 18, 20, 20
 	var d Disc
 	for tick := range 30 {
