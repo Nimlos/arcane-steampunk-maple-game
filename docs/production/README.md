@@ -13,8 +13,8 @@ cities and sixteen smaller towns.
 Select a pin to copy a brief for one place. Only Caelbridge has a fixed site.
 For a regional example, compare [three waterfall forest densities](world-map/forest.html#b-compare)
 and preserve the [two approved crossings](waterfall-forest/brief.md#two-independent-crossings).
-For journeys between settlements, compare the [three proposed networks](world-map/journeys.html#b-overview)
-and read the [travel study](world-map/journeys.md). Keep new links provisional.
+For journeys between settlements, use [regional loops](world-map/journeys.html#b-overview).
+The [travel decision](world-map/journeys.md#review-record) leaves individual links open.
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 

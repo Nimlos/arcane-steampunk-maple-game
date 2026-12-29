@@ -248,11 +248,14 @@ function comparison(){
    '<p><b>Local detours.</b> Among Caelbridge, the shipyards, the lifts and towns 02, 09 and 10, how many pairs have a second way around within one extra link? Stay inside these six places and count different settlement sequences.</p>'+
    '<p><b>To canyon.</b> Walk from Caelbridge to the cisterns without entering the lift city. A long pass still counts as a single link.</p></details>';
 }
+function patternLabel(){
+ return state.plan==="b"?"B · Approved pattern":"Alternative "+state.plan.toUpperCase();
+}
 function overview(edges){
  const p=plans[state.plan];
  draw(edges);
  const west=shortest(edges.filter(e=>!e.boat&&e.a!=="N07"&&e.b!=="N07"),"N02","N06");
- return kicker("Proposal "+state.plan.toUpperCase()+(state.plan==="b"?" · Recommended":""))+
+ return kicker(patternLabel())+
  '<h2>'+p.name+'</h2><p class="summary">'+p.pitch+'</p>'+
  '<div class="numbers">'+number(8,"Cities")+number(16,"Towns")+number(edges.length-boats.length,"Land links")+'</div>'+
  '<p>'+p.trade+'</p>'+
@@ -260,7 +263,7 @@ function overview(edges){
  '<div class="choices">'+action("bypass","Avoid the lifts")+action("plan","Plan a trip",true)+'</div>'+
  '<h3>Try the same trip</h3><p class="note">Pick a journey, then switch A, B and C. Select any pin for its neighbours.</p>'+
  '<div class="choices">'+action("lake","Lake to gateway")+action("north","Shipyards to coast")+'</div>'+
- comparison()+'<div class="rule">'+kicker("Reading the chart")+'<p class="note">Every line connects two settlements. The mist and cliff are two ways across one link. Two ferry proposals sit outside the land count. Trail alignments are provisional.</p>'+
+ comparison()+'<div class="rule">'+kicker("Reading the chart")+'<p class="note">Every line connects two settlements. The mist and cliff are two ways across one link. The land links and two ferry services are examples. Their counts and locations remain open.</p>'+
  '<p class="note">Only Caelbridge has a fixed site. City labels describe possible livelihoods. The opening Glasswater trip stays local.</p></div>';
 }
 function fresh(edges){
@@ -302,7 +305,7 @@ function planner(edges){
  const steps=legs(usable,path);
  const forest=steps.some(e=>e.key==="09-10");
  draw(usable,path,cliff?1:0);
- let html=kicker("Proposal "+state.plan.toUpperCase()+" · "+plans[state.plan].name)+'<h2>Plan a trip</h2>'+
+ let html=kicker(patternLabel()+" · "+plans[state.plan].name)+'<h2>Plan a trip</h2>'+
  '<div class="pair">'+choose("from","From",from,to)+action("swap","⇅")+choose("to","To",to,from)+'</div>'+
  check("foot","On foot only",foot)+(from==="N07"||to==="N07"?"":check("avoid","Avoid the lift city",omit));
  if(!path.length){

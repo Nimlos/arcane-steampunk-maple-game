@@ -1,10 +1,19 @@
 # Across the continent
 
-**Travel study 1 · 29 December 2026 · Open.** How often should a hunter
-find another way home? Try [regional loops](journeys.html#b-overview)
-first. Switch A, B and C without changing the endpoints. Select any pin
-to see its neighbours. The lines show which settlement areas connect.
-One line can contain several hunting grounds, climbs and places to rest.
+**Owner approved [B · Regional loops](journeys.html#b-overview) on
+29 December 2026.** Plan local forks that let hunters avoid a busy
+stretch, meet friends farther on and come home by another trail.
+One link can contain several hunting grounds, climbs and places to rest.
+
+## Review record
+
+The owner selected B in `continent-journeys.1`, tab `b-overview`.
+The 32 land links and two ferry services illustrate the pattern. Their
+counts, endpoints and paths remain open. Keep A and C for comparison.
+The separate [forest density study](../waterfall-forest/brief.md) remains open.
+
+Reproduce the reviewed HTML from `3c7ed9e` with the [atlas export](README.md#across-the-continent).
+Its SHA-256 is `4b741e089383a8a8f579e22e7c64d65b09715c76d193157f3991cfc09369842e`.
 
 ## What stays in place
 
@@ -34,7 +43,7 @@ The detour is a planning exercise. The game has no new road closures.
 | [B · Regional loops](journeys.html#b-trip-N02-N06-bypass-walk) | Seven links through the southern river market | A reed screen rolls up. The last moths scatter above a raft of fruit. Farther up the lake you see a kite fin turn toward the canyon. | 32 land links. The forks near home need distinct views and neighbouring hunts. The long southern walk needs a reason to take it. |
 | [C · Outer circuit](journeys.html#c-trip-N02-N06-bypass-walk) | Four links by the shipyards and ice stores | The pale cut in the ice store wall reappears as an empty line on a canyon cistern. | 32 land links. The long high pass connects remote communities. Friends near Caelbridge have fewer local ways around a crowd. |
 
-**Recommendation · B.** The player can make a small decision close to
+**Example journey in B.** The player can make a small decision close to
 home before committing to a long expedition. Two friends at town 10 can
 part ways. One tries the cliff to 09. The other heads straight uphill.
 Both can meet at the moving platform in N07. On the way home, either can
@@ -46,7 +55,7 @@ Test [Caelbridge to the lake](journeys.html#b-trip-N02-N10) and the
 Ask a pair to name their reunion point before separating. Then give them
 a crowded bank, different quest progress and no station access. Can they
 pick another useful hunt and still meet? If nobody willingly takes the
-southern route, try C's northern pass before adding more settlements.
+southern route, check where the return path becomes hard to find or loses its appeal.
 
 ## Counting choices
 
@@ -91,7 +100,7 @@ chosen departure. A charted line grants no station access.
 
 Keep the last walk to most hunts. Leave the first boarding rule, the wider
 rail and airship network, regional level ranges and specific roads for later
-decisions. An approval here selects a pattern for further sketches.
+decisions.
 No locations, sounds or production cards are commissioned.
 
 ## Audio

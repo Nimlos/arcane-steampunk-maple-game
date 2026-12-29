@@ -41,6 +41,11 @@ including Caelbridge, and sixteen smaller towns. Keep the stretches of
 wild country between them. The other 23 pins suggest where to look for
 sites. Exact locations, roles, names, trail alignments and new hunts remain open.
 
+Use [regional loops](production/world-map/journeys.md#review-record)
+to connect settlements (29 December 2026). Give travellers ways to skirt
+a crowded hunt, meet up farther along and take a different trail home.
+The 32 land links and two ferries in the sketch remain proposals.
+
 In the [Waterfall Forest](production/waterfall-forest/brief.md#two-independent-crossings)
 (N08), give travellers between towns 09 and 10 two independent crossings
 (29 December 2026). They can slip past a patrol in the mist or use shelter

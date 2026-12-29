@@ -2,10 +2,10 @@
 
 ## Across the continent
 
-[Compare three travel networks](journeys.html#b-overview) and read the
-[design question, route tests and audio notes](journeys.md). Proposals
-A–C here refer to connections between settlements. The forest density
-study uses separate letters.
+Use [B · Regional loops](journeys.html#b-overview) for travel between
+settlements. The owner approved this pattern on 29 December 2026.
+Read the [decision and route tests](journeys.md#review-record) before
+choosing individual links. The forest density study remains open.
 
 Pick **Avoid the lifts** and switch networks. **Plan a trip** accepts any
 two settlements. Reverse a trip, try **On foot only**, then compare the
@@ -21,9 +21,9 @@ python3 review.py --journeys > /tmp/continent-journeys.html
 python3 check_journeys.py /tmp/continent-journeys.html
 ```
 
-For the [private desk](../art-previews.md), use a desktop cover of
-`#b-overview`, slug `continent-journeys` and `--tab b-overview`.
-Keep the earlier `world-journeys` concept review separate.
+Reproduce the approved [private review](../art-previews.md)
+`continent-journeys.1` from `3c7ed9e` with the export above. Open
+`#b-overview`. Keep the earlier `world-journeys` concept review separate.
 
 ## Waterfall forest · N08
 

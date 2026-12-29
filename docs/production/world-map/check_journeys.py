@@ -86,6 +86,8 @@ def check(page, source):
         page.wait_for_function("p=>state.plan===p", arg=plan)
         assert page.locator('[data-key="09-10"]').count() == 2
         assert page.evaluate('Array.from(document.querySelectorAll("path")).every(p=>p.getTotalLength()>0)')
+        label = page.locator("#content .kicker").first.text_content()
+        assert ("Approved pattern" in label) == (plan == "b")
         check_network(page, plan, ids)
         assert page.locator("tbody tr").all_text_contents() == [
             "A4 of 15Cut off", "B13 of 157 links", "C4 of 154 links"
