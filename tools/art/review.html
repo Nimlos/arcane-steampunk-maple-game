@@ -150,6 +150,9 @@ function render(){
     b.append(node('span',({desk:owner,library,history})[key].length,'count'));
     b.setAttribute('aria-pressed',!filtered&&view===key);b.onclick=()=>go(key);$('nav').append(b);
   }
+  if(current.some(r=>r.slug==='world-art')){
+    const link=node('a','World map','btn primary');link.href='#world';$('nav').append(link);
+  }
   if(filtered){
     const hits=rows.filter(r=>filters.every(f=>!$(f).value||$(f).value===r[f])&&
       q.split(/\s+/).every(word=>[r.id,r.title,r.artist,r.kind,r.question,stages[r.stage],r.issue?'#'+r.issue:'',r.source]
@@ -167,6 +170,14 @@ function render(){
 function show(){
   const id=location.hash.slice(1);
   // Unversioned studio links follow the newest catalogue. Revision IDs stay pinned.
+  const map=id.match(/^world(?:\/([a-z0-9-]+))?$/i);
+  if(map){
+    const latest=rows.find(r=>r.slug==='world-art'&&/^[a-f0-9]{64}\.html$/.test(r.file));
+    if(latest){
+      location.replace('files/'+latest.file+(map[1]?'#'+map[1]:''));
+      return;
+    }
+  }
   const library=id.match(/^monster-library(?:\/([a-z0-9][a-z0-9-]*))?$/);
   if(library){
     const latest=rows.find(r=>r.slug==='monster-library'&&/^[a-f0-9]{64}\.html$/.test(r.file));

@@ -16,6 +16,36 @@ is read-only. Only the owner can approve a specific revision in session.
 The index reflects local publications and stage updates. Check the
 [studio board](art-studio.md) for official issue status and blockers.
 
+## Browse world art
+
+Choose **World map** on the desk or bookmark `/#world`. Switch the continent
+between concept and pixel art. Select a region or search for a place, then
+open its card to compare the concept and current pixel scene. The arrows
+move between authored camera positions. **Scene viewer** opens the
+interactive layout with layer controls. Use `/#world/N02` for Reed delta
+or `/#world/reedbank` for Reedbank Trail. These links follow the latest
+published atlas. A link from History keeps its original artwork.
+
+Run `tools/art/review world` from the trusted studio worktree after a scene,
+concept or map changes. This takes a static snapshot using the scene
+renderer and Chromium. It publishes only to the private desk. Existing
+review decisions stay intact.
+
+Add a location to [art.json](world-map/art.json) with a stable lowercase
+`id`, a `region` from [the continent](../../data/world/continent.json),
+a `title` and a `kind`. List order also sets browsing order. Include a
+short `code` and a `point` in 1536 × 1024 map coordinates only when a
+location has a known position. Otherwise it appears under its region.
+
+- Set `review` to the slug of a private concept. The export takes the
+  latest published PNG or the embedded PNG in an inventory's
+  `<img id="scene">`, falling back to the HTML cover. The review stays
+  linked. A desk without that review shows a pending concept.
+- Add `scene` with the folder name under [scene layouts](../art/scenes/README.md)
+  when the pixel scene exists. Its approved target takes precedence over
+  the study. Keep the same location ID. Set `"final": true` only after
+  owner signoff on the pixel scene.
+
 ## Publish from the artist session
 
 From the trusted worktree root on the desktop, run `tools/art/review`. It

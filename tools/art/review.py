@@ -17,6 +17,7 @@ from PIL import Image
 
 import gallery
 import monsters
+import world
 from artkit.context import ArtContext
 from artkit.lua import ArtError
 
@@ -196,6 +197,7 @@ def main():
     update.add_argument("revision")
     update.add_argument("stage", choices=STAGES + DECISIONS)
     sub.add_parser("library", help="refresh searchable gallery assets from a trusted checkout")
+    sub.add_parser("world", help="publish the world map with concept and pixel scenes")
     monster = sub.add_parser("monsters", help="publish the current Monster Library")
     mode = monster.add_mutually_exclusive_group()
     mode.add_argument("--out", type=Path, help="write standalone HTML instead of publishing")
@@ -209,7 +211,14 @@ def main():
         rows = publish(site)
     else:
         source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        if args.action == "monsters":
+        if args.action == "world":
+            html, cover, files = world.build(ROOT, site)
+            entry, blobs = prepare("world-art", "World map", "Art Studio",
+                                   "Browse locations and compare concept art with pixel scenes.",
+                                   "World atlas", None, source, html, ".html", cover)
+            blobs.update(files)
+            rows = publish(site, [(entry, blobs)])
+        elif args.action == "monsters":
             ctx = ArtContext.from_env(ROOT)
             if args.check:
                 monsters.package(ctx)
