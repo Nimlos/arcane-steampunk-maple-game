@@ -2,8 +2,9 @@
 
 ## Where to hunt
 
-[Compare hunting ranges](levels.html#wide-10-all) and read the
-[proposal and playtest questions](levels.md). Change the hunter level
+Use [overlapping hunting ranges](levels.md#review-record) and a full-game
+cap of 200. [Compare two late-game routes](levels.html#wide-180-all)
+and read the [proposal and playtest questions](levels.md#the-road-to-200). Change the hunter level
 or select a place. Green marks a region with an ordinary hunt. Gold
 shows a smaller hunt beyond danger when the ordinary range does not fit.
 Use **Level chart** to see all ranges at once and **Routes** to check
@@ -13,12 +14,14 @@ From this directory, export with Python 3.10 or later. Run the tests
 with the project's Python environment and Chromium.
 
 ```sh
-python3 review.py --levels > /tmp/frontier-levels.html
-python3 check_levels.py /tmp/frontier-levels.html
+python3 review.py --levels > /tmp/level-200.html
+python3 check_levels.py /tmp/level-200.html
 ```
 
 For the [private desk](../art-previews.md), use a 1440 × 930 cover of
-`#wide-10-all`, slug `frontier-levels` and `--tab wide-10-all`.
+`#wide-180-all`, slug `frontier-200` and `--tab wide-180-all`.
+Keep the approved overlap study `frontier-levels.1` intact. Reproduce
+it from `5c8e5c3` with the same export and open `#wide-10-all`.
 
 ## Across the continent
 

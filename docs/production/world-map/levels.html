@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Where to hunt · World atlas</title>
+<title>The road to 200 · World atlas</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#143839;--sea:#062632;--dark:#041d27;--cream:#fcf6e8;--gold:#ffda8d;--mint:#9ae6ce;--line:#c9c4ae;--faint:#456462;--green:#12594b;color:var(--cream);background:var(--sea);font:15px/1.48 system-ui,sans-serif}
@@ -77,6 +77,7 @@ aside button:hover{background:var(--green);color:white}
 .regionList{margin-top:12px}
 .pick{width:100%;display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:10px 3px}
 .pick strong{font-size:12px;padding:5px;color:#1b4545;background:#e4ecdf;border-radius:4px}
+.pick small{display:block;color:inherit;font-weight:400;margin-top:3px}
 .pick b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pick.danger strong{background:#f6e1ba;color:#633f15}
 .episode{border-top:1px solid var(--line);padding:15px 0 14px}
@@ -91,7 +92,7 @@ details{border-top:1px solid var(--line);padding-top:13px;margin-top:16px;font-s
 details p{margin-top:8px}
 summary{font-weight:700;cursor:pointer}
 #graph{overflow:auto;padding:12px 24px;min-height:0}
-#graph button,.axis{display:grid;grid-template-columns:minmax(112px,23%) minmax(0,1fr) 68px;align-items:center;width:100%;text-align:left;gap:12px}
+#graph button,.axis{display:grid;grid-template-columns:minmax(112px,23%) minmax(0,1fr) 76px;align-items:center;width:100%;text-align:left;gap:12px}
 #graph button{border:none;min-height:32px;font-size:13px;padding:6px 4px;border-bottom:1px solid #38515b;border-radius:0}
 #graph button[aria-pressed=true]{background:#29545a}
 .axis{color:#c1d8d1;font-size:12px;padding:0 4px 8px}
@@ -121,18 +122,18 @@ summary{font-weight:700;cursor:pointer}
  .legend{font-size:11px;gap:9px;padding:10px 6px}
  #control{padding:10px}
  #control output{font-size:22px;min-width:96px}
- .stops button{font-size:12px;padding:5px}
+ .stops button{font-size:11px;padding:4px 1px}
  #graph{padding:8px}
- #graph button,.axis{grid-template-columns:88px 1fr 50px;gap:6px;font-size:11px}
+ #graph button,.axis{grid-template-columns:84px 1fr 55px;gap:6px;font-size:11px}
  #graph button{font-size:11px}
 }
 </style>
 </head>
 <body>
 <header>
- <div><div class="eyebrow">World atlas &nbsp; / &nbsp; Level study</div><h1>Where to hunt</h1></div>
+ <div><div class="eyebrow">World atlas &nbsp; / &nbsp; Level study</div><h1>The road to 200</h1></div>
  <div class="switch" aria-label="Hunting ranges" role="group">
-   <button id="narrow">Narrow bands</button><button id="wide">Overlapping bands</button>
+   <button id="outer">Outer frontier</button><button id="wide">Return expeditions</button>
  </div>
 </header>
 <main>
@@ -149,7 +150,7 @@ summary{font-weight:700;cursor:pointer}
  <div id="graph" hidden></div>
  <div class="legend"><span><i class="ordinary"></i>Ordinary hunt</span><span><i class="past"></i>Beyond danger</span><span><i></i>Other levels</span></div>
  <div id="control">
-   <div class="scale"><output id="current" for="level"></output><input type="range" id="level" min="0" max="130" step="1" aria-label="Character level"></div>
+   <div class="scale"><output id="current" for="level"></output><input type="range" id="level" min="0" max="200" step="1" aria-label="Character level"></div>
    <div class="stops" aria-label="Sample levels"></div>
  </div>
 </section>
@@ -170,7 +171,7 @@ summary{font-weight:700;cursor:pointer}
 const $=id=>document.getElementById(id);
 const {edges,regions}=atlas;
 const ids=Object.keys(regions);
-const last=Number($("level").max);
+const last=cap;
 function curve(points){
  const pairs=points.map(point=>point.split(",").map(Number));
  let d="";
@@ -197,7 +198,7 @@ function outline(id){
  return d+"Z";
 }
 const borders=new Map(ids.map(id=>[id,outline(id)]));
-const presets=[0,6,10,20,30,50,70,100,120];
+const presets=[0,6,10,30,70,120,150,180,200];
 const tags=new Map();
 $("choose").add(new Option("All regions · Compare hunts","all"));
 for(const id of ids){
@@ -227,8 +228,8 @@ document.querySelector(".stops").innerHTML=presets.map(n=>'<button data-level="'
 let state,large=false;
 function read(){
  const [pattern,num,id,...views]=location.hash.slice(1).split("-");
- return {pattern:pattern==="narrow"?"narrow":"wide",
-         level:/^\d+$/.test(num)&&Number(num)<=last?Number(num):10,
+ return {pattern:pattern==="outer"?"outer":"wide",
+         level:/^\d+$/.test(num)&&Number(num)<=last?Number(num):180,
          id:ids.includes(id)?id:"all", chart:views.includes("chart"), roads:views.includes("roads")};
 }
 function change(values,replace=false){
@@ -258,18 +259,18 @@ function bar([lo,hi]){
  return 'left:'+pos(lo)+';width:'+pos((hi??last)-lo);
 }
 function sorted(){
- return [...ids].sort((a,b)=>hunts[a][state.pattern][0]-hunts[b][state.pattern][0]);
+ return [...ids].sort((a,b)=>hunts[a].base[0]-hunts[b].base[0]);
 }
 function graph(){
  const {pattern,level,id}=state;
- $("graph").innerHTML='<div class="axis"><span>Region</span><div>'+[0,30,70,100,130].map(n=>'<i style="left:'+pos(n)+'">'+n+'</i>').join("")+'</div><span>Levels</span></div>'+
+ $("graph").innerHTML='<div class="axis"><span>Region</span><div>'+[0,50,100,150,200].map(n=>'<i style="left:'+pos(n)+'">'+n+'</i>').join("")+'</div><span>Levels</span></div>'+
  sorted().map(key=>{
    const area=hunts[key], pocket=area.beyond;
-   const ranges=area.revisit?[area[pattern],area.revisit]:[area[pattern]];
+   const ranges=grounds(key,pattern).map(g=>g.range);
    const bands=ranges.map(range=>'<i class="'+(includesLevel(range,level)?"match":"")+'" style="'+bar(range)+'"></i>').join("");
    return '<button aria-pressed="'+(key===id)+'" data-id="'+key+'">'+regions[key].label+
      '<span class="track" aria-hidden="true">'+bands+
-     '<em style="'+bar(pocket)+'"></em><b style="left:'+pos(level)+'"></b></span><strong>'+ranges.map(rangeText).join(" / ")+'</strong></button>';
+     '<em style="'+bar(pocket)+'"></em><b style="left:'+pos(level)+'"></b></span><strong>'+ranges.map(rangeText).join("<br>")+'</strong></button>';
  }).join("");
 }
 function paint(){
@@ -281,19 +282,16 @@ function paint(){
   tag.className="tag "+mark;
   $("shape-"+key).setAttribute("class","region "+mark);
   const area=hunts[key];
-  const range=mark==="shelter"?rangeText(area.beyond):rangeText(area[pattern]);
+  const bands=grounds(key,pattern).map(g=>g.range);
+  const primary=mark==="shelter"?area.beyond:mainRange(key,pattern,level);
   const display=tag.querySelector("b");
-  display.textContent=range;
-  if(area.revisit && mark!=="shelter"){
-    const upper=document.createElement("span");
-    upper.textContent="Ridge "+rangeText(area.revisit);
-    if(level>=area.revisit[0]){
-     display.textContent=rangeText(area.revisit);
-     upper.textContent="Low "+range;
-    }
-    display.append(upper);
+  display.textContent=rangeText(primary);
+  if(bands.length>1 && mark!=="shelter"){
+    const other=document.createElement("span");
+    other.textContent=bands.filter(range=>range!==primary).map(rangeText).join(" · ");
+    display.append(other);
   }
-  tag.title=regions[key].label+" · "+range+(area.revisit?" · Ridge "+rangeText(area.revisit):"")+" · "+(ordinary?"Ordinary hunt":sheltered?"Beyond danger only":"Other levels");
+  tag.title=regions[key].label+" · "+bands.map(rangeText).join(" / ")+" · "+(ordinary?"Ordinary hunt":sheltered?"Beyond danger only":"Other levels");
   tag.setAttribute("aria-label",tag.title);
   pressed(tag,key===id);
  }
@@ -305,55 +303,62 @@ const note=(title,body)=>'<div class="box">'+label(title)+'<p>'+body+'</p></div>
 const jump=(id,text)=>'<button class="wideButton" data-id="'+id+'">'+text+'</button>';
 function context(level){
  if(level===0)return "Start classless in Caelbridge. Take the koi to Glasswater Landing and walk into the reeds. Turn back at the ram or slip past to look for bubbles.";
- if(level===10)return state.pattern==="wide"?
-   "Choose a permanent job. Try the same new skill on the wide riverbank, among the kelp or back in the reeds.":
-   "Choose a permanent job. Stay in the reeds or seek the kelp beds. The forest bank is harder, but the dry root clearing is within reach.";
+ if(level===10)return "Choose a permanent job. Try the same new skill on the wide riverbank, among the kelp or back in the reeds.";
  if(level<10)return "Try different weapons before choosing a permanent job at 10. A bent branch or a diving shadow can signal danger before the first hit.";
  if(level===120)return "Try a late advancement on the storm ridge or return to the blue seam high above the snow line. The reef offers a possible third hunt.";
  if(level===30 || level===70)return "A proposed advancement checkpoint. Try a new skill on familiar ground before travelling farther.";
+ if(level===cap)return "You’ve reached the cap. Choose a favourite hunt, gather for a craft or meet friends for a boss. Further XP cannot raise your level.";
+ if(level>120)return state.pattern==="wide"?
+   "Retrace an old journey and take a branch you once saw from below. The low trails stay familiar.":
+   "Keep pushing deeper into the mountains, the storm coast and the reefs. Each has a succession of harder hunting grounds.";
  if(level>=110)return "Return to the blue seam above the snow line or head for the storm ridge. The reef is a third possibility if a route opens.";
- if(level>=100)return "Look for a late expedition on the storm ridge. The upper end of progression is open.";
+ if(level>=100)return "Look for a late expedition on the storm ridge.";
  return "Find a second hunt if the first is busy. Can a friend reach the same meeting place by another trail?";
 }
 function overview(){
  const {level,pattern}=state;
  const ordinary=sorted().filter(id=>opportunities(id,pattern,level).ordinary);
  const pockets=sorted().filter(id=>!ordinary.includes(id)&&includesLevel(hunts[id].beyond,level));
- const other=pattern==="wide"?"narrow":"wide";
- const count=ids.filter(id=>opportunities(id,other,level).ordinary).length;
+ const comparison=level<=120?
+   "Both plans keep the same overlapping hunts through 120. Try level 180 to see where they diverge.":
+   pattern==="wide"?"Revisit six regions to find new hunts near familiar landmarks. Each branch needs an approach that keeps beginners clear of danger.":
+   "Three remote landscapes concentrate late hunts. Each needs enough variety to sustain a long stay. The reef still needs a route.";
  const onFoot=ordinary.filter(id=>mainland.has(id));
  const access=ordinary.includes("N01")?"The barrier islands depend on the proposed kelp ferry.":
    ordinary.includes("N15")?"The reef still needs an approach from the basalt shore.":"";
  const rows=(list,danger)=>'<div class="regionList">'+list.map(id=>
   '<button class="pick'+(danger?" danger":"")+'" data-id="'+id+'"><strong>'+id+'</strong>'+
-  regions[id].label+'<b>'+rangeText(danger?hunts[id].beyond:mainRange(hunts[id],pattern,level))+'</b></button>').join("")+'</div>';
+  '<span>'+regions[id].label+(level>120&&!danger?'<small>'+grounds(id,pattern).find(g=>includesLevel(g.range,level)).name+'</small>':"")+'</span><b>'+rangeText(danger?hunts[id].beyond:mainRange(id,pattern,level))+'</b></button>').join("")+'</div>';
  const match=n=>n+" region"+(n===1?"":"s");
- return label(pattern==="wide"?"Proposal · Overlapping bands":"Alternative · Narrow bands")+
+ return label(pattern==="wide"?"Proposal · Return expeditions":"Alternative · Outer frontier")+
    '<h2>'+match(ordinary.length)+' to hunt in</h2><p class="desc">'+context(level)+'</p>'+
    '<h3>Ordinary hunts</h3>'+rows(ordinary,false)+
    (access?'<p class="note">'+match(onFoot.length)+' with a mainland base. '+access+'</p>':"")+
    (pockets.length?'<h3>Beyond danger only</h3><p class="note">A small hunt fits your level if you can slip through. The numbers below describe that hunt.</p>'+rows(pockets,true):"")+
-   note("At level "+level,(ordinary.length===count?"Both plans offer ordinary hunts in "+match(count)+" at this level.":(pattern==="wide"?"Narrow bands offer ":"Overlapping bands offer ")+match(count)+" for ordinary hunting. "+(pattern==="wide"?"More alternatives give friends room to spread out. Each needs a reason to return.":"A clearer next destination can mean fewer alternatives when a party takes the bank.")))+
+   note(level<=120?"Try both plans":"What changes",comparison)+
    '<p class="note">Select a region to see the risk and the hunt beyond.'+(state.chart?'':' Gold pins show the sheltered hunt’s range.')+'</p>';
 }
 function detail(id){
- const area=hunts[id], {pattern,level}=state, regular=area[pattern];
+ const area=hunts[id], {pattern,level}=state, list=grounds(id,pattern);
  const {ordinary,sheltered}=opportunities(id,pattern,level);
  const episode=(title,value,name,body,risk=false)=>'<div class="episode'+(risk?" risk":"")+'"><div class="row">'+title+'<b>'+value+'</b></div><h3>'+name+'</h3><p>'+body+'</p></div>';
- const fit=area.revisit&&includesLevel(area.revisit,level)?"The upper ridge fits your level. The snow line below stays familiar.":ordinary?(sheltered?"Both the ordinary hunt and sheltered prey fit.":"An ordinary hunt fits."):sheltered?"Only the sheltered hunt fits.":level<regular[0]?"The ordinary hunts are ahead of you.":"You have passed the main hunting range.";
+ const match=list.find(g=>includesLevel(g.range,level));
+ const fit=ordinary?(level===cap?"At the cap, what would bring you back?":"A hunt here fits your level.") :sheltered?"Only the sheltered hunt fits.":level<area.base[0]?"The ordinary hunts are ahead of you.":"No ordinary hunt is proposed here at this level.";
+ const cards=list.map((g,i)=>episode(g===match?"At your level":i?"Later expedition":"Ordinary hunts",rangeText(g.range),g.name,g.text));
+ if(match)cards.unshift(...cards.splice(list.indexOf(match),1));
+ const other=pattern==="wide"?"outer":"wide";
  return label(id+" · Level "+level)+'<h2>'+regions[id].label+'</h2><p class="desc">'+fit+'</p>'+
-   episode("Ordinary hunts",rangeText(regular),area.home,area.hunt)+
-   (area.revisit?episode("A return expedition",rangeText(area.revisit),area.returnName,area.returnHunt):"")+
-   episode("Example threat","Lv. "+area.threat,level<area.threat?"Read the warning":"Return to the crossing",area.risk,true)+
+   cards.join("")+
+   episode("Lower trail · Threat","Lv. "+area.threat,level<area.threat?"Read the warning":"Return to the crossing",area.risk,true)+
    episode("Beyond danger",rangeText(area.beyond),area.shelter,area.find)+
    (id==="N15"?note("Access still open","The reef has no settlement or confirmed route. Test an approach from the basalt shore before counting it as a dependable hunt."):"")+
    jump("all","All hunts at level "+level)+
-   '<details><summary>Compare this region</summary><p>Narrow bands cover '+rangeText(area.narrow)+'. Overlapping bands cover '+rangeText(area.wide)+'. The crossing and sheltered hunt stay the same.</p></details>';
+   '<details><summary>Compare this region</summary><p>The other plan offers '+grounds(id,other).map(g=>rangeText(g.range)).join(", ")+'. The original crossing and sheltered hunt stay the same.</p></details>';
 }
 function render(){
  state=read();
  const {pattern,level,id,chart,roads}=state;
- for(const key of ["wide","narrow"])pressed($(key),pattern===key);
+ for(const key of ["wide","outer"])pressed($(key),pattern===key);
  pressed($("mapView"),!chart);pressed($("barsView"),chart);
  $("stage").hidden=chart;
  $("graph").hidden=!chart;
@@ -368,10 +373,10 @@ function render(){
  $("content").innerHTML=(id==="all"?overview():detail(id))+
    '<p class="note">'+(chart?"The white line marks your level. Gold strips show sheltered hunts. ":"")+
    (roads&&!chart?"Lines show proposed routes. Dotted lines indicate ferries. ":"")+
-   'Ranges suggest where to hunt. You can travel earlier. The slider stops at 130. The level cap remains open.</p>'+
+   'Ranges suggest where to hunt. You can travel earlier. The full-game cap is 200.</p>'+
    '<details><summary>How to read this study</summary><p>Each region holds several grounds. A level can suit one bank while a stronger patrol dominates the next. The slider changes your perspective. The prey stay the same.</p>'+
-   '<p>Only ordinary ranges change between proposals. The example threat is a local enemy level. No kill, job or level is required to pass it. Travel services still require discovery.</p>'+
-   '<p>These are full-game examples. The current Caelbridge trial ends at level 1. Levels 30, 70 and 120 are trial milestones. The cap remains open.</p></details>';
+   '<p>Only the hunts after level 120 differ between proposals. The example threat is a local enemy level. No kill, job or level is required to pass it. Travel services still require discovery.</p>'+
+   '<p>These are full-game examples. The current Caelbridge trial ends at level 1. Levels 30, 70 and 120 are trial milestones. The permanent job choice comes at 10.</p></details>';
  $("panel").scrollTop=0;
 }
 document.addEventListener("click",event=>{
@@ -385,7 +390,7 @@ document.addEventListener("click",event=>{
 $("choose").onchange=e=>change({id:e.target.value});
 $("level").oninput=e=>change({level:Number(e.target.value)},true);
 $("wide").onclick=()=>change({pattern:"wide"});
-$("narrow").onclick=()=>change({pattern:"narrow"});
+$("outer").onclick=()=>change({pattern:"outer"});
 $("loops").onchange=e=>change({roads:e.target.checked});
 $("barsView").onclick=()=>change({chart:true});
 $("mapView").onclick=()=>change({chart:false});
