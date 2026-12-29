@@ -1,21 +1,44 @@
 ---
 name: enemy-design
-description: Use when designing or revising original aetherpunk enemies, monsters, or bosses for the side-scroller, including side-view pixel sprite studies, encounter previews, and requested motion poses.
+description: Design or revise an Arcane Steampunk monster, variant or boss with the owner. Search the Monster Library, guide a concept discussion, draft a form brief, or produce requested Pixelaite poses and encounter previews.
 ---
 
 # Enemy design
 
-Turn an enemy name, habitat, or encounter brief into editable pixelaite Lua and a transparent sprite. Read `docs/art/style-guide.md` and any relevant encounter decisions in `docs/vision.md` and `docs/design/combat.md`. Use `tools/pixelaite/CLAUDE.md` for the drawing API. In a factory worktree, read that file from the main checkout. Carry through the supplied behavior, scale, and setting. Treat inferred visual details as study choices.
+## Design with the owner
 
-## Identify the form
+Use [How to design a monster](../../../docs/production/monster-library/design.md)
+for concept sessions and its short brief for the handoff. Start from the
+player's choice, the habitat or the supplied creature idea. A named hunting
+ground is optional.
 
-Consult the [Monster Library](../../../docs/production/monster-library/)
-and [monster rules](../../../docs/design/monsters.md) first. Check the
-species, habitat, fixed level and what distinguishes this form. Develop
-the concept with the Art Director for owner approval. Agree on behaviour,
-contact and cues with the Game Designer. For production keep one form and
-all its clips with one fresh artist. Update its animation and gameplay
-sections, including the [required clips](../../../docs/production/monster-library/README.md#animation-coverage).
+1. Search the [Monster Library](../../../docs/production/monster-library/tools.md)
+   first. Use the repository JSON when the private desk is unavailable.
+   Compare the closest forms, their readiness and any gaps. Recommend reuse,
+   a distinct form or a new species with a concrete reason.
+2. Keep the conversation short. Build on settled decisions and ask one
+   meaningful question at a time. Apply the [monster rules](../../../docs/design/monsters.md).
+   Never adapt a form's level to a map. Leave unknown levels open.
+3. Work through ecology, how the player reads and responds to the creature,
+   and its sound from the first concept. Finish with the agreed brief,
+   open decisions and a playable check. For a requested draft, label
+   assumptions and deliver the draft directly.
+
+A concept discussion ends with design advice. Only draw, edit records,
+publish or commission work within the requested scope. For an existing
+approved art assignment, continue from its brief and references.
+
+## Prepare a visual study
+
+Read `docs/art/style-guide.md`, `docs/vision.md` and `docs/design/combat.md`.
+Use `tools/pixelaite/CLAUDE.md` from the main checkout for the drawing API.
+Preserve the supplied behaviour, scale and setting. Label visual assumptions.
+Develop the original concept with the Art Director for owner approval.
+Agree on behaviour, contact and sound cues with the Game Designer and
+Audio Director. Follow the [production stages](../../../docs/production/monster-library/README.md#produce-a-form).
+Keep one form and all its clips with one fresh artist.
+Update its animation and gameplay sections, including the
+[required clips](../../../docs/production/monster-library/README.md#animation-coverage).
 
 ## Draw the first pose
 
