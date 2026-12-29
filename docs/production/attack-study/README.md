@@ -266,8 +266,10 @@ interesting. Recheck the controls after each upgrade that changes that choice.
    hits, obscured warnings or a loss of satisfaction. Recheck after five
    minutes of hunting and record whether players voluntarily keep using it.
 
-No human playtest, handheld latency measurement or change to the live game
-was part of this research.
+These measurements predate the [playable comparison](../../../spikes/02-combat/README.md).
+The initial hands-on feedback concerns overall feel. The overlap counts
+come from simulated approaches. Player recognition and handheld latency
+still need separate tests.
 
 ## Reproduce the measurements
 

@@ -1,19 +1,60 @@
 # How should an attack feel?
 
-Research notes for designing and reviewing combat skills, 29 December 2026.
-The examples are experiments. The [combat rules](../design/combat.md) and
-[full-game direction](../studio-direction.md#combat-and-growth) still govern play.
-
-**[Second round · When does a skill feel like it connected?](attack-study/README.md)**
-compares player studies with 164 simulated approaches. Step through the
-[Palm Wave hit and miss](attack-study/palm-wave.html) to see how movement
-can carry an effect over a creature after the attack has resolved.
-
 Start a skill pitch with **what the player will do differently**. A hunter
 facing two Dewclaws might wait for them to line up, step closer to isolate
 one, or jump to attack on the way down. Each choice suggests a different
 shape and rhythm for the attack. Try describing the choice without a
 damage number. Then decide how the player will recognise a good attempt.
+
+Use the [combat design skill](../../.claude/skills/combat-design/SKILL.md)
+as `$combat-design` in Codex or `/combat-design` in Claude Code. For example,
+ask it to **pitch a thrust that rewards spacing, explain when Heavy Strike
+still wins and give one test for a misleading hit**. See the
+[worked example](#a-brief-for-the-next-skill). The [combat rules](../design/combat.md)
+and [full-game direction](../studio-direction.md#combat-and-growth) govern play.
+
+## Learn from the three attacks
+
+Run `make combat-study` and follow the [one-minute comparison](../../spikes/02-combat/README.md#try-it-in-a-minute).
+The three attacks felt good in an initial hands-on playthrough. We use them
+as references for different design problems. We still need to measure how
+well players read each one and how often they choose it during a hunt.
+
+1. **Heavy Strike gives a single blow weight.** Watch the fist before
+   contact and the creature afterwards. The pressure closes in one place
+   and breaks in the other. On a miss the uppercut completes without a
+   burst. Try this division on a thrust. Let the weapon extend on every
+   use and save the sharpest sound for a confirmed tip hit.
+2. **Palm Wave makes an instant decision visible.** Keep walking through a
+   near miss. A wave that follows the hand can appear to hit a creature
+   after the check. The trial pulse opens all at once and fades where it
+   opened. For a new attack, decide whether a creature entering the effect
+   one tick later can still get hurt. If it can, show what remains active
+   and when it ends.
+3. **Brass Disc gives the player a choice during flight.** Stand still
+   to hit the front target again or jump back to steer the wheel through
+   another. In the study a target must leave contact with the wheel before
+   the return can hit it again. Try a shorter target behind you and watch
+   where you land.
+   When adding a second hit to any move, explain how to earn it, what
+   prevents an accidental repeat and which enemies can still reach you
+   afterwards.
+
+For a quick brief, write one sentence for each of these moments.
+
+| Moment | What the brief should let us predict |
+| --- | --- |
+| Before pressing | Why choose this move here? When would a familiar move work better? |
+| On pressing | What changes immediately? What happens on an early tap or with too little MP? |
+| At contact | Where can damage happen, to whom and how often? What still plays on a miss? |
+| After contact | Who pursues? Where can the hunter move? When can they act again after a hit or miss? |
+| In a hunt | What will we change in a comparison? Which mistake should decrease and what could get worse? |
+
+The [second research round](attack-study/README.md) compares player
+studies with 164 simulated approaches. Step through the
+[Palm Wave hit and miss](attack-study/palm-wave.html) in a local checkout
+to see how movement can carry an effect over a creature after the attack
+has resolved.
 
 ## What to read and what to try
 
@@ -145,13 +186,22 @@ on a controller has to judge comfort.
 | Question | Worked example — Rivet Lance, a proposal |
 | --- | --- |
 | What does the player do differently? | Keep a dangerous foe near the tip of a straight thrust. A close hit still works, and careful spacing earns a stronger hit. |
-| When would another skill win? | Use Heavy Strike when crowded up close. Use Palm Strike to catch a group. The lance only hits the first foe. |
+| When would another skill win? | Use Heavy Strike when crowded up close. Use Palm Wave to catch a group. The lance only hits the first foe. |
 | What makes the press readable? | The elbow draws back and a brass sleeve slides open. A narrow extension shows the line of attack. |
 | How can the player learn the sweet spot? | A bright collar marks the outer section. Only a confirmed tip hit snaps the collar shut with a second click. A close hit gives ordinary recoil. A miss vents air. |
-| What can go wrong? | An easy, safe bonus could displace Heavy Strike. A vague tip boundary could make successes feel random. Compare near and far hits on large and small targets. |
+| What can go wrong? | An easy, safe bonus could displace Heavy Strike. Measuring from the target centre could give a bonus against a large creature even with its near edge touching the hilt. |
 | What would convince us? | After a few attempts, players deliberately adjust their distance and can predict the result with sound muted. They still choose another attack when a foe closes in. |
 
-For a new brief, also record the movement allowed during each phase, the
+**One comparison for the lance.** Try awarding the bonus when the near
+edge of the first target falls inside the marked tip on the contact tick.
+Place a small and a large shell in turn with that edge one pixel inside the
+mark, then one pixel short of it. Expect two bonuses and two ordinary hits.
+Repeat while walking and mirror the approach. Ask the player to predict
+the result before showing the collision boxes. If they can explain the
+rule standing still but miss it on the move, check where the collar is
+drawn on the contact tick before widening the bonus zone.
+
+For a buildable brief, also record the movement allowed during each phase, the
 first and last contact ticks, the first legal follow-up, resource cost,
 behaviour on rejection and the effect of landing mid-swing. Leave values
 open until there is a specific comparison to make.

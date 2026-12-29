@@ -1,6 +1,6 @@
 ---
 name: combat-design
-description: Design or review how a player attack or active ability feels in Arcane Steampunk. Use for new combat skill concepts, move briefs, or diagnosing responsiveness, weight, hit feedback and fatigue during repeated hunts.
+description: Design or review how a player attack or active ability feels in Arcane Steampunk. Use for new combat skill pitches, move briefs, or diagnosing input timing, weight, misleading hits, projectile readability and fatigue during repeated hunts.
 ---
 
 # Combat design
@@ -17,6 +17,24 @@ deliberate choices. Distinguish settled rules, current tuning and proposals.
 Use [the research and worked example](../../../docs/production/attack-feel.md)
 for techniques and experiments. Verify current numbers before reusing them.
 
+## Choose a reference by the question it answers
+
+For a pitch, borrow a principle from the
+[three playable references](../../../spikes/02-combat/README.md) and say
+how the new move changes the player's choice. The trial effects and disc
+live in the study. Its timings, damage and mana costs are examples.
+
+| Question | What the reference does | What to try on a new move |
+| --- | --- | --- |
+| How can one hit feel heavy? | **Heavy Strike** draws the brass catches together at the fist. Only a hit breaks the band at the victim. The arm finishes even on a miss. | Keep the controls and damage fixed. Try concentrating the release at the contact point. Can the player pick out one struck enemy beside an untouched one? |
+| Where did the attack reach? | **Palm Wave** shows the whole sweep on the damage check. It fades at the release position as the hunter runs on. Each victim flashes independently. | Run through the last reachable position and repeat just outside it. Can the player tell which survivors will chase? |
+| What can I still change after release? | **Brass Disc** follows the hunter on its return. A hooked rim shows the new direction even with the trail off. | Compare standing still with moving to redirect the return. Change the second target's height and check the landing under pursuit. |
+
+For a different ability, ask what the player needs to predict. For example,
+a guard can show the brace on every accepted press. Reserve the shield
+recoil for an absorbed blow. Try bracing into empty air, absorbing a hit
+and letting one through.
+
 ## Design a move
 
 For a pitch, give the player choice, a memorable gesture, the payoff and
@@ -32,14 +50,18 @@ next legal action. Include the relevant details below.
   separate release, travel and impact. Label trial values and explain the
   comparison behind them.
 - **Targets and payoff.** Define the shape relative to the body, terrain
-  blocking, target selection and repeat hits. Describe the gain and the
-  exposure it creates. Consider who survives and pursues. For a defensive
-  ability, describe the threat it answers and what gets through.
+  blocking, target selection and repeat hits. For a second hit, say what
+  earns it. The disc must leave a target and re-enter on the return.
+  Describe the gain and the exposure it creates. Consider who survives
+  and pursues. For a defensive ability, describe the threat it answers
+  and what gets through.
 - **Animation and feedback.** Put body pose, effect, sound and target
-  response on the same timeline. Use a distinct silhouette and direction at
-  640×360. Give a miss its own readable finish. Tie impact cues to confirmed
-  outcomes, including late hits, blocks and defeats. A visible flinch can
-  suggest force without changing stagger, displacement or collision.
+  response on the same timeline. Give the move a distinct silhouette.
+  Say what each effect follows as the player moves. Keep a live projectile
+  visible with personal effects off. Separate a harmless trail from the
+  part that can still hit.
+  Give a miss its own readable finish. Tie impact cues to confirmed
+  outcomes, including late hits, blocks and defeats.
 
 For example, a sweep can make one rushing sound even on a miss. Show a
 local reaction on each struck creature. Keep an untouched neighbour readable
@@ -77,15 +99,19 @@ that targets, damage, resource use and next legal input stay the same.
 For mechanics changes, state the intended difference and test both sides
 of its boundary.
 
-Use [the three playable references](../../../spikes/02-combat/README.md)
-with `make combat-study`. Compare a single confirmed blow with Heavy Strike,
-instant group coverage with Palm Wave, or a changing path with Brass Disc.
-Hide the result with H, predict who took damage, then check the replay
-with T. For a new skill, name the player choice that justifies adding it.
+For hands-on comparisons, run `make combat-study` from the repository root.
+Choose **1**, **2** or **3** and cycle setups with **C**.
+Hide the verdict with **H**, play at full speed with **L**, predict the
+result and reveal it with **H**. **T** starts a fixed demonstration from
+reset. For a disputed moment, pause with **P**, press **T** for tick 0 and
+step with the period key. **B** swaps the drawings on the same tick for Heavy
+and Palm. Try *Lineup* for target choice, *Just in* and *Just out* for
+reach, or *Crossing* and *Low pair* for a redirected disc.
 
 Use the [playtest starts and controls](../../../docs/production/caelbridge-expedition/playtest.md)
-when relevant. Check the move in motion, in a crowd, muted and with personal
-effects reduced. Compare the first use with several minutes of hunting.
+when relevant. Check the move in motion at 640×360, in a crowd, muted and
+with personal effects reduced. Compare the first use with five minutes of
+hunting. In the study, **M** mutes sound and **F** cycles effect strength.
 Ask what hit, which threats remain and when the player felt able to act.
 Report what was measured separately from what still needs a player.
 
