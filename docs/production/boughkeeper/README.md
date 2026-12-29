@@ -128,3 +128,44 @@ half speed. Compare **Pruning Strike** with each attack response.
 In the Monster Library, inspect both facings and the power
 down pose. Before integration, test the crossing and return on controller
 with first-time players, first muted and then with sound.
+
+## Sound comparison · 30 December 2026
+
+The owner liked the animation in `wave-one-crossings.1` and heard too
+much treble on the monsters. The [comparison](weight/compare.html)
+keeps the original Boughkeeper recordings as A. The [new takes](weight/)
+are candidate B for listening on laptop speakers. Keep the library and
+the game unchanged pending a listening decision.
+
+- **Hook** uses friction and a wood knock under the existing brass seat.
+  The same three plants serve both gait speeds.
+- **Hurt** adds a buckling plate and two lower sloshes in the glass globe.
+- **Pruning Strike** puts a rough winding sound under the spring. The
+  casing recoils as the shears close at 750 ms, even on a miss.
+- **Shutdown** carries the loose teeth down to a heavy lock at 600 ms.
+
+The [texture sources](../../../tools/audio/combat/foley/README.md) are
+Kenney's CC0 Impact Sounds. A short plank impact gives the machine a
+hollow body. Filtered snow crunch supplies the grain of straps and gears.
+The lower resonances have upper partials to carry them on small speakers.
+
+### Rebuild and compare
+
+Use the same art environment as the crossing export above.
+
+```sh
+python3 docs/production/boughkeeper/weight/match.py
+python3 docs/production/boughkeeper/weight/export.py > /tmp/keeper-ab.html
+```
+
+[Matching](weight/match.py) uses the K-weighted energy of each complete
+44.1 kHz gesture, including short transients. The ten pairs have identical
+sample counts. Compare both takes of the full sequence or isolate any
+action. Playback uses the original animation tags, a single audio clock
+and the same selected take, gains and optional background on each pass.
+
+The browser check rendered each option at 48 kHz, alone and with the
+waterfall and nearby fight together. Across 60 renders the highest sample
+peak was −6.88 dBFS. The full sequences differed by at most 0.04 dB in
+K-weighted level. Listen for the warning and the blade closure on the
+physical laptop before choosing the direction for other monsters.

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boughkeeper · Sound comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(16px,5vh,64px) 20px;max-width:1070px;background:#082932;color:#fff4db;font:16px/1.5 system-ui}
+h1{font:normal clamp(38px,5vw,54px)/1.15 Georgia;margin:4px 0 8px}
+p{margin:6px 0 16px}
+small{font:bold 12px/1.6 system-ui;letter-spacing:1.55px;text-transform:uppercase;color:#ffda8d}
+main{display:grid;grid-template-columns:640px minmax(0,1fr);gap:22px;align-items:start}
+section{min-width:0}
+canvas{image-rendering:pixelated;display:block;width:100%;height:auto}
+button,select{font:600 15px system-ui;cursor:pointer;padding:11px 14px;border:1px solid #85a9a7;border-radius:6px;background:#133e47;color:inherit}
+button:hover:enabled,button[aria-pressed=true]{background:#24615f;border-color:#95e2ce}
+:focus-visible{outline:3px solid #ffbc57;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+label{cursor:pointer}
+input{accent-color:#ffda8d;margin:0;vertical-align:middle}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+#compare{background:#ffda8d;border-color:#ffda8d;color:#082932;font-size:17px}
+#compare:hover{background:#ffe9bb}
+#pause{margin-left:auto}
+#seek{flex:1;min-width:80px}
+#clock{font-variant-numeric:tabular-nums;font-size:14px}
+#status{color:#ffda8d;font-weight:600;min-width:120px}
+aside{background:#fcf5e5;color:#103740;padding:20px}
+aside small{color:#176459}
+#list{margin:8px 0 18px;display:grid;gap:5px}
+#list button{display:flex;justify-content:space-between;text-align:left;background:transparent;border:1px solid transparent;gap:4px}
+#list button span{font-weight:400;font-variant-numeric:tabular-nums}
+#list button:hover{border-color:#24615f}
+#list button[aria-pressed=true]{background:#16534f;color:#fff4db}
+#options{display:flex;align-items:center;flex-wrap:wrap;gap:14px;font-size:14px;border-top:1px solid #bdc9b9;padding-top:14px}
+select{font:inherit;background:#fcf5e5;border-color:#58887e;padding:5px}
+aside input{accent-color:#176459}
+aside p{font-size:15px;margin-bottom:0}
+footer{color:#b4d7cf;font-size:14px;margin-top:12px}
+@media(max-width:1010px){body{max-width:680px}main{grid-template-columns:1fr;gap:8px}#list{grid-template-columns:1fr 1fr}#list button{padding:9px}#list button span{display:none}}
+@media(max-width:550px){.row{gap:7px}.row button{padding:11px 9px;font-size:14px}#compare{width:100%}#status{width:100%}#clock{font-size:13px}aside{padding:15px}}
+</style>
+<small>Waterfall forest &nbsp; / &nbsp; Sound comparison</small>
+<h1>Boughkeeper</h1>
+<p>Listen for the weight of the shears and the click as they close.</p>
+<main>
+<section>
+<canvas id="scene" width="640" height="360" aria-label="Boughkeeper and the Traveller beneath a loaded branch"></canvas>
+<div class="row"><span id="status" role="status">Ready</span>
+<input id="seek" type="range" min="0" value="0" step="1" aria-label="Playback position"><span id="clock"></span></div>
+<div class="row">
+<button id="compare">Play A then B</button><button id="a">A · Original</button>
+<button id="b">B · Heavier</button><button id="pause" disabled>Pause</button></div>
+</section>
+<aside>
+<small>Choose a moment</small>
+<div id="list"></div>
+<div id="options">
+<select id="take" aria-label="Sound variation"></select>
+<label><input id="falls" type="checkbox"> Waterfall</label>
+<label><input id="fight" type="checkbox"> Nearby fight</label>
+</div>
+<p>Same animation, matched loudness. Pick a moment and play one mix or both.</p>
+</aside>
+</main>
+<footer>Mix B adds a wood knock, a rougher strap pull and a deeper brass resonance.</footer>
+<script>
+'use strict';
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const art=$('scene').getContext('2d');
+function png(bytes){
+  const img=new Image();
+  img.src='data:image/png;base64,'+bytes;
+  return img;
+}
+const forest=png(data.forest),hero=png(data.hero),keeper=png(data.sheet.image);
+const duration=clip=>clip.ms.reduce((sum,n)=>sum+n,0);
+const names={patrol:'Hook',hurt:'Hurt',pursuit:'Pursuit',pruning_strike:'Pruning Strike',defeat:'Shutdown'};
+const effects={patrol:'hook',pursuit:'hook',hurt:'hurt',pruning_strike:'strike',defeat:'defeat'};
+const order=Object.keys(names);
+const intro=140, tail=280;
+function sequence(choice){
+  let at=intro;
+  const events=(choice==='all'?order:[choice]).map(action=>{
+    const clip=data.clips[action],length=duration(clip);
+    const event={action,clip,at,length,cue:effects[action]};
+    at+=length;
+    return event;
+  });
+  return {events,length:at+tail};
+}
+const titles={all:'Full sequence',pruning_strike:names.pruning_strike,patrol:names.patrol,
+              pursuit:names.pursuit,hurt:names.hurt,defeat:names.defeat};
+let track,choice,mixes=['A','B'],position=0,playing=false,started=0,request=0;
+let audio,loading,bank,voices=[];
+const total=()=>track.length*mixes.length;
+const part=()=>Math.min(mixes.length-1,Math.floor(position/track.length));
+const current=()=>position-part()*track.length;
+function frameIndex(clip,ms){
+  for(let i=0;i<clip.ms.length;i++)if((ms-=clip.ms[i])<0)return i;
+  return clip.ms.length-1;
+}
+function draw(){
+  const local=current();
+  const e=track.events.find(e=>local<e.at+e.length)??track.events.at(-1);
+  const t=Math.max(0,local-e.at);
+  const pose=frameIndex(e.clip,t);
+  const xStart=choice==='all'?288:320-(e.cue==='hook'?16:0);
+  let x=xStart;
+  for(const previous of track.events){
+    if(previous===e)break;
+    if(previous.cue==='hook')x+=32;
+  }
+  if(e.cue==='hook')x+=2*pose;
+  const [ax,ay]=data.anchor;
+  const floor=266, drop=floor-data.lift-ay+14-126;
+  art.drawImage(forest,0,0,640,360,0,0,640,360);
+  // Same loaded branch and two stationary grips as the mist crossing.
+  for(let i=44;i<=604;i++){
+    const reach=i<x?x-45:602-x;
+    const u=Math.max(0,Math.min(1,(Math.abs(i-x)-42)/(reach-42)));
+    art.drawImage(forest,640+i,56,1,100,i,56+Math.round(drop*(1-u*u*(3-2*u))),1,100);
+  }
+  const {w,h}=data.sheet;
+  art.drawImage(keeper,e.clip.frames[pose]*w,0,w,h,x-ax,floor-data.lift-ay,w,h);
+  const attack=track.events.find(event=>event.cue==='strike');
+  const retreat=attack?Math.max(0,Math.min(450,local-attack.at-200)):0;
+  const run=retreat>0&&retreat<450;
+  const clip=run?data.player.run:data.player.idle;
+  const heroFrame=clip.frames[frameIndex(clip,(run?retreat:local)%duration(clip))];
+  art.save();
+  art.translate((choice==='all'?397:365)+Math.round(.12*retreat),floor);
+  art.scale(run?1:-1,1);
+  art.drawImage(hero,heroFrame*64,0,64,64,-32,-56,64,64);
+  art.restore();
+  $('seek').max=total();
+  $('seek').value=position;
+  $('clock').textContent=(position/1000).toFixed(2)+' / '+(total()/1000).toFixed(2)+' s';
+  const label=mixes[part()]+' · '+names[e.action];
+  if($('status').textContent!==label)$('status').textContent=label;
+  for(const id of ['a','b']){
+    const active=String(mixes[part()]===id.toUpperCase());
+    if($(id).getAttribute('aria-pressed')!==active)$(id).setAttribute('aria-pressed',active);
+  }
+  $('pause').disabled=!playing&&(position===0||position>=total());
+  $('pause').textContent=playing||position===0?'Pause':position>=total()?'Done':'Resume';
+}
+function stop(){
+  request++;
+  playing=false;
+  for(const {src,gain} of voices){
+    const t=audio.currentTime;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setTargetAtTime(0,t,.002);
+    src.stop(t+.014);
+  }
+  voices=[];
+}
+// All sources share one Web Audio clock. Resume or seek within a cue by
+// reading its tail, without retriggering a blade contact or hook.
+function schedule(key,at,level,limit=Infinity){
+  const buffer=bank[key];
+  const offset=Math.max(0,(position-at)/1000);
+  const length=Math.min(buffer.duration,limit/1000)-offset;
+  if(length<=0)return;
+  const when=started+Math.max(at,position)/1000;
+  const src=audio.createBufferSource(),gain=audio.createGain();
+  src.buffer=buffer;
+  gain.gain.value=level;
+  if(offset>0){
+    gain.gain.setValueAtTime(0,when);
+    gain.gain.linearRampToValueAtTime(level,when+Math.min(.004,length/4));
+  }
+  if(limit<Infinity){
+    const fade=Math.min(.09,length/3);
+    gain.gain.setValueAtTime(level,when+length-fade);
+    gain.gain.linearRampToValueAtTime(0,when+length);
+  }
+  src.connect(gain).connect(audio.destination);
+  src.start(when,offset,length);
+  voices.push({src,gain});
+}
+function queue(mix,base){
+  const take=Number($('take').value)-1;
+  for(const e of track.events){
+    const cue=e.cue,at=base+e.at;
+    const key=i=>mix+'-'+cue+'-'+(1+(take+i)%data.counts[cue]);
+    schedule(key(0),at,cue==='hook' ? .76 : .85);
+    if(cue==='hook')schedule(key(1),at+e.length/2,.76);
+  }
+  if($('falls').checked)schedule('falls',base,.32,track.length);
+  if($('fight').checked){
+    for(let i=340;i<track.length-340;i+=1220){
+      schedule('swing',base+i,.19);
+      schedule('contact',base+i+105,.21);
+    }
+  }
+}
+async function play(){
+  stop();
+  const token=request;
+  try{
+    audio??=new AudioContext();
+    await audio.resume();
+    loading??=Promise.all(Object.entries(data.audio).map(async ([key,bytes])=>{
+      const raw=Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
+      return [key,await audio.decodeAudioData(raw.buffer)];
+    }));
+    bank??=Object.fromEntries(await loading);
+    if(token!==request||document.hidden)return;
+    started=audio.currentTime+.03-position/1000;
+    mixes.forEach((v,i)=>queue(v,i*track.length));
+    playing=true;
+    draw();
+  }catch(error){
+    stop();loading=null;
+    $('status').textContent='Audio unavailable. Try again.';
+    console.error(error);
+  }
+}
+function begin(list){
+  mixes=list;
+  position=0;
+  play();
+}
+function pause(){
+  stop();draw();
+}
+function choose(key){
+  stop();
+  choice=key;
+  track=sequence(key);
+  position=0;
+  mixes=['A','B'];
+  for(const button of $('list').children)button.setAttribute('aria-pressed',String(button.dataset.clip===key));
+  const take=$('take'),n=Number(take.value)||1;
+  take.replaceChildren();
+  const count=key==='all'?2:data.counts[effects[key]];
+  for(let i=1;i<=count;i++)take.add(new Option('Take '+i,i));
+  take.value=Math.min(n,count);
+  draw();
+}
+for(const [key,title] of Object.entries(titles)){
+  const button=document.createElement('button');
+  button.dataset.clip=key;
+  button.textContent=title;
+  const time=document.createElement('span');
+  time.textContent=((sequence(key).length-intro-tail)/1000).toFixed(2)+' s';
+  button.append(time);
+  button.onclick=()=>choose(key);
+  $('list').append(button);
+}
+$('compare').onclick=()=>begin(['A','B']);
+$('a').onclick=()=>begin(['A']);
+$('b').onclick=()=>begin(['B']);
+$('pause').onclick=()=>playing?pause():play();
+$('seek').oninput=()=>{
+  const resume=playing;
+  stop();
+  position=Number($('seek').value);
+  draw();
+  if(resume&&position<total())play();
+};
+for(const input of $('options').querySelectorAll('input,select')){
+  input.onchange=()=>{if(playing)begin(mixes)};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function loop(){
+  if(playing){
+    position=Math.min(total(),Math.max(position,1000*(audio.currentTime-started)));
+    if(position===total())stop();
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+Promise.all([forest,hero,keeper].map(img=>img.decode())).then(()=>{
+  choose('all');document.body.dataset.ready='yes';requestAnimationFrame(loop);
+});
+</script>
+</html>
