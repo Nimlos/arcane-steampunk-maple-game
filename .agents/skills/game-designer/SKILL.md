@@ -18,6 +18,15 @@ For every [new area](../../../docs/production/README.md#design-a-new-area),
 work with $audio-director to identify which actions need audible feedback.
 Record the confirmed game event that triggers each effect in the shared brief.
 
+## Design encounters
+
+Follow the [monster rules](../../../docs/design/monsters.md). Describe
+the encounter needs with the Level Designer. Search the
+[Monster Library](../../../docs/production/monster-library/) before
+proposing new forms. Keep one level per form across all grounds.
+Own gameplay, statistics, rewards and combat tests on the design sheet.
+Confirm sound triggers and distinguish contact from an active attack.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

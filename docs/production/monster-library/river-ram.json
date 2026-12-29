@@ -1,0 +1,35 @@
+{
+  "id": "river-ram",
+  "name": "River Ram",
+  "distribution": "Regional",
+  "habitats": ["Rocky riverbanks", "Waterfalls"],
+  "notes": {
+    "Ecology": "A healthy animal whose strength shows in its shoulders and planted hooves. Habitat and range are proposals. Diet is open."
+  },
+  "forms": [
+    {
+      "id": "river-ram",
+      "name": "River Ram",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": ["Retaliatory"],
+      "roles": ["Melee"],
+      "movement": ["Ground"],
+      "source": "docs/art/studies/sluice-river-ram/ram.lua",
+      "anchor": [32, 56],
+      "concept": "docs/production/caelbridge-creatures/ram-v1.png",
+      "tuning": "tough",
+      "placements": [
+        {"map": "data/routes/caelbridge/sluice.json", "actor": "River ram"}
+      ],
+      "notes": {
+        "Read at 1×": "Look for the curl of the horn against pale fleece. The lowered head marks a turn and gives the Traveller time to cross.",
+        "Behaviour": "Patrols the ledge. Contact hurts. A surviving hit starts pursuit. No charge is planned.",
+        "Audio": "No dedicated creature effects assigned. Keep the turn free of a charge warning.",
+        "Production": "Healthy appearance chosen 20 December 2026. Portrait and playtest sheet remain drafts. Stage, level, defence and drops are open."
+      }
+    }
+  ]
+}

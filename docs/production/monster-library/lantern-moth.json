@@ -1,0 +1,33 @@
+{
+  "id": "lantern-moth",
+  "name": "Lantern Moth",
+  "distribution": "Unknown",
+  "habitats": [],
+  "notes": {
+    "Ecology": "Habitat, range and diet remain open."
+  },
+  "forms": [
+    {
+      "id": "lantern-moth",
+      "name": "Lantern Moth",
+      "level": null,
+      "rank": null,
+      "status": "Concept",
+      "corruption": "Unknown",
+      "behaviours": [],
+      "roles": [],
+      "movement": ["Flying"],
+      "source": "docs/art/studies/first-crossing-motion/moth.lua",
+      "anchor": [32, 32],
+      "lift": 24,
+      "concept": null,
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Watch the gold eyespot travel with the wing tip. On recoil the eye closes and the wings fold before the moth regains height.",
+        "Behaviour": "Left-facing hover and recoil study only. Flight behaviour, contact area and encounter rules remain open.",
+        "Audio": "No creature effects assigned.",
+        "Production": "First Crossing contact animation approved for the visual study. Concept is a provisional library stage. No combat statistics or placements assigned."
+      }
+    }
+  ]
+}

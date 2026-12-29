@@ -1,0 +1,36 @@
+{
+  "id": "leaf-tailed-dormouse",
+  "name": "Leaf-tailed Dormouse",
+  "distribution": "Regional",
+  "habitats": ["Fruit groves"],
+  "notes": {
+    "Ecology": "An orchard forager that eats bellfruit. Habitat and range are proposals."
+  },
+  "forms": [
+    {
+      "id": "leaf-tailed-dormouse",
+      "name": "Leaf-tailed Dormouse",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Corrupted",
+      "habitats": ["Fruit groves", "Affected bellfruit"],
+      "behaviours": ["Retaliatory"],
+      "roles": ["Melee"],
+      "movement": ["Ground"],
+      "source": "docs/art/studies/bellfruit-dormouse/dormouse.lua",
+      "anchor": [32, 56],
+      "concept": "docs/art/targets/bellfruit-dormouse-v3.png",
+      "tuning": "ordinary",
+      "placements": [
+        {"map": "data/routes/caelbridge/orchard.json", "actor": "Dormouse"}
+      ],
+      "notes": {
+        "Read at 1×": "Find the same fork in the bitten rind, cheek and leaf tip. Keep this form near affected fruit.",
+        "Behaviour": "Roams and deals contact damage. Pursues after surviving a hit. The corruption leaves these rules intact.",
+        "Audio": "No dedicated creature effects assigned.",
+        "Production": "Third portrait approved 20 December 2026. The sprite is a playtest study. Magenta tips remain a proposal. Stage, level, defence and drops are open."
+      }
+    }
+  ]
+}

@@ -60,6 +60,14 @@ session for each. Keep listening reviews private.
 For `$creative-director create a hunting ground`, start with the area brief
 above. The following steps cover commissioning and building the ground.
 
+### Select monsters
+
+The owner can approve a hunting ground environment with the roster open.
+For every ground, [review the roster separately](monster-library/README.md#select-a-hunting-ground-roster).
+Search the [Monster Library](monster-library/) first. Record form links,
+placements and any gaps in the shared brief. Review the roster in context
+with the owner before production.
+
 ### Art Studio
 
 Use [Art Studio](art-studio.md) for visual work. One human-owned delivery
@@ -73,6 +81,7 @@ blocks its programming consumers until the accepted sources reach main.
 | Game Designer | Encounter loop, contact and attack rules, damage, HP, rewards, respawn and playtest expectations |
 | Level Designer | Scaled map, traversal limits, camera stops, patrol bounds, spawn points, safe areas and exits |
 | Art Director | Registered references, anchors, animation clips, placement and the [art inventory](../art/plans/README.md) |
+| Enemy Designer | Selected forms, encounter cues, behaviour, animations and contact areas |
 | Audio Director | Music and ambience along the route, sound effects and their triggers, mix priorities and listening checks |
 | Technical Director | Existing systems to reuse, new code or data, dependencies, verification and integration order |
 | Producer | Current milestone, tracking epic, linked assignments, outstanding decisions and evidence |

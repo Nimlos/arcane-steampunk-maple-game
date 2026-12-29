@@ -22,6 +22,16 @@ of the shared brief. Check transitions with $level-designer and effect
 triggers with $game-designer. Return proposals and open questions for
 owner review. Give each commissioned cue or effect its own session.
 
+## Design monster audio
+
+Join the [Monster Library](../../../docs/production/monster-library/)
+at concept. Record the species sound and form variations separately
+from ground ambience. Agree on confirmed events with the Game Designer
+and Technical Director. After visual approval, direct one fresh sound
+designer session per new effect. Bring individual sounds and synchronised
+animation playback to the owner for private approval before integration.
+Check the mix during repeated fights.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

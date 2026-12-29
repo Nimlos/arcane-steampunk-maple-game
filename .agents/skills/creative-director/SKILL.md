@@ -22,6 +22,14 @@ Pass a repository brief and a suggested skill invocation to the next lead.
 Keep open questions, constraints and approved decisions in the brief.
 Do not create a GitHub assignment for a design conversation.
 
+## Maintain the Monster Library
+
+Own the [Monster Library](../../../docs/production/monster-library/).
+Search it before proposing a new creature. Coordinate the six leads from
+concept and sonic identity through separate concept, animation and sound
+approvals, integration and playtest. Keep one design sheet per form.
+Verify evidence before changing status, then refresh the private catalogue.
+
 ## Design a new area
 
 For every town, hunting ground or other location, start a
@@ -32,9 +40,12 @@ in the concept you review with the owner. Revisit it when the route changes.
 
 ### Create a hunting ground
 
-Lead one conversation from the location concept through creature selection
-and individual monster sheets. Agree on the gameplay view with the owner
-first. Start in the studio brief. Use the existing epic for versioned images once commissioned.
+Agree on the environment with the owner first. The roster can stay open.
+Lead the [separate roster review](../../../docs/production/monster-library/README.md#select-a-hunting-ground-roster)
+for every ground. In the studio brief record encounter needs, library
+candidates, selected form links and reasons for reuse or new work.
+Show the roster in context before production. Use the existing epic
+for versioned images once commissioned.
 After explicit approval, register the chosen references and verify offline
 availability. At production commitment, have the Producer create or reuse one tracking epic.
 Hand gameplay and layout questions to $game-designer and $level-designer in the brief.

@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Library · Arcane Steampunk</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#fffaea;--gold:#ffce80;--dim:#b3c9c7;--line:#35575d;--deep:#0b2028;--panel:#132f38}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,nav,.mast{margin:auto;width:min(1200px,93%)}
+header{background:#123544;position:relative;isolation:isolate;overflow:hidden}
+.scenery{position:absolute;inset:0;z-index:-1;background-position:right top,right top;background-size:auto 300%,auto 375%;background-repeat:no-repeat;image-rendering:pixelated}
+.scenery:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#112f3a 13%,#113947ed 33%,#11394700 77%)}
+.mast{position:relative;padding:28px 0 32px}
+#party{position:absolute;right:4%;bottom:0;height:100%;max-width:49%;object-fit:contain;object-position:bottom}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal 40px/1.1 Georgia,serif;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.03em}
+h2{font-size:32px}
+h3{font-size:23px}
+small,.eyebrow{display:block;color:var(--gold);font:bold 12px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase}
+.eyebrow{margin-bottom:7px}
+nav,.row,.spread,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{gap:26px;border-bottom:1px solid var(--line);margin-bottom:26px}
+nav a{padding:15px 0 12px;color:var(--dim);font-weight:600;border-bottom:3px solid transparent;text-decoration:none}
+nav a[aria-current],nav a:hover{color:var(--gold);border-color:var(--gold)}
+.spread{justify-content:space-between}
+input,select,button,.action{font:inherit;color:var(--ink);background:#193943;border:1px solid #45656b;border-radius:6px;padding:8px 13px;min-width:0;max-width:100%}
+input{background:#081b23}
+button,select,.action,summary{cursor:pointer}
+a{color:var(--gold);text-underline-offset:.25em}
+.action{display:inline-block;text-decoration:none}
+button:hover:enabled,select:hover,.action:hover,.card:hover{border-color:var(--gold)}
+button[aria-pressed=true],.primary{background:var(--gold);color:var(--deep);border-color:var(--gold);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+p,.hint,label{color:var(--dim)}
+.hint,label,.fine{font-size:14px}
+label{display:grid;gap:5px}
+label:has([type=checkbox]){display:flex;align-items:center;cursor:pointer;gap:7px}
+[type=checkbox]{width:17px;height:17px;margin:0}
+input{accent-color:var(--gold)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+#search{flex:1;min-width:200px}
+#filters{margin:14px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+[hidden]{display:none!important}
+#summary{margin:22px 0 14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.card{display:flex;flex-direction:column;max-width:420px;color:inherit;text-decoration:none}
+.plate{position:relative;background:radial-gradient(ellipse at 50% 64%,#f0efd1,var(--tone,#8cbeba));height:180px;display:grid;place-items:end center;overflow:hidden}
+.plate:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#193d4310 1px,transparent 1px),linear-gradient(90deg,#193d4310 1px,transparent 1px);background-size:20px 20px;background-position:50% 50%}
+.plate canvas{position:relative;max-width:100%;max-height:100%}
+.plate span{position:absolute;top:11px;left:13px;font:600 12px monospace;letter-spacing:.08em;color:#173740}
+.card .info{display:flex;flex-direction:column;gap:9px;padding:17px;flex:1}
+.card h3{margin-bottom:4px}
+.card p{font-size:14px}
+.card .end{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;color:#a6e2d5;font-size:13px}
+.card b{color:var(--gold)}
+canvas{display:block;image-rendering:pixelated}
+main{padding-bottom:48px}
+.note{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.head{margin-bottom:20px}
+.panel{padding:20px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.panel p{margin-top:6px}
+.panel h3{margin-bottom:8px}
+.portrait{display:block;width:100%;border-radius:5px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:minmax(104px,1fr) 2fr;gap:6px 12px}
+dd{margin:0;overflow-wrap:anywhere}
+dt{color:var(--dim)}
+code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
+.stage{display:grid;align-items:center;min-height:250px;overflow:auto;background:linear-gradient(#8cbfce,#e7ecc8);border-radius:6px;padding:14px 0}
+.stage.dark{background:linear-gradient(#24334b,#635884)}
+.stage canvas{margin:auto}
+.controls{margin-top:16px}
+#scrub{flex:1;min-width:90px;padding:0}
+#frame{font:14px monospace}
+#soundlist:empty{display:none}
+#strip{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+#strip button{padding:0;background:#b8d5ca;border:3px solid transparent}
+#strip button[aria-pressed=true]{border-color:var(--gold);background:#ffeac2}
+#choices{display:flex;gap:14px;flex-wrap:wrap}
+#legend{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:14px}
+@media(max-width:780px){.split{grid-template-columns:1fr}#party{height:74%;right:0}.mast{padding:18px 0 45px}.scenery:after{background:linear-gradient(100deg,#123544 2%,#123544b0 55%,transparent 90%)}nav{gap:12px;font-size:14px}nav a{padding:10px 0}.panel{padding:14px}#cards{gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}.card .info{padding:12px}.card h3{font-size:20px}.plate{height:150px}.eyebrow{font-size:10px}}
+@media(max-width:470px){nav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#party{height:50%}#search{flex-basis:100%}.tools>*{flex:1}.tools{gap:6px}.row{gap:9px}}
+</style>
+<header>
+<div class="scenery"></div>
+<div class="mast">
+<div class="eyebrow">Arcane Steampunk &nbsp; / &nbsp; Studio field guide</div>
+<h1>Monster Library</h1>
+<canvas id="party" width="216" height="72" aria-hidden="true"></canvas>
+</div>
+</header>
+<nav aria-label="Library views">
+<a href="#catalogue">Catalogue</a><a id="profileLink">Monster profile</a>
+<a id="studioLink">Animation studio</a><a href="#compare">Comparison</a>
+</nav>
+<main>
+<section id="catalogueView">
+<div class="tools">
+<input type="search" id="search" aria-label="Search library" placeholder="Search forms, habitats or grounds">
+<select id="species" aria-label="Species"></select>
+<button id="toggle" aria-expanded="false" aria-controls="filters">Filters ＋</button>
+<button id="reset">Reset</button>
+</div>
+<div id="filters" hidden></div>
+<div class="spread" id="summary"><h2 id="count" aria-live="polite"></h2><button id="motion"></button></div>
+<div id="cards"></div>
+<p class="hint note">Proposed habitats and ranges guide selection. Check the profile for playtest appearances and approval history. Only game-ready forms have passed integrated testing.</p>
+</section>
+<section id="detail" hidden>
+<div class="spread head">
+<div><small id="meta"></small><h2 id="title"></h2></div>
+<div class="row"><select id="choose" aria-label="Choose form"></select><a id="permanent">Permanent link</a></div>
+</div>
+<div id="profile" class="split" hidden>
+<div class="stack">
+<div class="panel stack">
+<div id="reference"></div>
+<div class="row"><a class="action primary" id="inspect">Inspect animations</a><a class="action" id="lineup">Compare sizes</a></div>
+<div id="related" class="row"></div>
+</div>
+<div class="panel"><h3>Field marks</h3><dl id="facts"></dl></div>
+<div class="panel"><h3 id="statTitle">Statistics</h3><dl id="stats"></dl></div>
+</div>
+<div class="stack" id="notes"></div>
+</div>
+<div id="studio" hidden>
+<div class="panel stack">
+<div class="row">
+<select id="clip" aria-label="Animation"></select><select id="face" aria-label="Facing"></select>
+<button id="play" class="primary">Play</button>
+<label><input type="checkbox" id="sync">Sync sound</label>
+</div>
+<div id="arena"></div>
+<div class="row"><button id="prev">Previous</button><input id="scrub" aria-label="Frame" type="range" min="0"><button id="next">Next</button><output id="frame"></output></div>
+<div id="strip" aria-label="Animation frames"></div>
+<div id="soundlist" class="row"></div>
+<p class="hint" id="timing"></p>
+</div>
+</div>
+</section>
+<section id="compareView" hidden>
+<div class="spread head"><h2>Size comparison</h2><button id="all">Select all</button></div>
+<div class="panel stack">
+<div id="choices"></div>
+<div id="group"></div>
+<p class="hint">All figures share a ground line and pixel scale. Boxes show contact areas. Flying studies use their review height. Scroll sideways to see a wide lineup.</p>
+</div>
+</section>
+<p id="error" role="alert"></p>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const forms=data.forms;
+const $=id=>document.getElementById(id);
+const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+const cap=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ');
+const picture=base64=>'data:image/png;base64,'+base64;
+const labels={habitats:'Habitat',distribution:'Distribution',rank:'Rank',behaviours:'Behaviour',movement:'Movement',roles:'Combat role',corruption:'Corruption',status:'Production status',appearances:'Hunting ground'};
+const level=f=>f.level===null?'Level unassigned':'Level '+f.level;
+const display=v=>Array.isArray(v)?v.join(' · ')||'Open':v??'Open';
+function options(select,values,all){
+  select.replaceChildren();
+  if(all) select.add(new Option(all,''));
+  for(const [key,text] of values) select.add(new Option(text,key));
+}
+function selectFilter(key,heading,select){
+  const values=[...new Set(forms.flatMap(f=>f[key]).filter(Boolean))].sort();
+  options(select,values.map(v=>[v,v]),heading);
+  select.onchange=filter;
+}
+function prepareFilters(){
+  selectFilter('species','All species',$('species'));
+  for(const [key,text] of Object.entries(labels)){
+    const label=make('label',text),select=make('select','');
+    select.id=key;
+    selectFilter(key,'All',select);
+    label.append(select);
+    $('filters').append(label);
+  }
+  for(const [id,title] of [['low','Minimum level'],['high','Maximum level']]){
+    const label=make('label',title),input=make('input','');
+    input.type='number'; input.min=0; input.placeholder='Any'; input.id=id;
+    input.oninput=filter;
+    label.append(input);
+    $('filters').append(label);
+  }
+  $('toggle').onclick=()=>{
+    $('filters').hidden=!$('filters').hidden;
+    $('toggle').setAttribute('aria-expanded',!$('filters').hidden);
+    filter();
+  };
+  $('reset').onclick=()=>{
+    for(const input of document.querySelectorAll('#catalogueView input,#catalogueView select')) input.value='';
+    filter();
+  };
+  $('search').oninput=filter;
+}
+let animate=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=[];
+function filter(){
+  const terms=$('search').value.toLowerCase().trim().split(/\s+/);
+  const fields=['species',...Object.keys(labels)];
+  const low=$('low').value, high=$('high').value;
+  const active=fields.slice(1).filter(k=>$(k).value).length+Number(!!low)+Number(!!high);
+  $('toggle').textContent='Filters'+(active?' ('+active+')':'')+($('filters').hidden?' ＋':' −');
+  visible=forms.filter(f=>{
+    if((low||high)&&(f.level===null||low&&f.level<Number(low)||high&&f.level>Number(high)))return false;
+    const search=[f.name,f.id,level(f),...fields.flatMap(k=>f[k])].join(' ').toLowerCase();
+    return terms.every(t=>search.includes(t)) && fields.every(k=>!$(k).value||[f[k]].flat().includes($(k).value));
+  });
+  const n=new Set(visible.map(f=>f.speciesId)).size;
+  $('count').textContent=n+' species · '+visible.length+(visible.length===1?' form':' forms');
+  $('cards').replaceChildren(...visible.map(f=>f.card));
+  if(!visible.length)$('cards').append(make('p','No matches. Reset filters to see all forms.'));
+  thumbnails(0);
+}
+function defaultClip(f){
+  return f.clips.patrol||f.clips.hover||f.clips.idle||Object.values(f.clips)[0];
+}
+function paint(ctx,f,pose,i,x,y,boxes=false){
+  const sheet=f.sheets[pose.sheet], w=sheet.w,h=sheet.h;
+  y-=f.lift;
+  ctx.drawImage(sheet.img,pose.frames[i]*w,0,w,h,x-f.anchor[0],y-f.anchor[1],w,h);
+  if(boxes&&f.contact){
+    const [cw,ch]=f.contact;
+    ctx.strokeStyle='#c43344';ctx.lineWidth=1;
+    ctx.strokeRect(Math.floor(x-cw/2)+.5,y-ch+.5,cw-1,ch-1);
+  }
+}
+function card(f,index){
+  const a=make('a','');a.className='card';a.href='#profile/'+f.id;
+  const plate=make('div','');plate.className='plate';
+  plate.style.setProperty('--tone',['#86c0c6','#b0c5ae','#a4a8cc','#e2b490','#92c4b8'][index%5]);
+  if(f.sheets.length){
+    const canvas=make('canvas','');
+    canvas.width=f.sheets[0].w;canvas.height=f.sheets[0].h;
+    canvas.style.width=canvas.width*3+'px';
+    f.thumbnail=canvas.getContext('2d');plate.append(canvas);
+  }else if(f.portrait){
+    const image=new Image();image.src=picture(f.portrait);image.alt='Concept';image.className='portrait';plate.append(image);
+  }else plate.append(make('p','Art pending'));
+  plate.append(make('span','Nº '+String(index+1).padStart(2,'0')));
+  const info=make('div','');info.className='info';
+  const rank=make('small',f.rank||'Visual study');
+  const end=make('div',f.status);end.className='spread end';end.append(make('b','↗'));
+  info.append(rank,make('h3',f.name),make('p',level(f)),make('p',f.habitats.join(' · ')||'Habitat open'),end);
+  a.append(plate,info);
+  return a;
+}
+function phase(pose,t){
+  const total=pose.ms.reduce((a,b)=>a+b,0);
+  let at=t%total;
+  for(let i=0;i<pose.ms.length;i++){at-=pose.ms[i];if(at<0)return i}
+  return 0;
+}
+function thumbnails(t){
+  const label=animate?'Pause thumbnails':'Animate thumbnails';
+  if($('motion').textContent!==label)$('motion').textContent=label;
+  for(const f of visible){
+    if(!f.thumbnail)continue;
+    const ctx=f.thumbnail, c=ctx.canvas,pose=Object.values(defaultClip(f))[0];
+    ctx.clearRect(0,0,c.width,c.height);
+    paint(ctx,f,pose,phase(pose,t),Math.floor(c.width/2),Math.floor(c.height/2)+f.lift+Math.floor((f.contact?.[1]||0)/2));
+  }
+}
+$('motion').onclick=()=>{animate=!animate;thumbnails(0)};
+function facts(list,rows){
+  list.replaceChildren();
+  for(const [key,value] of rows)list.append(make('dt',key),make('dd',display(value)));
+}
+function describe(f){
+  $('reference').replaceChildren();
+  if(f.portrait){
+    const link=make('a',''),img=new Image();
+    img.src=picture(f.portrait);img.className='portrait';img.alt=f.name+' concept reference';
+    link.href=img.src;link.download=f.concept.split('/').pop();link.append(img);
+    $('reference').append(link,make('p','Concept reference · Select to save the original'));
+  }else $('reference').append(make('p','No concept reference registered.'));
+  $('related').replaceChildren();
+  for(const other of forms.filter(o=>o!==f&&o.speciesId===f.speciesId)){
+    const a=make('a',other.name);a.href='#profile/'+other.id;
+    $('related').append(make('span','Related form'),a);
+  }
+  $('inspect').href='#studio/'+f.id;
+  $('inspect').hidden=!f.sheets.length;
+  $('lineup').hidden=!f.sheets.length;
+  $('lineup').onclick=()=>selected.add(f.id);
+  facts($('facts'),[['Species',f.species],['Level',f.level??'Unassigned'],...Object.entries(labels).map(([k,v])=>[v,f[k]]),
+    ['Contact area',f.contact?f.contact.join(' × ')+' px':'Open']]);
+  $('statTitle').textContent=f.tuning?'Playtest statistics':'Statistics';
+  facts($('stats'),Object.keys(f.stats).length?Object.entries(f.stats):[['Tuning','Unassigned']]);
+  const notes=$('notes');notes.replaceChildren();
+  for(const [label,text] of Object.entries(f.notes)){
+    const box=make('section','');box.className='panel';box.append(make('h3',label),make('p',text));notes.append(box);
+  }
+  const sources=make('section','');sources.className='panel';
+  sources.append(make('h3','Animation & sources'),make('p',Object.keys(f.clips).map(cap).join(' · ')||'No clips recorded'));
+  for(const path of [f.id,f.concept,f.source,...f.sheets.map(s=>s.path),...Object.values(f.sounds)].filter(Boolean))
+    sources.append(make('code',path));
+  notes.append(sources);
+}
+let current=forms[0],view,boxes=false,dark=false,stage,traveller;
+const zoomByView={};
+const drawn=forms.filter(f=>f.sheets.length);
+const selected=new Set(drawn.slice(0,5).map(f=>f.id));
+function stageFor(container,list){
+  const area=make('div',''),c=make('canvas',''),controls=make('div','');
+  controls.className='controls row';area.className='stage';area.append(c);
+  const widths=[64,...list.map(f=>f.sheets[0].w)];
+  const floor=Math.max(56,...list.map(f=>f.anchor[1]+f.lift))+8;
+  c.width=widths.reduce((sum,w)=>sum+w+8,8);
+  c.height=floor+Math.max(8,...list.map(f=>f.sheets[0].h-f.anchor[1]-f.lift))+6;
+  const ctx=c.getContext('2d');
+  const fit=Math.floor((document.body.clientWidth*.93-44)/c.width);
+  let zoom=zoomByView[view]??Math.min(3,Math.max(1,fit));
+  function redraw(){
+    area.classList.toggle('dark',dark);c.style.width=c.width*zoom+'px';
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.fillStyle=dark?'#cfcdba':'#355357';ctx.fillRect(0,floor,c.width,1);
+    ctx.drawImage(traveller,0,0,64,64,8,floor-56,64,64);
+    let offset=80;
+    list.forEach((f,i)=>{
+      const pose=view==='studio'?activePose():Object.values(defaultClip(f))[0];
+      paint(ctx,f,pose,view==='studio'?step:0,offset+f.anchor[0],floor,boxes);
+      offset+=widths[i+1]+8;
+    });
+  }
+  const scale=make('select','');scale.setAttribute('aria-label','Zoom');
+  options(scale,[1,2,3,4,6].map(n=>[n,n===1?'1× native':n+'× zoom']));
+  scale.value=zoom;scale.onchange=()=>{zoomByView[view]=zoom=Number(scale.value);redraw()};
+  controls.append(scale);
+  function toggle(title,checked,change,disabled=false){
+    const label=make('label',''),input=make('input','');
+    input.type='checkbox';input.checked=checked;input.disabled=disabled;
+    input.onchange=()=>{change(input.checked);redraw()};
+    label.append(input,title);controls.append(label);
+  }
+  toggle('Contact areas',boxes,v=>boxes=v,!list.some(f=>f.contact));
+  toggle('Dark backdrop',dark,v=>dark=v);
+  const names=['Traveller · 48 px',...list.map(f=>f.name+(f.contact?' · '+f.contact.join(' × '):''))];
+  c.setAttribute('aria-label',names.join(', '));
+  const legend=make('div','');legend.id='legend';
+  for(const name of names)legend.append(make('span',name));
+  container.replaceChildren(area,legend,controls);
+  stage=redraw;redraw();
+}
+function compare(){
+  $('choices').replaceChildren();
+  for(const f of drawn){
+    const label=make('label',''),input=make('input','');
+    input.type='checkbox';input.checked=selected.has(f.id);
+    input.onchange=()=>{if(input.checked)selected.add(f.id);else selected.delete(f.id);update()};
+    label.append(input,f.name);$('choices').append(label);
+  }
+  function update(){
+    $('all').textContent=selected.size===drawn.length?'Clear all':'Select all';
+    $('arena').replaceChildren();
+    stageFor($('group'),drawn.filter(f=>selected.has(f.id)));
+  }
+  $('all').onclick=()=>{
+    if(selected.size===drawn.length)selected.clear();
+    else drawn.forEach(f=>selected.add(f.id));
+    compare();
+  };
+  update();
+}
+let audio,voice;
+const buffers=new Map();
+function silence(){if(voice)voice.stop();voice=null}
+async function prepareSound(f,cue){
+  if(!f.effects[cue])return;
+  audio??=new AudioContext();
+  await audio.resume();
+  const key=f.sounds[cue];
+  if(!buffers.has(key)){
+    const bytes=Uint8Array.from(atob(f.effects[cue]),s=>s.charCodeAt(0));
+    buffers.set(key,await audio.decodeAudioData(bytes.buffer));
+  }
+}
+function playCue(f,cue){
+  const buffer=buffers.get(f.sounds[cue]);
+  if(!buffer)return;
+  silence();voice=audio.createBufferSource();voice.buffer=buffer;
+  voice.connect(audio.destination);voice.start();
+}
+let step=0,running=false,deadline=0,request=0;
+const activePose=()=>current.clips[$('clip').value][$('face').value];
+function showFrame(i){
+  const pose=activePose();
+  step=i;
+  $('scrub').value=step;
+  $('frame').textContent=(step+1)+' / '+pose.frames.length+' · '+Math.round(pose.ms[step])+' ms';
+  for(const [j,button] of Array.from($('strip').children).entries())
+    button.setAttribute('aria-pressed',j===step);
+  stage();
+}
+function stop(){
+  request++; running=false; $('play').textContent='Play';silence();
+}
+function tick(t){
+  if(!running||t<deadline)return;
+  const pose=activePose(),cue=$('clip').value;
+  const next=(step+1)%pose.frames.length;
+  if(!next&&!['idle','patrol','pursuit','hover','walk','fly'].includes(cue)){
+    running=false;$('play').textContent='Play';return;
+  }
+  showFrame(next);
+  if(!next&&$('sync').checked)playCue(current,cue);
+  deadline=Math.max(deadline,t-20)+pose.ms[next];
+}
+$('play').onclick=async()=>{
+  if(running){stop();return}
+  const token=++request,cue=$('clip').value;
+  if($('sync').checked)await prepareSound(current,cue);
+  if(token!==request)return;
+  if(step===activePose().ms.length-1)showFrame(0);
+  if(step===0&&$('sync').checked)playCue(current,cue);
+  deadline=performance.now()+activePose().ms[step];running=true;$('play').textContent='Pause';
+};
+$('scrub').oninput=()=>{stop();showFrame(Number($('scrub').value))};
+function advance(delta){
+  stop();
+  const n=activePose().frames.length;
+  showFrame((step+n+delta)%n);
+}
+$('prev').onclick=()=>advance(-1);
+$('next').onclick=()=>advance(1);
+function selectPose(){
+  stop();
+  const pose=activePose(),n=pose.frames.length;
+  $('scrub').max=n-1;
+  $('prev').disabled=$('next').disabled=$('play').disabled=n===1;
+  $('strip').replaceChildren();
+  pose.frames.forEach((frame,i)=>{
+    const button=make('button',''), c=make('canvas',''),sheet=current.sheets[pose.sheet];
+    c.width=sheet.w;c.height=sheet.h;
+    c.getContext('2d').drawImage(sheet.img,frame*sheet.w,0,sheet.w,sheet.h,0,0,sheet.w,sheet.h);
+    button.append(c);button.setAttribute('aria-label','Frame '+(i+1));button.onclick=()=>{stop();showFrame(i)};
+    $('strip').append(button);
+  });
+  const cue=$('clip').value;
+  $('sync').disabled=!current.effects[cue];
+  $('sync').parentElement.hidden=!current.effects[cue];
+  $('timing').textContent=Math.round(pose.ms.reduce((a,b)=>a+b,0))+' ms · '+(current.effects[cue]?'Effect plays at the start of the clip.':'No effect linked to this clip.')+
+    (current.lift?' Review height '+current.lift+' px.':'')+' '+(current.notes['Read at 1×']||'');
+  showFrame(0);
+}
+function selectClip(){
+  const previous=$('face').value;
+  const faces=Object.keys(current.clips[$('clip').value]);
+  options($('face'),faces.map(k=>[k,k==='original'?'As drawn':'Face '+k]));
+  if(faces.includes(previous))$('face').value=previous;
+  $('face').disabled=faces.length===1;
+  selectPose();
+}
+$('clip').onchange=selectClip;
+$('face').onchange=selectPose;
+$('sync').onchange=silence;
+function studio(f){
+  $('group').replaceChildren();
+  options($('clip'),Object.keys(f.clips).map(k=>[k,cap(k)]));
+  $('clip').value=Object.keys(f.clips).find(k=>f.clips[k]===defaultClip(f));
+  selectClip();
+  stageFor($('arena'),[f]);
+  $('soundlist').replaceChildren();
+  if(Object.keys(f.effects).length)$('soundlist').append(make('small','Listen'));
+  for(const cue of Object.keys(f.effects)){
+    const button=make('button','▶ '+cap(cue));
+    button.onclick=async()=>{
+      stop();const token=request;
+      await prepareSound(f,cue);
+      if(request===token)playCue(f,cue);
+    };
+    $('soundlist').append(button);
+  }
+}
+function render(){
+  stop();stage=()=>{};
+  const [route,id]=location.hash.slice(1).split('/');
+  view=['compare','studio','profile'].includes(route)?route:'catalogue';
+  const form=forms.find(f=>f.id===id);
+  $('error').textContent='';
+  if((view==='profile'||view==='studio')&&!form){
+    $('error').textContent='That form is unavailable in this revision.';view='catalogue';
+  }
+  if(form)current=form;
+  if(view==='studio'&&!current.sheets.length)view='profile';
+  const f=current,details=view==='profile'||view==='studio';
+  $('profileLink').href='#profile/'+f.id;
+  $('studioLink').href='#studio/'+(f.sheets.length?f.id:drawn[0]?.id);
+  $('studioLink').hidden=!drawn.length;
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.hash.split('/')[0]==='#'+view)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  for(const section of ['catalogue','profile','studio','compare'])$(section+(['catalogue','compare'].includes(section)?'View':'')).hidden=section!==view;
+  $('detail').hidden=!details;
+  if(details){
+    $('title').textContent=f.name;
+    $('meta').textContent=[f.rank||'Study',level(f),f.status].join(' · ');
+    $('choose').value=f.id;
+    for(const option of $('choose').options)
+      option.disabled=view==='studio'&&!drawn.some(d=>d.id===option.value);
+    $('permanent').href=location.protocol.startsWith('http')&&location.pathname.startsWith('/files/')?
+      '/#monster-library/'+f.id:'#profile/'+f.id;
+  }
+  if(view==='profile')describe(f);
+  if(view==='studio')studio(f);
+  if(view==='compare')compare();
+  if(view==='catalogue')filter();
+  document.title=(details?f.name+' · ':'')+'Monster Library';
+  window.scrollTo(0,0);
+}
+function report(error){$('error').textContent='Preview unavailable. '+error.message}
+async function start(){
+  document.querySelector('.scenery').style.backgroundImage='url('+picture(data.banks)+'),url('+picture(data.sky)+')';
+  traveller=new Image();traveller.src=picture(data.traveller);
+  const pending=[traveller.decode()];
+  for(const f of forms){
+    for(const sheet of f.sheets){
+      sheet.img=new Image();sheet.img.src=picture(sheet.image);pending.push(sheet.img.decode());
+    }
+  }
+  await Promise.all(pending);
+  const ctx=$('party').getContext('2d');
+  ctx.fillStyle='#25404b';ctx.fillRect(0,60,216,1);
+  ctx.drawImage(traveller,0,0,64,64,0,4,64,64);
+  drawn.filter(f=>f.speciesId==='dewclaw').slice(0,2).forEach((f,i)=>paint(ctx,f,Object.values(defaultClip(f))[0],0,95+75*i,60));
+  forms.forEach((f,i)=>f.card=card(f,i));
+  options($('choose'),forms.map(f=>[f.id,f.name]));
+  $('choose').onchange=()=>location.hash=view+'/'+$('choose').value;
+  prepareFilters();
+  window.onhashchange=render;
+  render();
+  let last=0;
+  function refresh(t){
+    if(view==='catalogue'&&animate&&t-last>=30){thumbnails(t);last=t}
+    if(running)tick(t);
+    requestAnimationFrame(refresh);
+  }
+  requestAnimationFrame(refresh);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.onunhandledrejection=e=>report(e.reason);
+start().catch(report);
+</script>
+</html>

@@ -1,0 +1,86 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import monsters
+import review
+from artkit.context import ArtContext
+from tests.helpers import REPO
+from tests.test_gallery_check import _chromium
+
+
+class MonsterLibraryTest(unittest.TestCase):
+    def setUp(self):
+        self.ctx = ArtContext.from_env(REPO)
+
+    def test_existing_clips_and_audio(self):
+        forms = {f["id"]: f for f in monsters.package(self.ctx)["forms"]}
+        ordinary = forms["dewclaw-ordinary"]
+        self.assertEqual(0, ordinary["clips"]["patrol"]["left"]["sheet"])
+        self.assertEqual(1, ordinary["clips"]["pursuit"]["right"]["sheet"])
+        self.assertEqual(1, forms["dewclaw-tough"]["clips"]["patrol"]["left"]["sheet"])
+        self.assertEqual({"hurt", "defeat", "patrol"}, set(ordinary["effects"]))
+        self.assertEqual({"hover", "recoil"}, set(forms["lantern-moth"]["clips"]))
+        self.assertFalse(forms["river-ram"]["effects"])
+
+    def test_failed_build_preserves_export(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "library.html"
+            path.write_text("last revision")
+            records = monsters.monster_records.load(REPO)
+            records[0]["sounds"]["missing"] = next(iter(records[0]["sounds"].values()))
+            with patch.object(monsters.monster_records, "load", return_value=records), \
+                    patch("sys.argv", ["review", "monsters", "--out", str(path)]):
+                with self.assertRaisesRegex(ValueError, "unknown clip"):
+                    review.main()
+            self.assertEqual("last revision", path.read_text())
+
+    @unittest.skipUnless(_chromium(), "needs Chromium")
+    def test_studio(self):
+        from playwright.sync_api import sync_playwright
+        html = monsters.page(self.ctx)
+        self.assertEqual(html, monsters.page(self.ctx))
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            p = browser.new_page(viewport={"width": 390, "height": 800}, offline=True)
+            errors = []
+            p.on("pageerror", lambda e: errors.append(str(e)))
+            p.set_default_timeout(4000)
+            p.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html))
+            p.goto("http://studio.test/files/library.html")
+            p.fill("#search", "dewclaw")
+            p.click("#toggle")
+            p.select_option("#rank", "Tough")
+            p.fill("#low", "1")
+            self.assertIn("No matches", p.inner_text("#cards"))
+            p.click("#reset")
+            p.select_option("#species", "Dewclaw")
+            p.click("a[href='#profile/dewclaw-tough'].card")
+            p.wait_for_selector("#facts")
+            self.assertIn("Pipe", p.inner_text("#facts"))
+            p.click("#inspect")
+            p.select_option("#face", "right")
+            p.click("#next")
+            self.assertIn("2 / 8", p.inner_text("#frame"))
+            p.select_option("#clip", "hurt")
+            p.check("#sync")
+            p.click("#play")
+            p.wait_for_function("voice && voice.buffer.duration > 0 && !running")
+            p.locator("#soundlist button").first.click()
+            p.wait_for_function("buffers.size === 2")
+            p.select_option("#choose", "lantern-moth")
+            p.wait_for_function("document.querySelector('#clip').value === 'hover'")
+            self.assertTrue(p.is_disabled("#face"))
+            self.assertEqual(p.locator("#soundlist button").count(), 0)
+            self.assertTrue(p.evaluate("document.querySelector('#arena canvas').getBoundingClientRect().right <= innerWidth"))
+            p.click("a[href='#compare']")
+            p.click("#all")
+            p.get_by_label("River Ram", exact=True).check()
+            p.get_by_label("Zoom", exact=True).select_option("1")
+            p.get_by_text("Contact areas", exact=True).click()
+            self.assertIn("River Ram", p.inner_text("#legend"))
+            self.assertTrue(p.evaluate("document.body.scrollWidth <= innerWidth"))
+            self.assertEqual("", p.inner_text("#error"))
+            self.assertEqual([], errors)
+            browser.close()

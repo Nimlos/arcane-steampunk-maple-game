@@ -166,6 +166,15 @@ function render(){
 }
 function show(){
   const id=location.hash.slice(1);
+  // Unversioned studio links follow the newest catalogue. Revision IDs stay pinned.
+  const library=id.match(/^monster-library(?:\/([a-z0-9][a-z0-9-]*))?$/);
+  if(library){
+    const latest=rows.find(r=>r.slug==='monster-library'&&/^[a-f0-9]{64}\.html$/.test(r.file));
+    if(latest){
+      location.replace('files/'+latest.file+(library[1]?'#profile/'+library[1]:''));
+      return;
+    }
+  }
   selected=rows.find(r=>r.id===id);
   if(!selected){
     if(dialog.open)dialog.close();
