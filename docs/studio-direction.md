@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–22 December 2026. Use this reference for the full game when older
+Owner decisions, 12–29 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -25,6 +25,32 @@ Trade routes connect established cities. Farther inland, infrastructure thins to
 isolated outposts and the edge of Commission maps. Other societies may thrive
 beyond them. Later expansions can extend the frontier. The old continent influences
 trade, politics and institutions. Travel there remains a future possibility.
+
+Use the [continent drawing](production/world-map/continent.md) for scale
+and the [15 natural regions](production/world-map/regions.md) for planning
+(24 December 2026). Keep the exposed western islands (N01) and sheltered
+reed delta (N02) separate. The opening expedition takes place at the
+[sheltered inlet in N02](production/world-map/caelbridge-sites.md).
+Caelbridge occupies the wooded northwest headland. Glasswater Landing
+sits on the southeast reed bank. Keep the bank wild as the city grows
+uphill. Both ends of the Grand Aetherbridge are within Caelbridge.
+
+Use the [approved settlement spacing](production/world-map/town-sites.md#review-record)
+for continent planning (24 December 2026). Allow for eight major cities,
+including Caelbridge, and sixteen smaller towns. Keep the stretches of
+wild country between them. The other 23 pins suggest where to look for
+sites. Exact locations, roles, names, trail alignments and new hunts remain open.
+
+Use [regional loops](production/world-map/journeys.md#review-record)
+to connect settlements (29 December 2026). Give travellers ways to skirt
+a crowded hunt, meet up farther along and take a different trail home.
+The 32 land links and two ferries in the sketch remain proposals.
+
+In the [Waterfall Forest](production/waterfall-forest/brief.md#two-independent-crossings)
+(N08), give travellers between towns 09 and 10 two independent crossings
+(29 December 2026). They can slip past a patrol in the mist or use shelter
+on the cliff. Both ways work in either direction, so the trip home can
+reveal a different part of the forest. The number of places is still open.
 
 ## Caelbridge
 
@@ -176,9 +202,31 @@ skills. Preview effects and recommended builds. Offer optional free skill and
 attribute resets at every advancement and after major balance changes affecting
 a build. Otherwise charge in-game currency.
 
-Reward short sessions. Higher levels take more effort, with a high achievable
-cap. Keep hunting, bosses, crafting, rare gear and build refinement worthwhile
-at endgame. Expansions may raise the cap.
+Use [overlapping hunting ranges](production/world-map/levels.md#review-record)
+across regions (29 December 2026). Give hunters another place to practise
+a new skill or escape a crowd. Individual ranges remain open.
+
+The full game caps character level at **200** (29 December 2026).
+Reward short sessions. Higher levels take more effort. Keep hunting, bosses,
+crafting, rare gear and build refinement worthwhile at 200. Any expansion
+increase needs a separate decision. See the [progression budget](design/progression.md#full-game-level-cap).
+
+Keep the way to 200 and endgame play free of required trips back to
+earlier regions (29 December 2026). Check travel, services, advancement
+and materials as well as hunting. Players can still choose to go back.
+
+Use [Storm headlands and Fog peninsulas](production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
+as the two main routes to 200 (29 December 2026). Each supports endgame
+play independently. Reef shallows offers a third, optional route.
+
+Use a [scheduled ferry from the Basalt shore](production/world-map/levels.md#reef-ferry)
+to reach the Reef shallows from the first visit (29 December 2026).
+Discover the departure dock and board without a tidal crossing. Dock
+sites, timetable, exact fare and local supplies remain open.
+
+The owner expects roughly **10–20% of players** to reach 200. Use this
+estimate when deciding how much of the world players see before the cap.
+XP pacing and the way we measure that share remain open.
 
 ## Sharing the world
 

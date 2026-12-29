@@ -2,6 +2,24 @@
 
 ## Design a new area
 
+Start with the [new continent drawing](world-map/continent.html) and
+[terrain brief](world-map/continent.md). Use the [15-region atlas](world-map/regions.html)
+and its [brief](world-map/regions.md) to choose a landscape and a small part
+of it for a future location. In N02, preserve the
+[approved shores of Caelbridge and Glasswater](world-map/caelbridge-sites.md).
+Use the [settlement map](world-map/town-sites.html#all) for the
+[approved spacing](world-map/town-sites.md#review-record) of eight major
+cities and sixteen smaller towns.
+Select a pin to copy a brief for one place. Only Caelbridge has a fixed site.
+For a regional example, compare [three waterfall forest densities](world-map/forest.html#b-compare)
+and preserve the [two approved crossings](waterfall-forest/brief.md#two-independent-crossings).
+For journeys between settlements, use [regional loops](world-map/journeys.html#b-overview).
+The [travel decision](world-map/journeys.md#review-record) leaves individual links open.
+Use [overlapping hunting ranges](world-map/levels.md#review-record) for regional planning.
+Keep individual hunt levels provisional.
+The earlier [route studies](world-map/README.md#earlier-route-studies)
+explore possible journeys. Their markers and place counts remain open.
+
 Start every town, hunting ground, interior or other playable location with
 `$creative-director`. Save the concept in `docs/production/<slug>/brief.md`.
 Keep design conversations and open questions off the project board. Link

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Across the continent · Travel study</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123b40;--sea:#062733;--gold:#ffda8a;--paper:#fbf5e6;--line:#c8bea5;--green:#21665a;--muted:#456361;font:15px/1.48 system-ui,sans-serif;background:var(--sea);color:var(--paper)}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header,nav,.row,.legend,.choices,.pair,footer{display:flex;align-items:center;gap:8px}
+header{padding:16px 2vw;border-bottom:1px solid #6f8e89;justify-content:space-between}
+h1,h2,h3{font:normal clamp(27px,2.4vw,36px)/1.13 Georgia,serif;text-wrap:balance}
+h2{font-size:34px;margin:6px 0 12px}
+h3{font-size:23px;margin:18px 0 7px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:1.55px;text-transform:uppercase;color:#8c4a24}
+header .kicker{color:var(--gold);margin-bottom:3px}
+button,select{font:650 14px/1.2 system-ui,sans-serif;color:inherit;cursor:pointer;background:transparent;border:1px solid #95a69b;border-radius:6px;min-height:40px;padding:8px 12px;touch-action:manipulation}
+button:hover{background:#5b999732}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #19a3bd;outline-offset:3px}
+nav{background:#031c26;border:1px solid #638381;padding:4px;gap:3px;border-radius:9px}
+nav button{border:0;min-height:43px;padding:8px 16px}
+nav button[aria-pressed=true]{color:var(--sea);background:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(344px,29vw,425px);min-height:0}
+#left{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;background:#051e29}
+#tools,footer{padding:12px 20px;justify-content:space-between;flex-wrap:wrap}
+#tools button,footer button{font-size:13px;border-color:#587b7e;min-height:36px}
+#tools button[aria-pressed=true]{background:#d7f0e2;color:#12383b}
+#stage{overflow:auto;position:relative;align-content:center;overscroll-behavior:contain}
+#map{position:relative;margin:auto;isolation:isolate;overflow:hidden}
+#map img,svg#lines{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#map img{filter:saturate(.88) brightness(.84)}
+#map:has(.focus) img{filter:saturate(.68) brightness(.73)}
+path{fill:none;stroke:#0b2430;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+path.line{stroke:#fff1b1;stroke-width:4}
+path.ferry{stroke:#7dfafa;stroke-dasharray:6 11;stroke-width:5}
+path.focus{stroke-width:15}
+path.line.focus{stroke:#ffb23b;stroke-width:9}
+path.line.focus.ferry{stroke:#70ffff}
+g.quiet{opacity:.42}
+.pin{position:absolute;transform:translate(-50%,-50%);border:0;min-height:0;width:var(--hit);height:var(--hit);padding:0;display:grid;place-items:center;overflow:visible;border-radius:50%;color:var(--paper);font-size:var(--font);background:transparent}
+.pin b{display:grid;place-items:center;background:#103940;border:2px solid #ffedba;border-radius:50%;width:2.35em;height:2.35em;box-shadow:0 0 0 2px #09232c,0 3px 6px #0009}
+.pin.city b{background:#ffe5a7;color:#132f37;border-radius:7px;border-color:#fff1ca;width:2.85em;height:2.65em;font-size:1.07em}
+.pin span{position:absolute;top:calc(50% + 1.15em);text-shadow:0 1px 3px #000;white-space:nowrap;font-size:1.05em;background:#092932f5;padding:2px 6px 3px;border-radius:4px}
+.pin:hover,.pin:focus-visible{z-index:3;outline:none}
+.pin.on b{background:#ffbf56;color:#102f35}
+.pin:hover b,.pin:focus-visible b,.pin.end b{outline:3px solid #fff;outline-offset:3px}
+.pin.end b{background:#a5f4e3;color:#0d363f}
+.compact .city span{display:none}
+.legend{gap:16px;font-size:13px;flex-wrap:wrap}
+.legend i{display:inline-block;width:25px;border-top:3px solid #fff1b1;margin:0 6px 4px 0}
+.legend i.blue{border-color:#7dfafa;border-top-style:dashed}
+footer{color:#dfeadf;font-size:12px}
+aside{background:var(--paper);color:var(--ink);padding:clamp(18px,2vw,32px);overflow:auto;scrollbar-color:#b3b39c transparent}
+aside p{color:var(--muted)}
+.summary{font-size:16px;line-height:1.55}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;padding:13px 0;border-block:1px solid var(--line);font-size:12px;font-weight:650}
+.numbers b{display:block;font:normal 28px Georgia,serif;margin-bottom:3px;color:var(--green)}
+.note{font-size:13px;margin:11px 0;color:var(--muted)}
+.rule{border-top:1px solid var(--line);padding-top:17px;margin-top:18px}
+.inset{background:#e5edde;border-left:3px solid #508067;padding:13px 15px;border-radius:4px;margin:17px 0}
+.inset p{font-size:14px;color:#234c44;margin-top:4px}
+.choices{flex-wrap:wrap;margin:10px 0}
+.choices button{flex:1;padding:8px}
+aside button:hover,aside button[aria-pressed=true],.primary{background:var(--sea);color:var(--paper)}
+.primary:hover{background:var(--green)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:10px 0}
+.pair label{font-size:12px;color:#415c58;font-weight:700}
+.pair button{grid-area:1/2/3/3;font-size:21px;padding:9px}
+select{display:block;width:100%;min-width:0;background:#fffdf6;color:var(--ink);margin-top:3px}
+label.check{font-size:14px;cursor:pointer;display:flex;gap:6px;align-items:center;margin:8px 0}
+input{accent-color:#196655;width:17px;height:17px}
+ol{list-style:none;padding:0;margin:13px 0 15px}
+li button{border:0;min-height:33px;padding:4px 0;text-align:left;width:100%;display:flex;align-items:center;gap:11px}
+li button b{width:37px;display:inline-grid;place-items:center;border:1px solid #b1aa8d;border-radius:5px;font-size:12px;height:25px;flex-shrink:0}
+li small{display:block;margin-left:18px;border-left:2px solid #b5ae96;padding:1px 0 1px 29px;color:#4e6d67;font-size:12px}
+li small.boat{border-left:2px dashed #197578}
+details{margin-top:15px;border-top:1px solid var(--line);padding:13px 0 6px}
+summary{cursor:pointer;font-weight:700}
+details p{font-size:14px;margin-top:10px}
+table{width:100%;margin:12px 0;border-collapse:collapse;font-size:13px;text-align:left}
+th,td{padding:9px 5px;border-bottom:1px solid var(--line)}
+tr.chosen{color:#154a43;background:#e5edde}
+#notice:not(:empty){position:fixed;bottom:15px;left:15px;background:#fffbea;color:var(--ink);border:1px solid #718a87;border-radius:4px;padding:8px;z-index:6}
+#notice{font-size:13px;overflow-wrap:anywhere;user-select:all;color:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:980px),(max-height:570px){
+ body{display:block;height:auto}
+ main{display:block}
+ #stage{height:min(68vw,70vh);min-height:206px}
+ aside{padding:23px max(17px,calc((100vw - 600px)/2))}
+ header{flex-wrap:wrap;gap:12px;padding:14px}
+ nav{width:100%}nav button{flex:1;padding:5px;font-size:13px}
+ #tools,footer{padding:9px 12px}
+}
+@media(max-width:600px){
+ #tools{gap:5px}#tools button,footer button{font-size:12px;padding:6px 8px}
+ .legend{font-size:12px;gap:11px}.legend i{width:16px}
+ footer{font-size:11px}h2{font-size:29px}
+ .pin b{border-width:1px;box-shadow:0 0 0 1px #09232c}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="kicker">World atlas &nbsp; / &nbsp; Travel study</div><h1>Across the continent</h1></div>
+ <nav id="variants" aria-label="Network proposals">
+  <button data-plan="a">A · Lift road</button><button data-plan="b">B · Regional loops</button><button data-plan="c">C · Outer circuit</button>
+ </nav>
+</header>
+<main>
+ <section id="left" aria-label="Settlement connections">
+  <div class="row" id="tools">
+   <div class="row"><button id="all">All routes</button><button id="first">First chart</button></div>
+   <div class="row"><button id="zoom">Enlarge</button><button id="share">Copy link</button></div>
+  </div>
+  <div id="stage"><div id="map">
+    <img src="continent-01.png" alt="The mountains in the north feed the western delta. Terraces rise above it, falling east to the lake and south to flooded woodlands.">
+    <svg id="lines" viewBox="0 0 1536 1024" aria-hidden="true"></svg>
+    <div id="pins"></div>
+  </div></div>
+  <footer>
+    <div class="legend"><span id="land"><i></i>On foot</span><span><i class="blue"></i>Ferry</span><span>□ City &nbsp; ○ Town</span></div>
+    <button id="forest">09 ⇄ 10 · Waterfall Forest</button>
+  </footer>
+ </section>
+ <aside id="panel" aria-label="Travel proposals"><div id="content"></div><div id="notice" role="status"></div></aside>
+</main>
+<script src="caelbridge-sites.js"></script>
+<script src="city-sites.js"></script>
+<script src="town-sites.js"></script>
+<script src="journeys.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const names={N02:"Caelbridge",N03:"Shipyards",N06:"Cisterns",N07:"Lifts",N10:"Exchange",N11:"Pilots",N12:"River market",N13:"Sailmakers"};
+const title=id=>settlements.get(id).name;
+const allIds=[...settlements.keys()];
+const edgePaths={"09-10":["Q454 398","Q620 394"]};
+for(const id of allIds){
+ const [x,y]=settlements.get(id).point;
+ const button=document.createElement("button");
+ button.className="pin"+(names[id]?" city":"");
+ button.dataset.id=id;
+ button.style.left=x*100/1536+"%";
+ button.style.top=y*100/1024+"%";
+ button.title=title(id);
+ button.setAttribute("aria-label",button.title);
+ button.innerHTML='<b>'+id+'</b>'+(names[id]?'<span>'+names[id]+'</span>':"");
+ button.onclick=()=>openSite(id);
+ $("pins").append(button);
+}
+let state,large=false;
+const defaults={plan:"b",view:"overview",from:"N02",to:"N10",avoid:false,foot:false,alt:false,cliff:false};
+function parse(){
+ const [plan,view,from,to,...options]=location.hash.slice(1).split("-");
+ const s={...defaults,plan:Object.hasOwn(plans,plan)?plan:"b"};
+ if(view==="first" || view==="overview")s.view=view;
+ else if(view==="site" && settlements.has(from))Object.assign(s,{view,from});
+ else if(view==="trip" && settlements.has(from) && settlements.has(to) && from!==to)
+   Object.assign(s,{view,from,to,avoid:options.includes("bypass"),foot:options.includes("walk"),alt:options.includes("other"),cliff:options.includes("cliff")});
+ return s;
+}
+function go(changes){
+ const s={...state,...changes};
+ const parts=[s.plan,s.view];
+ if(s.view==="site")parts.push(s.from);
+ if(s.view==="trip"){
+   parts.push(s.from,s.to);
+   if(s.avoid)parts.push("bypass");
+   if(s.foot)parts.push("walk");
+   if(s.alt)parts.push("other");
+   if(s.cliff)parts.push("cliff");
+ }
+ location.hash=parts.join("-");
+}
+function trip(from,to,options={}){
+ go({view:"trip",from,to,avoid:false,foot:false,alt:false,cliff:false,...options});
+}
+function openSite(id){
+ if($("map").classList.contains("compact"))$("panel").scrollIntoView({block:"start"});
+ if(state.view==="first") {
+   $("known").textContent=title(id)+" · "+(id==="N02"||id==="01"?"Kelp ferry":id==="12"||id==="N10"?"Lake ferry":"No long-distance service shown");
+   return;
+ }
+ go({view:"site",from:id});
+}
+function sizeMap(){
+ const w=$("stage").clientWidth,h=$("stage").clientHeight;
+ const width=large?Math.max(1080,w*1.6):Math.min(w,h*1.5);
+ const hit=Math.min(52,width*.073);
+ const map=$("map");
+ map.style.width=width+"px";
+ map.style.height=width*2/3+"px";
+ map.classList.toggle("compact",width<710);
+ map.style.setProperty("--hit",hit+"px");
+ map.style.setProperty("--font",Math.min(14,Math.max(8,hit*.27))+"px");
+}
+new ResizeObserver(sizeMap).observe($("stage"));
+function draw(edges,selected=[],forest=0){
+ const {view,from,to}=state;
+ const first=view==="first";
+ const highlight=legs(edges,selected);
+ const nearby=view==="site"?neighbours(edges,from):[];
+ $("pins").querySelectorAll(".pin").forEach(pin=>{
+   const id=pin.dataset.id;
+   pin.classList.toggle("on",selected.includes(id)||nearby.includes(id));
+   pin.classList.toggle("end",view==="site"&&id===from||view==="trip"&&(id===from||id===to));
+ });
+ const rows=[];
+ for(const e of edges){
+   if(first && !e.boat)continue;
+   const focused=highlight.includes(e)||view==="site"&&(e.a===from||e.b===from);
+   const shapes=edgePaths[e.key]||[curves[e.key]];
+   shapes.forEach((shape,i)=>{
+     const lit=focused && (shapes.length===1 || view==="site" || i===forest);
+     const d="M"+settlements.get(e.a).point+" "+shape+" "+settlements.get(e.b).point;
+     const cls=lit?" focus":"";
+     const dim=!lit && (view==="site" || view==="trip");
+     rows.push({lit,svg:'<g data-key="'+e.key+'" class="'+(dim?"quiet":"")+'"><path class="'+cls+'" d="'+d+'"/><path class="line'+cls+(e.boat?" ferry":"")+'" d="'+d+'"/></g>'});
+   });
+ }
+ $("lines").innerHTML=rows.sort((a,b)=>a.lit-b.lit).map(r=>r.svg).join("");
+ $("all").setAttribute("aria-pressed",view==="overview");
+ $("first").setAttribute("aria-pressed",first);
+ $("land").hidden=first;
+ $("forest").hidden=first;
+}
+const kicker=text=>'<div class="kicker">'+text+'</div>';
+const callout=(label,text)=>'<div class="inset">'+kicker(label)+'<p>'+text+'</p></div>';
+const action=(name,label,primary=false)=>'<button data-act="'+name+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
+const number=(n,label)=>'<div><b>'+n+'</b>'+label+'</div>';
+function comparison(){
+ const west=["N02","N03","N07","09","10","02"];
+ const rows=Object.entries(plans).map(([id,p])=>{
+   const land=links(id).filter(e=>!e.boat);
+   const area=land.filter(e=>west.includes(e.a)&&west.includes(e.b));
+   let choices=0;
+   for(const [i,a] of west.entries())for(const b of west.slice(i+1)){
+     const [first,other]=routes(area,a,b);
+     if(other && other.length<=first.length+1)choices++;
+   }
+   const path=shortest(land.filter(e=>e.a!=="N07"&&e.b!=="N07"),"N02","N06");
+   return '<tr class="'+(id===state.plan?"chosen":"")+'"><th scope="row">'+id.toUpperCase()+'</th><td>'+choices+' of 15</td><td>'+(path?(path.length-1)+" links":"Cut off")+'</td></tr>';
+ });
+ return '<details><summary>Compare all three networks</summary><table><thead><tr><th>Plan</th><th>Local detours</th><th>To canyon</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>'+
+   '<p><b>Local detours.</b> Among Caelbridge, the shipyards, the lifts and towns 02, 09 and 10, how many pairs have a second way around within one extra link? Stay inside these six places and count different settlement sequences.</p>'+
+   '<p><b>To canyon.</b> Walk from Caelbridge to the cisterns without entering the lift city. A long pass still counts as a single link.</p></details>';
+}
+function patternLabel(){
+ return state.plan==="b"?"B · Approved pattern":"Alternative "+state.plan.toUpperCase();
+}
+function overview(edges){
+ const p=plans[state.plan];
+ draw(edges);
+ const west=shortest(edges.filter(e=>!e.boat&&e.a!=="N07"&&e.b!=="N07"),"N02","N06");
+ return kicker(patternLabel())+
+ '<h2>'+p.name+'</h2><p class="summary">'+p.pitch+'</p>'+
+ '<div class="numbers">'+number(8,"Cities")+number(16,"Towns")+number(edges.length-boats.length,"Land links")+'</div>'+
+ '<p>'+p.trade+'</p>'+
+ callout("If the terrace lifts are busy",west?"Walk from Caelbridge to the canyon cisterns in "+(west.length-1)+" links without visiting the lift city.":"The east is cut off if travellers cannot enter the lift city. Even the lake ferry lies beyond it.")+
+ '<div class="choices">'+action("bypass","Avoid the lifts")+action("plan","Plan a trip",true)+'</div>'+
+ '<h3>Try the same trip</h3><p class="note">Pick a journey, then switch A, B and C. Select any pin for its neighbours.</p>'+
+ '<div class="choices">'+action("lake","Lake to gateway")+action("north","Shipyards to coast")+'</div>'+
+ comparison()+'<div class="rule">'+kicker("Reading the chart")+'<p class="note">Every line connects two settlements. The mist and cliff are two ways across one link. The land links and two ferry services are examples. Their counts and locations remain open.</p>'+
+ '<p class="note">Only Caelbridge has a fixed site. City labels describe possible livelihoods. The opening Glasswater trip stays local.</p></div>';
+}
+function fresh(edges){
+ draw(edges);
+ return kicker("First chart · All three plans")+'<h2>Before you set out</h2>'+
+ '<p class="summary">You know where the settlements are. You can see two ferry services on the Commission chart. The trails between hunts are yours to find.</p>'+
+ callout("Pick a settlement",'<span id="known">Select a pin to check its service.</span>')+
+ '<h3>Two proposed ferries</h3><p>Caelbridge to the kelp gardens (01). The shell cutters (12) to the lake exchange.</p>'+
+ '<p class="note">Find a station before boarding. This chart grants no rides. How the first island crossing works is still open.</p>'+
+ '<div class="choices">'+action("all","Return to the studio map",true)+'</div>';
+}
+function stop(id,actionName){
+ return '<li><button data-act="'+actionName+'" data-id="'+id+'"><b>'+id+'</b>'+ (id==="N02"?"Caelbridge":settlements.get(id).role)+'</button></li>';
+}
+function site(edges){
+ const {from}=state, s=settlements.get(from);
+ draw(edges);
+ return kicker((names[from]?"City · ":"Town · ")+s.region)+'<h2>'+title(from)+'</h2>'+
+ '<p class="summary">'+s.view+'</p><h3>Direct connections</h3><ol>'+
+ neighbours(edges,from).map(id=>{
+   const e=legs(edges,[from,id])[0];
+   return stop(id,"direct").replace("</button>",(e.boat?" · Ferry":e.key==="09-10"?" · Two trails":"")+"</button>");
+ }).join("")+'</ol><div class="choices">'+action("all","All routes")+action("start","Start here",true)+'</div>'+
+ callout("Meet here",s.work)+'<p class="note">Select a connection to trace it. These sites and livelihoods are working ideas.</p>';
+}
+function choose(field,label,selected,exclude){
+ return '<label>'+label+'<select id="'+field+'">'+allIds.map(id=>'<option value="'+id+'" '+(id===selected?"selected":"")+(id===exclude?" disabled":"")+'>'+title(id)+'</option>').join("")+'</select></label>';
+}
+function check(id,label,on){
+ return '<label class="check"><input type="checkbox" id="'+id+'" '+(on?"checked":"")+'>'+label+'</label>';
+}
+function planner(edges){
+ const {from,to,foot,avoid,alt,cliff}=state;
+ const omit=avoid&&from!=="N07"&&to!=="N07";
+ const usable=edges.filter(e=>(!foot||!e.boat)&&(!omit||e.a!=="N07"&&e.b!=="N07"));
+ const options=routes(usable,from,to);
+ const second=alt && options.length===2;
+ const path=options[second?1:0]||[];
+ const steps=legs(usable,path);
+ const forest=steps.some(e=>e.key==="09-10");
+ draw(usable,path,cliff?1:0);
+ let html=kicker(patternLabel()+" · "+plans[state.plan].name)+'<h2>Plan a trip</h2>'+
+ '<div class="pair">'+choose("from","From",from,to)+action("swap","⇅")+choose("to","To",to,from)+'</div>'+
+ check("foot","On foot only",foot)+(from==="N07"||to==="N07"?"":check("avoid","Avoid the lift city",omit));
+ if(!path.length){
+   const reason=foot&&[from,to].includes("01")?"The kelp gardens are on an island. Try allowing ferries.":"This journey needs the lift city. Try another network or allow the lifts.";
+   return html+callout("No connection",reason)+'<div class="choices">'+action("all","All routes")+'</div>';
+ }
+ const n=steps.length;
+ html+='<div class="rule">'+kicker(n+(n===1?" link":" links")+" · "+(steps.some(e=>e.boat)?"Includes ferry":"On foot"))+'</div>';
+ function choices(items,active){
+   return '<div class="choices">'+items.map(([act,label],i)=>
+     '<button data-act="'+act+'" aria-pressed="'+(Boolean(i)===active)+'">'+label+'</button>').join("")+'</div>';
+ }
+ if(forest)html+=choices([["mist","Mist"],["cliff","Cliff"]],cliff);
+ if(options.length===2)html+=choices([["short","Fewest links"],["other","Alternative"]],second);
+ else html+='<p class="note">Only one settlement sequence fits these choices.</p>';
+ html+='<ol>'+path.map((id,i)=>{
+   const e=steps[i];
+   const mode=e&&(e.boat?"Ferry":e.key==="09-10"?(cliff?"Cliff shelter":"Mist patrol"):"Walk");
+   return stop(id,"visit")+(e?'<li><small class="'+(e.boat?"boat":"")+'">'+mode+'</small></li>':"");
+ }).join("")+'</ol>';
+ if(forest)html+=callout("Two approved crossings",cliff?"Watch for a shadow. Step beneath the cliff lip until it passes.":"Wait for the branch to bow. Slip past the patrol when the weight lifts.");
+ if(steps.some(e=>e.boat))html+='<p class="note">Assumes access to the departure dock. Station discovery and fares still apply.</p>';
+ return html+'<p class="note">Each leg counts once regardless of travel time. An alternative may share stops. Select a stop for its neighbours.</p><div class="choices">'+action("all","All routes")+'</div>';
+}
+function render(){
+ state=parse();
+ const edges=links(state.plan);
+ const focus=$("panel").contains(document.activeElement)?document.activeElement.id:null;
+ document.querySelectorAll("[data-plan]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.plan===state.plan));
+ $("notice").textContent="";
+ $("content").innerHTML=({site,trip:planner,overview,first:fresh})[state.view](edges);
+ const swap=document.querySelector('[data-act="swap"]');
+ if(swap)swap.setAttribute("aria-label","Reverse journey");
+ if(focus && $(focus))$(focus).focus({preventScroll:true});
+ else $("panel").scrollTop=0;
+}
+function openAll(){go({view:"overview"});}
+$("all").onclick=openAll;
+$("first").onclick=()=>go({view:"first"});
+$("forest").onclick=()=>trip("09","10");
+$("variants").onclick=event=>{
+ const plan=event.target.dataset.plan;
+ if(plan)go({plan});
+};
+$("content").onchange=event=>{
+ const t=event.target;
+ go({[t.id]:t.type==="checkbox"?t.checked:t.value,alt:false});
+};
+$("content").onclick=event=>{
+ const b=event.target.closest("[data-act]");
+ if(!b)return;
+ const id=b.dataset.id;
+ const {from,to}=state;
+ const commands={
+  all:openAll, bypass:()=>trip("N02","N06",{avoid:true}), plan:()=>trip("N02","N10"),
+  lake:()=>trip("N10","N02",{avoid:true,foot:true}), north:()=>trip("N03","N11"), swap:()=>go({from:to,to:from}),
+  start:()=>trip(from,from==="N02"?"N10":"N02"),direct:()=>trip(from,id),
+  mist:()=>go({cliff:false}),cliff:()=>go({cliff:true}),
+  short:()=>go({alt:false}),other:()=>go({alt:true}),visit:()=>openSite(id)
+ };
+ commands[b.dataset.act]();
+ if(matchMedia("(max-width:980px),(max-height:570px)").matches && b.dataset.act!=="visit")
+   $("tools").scrollIntoView({block:"start"});
+};
+$("zoom").onclick=()=>{
+ large=!large;
+ $("zoom").textContent=large?"Fit map":"Enlarge";
+ sizeMap();
+ const stage=$("stage");
+ stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+ stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2;
+};
+let noticeTimer;
+$("share").onclick=async()=>{
+ clearTimeout(noticeTimer);
+ const url=location.href;
+ try{
+  await navigator.clipboard.writeText(url);
+  $("notice").textContent="Link copied.";
+ }catch{
+  const area=document.createElement("textarea");
+  area.value=url; $("notice").replaceChildren(area); area.select();
+  if(document.execCommand("copy"))$("notice").textContent="Link copied.";
+ }
+ if(!$("notice").querySelector("textarea"))noticeTimer=setTimeout(()=>$("notice").replaceChildren(),3000);
+};
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>

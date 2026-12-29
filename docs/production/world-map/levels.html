@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>The road to 200 · World atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143839;--sea:#062632;--dark:#041d27;--cream:#fcf6e8;--gold:#ffda8d;--mint:#9ae6ce;--line:#c9c4ae;--faint:#456462;--green:#12594b;color:var(--cream);background:var(--sea);font:15px/1.48 system-ui,sans-serif}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header,.toolbar,.scale,.legend,.switch,.row,.stops{display:flex;align-items:center;gap:10px}
+header,.toolbar,.scale,.row{justify-content:space-between}
+header{padding:14px 2vw;border-bottom:1px solid #547579}
+h1,h2,h3{font:normal clamp(27px,2.4vw,36px)/1.15 Georgia,serif;text-wrap:balance}
+h1{margin-top:3px}
+h2{font-size:clamp(28px,2.2vw,34px);margin:7px 0 11px}
+h3{font-size:22px;margin:17px 0 7px}
+.eyebrow{font-size:11px;letter-spacing:1.55px;font-weight:800;text-transform:uppercase;color:var(--gold)}
+button,select{cursor:pointer;touch-action:manipulation;font:650 14px/1.25 system-ui,sans-serif;padding:8px 12px;border:1px solid #618285;min-height:40px;border-radius:6px;color:inherit;background:transparent}
+button:hover{background:#ffffff1a}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #11aecd;outline-offset:3px}
+.switch{padding:4px;border:1px solid #547377;border-radius:9px;gap:3px;background:var(--dark)}
+.switch button{border:0}
+.switch [aria-pressed=true],.stops [aria-pressed=true]{color:var(--dark);background:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(356px,29vw,440px);min-height:0}
+#left{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-width:0;background:var(--dark)}
+.toolbar,.legend{flex-wrap:wrap;padding:10px 18px;font-size:13px}
+.toolbar button{font-size:13px;min-height:35px;padding:7px 11px}
+.toolbar .row{gap:7px}
+.toolbar label{display:flex;align-items:center;gap:5px;cursor:pointer}
+input{cursor:pointer;accent-color:var(--gold)}
+input[type=checkbox]{width:17px;height:17px}
+#stage{position:relative;overflow:auto;align-content:center}
+#sheet{position:relative;margin:auto;isolation:isolate;overflow:hidden}
+#sheet>img,#overlay,#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#overlay .region{fill:#021e2b;fill-opacity:.27;stroke:#ffedc8aa;stroke-width:1.6;pointer-events:visiblePainted;cursor:pointer}
+#overlay .match{fill:#34d7a8;fill-opacity:.2;stroke:#aafddf;stroke-width:3}
+#overlay .shelter{fill:#ffc154;fill-opacity:.2;stroke:#ffdd97;stroke-width:3}
+#overlay .region:hover{fill-opacity:.07}
+#outline{fill:none;stroke:#fff8e4;stroke-width:4;filter:drop-shadow(0 1px 3px #051922)}
+#roads path{stroke:#052433;stroke-width:6;fill:none;stroke-linecap:round}
+#roads .trail{stroke:#fff6cd;stroke-width:3}
+#roads .boat{stroke:#80fcff;stroke-dasharray:6 9}
+#roads circle{fill:#fff4b8;stroke:#062733;stroke-width:3}
+.tag{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-size:var(--font);padding:.38em .7em;line-height:1.1;min-height:0;border-radius:7px;border:1px solid #ccd5c3;white-space:nowrap;box-shadow:0 2px 6px #0009;background:#082833ed;display:grid;justify-items:center;gap:3px}
+.tag span{font-size:.87em;font-weight:600}
+.tag b{font-size:1.2em;letter-spacing:.02em}
+#overlay .along{stroke:#fff;stroke-width:5}
+.tag[data-step]::before{content:attr(data-step);position:absolute;top:-.92em;left:-1em;background:white;color:var(--ink);border:1px solid var(--ink);border-radius:50%;width:1.55em;line-height:1.55em}
+#graph .along{border-left:3px solid white}
+.pick.active{background:#d6eddf}
+.pick.active:hover{background:var(--green)}
+.tag.match{color:#083b37;background:var(--mint);border-color:#e4ffea}
+.tag.shelter{color:#482a16;background:var(--gold);border-color:#fff1b7;border-style:dashed}
+.tag:hover,.tag:focus-visible,.tag[aria-pressed=true]{z-index:2;outline:2px solid white;outline-offset:3px;box-shadow:0 0 0 6px #051c27b3}
+.compact .tag span{display:none}
+.compact .tag{font-size:clamp(9px,var(--font),12px);padding:4px 5px}
+.compact .tag b{font-size:1em}
+.legend{gap:18px;justify-content:center}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:15px;height:12px;border-radius:3px;border:1px solid #c2d3cc;background:#0e3844}
+.legend .ordinary{background:var(--mint)}
+.legend .past{background:var(--gold);border:1px dashed #613c1d}
+#control{padding:14px 2vw 18px;border-top:1px solid #517479;background:var(--sea)}
+#control output{font:26px Georgia,serif;color:var(--gold);min-width:118px}
+.scale input{width:100%;min-width:70px}
+.stops{justify-content:space-between;margin-top:8px;gap:5px}
+.stops button{flex:1;min-height:34px;padding:6px;font-size:13px}
+aside{background:var(--cream);color:var(--ink);overflow:auto;padding:clamp(18px,2vw,30px);scrollbar-color:#adac97 transparent}
+aside .eyebrow{color:#894920}
+aside p{color:var(--faint)}
+aside select{background:#fffdf6;width:100%;margin-bottom:20px;border-color:#a1ada2}
+aside button{border-color:#96a79e}
+aside button:hover{background:var(--green);color:white}
+.box{padding:13px 15px;border-radius:6px;background:#e6ecdc;border-left:3px solid #50816e;margin:16px 0}
+.box p{margin-top:6px;color:#23483f;font-size:14px}
+.box .eyebrow{color:#286152}
+.note{font-size:13px;margin:12px 0}
+.regionList{margin-top:12px}
+.pick{width:100%;display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:10px 3px}
+.pick strong{font-size:12px;padding:5px;color:#1b4545;background:#e4ecdf;border-radius:4px}
+.pick small{display:block;color:inherit;font-weight:400;margin-top:3px}
+.pick b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick.danger strong{background:#f6e1ba;color:#633f15}
+.episode{border-top:1px solid var(--line);padding:15px 0 14px}
+.episode h3{margin:4px 0 7px;font-size:21px}
+.episode .row{font-size:12px;font-weight:750;color:#286051}
+.episode .row b{font-size:14px}
+.episode.risk .row{color:#984321}
+.episode p{font-size:14px}
+#content>.desc{font-size:16px;margin-bottom:16px}
+.wideButton{width:100%;margin-top:8px}
+details{border-top:1px solid var(--line);padding-top:13px;margin-top:16px;font-size:14px}
+details p{margin-top:8px}
+summary{font-weight:700;cursor:pointer}
+#graph{overflow:auto;padding:12px 24px;min-height:0}
+#graph button,.axis{display:grid;grid-template-columns:minmax(112px,23%) minmax(0,1fr) 76px;align-items:center;width:100%;text-align:left;gap:12px}
+#graph button{border:none;min-height:32px;font-size:13px;padding:6px 4px;border-bottom:1px solid #38515b;border-radius:0}
+#graph button[aria-pressed=true]{background:#29545a}
+.axis{color:#c1d8d1;font-size:12px;padding:0 4px 8px}
+.axis div,.track{position:relative;height:18px}
+.axis i:last-child{transform:translateX(-100%)}
+.axis i{position:absolute;transform:translateX(-50%);font-style:normal}
+.track{background:#274451;border-radius:3px}
+.track i,.track b,.track em{position:absolute;display:block}
+.track i{top:3px;height:12px;border-radius:3px;background:#7a969c}
+.track i.match{background:var(--mint)}
+.track em{height:3px;bottom:0;background:var(--gold)}
+.track b{height:24px;width:2px;top:-3px;background:white}
+#notice:not(:empty){position:fixed;bottom:15px;left:15px;padding:8px 12px;border-radius:5px;z-index:6;background:var(--cream);color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:980px),(max-height:590px){
+ body{display:block;height:auto}
+ main{display:block}
+ #stage{height:min(68vw,72vh);min-height:220px}
+ aside{padding:20px max(16px,calc((100vw - 600px)/2))}
+ #graph{max-height:50vh}
+}
+@media(max-width:680px){
+ header{padding:12px;flex-wrap:wrap;gap:9px}
+ header .switch{width:100%}header button{flex:1;font-size:13px;padding:6px}
+ .toolbar{padding:8px;gap:6px}.toolbar .row{gap:4px}
+ .toolbar button{font-size:12px;padding:6px}
+ .legend{font-size:11px;gap:9px;padding:10px 6px}
+ #control{padding:10px}
+ #control output{font-size:22px;min-width:96px}
+ .stops button{font-size:11px;padding:4px 1px}
+ #graph{padding:8px}
+ #graph button,.axis{grid-template-columns:84px 1fr 55px;gap:6px;font-size:11px}
+ #graph button{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="eyebrow">World atlas &nbsp; / &nbsp; Level study</div><h1>The road to 200</h1></div>
+ <div class="switch" aria-label="Follow a route" role="group">
+   <button id="wide">All regions</button><button id="north">Storm</button><button id="east">Fog</button><button id="south">Reef</button>
+ </div>
+</header>
+<main>
+<section id="left" aria-label="Hunting grounds by character level">
+ <div class="toolbar">
+  <div class="switch" role="group" aria-label="View"><button id="mapView">Map</button><button id="barsView">Level chart</button></div>
+  <div class="row"><label id="roadControl"><input type="checkbox" id="loops">Routes</label><button id="zoom">Enlarge</button><button id="copy">Copy link</button></div>
+ </div>
+ <div id="stage"><div id="sheet">
+  <img src="continent-01.png" alt="The frontier stretches from the reed delta under the western cliffs to the northern peaks and eastern reef.">
+  <svg id="overlay" viewBox="0 0 1536 1024" aria-hidden="true"><g id="regions"></g><g id="roads"></g><path id="outline"/></svg>
+  <div id="labels"></div>
+ </div></div>
+ <div id="graph" hidden></div>
+ <div class="legend"><span><i class="ordinary"></i>Ordinary hunt</span><span><i class="past"></i>Beyond danger</span><span><i></i>Other levels</span></div>
+ <div id="control">
+   <div class="scale"><output id="current" for="level"></output><input type="range" id="level" min="0" max="200" step="1" aria-label="Character level"></div>
+   <div class="stops" aria-label="Sample levels"></div>
+ </div>
+</section>
+<aside aria-label="Hunting notes" id="panel">
+ <select id="choose" aria-label="Choose a landscape"></select>
+ <div id="content"></div>
+</aside>
+</main>
+<div id="notice" role="status"></div>
+<script src="regions.js"></script>
+<script src="caelbridge-sites.js"></script>
+<script src="city-sites.js"></script>
+<script src="town-sites.js"></script>
+<script src="journeys.js"></script>
+<script src="levels.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {edges,regions}=atlas;
+const ids=Object.keys(regions);
+const last=cap;
+function curve(points){
+ const pairs=points.map(point=>point.split(",").map(Number));
+ let d="";
+ for(let i=1;i<pairs.length;i++){
+  const [x,y]=pairs[i-1],[u,v]=pairs[i];
+  d+=(i===1?"L":"Q"+points[i-1]+" ")+[(x+u)/2,(y+v)/2];
+ }
+ return d+"L"+points.at(-1);
+}
+function outline(id){
+ const pieces=edges.filter(([a,b])=>id===a||id===b).map(edge=>edge[2].split(" "));
+ const first=pieces.pop();
+ let d="M"+first[0]+curve(first);
+ let end=first.at(-1);
+ while(pieces.length){
+  const next=pieces.findIndex(p=>p[0]===end||p.at(-1)===end);
+  if(next<0)throw new Error("Unmatched edge for "+id);
+  const [part]=pieces.splice(next,1);
+  if(part[0]!==end)part.reverse();
+  d+=curve(part);
+  end=part.at(-1);
+ }
+ if(first[0]!==end)throw new Error("Open region "+id);
+ return d+"Z";
+}
+const borders=new Map(ids.map(id=>[id,outline(id)]));
+const presets=[0,6,10,30,70,120,150,180,200];
+const tags=new Map();
+$("choose").add(new Option("Choose a region","all"));
+for(const id of ids){
+ const {anchor:[x,y],label}=regions[id];
+ $("choose").add(new Option(id+" · "+label,id));
+ $("regions").insertAdjacentHTML("beforeend",'<path class="region" id="shape-'+id+'" data-id="'+id+'" d="'+borders.get(id)+'"/>');
+ const tag=document.createElement("button");
+ tag.className="tag";
+ tag.dataset.id=id;
+ tag.style.left=x/1536*100+"%";
+ tag.style.top=y/1024*100+"%";
+ tag.innerHTML="<span>"+label+"</span><b></b>";
+ $("labels").append(tag);
+ tags.set(id,tag);
+}
+function drawLink(d,boat){
+ $("roads").insertAdjacentHTML("beforeend",'<path d="'+d+'"/><path class="trail'+(boat?' boat':'')+'" d="'+d+'"/>');
+}
+for(const {key,a,b,boat} of links("b")){
+ const shapes=key==="09-10"?["Q454 398","Q620 394"]:[curves[key]];
+ for(const shape of shapes){
+  const d="M"+settlements.get(a).point+" "+shape+" "+settlements.get(b).point;
+  drawLink(d,boat);
+ }
+}
+// Connect the regional labels without implying either dock has a chosen site.
+const reefFerry=huntRoutes.south.ferry;
+drawLink("M"+regions[reefFerry.from].anchor+" Q1360 780 "+regions[reefFerry.to].anchor,true);
+for(const [id,{point:[x,y]}] of settlements){
+ $("roads").insertAdjacentHTML("beforeend",'<circle cx="'+x+'" cy="'+y+'" r="'+(id.startsWith("N")?9:6)+'"/>');
+}
+document.querySelector(".stops").innerHTML=presets.map(n=>'<button data-level="'+n+'">'+n+'</button>').join("");
+let state,large=false;
+function read(){
+ const [pattern,num,id,...views]=location.hash.slice(1).split("-");
+ return {pattern:Object.hasOwn(huntRoutes,pattern)?pattern:"wide",
+         level:/^\d+$/.test(num)&&Number(num)<=last?Number(num):180,
+         id:ids.includes(id)?id:"all", chart:views.includes("chart"), roads:views.includes("roads")};
+}
+function change(values,replace=false){
+ const next={...state,...values};
+ const fragment=[next.pattern,next.level,next.id];
+ if(next.chart)fragment.push("chart");
+ if(next.roads)fragment.push("roads");
+ const hash="#"+fragment.join("-");
+ if(replace){
+   history.replaceState(null,"",hash);
+   render();
+ }else location.hash=hash;
+}
+function resize(){
+ if($("stage").hidden)return;
+ const stage=$("stage"), sheet=$("sheet");
+ const w=large?Math.max(1080,stage.clientWidth*1.65):Math.min(stage.clientWidth,stage.clientHeight*1.5);
+ sheet.style.width=w+"px";
+ sheet.style.height=w*2/3+"px";
+ sheet.style.setProperty("--font",Math.min(15,w*.0135)+"px");
+ sheet.classList.toggle("compact",w<775);
+}
+new ResizeObserver(resize).observe($("stage"));
+function pressed(button,on){button.setAttribute("aria-pressed",String(on))}
+function pos(n){return 100*n/last+"%"}
+function bar([lo,hi]){
+ return 'left:'+pos(lo)+';width:'+pos((hi??last)-lo);
+}
+function sorted(){
+ return [...ids].sort((a,b)=>hunts[a].base[0]-hunts[b].base[0]);
+}
+function graph(){
+ const {pattern,level,id}=state;
+ const path=huntRoutes[pattern]?itinerary(huntRoutes[pattern]):[];
+ $("graph").innerHTML='<div class="axis"><span>Region</span><div>'+[0,50,100,150,200].map(n=>'<i style="left:'+pos(n)+'">'+n+'</i>').join("")+'</div><span>Levels</span></div>'+
+ sorted().map(key=>{
+   const {base,beyond}=hunts[key];
+   const band='<i class="'+(includesLevel(base,level)?"match":"")+'" style="'+bar(base)+'"></i>';
+   return '<button class="'+(path.includes(key)?"along":"")+'" aria-pressed="'+(key===id)+'" data-id="'+key+'">'+regions[key].label+
+     '<span class="track" aria-hidden="true">'+band+
+     '<em style="'+bar(beyond)+'"></em><b style="left:'+pos(level)+'"></b></span><strong>'+rangeText(base)+'</strong></button>';
+ }).join("");
+}
+function paint(){
+ const {pattern,level,id}=state;
+ const path=huntRoutes[pattern]?itinerary(huntRoutes[pattern]):[];
+ for(const key of ids){
+  const {ordinary,sheltered}=opportunities(key,level);
+  const mark=ordinary?"match":sheltered?"shelter":"";
+  const tag=tags.get(key);
+  tag.className="tag "+mark;
+  const step=path.indexOf(key)+1;
+  if(step)tag.dataset.step=step;
+  else delete tag.dataset.step;
+  $("shape-"+key).setAttribute("class","region "+mark+(step?" along":""));
+  const area=hunts[key];
+  tag.querySelector("b").textContent=rangeText(mark==="shelter"?area.beyond:area.base);
+  tag.title=(step?"Step "+step+" · ":"")+regions[key].label+" · "+rangeText(area.base)+" · "+(ordinary?"Ordinary hunt":sheltered?"Beyond danger only · "+rangeText(area.beyond):"Other levels");
+  tag.setAttribute("aria-label",tag.title);
+  pressed(tag,key===id);
+ }
+ $("outline").setAttribute("d",borders.get(id)||"");
+ $("roads").style.display=state.roads?"":"none";
+}
+const label=text=>'<div class="eyebrow">'+text+'</div>';
+const note=(title,body)=>'<div class="box">'+label(title)+'<p>'+body+'</p></div>';
+const jump=(id,text)=>'<button class="wideButton" data-id="'+id+'">'+text+'</button>';
+function context(level){
+ if(level===0)return "Start classless in Caelbridge. Take the koi to Glasswater Landing and walk into the reeds. Turn back at the ram or slip past to look for bubbles.";
+ if(level===10)return "Choose a permanent job. Try the same new skill on the wide riverbank, among the kelp or back in the reeds.";
+ if(level<10)return "Try different weapons before choosing a permanent job at 10. A bent branch or a diving shadow can signal danger before the first hit.";
+ if(level===120)return "Try the proposed advancement on the aqueduct, by the lake or on the basalt shore. Each leads towards a different coast.";
+ if(level===30 || level===70)return "A proposed advancement checkpoint. Try a new skill on familiar ground before travelling farther.";
+ if(level===cap)return "Stay on the coast. Hunt for equipment, craft with local materials or gather for a boss. Further XP cannot raise your level.";
+ if(level>120)return "Chase flocks between gusts, track gliders above the fog or split the reef shelves with a friend.";
+ return "Find a second hunt if the first is busy. Can a friend reach the same meeting place by another trail?";
+}
+function rows(list,danger=false,numbered=false){
+ return '<div class="regionList">'+list.map((id,i)=>{
+  const range=danger?hunts[id].beyond:hunts[id].base;
+  const active=includesLevel(range,state.level);
+  const step=stages[id]?.filter(g=>includesLevel(g,state.level)).at(-1);
+  const caption=danger?hunts[id].shelter:step?.[2]||hunts[id].home;
+  return '<button class="pick'+(danger?" danger":numbered&&active?" active":"")+'" data-id="'+id+'"><strong>'+(numbered?i+1:id)+'</strong>'+
+   '<span>'+regions[id].label+'<small>'+caption+'</small></span><b>'+rangeText(range)+'</b></button>';
+ }).join("")+'</div>';
+}
+function overview(){
+ const {level,pattern}=state;
+ const route=huntRoutes[pattern];
+ if(route){
+  const path=itinerary(route);
+  return label(route.ferry?"Optional route · Scheduled ferry":"Main route · On foot")+
+   '<h2>'+route.name+'</h2><p class="desc">'+route.text+'</p>'+
+   '<h3>From Caelbridge</h3>'+rows(path,false,true)+
+   '<p class="note">Follow the numbers in order. Green rows fit level '+level+'. Select a region for the hunts along the way.</p>'+
+   note("Journey",route.via.map(site=>settlements.get(site).name).join(" → ")+(route.ferry?" → Basalt shore ferry → Reef shallows":""))+
+   '<button class="wideButton" data-overview>All regions at level '+level+'</button>';
+ }
+ const ordinary=sorted().filter(id=>opportunities(id,level).ordinary);
+ const pockets=sorted().filter(id=>!ordinary.includes(id)&&includesLevel(hunts[id].beyond,level));
+ const access=ordinary.includes("N01")?"The barrier islands depend on the proposed kelp ferry.":
+   ordinary.includes("N15")?"Walk to Storm or Fog, or take the scheduled ferry from the Basalt shore to the Reef shallows.":"";
+ return label("Proposal · Level "+level)+
+   '<h2>'+ordinary.length+' region'+(ordinary.length===1?"":"s")+' to hunt in</h2><p class="desc">'+context(level)+'</p>'+
+   '<h3>Ordinary hunts</h3>'+rows(ordinary)+
+   (access?'<p class="note">'+access+'</p>':"")+
+   (pockets.length?'<h3>Beyond danger only</h3><p class="note">Slip past a stronger patrol to reach a smaller hunt.</p>'+rows(pockets,true):"")+
+   note("Follow a route","Choose Storm, Fog or Reef above. Each journey moves into fresh territory. The last hunts begin before 200 and stay useful at the cap.")+
+   '<p class="note">Select a region to see the risk and the hunt beyond.</p>';
+}
+function detail(id){
+ const area=hunts[id], {pattern,level}=state;
+ const {ordinary,sheltered}=opportunities(id,level);
+ const episode=(title,value,name,body,risk=false)=>'<div class="episode'+(risk?" risk":"")+'"><div class="row">'+title+'<b>'+value+'</b></div><h3>'+name+'</h3><p>'+body+'</p></div>';
+ const fit=ordinary?(level===cap?"Stay here to hunt at the cap.":"A hunt here fits your level.") :sheltered?"Only the sheltered hunt fits.":level<area.base[0]?"The ordinary hunts are ahead of you.":"No ordinary hunt is proposed here at this level.";
+ const steps=stages[id]?.map(g=>'<button class="pick'+(includesLevel(g,level)?" active":"")+'" data-level="'+g[0]+'">'+g[2]+'<b>'+rangeText(g)+'</b></button>').join("");
+ return label(id+" · Level "+level)+'<h2>'+regions[id].label+'</h2><p class="desc">'+fit+'</p>'+
+   (id==="N15"?note("Scheduled ferry","Discover the dock on the Basalt shore and check the departure countdown. You can sail on your first visit. The tide plays no part in boarding."):"")+
+   (steps?'<h3>Hunts along the way</h3>'+steps+'<p class="note">Select a hunt to try its starting level.</p>':"")+
+   episode("Ordinary hunts",rangeText(area.base),area.home,area.hunt)+
+   episode("Lower trail · Threat","Lv. "+area.threat,"Read the warning",area.risk,true)+
+   episode("Beyond danger",rangeText(area.beyond),area.shelter,area.find)+
+   jump("all",huntRoutes[pattern]?"Back to the route":"All hunts at level "+level);
+}
+function render(){
+ state=read();
+ const {pattern,level,id,chart,roads}=state;
+ for(const key of ["wide",...Object.keys(huntRoutes)])pressed($(key),pattern===key);
+ pressed($("mapView"),!chart);pressed($("barsView"),chart);
+ $("stage").hidden=chart;
+ $("graph").hidden=!chart;
+ $("zoom").hidden=chart;
+ $("roadControl").hidden=chart;
+ $("loops").checked=roads;
+ $("level").value=level;
+ $("current").textContent="Level "+level;
+ document.querySelectorAll(".stops [data-level]").forEach(b=>pressed(b,Number(b.dataset.level)===level));
+ $("choose").value=id;
+ if(chart)graph();else{paint();resize()}
+ $("content").innerHTML=(id==="all"?overview():detail(id))+
+   '<p class="note">'+(chart?"The white line marks your level. Gold strips show sheltered hunts. ":"")+
+   (roads&&!chart?"Dotted lines show ferries. The Reef line connects regions. Dock locations remain open. ":"")+
+   'Ranges suggest where to hunt. You can travel earlier. The full-game cap is 200.</p>'+
+   '<details><summary>How to read this study</summary><p>Each region holds several grounds. A level can suit one bank while a stronger patrol dominates the next. The slider changes your perspective. The prey stay the same.</p>'+
+   '<p>Numbered stops suggest one journey. Other paths stay open. The example threat is a local enemy level. No kill, job or level is required to pass it. Travel services still require discovery.</p>'+
+   '<p>These are full-game examples. The current Caelbridge trial ends at level 1. Levels 30, 70 and 120 are trial milestones. The permanent job choice comes at 10.</p></details>';
+ $("panel").scrollTop=0;
+}
+document.addEventListener("click",event=>{
+ const area=event.target.closest("[data-id]");
+ if(area){
+  change({id:area.dataset.id});
+  if(matchMedia("(max-width:980px),(max-height:590px)").matches)$("panel").scrollIntoView();
+ }
+ const sample=event.target.closest("[data-level]");
+ if(sample)change({level:Number(sample.dataset.level)});
+ if(event.target.matches("[data-overview]"))change({pattern:"wide",id:"all"});
+});
+$("choose").onchange=e=>change({id:e.target.value});
+$("level").oninput=e=>change({level:Number(e.target.value)},true);
+for(const pattern of ["wide",...Object.keys(huntRoutes)])$(pattern).onclick=()=>change({pattern,id:"all"});
+$("loops").onchange=e=>change({roads:e.target.checked});
+$("barsView").onclick=()=>change({chart:true});
+$("mapView").onclick=()=>change({chart:false});
+$("zoom").onclick=()=>{
+ large=!large;
+ $("zoom").textContent=large?"Fit map":"Enlarge";
+ resize();
+ const [x,y]=regions[state.id]?.anchor||[768,512];
+ const frame=$("stage"), sheet=$("sheet");
+ frame.scrollLeft=x*sheet.clientWidth/1536-frame.clientWidth/2;
+ frame.scrollTop=y*sheet.clientHeight/1024-frame.clientHeight/2;
+};
+let timeout;
+$("copy").onclick=async()=>{
+ clearTimeout(timeout);
+ const url=location.href;
+ try{
+  await navigator.clipboard.writeText(url);
+ }catch{
+  const area=document.createElement("textarea");
+  area.value=url; $("notice").replaceChildren(area); area.select();
+  if(!document.execCommand("copy"))return;
+ }
+ $("notice").textContent="Link copied.";
+ timeout=setTimeout(()=>$("notice").replaceChildren(),2500);
+};
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>

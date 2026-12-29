@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New continent · Studio world map</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f7ecd5;--gold:#ffce80;--mint:#81e0c3;--dim:#b3cbc9;--rule:#395257}
+body{margin:auto;max-width:1520px;background:#0b1c23;color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:clamp(14px,3vw,44px)}
+h1,h2,p{margin:0 0 .7rem}
+h1,h2{font:normal clamp(30px,3vw,46px)/1.12 Georgia,serif}
+h2{font-size:30px}
+a{color:var(--mint);text-underline-offset:4px}
+small,.tag,th{font: bold 12px/1.5 system-ui,sans-serif;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase}
+header,.key,nav{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}
+.key{color:var(--dim);font-size:14px}
+.key span:before{content:"";display:inline-block;width:28px;vertical-align:middle;border-top:3px solid;margin-right:8px}
+.key .live:before{color:var(--mint)}
+.key .plan:before{border-top:2px dashed #acc3c1}
+.key .boss:before{width:9px;height:9px;transform:rotate(45deg);background:#ffa391;border:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,385px);border:1px solid var(--rule);background:#112930}
+.scroll{overflow:auto}
+#map{position:relative;min-width:760px;aspect-ratio:960/630;background:radial-gradient(ellipse at 70% 20%,#23545566,transparent 70%),radial-gradient(#9fb9a926 1px,transparent 1px) 0 0/19px 19px}
+svg{position:absolute;width:100%;height:100%;inset:0}
+line{stroke:#93aeac;stroke-dasharray:6 5;stroke-width:2}
+line.live{stroke:var(--mint);stroke-width:4;stroke-dasharray:none}
+line.here{stroke:var(--gold);stroke-width:4}
+text{font:bold 14px system-ui;fill:var(--dim);letter-spacing:2px}
+button,select{cursor:pointer;color:var(--ink);font:inherit;background:#18373f;border:1px solid #618084;border-radius:6px;padding:.4em .65em}
+button:hover,select:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+.node{position:absolute;transform:translate(-50%,-50%);width:17%;height:12%;line-height:1.18;font-weight:600;font-size:clamp(13px,1.12vw,17px);padding:3px;background:#153039}
+.node small{display:block;color:var(--dim);letter-spacing:.5px;font-size:11px;margin-bottom:4px}
+.node.town{border-color:var(--gold);background:#3e3930}
+.town small{color:var(--gold)}
+.node.boss{border-color:#e69585;background:#412e32}
+.boss small{color:#ffb5a4}
+.boss small:before{content:"◆ "}
+.node.live{border-color:var(--mint)}
+.live small{color:var(--mint)}
+.node[aria-pressed=true],.node:hover,#copy{background:var(--gold);color:#18282c;border-color:var(--gold)}
+.node[aria-pressed=true] small,.node:hover small{color:#374445}
+aside{background:#0d222a;padding:clamp(16px,2vw,30px);border-left:1px solid var(--rule)}
+select{width:100%;margin-bottom:20px}
+nav{gap:6px;margin:.45rem 0 1.2rem}
+nav button,footer{font-size:14px}
+#copy{font-weight:bold;width:100%;margin:.5rem 0}
+#prompt{user-select:all;white-space:pre-wrap;color:var(--dim);font-size:14px}
+footer,summary{padding:14px 0;color:var(--dim)}
+summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:850px;font-size:15px}
+td,th{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--rule)}
+td:first-child{color:var(--mint);font-weight:bold}
+td:nth-child(2){min-width:138px}
+td:nth-child(4){min-width:98px}
+@media(max-width:1110px){main{grid-template-columns:100%}aside{border-left:none;border-top:1px solid var(--rule)}}
+@media(max-width:790px){#map{min-width:710px}body{padding:12px}.node{font-size:12px}.node small{font-size:10px}}
+</style>
+<header>
+<div><small>Arcane Steampunk &nbsp; / &nbsp; Studio draft 01</small><h1>New continent</h1></div>
+<div class="key"><span class="live">Playable trip</span><span class="plan">Proposed route</span><span class="boss">Boss site</span></div>
+</header>
+<main>
+<div class="scroll" tabindex="0" aria-label="Route diagram. Scroll sideways on narrow screens.">
+<div id="map">
+<svg viewBox="0 0 960 630" aria-hidden="true">
+<text x="128" y="146">RAIL HOME</text>
+<text x="128" y="176">AFTER DISCOVERY</text>
+<text x="32" y="522">SURVEY LIMIT</text>
+<text x="32" y="552">ON FOOT</text>
+<text x="570" y="600">BEYOND THE LAST POLE</text>
+</svg>
+</div>
+</div>
+<aside>
+<select aria-label="Find a place"></select>
+<div aria-live="polite">
+<small id="status"></small>
+<h2 id="name"></h2>
+<p id="purpose"></p>
+<div class="tag">Connections</div>
+<nav aria-label="Connected places"></nav>
+<div class="tag">Design question</div>
+<p id="question"></p>
+</div>
+<button id="copy">Copy session prompt</button>
+<details id="handoff"><summary>Read the prompt</summary><p id="prompt"></p></details>
+</aside>
+</main>
+<footer>Select a place to follow its connections. The ferry runs between C01 and G00. The proposed train links C01 and C02. All other paths are on foot. &nbsp; <a href="brief.md">Read the studio brief</a></footer>
+<details id="register">
+<summary>Place register · each connection is listed once and works both ways</summary>
+<div class="scroll">
+<table>
+<thead><tr><th>ID<th>Place<th>Role<th>Links<th>Reason to visit<th>First question</tr></thead>
+<tbody>
+<!-- Positions are column,row. List each link on one end only. The first row of the map is the playable study. -->
+<tr data-pos="0,0"><td>C01<td>Caelbridge<td>City<td>G00 C02<td>Arrive at Central Station, meet friends in Founders’ Plaza and board at the Koi Ferry Terminal. The ride includes Aboard the Koi.<td>Where could a returning rail passenger recognise the way to the plaza?</tr>
+<tr data-pos="1,0"><td>G00<td>Glasswater Landing<td>Safe pier<td>G01<td>Regroup by the steward before walking into the reeds. Catch the ferry back to the city.<td>Can a first arrival find the trail without taking a contract?</tr>
+<tr data-pos="2,0"><td>G01<td>Reedbank Trail<td>Hunt<td>G02<td>Learn to fight Dewclaws on a broad bank. Stay for relaxed practice or follow the willow arch.<td>Can a beginner find a quiet patch to try a new skill?</tr>
+<tr data-pos="3,0"><td>G02<td>Bellfruit Orchard<td>Hunt<td>G03 G05<td>Practise sweeping attacks on dormice and spot the broken aqueduct. A second path down among the roots is proposed.<td>How would a player recognise the optional descent without mistaking it for the sluice path?</tr>
+<tr data-pos="4,0"><td>G03<td>Hollow Sluice<td>Crossing<td>G04<td>Watch the ram from the ledges. Slip by or turn back. Today the lookout arch ends the trip. The proposed continuation leads to shelter.<td>How can the next path and the contract wheel have distinct approaches?</tr>
+<tr class="boss" data-pos="3,1"><td>G05<td>Flooded roots<td>Field boss<td><td>Hunt between exposed roots even while the field boss is absent. A high water mark on the trunks hints at its reach.<td>Where can players watch a fight without standing in the patrol?</tr>
+<tr data-pos="4,1"><td>G04<td>Sheltered bank<td>Easy hunt<td>R01<td>Slip past the ram and find small grazers as easy to hunt as the orchard dormice. Freshly cut logs float uphill past the bank.<td>What can a player see from safety that makes the risk feel worthwhile?</tr>
+<tr class="town" data-pos="0,2"><td>C02<td>Mill city<td>City<td>I01<td>Recognise the raft timber in the great roof over the rail platforms. Meet other travellers and discover the train home.<td>What would bring a player back here even if they already knew the train route?</tr>
+<tr data-pos="1,2"><td>I01<td>Drying yards<td>Hunt<td>I02 B01<td>Hunt in long lanes between hanging timber stacks. Look through gaps to see a flywheel straining against its brake.<td>Where can friends assemble for the private fight without drawing a patrol?</tr>
+<tr data-pos="2,2"><td>I02<td>Cable incline<td>Crossing<td>T01 F01<td>Climb beside lifting timber or leave the freight line to follow an abandoned cable. An early visitor can watch a dangerous patrol from below.<td>Which landmark distinguishes the city climb from the trail out of town?</tr>
+<tr class="town" data-pos="3,2"><td>T01<td>Raft town<td>Town<td>R01 F02<td>Rest on the sorting docks. Follow loaded lines to the mills or trace the river through the trees. The raft crews need slack water to sort each load.<td>How can newcomers read both departures from one meeting spot?</tr>
+<tr data-pos="4,2"><td>R01<td>Timber bends<td>Hunt<td><td>Follow cut marks upstream. Hunt small groups on parallel banks as the bundles start to collect in booms.<td>How will a returning player pick out the bank leading back to the sluice?</tr>
+<tr class="boss" data-pos="1,3"><td>B01<td>Flywheel pit<td>Instance<td><td>Enter from the yards for a private timing fight beside the mill drive. Return to the same yard with friends after a retry.<td>What motion can a spectator learn before choosing to enter?</tr>
+<tr data-pos="2,3"><td>F01<td>Broken pylons<td>Hunt<td>F00<td>Follow the last cable supports down through steep, scattered hunts. Look for fresh boot marks where the cables end.<td>What can lead someone back uphill once the cable disappears?</tr>
+<tr data-pos="3,3"><td>F02<td>High branches<td>Hunt<td>F03 B02<td>Track wildlife above the river. Choose between the banks below and the sound of a struggling water lift.<td>Can someone pass the trouble with a friend who already resolved it?</tr>
+<tr class="boss" data-pos="4,3"><td>B02<td>Stranded lift<td>Story boss<td><td>Investigate a jam that keeps a load suspended over the nesting trees. Let the local dispute over the lift end here.<td>How could the crew acknowledge a rescue while keeping the route shared?</tr>
+<tr class="town" data-pos="2,4"><td>F00<td>Survey camp<td>Outpost<td>F03 F04<td>Compare paths with another party at the last staffed post. A repaired footpath extends beyond the final survey pole.<td>What sign of regular travel would surprise someone at the edge of a Commission chart?</tr>
+<tr data-pos="3,4"><td>F03<td>Spill pools<td>Hunt<td><td>Take a gentler ground route under the canopy. Hunt beside still pools on the way to camp, away from the exposed pylons.<td>Where can a tired explorer see the camp before the last climb?</tr>
+<tr class="boss" data-pos="2,5"><td>F04<td>Outer basin<td>World boss<td><td>Follow the maintained path into an open hunting basin. An announced gathering here could draw parties from both approaches.<td>What makes a quiet visit worth the walk between appearances?</tr>
+</tbody>
+</table>
+</div>
+</details>
+<script>
+const $ = selector => document.querySelector(selector);
+const places = new Map();
+for (const row of document.querySelectorAll("tbody tr")) {
+  const [id, name, role, links, purpose, question] = Array.from(row.cells, cell => cell.textContent);
+  const [col, level] = row.dataset.pos.split(",").map(Number);
+  const x = 96 + col * 192, y = 55 + level * 104;
+  const live = level === 0;
+  const node = document.createElement("button");
+  node.className = "node " + row.className + (live ? " live" : "");
+  node.style.left = x / 960 * 100 + "%";
+  node.style.top = y / 630 * 100 + "%";
+  const label = document.createElement("small");
+  label.textContent = id + " · " + role;
+  node.append(label, name);
+  node.onclick = () => selectPlace(id);
+  $("#map").append(node);
+  $("select").add(new Option(id + " · " + name, id));
+  places.set(id, {id,name,role,links,purpose,question,x,y,live,node,paths:[]});
+}
+for (const a of places.values()) {
+  for (const id of a.links.split(" ").filter(Boolean)) {
+    const b = places.get(id);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    for (const [k,v] of Object.entries({x1:a.x, y1:a.y, x2:b.x, y2:b.y})) line.setAttribute(k,v);
+    const playable = a.live && b.live;
+    if (playable) line.classList.add("live");
+    $("svg").append(line);
+    const mode = a.id === "C01" ? (playable ? "ferry" : "rail") : "walk";
+    const route = mode + (playable ? " · playable" : " · proposed");
+    a.paths.push({to:b, line, route});
+    b.paths.push({to:a, line, route});
+  }
+}
+function centreSelection() {
+  const scroller = $("#map").parentElement;
+  const node = places.get($("select").value).node;
+  scroller.scrollLeft = node.offsetLeft - scroller.clientWidth / 2;
+}
+window.addEventListener("resize", centreSelection);
+function choose(id) {
+  const p = places.get(id);
+  $("select").value = id;
+  for (const item of places.values()) item.node.setAttribute("aria-pressed", item === p);
+  for (const line of document.querySelectorAll("line")) line.classList.remove("here");
+  $("#status").textContent = id + " · " + p.role + (p.live ? " · Playable study" : " · Proposal");
+  $("#name").textContent = p.name;
+  $("#purpose").textContent = p.purpose;
+  $("#question").textContent = p.question;
+  $("nav").replaceChildren();
+  const links = [];
+  for (const {to,line,route} of p.paths) {
+    line.classList.add("here");
+    const link = document.createElement("button");
+    link.textContent = to.id + " " + to.name + " · " + route;
+    links.push(link.textContent);
+    link.onclick = () => { selectPlace(to.id); $("select").focus({preventScroll:true}); };
+    $("nav").append(link);
+  }
+  centreSelection();
+  const action = p.live ? "Review the existing study in docs/production/caelbridge-expedition/." :
+      "Start or resume docs/production/" + id.toLowerCase() + "/brief.md after checking for an existing area brief.";
+  $("#prompt").textContent = "$creative-director Explore only " + id + " (" + p.name + ", " + p.role +
+    ") from docs/production/world-map/brief.md and map.html. " + p.purpose +
+    "\n\nConnections — " + links.join(", ") + ". Check both directions. " + action +
+    " Bring in $audio-director at concept stage. Keep proposals separate from decisions and leave names open." +
+    "\n\n" + p.question + " Stop at concept review.";
+  $("#copy").textContent = "Copy session prompt";
+}
+function selectPlace(id) {
+  choose(id);
+  if (location.hash !== "#" + id) location.hash = id;
+}
+$("select").onchange = e => selectPlace(e.target.value);
+$("#copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("#prompt").textContent);
+    $("#copy").textContent = "Copied";
+  } catch {
+    $("#handoff").open = true;
+    window.getSelection().selectAllChildren($("#prompt"));
+    $("#copy").textContent = "Prompt selected · copy manually";
+  }
+};
+function openMap() {
+  const id = location.hash.slice(1);
+  $("#register").open = id === "register";
+  const selected = places.has(id) ? id : "G04";
+  if ($("#map [aria-pressed=true]") !== places.get(selected).node) choose(selected);
+}
+window.addEventListener("hashchange", openMap);
+openMap();
+</script>
+</html>

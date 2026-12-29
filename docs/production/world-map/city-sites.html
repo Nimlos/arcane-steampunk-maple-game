@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Major cities · New continent</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --sea:#092933;--deep:#051d27;--ink:#103637;--pine:#165151;--copper:#84451e;
+ --gold:#ffda90;--teal:#9ce2d3;--foam:#f9f2d9;--paper:#f8f2e3;--line:#cfc3a8;
+ font:15px/1.45 system-ui,sans-serif;background:var(--sea);color:var(--foam)
+}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,.serif,.quote,.place,.digits,output{font:normal 32px/1.08 Georgia,serif}
+h1{font-size:clamp(25px,2.4vw,36px);margin-top:2px}
+h2{font-size:clamp(28px,2.15vw,34px)}
+h3,.overline{font:750 11px/1.4 system-ui,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:var(--copper)}
+p{max-width:65ch}
+button,a,input{touch-action:manipulation;cursor:pointer}
+button,a{color:inherit;text-decoration:none}
+button{border:1px solid #6c898b;background:transparent;min-height:40px;padding:8px 13px;border-radius:5px;font:650 14px/1.2 system-ui,sans-serif}
+button:hover:enabled{border-color:var(--gold);background-color:#dbf7eb12}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe4a3;outline-offset:3px}
+h2:focus{outline:none}
+header,.brand,.controls,.switch,footer,.keys,.zoom,.nav,.actions,.step,.balance,.tools,.linkRow,.adjust,.readout,.rate{
+ display:flex;align-items:center
+}
+header,footer,.nav,.tools,.linkRow,.readout{justify-content:space-between}
+header{padding:14px max(21px,env(safe-area-inset-right)) 14px max(21px,env(safe-area-inset-left));border-bottom:1px solid #ac925966;gap:12px}
+.brand{gap:15px}
+.brand svg{height:48px;width:48px;color:var(--gold)}
+.brand .overline{color:var(--gold)}
+.controls{gap:10px}
+.switch{border:1px solid #628186;border-radius:7px;gap:3px;background:var(--deep);padding:3px;margin-right:8px}
+.switch button{border:0;min-height:36px;color:#d5e8e1;white-space:nowrap;padding-inline:18px}
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{color:var(--deep);background:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(355px,27.75vw,438px);min-height:0}
+#plate{min-width:0;min-height:0;display:grid;grid-template-rows:1fr auto;background:var(--sea)}
+#view{position:relative;overflow:hidden;touch-action:none;user-select:none;outline-offset:-3px;
+ background:radial-gradient(ellipse at 50% 40%,#194757 18%,#051d27)}
+#view:focus-visible{outline:2px solid var(--gold)}
+#view.enlarged{cursor:grab}
+#view.enlarged:active{cursor:grabbing}
+#sheet{position:absolute;box-shadow:0 0 0 1px #bc9a6480,0 6px 45px #0006}
+#painting,.mini img{display:block;width:100%;height:100%;pointer-events:none}
+#pins,#landing{position:absolute;inset:0;pointer-events:none}
+#pins{--size:47px}
+.pin{
+ --rim:var(--teal);--core:var(--sea);--text:var(--foam);
+ position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-100%);
+ width:var(--size);height:calc(var(--size)*1.21);display:grid;justify-items:center;
+ color:var(--rim);pointer-events:auto;filter:drop-shadow(0 2px 3px #001c29cc)
+}
+.pin svg{display:block;width:100%;height:100%}
+.pin .plaque{
+ position:absolute;top:calc(100% + 3px);border:1px solid var(--rim);color:var(--text);background:var(--core);
+ border-radius:4px;padding:4px 10px 5px;font:650 14px/1.18 system-ui,sans-serif;white-space:nowrap
+}
+.pin.approved{--rim:var(--gold);--core:#ffe1a0;--text:#102e36}
+#pins.banks .pin.approved .plaque{left:50%;transform:translateX(-100%)}
+.pin.active,.pin:hover,.pin:focus-visible{z-index:2;filter:drop-shadow(0 1px 5px #0b1c28)}
+.pin.active .plaque,.pin:hover .plaque,.pin:focus-visible .plaque{background:var(--foam);color:var(--deep);border-color:#132f37}
+.pin.active:after,.pin:hover:after,.pin:focus-visible:after{
+ content:"";position:absolute;top:-5px;border:2px solid var(--foam);width:calc(var(--size) + 6px);
+ height:calc(var(--size) + 6px);border-radius:50%
+}
+.pin.quiet{opacity:.68}
+.pin.quiet:hover,.pin.quiet:focus-visible{opacity:1}
+#pins.small{--size:37px}
+#pins.small .plaque{padding:4px 7px;font-size:12px}
+#pins.tight .pin{width:42px;height:34px;transform:translate(-50%,-50%);align-items:center}
+#pins.tight .pin:after,#pins.tight svg{display:none}
+#pins.tight .plaque{position:static;font:700 13px/1.2 system-ui,sans-serif;padding:5px 7px}
+#pins.tight .active .plaque,#pins.tight .pin:focus-visible .plaque{outline:2px solid var(--foam);outline-offset:1px}
+#landing i{position:absolute;top:var(--y);left:var(--x);width:13px;height:13px;transform:translate(-50%,-50%);background:var(--teal);border:2px solid var(--deep);border-radius:50%}
+#landing span{position:absolute;left:var(--x);top:calc(var(--y) + 11px);transform:translateX(-35%);background:var(--sea);color:var(--teal);font-size:13px;font-weight:650;padding:4px 9px;border-radius:4px;border:1px solid var(--teal)}
+footer{min-height:64px;padding:10px 18px;gap:10px;border-top:1px solid #689aa855}
+.keys,.zoom{gap:7px}
+.keys{font-size:14px;color:#d4e7df;gap:16px}
+.keys span{display:inline-flex;align-items:center;gap:7px}
+.keys span:before,.dot{display:inline-block;content:"";width:11px;height:11px;background:var(--teal);border:1px solid #061f27;border-radius:50%}
+.keys span:first-child:before,.dot.fixed{background:var(--gold);border-radius:1px;transform:rotate(45deg);width:10px;height:10px}
+.zoom button{min-width:40px;padding:6px 11px}
+#plus,#minus{font-size:21px;line-height:1}
+#terrain{margin-right:7px}
+#terrain[aria-pressed=true]{color:var(--deep);background:var(--gold)}
+#zoom{width:45px;text-align:center;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.paper,dialog{background:linear-gradient(112deg,#fff9eec7,transparent 58%),var(--paper);color:var(--ink)}
+.paper button,dialog button{border-color:#9c967d}
+.paper button:hover:enabled,dialog button:hover:enabled{border-color:var(--ink);background:#e5ddc7}
+.paper :focus-visible,dialog :focus-visible{outline-color:#884010}
+.paper button.primary,dialog button.primary{background:var(--ink);color:var(--foam);border-color:var(--ink)}
+.paper button.primary:hover,dialog button.primary:hover{background:#215254}
+#panel{border-left:1px solid #bba67b;min-width:0;overflow-y:auto;scrollbar-color:#b4a07c var(--paper);scrollbar-width:thin;padding:clamp(18px,2.6vh,29px) clamp(19px,1.8vw,31px)}
+#overview{display:flex;flex-direction:column;justify-content:space-between;min-height:100%;gap:18px}
+#overview h2,#detail h2{margin:6px 0 10px}
+#pitch,.cost{color:#345350}
+#pitch{line-height:1.5}
+#siteList h3{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#siteList h3:after{content:"";flex:1;background:var(--line);height:1px}
+.row{display:grid;grid-template-columns:44px 1fr 16px;align-items:center;gap:9px;padding:6px 4px;min-height:clamp(49px,6.45vh,66px);border-bottom:1px solid #cfc3a88c}
+.row:last-child{border-bottom:0}
+.row:hover,.row.lit,.row:focus-visible{background:#e9dfc6;border-radius:4px}
+.row:after{content:"›";font:24px/1 Georgia,serif;color:#8e805e}
+.tag{font:650 13px/1.2 ui-monospace,monospace;text-align:center;border-radius:4px;background:#d3e6dc;color:#174a47;border:1px solid #a6c5b6;padding:5px 0}
+.tag.fixed{color:#60391a;background:#ffe6ac;border-color:#c8a05b}
+.place{display:block;font-size:clamp(18px,1.4vw,21px)}
+.role{font-size:13px;color:#45605a;display:block;margin-top:3px;line-height:1.3}
+#overview.eight{gap:12px}
+#overview.eight .row{padding-block:3px;min-height:clamp(45px,5.35vh,60px)}
+#summary{border-top:1px solid var(--line);padding-top:15px}
+.balance{justify-content:space-around;gap:2px;margin:12px 0 15px}
+.balance div{text-align:center;flex:1}
+.balance div+div{border-left:1px solid var(--line)}
+.balance dt{font-size:13px;color:#475c56;white-space:nowrap}
+.balance dd{font:normal 29px/1.15 Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink)}
+#evidence{width:100%;padding-block:11px}
+#reserve{font-size:13px;text-align:center;line-height:1.4;color:#51655f;margin-top:8px}
+.nav{gap:5px;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.nav a{font-size:14px;font-weight:650;padding:9px 0}
+.nav a:hover{text-decoration:underline}
+.step{gap:5px}
+.step button{min-height:36px;width:39px;padding:4px;font-size:19px}
+.quote{font-size:21px;line-height:1.3;color:#704620;font-style:italic}
+.actions{gap:7px;margin:14px 0;flex-wrap:wrap}
+.actions button{flex:1;padding-inline:7px;white-space:nowrap}
+.note{margin-top:14px}
+.note p{margin-top:4px}
+#eastLinks{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+#eastLinks button{flex:auto;font-size:13px;padding:8px}
+#test{border-left:2px solid #bd8a46;padding-left:13px}
+#sourcePos{border-top:1px solid var(--line);padding-top:10px;color:#496059;font-size:13px;margin-top:14px}
+dialog{border:1px solid #ad9c76;border-radius:7px;max-height:92dvh;width:min(95vw,740px);padding:0;overscroll-behavior:contain}
+dialog::backdrop{background:#001621d9}
+.tools{position:sticky;z-index:4;top:0;padding:16px 21px;gap:12px;background:var(--sea);color:var(--foam)}
+.tools h2{font-size:26px}
+.tools button{color:var(--foam);border-color:#6b888e}
+.tools button:hover:enabled{background:#163f46;color:#fff;border-color:var(--gold)}
+.tools :focus-visible{outline-color:var(--gold)}
+.inside{padding:23px}
+#compare{width:min(96vw,1450px)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.card{display:flex;flex-direction:column;background:var(--paper)}
+.card .inside{display:flex;flex-direction:column;flex:1;gap:14px}
+.card .serif{font-size:25px;margin-top:6px}
+.card .far{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.far h3{margin-bottom:4px}
+.card button{margin-top:auto}
+.mini{position:relative;aspect-ratio:3/2}
+.mini img{position:absolute;inset:0}
+.mini .dot{position:absolute;top:var(--y);left:var(--x);translate:-50% -50%;width:13px;height:13px;border-width:2px;box-shadow:0 0 0 1px #fffceb90}
+#compareNote{padding:16px 20px;font-size:14px;max-width:none;border-bottom:1px solid var(--line)}
+#routes h3{margin-bottom:6px}
+.readout{gap:13px;font-weight:650}
+output{font-size:29px;font-variant-numeric:lining-nums}
+.adjust{gap:14px;margin:8px 0 2px}
+.adjust input{min-width:80px;width:100%;height:38px;accent-color:#175450}
+.adjust button{font-size:16px;white-space:nowrap;padding:6px 10px}
+#estimate{font-size:21px;color:var(--ink);margin:7px 0}
+.density{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0 16px}
+.density button{padding:9px 4px;font-size:13px}
+.density button[aria-pressed=true],.density button[aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink);color:var(--foam)}
+.density b{font:normal 24px/1 Georgia,serif;display:block;margin-bottom:4px}
+.rate{margin:14px 0 10px;border-radius:4px;overflow:hidden}
+.rate span{padding:9px 2px;text-align:center;color:#fff8df;background:#175450;font-size:14px;font-weight:650;white-space:nowrap}
+.rate span+span{background:#efcc88;color:#3e301b}
+#routes .source{margin-top:17px;border-top:1px solid var(--line);padding-top:17px}
+#routes p+p{margin-top:9px}
+.source a,button.text{color:#155256;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.source a:hover,button.text:hover{color:#7f391b}
+.linkRow{margin-top:18px;gap:18px}
+button.text{border:none;background:none;padding:0}
+#manual{width:min(92vw,510px);padding:18px}
+textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0;font:inherit}
+#message{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;background:var(--deep);color:var(--foam);padding:10px 16px;border:1px solid var(--gold);border-radius:5px;pointer-events:none;text-align:center}
+#message:empty{display:none}
+@media(min-width:901px) and (max-height:915px){
+ header{padding-block:8px}.brand svg{width:44px;height:44px}
+ footer{min-height:54px;padding-block:6px}
+ #panel{padding-block:15px}#overview{gap:12px}
+ #pitch{font-size:14px;line-height:1.42}
+ .row{padding-block:4px;min-height:46px}
+ #overview.eight .row{min-height:40px;padding-block:2px}
+ .role{font-size:12px;margin-top:1px}
+ #summary{padding-top:10px}.balance{margin-block:7px 10px}
+ #overview h2{margin-block:3px 7px}.place{font-size:18px}
+}
+@media(min-width:901px) and (max-height:780px){
+ #overview.eight .row{min-height:33px;padding-block:2px}
+ #overview.eight .role{display:none}
+}
+@media(min-width:901px) and (max-height:810px){
+ .card .inside{padding:15px 18px;gap:10px}
+ .card .inside p{font-size:14px}
+ .card .inside .serif{font-size:22px}
+ #compare .tools{padding-block:10px}
+ #compareNote{padding-block:9px}
+}
+@media(min-width:901px) and (max-width:1075px){
+ main{grid-template-columns:minmax(0,1fr) 335px}
+ header{gap:7px;padding-inline:14px}.controls{gap:6px}.switch{margin-right:0}
+ .switch button{padding-inline:13px}.keys{gap:8px;font-size:12px}
+ footer{padding-inline:9px}.zoom{gap:5px}.zoom button{font-size:13px}
+}
+@media(max-width:900px){
+ body{display:block;height:auto;min-height:100dvh}
+ header{padding:10px 14px;gap:8px}.brand{gap:9px}.brand svg{width:38px;height:38px}
+ h1{font-size:24px}.overline{font-size:10px;letter-spacing:1.25px}
+ .controls{gap:6px}.switch{margin-right:0}
+ .switch button{padding-inline:11px}
+ main{display:block}
+ #plate{position:sticky;top:0;z-index:1;grid-template-rows:min(66.67vw,45dvh) auto}
+ #panel{overflow:visible;border:none;padding:22px max(19px,5vw) 34px}
+ #overview{gap:22px}
+ #siteList{order:1}
+ #panel :is(a,button){scroll-margin-top:calc(min(66.67vw,45dvh) + 60px)}
+ .row{min-height:56px}
+ footer{min-height:52px;padding:5px 13px}
+ #cards{grid-template-columns:1fr}
+ #compare{width:min(94vw,540px)}
+ .card:not(:first-child){border-top:6px solid var(--sea)}
+}
+@media(max-width:760px){
+ header{display:grid;grid-template-columns:1fr auto;padding-top:9px}
+ .controls{display:contents}
+ .brand{grid-column:1/3;grid-row:1}
+ .brand svg{width:35px;height:35px}
+ h1{font-size:22px}
+ .switch{grid-row:2;grid-column:1/3}
+ .switch button{flex:1}
+ #share,#compareButton{grid-row:1;grid-column:2;z-index:1;min-height:36px;font-size:13px;padding:6px 10px}
+ #compareButton{margin-right:91px}
+ #share{justify-self:end}
+ .keys{gap:10px;font-size:12px}
+ .zoom{gap:5px}#terrain{margin-right:3px}
+ .inside{padding:17px}
+}
+@media(max-width:550px){
+ .brand svg{display:none}.brand .overline{font-size:9px;letter-spacing:.7px}
+ header{padding:8px 10px}.switch{padding:2px}.switch button{min-height:34px;font-size:13px}
+ .keys{display:none}
+ footer{justify-content:center;gap:5px;padding-inline:5px}
+ .zoom button{font-size:13px;padding-inline:9px}
+ #zoom{font-size:13px}
+ #panel{padding:18px max(17px,5vw) 26px}
+ .tools{padding:10px 14px}.tools h2{font-size:22px}
+ #estimate{font-size:19px;line-height:1.25}
+ .density{gap:4px}.density button{font-size:12px}
+ .rate span{font-size:12px}
+}
+@media(max-width:370px){
+ header{padding-inline:7px}h1{font-size:20px}.brand .overline{font-size:8px;letter-spacing:.45px}
+ #share,#compareButton{padding-inline:7px;font-size:12px}
+ #compareButton{margin-right:78px}
+ .adjust{gap:8px}.adjust button{padding-inline:7px}
+ .linkRow{gap:7px}.linkRow button{font-size:13px}
+}
+@media(min-width:661px) and (max-height:520px){
+ body{display:grid;height:100dvh}
+ header{display:flex;padding:5px 10px}
+ .brand .overline,.brand svg,.keys{display:none}
+ h1{font-size:21px}.controls{display:flex;gap:5px}
+ .switch button{padding-inline:8px;font-size:12px}#compareButton{margin-right:0}
+ main{display:grid;grid-template-columns:minmax(0,1fr) 280px}
+ #plate{position:static;grid-template-rows:1fr auto}
+ #panel{padding:14px;overflow-y:auto}
+ #panel :is(a,button){scroll-margin-top:0}
+ footer{justify-content:center;padding-inline:6px}
+ .actions button,.balance dt{font-size:12px}
+ .zoom{gap:4px}
+}
+@media(max-width:660px) and (max-height:520px){#plate{position:static;grid-template-rows:66.67vw auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">
+   <path d="M4 35a22.8 22.8 0 1 1 44 0M1 35h50M5 39q5-4 10 0t10 0 10 0 10 0M11 45q5-4 10 0t10 0 10 0M22 49q4-3 8 0"/>
+   <path d="M12 35V23h8v12m12 0V23h8v12M9 23l7-9 5 7m10 0 5-7 7 9M21 35V17l5-9 5 9v18M26 8V2m0 1 7 2-7 2M23 35v-4a3 3 0 0 1 6 0v4M16 26v4m20-4v4"/>
+   <circle cx="26" cy="21" r="2.5"/>
+  </svg>
+  <div><div class="overline">New continent · Site study</div><h1>Major cities</h1></div>
+ </div>
+ <div class="controls">
+  <div class="switch" role="group" aria-label="Number of major cities">
+   <button data-count="4">4 cities</button>
+   <button data-count="6">6 cities</button>
+   <button data-count="8">8 cities</button>
+  </div>
+  <button id="compareButton" aria-haspopup="dialog">Compare</button>
+  <button id="share">Copy link</button>
+ </div>
+</header>
+<main>
+ <section id="plate" aria-label="Continent drawing">
+  <div id="view" tabindex="0" aria-label="Map. Use plus and minus to zoom, arrows to pan and zero to fit. City sites are also listed below.">
+   <div id="sheet">
+    <img id="painting" src="continent-01.png" width="1536" height="1024" alt="The western reed delta rises past waterfalls into high terraces. North of the inland sea, ochre canyons border the ice. Southern rivers wind down to the coast." draggable="false">
+    <div id="pins"></div>
+    <div id="landing" hidden><i></i><span>Glasswater Landing</span></div>
+   </div>
+  </div>
+  <footer>
+   <div class="keys"><span>Approved</span><span>Proposed</span></div>
+   <div class="zoom" role="group" aria-label="Map display">
+    <button id="terrain" aria-pressed="false">Terrain only</button>
+    <button id="minus" aria-label="Zoom out">−</button>
+    <span id="zoom"></span>
+    <button id="plus" aria-label="Zoom in">+</button>
+    <button id="fit">Fit</button>
+   </div>
+  </footer>
+ </section>
+ <aside class="paper" id="panel" aria-label="City study">
+  <section id="overview">
+   <div>
+    <div id="recommendation" class="overline"></div>
+    <h2 tabindex="-1" id="planTitle"></h2>
+    <p id="pitch"></p>
+   </div>
+   <div id="siteList">
+    <h3>Explore a site</h3>
+    <nav id="rows" aria-label="City sites"></nav>
+   </div>
+   <div id="summary">
+    <h3>Settlements &amp; estimated routes</h3>
+    <div class="balance">
+     <dl><dd id="cityCount"></dd><dt>Major cities</dt></dl>
+     <dl><dd id="townCount"></dd><dt>Small towns</dt></dl>
+     <dl><dd id="routeCount"></dd><dt>Land routes</dt></dl>
+    </div>
+    <button class="primary" id="evidence" aria-haspopup="dialog">MapleStory &amp; route estimates →</button>
+    <p id="reserve">The number of land routes is an estimate.</p>
+   </div>
+  </section>
+  <section id="detail" hidden>
+   <nav class="nav">
+    <a id="back" href="#eight">← All sites</a>
+    <div class="step"><button id="prev" aria-label="Previous city site">←</button><button id="next" aria-label="Next city site">→</button></div>
+   </nav>
+   <div id="region" class="overline"></div>
+   <h2 id="siteTitle" tabindex="-1"></h2>
+   <p class="quote" id="horizon"></p>
+   <div class="actions">
+    <button class="primary" id="focus">Zoom to site</button><button id="brief">Copy agent brief</button>
+   </div>
+   <div class="note"><h3>Why here</h3><p id="land"></p></div>
+   <div class="note"><h3>Life here</h3><p id="work"></p></div>
+   <nav class="note" id="east" aria-labelledby="eastTitle" hidden>
+    <h3 id="eastTitle">Compare the other eastern cities</h3>
+    <div id="eastLinks"></div>
+   </nav>
+   <div class="note"><h3>Leave room</h3><p id="space"></p></div>
+   <div class="note" id="test"><h3>Design question</h3><p id="question"></p></div>
+   <p id="sourcePos"></p>
+  </section>
+ </aside>
+</main>
+<template id="seal">
+ <svg viewBox="0 0 48 58" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 57 16 45a23 23 0 1 1 16 0Z" fill="#06232b" stroke="#05202a" stroke-width="2"/>
+  <path d="M24 55 17 44a21.5 21.5 0 1 1 14 0Z" stroke="currentColor" stroke-width="2" fill="#0c353b"/>
+  <circle cx="24" cy="23.5" r="18" stroke="currentColor" stroke-opacity=".6"/>
+  <path d="M10 33h28M13 33V23l4-6 3 5M35 33V23l-4-6-3 5M20 33V18l4-9 4 9v15" stroke="currentColor" stroke-width="1.85"/>
+  <path d="M13 23h7m8 0h7M20 18h8m-11 9v2m14-2v2m-9 4v-3a2 2 0 0 1 4 0v3" stroke="currentColor" stroke-width="1.6"/>
+  <circle cx="24" cy="22.5" r="1.85" fill="currentColor"/>
+  <path d="m24 36 2 2-2 2-2-2z" fill="currentColor"/>
+ </svg>
+</template>
+<dialog id="compare" aria-labelledby="compareTitle">
+ <div class="tools"><h2 id="compareTitle">Compare city layouts</h2><button data-close>Close</button></div>
+ <p id="compareNote"></p>
+ <div id="cards"></div>
+</dialog>
+<dialog id="routes" aria-labelledby="routesTitle">
+ <div class="tools"><h2 id="routesTitle">How many routes?</h2><button data-close>Close</button></div>
+ <div class="inside">
+  <h3>Our continent · estimate</h3>
+  <div class="readout"><label for="total">Cities and towns together</label><output id="sum" for="total"></output></div>
+  <div class="adjust">
+   <button id="fewer" aria-label="Three fewer settlements">−3</button>
+   <input type="range" min="9" max="36" step="3" id="total">
+   <button id="more" aria-label="Three more settlements">+3</button>
+  </div>
+  <div class="density" role="group" aria-label="Land route estimate">
+   <button data-density="min"><b id="few"></b>Minimum</button>
+   <button data-density="classic"><b id="sample"></b>Classic ratio</button>
+   <button data-density="more"><b id="many"></b>More loops</button>
+  </div>
+  <p class="serif" id="estimate" aria-live="polite"></p>
+  <div class="rate" aria-hidden="true"><span id="minimum"></span><span id="loops"></span></div>
+  <p id="equation"></p>
+  <p>A land route joins two settlement areas. Count both directions once. Local hunts, boss detours and scheduled rides are separate.</p>
+  <div class="linkRow"><button class="text" id="restore">Reset estimate</button><button class="primary" data-close>Back to map</button></div>
+  <section class="source">
+   <h3>MapleStory · What we counted</h3>
+   <p><strong>8 walking links across 6 town areas.</strong> The <a href="https://ms-classic.com/tools/world-map" target="_blank" rel="noopener noreferrer">MS-Classic map</a> groups Classic World v1.0.0 fields by town. We counted neighbouring groups on Victoria Island that share a map exit. We excluded the arrival boat and the beach transfer.</p>
+   <p><strong>11 of 15 pairs have a short alternative.</strong> We counted 73 possible journeys, visiting each area at most once and counting a trip and its reverse together. For 11 pairs you can take a second way with at most one extra link. Walking time and difficulty can still vary.</p>
+   <p><strong>617 portal links across 326 maps.</strong> The <a href="https://ms-classic.com/tools/route-planner" target="_blank" rel="noopener noreferrer">Classic World route planner</a> covers Maple Island and Victoria Island. It flags 145 hidden links and allows one-way exits. These counts describe the small steps within a journey.</p>
+   <p><strong>9 transport links among 8 destinations.</strong> We counted each pair once in the first four departure lists in <a href="https://support-maplestory.nexon.com/hc/en-us/articles/204741705-What-s-the-best-way-to-travel-in-Maple-World" target="_blank" rel="noopener noreferrer">Nexon’s travel guide</a>. Those examples describe a different network.</p>
+   <p><strong>218 hunting maps.</strong> The separate <a href="https://ms-classic.com/maps" target="_blank" rel="noopener noreferrer">MS-Classic catalogue</a> lists 304 maps across Maple Island and Victoria Island, including 218 for hunting. A single journey can take you through several.</p>
+   <p>These sources cover different editions and sets of maps. We found no verified game-wide total. The Classic ratio uses only the 8 walking links across 6 town areas.</p>
+  </section>
+  <section class="source">
+   <h3>What to test later</h3>
+   <p>Try a first group of six places. Can friends split up, hunt differently and still meet at the same market? Check the long way round with a clock and a crowded hunting ground.</p>
+  </section>
+ </div>
+</dialog>
+<dialog id="manual"><label>Copy the selected text<textarea id="clip" readonly></textarea></label><button data-close>Done</button></dialog>
+<div id="message" role="status"></div>
+<script src="regions.js"></script>
+<script src="caelbridge-sites.js"></script>
+<script src="city-sites.js"></script>
+<script src="town-sites.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {cities,plans,workingCount,east}=cityStudy;
+const townCount=Object.keys(townSites).length;
+const planningTotal=workingCount+townCount;
+const names={4:"four",6:"six",8:"eight"};
+const view=$("view"), sheet=$("sheet"), pins=$("pins"), panel=$("panel");
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+const pointOf=id=>id==="N02"?sites.B.city:cities[id].point;
+const titleOf=id=>id==="N02"?"Caelbridge":atlas.regions[id].label;
+let count=workingCount, selected="", total=planningTotal, density="classic", terrain=false, modal="";
+let zoom=1, cx=.5, cy=.5, width=0, height=0, framed=false;
+const markers=new Map();
+function el(parent,tag,style,text=""){
+ const node=document.createElement(tag);
+ node.className=style;
+ node.textContent=text;
+ parent.append(node);
+ return node;
+}
+function locate(node,[x,y]){
+ node.style.setProperty("--x",x/1536*100+"%");
+ node.style.setProperty("--y",y/1024*100+"%");
+}
+function matchesPlan(n){
+ return n===workingCount&&total===planningTotal;
+}
+function planStatus(n){
+ return matchesPlan(n)?"Approved settlement spacing":"Comparison only";
+}
+function focusSite(id){
+ for(const [key,{mark,row}] of markers){
+  mark.classList.toggle("active",id===key);
+  mark.classList.toggle("quiet",!!id&&id!==key);
+  row.classList.toggle("lit",id===key);
+ }
+}
+function buildSites(){
+ $("rows").replaceChildren();
+ pins.replaceChildren();
+ markers.clear();
+ for(const id of plans[count].sites){
+  const approved=id==="N02";
+  const name=titleOf(id);
+  const mark=el(pins,"a","pin"+(approved?" approved":""));
+  mark.dataset.site=id;
+  mark.draggable=false;
+  mark.setAttribute("aria-label",name+(approved?", approved site":", proposed city site"));
+  mark.append($("seal").content.cloneNode(true));
+  const tag=el(mark,"span","plaque",name);
+  locate(mark,pointOf(id));
+  const row=el($("rows"),"a","row");
+  row.dataset.site=id;
+  el(row,"span","tag"+(approved?" fixed":""),id);
+  const text=el(row,"span","");
+  el(text,"span","place",name);
+  el(text,"span","role",cities[id].role+(approved?" · Approved":""));
+  markers.set(id,{mark,row,tag});
+  for(const item of [mark,row]){
+   item.onmouseenter=item.onfocus=()=>focusSite(id);
+   item.onmouseleave=item.onblur=()=>focusSite(selected);
+  }
+ }
+ locate($("landing"),sites.B.pier);
+}
+function showDetail(id){
+ const site=cities[id],fixed=id==="N02";
+ $("region").textContent=id+" · "+(fixed?"Approved site":atlas.regions[id].label+" · Proposed");
+ $("siteTitle").textContent=fixed?"Caelbridge":site.role;
+ $("horizon").textContent=site.view;
+ for(const key of ["land","work","space"])$(key).textContent=site[key];
+ $("question").textContent=site.test;
+ const showEast=count===workingCount&&east.includes(id);
+ $("east").hidden=!showEast;
+ $("eastLinks").replaceChildren();
+ if(showEast){
+  for(const other of east){
+   if(other===id)continue;
+   const button=el($("eastLinks"),"button","",cities[other].role+" →");
+   button.onclick=()=>navigate(count,other,framed);
+  }
+ }
+ $("sourcePos").textContent="Reference point ("+pointOf(id).join(", ")+") on the 1536 × 1024 drawing. "+
+  (fixed?"Keep the approved inlet.":"The exact site, city name, districts and routes remain open.");
+}
+// Adjacency describes the terrain alone. An edge promises no path.
+function farRegions(ids){
+ const near=new Set(ids);
+ for(const [a,b] of atlas.edges){
+  if(ids.includes(a)&&b)near.add(b);
+  if(ids.includes(b))near.add(a);
+ }
+ return Object.keys(atlas.regions).filter(id=>!near.has(id));
+}
+function buildComparison(){
+ for(const n of [4,6,8]){
+  const plan=plans[n];
+  const card=el($("cards"),"article","card");
+  const map=el(card,"div","mini");
+  map.setAttribute("aria-hidden","true");
+  const image=el(map,"img","");
+  image.alt="";
+  image.src=$("painting").src;
+  for(const id of plan.sites)locate(el(map,"i","dot"+(id==="N02"?" fixed":"")),pointOf(id));
+  const body=el(card,"div","inside");
+  const heading=el(body,"div","");
+  el(heading,"div","overline").dataset.plan=n;
+  el(heading,"p","serif",plan.title);
+  el(body,"p","",plan.pitch);
+  el(body,"p","cost",plan.cost);
+  const far=el(body,"div","far");
+  el(far,"h3","","Far reaches");
+  el(far,"p","",farRegions(plan.sites).map(id=>atlas.regions[id].label).join(" · "));
+  const choose=el(body,"button",n===workingCount?"primary":"","Explore "+n+" cities →");
+  choose.dataset.choose=n;
+  choose.onclick=()=>navigate(n,"");
+ }
+}
+
+// Keep the total settlement count fixed when comparing different city mixes.
+// Steps of three keep the measured 8/6 density integral.
+function updateEstimate(){
+ const minimum=total-1, classic=total*8/6, more=total*10/6;
+ const routes={min:minimum,classic,more}[density], extra=routes-minimum;
+ $("recommendation").textContent=planStatus(count);
+ for(const label of document.querySelectorAll("[data-plan]")){
+  label.textContent=planStatus(Number(label.dataset.plan));
+ }
+ $("few").textContent=minimum;
+ $("sample").textContent=classic;
+ $("many").textContent=more;
+ for(const button of document.querySelectorAll("[data-density]")){
+  button.setAttribute("aria-pressed",String(button.dataset.density===density));
+ }
+ $("total").value=total;
+ $("sum").value=total;
+ $("cityCount").textContent=count;
+ $("townCount").textContent=total-count;
+ $("routeCount").textContent=routes;
+ const towns=total-count;
+ $("estimate").textContent=count+" cities and "+towns+" small "+(towns===1?"town":"towns")+" with "+routes+" land routes";
+ $("minimum").style.flex=minimum;
+ $("minimum").textContent=minimum+" to connect";
+ $("loops").style.flex=extra;
+ $("loops").hidden=extra===0;
+ $("loops").textContent=extra+" for loops";
+ $("equation").textContent={
+  min:"Connecting all "+total+" places by land takes at least "+minimum+" links. At that minimum, each pair has just one way through. A blocked crossing can cut off a whole area.",
+  classic:"At 8 links per 6 places, "+total+" × 8 ÷ 6 = "+classic+". Connecting everyone takes "+minimum+
+   " links. The other "+(classic-minimum)+" can give explorers different ways home.",
+  more:"Try 25% more links than the Classic ratio. If every place connects by land, "+(more-minimum)+
+   " links can close loops. The extra "+(more-classic)+" routes need a reason to take them again."
+ }[density];
+ $("compareNote").textContent="Each layout has "+total+" settlements and an estimate of "+routes+
+  " land routes. Gold marks Caelbridge. Far reaches have no major city and share no border with a region that has one.";
+ $("fewer").disabled=total<=9;
+ $("more").disabled=total>=36;
+ $("restore").disabled=total===planningTotal&&density==="classic";
+ $("back").href="#"+fragment(count,"");
+ for(const [id,{mark,row}] of markers){
+  mark.href=row.href="#"+fragment(count,id);
+ }
+}
+function fragment(n,id){
+ return [names[n],total===planningTotal?"":"t"+total,density==="classic"?"":density,id].filter(Boolean).join("-");
+}
+function stateHash(){
+ const key=[fragment(count,selected),framed?"near":"",terrain?"terrain":"",modal].filter(Boolean).join("-");
+ return zoom===1||framed?key:key+","+[zoom,cx,cy].map(v=>Number(v.toFixed(5))).join(",");
+}
+function replaceHash(){
+ history.replaceState(null,"","#"+stateHash());
+}
+function navigate(n,id,close=false){
+ const hash=fragment(n,id)+(close&&id?"-near":"");
+ if(location.hash==="#"+hash)loadState();
+ else location.hash=hash;
+}
+function setTotal(value){
+ total=clamp(Math.round(value/3)*3,9,36);
+ updateEstimate();
+ replaceHash();
+}
+$("total").oninput=e=>setTotal(e.target.valueAsNumber);
+$("fewer").onclick=()=>setTotal(total-3);
+$("more").onclick=()=>setTotal(total+3);
+$("restore").onclick=()=>{density="classic";setTotal(planningTotal)};
+for(const button of document.querySelectorAll("[data-density]")){
+ button.onclick=()=>{density=button.dataset.density;updateEstimate();replaceHash()};
+}
+function showDialog(id){
+ modal=id;
+ const box=$(id);
+ box.showModal();
+ box.scrollTop=0;
+ replaceHash();
+}
+for(const button of document.querySelectorAll("[data-close]")){
+ button.onclick=()=>button.closest("dialog").close();
+}
+for(const id of ["routes","compare"]){
+ $(id).onclose=()=>{
+  if(modal===id){modal="";replaceHash()}
+ };
+}
+$("compareButton").onclick=()=>showDialog("compare");
+$("evidence").onclick=()=>showDialog("routes");
+for(const button of document.querySelectorAll("[data-count]")){
+ button.onclick=()=>navigate(Number(button.dataset.count),"");
+}
+function step(n){
+ const ids=plans[count].sites;
+ navigate(count,ids[(ids.indexOf(selected)+n+ids.length)%ids.length],framed);
+}
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+function loadState(initial=false){
+ const [key,...camera]=location.hash.slice(1).split(",");
+ const [name,...parts]=key.split("-");
+ const n=Number(Object.keys(names).find(k=>names[k]===name))||workingCount;
+ const adjust=parts.find(k=>/^t\d+$/.test(k));
+ const requested=Number(adjust?.slice(1));
+ total=requested>=9&&requested<=36&&requested%3===0?requested:planningTotal;
+ density=parts.find(k=>k==="min"||k==="more")||"classic";
+ const fromPanel=panel.contains(document.activeElement);
+ if(modal){$(modal).close();modal=""}
+ if(n!==count||!markers.size){
+  count=n;
+  buildSites();
+ }
+ const plan=plans[count];
+ selected=parts.find(id=>plan.sites.includes(id))||"";
+ for(const button of document.querySelectorAll("[data-count]")){
+  button.setAttribute("aria-pressed",String(Number(button.dataset.count)===count));
+ }
+ $("planTitle").textContent=plan.title;
+ $("pitch").textContent=plan.pitch;
+ $("overview").classList.toggle("eight",count===8);
+ $("overview").hidden=!!selected;
+ $("detail").hidden=!selected;
+ if(selected)showDetail(selected);
+ document.title=(selected?titleOf(selected)+" · ":"")+plan.title+" · New continent";
+ updateEstimate();
+ focusSite(selected);
+ terrain=parts.includes("terrain");
+ framed=!!selected&&parts.includes("near");
+ const [z,x,y]=camera.map(Number);
+ if(!framed&&camera.length===3&&z>=1&&z<=8&&x>=0&&x<=1&&y>=0&&y<=1){
+  zoom=z;cx=x;cy=y;
+ }else{
+  zoom=1;cx=cy=.5;
+ }
+ draw();
+ panel.scrollTop=0;
+ window.scrollTo(0,0);
+ if(!initial&&fromPanel)$(selected?"siteTitle":"planTitle").focus({preventScroll:true});
+ if(parts.includes("routes"))showDialog("routes");
+ else if(parts.includes("compare"))showDialog("compare");
+}
+window.addEventListener("hashchange",()=>loadState());
+
+// Project the painting and the unconnected markers into a single rectangle.
+function draw(){
+ const {width:w,height:h}=view.getBoundingClientRect();
+ if(!w||!h)return;
+ const fit=Math.min(w/1536,h/1024);
+ if(framed){
+  const [x,y]=pointOf(selected);
+  zoom=clamp(2.4/fit,1,8);
+  cx=x/1536;cy=y/1024;
+ }
+ const scale=fit*zoom;
+ width=1536*scale;height=1024*scale;
+ const rx=Math.min(.5,w/(2*width)),ry=Math.min(.5,h/(2*height));
+ cx=clamp(cx,rx,1-rx);cy=clamp(cy,ry,1-ry);
+ const left=w/2-cx*width,top=h/2-cy*height;
+ Object.assign(sheet.style,{width:width+"px",height:height+"px",left:left+"px",top:top+"px"});
+ const tight=width<620;
+ pins.hidden=terrain;
+ pins.classList.toggle("small",width<875);
+ pins.classList.toggle("tight",tight);
+ for(const [id,{tag,mark}] of markers){
+  const [x,y]=pointOf(id);
+  const px=x*scale+left,py=y*scale+top;
+  mark.tabIndex=px<0||py<0||px>w||py>h?-1:0;
+  const text=tight?id:titleOf(id);
+  if(text!==tag.textContent)tag.textContent=text;
+ }
+ $("landing").hidden=terrain||selected!=="N02"||scale<1.6;
+ pins.classList.toggle("banks",!$("landing").hidden);
+ $("terrain").setAttribute("aria-pressed",String(terrain));
+ $("terrain").textContent=terrain?"Show cities":"Terrain only";
+ $("focus").textContent=framed?"Show continent":"Zoom to site";
+ $("zoom").textContent=Number(zoom.toFixed(2))+"×";
+ $("minus").disabled=zoom<=1;
+ $("plus").disabled=zoom>=8;
+ view.classList.toggle("enlarged",zoom>1);
+}
+function change(factor,from=[0,0],to=from){
+ const old=zoom;
+ framed=false;
+ zoom=clamp(zoom*factor,1,8);
+ cx+=(from[0]-to[0]*old/zoom)/width;
+ cy+=(from[1]-to[1]*old/zoom)/height;
+ draw();
+}
+function reset(){
+ framed=false;zoom=1;cx=cy=.5;draw();replaceHash();
+}
+$("focus").onclick=()=>{
+ if(framed)reset();
+ else{framed=true;terrain=false;draw();replaceHash()}
+};
+$("terrain").onclick=()=>{terrain=!terrain;draw();replaceHash()};
+$("fit").onclick=reset;
+$("plus").onclick=()=>change(1.5);
+$("minus").onclick=()=>change(1/1.5);
+
+const points=new Map();
+function point(e){
+ const r=view.getBoundingClientRect();
+ return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+}
+function gesture(){
+ const [a,b=a]=points.values();
+ return [[(a[0]+b[0])/2,(a[1]+b[1])/2],Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+view.onpointerdown=e=>{
+ if(e.button!==0||points.size>=2||e.target.closest(".pin"))return;
+ view.setPointerCapture(e.pointerId);
+ points.set(e.pointerId,point(e));
+};
+view.onpointermove=e=>{
+ if(!points.has(e.pointerId))return;
+ const [before,distance]=gesture();
+ points.set(e.pointerId,point(e));
+ const [after,newDistance]=gesture();
+ change(newDistance/distance,before,after);
+};
+view.onlostpointercapture=view.onpointercancel=view.onpointerup=e=>points.delete(e.pointerId);
+view.addEventListener("wheel",e=>{
+ if(e.ctrlKey||e.metaKey)return;
+ e.preventDefault();
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1);
+ change(Math.exp(-clamp(pixels,-300,300)*.003),point(e));
+},{passive:false});
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||modal||$("manual").open)return;
+ const arrow={ArrowRight:[72,0],ArrowLeft:[-72,0],ArrowUp:[0,-72],ArrowDown:[0,72]}[e.key];
+ if(arrow&&e.target===view)change(1,arrow,[0,0]);
+ else if(["+","="].includes(e.key))change(1.5);
+ else if(e.key==="-")change(1/1.5);
+ else if(e.key==="0")reset();
+ else if(e.key==="Escape"&&terrain)$("terrain").click();
+ else if(e.key==="Escape"&&selected)navigate(count,"");
+ else return;
+ e.preventDefault();
+});
+
+function agentBrief(id){
+ const site=cities[id],fixed=id==="N02";
+ const location=fixed?"Caelbridge":"the proposed "+site.role.toLowerCase()+" site";
+ return [
+  "$creative-director Explore only "+location+" in "+id+" ("+atlas.regions[id].label.toLowerCase()+").",
+  "Read docs/production/world-map/city-sites.md and the "+id+" entry in city-sites.js. "+
+   "See docs/production/world-map/city-sites.html#"+fragment(count,id)+"-near. "+
+   "If missing, use git show on the local world-atlas branch. Check docs/studio-direction.md and regions.md.",
+  "Use the approved 15-region layout. Reference point ("+pointOf(id).join(", ")+") from the top left of continent-01.png, 1536 × 1024. "+
+   "Preserve approved site B in N02, Caelbridge on the northwest headland and Glasswater Landing on the wild southeast bank. "+
+   "Keep Aetherfall unplaced. Use the approved settlement spacing of "+workingCount+" major cities and "+townCount+
+   " smaller towns in town-sites.md. "+(matchesPlan(count)?"":"This view is for comparison only. ")+
+   "Other city sites are proposals. Route counts are estimates.",
+  site.view+" "+site.land,
+  site.work+" "+site.space,
+  site.test+(count===workingCount&&east.includes(id)?
+   " Distinguish the three proposed eastern gathering places by what brings people back. Test pumps in N06, trade the haul in N10 and watch for returning ships in N11.":""),
+  fixed?"Keep the existing eight-area expedition intact. Read caelbridge-sites.md and the existing Caelbridge expedition brief. Compare two ways the city could grow uphill.":
+   "Compare two ways to arrange this city's gathering place on the terrain. Leave names, exact positions, levels, encounters and routes open.",
+  "Check for an existing shared area brief. Bring in $audio-director at concept stage for music, ambience, surfaces and effect triggers. "+
+   "Recommend one direction for owner review. Do not start production."
+ ].join("\n\n");
+}
+let messageTimer;
+async function copy(text,confirmation){
+ const dialog=$("manual"), field=$("clip");
+ try{await navigator.clipboard.writeText(text)}
+ catch{
+  field.value=text;
+  field.rows=text.includes("\n")?14:4;
+  dialog.showModal();
+  field.select();
+  if(!document.execCommand?.("copy"))return;
+  dialog.close();
+ }
+ $("message").textContent=confirmation;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>$("message").textContent="",2000);
+}
+$("share").onclick=()=>{
+ const link=new URL(location.href);
+ link.hash=stateHash();
+ copy(link.href,"Map link copied");
+};
+$("brief").onclick=()=>copy(agentBrief(selected),"Agent brief copied");
+buildComparison();
+loadState(true);
+new ResizeObserver(draw).observe(view);
+</script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Towns &amp; cities · New continent</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --sea:#092933;--deep:#051d27;--foam:#fff6dd;--paper:#f8f2e3;--ink:#113539;
+ --muted:#425f5a;--line:#cfc3a8;--gold:#ffda90;--teal:#9ce2d3;--umber:#87471d;
+ color:var(--foam);background:var(--sea);font:15px/1.45 system-ui,sans-serif
+}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2,.serif,.quote{font:normal 32px/1.12 Georgia,serif}
+h1{font-size:clamp(25px,2.4vw,36px);margin-top:2px}
+h2{font-size:clamp(28px,2.15vw,34px);margin:5px 0 10px}
+h3,.overline,summary{font:750 11px/1.4 system-ui,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:var(--umber)}
+h2:focus{outline:none}
+button,a,summary{cursor:pointer;touch-action:manipulation}
+button,a{color:inherit;text-decoration:none}
+button{border:1px solid #6c898b;background:transparent;min-height:40px;padding:8px 13px;border-radius:5px;font:650 14px/1.2 system-ui,sans-serif}
+button:hover:enabled{border-color:var(--gold);background:#dbf7eb12}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,footer,.brand,.controls,.switch,.keys,.keys span,.zoom,.nav,.actions,.step,.indexbar,.row,.jump{
+ display:flex;align-items:center
+}
+header,footer,.nav,.jump,.indexbar{justify-content:space-between}
+header{padding:14px max(21px,env(safe-area-inset-right)) 14px max(21px,env(safe-area-inset-left));border-bottom:1px solid #ac925966;gap:12px}
+.brand{gap:15px}
+.brand svg{height:48px;width:48px;color:var(--gold)}
+.brand .overline{color:var(--gold)}
+.controls{gap:15px}
+.switch{border:1px solid #628186;border-radius:7px;gap:3px;padding:3px;background:var(--deep)}
+.switch button{border:0;min-height:36px;color:#d5e8e1;white-space:nowrap;padding-inline:16px}
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{color:var(--deep);background:var(--gold)}
+.switch b{font-weight:550;margin-left:4px;opacity:.82}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(375px,29vw,456px);min-height:0}
+#plate{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#view{position:relative;overflow:hidden;touch-action:none;user-select:none;outline-offset:-3px;
+ background:radial-gradient(ellipse at 50% 40%,#194757 18%,#051d27)}
+#view.enlarged{cursor:grab}
+#view.dragging{cursor:grabbing}
+#view.dragging .pin{cursor:grabbing}
+#sheet{position:absolute;box-shadow:0 0 0 1px #bc9a6480,0 6px 45px #0006}
+#painting{display:block;width:100%;height:100%;pointer-events:none}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{
+ position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:auto;
+ width:var(--hit);height:var(--hit);clip-path:circle(50%);touch-action:none;-webkit-tap-highlight-color:transparent
+}
+.pin:focus-visible{outline:none}
+.medallion{
+ display:grid;place-items:center;box-sizing:border-box;font:750 14px/1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:-.3px;background:var(--foam);color:var(--deep);
+ border:2px solid #19393d;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ce9750,0 1px 5px #001c29cc
+}
+.pin .medallion{height:var(--town);width:var(--town);font-size:var(--type)}
+.crest{display:block;color:var(--teal);filter:drop-shadow(0 1px 2px #001c29b0)}
+.crest.fixed{color:var(--gold)}
+.pin .crest{width:var(--city);height:var(--city)}
+.pin.active,.pin:focus-visible{z-index:2}
+.pin.active .medallion,.pin:focus-visible .medallion{color:var(--foam);background:var(--sea);border-color:#fff;box-shadow:0 0 0 2px var(--deep),0 0 0 4px var(--gold)}
+.pin.active .crest,.pin:focus-visible .crest{filter:drop-shadow(0 0 2px #000);color:white}
+.pin.active:after,.pin:focus-visible:after{content:"";position:absolute;inset:1px;border-radius:50%;border:2px solid #fff;box-shadow:inset 0 0 0 1px var(--sea)}
+.pin.quiet{opacity:.62}
+.pin.quiet:focus-visible{opacity:1}
+#spot{position:absolute;pointer-events:none;border:1px solid #fff;border-radius:50%;width:18px;height:18px;box-shadow:0 0 0 1.5px #071f27,inset 0 0 0 1px #071f27;transform:translate(-50%,-50%)}
+#pins.precise .pin.chosen{transform:translate(-50%,-125%)}
+#pins.precise .pin.chosen:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#09293388;z-index:-1}
+footer{min-height:62px;padding:9px 17px;gap:12px;border-top:1px solid #689aa855}
+.keys{font-size:14px;color:#d4e7df;gap:14px}
+.keys span{gap:6px;white-space:nowrap}
+.keys .medallion{display:grid}
+.keys .medallion{width:22px;height:22px;font-size:10px;border-width:1px}
+.keys svg{width:25px;height:25px}
+.zoom{gap:6px}
+.zoom button{min-width:40px;padding:6px 11px}
+.zoom button[aria-pressed=true]{color:var(--sea);background:var(--teal)}
+#zoom{width:45px;text-align:center;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+#terrain{margin-right:5px}
+.paper,dialog{background:var(--paper);color:var(--ink)}
+.paper button,dialog button{border-color:#9c967d}
+.paper button:hover:enabled,dialog button:hover:enabled{border-color:var(--ink);background:#e5ddc7}
+.paper :focus-visible,dialog :focus-visible{outline-color:#884010}
+.paper button.primary{background:var(--ink);color:var(--foam);border-color:var(--ink)}
+.paper button.primary:hover{background:#215254}
+#panel{border-left:1px solid #bba67b;min-width:0;overflow-y:auto;scrollbar-color:#b4a07c var(--paper);scrollbar-width:thin;padding:clamp(17px,2.5vh,28px) clamp(19px,1.8vw,31px)}
+#intro{color:var(--muted);max-width:45ch}
+.indexbar{padding:15px 3px 8px;gap:10px;border-bottom:1px solid #c5b696}
+.indexbar h3+h3{color:var(--muted)}
+.row{gap:10px;min-height:clamp(38px,4.17vh,49px);padding:4px;border-bottom:1px solid #cfc3a891}
+.row:last-child{border-bottom:0}
+.row:hover,.row.lit,.row:focus-visible{background:#e9dfc6;border-radius:4px}
+.row .medallion{width:25px;height:25px;font-size:11px;border:1px solid #b2925d;color:#61391a;box-shadow:inset 0 0 0 2px var(--paper);background:#f9e4b7}
+.row.lit .medallion{background:var(--sea);color:var(--foam)}
+.row .crest{width:27px;height:27px;filter:none}
+.row .name{font:normal clamp(17px,1.23vw,20px)/1.16 Georgia,serif}
+.row .where{font-size:12px;line-height:1.25;text-align:right;margin-left:auto;color:var(--muted)}
+.row .where.approved{color:var(--umber);font-weight:650}
+.row.city{min-height:52px}
+.jump{margin-top:12px;padding-top:13px;border-top:1px solid var(--line);font-size:14px;font-weight:650}
+.jump:hover{text-decoration:underline}
+@media(min-width:901px){
+ #overview:not(.cities){display:flex;flex-direction:column;min-height:100%}
+ #overview:not(.cities) #rows{display:grid;grid-auto-rows:minmax(30px,1fr);flex:1}
+ #overview:not(.cities) .jump{display:none}
+}
+.nav{gap:5px;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.nav a{font-size:14px;font-weight:650;padding:9px 0}
+.nav a:hover{text-decoration:underline}
+.step{gap:5px}
+.step button{min-height:36px;width:40px;padding:4px;font-size:19px}
+.quote{font-size:21px;line-height:1.3;color:#704620;font-style:italic}
+.actions{gap:7px;margin:15px 0;flex-wrap:wrap}
+.actions button{flex:1;padding-inline:7px;white-space:nowrap}
+.note{margin-top:15px;max-width:50ch}
+.note p{margin-top:4px}
+#test{border-left:2px solid #bd8a46;padding-left:13px}
+#sourcePos{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:13px;margin-top:16px}
+details{margin-top:12px}
+summary{padding:7px 0}
+#sound{font-size:14px}
+dialog{border:1px solid #ad9c76;border-radius:7px;max-height:92dvh;width:min(92vw,510px);padding:18px}
+dialog::backdrop{background:#001621d9}
+textarea{display:block;width:100%;min-height:110px;max-height:45vh;margin:12px 0;font:inherit}
+#message{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;background:var(--deep);color:var(--foam);padding:10px 16px;border:1px solid var(--gold);border-radius:5px;pointer-events:none;text-align:center}
+#message:empty,#phoneKey{display:none}
+@media(min-width:901px) and (max-height:900px){
+ header{padding-block:8px}.brand svg{width:44px;height:44px}
+ footer{min-height:54px;padding-block:6px}
+ #panel{padding-block:15px}
+ #intro{font-size:14px;line-height:1.4}
+ #overview h2{margin-block:3px 6px}
+ .indexbar{padding:10px 3px 5px}
+ .row{min-height:30px;padding-block:2px}
+ .row .medallion{width:23px;height:23px}
+ .jump{margin-top:5px;padding-top:8px}
+}
+@media(min-width:901px) and (max-width:1075px){
+ main{grid-template-columns:minmax(0,1fr) 348px}
+ header{gap:7px;padding-inline:14px}
+ .keys{gap:7px;font-size:12px}
+ .keys span{gap:3px}
+ .keys .medallion{width:19px;height:19px}
+ .keys svg{width:21px;height:21px}
+ .row{gap:7px}
+ footer{padding-inline:9px}.zoom{gap:4px}.zoom button{font-size:13px;padding:5px 8px;min-width:36px}
+}
+@media(max-width:900px){
+ body{display:block;height:auto;min-height:100dvh}
+ header{padding:10px 14px;gap:8px}.brand{gap:9px}.brand svg{width:38px;height:38px}
+ h1{font-size:24px}.overline{font-size:10px;letter-spacing:1.25px}
+ .controls{gap:8px}.switch button{padding-inline:11px}
+ main{display:block}
+ #plate{position:sticky;top:0;z-index:1;grid-template-rows:min(66.67vw,45dvh) auto;background:var(--sea)}
+ #panel{overflow:visible;border:none;padding:22px max(19px,5vw) 34px}
+ #panel :is(a,button,summary){scroll-margin-top:calc(min(66.67vw,45dvh) + 60px)}
+ .row{min-height:46px}
+ .row .name{font-size:19px}
+ footer{min-height:52px;padding:5px 13px}
+}
+@media(max-width:720px){
+ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 13px}
+ .controls{display:contents}
+ .brand{grid-column:1/3;grid-row:1}
+ .brand svg{width:35px;height:35px}
+ h1{font-size:22px}
+ #share{grid-column:2;grid-row:1;z-index:1;font-size:13px;min-height:36px;padding:6px 10px}
+ .switch{grid-row:2;grid-column:1/3}
+ .switch button{flex:1;padding-inline:6px;font-size:13px}
+ footer{justify-content:center;min-height:49px;gap:8px}
+ .keys{display:none}
+ #panel{padding:18px max(16px,5vw) 25px}
+ #intro{font-size:14px}
+ #panel .row{gap:7px}
+ .row .name{font-size:17px}
+ .row .where{font-size:12px}
+ #phoneKey{display:flex;gap:12px;flex-wrap:wrap;color:var(--ink);font-size:12px;margin:0 0 15px}
+ #phoneKey span{gap:4px}
+ #phoneKey svg{filter:none}
+ .quote{font-size:19px}
+}
+@media(max-width:365px){
+ header{padding-inline:9px}.brand{gap:6px}.brand svg{width:31px;height:31px}
+ h1{font-size:20px}.brand .overline{font-size:9px}
+ .switch button{padding-inline:2px}
+ .switch b{margin-left:2px}
+ .row .where{max-width:110px}
+ #share{font-size:12px;padding-inline:8px}
+ .zoom{gap:4px}.zoom button{font-size:13px;padding-inline:8px}
+ #phoneKey{gap:7px}
+}
+@media(min-width:560px) and (max-height:520px){
+ body{display:grid;height:100dvh}
+ header{display:flex;padding:5px 9px}.brand svg,.brand .overline{display:none}
+ h1{font-size:19px}
+ .controls{display:flex;gap:7px}
+ .switch button{min-height:32px;font-size:12px;padding-inline:8px}
+ main{display:grid;grid-template-columns:minmax(0,1fr) min(43vw,100vw - 320px)}
+ #plate{position:static;grid-template-rows:minmax(0,1fr) auto}
+ footer{min-height:44px;justify-content:center;padding:3px}.zoom button{min-height:36px}
+ .keys,#phoneKey{display:none}
+ #panel{padding:13px 15px;overflow-y:auto}
+ #panel :is(a,button,summary){scroll-margin-top:10px}
+ .row .where{max-width:90px}
+ #panel .row{gap:6px}
+}
+@media(max-width:559px) and (max-height:520px){
+ #plate{position:static;grid-template-rows:min(66.67vw,max(214px,100dvh - 164px)) auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
+   <path d="M4 35a22.8 22.8 0 1 1 44 0M1 35h50M5 39q5-4 10 0t10 0 10 0 10 0M11 45q5-4 10 0t10 0 10 0M22 49q4-3 8 0"/>
+   <path d="M9 35V25h13v10M6 25l9.5-9 9.5 9zm8 10v-6h4v6M26 35V18l8-10 8 10v17m-18-17h20M34 8V2m0 1 6 2-6 2m-3 28v-6h6v6"/>
+   <circle cx="34" cy="23" r="2.5"/>
+  </svg>
+  <div><div class="overline">New continent · Atlas</div><h1>Towns &amp; cities</h1></div>
+ </div>
+ <div class="controls">
+  <div class="switch" role="group" aria-label="Settlement layers">
+   <button data-layer="all">All sites <b>24</b></button>
+   <button data-layer="towns">Towns <b>16</b></button>
+   <button data-layer="cities">Cities <b>8</b></button>
+  </div>
+  <button id="share">Copy link</button>
+ </div>
+</header>
+<main>
+ <section id="plate" aria-label="Continent drawing">
+  <div id="view" tabindex="0" aria-label="Settlement map. Press plus and minus to zoom, arrows to pan and zero to fit. Select a marker or use the index.">
+   <div id="sheet">
+    <img id="painting" src="continent-01.png" width="1536" height="1024" alt="The western delta rises to a staircase of grassland and falls. Ridges of snow arc over the north. A great lake separates the canyons from the southern forest and dark volcanic shore." draggable="false">
+    <div id="pins"><i id="spot" hidden aria-hidden="true"></i></div>
+   </div>
+  </div>
+  <footer>
+   <div class="keys" id="key"></div>
+   <div class="zoom" role="group" aria-label="Map display">
+    <button id="terrain" aria-pressed="false">Terrain only</button>
+    <button id="minus" aria-label="Zoom out">−</button>
+    <span id="zoom">1×</span>
+    <button id="plus" aria-label="Zoom in">+</button>
+    <button id="fit">Fit</button>
+   </div>
+  </footer>
+ </section>
+ <aside class="paper" id="panel" aria-label="Settlement guide">
+  <section id="overview">
+   <div class="keys" id="phoneKey"></div>
+   <div id="status" class="overline"></div>
+   <h2 tabindex="-1" id="indexTitle"></h2>
+   <p id="intro"></p>
+   <div class="indexbar"><h3 id="column">Town activity</h3><h3>Landscape</h3></div>
+   <nav id="rows" aria-labelledby="indexTitle"></nav>
+   <a class="jump" id="jump" href="#cities"></a>
+  </section>
+  <section id="detail" hidden>
+   <nav class="nav" aria-label="Browse sites">
+    <a id="back" href="#all">← Index</a>
+    <div class="step"><button id="prev" aria-label="Previous site">←</button><button id="next" aria-label="Next site">→</button></div>
+   </nav>
+   <div id="statusLine" class="overline"></div>
+   <h2 id="siteTitle" tabindex="-1"></h2>
+   <p class="quote" id="viewline"></p>
+   <div class="actions">
+    <button class="primary" id="focus">Zoom to site</button><button id="brief">Copy agent brief</button>
+   </div>
+   <div class="note"><h3>Why here</h3><p id="land"></p></div>
+   <div class="note"><h3>Where friends meet</h3><p id="work"></p></div>
+   <div class="note"><h3>Leave room</h3><p id="space"></p></div>
+   <div class="note" id="test"><h3>Design question</h3><p id="question"></p></div>
+   <details id="audio"><summary>Sound on arrival and return</summary><p id="sound"></p></details>
+   <p id="sourcePos"></p>
+  </section>
+ </aside>
+</main>
+<template id="seal">
+ <svg class="crest" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+  <path d="M24 1 45 12v23L24 47 3 35V12Z" fill="#072735" stroke="#051e26" stroke-width="2"/>
+  <path d="M24 3 43 13v21L24 45 5 34V13Z"/>
+  <path d="M10 33h28M13 33V22l4-6 3 5M35 33V22l-4-6-3 5M20 33V18l4-9 4 9v15M13 22h7m8 0h7M20 18h8m-11 9v2m14-2v2m-9 4v-3a2 2 0 0 1 4 0v3"/>
+ </svg>
+</template>
+<dialog id="manual"><label>Copy the selected text<textarea id="clip" readonly></textarea></label><button id="done">Done</button></dialog>
+<div id="message" role="status"></div>
+<script src="regions.js"></script>
+<script src="caelbridge-sites.js"></script>
+<script src="city-sites.js"></script>
+<script src="town-sites.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const view=$("view"), sheet=$("sheet"), pins=$("pins"), panel=$("panel");
+const towns=Object.keys(townSites);
+const cityIds=cityStudy.plans[cityStudy.workingCount].sites.map(n=>"city-"+n);
+const places=new Map(Object.entries(townSites));
+for(const id of cityIds){
+ const region=id.slice(5);
+ const site=cityStudy.cities[region];
+ places.set(id,{...site,region,point:site.point||sites.B.city});
+}
+const fixed="city-N02";
+const isTown=id=>places.has(id)&&id.startsWith("town-");
+const titleFor=id=>id===fixed?"Caelbridge":places.get(id).role;
+const landscape=id=>atlas.regions[places.get(id).region].label;
+const labelFor=id=>isTown(id)?"Town "+id.slice(-2):"City · "+places.get(id).region;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+const markers=new Map();
+let selected="",layer="all",terrain=false,framed=false;
+let zoom=1,cx=.5,cy=.5,width=0,height=0;
+
+function make(parent,tag,style,text=""){
+ const node=document.createElement(tag);
+ node.className=style;
+ node.textContent=text;
+ parent.append(node);
+ return node;
+}
+function icon(parent,id){
+ if(isTown(id)){
+  make(parent,"span","medallion",id.slice(-2)).setAttribute("aria-hidden","true");
+ }else{
+  const seal=$("seal").content.firstElementChild.cloneNode(true);
+  if(id===fixed)seal.classList.add("fixed");
+  parent.append(seal);
+ }
+}
+for(const [id,title] of [[towns[0],"Town"],[cityIds[1],"City"],[fixed,"Approved"]]){
+ const item=make($("key"),"span","");
+ item.dataset.key=isTown(id)?"towns":"cities";
+ icon(item,id);
+ item.append(title);
+}
+$("phoneKey").append(...Array.from($("key").children,node=>node.cloneNode(true)));
+function locate(node,[x,y]){
+ node.style.left=x/1536*100+"%";
+ node.style.top=y/1024*100+"%";
+}
+function highlight(id){
+ for(const [key,{mark,row}] of markers){
+  mark.classList.toggle("active",key===id);
+  mark.classList.toggle("quiet",!!id&&key!==id);
+  row.classList.toggle("lit",key===id);
+ }
+}
+function createEntries(){
+ for(const [id,site] of places){
+  const mark=make(pins,"a","pin");
+  mark.dataset.site=id;
+  mark.draggable=false;
+  const name=labelFor(id)+", "+titleFor(id)+", "+landscape(id)+(id===fixed?", approved site":", proposed site");
+  mark.setAttribute("aria-label",name);
+  locate(mark,site.point);
+  icon(mark,id);
+  const row=make($("rows"),"a","row"+(isTown(id)?"":" city"));
+  row.dataset.site=id;
+  row.setAttribute("aria-label",name);
+  icon(row,id);
+  make(row,"span","name",titleFor(id));
+  make(row,"span","where"+(id===fixed?" approved":""),landscape(id)+(id===fixed?" · Approved":""));
+  markers.set(id,{mark,row});
+  for(const node of [mark,row]){
+   node.onmouseenter=node.onfocus=()=>highlight(id);
+   node.onmouseleave=node.onblur=()=>highlight(selected);
+  }
+ }
+}
+function showIndex(){
+ const city=layer==="cities";
+ $("overview").classList.toggle("cities",city);
+ $("status").textContent="Approved settlement spacing";
+ $("indexTitle").textContent=city?"Eight major cities":"Sixteen smaller towns";
+ $("intro").textContent=city?
+  "Caelbridge stays at the sheltered inlet. The seven other markers are possible sites.":
+  "Choose a number to explore a proposed town site. Eight cities share the continent.";
+ $("column").textContent=city?"Major city":"Town activity";
+ $("jump").textContent=city?"Explore the sixteen towns →":"Explore the eight cities →";
+ $("jump").href=city?"#towns":"#cities";
+ for(const [id,{row}] of markers)row.hidden=city===isTown(id);
+}
+function showDetail(id){
+ const site=places.get(id), town=isTown(id);
+ $("statusLine").textContent=labelFor(id)+" · "+landscape(id)+(id===fixed?" · Approved":" · Proposed");
+ $("siteTitle").textContent=titleFor(id);
+ $("viewline").textContent=site.view;
+ for(const key of ["land","work","space"])$(key).textContent=site[key];
+ $("question").textContent=site.test;
+ $("audio").open=false;
+ $("audio").hidden=!town;
+ $("sound").textContent=site.sound||"";
+ $("sourcePos").textContent=(town?site.region+" · ":"")+"Reference point ("+site.point.join(", ")+") on the 1536 × 1024 drawing. "+
+  (id===fixed?"Keep the approved inlet.":"The exact site and its role are open.");
+ $("back").textContent=layer==="cities"?"← Eight cities":layer==="towns"?"← Sixteen towns":"← All sites";
+ $("back").href="#"+layer;
+}
+function hashFor(id,near=false){
+ return (id?id+(layer==="all"?"":"-only"):layer)+(near?"-near":"");
+}
+function currentHash(){
+ const base=hashFor(selected,framed)+(terrain?"-terrain":"");
+ return zoom===1||framed?base:base+","+[zoom,cx,cy].map(v=>Number(v.toFixed(5))).join(",");
+}
+function remember(){
+ history.replaceState(null,"","#"+currentHash());
+}
+function go(hash){
+ if(location.hash==="#"+hash)loadState();
+ else location.hash=hash;
+}
+function step(n){
+ const ids=isTown(selected)?towns:cityIds;
+ go(hashFor(ids[(ids.indexOf(selected)+n+ids.length)%ids.length],framed));
+}
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+for(const button of document.querySelectorAll("[data-layer]"))button.onclick=()=>go(button.dataset.layer);
+function loadState(initial=false){
+ const [key,...camera]=location.hash.slice(1).split(",");
+ const [kind,number,...options]=key.split("-");
+ const candidate=kind+"-"+number;
+ selected=places.has(candidate)?candidate:"";
+ const parts=selected?options:[number,...options];
+ layer=selected?(parts.includes("only")?(isTown(selected)?"towns":"cities"):"all"):
+  (kind==="cities"||kind==="towns"?kind:"all");
+ terrain=kind==="terrain"||parts.includes("terrain");
+ framed=!!selected&&parts.includes("near");
+ const [z,x,y]=camera.map(Number);
+ if(!framed&&camera.length===3&&z>=1&&z<=8&&x>=0&&x<=1&&y>=0&&y<=1){
+  zoom=z;cx=x;cy=y;
+ }else{
+  zoom=1;cx=cy=.5;
+ }
+ const fromPanel=panel.contains(document.activeElement);
+ for(const button of document.querySelectorAll("[data-layer]")){
+  button.setAttribute("aria-pressed",String(layer===button.dataset.layer));
+ }
+ for(const item of document.querySelectorAll("[data-key]"))item.hidden=layer!=="all"&&item.dataset.key!==layer;
+ for(const [id,{mark}] of markers){
+  mark.hidden=layer!=="all"&&isTown(id)!==(layer==="towns");
+  mark.classList.toggle("chosen",id===selected);
+  if(selected===id)mark.setAttribute("aria-current","location");
+  else mark.removeAttribute("aria-current");
+ }
+ $("overview").hidden=!!selected;
+ $("detail").hidden=!selected;
+ if(selected)showDetail(selected);
+ else showIndex();
+ document.title=(selected?labelFor(selected)+" · "+titleFor(selected):$("indexTitle").textContent)+" · New continent";
+ highlight(selected);
+ draw();
+ panel.scrollTop=0;
+ window.scrollTo(0,0);
+ if(!initial&&fromPanel)$(selected?"siteTitle":"indexTitle").focus({preventScroll:true});
+}
+window.addEventListener("hashchange",()=>loadState());
+
+// Keep the painting, hit targets and selected ground point in the same frame.
+function draw(){
+ const w=view.clientWidth,h=view.clientHeight;
+ if(!w||!h)return;
+ const fit=Math.min(w/1536,h/1024);
+ if(framed){
+  const [x,y]=places.get(selected).point;
+  zoom=clamp(2.4/fit,1,8);
+  cx=x/1536;cy=y/1024;
+ }
+ const scale=fit*zoom;
+ width=1536*scale;height=1024*scale;
+ const rx=Math.min(.5,w/(2*width)),ry=Math.min(.5,h/(2*height));
+ cx=clamp(cx,rx,1-rx);cy=clamp(cy,ry,1-ry);
+ const left=w/2-cx*width,top=h/2-cy*height;
+ Object.assign(sheet.style,{width:width+"px",height:height+"px",left:left+"px",top:top+"px"});
+ // The closest two centres are 118 source pixels apart.
+ const hit=Math.min(54,width*.076);
+ for(const [key,value] of Object.entries({hit,town:Math.min(34,hit*.82),city:Math.min(44,hit*.91),type:clamp(hit*.38,9,14)})){
+  pins.style.setProperty("--"+key,value+"px");
+ }
+ pins.hidden=terrain;
+ const precise=!!selected&&scale>=1.35&&places.get(selected).point[1]*scale+top>hit*1.3;
+ $("spot").hidden=!precise;
+ pins.classList.toggle("precise",precise);
+ if(precise)locate($("spot"),places.get(selected).point);
+ for(const [id,{mark,row}] of markers){
+  const [x,y]=places.get(id).point;
+  const px=x*scale+left,py=y*scale+top;
+  mark.tabIndex=px<0||py<0||px>w||py>h?-1:0;
+  // At a close scale, keep the next selected site in view.
+  mark.href=row.href="#"+hashFor(id,framed||zoom>1);
+ }
+ $("terrain").setAttribute("aria-pressed",String(terrain));
+ $("terrain").textContent=terrain?"Show sites":"Terrain only";
+ $("focus").textContent=framed?"Show continent":"Zoom to site";
+ $("zoom").textContent=Number(zoom.toFixed(2))+"×";
+ $("minus").disabled=zoom<=1;
+ $("plus").disabled=zoom>=8;
+ view.classList.toggle("enlarged",zoom>1);
+}
+function change(factor,from=[0,0],to=from){
+ const old=zoom;
+ framed=false;zoom=clamp(zoom*factor,1,8);
+ cx+=(from[0]-to[0]*old/zoom)/width;
+ cy+=(from[1]-to[1]*old/zoom)/height;
+ draw();
+}
+function reset(){
+ framed=false;zoom=1;cx=cy=.5;draw();remember();
+}
+function zoomBy(factor){
+ change(factor);remember();
+}
+$("focus").onclick=()=>{
+ terrain=false;
+ if(framed)reset();
+ else{framed=true;draw();remember()}
+};
+$("terrain").onclick=()=>{terrain=!terrain;draw();remember()};
+$("fit").onclick=reset;
+$("plus").onclick=()=>zoomBy(1.5);
+$("minus").onclick=()=>zoomBy(1/1.5);
+
+const points=new Map();
+let dragging=false,origin;
+function point(e){
+ const r=view.getBoundingClientRect();
+ return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+}
+function gesture(){
+ const [a,b=a]=points.values();
+ return [[(a[0]+b[0])/2,(a[1]+b[1])/2],Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+view.onpointerdown=e=>{
+ if(e.button!==0||points.size>=2)return;
+ if(!points.size){origin=point(e);dragging=false}
+ (e.target.closest(".pin")||view).setPointerCapture(e.pointerId);
+ points.set(e.pointerId,point(e));
+ if(points.size===2)dragging=true;
+};
+view.onpointermove=e=>{
+ if(!points.has(e.pointerId))return;
+ const [x,y]=point(e);
+ if(!dragging&&Math.hypot(origin[0]-x,origin[1]-y)<5)return;
+ dragging=true;
+ view.classList.add("dragging");
+ const [before,distance]=gesture();
+ points.set(e.pointerId,[x,y]);
+ const [after,newDistance]=gesture();
+ change(newDistance/distance,before,after);
+};
+view.onlostpointercapture=view.onpointercancel=view.onpointerup=e=>{
+ if(points.delete(e.pointerId)&&!points.size){
+  view.classList.remove("dragging");
+  if(dragging)remember();
+ }
+};
+view.addEventListener("click",e=>{if(dragging&&e.detail)e.preventDefault()},true);
+// The map already handles the swipe. A native fling can swallow the next tap.
+view.addEventListener("touchmove",e=>{
+ if(dragging&&e.cancelable)e.preventDefault();
+},{passive:false});
+view.addEventListener("wheel",e=>{
+ if(e.ctrlKey||e.metaKey)return;
+ e.preventDefault();
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1);
+ change(Math.exp(-clamp(pixels,-300,300)*.003),point(e));
+ remember();
+},{passive:false});
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$("manual").open)return;
+ const arrow={ArrowRight:[72,0],ArrowLeft:[-72,0],ArrowUp:[0,-72],ArrowDown:[0,72]}[e.key];
+ if(arrow&&e.target===view){change(1,arrow,[0,0]);remember()}
+ else if(["+","="].includes(e.key))zoomBy(1.5);
+ else if(e.key==="-")zoomBy(1/1.5);
+ else if(e.key==="0")reset();
+ else if(e.key==="Escape"&&terrain)$("terrain").click();
+ else if(e.key==="Escape"&&selected)go(layer);
+ else return;
+ e.preventDefault();
+});
+
+function agentBrief(id){
+ const site=places.get(id),town=isTown(id);
+ const code=town?id:site.region,source=town?"town-sites.js":"city-sites.js";
+ const purpose=id===fixed?"Caelbridge":"the proposed "+(town?"town":"city")+" site for "+site.role.toLowerCase();
+ return [
+  "$creative-director Explore only "+purpose+" ("+id+", "+site.region+" · "+landscape(id)+").",
+  "Read docs/production/world-map/town-sites.md, the "+code+" entry in "+source+" and the "+site.region+
+   " entry in regions.js. See docs/production/world-map/town-sites.html#"+id+"-near. "+
+   "If absent, use git show on the local world-atlas branch. Check docs/studio-direction.md and the city study in city-sites.md.",
+  "Start at ("+site.point.join(", ")+") from the top left of continent-01.png, 1536 × 1024. Keep the approved 15-region layout "+
+   "and the approved settlement spacing of "+cityIds.length+" major cities and "+towns.length+" smaller towns. "+
+   "Keep the surrounding wilderness open. Preserve approved site B in N02, "+
+   "Caelbridge on the northwest headland and Glasswater Landing on the wild southeast bank. Keep the eight-area expedition intact "+
+   "and leave Aetherfall unplaced.",
+  site.view+" "+site.land,
+  site.work+" "+site.space,
+  "Test this from both sides. "+site.test,
+  (town?"Sound proposal. "+site.sound:"Read the "+site.region+" audio notes in city-sites.md.")+
+   " Involve $audio-director at concept stage for music, ambience, surfaces and effect triggers.",
+  (id===fixed?"Read caelbridge-sites.md and the existing expedition brief. Keep both ends of the Grand Aetherbridge in the city. ":
+   "The point and occupation are suggestions. Leave names, exact positions, levels, encounters and routes open. ")+
+   "Check for an existing shared area brief under docs/production. Compare two gathering places within this site. "+
+   "Recommend one for owner review. Do not start production."
+ ].join("\n\n");
+}
+let messageTimer;
+async function copy(text,confirmation){
+ const dialog=$("manual"),field=$("clip");
+ try{await navigator.clipboard.writeText(text)}
+ catch{
+  field.value=text;
+  field.rows=text.includes("\n")?14:4;
+  dialog.showModal();
+  field.select();
+  if(!document.execCommand?.("copy"))return;
+  dialog.close();
+ }
+ $("message").textContent=confirmation;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>$("message").textContent="",2000);
+}
+$("done").onclick=()=>$("manual").close();
+$("share").onclick=()=>{
+ const link=new URL(location.href);
+ link.hash=currentHash();
+ copy(link.href,"Map link copied");
+};
+$("brief").onclick=()=>copy(agentBrief(selected),"Agent brief copied");
+createEntries();
+loadState(true);
+new ResizeObserver(draw).observe(view);
+</script>
+</body>
+</html>

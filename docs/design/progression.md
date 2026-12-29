@@ -8,11 +8,36 @@ Fighting monsters earns experience. Choosing how to develop job skills gives the
 explorer a reason to revisit a place that was too dangerous on the first trip.
 The combat design supplies the encounter used to judge that change.
 
+## Full-game level cap
+
+**Decided.** The maximum character level is 200. Award the final level-up
+once on reaching 200. Further XP cannot raise the character to 201 or grant
+another level-up reward. Keep the level 1 playtests independent.
+
+**Decided.** Players can reach 200 and keep playing at the cap without
+returning to earlier regions. Players can follow either of the
+[two main routes](../production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
+to Storm headlands or Fog peninsulas. Reef shallows is an optional
+third route reached by [scheduled ferry](movement-and-world-navigation.md#reef-ferry)
+from the Basalt shore. Exact level ranges remain open.
+
+From level 0 there are 200 level-ups. At the current grant rates they
+supply 200 skill points and 1,000 attribute points before any starting
+values. Include the first ten grants in this budget. The [full game](../studio-direction.md#characters-and-jobs)
+starts classless and gives a permanent job choice at 10. How a classless
+character spends or banks those early skill points remains open.
+
+**Open.** Set XP costs, pacing, later advancements and treatment of excess
+XP separately. Test how death and one-time discovery rewards work at 200.
+Maintain the [endgame goals](../studio-direction.md#combat-and-growth).
+
 ## Jobs and skill levels
 
-**Decided:** The player starts at character level 0 with their first job. Defeating
-monsters earns experience toward the next character level. In the full game, the
-player chooses a new job at levels 10 and 30. Later milestones are open.
+**Decided:** The first playable starts at level 0 with a starting job.
+Defeating monsters earns experience.
+
+**Proposal.** Test full-game advancements at 30, 70 and 120 as described
+in studio direction. The final milestones remain open.
 
 **Decided:** Each character level-up awards 1 skill point and 5 attribute points.
 The player spends skill points to learn or improve job skills and chooses which
@@ -57,6 +82,14 @@ swing. Each monster hit by the sweep that survives starts chasing the player.
 See [Combat](combat.md#mana-and-attack-recovery) for MP costs and repeat use.
 
 ## Acceptance criteria
+
+- [ ] Test Storm and Fog separately. On each route, reach 200 and
+      complete an endgame outing without using the reef or the other
+      main route. Verify that travel, supplies and character upgrades
+      never send the player back to an earlier region.
+- [ ] In a full-game test, cross from 199 to 200 with surplus XP. Check
+      that only one level-up occurs. Award more XP, save and reload.
+      Verify level 200 and no duplicate skill or attribute grants.
 
 - [ ] Start the expedition at level 0 with the basic attack. Defeat monsters on
       familiar ground to reach level 1. Verify that the unspent balances increase
