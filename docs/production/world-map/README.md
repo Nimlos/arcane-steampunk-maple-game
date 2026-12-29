@@ -1,5 +1,30 @@
 # World atlas studies
 
+## Across the continent
+
+[Compare three travel networks](journeys.html#b-overview) and read the
+[design question, route tests and audio notes](journeys.md). Proposals
+A–C here refer to connections between settlements. The forest density
+study uses separate letters.
+
+Pick **Avoid the lifts** and switch networks. **Plan a trip** accepts any
+two settlements. Reverse a trip, try **On foot only**, then compare the
+[forest crossings](journeys.html#b-trip-09-10). **First chart** shows
+settlements and proposed services. **Copy link** preserves the current
+network, trip and travel options.
+
+From this directory, export with Python 3.10 or later. Run the independent
+check with Chromium in the project environment.
+
+```sh
+python3 review.py --journeys > /tmp/continent-journeys.html
+python3 check_journeys.py /tmp/continent-journeys.html
+```
+
+For the [private desk](../art-previews.md), use a desktop cover of
+`#b-overview`, slug `continent-journeys` and `--tab b-overview`.
+Keep the earlier `world-journeys` concept review separate.
+
 ## Waterfall forest · N08
 
 [Compare three densities](forest.html#b-compare) for the woods around
