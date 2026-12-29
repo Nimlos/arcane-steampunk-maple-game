@@ -143,6 +143,10 @@ as one studio delivery.
 
 ## Studio handoffs
 
+For a new hunting ground, check the [regional hunting ranges](docs/production/world-map/levels.md#ordinary-hunts-and-risky-crossings).
+In N02, start with the [Reed delta guide](docs/production/reed-delta/README.md)
+for existing grounds, suggested levels and gaps.
+
 For every new area, including towns and hunting grounds, involve the Audio
 Director (`$audio-director`) at concept stage. Record music, ambience and
 sound effects in the [shared area brief](docs/production/README.md#design-a-new-area)

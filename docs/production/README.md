@@ -15,8 +15,10 @@ For a regional example, compare [three waterfall forest densities](world-map/for
 and preserve the [two approved crossings](waterfall-forest/brief.md#two-independent-crossings).
 For journeys between settlements, use [regional loops](world-map/journeys.html#b-overview).
 The [travel decision](world-map/journeys.md#review-record) leaves individual links open.
-Use [overlapping hunting ranges](world-map/levels.md#review-record) for regional planning.
-Keep individual hunt levels provisional.
+Use the [regional hunting ranges](world-map/levels.md#ordinary-hunts-and-risky-crossings)
+to find nearby hunts that suit the same players. For N02, check the
+[Reed delta hunting grounds](reed-delta/README.md) for playable levels,
+gaps and proposed overlaps before drafting a new ground.
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 
@@ -58,7 +60,9 @@ session for each. Keep listening reviews private.
 ## Hunting ground production
 
 For `$creative-director create a hunting ground`, start with the area brief
-above. The following steps cover commissioning and building the ground.
+above. Record the region and suggested hunter levels separately from
+the enemy levels and ranks. Keep individual ranges provisional until
+reviewed. The following steps cover commissioning and building the ground.
 
 ### Select monsters
 

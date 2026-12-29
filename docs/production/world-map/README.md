@@ -2,6 +2,12 @@
 
 ## Where to hunt
 
+For a new hunting ground, look up the
+[15 regional ranges](levels.md#ordinary-hunts-and-risky-crossings).
+For Caelbridge and Glasswater, see the
+[Reed delta guide](../reed-delta/README.md) for individual grounds,
+level coverage and a starting prompt.
+
 Use [overlapping hunting ranges](levels.md#review-record) and a full-game
 cap of 200. The [approved routes](levels.md#two-mainland-routes-and-an-optional-reef)
 lead to Storm headlands and Fog peninsulas, with Reef shallows as
