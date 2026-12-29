@@ -135,7 +135,7 @@ func (w *World) AttackPhase() AttackPhase {
 // learned skill when the player can pay its MP cost, and spends the cost
 // once; otherwise the attack button starts a basic swing. A new swing faces the
 // way of the player's last horizontal input, move.
-func (w *World) stepSwing(move int, attack, skill bool) {
+func (w *World) stepSwing(move int, attack bool, skill Skill) {
 	p := &w.Player
 	switch {
 	case move < 0:
@@ -153,10 +153,10 @@ func (w *World) stepSwing(move int, attack, skill bool) {
 	if s.Active {
 		return
 	}
-	switch learned := w.Progress.Skill; {
-	case skill && learned != NoSkill && p.MP >= w.SkillBody(learned).MPCost:
-		*s = Swing{Active: true, Skill: learned, Dir: p.Facing, Target: -1}
-		p.MP -= w.SkillBody(learned).MPCost
+	switch {
+	case skill != NoSkill && p.MP >= w.SkillBody(skill).MPCost:
+		*s = Swing{Active: true, Skill: skill, Dir: p.Facing, Target: -1}
+		p.MP -= w.SkillBody(skill).MPCost
 	case attack:
 		*s = Swing{Active: true, Dir: p.Facing, Target: -1}
 	}
@@ -209,8 +209,12 @@ func (w *World) SwingTargets(sk Skill, dir int) []int {
 			targets = append(targets, j)
 		}
 	}
-	sort.Slice(targets, func(i, j int) bool { return w.preferTarget(&w.Monsters[targets[i]], &w.Monsters[targets[j]], dir) })
+	w.orderTargets(targets, dir)
 	return targets
+}
+
+func (w *World) orderTargets(targets []int, dir int) {
+	sort.Slice(targets, func(i, j int) bool { return w.preferTarget(&w.Monsters[targets[i]], &w.Monsters[targets[j]], dir) })
 }
 
 func (w *World) preferTarget(a, b *Monster, dir int) bool {
@@ -286,14 +290,23 @@ func (w *World) resolveSwing() (xp int) {
 		}
 		return 0
 	}
+	s.Hits, xp = w.damageTargets(targets, s.Dir, move.Damage)
+	h := s.Hits[0]
+	s.Hit, s.Target, s.TargetID, s.TargetHP, s.Killed = true, h.Target, h.TargetID, h.HP, h.Killed
+	s.ImpactX, s.ImpactY = h.X, h.Y
+	return xp
+}
+
+// damageTargets applies one impact to a nonempty group in target order.
+func (w *World) damageTargets(targets []int, dir, damage int) (hits []SwingHit, xp int) {
 	w.hitSequence++
 	for _, i := range targets {
 		m := &w.Monsters[i]
 		h := SwingHit{Target: i, TargetID: m.Marker.ID, X: m.X, Y: m.Y - m.Body.Height/2}
-		m.HP = max(0, m.HP-move.Damage)
+		m.HP = max(0, m.HP-damage)
 		h.HP = m.HP
 		if m.HP > 0 {
-			m.stagger(s.Dir, w.hitSequence)
+			m.stagger(dir, w.hitSequence)
 		} else {
 			h.Killed = true
 			w.RemoveMonster(i)
@@ -304,10 +317,7 @@ func (w *World) resolveSwing() (xp int) {
 			w.KilledAll = append(w.KilledAll, i)
 			xp += m.Body.XP
 		}
-		s.Hits = append(s.Hits, h)
+		hits = append(hits, h)
 	}
-	h := s.Hits[0]
-	s.Hit, s.Target, s.TargetID, s.TargetHP, s.Killed = true, h.Target, h.TargetID, h.HP, h.Killed
-	s.ImpactX, s.ImpactY = h.X, h.Y
-	return xp
+	return hits, xp
 }

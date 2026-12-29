@@ -306,6 +306,12 @@ func (w *World) recoverMana() {
 // touching the player can hit them unless staggered. The spring's cue counts down, or
 // starts when the player first stands in the spring.
 func (w *World) Step(c Command) {
+	w.step(c, w.Progress.Skill, w.resolveSwing)
+}
+
+// step runs the same tick for any attack. Resolve after both sides have
+// moved so a hit can interrupt contact on this tick.
+func (w *World) step(c Command, skill Skill, resolve func() int) {
 	w.Killed, w.KilledAll, w.Earned, w.LeveledUp, w.Restarted = -1, nil, 0, false, false
 	defer func() { w.prev = c }()
 	if w.stepRestart(c) {
@@ -319,7 +325,9 @@ func (w *World) Step(c Command) {
 		w.attackHeld = false
 	}
 	attack := c.Attack && !w.attackHeld
-	skill := c.Skill && !w.prev.Skill || w.SkillChordPressed(c)
+	if !(c.Skill && !w.prev.Skill || w.SkillChordPressed(c)) {
+		skill = NoSkill
+	}
 	if w.Player.Protected > 0 {
 		w.Player.Protected--
 	}
@@ -333,7 +341,7 @@ func (w *World) Step(c Command) {
 		}
 	}
 	w.spaceMonsters()
-	w.earn(w.resolveSwing())
+	w.earn(resolve())
 	w.contact()
 	w.stepSpring()
 }
