@@ -1,0 +1,70 @@
+{
+  "id": "dewclaw",
+  "name": "Dewclaw",
+  "distribution": "Widespread",
+  "habitats": ["Freshwater banks", "Wetlands"],
+  "notes": {
+    "Ecology": "A freshwater crab with raised eyes and a warm crescent shell. The violet bead moves like liquid mana. Diet is open. Habitat and range are proposals.",
+    "Behaviour": "Roams until a hit lands. A survivor pursues its attacker. Brushing past costs health without provoking pursuit."
+  },
+  "forms": [
+    {
+      "id": "dewclaw-ordinary",
+      "name": "Ordinary Dewclaw",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": ["Retaliatory"],
+      "roles": ["Melee"],
+      "movement": ["Ground"],
+      "source": "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.lua",
+      "anchor": [32, 56],
+      "concept": "docs/art/targets/dewclaw-ordinary-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav"
+      },
+      "tuning": "ordinary",
+      "placements": [
+        {"map": "data/routes/caelbridge/reedbank.json", "actor": "Dewclaw"},
+        {"map": "data/maps/box-expedition.tmj", "area": "yard"},
+        {"map": "data/maps/box-expedition.tmj", "area": "spring"}
+      ],
+      "notes": {
+        "Read at 1×": "Look for two bright eyes and an open claw. The violet bead flattens on recoil. Keep flowers clear of the eyes.",
+        "Audio": "Occasional claw contacts, shell recoil and a settling breath. Preview uses the first take of each effect.",
+        "Production": "Visual target approved 16 December 2026. Motion set approved 20 December. Used in playtests. Stage is provisional. Final level, defence and drops remain open."
+      }
+    },
+    {
+      "id": "dewclaw-tough",
+      "name": "Tough Dewclaw",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": ["Retaliatory"],
+      "roles": ["Melee"],
+      "movement": ["Ground"],
+      "source": "docs/art/studies/glasswater-tough-Dewclaw/dewclaw.lua",
+      "anchor": [32, 56],
+      "concept": "docs/art/targets/dewclaw-tough-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/tough-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/tough-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/tough-defeat-1.wav"
+      },
+      "tuning": "tough",
+      "placements": [
+        {"map": "data/maps/box-expedition.tmj", "area": "pipe"}
+      ],
+      "notes": {
+        "Read at 1×": "A large pincer and a hooked curl distinguish the crossing guard. Check the gap between the jaws and the clearance above the curl.",
+        "Audio": "Heavier shell reactions distinguish this form. Preview uses the first take of each effect.",
+        "Production": "Visual target approved 16 December 2026. Motion set approved 20 December. Used in the crossing playtest. Stage is provisional. Final level, defence and drops remain open."
+      }
+    }
+  ]
+}
