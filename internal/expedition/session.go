@@ -26,6 +26,7 @@ type Session struct {
 	Origin  string
 	Elapsed int
 
+	route        []*Map
 	maps         map[string]*Map
 	worlds       map[string]*sim.World
 	prev, hidden sim.Command
@@ -77,7 +78,7 @@ func newSession(t tuning.Tuning, start string, skill sim.Skill) (*Session, error
 	if err != nil {
 		return nil, err
 	}
-	s := &Session{start: start, skill: skill, maps: make(map[string]*Map, len(maps))}
+	s := &Session{start: start, skill: skill, route: maps, maps: make(map[string]*Map, len(maps))}
 	for _, m := range maps {
 		s.maps[m.ID] = m
 	}
@@ -118,6 +119,9 @@ func (s *Session) reset(t tuning.Tuning) {
 	}
 	s.Vein, s.Origin, s.Elapsed = false, "", 0
 }
+
+// Route returns the loaded area definitions in travel order for read-only use.
+func (s *Session) Route() []*Map { return s.route }
 
 func (s *Session) Name(id string) string { return s.maps[id].Name }
 

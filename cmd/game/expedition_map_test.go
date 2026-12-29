@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/tuning"
 	"arcanesteampunk/internal/uiparts/fonts"
@@ -18,31 +19,49 @@ func TestChartRouteAndDiscovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	chart, err := atlas.Load(s.Route())
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(target string, count int) {
+		t.Helper()
+		b := chart.Browse(s.Visited, s.Map.ID, target, 0)
+		if b.Selected != 0 {
+			t.Fatal("expected to start at the station")
+		}
+		for i, visible := range b.Visible {
+			if visible != (i < count) {
+				t.Fatalf("expected %d visible, got %v", count, b.Visible)
+			}
+		}
+	}
 	guide := expeditionGuide(s)
-	if here, n := chartStops(s, guide.target); here != 0 || n != 5 || guide.target != "plaza" {
-		t.Fatalf("new arrival should know the city and ferry only: %d / %d %+v", here, n, guide)
+	check(guide.target, 5)
+	if guide.target != "plaza" {
+		t.Fatalf("unexpected first destination: %+v", guide)
 	}
-	for i, stop := range atlasRoute {
-		if stop.id == "" || s.Name(stop.id) == "" {
-			t.Fatalf("missing route %q", stop.id)
+	for i, stop := range chart.Stops {
+		if stop.ID == "" || s.Name(stop.ID) == "" {
+			t.Fatalf("missing route %q", stop.ID)
 		}
-		if i >= 5 && (stop.known(s) || stop.description(s, "") == stop.detail) {
-			t.Fatalf("unvisited ground leaked: %s", stop.id)
+		if i >= 5 && (stop.Known(s.Visited) || atlasDescription(stop, s, "") == stop.Detail) {
+			t.Fatalf("unvisited ground leaked: %s", stop.ID)
 		}
-		s.Visited[stop.id] = true
-		if _, n := chartStops(s, ""); n != min(8, max(5, i+2)) || !stop.known(s) {
-			t.Fatalf("unexpected frontier at %s: %d", stop.id, n)
+		s.Visited[stop.ID] = true
+		check("", min(8, max(5, i+2)))
+		if !stop.Known(s.Visited) {
+			t.Fatalf("visited stop hidden: %s", stop.ID)
 		}
 	}
-	s.Map.ID = "cabin"
+	s.Map = s.Route()[3]
 	for origin, want := range map[string]string{"terminal": "Glasswater", "landing": "Caelbridge"} {
 		s.Origin = origin
 		s.Elapsed = 0
-		if !strings.Contains(atlasRoute[3].description(s, ""), "Bound for "+want) {
+		if !strings.Contains(atlasDescription(chart.Stops[3], s, ""), "Bound for "+want) {
 			t.Fatal("ferry direction")
 		}
 		s.Elapsed = expedition.ArrivalTick
-		if !strings.Contains(atlasRoute[3].description(s, ""), "Docked at "+want) {
+		if !strings.Contains(atlasDescription(chart.Stops[3], s, ""), "Docked at "+want) {
 			t.Fatal("docking status")
 		}
 	}
@@ -78,14 +97,21 @@ func TestAtlasGuidanceAndFit(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, stop := range atlasRoute {
-			if name := s.Name(stop.id); !fonts.Fits(m, name, 14, 132) {
+		chart, err := atlas.Load(s.Route())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, stop := range chart.Stops {
+			if name := s.Name(stop.ID); !fonts.Fits(m, name, 14, 132) {
 				t.Errorf("title too long: %s", name)
 			}
-			paragraph(stop.detail)
-			s.Visited[stop.id] = true
-			paragraph(stop.description(s, "landing"))
-			paragraph(stop.description(s, "plaza"))
+			paragraph(stop.Detail)
+			s.Visited[stop.ID] = true
+			for _, hint := range stop.Guidance {
+				paragraph(hint.Text)
+			}
+			paragraph(atlasDescription(stop, s, "landing"))
+			paragraph(atlasDescription(stop, s, "plaza"))
 		}
 		check := func(want string) {
 			t.Helper()

@@ -6,6 +6,7 @@ import (
 	"image/png"
 
 	"arcanesteampunk/docs/art"
+	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/quest"
@@ -31,6 +32,7 @@ type landscape struct {
 // A room owns its monster animation clock. The traveller starts a fresh
 // animation at each arrival so it can't interpolate a stride across a door.
 type expeditionArt struct {
+	chart    *atlas.Chart
 	hud      fieldHUD
 	areas    map[string]*landscape
 	player   *travellerview.Anim
@@ -46,10 +48,15 @@ type expeditionArt struct {
 }
 
 func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, error) {
-	a := &expeditionArt{areas: make(map[string]*landscape), herds: make(map[*sim.World]*creatureview.Herd), species: make(map[string]*ebiten.Image)}
+	chart, err := atlas.Load(s.Route())
+	if err != nil {
+		return nil, err
+	}
+	a := &expeditionArt{chart: chart, areas: make(map[string]*landscape), herds: make(map[*sim.World]*creatureview.Herd), species: make(map[string]*ebiten.Image)}
 	loader := scenestudy.NewLoader(art.FS)
 	uploaded := make(map[*image.NRGBA]*ebiten.Image)
-	for _, id := range []string{"station", "plaza", "terminal", "cabin", "landing", "reedbank", "orchard", "sluice"} {
+	for _, room := range s.Route() {
+		id := room.ID
 		study, err := loader.LoadLayers("scenes/expedition-"+id+"/scene.json", view.Width, view.Height)
 		if err != nil {
 			return nil, err
@@ -76,7 +83,6 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 		}
 		a.species[name] = sheet
 	}
-	var err error
 	a.feeder, err = loadStudySheet("expedition-feeder/feeder", 288, 64)
 	if err != nil {
 		return nil, err

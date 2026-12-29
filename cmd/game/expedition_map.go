@@ -8,6 +8,7 @@ import (
 	"math"
 
 	"arcanesteampunk/docs/art"
+	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/invscreen"
 	"arcanesteampunk/internal/menu"
@@ -17,24 +18,6 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
-
-// Screen positions on the Commission's illustrated regional chart. The
-// order follows the playable exits, including the walkable ferry saloon.
-type atlasStop struct {
-	id, label, detail            string
-	x, y, labelDY, glyph, camera int
-}
-
-var atlasRoute = [...]atlasStop{
-	{"station", "Station", "Go right through the sunlit arch to the plaza.", 52, 248, 28, 6, 0},
-	{"plaza", "Plaza", "Find the clerk just past the crystal fountain.", 76, 158, -28, 2, 0},
-	{"terminal", "Terminal", "Board under the bright arch by the koi’s head.", 161, 185, -28, 4, 160},
-	{"cabin", "Koi Ferry", "When the ship docks, use the door on the left.", 245, 175, 28, 3, 320},
-	{"landing", "Landing", "Ferry to the left. Follow the pier right to the trail.", 352, 185, 28, 4, 0},
-	{"reedbank", "Reedbank", "Dewclaws patrol the bank. Head east past the willow.", 426, 123, 28, 5, 960},
-	{"orchard", "Orchard", "Dormice feed below the picking shelves. Follow the roots east.", 354, 84, 28, 5, 320},
-	{"sluice", "Sluice", "Two ledges overlook the river ram and broken iris.", 246, 94, -28, 1, 320},
-}
 
 type atlasGuide struct {
 	target, title, direction string
@@ -77,55 +60,8 @@ func expeditionGuide(s *expedition.Session) atlasGuide {
 	return atlasGuide{"", "Exploration", "Visit the Commission in Founders’ Plaza for work."}
 }
 
-// The Commission knows the transport line. Beyond the pier, reveal visited
-// hunts and the next unknown stop. A contract may name a goal in advance
-// without revealing its terrain, creatures or the intervening names.
-func chartStops(s *expedition.Session, target string) (here, count int) {
-	count = 5
-	for i, stop := range atlasRoute {
-		if stop.id == s.Map.ID {
-			here = i
-		}
-		if stop.id == target {
-			count = max(count, i+1)
-		}
-		if s.Visited[stop.id] {
-			count = max(count, i+2)
-		}
-	}
-	return here, min(count, len(atlasRoute))
-}
-
-func (stop atlasStop) known(s *expedition.Session) bool {
-	switch stop.id {
-	case "reedbank", "orchard", "sluice":
-		return s.Visited[stop.id]
-	}
-	return true
-}
-
-func (stop atlasStop) description(s *expedition.Session, target string) string {
-	if !stop.known(s) {
-		return "Visit this area to add its landscape to the chart."
-	}
-	if target == "landing" || target == "plaza" {
-		switch stop.id {
-		case "sluice":
-			return "Cross the ram’s path and head left to the orchard."
-		case "orchard":
-			return "Take the high path west to Reedbank Trail."
-		case "reedbank":
-			return "Head left along the bank to the pier."
-		case "terminal":
-			if target == "plaza" {
-				return "Take the arch on the left back to the plaza."
-			}
-		}
-	}
-	if stop.id == "plaza" && target != "" && target != "plaza" {
-		return "The koi pennant marks the way to the terminal."
-	}
-	if stop.id == "cabin" && s.Map.ID == "cabin" {
+func atlasDescription(stop atlas.Stop, s *expedition.Session, target string) string {
+	if stop.Ferry && s.Map.ID == stop.ID {
 		to := "Glasswater"
 		if s.Origin == "landing" {
 			to = "Caelbridge"
@@ -135,7 +71,7 @@ func (stop atlasStop) description(s *expedition.Session, target string) string {
 		}
 		return "Bound for " + to + ". Leave by the left door after docking."
 	}
-	return stop.detail
+	return stop.Description(s.Visited, target)
 }
 
 var atlasRegion, atlasMarkers *ebiten.Image
@@ -170,31 +106,31 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	drawOps(screen, invscreen.FooterFrame())
 	b := blockout{dst: screen}
 	guide := expeditionGuide(s)
-	here, n := chartStops(s, guide.target)
-	index := ((here+state.Offset)%n + n) % n
+	chart := g.journey.chart
+	browse := chart.Browse(s.Visited, s.Map.ID, guide.target, state.Offset)
 	var paper ebiten.DrawImageOptions
 	paper.GeoM.Translate(10, 40)
 	paper.ColorScale.Scale(.8, .83, .9, 1)
 	screen.DrawImage(atlasRegion, &paper)
-	for i := 1; i < n; i++ {
+	for _, link := range chart.Links {
+		if !browse.Visible[link.From] || !browse.Visible[link.To] {
+			continue
+		}
+		from, to := chart.Stops[link.From], chart.Stops[link.To]
 		phase := state.Tick
-		if i <= here {
+		if browse.Reverse(link, s.Origin) {
 			phase = 119 - phase
 		}
-		if s.Map.ID == "cabin" && (i == 3 || i == 4) {
-			phase = state.Tick
-			if s.Origin == "landing" {
-				phase = 119 - phase
-			}
-		}
-		b.atlasPath(atlasRoute[i-1], atlasRoute[i], phase, i == 3 || i == 4)
+		b.atlasPath(from, to, phase, from.Ferry || to.Ferry)
 	}
-	for i, stop := range atlasRoute[:n] {
-		b.atlasPoint(stop, i == here, i == index, stop.id == guide.target, stop.known(s))
+	for i, stop := range chart.Stops {
+		if browse.Visible[i] {
+			b.atlasPoint(stop, stop.ID == s.Map.ID, i == browse.Selected, stop.ID == guide.target, stop.Known(s.Visited))
+		}
 	}
 	b.plaque(18, 48, 184, 28, 6, dialogueNavy)
-	b.label(70, 62, 15, ivory, "Glasswater")
-	b.label(155, 62, 12, mint, fmt.Sprintf("%d / %d visited", len(s.Visited), len(atlasRoute)))
+	b.label(70, 62, 15, ivory, chart.Title)
+	b.label(155, 62, 12, mint, fmt.Sprintf("%d / %d visited", len(s.Visited), len(chart.Stops)))
 	b.plaque(213, 273, 256, 26, 6, dialogueNavy)
 	b.shape(mint, 225, 282, 237, 282, 231, 291)
 	b.label(256, 286, 13, ivory, "You")
@@ -204,32 +140,32 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	b.atlasGoal(388, 286)
 	b.label(427, 286, 13, ivory, "Contract")
 
-	stop := atlasRoute[index]
+	stop := chart.Stops[browse.Selected]
 	title, status := "Unknown", "Uncharted"
-	if stop.known(s) || stop.id == guide.target {
-		title = s.Name(stop.id)
+	if stop.Known(s.Visited) || stop.ID == guide.target {
+		title = s.Name(stop.ID)
 	}
 	switch {
-	case index == here:
+	case stop.ID == s.Map.ID:
 		status = "You are here"
-	case s.Visited[stop.id]:
+	case s.Visited[stop.ID]:
 		status = "Visited"
-	case stop.known(s):
+	case stop.Known(s.Visited):
 		status = "Charted"
-	case stop.id == guide.target:
+	case stop.ID == guide.target:
 		status = "Contract destination"
 	}
 	const mid = 562
 	b.label(mid, 55, 14, gold, title)
 	b.label(mid, 74, 12, mint, status)
 	b.plaque(496, 87, 132, 66, 2, copper)
-	if stop.known(s) {
+	if stop.Known(s.Visited) {
 		g.atlasPreview(screen, stop)
 	} else {
 		b.rect(498, 89, 128, 62, dialogueNavy)
 		b.label(mid, 120, 28, gold, "?")
 	}
-	b.atlasParagraph(168, stop.description(s, guide.target))
+	b.atlasParagraph(168, atlasDescription(stop, s, guide.target))
 	b.line(501, 226, 623, 226, 1, copper)
 	b.atlasGoal(mid, 226)
 	b.label(mid, 243, 14, gold, guide.title)
@@ -258,11 +194,11 @@ func (b blockout) atlasParagraph(y int, text string) {
 
 // Use the same landscape layers in miniature. Read the paused clocks and
 // clip each layer to the inset so looking ahead never advances a room.
-func (g *game) atlasPreview(screen *ebiten.Image, stop atlasStop) {
+func (g *game) atlasPreview(screen *ebiten.Image, stop atlas.Stop) {
 	dst := screen.SubImage(image.Rect(498, 89, 626, 151)).(*ebiten.Image)
-	area := g.journey.areas[stop.id]
-	for _, p := range area.place(nil, stop.id, stop.camera, g.route) {
-		img, x := area.layer(stop.id, g.route.GateClosed(), p)
+	area := g.journey.areas[stop.ID]
+	for _, p := range area.place(nil, stop.ID, stop.Camera, g.route) {
+		img, x := area.layer(stop.ID, g.route.GateClosed(), p)
 		if img == nil {
 			continue
 		}
@@ -276,14 +212,14 @@ func (g *game) atlasPreview(screen *ebiten.Image, stop atlasStop) {
 	}
 }
 
-func (b blockout) atlasPath(a, z atlasStop, phase int, ferry bool) {
+func (b blockout) atlasPath(a, z atlas.Stop, phase int, ferry bool) {
 	color := gold
 	if ferry {
 		color = mint
 	}
 	point := func(t float64) (int, int) {
-		x := float64(a.x) + float64(z.x-a.x)*t
-		y := float64(a.y) + float64(z.y-a.y)*t - 36*t*(1-t)
+		x := float64(a.X) + float64(z.X-a.X)*t
+		y := float64(a.Y) + float64(z.Y-a.Y)*t - 36*t*(1-t)
 		return int(math.Round(x)), int(math.Round(y))
 	}
 	for i := 1; i < 12; i++ {
@@ -295,8 +231,8 @@ func (b blockout) atlasPath(a, z atlasStop, phase int, ferry bool) {
 	b.dot(x, y, 3, ivory)
 }
 
-func (b blockout) atlasPoint(stop atlasStop, here, selected, goal, known bool) {
-	x, y := stop.x, stop.y
+func (b blockout) atlasPoint(stop atlas.Stop, here, selected, goal, known bool) {
+	x, y := stop.X, stop.Y
 	edge := ivory
 	if selected {
 		edge = gold
@@ -309,14 +245,14 @@ func (b blockout) atlasPoint(stop atlasStop, here, selected, goal, known bool) {
 	if known {
 		var op ebiten.DrawImageOptions
 		op.GeoM.Translate(float64(x-10), float64(y-10))
-		u := stop.glyph * 20
+		u := stop.Glyph * 20
 		b.dst.DrawImage(atlasMarkers.SubImage(image.Rect(u, 0, u+20, 20)).(*ebiten.Image), &op)
 	} else {
 		b.label(x, y, 14, ivory, "?")
 	}
 	if here {
 		dir := 1
-		if stop.labelDY > 0 {
+		if stop.LabelDY > 0 {
 			dir = -1
 		}
 		b.shape(dialogueNavy, x-9, y+dir*27, x+9, y+dir*27, x, y+dir*15)
@@ -325,12 +261,12 @@ func (b blockout) atlasPoint(stop atlasStop, here, selected, goal, known bool) {
 	if !known && !goal {
 		return
 	}
-	text := stop.label
+	text := stop.Label
 	w := int((engineMetrics{}).Advance(text, 12)) + 14
 	if goal {
 		w += 15
 	}
-	y += stop.labelDY
+	y += stop.LabelDY
 	b.plaque(x-w/2, y-10, w, 20, 4, edge)
 	fill := dialogueNavy
 	if selected {

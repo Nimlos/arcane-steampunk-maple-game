@@ -24,6 +24,28 @@ the embedded maps with the layout and checks the compiled terrain, patrols,
 entrances and traversal. The game validates the whole graph on the
 default launch at Central Station.
 
+## Regional chart
+
+[world/caelbridge.json](world/caelbridge.json) places the Glasswater expedition
+in the Reed delta (N02). Give each playable area one stop with the same ID.
+The Map tab and Character progress dots follow the order of the stops.
+The [atlas loader](../internal/atlas/chart.go) draws connections from the
+route exits, so moving a marker or changing the browse order leaves travel intact.
+
+- Set `x` and `y` in 640 × 360 screen pixels. Offset the label vertically
+  with `labelDY` and choose a zero-based [glyph](../docs/art/studies/map-01-markers/).
+- Set `camera` to the horizontal preview position in world pixels. A
+  `ferry` stop uses the passing scenery and colours both crossing segments.
+- Use `charted` for locations the Commission shows from the start. Other
+  stops require a visit for landscape previews and descriptive text.
+  A tracked objective can name an unvisited stop. Its approach from
+  `start` can show unnamed markers. Keep secrets off this chart.
+- Use `detail` for the default description. Optional `guidance` entries
+  replace it when the current objective matches one of their `targets`.
+
+Run `go test ./internal/atlas ./cmd/game` after editing the chart.
+The playable expedition still requires a linear route.
+
 ## tuning.json
 
 Both routes share this tuning. Every value is a whole number above zero, and an

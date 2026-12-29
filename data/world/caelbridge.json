@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "region": "N02",
+  "title": "Glasswater",
+  "start": "station",
+  "stops": [
+    {
+      "id": "station", "label": "Station", "charted": true,
+      "x": 52, "y": 248, "labelDY": 28, "glyph": 6, "camera": 0,
+      "detail": "Go right through the sunlit arch to the plaza."
+    },
+    {
+      "id": "plaza", "label": "Plaza", "charted": true,
+      "x": 76, "y": 158, "labelDY": -28, "glyph": 2, "camera": 0,
+      "detail": "Find the clerk just past the crystal fountain.",
+      "guidance": [
+        {"targets": ["landing", "reedbank", "orchard", "sluice"], "text": "The koi pennant marks the way to the terminal."}
+      ]
+    },
+    {
+      "id": "terminal", "label": "Terminal", "charted": true,
+      "x": 161, "y": 185, "labelDY": -28, "glyph": 4, "camera": 160,
+      "detail": "Board under the bright arch by the koi’s head.",
+      "guidance": [
+        {"targets": ["plaza"], "text": "Take the arch on the left back to the plaza."}
+      ]
+    },
+    {
+      "id": "cabin", "label": "Koi Ferry", "charted": true, "ferry": true,
+      "x": 245, "y": 175, "labelDY": 28, "glyph": 3, "camera": 320,
+      "detail": "When the ship docks, use the door on the left."
+    },
+    {
+      "id": "landing", "label": "Landing", "charted": true,
+      "x": 352, "y": 185, "labelDY": 28, "glyph": 4, "camera": 0,
+      "detail": "Ferry to the left. Follow the pier right to the trail."
+    },
+    {
+      "id": "reedbank", "label": "Reedbank", "charted": false,
+      "x": 426, "y": 123, "labelDY": 28, "glyph": 5, "camera": 960,
+      "detail": "Dewclaws patrol the bank. Head east past the willow.",
+      "guidance": [
+        {"targets": ["landing", "plaza"], "text": "Head left along the bank to the pier."}
+      ]
+    },
+    {
+      "id": "orchard", "label": "Orchard", "charted": false,
+      "x": 354, "y": 84, "labelDY": 28, "glyph": 5, "camera": 320,
+      "detail": "Dormice feed below the picking shelves. Follow the roots east.",
+      "guidance": [
+        {"targets": ["landing", "plaza"], "text": "Take the high path west to Reedbank Trail."}
+      ]
+    },
+    {
+      "id": "sluice", "label": "Sluice", "charted": false,
+      "x": 246, "y": 94, "labelDY": -28, "glyph": 1, "camera": 320,
+      "detail": "Two ledges overlook the river ram and broken iris.",
+      "guidance": [
+        {"targets": ["landing", "plaza"], "text": "Cross the ram’s path and head left to the orchard."}
+      ]
+    }
+  ]
+}
