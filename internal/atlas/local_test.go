@@ -51,3 +51,39 @@ func TestLocalDiscovery(t *testing.T) {
 		t.Fatal("two visits do not chart an unused connection")
 	}
 }
+
+func TestExitPositionCountsVisibleDoorsFromLeft(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewLanding(tu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The ferry is already charted. Its position still counts on the
+	// west side. A concealed entrance between the two doors must not.
+	room := s.Map
+	room.Exits = []expedition.Exit{
+		{X: 256, To: "orchard"},
+		{X: 192, To: "sluice", Secret: true},
+		room.Exits[0],
+		{X: 592, To: "reedbank"},
+	}
+	for _, tc := range []struct {
+		index       int
+		short, full string
+	}{
+		{0, "West 2", "West exit 2"},
+		{2, "West 1", "West exit 1"},
+		{3, "East", "East exit"},
+	} {
+		e := room.Exits[tc.index]
+		if got := ExitPosition(s, room, e); got != tc.short {
+			t.Errorf("compass at x%d: %q, want %q", e.X, got, tc.short)
+		}
+		if got := ExitLabel(s, room, e); got != tc.full {
+			t.Errorf("local label at x%d: %q, want %q", e.X, got, tc.full)
+		}
+	}
+}

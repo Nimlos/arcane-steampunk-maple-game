@@ -62,6 +62,9 @@ an area adds its local map.
   marks your selection. The mint arrow tracks your position only on the
   current map. Check the upper shelves and lower path on Reedbank Trail.
   The vein appears here only once you find it in the field.
+- Check the east exit on your first visit to Glasswater Landing. Its
+  position identifies it until you cross. A contract can name a hunting
+  ground while the connection to it is still unknown.
 - Select an exit to preview the other side. A question mark keeps an
   unknown route hidden. Published routes show a landscape in advance.
   Press Enter or A to browse through a known exit to a visited area.

@@ -32,6 +32,14 @@ label. Keep the whole exit band (`x` ±16 px) on safe ground, clear of
 other bands, spawns and recovery. The arrival position (`at`) must be
 safe and outside all destination exit bands.
 
+The compass uses the nearest visible exits on either side of the
+traveller. Standing at a door gives its Up prompt priority. Local lists
+every visible exit from left to right. Uncharted paths use the west or
+east half of the room for their labels. When several visible doors share
+one half, number them from left to right, counting known doors too.
+Hidden doors take no number until discovered. Reordering the records
+leaves the labels unchanged.
+
 The cabin alone shares one door between two exits. Each `from` names
 one departure shore (`terminal` or `landing`), and `to` names the opposite
 shore. Both shores must be stations.

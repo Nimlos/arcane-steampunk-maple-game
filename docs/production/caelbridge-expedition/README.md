@@ -103,11 +103,13 @@ at the orchard entrance. Both places have been visited. The path appears
 on the regional chart only after crossing it. Holding Up while closing
 Local must leave the traveller in the orchard until a fresh press.
 
-**Known limitation in the test rooms.** After returning from Reedbank,
-the traveller stands at x544 on the pier. The Reedbank entrance is on
-the right at x592, but the [compass](../../../cmd/game/expedition_navigation.go)
-points left because it assumes two exits. Check this arrival again when
-adding directions for three exits.
+**Three exits.** On the first visit to the pier, compare **East exit 1**
+at x432 and **East exit 2** at x592 on Local. Both destinations stay
+unknown. After returning from Reedbank in the reverse replay, the
+traveller stands at x544. The [compass](../../../cmd/game/expedition_navigation.go)
+should point left to Orchard and right to Reedbank. The ferry remains
+on the minimap and Local. Check both exit orders and a hidden return with
+`go test -run 'TestNavigationForks|TestLoopLocalExits' ./cmd/game ./internal/expedition`.
 
 ## Verify
 

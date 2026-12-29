@@ -118,3 +118,78 @@ func TestLoopMapDiscovery(t *testing.T) {
 		t.Fatal("newly travelled path missing on the local map")
 	}
 }
+
+// Both east doors are uncharted when the ferry docks. A contract may
+// identify the orchard on the chart without identifying its entrance.
+func TestLoopLocalExits(t *testing.T) {
+	for _, secret := range []bool{false, true} {
+		s := expedition.NewLoopForTest(t)
+		landing, orchard := s.Room("landing"), s.Room("orchard")
+		for i, door := range orchard.Exits {
+			if door.To == "landing" {
+				orchard.Exits[i].Secret = secret
+			}
+		}
+		slices.Reverse(landing.Exits)
+		slices.Reverse(orchard.Exits)
+		chart, err := atlas.Load(s.Route())
+		if err != nil {
+			t.Fatal(err)
+		}
+		expedition.LoopLegForTest(t, s, "outward.json", "landing")
+		browse := func(offset int) atlas.View {
+			return chart.Browse(s.Discovery, s.Map.ID, "orchard", offset)
+		}
+		doors := func(page *atlas.Local) []atlas.Point {
+			t.Helper()
+			if page == nil {
+				t.Fatal("missing local map")
+			}
+			var exits []atlas.Point
+			for _, p := range page.Points {
+				if p.Kind == atlas.Portal {
+					exits = append(exits, p)
+				}
+			}
+			return exits
+		}
+		pier := doors(browse(0).Local(s, ""))
+		if len(pier) != 3 || pier[0].Preview == nil || pier[0].Preview.ID != "cabin" {
+			t.Fatalf("expected the ferry and two east exits: %+v", pier)
+		}
+		for i, want := range []string{"East exit 1", "East exit 2"} {
+			p := pier[i+1]
+			if p.Label() != want || p.Preview != nil || p.Follow {
+				t.Fatalf("uncharted door %d: %+v", i, p)
+			}
+		}
+		if target := browse(2); target.Hunt != nil || target.Local(s, "") != nil || chart.Stops[target.Selected].ID != "orchard" {
+			t.Fatal("tracked orchard should be selectable without revealing its contents")
+		}
+
+		expedition.LoopLegForTest(t, s, "loop/reverse.json", "crossed")
+		page := browse(0).Local(s, "landing")
+		paths := doors(page)
+		if !s.Travelled("landing", "orchard") || len(paths) == 0 || paths[0].Label() != "West exit" {
+			t.Fatal("lost the crossed link or exposed the unused west path")
+		}
+		if secret {
+			if len(paths) != 2 || paths[1].Label() != "East exit" || paths[1].Preview != nil {
+				t.Fatalf("secret return affected the remaining exit: %+v", paths)
+			}
+			continue
+		}
+		if len(paths) != 3 || !paths[1].Follow || paths[1].Preview == nil || paths[1].Preview.ID != "landing" || paths[2].Label() != "East exit 2" {
+			t.Fatalf("known door renumbered its neighbour: %+v", paths)
+		}
+		offset, from, ok := page.Portal(page.First())
+		if !ok || from != "orchard" || offset == 0 {
+			t.Fatal("return entrance did not get focus")
+		}
+		remote := browse(offset).Local(s, from)
+		pier = doors(remote)
+		if remote.Room != landing || len(pier) != 3 || !pier[1].Follow || pier[2].Label() != "East exit 2" || s.Map != orchard {
+			t.Fatalf("wrong remote door order or browsing moved the traveller: %+v", pier)
+		}
+	}
+}

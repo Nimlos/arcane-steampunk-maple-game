@@ -1,9 +1,13 @@
 package main
 
 import (
+	"encoding/json/v2"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 
+	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -12,7 +16,11 @@ import (
 
 func checkNavigation(t *testing.T, s *expedition.Session, focused int) fieldNavigation {
 	t.Helper()
-	n := navigation(s, focused)
+	chart, err := atlas.Load(s.Route())
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := navigation(s, chart, focused)
 	for _, line := range []string{n.title, n.cue} {
 		size := float64(navigationSize(line))
 		if line == "" || !fonts.Fits(engineMetrics{}, line, size, navigationWidth) {
@@ -55,6 +63,9 @@ func TestNavigationDoors(t *testing.T) {
 		for _, e := range m.Exits {
 			p.X = e.X * sim.Unit
 			want := s.Name(e.To)
+			if !compactSigns(m.ID) || m.ID == "landing" && e.To == "reedbank" {
+				want = atlas.ExitLabel(s, m, e)
+			}
 			if e.To == "cabin" {
 				want = "Sail to Glasswater"
 				if m.ID == "landing" {
@@ -210,7 +221,122 @@ func TestNavigationObjectives(t *testing.T) {
 	visit("sluice", 1200, 256)
 	cue("Up   Gate wheel")
 	check(s.Quests.Check(expedition.SluiceContractID, 1))
-	cue("← Return to orchard")
+	cue("← West")
 	visit("sluice", 96, 256)
 	cue("Report at the pier")
+}
+
+// The loop fixture replaces only the two rooms' exits. Load them in
+// both orders to catch any coupling between a compass label and an index.
+func TestNavigationForks(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, reverse := range []bool{false, true} {
+		s, err := expedition.NewLanding(tu)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []string{"landing", "orchard"} {
+			raw, err := os.ReadFile("../../internal/expedition/testdata/loop/" + id + ".json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fork expedition.Map
+			if err := json.Unmarshal(raw, &fork); err != nil {
+				t.Fatal(err)
+			}
+			if reverse {
+				slices.Reverse(fork.Exits)
+			}
+			s.Room(id).Exits = fork.Exits
+		}
+		if err := s.Quests.Accept(expedition.OrchardContractID); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Quests.Track(expedition.OrchardContractID, 0); err != nil {
+			t.Fatal(err)
+		}
+		check := func(x int, want string) fieldNavigation {
+			t.Helper()
+			s.World.Player.X = x * sim.Unit
+			got := checkNavigation(t, s, 0)
+			if got.cue != want {
+				t.Errorf("%s x%d reverse=%t: got %q, want %q", s.Map.ID, x, reverse, got.cue, want)
+			}
+			return got
+		}
+		pins := func(want ...int) {
+			t.Helper()
+			_, exits := minimapMarkers(s)
+			var dots []int
+			for _, e := range exits {
+				dots = append(dots, minimapPoint(s.Map, e.X, s.Map.Floor).X)
+			}
+			slices.Sort(dots)
+			if !slices.Equal(dots, want) {
+				t.Errorf("%s dots %v, want %v", s.Map.ID, dots, want)
+			}
+		}
+		for i, e := range s.Map.Exits {
+			s.Map.Exits[i].Secret = e.To != "cabin"
+		}
+		pins(36)
+		check(544, "← Ferry")
+		for i := range s.Map.Exits {
+			s.Map.Exits[i].Secret = false
+		}
+		pins(36, 85, 111)
+		check(14, "Ferry →  East 1 →")
+		check(176, "← Ferry  East 1 →")
+		check(544, "← East 1  East 2 →")
+		check(624, "← East 2  ← East 1")
+		check(592, "Up East exit 2")
+		if got := check(432, "Up East exit 1"); got.title != "Find Bellfruit Orchard" {
+			t.Errorf("tracked goal lost at new door: %+v", got)
+		}
+
+		// Taking the shortcut in one direction reveals the link. A
+		// secret return still stays off signs, prompts and the minimap.
+		s.Step(sim.Command{Up: true})
+		pins(19, 93, 115)
+		check(912, "← West  Landing →")
+		check(960, "Up Glasswater Landing")
+		check(1232, "Up East exit 2")
+		back := slices.IndexFunc(s.Map.Exits, func(e expedition.Exit) bool { return e.To == "landing" })
+		if back < 0 {
+			t.Fatal("missing orchard shortcut")
+		}
+		s.Map.Exits[back].Secret = true
+		pins(19, 115)
+		check(1232, "Up East exit")
+		if got := check(960, "Core and dormouse"); got.accent == gold {
+			t.Fatal("secret return prompted travel")
+		}
+		s.Map.Exits[back].Secret = false
+		check(960, "Up Glasswater Landing")
+		s.Step(sim.Command{})
+		s.Step(sim.Command{Up: true})
+		check(544, "← Orchard  East 2 →")
+		check(592, "Up East exit 2")
+		check(432, "Up Bellfruit Orchard")
+		s.Step(sim.Command{})
+		s.Step(sim.Command{Up: true})
+		check(48, "Up West exit")
+		s.Step(sim.Command{})
+		s.Step(sim.Command{Up: true})
+		// Both endpoints of the last connection are visited, but it
+		// remains unnamed until crossing it back to the pier.
+		check(48, "Up West exit")
+		s.Step(sim.Command{})
+		s.Step(sim.Command{Up: true})
+		if s.Map.ID != "landing" || s.World.Player.X != 544*sim.Unit {
+			t.Fatal("did not return to the willow")
+		}
+		check(544, "← Orchard  Reedbank →")
+		check(624, "← Reedbank  ← Orchard")
+		check(592, "Up Reedbank Trail")
+		check(432, "Up Bellfruit Orchard")
+	}
 }

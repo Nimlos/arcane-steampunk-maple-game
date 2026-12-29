@@ -119,12 +119,13 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 		blockout{dst: world}.fieldChoice(s.World, f.Choice, g.journey.dispatch)
 	}
 	drawRestart(world, f.Restart)
+	n := navigation(s, g.journey.chart, focus)
 	if g.journey.boxes {
 		strip := blockout{dst: screen, y: view.StripTop}
-		strip.status(s, f, g.gate.Menu.TrackerVisible())
+		strip.status(s, f, g.gate.Menu.TrackerVisible(), n)
 		return
 	}
-	console.drawNavigation(ui, s, focus)
+	console.drawNavigation(ui, s, n)
 	console.drawActions(ui, s, f, focus >= 0)
 }
 
@@ -158,23 +159,6 @@ func (b blockout) terrain(s *expedition.Session) {
 // HUD carries destination text, leaving just the marker above the plate.
 func compactSigns(id string) bool {
 	return id == "station" || id == "plaza" || id == "terminal" || id == "cabin" || id == "landing"
-}
-
-// In a room with two exits the player can walk past both exits. List the nearer
-// plate first when the two markers are on the same side.
-func exitDirections(s *expedition.Session, left, right string) string {
-	exits := s.Exits()
-	if len(exits) < 2 {
-		return toward(s, left, right)
-	}
-	x := s.World.Player.X
-	if x < (min(exits[0].X, exits[1].X)-expedition.ExitHalfWidth)*sim.Unit {
-		return "Right   " + left + " and " + right
-	}
-	if x > (max(exits[0].X, exits[1].X)+expedition.ExitHalfWidth)*sim.Unit {
-		return "Left   " + right + " and " + left
-	}
-	return "Left  " + left + "     Right  " + right
 }
 
 // The enamel indicator sits on the door frame. At a berth it lines
@@ -222,7 +206,7 @@ func (b blockout) signs(s *expedition.Session, art *expeditionArt) {
 			b.travelSign(art.gangway, x, y-signHeight(s.Map.ID, e.To), ready)
 			continue
 		}
-		name := s.Name(e.To)
+		name := exitName(s, art.chart, e, false)
 		if ready {
 			name = "UP   " + name
 		}
@@ -307,7 +291,7 @@ func expeditionSkillHint(skill sim.Skill, p *hud.Prompt) string {
 
 // Keep travel and combat status below the world. The highest jump leaves
 // less than eight pixels at the top of the frame.
-func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool) {
+func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool, n fieldNavigation) {
 	b.rect(0, 0, view.Width, view.Height-view.StripTop, ink)
 	b.rect(0, 0, view.Width, 2, copper)
 	for _, x := range []int{185, 401} {
@@ -322,7 +306,7 @@ func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool) {
 	if showTracker {
 		// Each job unlocks after the previous report leaves the tracker.
 		for _, row := range s.Quests.TrackerModel() {
-			if row.ID == "" {
+			if row.ID == "" || s.Hidden(contractTarget(s.Quests, row.ID)) {
 				continue
 			}
 			nameY, noteY, nameSize = 11, 27, 15
@@ -385,47 +369,14 @@ func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool) {
 	} else if len(s.Map.Patrols) > 0 && f.Skill != nil {
 		secondary = expeditionSkillHint(g.Skill, f.Skill)
 	}
-	if s.Map.ID == "cabin" {
-		t := s.Elapsed
-		switch {
-		case t < expedition.CountdownTicks:
-			note = fmt.Sprintf("Departure in %d s", (expedition.CountdownTicks-t+sim.TicksPerSecond-1)/sim.TicksPerSecond)
-		case t < expedition.ArrivalTick:
-			note = "To Glasswater"
-			if s.Origin == "landing" {
-				note = "To Caelbridge"
-			}
-			b.rect(199, 51, 188, 2, slate)
-			b.rect(199, 51, 188*(t-expedition.CountdownTicks)/(expedition.ArrivalTick-expedition.CountdownTicks), 2, mint)
-		default:
-			note = "Docked   /   Exit on the left"
-		}
-	}
-	switch s.Map.ID {
-	case "station":
-		if len(s.Exits()) == 0 {
-			note = ""
-		} else if s.World.Player.X > (s.Map.Exits[0].X+expedition.ExitHalfWidth)*sim.Unit {
-			note = "Left   Founders’ Plaza"
-		} else {
-			note = "Right   Founders’ Plaza"
-		}
-	case "plaza":
-		note = exitDirections(s, "Station", "Ferry")
-	case "terminal":
-		note = exitDirections(s, "Plaza", "Glasswater")
-	case "landing":
-		note = exitDirections(s, "Ferry", "Reedbank")
-	}
 	noteColor := mint
-	if compactSigns(s.Map.ID) {
-		if exit, ok := s.AtExit(); ok {
-			target := s.Name(exit.To)
-			if exit.To == "cabin" {
-				target = exit.Via
-			}
-			note, noteColor = "UP   "+target, gold
-		}
+	if _, atExit := s.AtExit(); atExit || compactSigns(s.Map.ID) || len(s.Exits()) > 2 {
+		note, noteColor = n.cue, n.accent
+	}
+	if s.Map.ID == "cabin" && s.Elapsed >= expedition.CountdownTicks && s.Elapsed < expedition.ArrivalTick {
+		note = n.title
+		b.rect(199, 51, 188, 2, slate)
+		b.rect(199, 51, 188*(s.Elapsed-expedition.CountdownTicks)/(expedition.ArrivalTick-expedition.CountdownTicks), 2, mint)
 	}
 	if s.Dialogue != nil {
 		q, _ := s.Quests.Quest(s.Dialogue.Contract)

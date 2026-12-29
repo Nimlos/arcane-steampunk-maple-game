@@ -3,6 +3,7 @@ package atlas
 import (
 	"cmp"
 	"slices"
+	"strconv"
 
 	"arcanesteampunk/internal/expedition"
 )
@@ -43,6 +44,40 @@ func (l *Local) Portal(i int) (int, string, bool) {
 	return p.Offset, l.Room.ID, p.Follow
 }
 
+// ExitPosition identifies a visible entrance without naming the far side.
+// Count from left to right on each half of the map. A known door keeps
+// its place so that crossing it doesn't renumber its neighbours.
+func ExitPosition(s *expedition.Session, room *expedition.Map, door expedition.Exit) string {
+	return exitPosition(s, room, door, "")
+}
+
+// ExitLabel gives signs and Local the full form of the compass cue.
+func ExitLabel(s *expedition.Session, room *expedition.Map, door expedition.Exit) string {
+	return exitPosition(s, room, door, " exit")
+}
+
+func exitPosition(s *expedition.Session, room *expedition.Map, door expedition.Exit, suffix string) string {
+	east := door.X >= room.Width/2
+	side := "West"
+	if east {
+		side = "East"
+	}
+	rank, count := 1, 1
+	for _, other := range room.Exits {
+		if other.X == door.X || (other.X >= room.Width/2) != east || !s.VisibleExit(room.ID, other) {
+			continue
+		}
+		count++
+		if other.X < door.X {
+			rank++
+		}
+	}
+	if count > 1 {
+		return side + suffix + " " + strconv.Itoa(rank)
+	}
+	return side + suffix
+}
+
 // Local builds the selected page from the character’s discoveries. The
 // session stays paused until the menu closes. From is the previous page,
 // which determines the ferry direction and the matching return marker.
@@ -75,28 +110,12 @@ func (v View) Local(s *expedition.Session, from string) *Local {
 			}
 			p.Name = "Left door"
 		}
-		for _, link := range v.Links {
-			if link.From != v.Selected && link.To != v.Selected {
-				continue
-			}
-			j := link.To
-			if j == v.Selected {
-				j = link.From
-			}
-			dest := &v.chart.Stops[j]
-			if dest.ID != e.To {
-				continue
-			}
-			p.Preview = dest
+		p.Preview = v.chart.KnownDestination(s.Discovery, room.ID, e.To)
+		if p.Preview == nil {
+			p.Name = ExitLabel(s, room, e)
+		} else {
 			p.Follow = s.Visited[e.To]
 			p.Offset = v.offset(s.Map.ID, e.To)
-			break
-		}
-		if p.Preview == nil {
-			p.Name = "West exit"
-			if e.X >= room.Width/2 {
-				p.Name = "East exit"
-			}
 		}
 		l.Points = append(l.Points, p)
 	}

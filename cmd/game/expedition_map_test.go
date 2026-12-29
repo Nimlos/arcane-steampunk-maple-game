@@ -220,7 +220,11 @@ func TestSecretGuidance(t *testing.T) {
 	s.Map.Exits[1].Secret = true
 	s.World.Player.X = 592 * sim.Unit
 	_, exits := minimapMarkers(s)
-	if len(exits) != 1 || exits[0].To != "cabin" || strings.Contains(navigation(s, -1).cue, "Reedbank") || strings.Contains(exitDirections(s, "Ferry", "Reedbank"), "Reedbank") {
+	chart, err := atlas.Load(s.Route())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(exits) != 1 || exits[0].To != "cabin" || strings.Contains(navigation(s, chart, -1).cue, "Reedbank") {
 		t.Fatal("hidden entrance in minimap or field directions")
 	}
 	s.Step(sim.Command{Up: true})
