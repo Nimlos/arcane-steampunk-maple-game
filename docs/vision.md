@@ -103,6 +103,9 @@ See the [systems index](design/README.md).
 Ordinary hunting ranges [overlap across regions](production/world-map/levels.md#review-record)
 so adventurers can choose where to train. The first playable keeps its own scope.
 
+**Decided.** Players can keep moving into new territory through level 200
+and play there at the cap. Returning to earlier regions is optional.
+
 ## Jobs
 
 **Decided:** A job is the character's starting class or a later specialty. The first

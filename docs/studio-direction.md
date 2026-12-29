@@ -211,6 +211,14 @@ Reward short sessions. Higher levels take more effort. Keep hunting, bosses,
 crafting, rare gear and build refinement worthwhile at 200. Any expansion
 increase needs a separate decision. See the [progression budget](design/progression.md#full-game-level-cap).
 
+Keep the way to 200 and endgame play free of required trips back to
+earlier regions (29 December 2026). Check travel, services, advancement
+and materials as well as hunting. Players can still choose to go back.
+
+The owner expects roughly **10–20% of players** to reach 200. Use this
+estimate when deciding how much of the world players see before the cap.
+XP pacing and the way we measure that share remain open.
+
 ## Sharing the world
 
 Keep towns bustling and provide enough hunting grounds to find solitude.
