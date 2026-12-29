@@ -26,6 +26,11 @@ and press **8** at the [pumping station](docs/box-playtest.md).
 The [gameplay handoff](docs/production/caelbridge-expedition/README.md)
 covers the route code, animation and tests.
 
+For a separate [combat study](spikes/02-combat/README.md), run
+`make combat-study`. Compare Heavy Strike and Palm Wave against their
+original effects, then steer a returning Brass Disc. Press **T** for a
+demonstration or **Tab** for controls.
+
 ## Take the first contract
 
 Press J beside the Commission clerk in Founders’ Plaza. Press Enter to

@@ -32,9 +32,17 @@ func shell(kind string, id soundID) soundID {
 // Swing hits arrive nearest first. Keep one fall and one living answer,
 // or up to two grips if every target survived.
 func (f *soundFrame) reactions(w *sim.World, area *expedition.Map, from level.Point) {
-	var fall, first, second gesture
+	var hits []sim.SwingHit
 	if w.AttackPhase() == sim.AttackImpact {
-		for _, h := range w.Player.Swing.Hits {
+		hits = w.Player.Swing.Hits
+	}
+	f.impactSounds(w, area, from, hits)
+}
+
+func (f *soundFrame) impactSounds(w *sim.World, area *expedition.Map, from level.Point, hits []sim.SwingHit) {
+	var fall, first, second gesture
+	if len(hits) > 0 {
+		for _, h := range hits {
 			if !dewclaw(area, h.Target) {
 				continue
 			}

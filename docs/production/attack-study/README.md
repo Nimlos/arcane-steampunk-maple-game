@@ -12,6 +12,11 @@ We still need players to tell us how they interpret it.
 Start at tick 8, jump to 18, then turn personal effects off and compare again.
 The page reads the local project art and works offline inside the checkout.
 
+**Playable follow-up.** Run `make combat-study` for the
+[three reference attacks](../../../spikes/02-combat/README.md). Select
+**2**, tap **C** five times to reach *Just out*, then press **T**.
+Toggle **B** to compare the two waves on the same paused tick.
+
 This note separates measurements in the playtest, experiments with people in
 other games and design proposals. The [combat rules](../../design/combat.md)
 and [studio direction](../../studio-direction.md#combat-and-growth) still govern play.
@@ -78,6 +83,30 @@ quickly breaks into fading wisps. Keep each confirmed flash. Compare with
 the present wave at the same hit timing, cost, reach and sound. A travelling
 attack is also plausible, but it changes who gets hit, when pursuit starts
 and whether an enemy can move into the attack. Test that as another move.
+
+### What changed with the playable pulse?
+
+We ran the same 164 approaches with the
+[new drawings](../../art/studies/palm-pressure/README.md). The pulse opens
+to its full width on tick 8, including near the floor. It recedes at the
+release point while the Traveller keeps moving. The original effect follows
+the Traveller. Both versions use the very same hit records and target flashes.
+
+| Wave pixels shared with a moving Dewclaw | Cases | At least 1 | At least 10 | At least 20 |
+| --- | ---: | ---: | ---: | ---: |
+| Hit on tick 8, original | 90 | 0 | 0 | 0 |
+| Hit on tick 8, trial | 90 | 88 | 74 | 68 |
+| Miss on tick 8, either version | 74 | 0 | 0 | 0 |
+| Hit, peak over ticks 9–20, trial | 90 | 52 | 28 | 13 |
+| Miss, peak over ticks 9–20, trial | 74 | 0 | 0 | 0 |
+
+The original drew over the creature after **42 of 74 misses**. In these
+same misses the trial never did. Even the trial leaves two confirmed hits
+with no shared pixels on tick 8. Keep the independent flash for every hit.
+This tests the timing and placement of visible pixels. To judge whether
+people read the hit more reliably, ask them before revealing the outcome.
+The new pulse changes both timing and shape, so the comparison alone
+cannot tell us which change helps.
 
 ### What can feel like a dropped press?
 
@@ -230,7 +259,7 @@ interesting. Recheck the controls after each upgrade that changes that choice.
 3. **Isolate the cause.** Compare full and hidden personal effects with
    audio unchanged. Alternate which version people see first. Muting is
    a separate comparison. If mistakes cluster on moving misses and decrease
-   without the wave, prototype the short pulse. If misses are already clear,
+   without the wave, try the short pulse. If misses are already clear,
    keep the art and investigate the next most common complaint.
 4. **Check the cost of the fix.** Repeat with a fresh group or new approach
    patterns. Keep the pulse only if false hits fall without more overlooked

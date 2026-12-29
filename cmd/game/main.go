@@ -812,7 +812,7 @@ func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Imag
 	screen.DrawImage(offscreen, op)
 }
 
-func main() {
+func runGame() {
 	t, err := loadTuning(os.Getenv(tuningEnv))
 	if err != nil {
 		log.Fatal(err)

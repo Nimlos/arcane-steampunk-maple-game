@@ -1,6 +1,6 @@
 //go:build ignore
 
-// Reproduce the Palm Wave figure and compare two ways to place the same effect.
+// Reproduce the Palm Wave figure and compare it with the playable trial.
 // Run with go run docs/production/attack-study/measure.go from the project root.
 package main
 
@@ -10,6 +10,7 @@ import (
 	"image"
 
 	"arcanesteampunk/docs/art"
+	"arcanesteampunk/docs/art/studies/palm-pressure"
 	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
@@ -20,9 +21,9 @@ import (
 )
 
 type study struct {
-	tuning                  tuning.Tuning
-	atlas                   *travellerframes.Atlas
-	wave, patrol, reactions image.Image
+	tuning                         tuning.Tuning
+	atlas                          *travellerframes.Atlas
+	wave, pulse, patrol, reactions image.Image
 }
 
 func check(err error) {
@@ -33,9 +34,10 @@ func check(err error) {
 
 // Count shared nontransparent pixels at native resolution, excluding hit sparks.
 // dx is the distance from the wave's anchor to the target after pixel rounding.
-func (s study) overlap(sheet image.Image, cell, pose, dx, dir int) int {
-	e := travellerframes.Palm
-	rect := e.Rect(pose)
+func overlap(sheet image.Image, cell int, wave image.Image, rect image.Rectangle, off image.Point, dx, dir int) int {
+	if rect.Empty() {
+		return 0
+	}
 	count := 0
 	for y := 0; y < creatureview.CellH; y++ {
 		for x := 0; x < creatureview.CellW; x++ {
@@ -47,9 +49,9 @@ func (s study) overlap(sheet image.Image, cell, pose, dx, dir int) int {
 			if dir < 0 {
 				u = -u - 1
 			}
-			point := rect.Min.Add(image.Pt(u-e.OffX, y-creatureview.AnchorY-e.OffY))
+			point := rect.Min.Add(image.Pt(u-off.X, y-creatureview.AnchorY-off.Y))
 			if point.In(rect) {
-				if _, _, _, b := s.wave.At(point.X, point.Y).RGBA(); b > 0 {
+				if _, _, _, b := wave.At(point.X, point.Y).RGBA(); b > 0 {
 					count++
 				}
 			}
@@ -60,7 +62,8 @@ func (s study) overlap(sheet image.Image, cell, pose, dx, dir int) int {
 
 type result struct {
 	hit  bool
-	peak [2]int    // travelling with the player, fixed at release
+	peak [3]int    // original, original fixed at release, trial
+	at   [2]int    // original and trial on the damage check
 	rows [][10]int // only for the two pinned examples in palm-wave.html
 }
 
@@ -116,10 +119,17 @@ func (s study) run(dir, heading, gap int, stop bool) result {
 		if !revision {
 			cell, sheet = h.Pose(0).Frame, s.patrol
 		}
-		shared := s.overlap(sheet, cell, p, mx-px, dir)
+		off := image.Pt(fx.OffX, fx.OffY)
+		shared := overlap(sheet, cell, s.wave, fx.Rect(p), off, mx-px, dir)
+		rect, offset := palm.Wave(tick - 8)
+		pulse := overlap(sheet, cell, s.pulse, rect, offset, mx-release, dir)
+		if tick == 8 {
+			r.at = [2]int{shared, pulse}
+		}
 		if tick > 8 {
 			r.peak[0] = max(r.peak[0], shared)
-			r.peak[1] = max(r.peak[1], s.overlap(sheet, cell, p, mx-release, dir))
+			r.peak[1] = max(r.peak[1], overlap(sheet, cell, s.wave, fx.Rect(p), off, mx-release, dir))
+			r.peak[2] = max(r.peak[2], pulse)
 		}
 		if heading == 0 {
 			b := a.Body(travellerview.Spring)
@@ -184,7 +194,7 @@ func (s study) cadence(sk sim.Skill) {
 
 type tally struct {
 	total  int
-	counts [3][3]int
+	counts [6][3]int
 }
 
 func (t *tally) add(moving, stopped result) {
@@ -192,7 +202,7 @@ func (t *tally) add(moving, stopped result) {
 		panic("control changed the outcome")
 	}
 	t.total++
-	for i, peak := range []int{moving.peak[0], stopped.peak[0], moving.peak[1]} {
+	for i, peak := range []int{moving.peak[0], stopped.peak[0], moving.peak[1], moving.peak[2], moving.at[0], moving.at[1]} {
 		for j, threshold := range []int{1, 10, 20} {
 			if peak >= threshold {
 				t.counts[i][j]++
@@ -209,6 +219,8 @@ func main() {
 	s.atlas, _, err = travellerframes.Load()
 	check(err)
 	_, s.wave, err = travellerframes.LoadEffects()
+	check(err)
+	s.pulse, err = palm.Load()
 	check(err)
 	s.patrol, err = creatureview.Sheet(level.KindOrdinary)
 	check(err)
@@ -232,6 +244,7 @@ func main() {
 	for _, hit := range []bool{false, true} {
 		t := totals[hit]
 		fmt.Printf("Hit=%t cases=%d  moving=%v  stop=%v  fixed=%v\n", hit, t.total, t.counts[0], t.counts[1], t.counts[2])
+		fmt.Printf("  tick 8 original=%v trial=%v  ticks 9-20 trial=%v\n", t.counts[4], t.counts[5], t.counts[3])
 	}
 	for _, sk := range []sim.Skill{sim.NoSkill, sim.HeavyStrike, sim.Sweep} {
 		s.cadence(sk)

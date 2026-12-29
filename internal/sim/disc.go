@@ -13,6 +13,9 @@ const (
 	discReturnSpeed  = 8 * Unit
 	discDamage       = 8
 	discReturnDamage = 12
+	// DiscReach is the far edge relative to the caster's centre at
+	// release, on an unobstructed horizontal throw.
+	DiscReach = discReleaseX + discOutTicks*discSpeed + DiscRadius
 )
 
 // Height above the release footing during the first four flight ticks.

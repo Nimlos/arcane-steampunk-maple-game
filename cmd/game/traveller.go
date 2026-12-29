@@ -161,6 +161,11 @@ func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.
 // traveller stays opaque during contact protection. Effects and confirmed
 // hit flashes draw once, over the complete pose.
 func (t *traveller) drawAnim(dst *ebiten.Image, a *travellerview.Anim, feet, cam image.Point, movement travellerview.Study) {
+	t.drawPose(dst, a, feet, movement)
+	t.drawFlashes(dst, a, cam)
+}
+
+func (t *traveller) drawPose(dst *ebiten.Image, a *travellerview.Anim, feet image.Point, movement travellerview.Study) {
 	body := a.Body(movement)
 	sheet := t.sheet
 	if body.Sheet != "" {
@@ -195,16 +200,23 @@ func (t *traveller) drawAnim(dst *ebiten.Image, a *travellerview.Anim, feet, cam
 		eo.ColorScale.ScaleAlpha(float32(t.selfEffects) / 100)
 		dst.DrawImage(t.fx[e].SubImage(e.Rect(pose)).(*ebiten.Image), eo)
 	}
+}
+
+func (t *traveller) drawFlashes(dst *ebiten.Image, a *travellerview.Anim, cam image.Point) {
 	for _, f := range a.Flashes() {
-		img := t.sheet.SubImage(t.atlas.Rect(f.Frame)).(*ebiten.Image)
-		fo := &ebiten.DrawImageOptions{}
-		fo.GeoM.Translate(float64(-travellerview.FlashSparkX), float64(-travellerview.FlashSparkY))
-		if a.Facing() < 0 {
-			fo.GeoM.Scale(-1, 1)
-		}
-		fo.GeoM.Translate(float64(hud.Pixels(f.X)-cam.X), float64(hud.Pixels(f.Y)-cam.Y))
-		dst.DrawImage(img, fo)
+		t.drawFlash(dst, f, a.Facing(), cam)
 	}
+}
+
+func (t *traveller) drawFlash(dst *ebiten.Image, f travellerview.Flash, dir int, cam image.Point) {
+	img := t.sheet.SubImage(t.atlas.Rect(f.Frame)).(*ebiten.Image)
+	fo := &ebiten.DrawImageOptions{}
+	fo.GeoM.Translate(float64(-travellerview.FlashSparkX), float64(-travellerview.FlashSparkY))
+	if dir < 0 {
+		fo.GeoM.Scale(-1, 1)
+	}
+	fo.GeoM.Translate(float64(hud.Pixels(f.X)-cam.X), float64(hud.Pixels(f.Y)-cam.Y))
+	dst.DrawImage(img, fo)
 }
 
 // The study uses the routed right face button, including the native pad.

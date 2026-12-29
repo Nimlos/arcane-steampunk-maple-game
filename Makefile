@@ -15,6 +15,7 @@ ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "       make orchard       start at Bellfruit Orchard with Sweep"
 	@echo "       make sluice        start at Hollow Sluice with Heavy Strike"
 	@echo "       make motion        compare Traveller movement in room 2"
+	@echo "       make combat-study  try three reference attacks in Glasswater"
 	@echo "       make check         run the Go tests and gamelint"
 	@echo "       make gamelint      run gamelint alone"
 	@echo "       make macos         build origin/main for macOS (docs/macos-build.md)"
@@ -61,6 +62,10 @@ orchard:
 
 motion:
 	@ARCANE_EXPEDITION=pump ARCANE_MOTION=1 go run ./cmd/game
+
+.PHONY: combat-study
+combat-study:
+	@go run -tags combatstudy ./cmd/game
 
 # Builds the latest origin/main for macOS, arm64 and amd64, outside the checkout.
 # Pass flags with `make macos MACBUILD_FLAGS="-arch arm64 -out <dir>"`.

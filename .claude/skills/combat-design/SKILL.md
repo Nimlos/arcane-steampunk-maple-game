@@ -77,6 +77,12 @@ that targets, damage, resource use and next legal input stay the same.
 For mechanics changes, state the intended difference and test both sides
 of its boundary.
 
+Use [the three playable references](../../../spikes/02-combat/README.md)
+with `make combat-study`. Compare a single confirmed blow with Heavy Strike,
+instant group coverage with Palm Wave, or a changing path with Brass Disc.
+Hide the result with H, predict who took damage, then check the replay
+with T. For a new skill, name the player choice that justifies adding it.
+
 Use the [playtest starts and controls](../../../docs/production/caelbridge-expedition/playtest.md)
 when relevant. Check the move in motion, in a crowd, muted and with personal
 effects reduced. Compare the first use with several minutes of hunting.
