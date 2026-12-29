@@ -85,6 +85,11 @@ Restart clears it and restores the chosen start’s skills and Journal.
 
 ## Loop traversal tests
 
+Run [`make loop`](playtest.md#try-the-loop) to try the optional circuit
+from Central Station. The [build overlay](../../../internal/expedition/testdata/loop/overlay.json)
+substitutes two room files for this command alone. The regular expedition,
+practice starts, level 1 cap and reviewed layout stay unchanged.
+
 Run `go test -count=1 -run TestLoop ./internal/expedition` from the
 worktree root. These tests add a direct path between Glasswater Landing
 and Bellfruit Orchard. The regular expedition still goes through Reedbank.
@@ -110,6 +115,36 @@ traveller stands at x544. The [compass](../../../cmd/game/expedition_navigation.
 should point left to Orchard and right to Reedbank. The ferry remains
 on the minimap and Local. Check both exit orders and a hidden return with
 `go test -run 'TestNavigationForks|TestLoopLocalExits' ./cmd/game ./internal/expedition`.
+
+### Replay with a simulated controller
+
+The [controller test](../../../internal/expedition/loop_controller_test.go)
+combines the walks above with both sailings and menu input. Each capture
+starts at the terminal to fit the driver's 3,600-tick limit. Both finish
+on the quay with full health at level 0. The station approach is covered
+by `TestLoopCircuits`.
+
+Run these commands from the worktree root on Linux. Keep frames outside
+the checkout.
+
+```sh
+out=$(mktemp -d)
+go test -count=1 -run '^TestLoopController$' ./internal/expedition -args -loop-out "$out"
+go build -overlay internal/expedition/testdata/loop/overlay.json \
+  -tags ebitenginevmguest -o "$out/game" ./cmd/game
+(cd factory/capture && go build -o "$out/host" .)
+for trip in home reverse
+do
+  xvfb-run -a "$out/host" -env ARCANE_EXPEDITION=terminal \
+    -scenario "$out/$trip.json" -out "$out/$trip" -sock "$out/s" -- "$out/game"
+done
+```
+
+Compare `fork` and `crossed` for the entrances. Compare `arrival-chart`,
+`before-chart` and `after-chart` for the new line. Check both Local previews
+and the World marker. The `landing` and `terminal` groups show the same
+cabin door before and after docking. Repeat at 1280 × 720 by setting
+`screen` in the exported scenarios to `[1280,720]`.
 
 ## Verify
 

@@ -15,10 +15,19 @@ import (
 // records replaced. Atlas and menu tests use this same test-only route.
 func NewLoopForTest(t *testing.T) *Session {
 	t.Helper()
-	return loopSession(t, "")
+	return NewLoopAtForTest(t, "")
 }
 
-func loopSession(t *testing.T, practice string) *Session {
+// CloneForTest keeps both visits and directed crossings independent of
+// the live maps when checking that a menu pause left discovery untouched.
+func (d Discovery) CloneForTest() Discovery {
+	d.Visited = maps.Clone(d.Visited)
+	d.crossings = maps.Clone(d.crossings)
+	return d
+}
+
+// NewLoopAtForTest selects the same practice starts as the game.
+func NewLoopAtForTest(t *testing.T, practice string) *Session {
 	t.Helper()
 	tune := mapTuning(t)
 	r, err := loadRoute(loopFiles(t), tune)
@@ -156,7 +165,7 @@ func TestLoopForkInputs(t *testing.T) {
 
 func TestLoopInteractions(t *testing.T) {
 	for _, edge := range []int{-24, 24} {
-		s := loopSession(t, "landing")
+		s := NewLoopAtForTest(t, "landing")
 		s.World.Player.X = (208 + edge) * sim.Unit
 		s.Step(sim.Command{Up: true})
 		s.Step(sim.Command{Attack: true})

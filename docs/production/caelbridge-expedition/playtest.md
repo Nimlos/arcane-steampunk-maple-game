@@ -405,6 +405,38 @@ to reproduce the timings. The route has its own embedded maps. Run
 | Pause for the menu | Tab | Back |
 | Restart the whole trip | Hold R for one second | Hold Start for one second |
 
+## Try the loop
+
+Run `make loop` from the repository root. Start at Central Station with
+the usual equipment. This playtest adds a second way between the pier and
+the orchard. Only this build includes the extra entrances. Restart clears
+discovery and keeps the playtest route. Use `make game` for the regular trip.
+
+Give a first-time controller player this goal before showing the route.
+
+> Reach Bellfruit Orchard without accepting a contract. Find a different
+> way back to the pier and sail home. Show which way you came on the map.
+
+Record whether the player finds the alternative unaided, which prompt or
+map helped and where they hesitated. Record the device, display and build
+separately for PC and Switch. Physical controller results are still open.
+
+### Route checks after the first attempt
+
+1. Cross Reedbank Trail to Bellfruit Orchard. Open **Back → X** on
+   arrival. Both places are familiar but there should be no direct line
+   between Landing and Orchard.
+2. Press **B** for World, **X** to return and **A** for Local. Inspect
+   **East exit 1**. Close with **Back**. Continue across the orchard and
+   tap **Up** on that plate, below the last shelf. Check for the new
+   line and the orchard preview on the pier's Local map.
+3. Restart. Take **East exit 1** at the pier before entering Reedbank.
+   Return through Reedbank. The pier compass should point left to Orchard
+   and right to Reedbank. Both trips work at level 0.
+4. On each sailing, open Local during the countdown. Check the arrival
+   shore. Wait in the menu and confirm the clock only resumes after
+   closing it. Use the left door once the ferry docks.
+
 ## Try a round trip
 
 1. Walk right from the train. Stand on the blue footplate until the prompt

@@ -1,12 +1,13 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game caelbridge pump ferry landing current reedbank orchard sluice motion check gamelint macos
+.PHONY: factory up game caelbridge loop pump ferry landing current reedbank orchard sluice motion check gamelint macos
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "usage: make factory up    start the PM session"
 	@echo "       make game          start at Central Station"
 	@echo "       make caelbridge    play the eight-map Caelbridge route"
+	@echo "       make loop          try the two routes to Bellfruit Orchard"
 	@echo "       make pump          open the pumping station playtest and studies"
 	@echo "       make ferry         start at the Koi Ferry Terminal"
 	@echo "       make landing       start at the pier for Under the Rind"
@@ -37,6 +38,11 @@ game:
 
 caelbridge:
 	@ARCANE_EXPEDITION=caelbridge go run ./cmd/game
+
+# Substitute only the two junctions at build time. The ordinary game
+# embeds the reviewed rooms even after running this playtest.
+loop:
+	@ARCANE_EXPEDITION=caelbridge go run -overlay internal/expedition/testdata/loop/overlay.json ./cmd/game
 
 pump:
 	@ARCANE_EXPEDITION=pump go run ./cmd/game

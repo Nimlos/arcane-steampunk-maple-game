@@ -1,0 +1,6 @@
+{
+  "Replace": {
+    "data/routes/caelbridge/landing.json": "internal/expedition/testdata/loop/landing.json",
+    "data/routes/caelbridge/orchard.json": "internal/expedition/testdata/loop/orchard.json"
+  }
+}
