@@ -32,10 +32,16 @@ Press 1 for the expedition, 2 for the jump course or 3 for the arena. On control
 | Learn / cancel | Enter / Escape | A / B |
 | Use skill | L | Y |
 
-In builds with a menu, Tab or Back opens it. Q and E or LB and RB change tabs while gameplay is paused. Select an entry with Enter or A, cancel with Escape or B, and close with Tab or Back. Confirm the same area resumes without a jump or attack.
+Tab or Back opens the menu. Q and E or LB and RB change tabs while gameplay is paused. Select an entry with Enter or A, cancel with Escape or B, and close with Tab or Back. Confirm the same area resumes without a jump or attack.
+
+## Spend attribute points
+
+After leveling up, open Character. In Caelbridge, press Y on the profile to reach Attributes. The pumping station opens directly on the Character screen. Press X to edit, use Up and Down to choose a stat, and use Right and Left to adjust your points. Confirm with Enter or A to apply the changes.
+
+Each Strength point adds one point of physical damage. Each Vitality point adds five maximum HP without healing you. Dexterity, Intelligence and Luck record your investment but have no combat effect yet.
 
 ## Known limitations
 
-Some gameplay elements still use placeholder geometry. Attribute spending is unavailable. The Windows build has no publisher signature and the Mac builds are not notarized. OS security settings may block launch. Native launch and physical controller checks remain pending on these packaged builds.
+Some gameplay elements still use placeholder geometry. The Windows build has no publisher signature and the Mac builds are not notarized. OS security settings may block launch. Please check movement, room changes, skill selection and restart with a physical controller if you have one.
 
 Please report the version, room, platform, input device and steps for any unexpected behavior.
