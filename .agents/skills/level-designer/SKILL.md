@@ -15,6 +15,11 @@ For every [new area](../../../docs/production/README.md#design-a-new-area),
 share the first route, landmarks and exits with $audio-director.
 Mark where the player should hear a change in music or ambience.
 
+For each hunting ground, follow the
+[roster review](../../../docs/production/monster-library/README.md#select-a-hunting-ground-roster).
+Record form links, populations, patrol limits, safe landings and return
+routes in the brief. Update the form's appearances after integration.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

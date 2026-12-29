@@ -7,6 +7,16 @@ description: Use when designing or revising original aetherpunk enemies, monster
 
 Turn an enemy name, habitat, or encounter brief into editable pixelaite Lua and a transparent sprite. Read `docs/art/style-guide.md` and any relevant encounter decisions in `docs/vision.md` and `docs/design/combat.md`. Use `tools/pixelaite/CLAUDE.md` for the drawing API. In a factory worktree, read that file from the main checkout. Carry through the supplied behavior, scale, and setting. Treat inferred visual details as study choices.
 
+## Identify the form
+
+Consult the [Monster Library](../../../docs/production/monster-library/)
+and [monster rules](../../../docs/design/monsters.md) first. Check the
+species, habitat, fixed level and what distinguishes this form. Develop
+the concept with the Art Director for owner approval. Agree on behaviour,
+contact and cues with the Game Designer. For production keep one form and
+all its clips with one fresh artist. Update its animation and gameplay
+sections, including the [required clips](../../../docs/production/monster-library/README.md#animation-coverage).
+
 ## Draw the first pose
 
 - Start with one still pose in strict side view. Face right by default. Choose a silhouette that shows how the enemy carries its weight and which way it moves. Set its apparent size beside the roughly 48 px player at game scale.

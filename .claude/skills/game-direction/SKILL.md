@@ -74,6 +74,12 @@ For towns, hunting grounds and any other new location, involve the Audio
 Director during concept design. Record sound direction in the
 [shared area brief](../../../docs/production/README.md#design-a-new-area).
 
+Use the [monster rules](../../../docs/design/monsters.md) for creature
+decisions. A form has one fixed level across all appearances. Review the
+[Monster Library](../../../docs/production/monster-library/) before
+proposing new forms and keep each roster review separate from environment
+approval.
+
 ## File design cards
 
 For hunting grounds, pass approved rules to the Technical Director through

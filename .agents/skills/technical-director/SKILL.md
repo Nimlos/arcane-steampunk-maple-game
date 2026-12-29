@@ -24,6 +24,15 @@ Check the Audio Director’s proposed triggers and transitions against the
 game events and map exits. Flag gaps in the brief for $audio-director.
 Do not create a GitHub assignment for a design conversation.
 
+## Integrate monsters
+
+Review the [Monster Library](../../../docs/production/monster-library/)
+form with the leads. Verify stable identity, fixed level, art, bounds,
+clip timing, sound events and tests for each affected ground. Check that
+renaming a form preserves its artwork, sounds and contract credit. Flag
+missing references before integration. Record sources, build and test
+evidence for the Creative Director.
+
 ## Plan a hunting ground
 
 For `$technical-director plan <ground>`, read the studio brief, approved decisions,

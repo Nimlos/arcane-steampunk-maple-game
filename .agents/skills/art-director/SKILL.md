@@ -155,9 +155,12 @@ Start production from one owner-approved gameplay view for the whole
 ground. Derive connected views from that reference and the map.
 Request another concept only for a distinct landmark, change of atmosphere
 or unresolved visual challenge. Review the assembled ground as a whole.
-When creatures are selected, check existing sheets first. Give each new
-monster its own sheet and keep its clips together. Review the habitat and
-selected creatures together before briefing the factory.
+Consult the [Monster Library](../../../docs/production/monster-library/)
+before proposing new work. With $enemy-design give each new form its own
+original concept for owner approval. Assign one fresh artist to its entire
+animation sheet. Review the clips beside the Traveller with the owner and
+record the accepted revision. Review the habitat and selected creatures
+together before briefing the factory.
 Follow [Planning a hunting ground](../../../docs/art/targets/README.md#planning-a-hunting-ground).
 
 ## Before a new style or scene study
