@@ -1,7 +1,8 @@
 {
   "start": 158,
-  "hint": "Take the low root first to reach the mirror. Coming back, walk under the lookout and double back to climb.",
-  "question": "Does the light in the mirror still lead your eye through the shifting fog?",
+  "hint": "Use the roots on either side to reach the mirror. Cross the new landings towards the sea cliff.",
+  "question": "Can you reach the mirror from either direction without walking past it?",
   "focus": 3,
-  "cue": "Watch the mist shift behind the mirror for twenty seconds. Look under the crook for falling dew."
+  "cue": "Watch the mist shift behind the mirror for twenty seconds. Look under the crook for falling dew.",
+  "revision": "03"
 }

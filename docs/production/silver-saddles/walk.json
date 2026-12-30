@@ -1,7 +1,8 @@
 {
   "start": 348,
-  "hint": "Watch the grass change direction, climb the drying frames and turn where the silver gives out.",
-  "question": "Does the wheel turn smoothly behind the fixed hub?",
+  "hint": "Climb from the ropewalk towards the ridge, then cross the timber frames. Turn at the hollow.",
+  "question": "Does the climb from the ropewalk to the high ridge feel continuous?",
   "focus": 1,
-  "cue": "Watch the wheel behind the rope and follow the wind from the sail tips into the grass."
+  "cue": "Watch the wheel behind the rope and follow the wind from the sail tips into the grass.",
+  "revision": "03"
 }

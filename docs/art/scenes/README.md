@@ -21,7 +21,7 @@ Use the printed revision link for the Mac review.
 
 Save each layout at `docs/art/scenes/<name>/scene.json`. Set `version` to 1,
 give it a `title`, integer `width` and `height` in pixels (1–4096) and an
-ordered array of 1–128 `layers`, back to front. The optional `target` is an
+ordered array of 1–160 `layers`, back to front. The optional `target` is an
 ID in [the approved registry](../targets/approved.json). The packer checks
 its SHA-256 before embedding the reference. References never enter the frame.
 

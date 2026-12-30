@@ -76,3 +76,17 @@ This [revision](../../art/scenes/shipyard-shelves/README.md) uses 25 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Can you follow the drifting ice without losing the outline of the dock?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/shipyard-shelves/README.md) adds 8 one-way
+platforms to the original 6, for 14 across 5 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Follow the short scaffold, cross the dock and climb to the high shelf above the cove.
+
+Open `shipyard-shelves-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Can you spot the next jump as the gantries give way to slate?

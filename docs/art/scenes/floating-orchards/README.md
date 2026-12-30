@@ -6,10 +6,14 @@ At 640 × 360, follow the lamp awning and waypost (X 0), full-size raft
 (X 640), three root shelves (X 1280) and fruit gathered by the last trunk
 (X 1920). The waypost and lamps stand in for the growers’ stitched branch.
 The [route](../../../production/world-map/hunts.json) snaps the gold bank to
-y272, four pixels below the painting brief. The 128 px shelves rise to y208,
-y160 and y208 with 32 px gaps. The bank stays open beneath all three.
+y272, four pixels below the painting brief. The eleven one-way tops leave the bank open
+for the walk home. From the waypost, climb two decks to the first root at
+y112. The next deck sits 32 px lower between the two high roots. Watch
+the orange fall below the second root and check that the splash stays
+visible. A 192 px deck leads down to the original three 128 px shelves
+at y208, y160 and y208. One more root and a low deck lead into the pool.
 
-The 127 placements use 26 images, including five new orchard studies.
+The 135 placements use 27 images, including five new orchard studies.
 The fixed lagoon starts at y172. Distant trees scroll at 16–42%, small
 gardens at 58–69%, fruiting rafts at 75%, footing at 100% and near ferns
 at 107%. At X 640 the main hull meets the water at y201. Its inverted

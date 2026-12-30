@@ -81,6 +81,13 @@ class SceneTest(TempRepoCase):
         self.assertEqual(frame.getpixel((0, 305))[-1], 0)
         self.assertEqual(frame.getpixel((0, 306)), (150, 150, 150, 255))
 
+    def test_platform_layer_capacity(self):
+        self.layers[:] = [dict(self.layers[0], id=f"step-{i}") for i in range(160)]
+        self.pack()
+        self.layers.append(dict(self.layers[0], id="overflow"))
+        with self.assertRaisesRegex(ValueError, "160 layers"):
+            self.pack()
+
     def test_camera_stop_limits(self):
         for stops in ([], [1], [0, 0], [0, -2], [0, True], [0, 70000], list(range(9))):
             self.definition["cameraStops"] = stops

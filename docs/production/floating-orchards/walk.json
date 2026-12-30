@@ -1,7 +1,8 @@
 {
   "start": 152,
-  "hint": "Watch for the low orange on the second screen. Climb the roots and turn at the seed pool.",
-  "question": "Does the orange feel like it lands in the water and bobs back up?",
+  "hint": "Take the upper decks above the raft and descend towards the root shelves.",
+  "question": "Are the upper landings easy to pick out against the trees and oranges?",
   "focus": 2,
-  "cue": "The first orange hits the water after 2.4 seconds. Follow the ripple as the raft drifts past."
+  "cue": "The first orange hits the water after 2.4 seconds. Follow the ripple as the raft drifts past.",
+  "revision": "03"
 }

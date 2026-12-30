@@ -1,7 +1,8 @@
 {
   "start": 246,
-  "hint": "Climb from the lower limb onto the high crown, then follow the light to the last lookout.",
-  "question": "Can you still read the bare branches through the flurries?",
+  "hint": "Follow the wind along the branches, cross the lookout and climb towards the cone hollow.",
+  "question": "Can you see where to leap from the short ledges onto the long branches?",
   "focus": 1,
-  "cue": "Look past the snow to the five swaying cones. Then try the two branch paths."
+  "cue": "Look past the snow to the five swaying cones. Then try the two branch paths.",
+  "revision": "03"
 }

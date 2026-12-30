@@ -35,7 +35,7 @@ def locations(root):
         yield dict(**fields, kind="Hunting ground", review=item["slug"]+"-concept",
                    study=dict(batch=item.get("batch", 1), levels=item["levels"],
                               stops=item["stops"], to=item["to"],
-                              count=item["count"], pitch=item["pitch"]))
+                              count=item["count"], platforms=len(item["ledges"]), pitch=item["pitch"]))
 
 
 def brief(root, slug):

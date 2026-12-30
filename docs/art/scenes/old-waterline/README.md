@@ -7,6 +7,18 @@ the opening view with the [approved painting](../../targets/old-waterline-v1.png
 The [production brief](../../../production/old-waterline/brief.md#walkable-assembly--01)
 records movement, proposed patrols and review questions.
 
+## Pier route
+
+The 13 landings include the three original loading stages and ten decks
+from [Shipyard Shelves](../../studies/shipyard-shelves-gantry/gantry.png).
+The scene uses 29 drawings in 129 placements.
+
+From under the chain, jump to the lone deck before the gauge. Cross the
+short rise beside the sail and drop back to the bank before the loading
+stages. Beyond the beacon the long pier reaches y112. Follow its two
+upper decks down toward the willow. On the return, try the climb from
+the last low deck or follow the shells along the uninterrupted bank.
+
 ## Layer order
 
 | Group | Sources and placement |

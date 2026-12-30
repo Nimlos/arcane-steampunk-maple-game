@@ -36,8 +36,9 @@ controls and a guided walk. A sketch keeps its **Concept** status until art prod
 
 For [Set 2](world-map/hunts-2.md) choose a card to compare its painting
 with the matching pixel view. The arrows step through all the route's
-screens. **Walk the route** opens the playable assembly. The nine motion
-revisions start at the featured view. **Replay motion** returns to that
+screens. **Walk the route** opens the playable assembly. All ten platform
+revisions start at the featured view. **Ledges** shows the collision
+tops and the total platform count. **Replay motion** returns to that
 view at time zero. **Pause** holds the action. Choose **Guided
 walk** for a round trip or use the controls to climb each shelf yourself.
 **Scene viewer** opens the layers. **Concept & breakdown** keeps the

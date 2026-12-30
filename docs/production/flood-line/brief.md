@@ -75,3 +75,17 @@ This [revision](../../art/scenes/flood-line/README.md) uses 16 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Can you follow the wind through the vines and dust without losing the path?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/flood-line/README.md) adds 16 one-way
+platforms to the original 3, for 19 across 7 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y272. Look for the two high points on opposite sides of the brass inspection deck.
+
+Open `flood-line-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Do the high sandstone ledges leave enough room for a run between climbs?

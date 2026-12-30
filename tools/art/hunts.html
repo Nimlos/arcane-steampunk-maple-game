@@ -91,14 +91,14 @@ $('question').textContent=data.sections.Review.replace(/\s+/g,' ');
 $('scene').alt=data.pitch;
 $('full').href=$('scene').src;$('full').download=data.slug+'-concept-01.png';
 const environmentOnly=data.walk&&!data.walk.candidate;
-if(environmentOnly){
+if(data.walk){
   const summary=document.createElement('p');
   if(data.walk.cue){
     const cue=document.createElement('p');
     cue.textContent=data.walk.cue;
     $('notes').append(cue);
   }
-  summary.textContent='Try the '+data.ledges.length+' raised platforms on the way out. The bank runs the full length of the route for a clear walk home.';
+  summary.textContent='Guided walk visits all '+data.ledges.length+' platforms on the way out and returns along the bank. Choose Ledges to see the landing edges.';
   $('notes').append(summary);
 }
 for(const [name,text] of Object.entries(data.sections)){
@@ -237,7 +237,8 @@ async function loadWalk(){
   await Promise.all(Object.entries(images).map(async ([name,src])=>{
     const img=new Image();img.src=src;await img.decode();artImages.set(name,img);
   }));
-  $('edition').textContent=walk.focus?'Environment motion · 02':'Walkable environment · 01';
+  $('edition').textContent='Platform review · '+walk.revision;
+  $('ledges').textContent='Ledges · '+ledges.length;
   $('meta').textContent=[data.region,data.code,data.stops.length+' screens',width.toLocaleString('en-US')+' px',
     artImages.size-Number(!!walk.candidate)+' environment pieces'].join(' · ');
   $('question').textContent=walk.question;

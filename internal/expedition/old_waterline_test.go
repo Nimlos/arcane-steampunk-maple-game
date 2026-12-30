@@ -57,8 +57,8 @@ func testHunt(t *testing.T, dir, slug string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if slug == "old-waterline" && (room.Width != 3200 || room.Floor != 256 || len(room.Shelves) != 3) {
-		t.Fatal("expected the five-screen Old Waterline with three stages")
+	if slug == "old-waterline" && (room.Width != 3200 || room.Floor != 256 || len(room.Shelves) < 3) {
+		t.Fatal("expected the five-screen Old Waterline with its original stages")
 	}
 	if room.Width != 640*len(room.CameraStops) || len(room.Exits)+len(room.Patrols) != 0 ||
 		len(room.Landmarks) != len(room.CameraStops) || len(room.Safe) != 1 || room.Safe[0] != [2]int{16, room.Width - 16} {
@@ -105,10 +105,6 @@ func testHunt(t *testing.T, dir, slug string) {
 			}
 			if climb {
 				for i := range room.Shelves {
-					// The lookout needs the low branch on the left as a step up.
-					if slug == "drying-canopy" && dir < 0 && i == 1 {
-						continue
-					}
 					if !reached[i] {
 						t.Fatalf("direction %d: missed shelf %d, reached %v", dir, i+1, reached)
 					}

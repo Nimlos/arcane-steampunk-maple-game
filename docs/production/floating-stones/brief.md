@@ -77,3 +77,17 @@ This [revision](../../art/scenes/floating-stones/README.md) uses 19 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Do the shadows and falling water make the hills feel suspended?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/floating-stones/README.md) adds 11 one-way
+platforms to the original 6, for 17 across 6 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Leap across the grass shelves between the root terraces. Turn after the last waterfall.
+
+Open `floating-stones-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Can you distinguish the solid grass shelves from the drifting hills?

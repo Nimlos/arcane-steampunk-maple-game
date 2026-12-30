@@ -75,3 +75,17 @@ This [revision](../../art/scenes/snow-line/README.md) uses 18 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Can you read the blade’s outline when the glint passes through?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/snow-line/README.md) adds 12 one-way
+platforms to the original 2, for 14 across 5 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Cross the two lookouts by way of the high perch. Try the longer climb beyond the snow tongue.
+
+Open `snow-line-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Does the perch between the lookouts give you enough room to turn?

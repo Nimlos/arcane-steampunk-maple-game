@@ -102,7 +102,7 @@ def pack(root, path):
         number(x, 0, 65536, "camera stop")
     check(stops == sorted(set(stops)), "cameraStops must increase")
     layers = scene.get("layers")
-    check(isinstance(layers, list) and 1 <= len(layers) <= 128, "Expected 1..128 layers")
+    check(isinstance(layers, list) and 1 <= len(layers) <= 160, "Expected 1..160 layers")
     images, ids = {}, set()
     ctx = ArtContext.from_env(root)
     clips, cache = {}, {}

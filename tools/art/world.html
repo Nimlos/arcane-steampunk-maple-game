@@ -636,7 +636,7 @@ function gallery(batch){
     const hint=p.tour?[stops[0],stops[Math.floor(stops.length/2)],stops.at(-1)].join(' → '):p.study.pitch;
     copy.append(node('small',region(p.region).label+' · '+p.code+' · Lv '+p.study.levels),
       node('b',p.title),node('p',hint),
-      node('span',p.study.stops.length+' screens · '+(p.tour?'Walk the route':p.frames?'View pixel scene':p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));
+      node('span',p.study.stops.length+' screens · '+(p.tour?p.study.platforms+' platforms · Walk the route':p.frames?'View pixel scene':p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));
     a.append(copy);plates.append(a);
   }
 }

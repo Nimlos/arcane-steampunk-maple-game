@@ -75,3 +75,17 @@ This [revision](../../art/scenes/floating-orchards/README.md) uses 26 drawings i
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Does the orange feel like it lands in the water and bobs back up?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/floating-orchards/README.md) adds 8 one-way
+platforms to the original 3, for 11 across 4 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y272. Take the upper decks above the raft and descend towards the root shelves.
+
+Open `floating-orchards-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Are the upper landings easy to pick out against the trees and oranges?

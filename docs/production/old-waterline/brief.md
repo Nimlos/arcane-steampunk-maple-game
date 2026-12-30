@@ -109,3 +109,17 @@ are complete. The optional Dewclaws in the review are a visual study only.
 Defer sound production. Revisit the audio ideas above as a local arrangement
 of the [Inland sea soundtrack](../../audio/music-guide.md#regional-soundtracks)
 alongside the Lake exchange.
+
+### Platform review · 02
+
+The current [scene](../../art/scenes/old-waterline/README.md) adds 10 one-way
+platforms to the original 3, for 13 across 5 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Climb the piers, cross the three timber stages and turn beneath the willow.
+
+Open `old-waterline-walk.2` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Can you tell the two shoals apart by their jumps?

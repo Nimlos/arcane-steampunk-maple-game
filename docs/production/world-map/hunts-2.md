@@ -10,7 +10,8 @@ and back. **Scene viewer** shows the individual layers. **Set 2 first
 landmarks** keeps the [first drawing](../../art/plans/set-2.md) for each.
 
 [The old waterline](../old-waterline/brief.md) is the owner-approved
-five-screen reference. The other nine are ready for environment review.
+five-screen reference in revision 01. Its platform revision 02 and
+the other nine platform revisions 03 are ready for review.
 Leave population until routes and the monster library are ready. Defer
 sound until the regional themes and their local variations are planned.
 The [first set](hunts.md) remains at `/#world/hunts-1`.
@@ -32,38 +33,38 @@ exits stay unchanged.
 
 ## Walkable assemblies
 
-The nine routes in motion review 02 cover 48 screens with 39 one-way
-platforms. They use 105 distinct drawings in 1,114 placements, of which
-506 move or change appearance. This pass introduces 8 new or adapted
-sources and draws 97 from earlier work. The existing meadow now lets
-the drifting islands cast their own shadows. The initial assemblies used
-98 drawings in 1,079 placements.
+The platform pass adds 100 one-way landings, bringing the total from
+42 to 142 across 53 screens. Every screen has a raised path. All ten
+grounds retain a continuous lower route. The [route records](hunts.json)
+define the tops on a 16 px grid. The native simulation visits each
+landing in both directions. Choose **Ledges** to highlight the tops,
+or **Replay motion** to return to the painting’s camera stop.
 
-Choose **Replay motion** to return to the painting’s camera stop at time
-zero. For example, watch the orange land at 2.4 seconds or hold the
-camera still for a 16-second island drift. Each row counts a shared
-drawing once for that route. New counts sources from this motion pass.
-The last column numbers the painting’s stop from 1.
+The scenes share 118 distinct drawings in 1,333 placements. Three new
+platforms supply the [timber gantry](../../art/studies/shipyard-shelves-gantry/),
+[grassy rock](../../art/studies/floating-stones-shelf/) and
+[sandstone shelf](../../art/studies/flood-line-shelf/). Each row counts
+a shared source once for that ground. The last column numbers the
+painting’s stop from 1.
 
-| Assembly | Region | Screens | Platforms | Drawings | New | Placements | Animated | Painting |
+| Assembly | Region | Screens | Previous tops | Current tops | Drawings | Placements | Animated | Painting |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [The silver saddles](../../art/scenes/silver-saddles/README.md) | N13 | 4 | 3 | 19 | 2 | 102 | 46 | 1 |
-| [Shelves above the shipyards](../../art/scenes/shipyard-shelves/README.md) | N03 | 5 | 6 | 25 | 2 | 120 | 79 | 1 |
-| [Grass under the floating stones](../../art/scenes/floating-stones/README.md) | N07 | 6 | 6 | 19 | 1 | 128 | 84 | 1 |
-| [The drifting orchard](../../art/scenes/floating-orchards/README.md) | N12 | 4 | 3 | 26 | 0 | 127 | 45 | 2 |
-| [The moving snow line](../../art/scenes/snow-line/README.md) | N04 | 5 | 2 | 18 | 2 | 128 | 56 | 2 |
-| [The green flood line](../../art/scenes/flood-line/README.md) | N06 | 7 | 3 | 16 | 2 | 128 | 52 | 1 |
-| [The cooled flows](../../art/scenes/cooled-flows/README.md) | N14 | 6 | 11 | 19 | 1 | 128 | 42 | 1 |
-| [Storm-bent crowns](../../art/scenes/storm-crowns/README.md) | N05 | 6 | 3 | 16 | 1 | 126 | 71 | 1 |
-| [The drying canopy](../../art/scenes/drying-canopy/README.md) | N11 | 5 | 2 | 20 | 0 | 127 | 31 | 3 |
+| [The silver saddles](../../art/scenes/silver-saddles/README.md) | N13 | 4 | 3 | 11 | 21 | 110 | 46 | 1 |
+| [Shelves above the shipyards](../../art/scenes/shipyard-shelves/README.md) | N03 | 5 | 6 | 14 | 26 | 128 | 79 | 1 |
+| [Grass under the floating stones](../../art/scenes/floating-stones/README.md) | N07 | 6 | 6 | 17 | 20 | 139 | 84 | 1 |
+| [The drifting orchard](../../art/scenes/floating-orchards/README.md) | N12 | 4 | 3 | 11 | 27 | 135 | 45 | 2 |
+| [The moving snow line](../../art/scenes/snow-line/README.md) | N04 | 5 | 2 | 14 | 18 | 140 | 56 | 2 |
+| [The green flood line](../../art/scenes/flood-line/README.md) | N06 | 7 | 3 | 19 | 18 | 144 | 52 | 1 |
+| [The old waterline](../../art/scenes/old-waterline/README.md) | N10 | 5 | 3 | 13 | 29 | 129 | 22 | 1 |
+| [The cooled flows](../../art/scenes/cooled-flows/README.md) | N14 | 6 | 11 | 17 | 19 | 134 | 42 | 1 |
+| [Storm-bent crowns](../../art/scenes/storm-crowns/README.md) | N05 | 6 | 3 | 13 | 16 | 136 | 71 | 1 |
+| [The drying canopy](../../art/scenes/drying-canopy/README.md) | N11 | 5 | 2 | 13 | 20 | 138 | 31 | 3 |
 
-The [route records](hunts.json) give the current 16 px collision grid.
-Every ground has a continuous, level recovery path. The silver saddles
-suggest the rise with grass instead of a slope. At the drying canopy,
-climb from the left to reach the mirror at y160. On the way home, walk
-under it and double back via the low root. At the cooled flows, try all
-eleven landings and return below. In the canyons, look for the single
-mesa on the way out and the pair on the return.
+Try the two approaches to the mirror on The drying canopy. The low
+root on the sea side makes the return climb possible. On The old
+waterline compare the broken piers by the sail with the higher deck
+above the beacon. On The cooled flows, try all 17 shelves on the way
+out and follow the salt line home.
 
 ## Reproduce the review
 
@@ -75,7 +76,7 @@ The game route and its exits stay unchanged.
 main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
 export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
 out="$(mktemp -d)"
-"$main/.venv/bin/python" tools/art/hunts.py --walk "$out" silver-saddles shipyard-shelves floating-stones floating-orchards snow-line flood-line cooled-flows storm-crowns drying-canopy
+"$main/.venv/bin/python" tools/art/hunts.py --walk "$out" silver-saddles shipyard-shelves floating-stones floating-orchards snow-line flood-line old-waterline cooled-flows storm-crowns drying-canopy
 "$main/.venv/bin/python" tools/art/export_hunts.py --out "$out/native"
 ```
 

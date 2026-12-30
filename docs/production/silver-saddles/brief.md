@@ -74,3 +74,17 @@ This [revision](../../art/scenes/silver-saddles/README.md) uses 19 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Does the wheel turn smoothly behind the fixed hub?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/silver-saddles/README.md) adds 8 one-way
+platforms to the original 3, for 11 across 4 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Climb from the ropewalk towards the ridge, then cross the timber frames. Turn at the hollow.
+
+Open `silver-saddles-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Does the climb from the ropewalk to the high ridge feel continuous?

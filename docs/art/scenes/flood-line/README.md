@@ -2,7 +2,7 @@
 
 [Scene](scene.json) · [Opening painting](../../targets/flood-line-v1.png) · [Route](../../../production/world-map/hunts.json)
 
-The 640 × 360 camera follows a 4,480 px sandstone bank. This study uses 128 placements from 16 drawings. Sand starts at y262 with feet on row 10, leaving the full 48 px Traveller clear at (178, 272).
+The 640 × 360 camera follows a 4,480 px sandstone bank. This study uses 144 placements from 18 drawings. Sand starts at y262 with feet on row 10, leaving the full 48 px Traveller clear at (178, 272).
 
 | Camera x | Direction cues |
 | --- | --- |
@@ -13,6 +13,8 @@ The 640 × 360 camera follows a 4,480 px sandstone bank. This study uses 128 pla
 | 2560 | A long unbroken cliff separates the deck from the second opening. |
 | 3200 | Two flat summits mark the break nearer the wash. |
 | 3840 | Tall flower heads gather at the turnaround. |
+
+The 19 one-way tops leave the sand open for the full run. Jump onto the short brass deck at x288, then climb the red shelves to a 192 px lookout at y112 before the single mesa. Drop to the bank for the dust bend. Beyond the inspection deck a second brass platform leads up to a narrower lookout at the twin mesas. Two low shelves end 208 px short of the wash turnaround.
 
 The morning sky scrolls at 5%, wisps at 12% and sandstone ridges at 15%, 35% and 60%. Near rock, ivy, cistern and horn travel together at 85%. The bank, flowers and decks follow the camera at 100%. Foreground ferns pass at 107%.
 

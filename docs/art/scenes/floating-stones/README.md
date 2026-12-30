@@ -3,14 +3,19 @@
 [First view](../../targets/floating-stones-v1.png) · [Layout](scene.json) · [Route](../../../production/floating-stones/brief.md)
 
 Six 640 × 360 views run from camera X 0 to 3200 in 640 px steps.
-The freight lift marks home. Follow the forked roots to the first climb,
-the paired hills and their overlapping shade to the second, then three
-falls to the dry boulder at the turn. The bluff carries feet at y256,
-two pixels above the painting guide. Both climbs use 144 px grass ledges
-with 32 px gaps and tops at y192, y144 and y192.
+The freight lift marks home. The bluff carries feet at y256, two pixels
+above the painting guide. The 17 fixed grass ledges include the two
+original terraces with 144 px tops at y192, y144 and y192.
 
-The 128 placements include a distant sky, clouds and peaks scrolling at
-4%, 10% and 12%. The pasture carries broad shade at 40%. Each hill keeps its
+Climb from x320 to the 192 px lookout at y112. Drop to the track under
+the forked roots before the first terrace. From its far end, climb again
+to the 160 px lookout at y112 over the meeting shadows. Check the return
+jumps across both climbs and follow the final pair of ledges back from
+the falls. The spray and dry boulder mark the open turnaround.
+
+The 139 placements use 20 drawings and include a distant sky, clouds
+and peaks scrolling at 4%, 10% and 12%. The pasture carries broad shade
+at 40%. Each hill keeps its
 rock, turf, roots and water together at 42–73%.
 
 Seven hills drift on staggered 16-second loops, moving ±12–20 px

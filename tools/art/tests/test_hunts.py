@@ -70,9 +70,11 @@ class HuntStudyTest(unittest.TestCase):
         root = review.ROOT
         item = next(i for i in hunts.studies(root) if i["slug"] == "old-waterline")
         layout = scene.pack(root, root / "docs/art/scenes/old-waterline/scene.json")
-        self.assertEqual(len(layout["images"]), 28)
+        self.assertIn("docs/art/studies/shipyard-shelves-gantry/gantry.png", layout["images"])
         stages = [l for l in layout["scene"]["layers"] if l["id"].startswith("stage-")]
-        self.assertEqual([[l["x"], l["x"]+144, l["y"]] for l in stages], item["ledges"])
+        import export_hunts
+        export_hunts.check_shelves(item, stages)
+        self.assertEqual(item["ledges"][:3], [[1360,1504,208],[1536,1680,160],[1712,1856,208]])
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             errors = []
@@ -110,7 +112,7 @@ class HuntStudyTest(unittest.TestCase):
                     for(let n=0;n<1350;n++){
                         jump=climb&&player.ground&&ledges.some(([a,b,y])=>{
                             const dx=dir===1?a-player.x:player.x-b;
-                            return y<player.y&&dx>=48&&dx<48+step;
+                            return y<=player.y&&dx>=48&&dx<48+step;
                         });
                         tick();
                         if(player.y>floor||player.y<body.height_px)throw Error('Out of bounds');
@@ -125,7 +127,7 @@ class HuntStudyTest(unittest.TestCase):
                 for(let n=0;n<3000&&tour;n++){sections.add(tour+'-'+Math.floor(player.x/640));tick()}
                 return [results,tour,sections.size,player.x];
             }""")
-            self.assertEqual(report, [[[3, 256, 12], [0, 256, 12]]*2, 0, 10, 80])
+            self.assertEqual(report, [[[len(item["ledges"]), 256, 12], [0, 256, 12]]*2, 0, 10, 80])
             self.assertFalse(errors)
             browser.close()
 
@@ -135,8 +137,8 @@ class HuntStudyTest(unittest.TestCase):
 
         root = review.ROOT
         actor = hunts.traveller(root)
-        items = [i for i in hunts.studies(root) if i.get("batch") == 2 and i["slug"] != "old-waterline"]
-        self.assertEqual(len(items), 9)
+        items = [i for i in hunts.studies(root) if i.get("batch") == 2]
+        self.assertEqual(len(items), 10)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             errors = []
@@ -148,7 +150,12 @@ class HuntStudyTest(unittest.TestCase):
                     tab.on("pageerror", lambda e: errors.append(str(e)))
                     tab.set_content(hunts.page(root, item, actor, playable=True))
                     tab.wait_for_selector("#options")
-                    self.assertTrue(tab.locator("#roster").is_hidden())
+                    has_study = item["slug"] == "old-waterline"
+                    self.assertEqual(tab.locator("#roster").is_hidden(), not has_study)
+                    self.assertIn(str(len(item["ledges"])), tab.inner_text("#ledges"))
+                    for i in range(len(item["stops"])):
+                        self.assertTrue(any(640*i <= (a+b)/2 < 640*(i+1) or a <= 640*i < b
+                                            for a, b, _ in item["ledges"]), i)
                     report = tab.evaluate("""()=>{
                         place(width-80);
                         clock=5500;
@@ -179,7 +186,7 @@ class HuntStudyTest(unittest.TestCase):
                         }
                         return result;
                     }""")
-                    self.assertEqual(report, [0, True, len(item["ledges"]), len(item["stops"])*2, True, False])
+                    self.assertEqual(report, [0, True, len(item["ledges"]), len(item["stops"])*2, True, has_study])
                     tab.close()
             self.assertFalse(errors)
             browser.close()

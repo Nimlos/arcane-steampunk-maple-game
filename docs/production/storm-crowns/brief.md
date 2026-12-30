@@ -75,3 +75,17 @@ This [revision](../../art/scenes/storm-crowns/README.md) uses 16 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Can you still read the bare branches through the flurries?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/storm-crowns/README.md) adds 10 one-way
+platforms to the original 3, for 13 across 6 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Follow the wind along the branches, cross the lookout and climb towards the cone hollow.
+
+Open `storm-crowns-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Can you see where to leap from the short ledges onto the long branches?

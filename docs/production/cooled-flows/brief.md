@@ -76,3 +76,17 @@ This [revision](../../art/scenes/cooled-flows/README.md) uses 19 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Does the moving surf leave the pale walking edge easy to follow?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/cooled-flows/README.md) adds 6 one-way
+platforms to the original 11, for 17 across 6 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y240. Climb above the breaker, cross the warm shelves and take the higher landings beyond the vents.
+
+Open `cooled-flows-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Can you keep the upper route going through both runs of basalt?

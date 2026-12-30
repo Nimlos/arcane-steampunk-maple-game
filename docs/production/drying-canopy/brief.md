@@ -76,3 +76,17 @@ This [revision](../../art/scenes/drying-canopy/README.md) uses 20 drawings in
 and route remain as in 01. Encounters and sound stay deferred.
 
 **Review question**  Does the light in the mirror still lead your eye through the shifting fog?
+
+### Platform review · 03
+
+The current [scene](../../art/scenes/drying-canopy/README.md) adds 11 one-way
+platforms to the original 2, for 13 across 5 screens. All are reachable
+from both directions. The [route](../world-map/hunts.json) keeps a clear
+path along the bank at y256. Use the roots on either side to reach the mirror. Cross the new landings towards the sea cliff.
+
+Open `drying-canopy-walk.3` on the private desk. **Guided walk**
+visits the raised paths on the way out and returns below. **Ledges**
+shows the collision tops. The original scenery and animation remain in
+place. The current [walk settings](walk.json) supersede earlier layout notes.
+
+**Review question**  Can you reach the mirror from either direction without walking past it?
