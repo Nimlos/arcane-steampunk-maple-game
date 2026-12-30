@@ -212,6 +212,9 @@ function compare(p){
   if(p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
   $('status').textContent=p.frames?(p.final?'Final':'Current build'):'Pending';
   const camera=$('camera');camera.replaceChildren();
+  if(p.tour){
+    const walk=openArt(p.tour,'Walk the route');walk.className='button';camera.append(walk);
+  }
   const back=node('button','←'),forward=node('button','→'),number=node('small');
   back.setAttribute('aria-label','Previous view');forward.setAttribute('aria-label','Next view');
   let i=0;

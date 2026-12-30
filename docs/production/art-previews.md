@@ -45,6 +45,10 @@ location has a known position. Otherwise it appears under its region.
   when the pixel scene exists. Its approved target takes precedence over
   the study. Keep the same location ID. Set `"final": true` only after
   owner signoff on the pixel scene.
+- For a connected route, publish its standalone HTML preview first and
+  put its slug in `walkthrough`. The next atlas export links **Walk the
+  route** to that revision alongside the existing scene viewer. See the
+  [H3 example](fern-pools/brief.md).
 
 ## Publish from the artist session
 

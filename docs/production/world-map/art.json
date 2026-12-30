@@ -1,5 +1,5 @@
 [
-  {"id":"fern-pools", "region":"N08", "title":"Pools in the ferns", "kind":"Hunting ground", "code":"H3", "point":[592,481], "review":"n08-h3-fern-pools", "scene":"fern-pools"},
+  {"id":"fern-pools", "region":"N08", "title":"Pools in the ferns", "kind":"Hunting ground", "code":"H3", "point":[592,481], "review":"n08-h3-fern-pools", "scene":"fern-pools", "walkthrough":"n08-h3-fern-pools-route"},
   {"id":"reedbank", "region":"N02", "title":"Reedbank Trail", "kind":"Hunting ground", "scene":"expedition-reedbank"},
   {"id":"orchard", "region":"N02", "title":"Bellfruit Orchard", "kind":"Hunting ground", "scene":"expedition-orchard"},
   {"id":"sluice", "region":"N02", "title":"Hollow Sluice", "kind":"Hunting ground", "scene":"expedition-sluice"},

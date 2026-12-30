@@ -151,6 +151,12 @@ second pass if a plan or child cards already exist. Reconcile those first.
 
 ## Planning a hunting ground
 
+Explore one to three oversized signature props when designing a hunting
+ground. Give each a distinct silhouette and a reason to remember its
+location. Check at 640 × 360 with the Traveller, including the quietest
+animation pose. Smaller repeats should support the landmarks and keep
+landings readable. See the [fern pools](../../../docs/production/fern-pools/brief.md).
+
 Start production from one owner-approved gameplay view for the whole
 ground. Derive connected views from that reference and the map.
 Request another concept only for a distinct landmark, change of atmosphere

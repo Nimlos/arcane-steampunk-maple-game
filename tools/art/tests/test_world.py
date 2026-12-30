@@ -30,6 +30,13 @@ class WorldTest(TempRepoCase):
         with self.assertRaisesRegex(ValueError, "Invalid review"):
             world.add_review(place, [bad], self.tmp, None)
 
+    def test_walkthrough_is_optional_and_local(self):
+        place = {"walkthrough": "trail"}
+        world.add_walkthrough(place, [], self.tmp)
+        self.assertNotIn("tour", place)
+        with self.assertRaisesRegex(ValueError, "Invalid walkthrough"):
+            world.add_walkthrough(place, [dict(slug="trail", file="../index.html")], self.tmp)
+
     @unittest.skipUnless(_chromium(), "needs Chromium")
     def test_world_export_and_desk(self):
         from playwright.sync_api import sync_playwright
@@ -55,7 +62,7 @@ class WorldTest(TempRepoCase):
             edges=[dict(regions=["N01"], points=[[0, 0], [500, 0], [500, 500], [0, 0]])]))
         write("docs/production/world-map/art.json", [
             dict(id="grove", title="Grove", region="N01", kind="Hunt", review="grove"),
-            dict(id="hut", title="Hut", region="N01", kind="Town", scene="test")])
+            dict(id="hut", title="Hut", region="N01", kind="Town", scene="test", walkthrough="hut-tour")])
         write("docs/art/scenes/test/scene.json", dict(
             version=1, title="Hut", width=4, height=4, cameraStops=[0, 2],
             layers=[dict(id="box", image=path, x=0, y=0)]))
@@ -69,6 +76,7 @@ class WorldTest(TempRepoCase):
         publish("grove", b'<img id="scene" src="data:image/png;base64,' +
                 base64.b64encode(concept) + b'">', {})
         publish("world-art", b"<html>Old map</html>", {})
+        tour = publish("hut-tour", b"<html>Walk</html>", {})
         html, _, files = world.build(self.tmp, site)
         latest = publish("world-art", html, files)
         desk = "https://studio.test/"
@@ -89,6 +97,7 @@ class WorldTest(TempRepoCase):
             tab.fill("#search", "hut")
             self.assertEqual(tab.locator(".card").count(), 1)
             tab.click('.card[href="#hut"]')
+            self.assertEqual(tab.get_attribute("#camera a.button", "href"), tour["file"])
             before = tab.get_attribute("#frame img", "src")
             tab.click('[aria-label="Next view"]')
             self.assertNotEqual(before, tab.get_attribute("#frame img", "src"))

@@ -34,7 +34,7 @@ def atlas(root):
     places = json.loads((root / "docs/production/world-map/art.json").read_text())
     ids = {r["id"] for r in regions}
     seen = set()
-    fields = {"id", "region", "title", "kind", "code", "point", "scene", "review", "final"}
+    fields = {"id", "region", "title", "kind", "code", "point", "scene", "review", "final", "walkthrough"}
     for p in places:
         if set(p) - fields or not {"id", "region", "title", "kind"} <= set(p):
             raise ValueError(f"Invalid location fields: {p}")
@@ -78,6 +78,15 @@ def add_review(place, reviews, site, store):
             preview = scene.local(site, site / "files" / row["file"])
             parser.feed(preview.read_text())
             place["concept"] = store(parser.png) if parser.png else row["cover"]
+
+
+def add_walkthrough(place, reviews, site):
+    """Keep the original scene and pin its companion route to this atlas revision."""
+    row = next((r for r in reversed(reviews) if r["slug"] == place["walkthrough"]), None)
+    if row:
+        if not re.fullmatch(r"[a-f0-9]{64}\.html", row["file"]):
+            raise ValueError("Invalid walkthrough file")
+        place["tour"] = scene.local(site, site / "files" / row["file"]).name
 
 
 def add_scene(root, browser, place, store):
@@ -129,6 +138,8 @@ def build(root, site):
         for place in places:
             if "review" in place:
                 add_review(place, reviews, site.resolve(), store)
+            if "walkthrough" in place:
+                add_walkthrough(place, reviews, site.resolve())
             if "scene" in place:
                 add_scene(root, browser, place, store)
         browser.close()
