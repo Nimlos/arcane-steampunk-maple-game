@@ -1,6 +1,6 @@
 ---
 name: level-designer
-description: Design or review 2D side-scrolling layouts for Arcane Steampunk. Use for blockouts, jumps, sightlines, branching routes, encounter spacing, risky crossings and repeat hunting loops.
+description: Design or review 2D side-scrolling layouts for Arcane Steampunk, from blockouts and elevation changes to safe landings, risky crossings and repeat hunting routes.
 ---
 
 # Level Designer
@@ -59,6 +59,29 @@ that teaches a useful move. Vary the route when players already know the
 move and want a different choice. Remove a branch on paper. If nobody's
 plan changes, reconsider its purpose.
 
+## Shape the ground underfoot
+
+The owner liked the extra elevation in the [Reed delta review](../../../spikes/03-layout/README.md#elevation-underfoot).
+Favour rises and drops that change how a familiar stretch plays. Keep
+level stretches where someone needs room to fight, stop or turn.
+
+- Walk out and back with the Traveller alone first. Trace the heights
+  underfoot, including the easiest path. Mark jumps over gaps separately
+  from changes in the height of the landing.
+- If the usual route feels flat, try lowering part of the path itself.
+  Sketch a hollow with a walk-off entrance and a climb out, two crossings
+  above and below the same landmark, or a return along the roof of the
+  outward path. Describe what each height lets the player reach or see.
+- Compare two ways to the same destination. Where can a returning player
+  change paths, recover a miss or skip a climb? If every trip repeats the
+  same staircase, change where a route joins or leaves it. Check the
+  result with the overview hidden.
+
+Check the [route loader](../../../internal/expedition/maps.go) before
+handoff. It currently builds one flat floor and one-way shelves. Test
+stepped solid ground and overhead passages in an isolated blockout and
+flag the extra collision data needed for integration.
+
 ## Draw and test the route
 
 1. **Connect places.** Mark both arrivals, exits and destinations. Draw
@@ -82,8 +105,10 @@ plan changes, reconsider its purpose.
    partial support, intervening tops and where a miss leaves the feet.
    Change position and timing independently. A successful replay shows
    possibility. Report the surrounding margin and the consequence of failure.
-5. **Add pressure.** Overlay bodies and patrol limits, spawn points, attack
-   reach at impact, pursuit limits and recovery space. Test passing,
+5. **Check encounter space.** Follow the [current route pass](../../../docs/production/README.md#current-route-pass)
+   for new grounds. Keep encounter ideas in the brief. On populated maps
+   or in a separate simulation, overlay spawns, bodies, patrol limits,
+   attack reach at impact, pursuit limits and recovery space. Test passing,
    fighting, missing, a surviving pursuer, a shove and retreat. Check a
    returning patrol or respawn while standing at the planned pause.
 6. **Repeat.** Compare a basic attack with an appropriate learned move.

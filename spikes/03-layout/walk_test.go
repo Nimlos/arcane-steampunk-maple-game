@@ -188,6 +188,62 @@ func play(t *testing.T, r *room, route run, save func(*sim.World)) *sim.World {
 	return w
 }
 
+func (r *room) atMarker(p sim.Player) bool {
+	m := r.Marker
+	return p.Grounded && p.Y == m.Y*sim.Unit && p.X >= (m.X-m.Half)*sim.Unit && p.X < (m.X+m.Half)*sim.Unit
+}
+
+func (r *room) atExit(p sim.Player, x int) bool {
+	return p.Grounded && slices.Contains(r.Exits, [2]int{x, p.Feet().Y}) &&
+		p.X >= (x-16)*sim.Unit && p.X <= (x+16)*sim.Unit
+}
+
+// Walk the same distances alone. Only a change of supporting surface
+// height counts. A jump across the break can still change the destination.
+func TestElevation(t *testing.T) {
+	rooms := load(t)
+	for _, trial := range []struct {
+		id          string
+		start, exit int
+		legs        [][]int
+		heights     []int
+		visit       bool
+	}{
+		{"reedbank", 1, 2512, [][]int{{1, 966}}, []int{0}, false},
+		{"reedbank", 1, 2512, [][]int{{1, 966, 244, 299, 363}}, []int{0, 48, 96, 144, 96, 48, 0}, true},
+		{"early", 1, 2512, [][]int{{1, 966}}, []int{0}, false},
+		{"early", 1, 2512, [][]int{{1, 966, 244, 299, 363}}, []int{0, 48, 96, 144, 96, 48, 0}, true},
+		{"splitwater", 0, 48, [][]int{{-1, 301, 234}}, []int{0, -48, 0}, false},
+		{"splitwater", 0, 48, [][]int{{-1, 301, 27}}, []int{0, 48, 0}, false},
+		{"splitwater", 0, 1616, [][]int{{1, 326, 268}}, []int{0, -48, 0}, true},
+		{"splitwater", 0, 1616, [][]int{{1, 326, 27}}, []int{0, 48, 0}, false},
+		{"stillbend", 0, 64, [][]int{{1, 514}, {-1, 533}}, []int{0}, false},
+		{"stillbend", 0, 64, [][]int{{1, 514}, {-1, 533, 1, 45, 101}}, []int{0, 48, 96, 144, 0}, false},
+		{"stillbend", 0, 64, [][]int{{1, 514}, {-1, 533, 1, 45, 101, 281}}, []int{0, 48, 96, 144, 0}, true},
+	} {
+		r := *rooms[trial.id]
+		r.Patrols = nil
+		r.compile(t)
+		var heights, changes []int
+		visited := false
+		tick := 0
+		route := run{Start: trial.start, Legs: trial.legs}
+		w := play(t, &r, route, func(w *sim.World) {
+			visited = visited || r.atMarker(w.Player)
+			h := r.Starts[trial.start][1] - w.Player.Feet().Y
+			if w.Player.Grounded && (len(heights) == 0 || heights[len(heights)-1] != h) {
+				heights = append(heights, h)
+				changes = append(changes, tick)
+			}
+			tick++
+		})
+		t.Logf("%s %v, elevation %v at ticks %v, marker %t", r.ID, route.Legs, heights, changes, visited)
+		if !slices.Equal(heights, trial.heights) || visited != trial.visit || !r.atExit(w.Player, trial.exit) {
+			t.Errorf("%s %v, expected heights %v, marker %t and exit at x%d, ended at %v", r.ID, route.Legs, trial.heights, trial.visit, trial.exit, w.Player.Feet())
+		}
+	}
+}
+
 func TestWalks(t *testing.T) {
 	traces := map[string][][][]int{}
 	for id, r := range load(t) {
@@ -195,10 +251,7 @@ func TestWalks(t *testing.T) {
 			var frames [][]int
 			visited := false
 			w := play(t, r, demo, func(w *sim.World) {
-				p, m := w.Player, r.Marker
-				if p.Grounded && p.Y == m.Y*sim.Unit && p.X >= (m.X-m.Half)*sim.Unit && p.X < (m.X+m.Half)*sim.Unit {
-					visited = true
-				}
+				visited = visited || r.atMarker(w.Player)
 				if *traceFile != "" {
 					found := 0
 					if visited {
@@ -216,8 +269,7 @@ func TestWalks(t *testing.T) {
 				t.Errorf("unexpected discovery state on %s", demo.Name)
 			}
 			if demo.ExitX != 0 {
-				if !slices.Contains(r.Exits, [2]int{demo.ExitX, p.Y}) ||
-					w.Player.X < (demo.ExitX-16)*sim.Unit || w.Player.X > (demo.ExitX+16)*sim.Unit {
+				if !r.atExit(w.Player, demo.ExitX) {
 					t.Errorf("missed exit x%d on %s", demo.ExitX, demo.Name)
 				}
 			} else if id == "splitwater" && (p.X != 665 || p.Y != 288) {

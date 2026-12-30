@@ -60,6 +60,42 @@ at the selected arrival. The two Reedbank tabs preserve the replay tick.
    The [spring brief](../../docs/production/stillbend/brief.md) also tests
    whether the lower path rewards staying in one place.
 
+## Elevation underfoot
+
+**Owner feedback · 30 December 2026 · Reed delta walk, revision 02.**
+The added elevation felt better and made the levels feel less static.
+The choice of ground and the individual layouts remain open.
+
+To see what the terrain contributes, [walk the routes in Go](walk_test.go)
+with the Traveller alone. Keep direction held for the same time on each
+alternative and remove jumps used only to dodge. Record each new height
+when the feet touch down. Zero is the starting surface, positive is up,
+and measurements are in world pixels.
+
+| Trip | Heights underfoot | What changes |
+| --- | --- | --- |
+| Reedbank, pier to willow | Level throughout or 0 → 48 → 96 → 144 → 96 → 48 → 0 | The high road reaches the vein. Both A and B have this shape. B reaches the floor 25 ticks sooner on this walk. |
+| Splitwater, island to either bank | 0 → 48 → 0 or 0 → −48 → 0 | Jump early to cross above or late to climb out. The low road east reveals the high-water mark. |
+| Stillbend, out and back | Level throughout or 0 → 48 → 96 → 144 → 0 | Climb at the far wall and see the approach from above. The break lets you drop back into the middle or jump across to the spring. |
+
+Splitwater's two east routes each take one jump and 326 ticks (5.43 s)
+in this test. Stillbend reaches the same height as Reedbank, but saves
+the climb for the return. For the next layout, sketch where the player
+will change their mind about going high or low. A taller peak alone
+cannot tell us how that decision will feel.
+
+Run `go test -count=1 -v -run '^TestElevation$' ./spikes/03-layout` for
+the eleven walks. The browser examples include patrols and use different
+inputs. These are scripted timings. Player timing remains open.
+
+**A useful control.** The [ten Set 2 grounds](../../docs/production/world-map/hunts-2.md#walkable-assemblies)
+at `801b15f` have 142 one-way landings across 53 screens. Walking with
+no jumps stayed at one height in both directions on all ten. The
+[guided climb](../../internal/expedition/old_waterline_test.go) reached
+every landing each way. That combination suits a fast return. When the
+ordinary walk itself should rise and fall, compare it with Splitwater,
+where you can step down from the island and climb out at the far bank.
+
 ## Reproduce the checks
 
 From the worktree root with the project's Go, Python and Chromium setup,
