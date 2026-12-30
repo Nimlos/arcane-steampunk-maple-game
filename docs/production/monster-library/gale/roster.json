@@ -1,0 +1,173 @@
+{
+  "fumarole": {
+    "site": "N14",
+    "stage": "columns",
+    "kind": "Plant",
+    "action": "Chimney Sigh",
+    "tell": "A yellow chimney flower folds its petals into a low curved pipe.",
+    "response": "Jump",
+    "reach": 72,
+    "travel": 0,
+    "delay": 120,
+    "approach": 43,
+    "effect": "jet",
+    "muzzle": [
+      37,
+      18
+    ]
+  },
+  "conefoot": {
+    "site": "N05",
+    "stage": "pine",
+    "kind": "Animal",
+    "action": "Cone Kick",
+    "tell": "A round eared russet pika grips a pine cone between oversized hind feet.",
+    "response": "Jump",
+    "reach": 67,
+    "travel": 0,
+    "delay": 140,
+    "approach": 41,
+    "effect": "shot",
+    "muzzle": [
+      25,
+      15
+    ]
+  },
+  "rime-belltusk": {
+    "site": "N05",
+    "stage": "rib",
+    "kind": "Animal",
+    "action": "Rime Shake",
+    "tell": "Icicles on both tusks swing inwards as the neck twists.",
+    "response": "Step back",
+    "reach": 57,
+    "travel": 0,
+    "delay": 0,
+    "approach": 54,
+    "effect": "burst",
+    "compare": "belltusk"
+  },
+  "gustmill": {
+    "site": "N05",
+    "stage": "beacon",
+    "kind": "Machine",
+    "action": "Blade Gust",
+    "tell": "A three bladed red wind rotor tilts down and shutters close over its hub.",
+    "response": "Climb high",
+    "reach": 76,
+    "travel": 0,
+    "delay": 125,
+    "approach": 52,
+    "effect": "wave",
+    "origin": 34,
+    "height": 30
+  },
+  "sleet-tetherkite": {
+    "site": "N05",
+    "stage": "gull",
+    "kind": "Machine",
+    "action": "Anchor Dart",
+    "tell": "The blue kite draws a brass spike up to a horizontal guide beneath its keel.",
+    "response": "Take cover",
+    "reach": 73,
+    "travel": 0,
+    "delay": 140,
+    "approach": 47,
+    "effect": "shot",
+    "compare": "tetherkite",
+    "muzzle": [
+      16,
+      15
+    ],
+    "fall": [
+      0,
+      3,
+      10,
+      19,
+      25,
+      25,
+      25,
+      25
+    ]
+  },
+  "spindrift": {
+    "site": "N05",
+    "stage": "gull",
+    "kind": "Animal",
+    "action": "Banking Cut",
+    "tell": "A long forked tail snaps shut and an indigo cliff bird tips one orange wing forward.",
+    "response": "Step back",
+    "reach": 67,
+    "travel": 29,
+    "delay": 0,
+    "approach": 48,
+    "effect": "dive",
+    "fall": [
+      0,
+      3,
+      9,
+      19,
+      28,
+      32,
+      32,
+      32
+    ]
+  },
+  "cone-thawbud": {
+    "site": "N05",
+    "stage": "pine",
+    "kind": "Plant",
+    "action": "Root Spring",
+    "tell": "Shingled brown scales flatten over a compressed scarlet root.",
+    "response": "Slip behind",
+    "reach": 55,
+    "travel": 29,
+    "delay": 0,
+    "approach": 39,
+    "effect": "leap",
+    "compare": "thawbud"
+  },
+  "squall-snowshoe": {
+    "site": "N05",
+    "stage": "pine",
+    "kind": "Animal",
+    "action": "Snow Fan",
+    "tell": "A blue brow drops low and the broad paws sweep snow into a ridge.",
+    "response": "Jump",
+    "reach": 68,
+    "travel": 0,
+    "delay": 110,
+    "approach": 43,
+    "effect": "wave",
+    "compare": "snowshoe",
+    "origin": 24
+  },
+  "bellowsled": {
+    "site": "N05",
+    "stage": "beacon",
+    "kind": "Machine",
+    "action": "Runner Dash",
+    "tell": "An accordion boiler squeezes flat between two swept brass runners.",
+    "response": "Jump",
+    "reach": 72,
+    "travel": 32,
+    "delay": 0,
+    "approach": 51,
+    "effect": "rush"
+  },
+  "lee-vanehoof": {
+    "site": "N05",
+    "stage": "rib",
+    "kind": "Animal",
+    "action": "Horn Hammer",
+    "tell": "The long ivory horns lift upright while a dark pennant tail points downhill.",
+    "response": "Slip behind",
+    "reach": 48,
+    "travel": 0,
+    "delay": 0,
+    "approach": 47,
+    "effect": "slam",
+    "compare": "vanehoof",
+    "origin": 47
+  }
+}

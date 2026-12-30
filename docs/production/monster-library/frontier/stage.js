@@ -11,6 +11,7 @@ function image(base64){
   return img;
 }
 const routes=image(data.scenes), hero=image(data.hero);
+const flash=data.flash?image(data.flash):hero;
 const hasTerrain=data.series!=='frontier';
 const sheets=data.batch.map(f=>image(f.sheet.image));
 const relatives=data.batch.map(f=>f.relative&&image(f.relative.sheet.image));
@@ -251,7 +252,10 @@ function traveller(){
   }
   const x=Math.round(320+facing*(dx-52)), y=floor-Math.round(lift);
   shadow(x,22);
-  if(hasTerrain&&action==='basicattack'&&f.contact[1]<=22&&!f.lift) action='sweep';
+  if(hasTerrain&&action==='basicattack'&&f.contact[1]<=22&&!f.lift){
+    action=data.player.sweep?'sweep':'heavystrike';
+    if(action==='heavystrike') age+=140;
+  }
   const c=data.player[action], i=frame(c,action==='run'||action==='idle'?age%length(c):age);
   ctx.save();
   ctx.translate(x,y);
@@ -268,7 +272,7 @@ function routeContact(x,age){
   ctx.save();
   ctx.translate(x+facing*(f.approach-23),floor-height);
   ctx.scale(-facing,1);
-  ctx.drawImage(hero,frame(spark,age)*64,0,64,64,-55,-22,64,64);
+  ctx.drawImage(flash,frame(spark,age)*64,0,64,64,-55,-22,64,64);
   ctx.restore();
 }
 

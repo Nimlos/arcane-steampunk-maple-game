@@ -1,0 +1,66 @@
+{
+  "id": "cindercrest",
+  "name": "Cindercrest",
+  "distribution": "Regional",
+  "habitats": [
+    "Basalt shore",
+    "Fresh lava shelves"
+  ],
+  "notes": {
+    "Ecology": "Its broad toes grip warm rock. The fan flashes between basalt columns to keep rivals apart.",
+    "Library match": "Kilnback rolls under armour. The fan signals a single short leap by an unarmoured hunter.",
+    "Sound identity": "Sticky toe plucks and an inflating throat pulse break into a blunt bark and dry skitter."
+  },
+  "forms": [
+    {
+      "id": "cindercrest",
+      "name": "Cindercrest",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/cindercrest/cindercrest.lua",
+      "anchor": [
+        52,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        38,
+        21
+      ],
+      "concept": "docs/production/cindercrest/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+        "attack": "docs/production/cindercrest/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Step beyond the spread toes and turn as the fan closes.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Frill Pounce · draft": "A black gecko opens a bright apricot throat fan and spreads its front toes. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

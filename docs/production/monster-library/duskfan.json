@@ -3,11 +3,10 @@
   "name": "Duskfan",
   "distribution": "Widespread",
   "habitats": [
-    "Steep crossings"
+    "Steep crossings",
+    "Surf canopy"
   ],
-  "notes": {
-    "Ecology": "Gliding mammals hunt from overhead cover. A low call accompanies the creak of the membranes."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "duskfan",
@@ -123,6 +122,64 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
         "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "fog-duskfan",
+      "name": "Fog Duskfan",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/fog-duskfan/fog-duskfan.lua",
+      "anchor": [
+        68,
+        76
+      ],
+      "lift": 32,
+      "contact": [
+        40,
+        22
+      ],
+      "concept": "docs/production/fog-duskfan/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/fog-duskfan/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Fog peninsulas",
+        "Surf canopy"
+      ],
+      "notes": {
+        "Ecology": "It strips sticky fruit from the forest crown and throws the stones away from its nest.",
+        "Library match": "Snow Duskfan folds into a dive. The spread wings hold this glider still for a shot.",
+        "Sound identity": "Membrane crackle, leathery tail wind and a low tongue click under a snapping twig throw.",
+        "Read at 1×": "Get behind the post while the burr is in the tail.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Bramble Flick · draft": "A long tail curls around a blue burr while the spotted wings stretch flat. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 125 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N11 in the Fog peninsulas. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

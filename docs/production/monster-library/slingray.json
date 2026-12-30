@@ -1,16 +1,13 @@
 {
   "id": "slingray",
   "name": "Slingray",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Suspended uplands",
-    "Freight decks"
+    "Freight decks",
+    "Canopy gaps"
   ],
-  "notes": {
-    "Ecology": "A freight carrier glides between hanging shelves. It lowers cargo by chain where the rock is too narrow for a landing.",
-    "Library match": "Veilwing has a low hunting glide. A moving sling can descend directly below a hovering carrier and block the deck.",
-    "Sound identity": "A low lift motor strains against a chain. A wooden crate lands with a brass catch."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "slingray",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A freight carrier glides between hanging shelves. It lowers cargo by chain where the rock is too narrow for a landing.",
+        "Library match": "Veilwing has a low hunting glide. A moving sling can descend directly below a hovering carrier and block the deck.",
+        "Sound identity": "A low lift motor strains against a chain. A wooden crate lands with a brass catch.",
         "Read at 1×": "Follow the cargo shadow against the floating rocks. Cross behind the winch as it reels in.",
         "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
         "Cargo Drop · draft": "The winch reels the load tight beneath the fins. Step back before the strike at 700 ms. The last four poses leave an opening.",
@@ -60,6 +60,69 @@
         "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
         "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
         "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Suspended uplands",
+        "Freight decks"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "moss-slingray",
+      "name": "Moss Slingray",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/moss-slingray/moss-slingray.lua",
+      "anchor": [
+        56,
+        62
+      ],
+      "lift": 24,
+      "contact": [
+        44,
+        23
+      ],
+      "concept": "docs/production/moss-slingray/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/moss-slingray/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Fog peninsulas",
+        "Canopy gaps"
+      ],
+      "notes": {
+        "Ecology": "A cleaning rig washes salt off the glass insulators on the ridge cables.",
+        "Library match": "The freight rig lowers cargo. This one sights along the hose and shoots across the gap.",
+        "Sound identity": "Low spinning brass, a meeting of hose couplings and a broad pressurised spray.",
+        "Read at 1×": "Hide behind the post when the hose swings horizontal.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Wash Hose · draft": "A mossy freight carrier draws a green hose level with its keel. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 140 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N11 in the Fog peninsulas. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

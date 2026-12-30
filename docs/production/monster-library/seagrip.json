@@ -1,0 +1,66 @@
+{
+  "id": "seagrip",
+  "name": "Seagrip",
+  "distribution": "Regional",
+  "habitats": [
+    "Reef shallows",
+    "Sea grass pools"
+  ],
+  "notes": {
+    "Ecology": "This grazing star combs the grass in pairs and skips across dry coral to find the next pool.",
+    "Library match": "Clackleshell closes around its foot. Seagrip gathers five arms and hops outward.",
+    "Sound identity": "Five sucker pops bunch into a rubbery low push and a wet clap of splayed arms."
+  },
+  "forms": [
+    {
+      "id": "seagrip",
+      "name": "Seagrip",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/seagrip/seagrip.lua",
+      "anchor": [
+        54,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        37,
+        26
+      ],
+      "concept": "docs/production/seagrip/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+        "attack": "docs/production/seagrip/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Retreat from the gathered arms and close after they spread.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Star Hop · draft": "A mint green sea star pulls five striped arms under a domed orange back. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N15 in the Reef shallows. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

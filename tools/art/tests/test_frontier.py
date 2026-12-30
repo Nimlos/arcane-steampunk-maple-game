@@ -14,7 +14,8 @@ from tests.helpers import REPO
 
 class FrontierTest(unittest.TestCase):
     def test_timing_and_art(self):
-        for batch in ("frontier", "shore", "ridge", "orchard", "thaw", "strand", "foragers"):
+        for batch in ("frontier", "shore", "ridge", "orchard", "thaw", "strand", "foragers",
+                      "basalt", "gale", "mist"):
             with self.subTest(batch=batch):
                 self.check_batch(batch)
 
@@ -23,9 +24,10 @@ class FrontierTest(unittest.TestCase):
         production = REPO / "docs/production"
         roster = json.loads((production / f"monster-library/{batch}/roster.json").read_text())
         forms = {r["id"]: r for r in monsters.monster_records.load(REPO)}
-        shared = batch in ("orchard", "thaw", "strand")
+        outer = batch in ("basalt", "gale", "mist")
+        shared = outer or batch in ("orchard", "thaw", "strand")
         revisited = batch == "foragers"
-        terrain = "current" if shared or revisited else batch
+        terrain = "outer" if outer else "current" if shared or revisited else batch
         backdrop = REPO / f"docs/art/studies/{terrain}-routes/routes.png"
         scenes = monsters.clips_for(gallery.entry(ctx, "Studies", backdrop))
         if revisited:
@@ -46,6 +48,12 @@ class FrontierTest(unittest.TestCase):
                 if record['effect'] in ('shot', 'jet'):
                     self.assertEqual(len(record['muzzle']), 2)
                     self.assertGreater(record['delay'], 0)
+                    if outer:
+                        self.assertLess(record['muzzle'][0], record['reach'])
+                if outer:
+                    self.assertLessEqual(record['delay'], 300)
+                    self.assertIn(record['response'], {'Jump', 'Step back', 'Take cover',
+                                                       'Slip behind', 'Climb high'})
         elif not revisited:
             self.assertEqual(roster.keys(), scenes.keys())
         timing = dict(idle=[150]*8, patrol=[100]*8, turn=[100]*6, pursuit=[50]*8,
@@ -74,6 +82,10 @@ class FrontierTest(unittest.TestCase):
                             bounds = [image.crop((i*w, 0, (i+1)*w, h)).convert("RGBA").getbbox()
                                       for i in (a, b)]
                             # Some drawings pivot on the centre pixel, others on the cell seam.
+                            if outer:
+                                for x, y, end, bottom in bounds:
+                                    self.assertGreater(min(x, y, w-end, h-bottom), 0,
+                                                       f"{key} {action} {a}/{b} touches edge")
                             x, y, end, bottom = bounds[0]
                             self.assertLessEqual(max(abs(i-j) for i, j in zip(
                                 bounds[1], (w-end, y, w-x, bottom))), 1)

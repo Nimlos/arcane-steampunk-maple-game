@@ -1,0 +1,165 @@
+{
+  "reed-clackleshell": {
+    "site": "N10",
+    "stage": "reedbed",
+    "kind": "Animal",
+    "action": "Siphon Spit",
+    "tell": "Two striped siphons slide out of a jade shell and point low.",
+    "response": "Jump",
+    "reach": 69,
+    "travel": 0,
+    "delay": 125,
+    "approach": 43,
+    "effect": "jet",
+    "compare": "clackleshell",
+    "muzzle": [
+      40,
+      21
+    ]
+  },
+  "strandrunner": {
+    "site": "N10",
+    "stage": "reedbed",
+    "kind": "Animal",
+    "action": "Shell Charge",
+    "tell": "A rust red water shrew tucks its whiskers behind a shield of stacked white shells.",
+    "response": "Jump",
+    "reach": 67,
+    "travel": 33,
+    "delay": 0,
+    "approach": 46,
+    "effect": "rush"
+  },
+  "cindercrest": {
+    "site": "N14",
+    "stage": "columns",
+    "kind": "Animal",
+    "action": "Frill Pounce",
+    "tell": "A black gecko opens a bright apricot throat fan and spreads its front toes.",
+    "response": "Step back",
+    "reach": 62,
+    "travel": 26,
+    "delay": 0,
+    "approach": 47,
+    "effect": "leap"
+  },
+  "ventjack": {
+    "site": "N14",
+    "stage": "columns",
+    "kind": "Machine",
+    "action": "Pressure Line",
+    "tell": "A squat brass survey walker plants two legs and drives a red test spike down.",
+    "response": "Climb high",
+    "reach": 74,
+    "travel": 0,
+    "delay": 140,
+    "approach": 51,
+    "effect": "wave",
+    "origin": 32
+  },
+  "pumice-sandroll": {
+    "site": "N14",
+    "stage": "cinders",
+    "kind": "Animal",
+    "action": "Stone Sling",
+    "tell": "A porous white tail club hooks a red pebble and draws back over the shoulders.",
+    "response": "Take cover",
+    "reach": 72,
+    "travel": 0,
+    "delay": 165,
+    "approach": 44,
+    "effect": "shot",
+    "compare": "sandroll",
+    "muzzle": [
+      24,
+      50
+    ],
+    "drop": 28
+  },
+  "steam-moorjaw": {
+    "site": "N14",
+    "stage": "wharf",
+    "kind": "Machine",
+    "action": "Scalding Purge",
+    "tell": "The copper jaws clamp around a white nozzle and a pressure wheel spins.",
+    "response": "Take cover",
+    "reach": 74,
+    "travel": 0,
+    "delay": 115,
+    "approach": 54,
+    "effect": "jet",
+    "compare": "moorjaw",
+    "muzzle": [
+      47,
+      26
+    ]
+  },
+  "curlcoal": {
+    "site": "N14",
+    "stage": "fern",
+    "kind": "Plant",
+    "action": "Spore Halo",
+    "tell": "Three vermilion fiddleheads wind into a tight knot above pale roots.",
+    "response": "Step back",
+    "reach": 52,
+    "travel": 0,
+    "delay": 0,
+    "approach": 40,
+    "effect": "burst"
+  },
+  "slag-sunplate": {
+    "site": "N14",
+    "stage": "columns",
+    "kind": "Animal",
+    "action": "Slab Fall",
+    "tell": "Its obsidian front plate rises like a hinged door and exposes a pale belly.",
+    "response": "Slip behind",
+    "reach": 49,
+    "travel": 0,
+    "delay": 0,
+    "approach": 50,
+    "effect": "slam",
+    "compare": "sunplate"
+  },
+  "glasswing": {
+    "site": "N14",
+    "stage": "fern",
+    "kind": "Animal",
+    "action": "Prism Dive",
+    "tell": "A turquoise cicada locks four amber windows into one bright blade.",
+    "response": "Step back",
+    "reach": 68,
+    "travel": 31,
+    "delay": 0,
+    "approach": 46,
+    "effect": "dive",
+    "fall": [
+      0,
+      3,
+      9,
+      19,
+      28,
+      32,
+      32,
+      32
+    ]
+  },
+  "ash-pearlcrane": {
+    "site": "N14",
+    "stage": "wharf",
+    "kind": "Machine",
+    "action": "Counterweight Cast",
+    "tell": "The bucket locks low and a round iron counterweight slides into the guide.",
+    "response": "Jump",
+    "reach": 73,
+    "travel": 0,
+    "delay": 135,
+    "approach": 47,
+    "effect": "shot",
+    "compare": "pearlcrane",
+    "muzzle": [
+      42,
+      18
+    ]
+  }
+}

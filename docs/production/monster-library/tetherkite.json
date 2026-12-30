@@ -1,16 +1,13 @@
 {
   "id": "tetherkite",
   "name": "Tetherkite",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Suspended uplands",
-    "Mooring lawns"
+    "Mooring lawns",
+    "Cloud shelves"
   ],
-  "notes": {
-    "Ecology": "This small rig carries a pilot line across narrow gaps. It skims the grass to catch a bollard on the far shelf.",
-    "Library match": "Slingray drops a freight load directly below. This lighter kite trails a sweeping line across the next landing.",
-    "Sound identity": "Reel clicks accelerate into a taut cable hum and the low clunk of a brake."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "tetherkite",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "This small rig carries a pilot line across narrow gaps. It skims the grass to catch a bollard on the far shelf.",
+        "Library match": "Slingray drops a freight load directly below. This lighter kite trails a sweeping line across the next landing.",
+        "Sound identity": "Reel clicks accelerate into a taut cable hum and the low clunk of a brake.",
         "Read at 1×": "Reach the upper step before the cable skims the grass.",
         "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
         "Line Sweep · draft": "The spool spins down and a brass weight drops below the fins. Climb high during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
         "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Suspended uplands",
+        "Mooring lawns"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "sleet-tetherkite",
+      "name": "Sleet Tetherkite",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/sleet-tetherkite/sleet-tetherkite.lua",
+      "anchor": [
+        56,
+        68
+      ],
+      "lift": 25,
+      "contact": [
+        37,
+        22
+      ],
+      "concept": "docs/production/sleet-tetherkite/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/sleet-tetherkite/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Storm headlands",
+        "Cloud shelves"
+      ],
+      "notes": {
+        "Ecology": "Storm rescue kites set bright anchor pins into the cliff above a stranded climber.",
+        "Library match": "Tetherkite casts a line across the grass. The storm rig fires a single pin through open air.",
+        "Sound identity": "Reel catch, tension hum and a low spring thump followed by a short cable twang.",
+        "Read at 1×": "Shelter behind the post before the spike clears the keel.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Anchor Dart · draft": "The blue kite draws a brass spike up to a horizontal guide beneath its keel. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 140 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

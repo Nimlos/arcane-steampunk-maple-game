@@ -1,16 +1,13 @@
 {
   "id": "clackleshell",
   "name": "Clackleshell",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Inland sea",
-    "Empty shell meadows"
+    "Empty shell meadows",
+    "Flooded reed beds"
   ],
-  "notes": {
-    "Ecology": "A freshwater clam walks on a single muscular foot to follow the shallows. Its pale rings mark each high-water season.",
-    "Library match": "Dewclaw reaches with a hook. The two valves clap together and push water out around the foot.",
-    "Sound identity": "Two ceramic taps part over a watery suction sound. A hollow heavy shell clap displaces a short ring of water."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "clackleshell",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A freshwater clam walks on a single muscular foot to follow the shallows. Its pale rings mark each high-water season.",
+        "Library match": "Dewclaw reaches with a hook. The two valves clap together and push water out around the foot.",
+        "Sound identity": "Two ceramic taps part over a watery suction sound. A hollow heavy shell clap displaces a short ring of water.",
         "Read at 1×": "Leave room on both sides for the ring. Close on the sealed shell.",
         "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
         "Pearl Snap · draft": "Two fluted valves part and a striped siphon contracts. Step back during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
         "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Inland sea",
+        "Empty shell meadows"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "reed-clackleshell",
+      "name": "Reed Clackleshell",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/reed-clackleshell/reed-clackleshell.lua",
+      "anchor": [
+        46,
+        68
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        23
+      ],
+      "concept": "docs/production/reed-clackleshell/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+        "attack": "docs/production/reed-clackleshell/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Inland sea",
+        "Flooded reed beds"
+      ],
+      "notes": {
+        "Ecology": "This freshwater clam filters the new grass line. Its orange siphons reach above submerged leaves.",
+        "Library match": "Clackleshell snaps in a ring. The long siphons give this one a low narrow stream.",
+        "Sound identity": "Hollow shell knock, rising liquid gulp, then a short throaty double jet.",
+        "Read at 1×": "Leave the water as the orange tips line up.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Siphon Spit · draft": "Two striped siphons slide out of a jade shell and point low. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 125 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

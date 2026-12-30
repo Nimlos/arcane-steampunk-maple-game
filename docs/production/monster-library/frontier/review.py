@@ -21,6 +21,9 @@ VOLUMES = {
     'orchard': ('05', 'Fruit on the current', 'current'),
     'thaw': ('06', 'From ice to ochre', 'current'),
     'strand': ('07', 'The old waterline', 'current'),
+    'basalt': ('08', 'From shell to steam', 'outer'),
+    'gale': ('09', 'Under the wind', 'outer'),
+    'mist': ('10', 'Through the green fog', 'outer'),
 }
 
 
@@ -33,7 +36,8 @@ def export(series='frontier'):
     studies = ROOT / 'docs/art/studies'
     route = gallery.entry(ctx, 'Studies', studies / f'{terrain}-routes/routes.png')
     scenes = monsters.clips_for(route)
-    hero = gallery.entry(ctx, 'Studies', studies / 'first-crossing-motion/traveller.png')
+    hero = gallery.entry(ctx, 'Studies', studies / ('traveller-refinish/traveller.png'
+                         if terrain == 'outer' else 'first-crossing-motion/traveller.png'))
     audio = {}
 
     def add(path):
@@ -69,7 +73,18 @@ def export(series='frontier'):
     payload = dict(series=series, batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
                    shared=shared, player={k: v['original'] for k, v in monsters.clips_for(hero).items()})
     stage = (HERE / 'stage.js').read_text()
-    if series == 'foragers':
+    if terrain == 'outer':
+        # The reviewed leap combines ascent and descent on the 60 Hz clock.
+        player = payload['player']
+        fx = gallery.entry(ctx, 'Studies', studies / 'first-crossing-motion/traveller.png')
+        payload['flash'] = fx['image']
+        player['impact'] = monsters.clips_for(fx)['impact']['original']
+        arc = player['leap']
+        for name, section in [('jump', slice(0, 19)), ('fall', slice(19, None))]:
+            player[name] = {k: arc[k][section] for k in ('frames', 'ms')}
+        stage += '\n' + (HERE.parent / 'current/current.js').read_text()
+        stage += '\n' + (HERE.parent / 'outer/outer.js').read_text()
+    elif series == 'foragers':
         payload['fruit'] = monsters.png(studies / 'bellfruit-dormouse/bellfruit.png')
         stage += '\n' + (HERE.parent / series / 'foragers.js').read_text()
     elif series != 'frontier':

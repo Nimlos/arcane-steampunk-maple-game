@@ -1,0 +1,66 @@
+{
+  "id": "spindrift",
+  "name": "Spindrift",
+  "distribution": "Regional",
+  "habitats": [
+    "Storm headlands",
+    "Updraft cliffs"
+  ],
+  "notes": {
+    "Ecology": "It holds still in the updraft to find a feeding pika below.",
+    "Library match": "Glasswing aligns four wings. This bird banks on one deep blade of feathers.",
+    "Sound identity": "Broad feather beats fold to a hollow wind whistle then cut down with a thick flapping snap."
+  },
+  "forms": [
+    {
+      "id": "spindrift",
+      "name": "Spindrift",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/spindrift/spindrift.lua",
+      "anchor": [
+        62,
+        74
+      ],
+      "lift": 32,
+      "contact": [
+        38,
+        22
+      ],
+      "concept": "docs/production/spindrift/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-3.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-3.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-2.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-1.wav",
+        "attack": "docs/production/spindrift/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Watch the orange wing and retreat from the shadow.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Banking Cut · draft": "A long forked tail snaps shut and an indigo cliff bird tips one orange wing forward. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

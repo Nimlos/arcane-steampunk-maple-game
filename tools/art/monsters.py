@@ -82,7 +82,7 @@ def package(ctx, *, portraits=None, only=None):
             pack_media(ctx, form["study"], portraits, {})
     if only is None and overrides:
         raise ValueError(f"Unknown form in monster_motion.json: {sorted(overrides)}")
-    return dict(forms=forms, traveller=png(ctx.root / ART / "first-crossing-motion/traveller.png"),
+    return dict(forms=forms, traveller=png(ctx.root / ART / "traveller-refinish/traveller.png"),
                 sky=png(ctx.root / ART / "glasswater-morning-sky/morning-sky.png"),
                 banks=png(ctx.root / ART / "glasswater-distant-wetland/distant-wetland.png"))
 

@@ -1,16 +1,13 @@
 {
   "id": "moorjaw",
   "name": "Moorjaw",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Inland sea",
-    "Old moorings"
+    "Old moorings",
+    "Black sand sluices"
   ],
-  "notes": {
-    "Ecology": "A semi-submerged dredger follows the old shell line. Each bite lifts gravel away from a mooring before the bucket drains.",
-    "Library match": "Siltstilt skims a narrow reed bed. Opposed jaws and a low floating hull let this machine work beneath a pier.",
-    "Sound identity": "A hollow intake draws down the water. A heavy bucket shuts with a short wash of stones."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "moorjaw",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A semi-submerged dredger follows the old shell line. Each bite lifts gravel away from a mooring before the bucket drains.",
+        "Library match": "Siltstilt skims a narrow reed bed. Opposed jaws and a low floating hull let this machine work beneath a pier.",
+        "Sound identity": "A hollow intake draws down the water. A heavy bucket shuts with a short wash of stones.",
         "Read at 1×": "Follow the tilting posts. Back away from the scoop, then slip by as the water drains.",
         "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
         "Bucket Bite · draft": "The scoops part wide enough to show the violet tank. Step back before the strike at 700 ms. The last four poses leave an opening.",
@@ -60,6 +60,69 @@
         "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
         "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
         "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Inland sea",
+        "Old moorings"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "steam-moorjaw",
+      "name": "Steam Moorjaw",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/steam-moorjaw/steam-moorjaw.lua",
+      "anchor": [
+        56,
+        78
+      ],
+      "lift": 0,
+      "contact": [
+        47,
+        34
+      ],
+      "concept": "docs/production/steam-moorjaw/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/steam-moorjaw/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Basalt shore",
+        "Black sand sluices"
+      ],
+      "notes": {
+        "Ecology": "A dredger rinses grit from its teeth with heated seawater before the next bite.",
+        "Library match": "The lake machine opens wide to bite. The purge starts with the jaws closed.",
+        "Sound identity": "Thick metal teeth clop shut over a deep pump whump. A wet valve cough carries the steam.",
+        "Read at 1×": "Break the stream against the post while the jaws stay shut.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Scalding Purge · draft": "The copper jaws clamp around a white nozzle and a pressure wheel spins. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 115 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]
