@@ -64,6 +64,15 @@ entry and X opens the route map. Progress lasts for this run.
 The [offline browser build](docs/production/caelbridge-expedition/playtest.md#offline-play)
 also has an H menu with all eight starts.
 
+## Play the ten Set 2 hunting grounds
+
+Run `make hunt` for Old Waterline or `make hunt HUNT=storm-crowns` for
+Storm Crowns. See [all ten starts](docs/production/world-map/hunts-2.md#play-in-the-game).
+Use the arrow keys to walk, Space to jump and Up at the left entrance to
+reach Glasswater Landing. The middle entrance there returns to your
+chosen ground. These development runs have no monsters or audio in the
+new rooms. The default expedition keeps its existing routes.
+
 ## Try Pools in the ferns
 
 Run `make ferns` to start in [Waterfall forest](docs/production/fern-pools/brief.md#game-playtest).

@@ -28,8 +28,35 @@ an unsited ferry landing.
 
 All ten pins suggest local excursions from existing settlement sites.
 Follow the dashed line back to the same settlement. The far end gives
-space to turn around. The [settlement routes](journeys.md) and game
-exits stay unchanged.
+space to turn around. The [settlement routes](journeys.md) and default
+expedition stay unchanged.
+
+## Play in the game
+
+Run `make hunt` for Old Waterline. To start elsewhere, use one of the
+commands below. In the browser, choose **Game playtest** on any Set 2
+card, save the HTML file and open it locally. Press **H** and select a
+hunting ground to begin a fresh run. The same file includes all ten.
+
+Walk with the arrows and jump with Space. At the left entrance, press
+Up to reach Glasswater Landing. The middle entrance on the pier leads
+back. The far end of each ground is a turnaround. Hold R to restart.
+The temporary passage appears only in the selected playtest. The world
+map uses the planned site while the regional chart shows the passage.
+Monsters and sound are deferred in these rooms.
+
+| Game label | Launch command |
+| --- | --- |
+| Silver Saddles | `make hunt HUNT=silver-saddles` |
+| Shipyard Shelves | `make hunt HUNT=shipyard-shelves` |
+| Floating Stones | `make hunt HUNT=floating-stones` |
+| Drifting Orchard | `make hunt HUNT=floating-orchards` |
+| Snow Line | `make hunt HUNT=snow-line` |
+| Flood Line | `make hunt HUNT=flood-line` |
+| Old Waterline | `make hunt HUNT=old-waterline` |
+| Cooled Flows | `make hunt HUNT=cooled-flows` |
+| Storm Crowns | `make hunt HUNT=storm-crowns` |
+| Drying Canopy | `make hunt HUNT=drying-canopy` |
 
 ## Walkable assemblies
 
@@ -70,7 +97,9 @@ out and follow the salt line home.
 
 From the worktree root, export the walks for a browser and the isolated
 rooms for native simulation. Use an empty directory outside the checkout.
-The game route and its exits stay unchanged.
+Add `--install` to the final command to regenerate the committed game
+rooms, scene layers and embedded art list after the simulation passes.
+The temporary passage is attached when the selected game starts.
 
 ```sh
 main="$(git rev-parse --path-format=absolute --git-common-dir)/.."

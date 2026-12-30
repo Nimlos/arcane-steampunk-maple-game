@@ -25,6 +25,7 @@ const (
 // Map holds the reviewed coordinates in world pixels and the terrain used by sim.
 // A shelf spans [left,right) at y. Safe intervals include both endpoints.
 type Map struct {
+	Site        *HuntSite  `json:"-"`
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`
 	Secret      bool       `json:"secret,omitempty"`

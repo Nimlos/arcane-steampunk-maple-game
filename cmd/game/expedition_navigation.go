@@ -85,7 +85,7 @@ func navigation(s *expedition.Session, chart *atlas.Chart, focused int) fieldNav
 		}
 	case s.Map.ID == "reedbank" && s.Vein:
 		n.cue = "Hidden vein found"
-	case compactSigns(s.Map.ID) || len(s.Exits()) > 2:
+	case compactSigns(s.Map) || len(s.Exits()) > 2:
 		n.cue = toward(s, chart)
 	case goal != "":
 		n.title, n.cue = s.Map.Name, goal

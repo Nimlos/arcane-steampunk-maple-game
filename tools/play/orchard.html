@@ -67,13 +67,21 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <strong>Start a new run</strong>
 <nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
 <nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#ferns">Fern pools</a><a href="#reedbank">Reedbank</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
+<nav id="grounds" aria-label="Set 2 hunting grounds"><span>Hunting grounds</span></nav>
 <footer>In Settings, ← → change music, ↓ ↑ change sound effects and Y toggles station sound.<br>Restart clears progress. &nbsp; V shows the blockout.</footer>
 </section></aside>
 <script>/*GO_RUNTIME*/
-const rooms={ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
+const grounds=HUNT_LABELS
+for(const [slug,label] of Object.entries(grounds)){
+ const link=document.createElement('a')
+ link.href='#'+slug
+ link.textContent=label
+ document.getElementById('grounds').append(link)
+}
+const rooms={...grounds,ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
 const hash=location.hash.slice(1)
 const start=Object.hasOwn(rooms,hash)?hash:'START_ROOM'
-document.title=rooms[start]+(start==='ferns'?' · Waterfall forest':' · Caelbridge')
+document.title=rooms[start]+(Object.hasOwn(grounds,start)?' · Hunting grounds':start==='ferns'?' · Waterfall forest':' · Caelbridge')
 document.getElementById('area').textContent=rooms[start]
 const help=document.getElementById('help')
 // The canvas loses key state when focus moves to Resume. Keep only the
@@ -122,6 +130,7 @@ if(cover && location.protocol!=='file:'){
  page.querySelector('img').src=cover
  page.querySelector('h1').textContent=rooms[start]
  page.querySelector('a').download=start+'-playtest.html'
+ if(Object.hasOwn(grounds,start))document.getElementById('directions').textContent='All ten hunting grounds are in this file. Press H and choose a ground to start a new run. Use Up at the left entrance to reach Glasswater Landing and the middle entrance on the pier to return.'
  if(start==='ferns')document.getElementById('directions').textContent='Head right to the waterfall. Use the blue exit on the left to reach Glasswater Landing. The middle exit on the pier brings you back. This test has no forest monsters.'
  page.hidden=false
 }else addEventListener('load',()=>run().catch(e=>{document.body.innerText=String(e); console.error(e)}))

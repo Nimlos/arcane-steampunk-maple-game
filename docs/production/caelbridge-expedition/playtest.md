@@ -372,6 +372,8 @@ Use `--start landing` for the second contract, `--start current` for the
 third, `--start reedbank` for the trail, `--start sluice` for the ram,
 `--start ferns` for the [forest playtest](../fern-pools/brief.md#game-playtest)
 or `--start terminal` for the quay. Omitting the option starts in the orchard.
+Use `--start old-waterline` or any of the [Set 2 ground IDs](../world-map/hunts-2.md#play-in-the-game)
+for an empty traversal playtest. Press H to switch between all ten.
 
 ## Original blockout
 

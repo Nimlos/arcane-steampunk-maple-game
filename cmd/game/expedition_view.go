@@ -157,8 +157,9 @@ func (b blockout) terrain(s *expedition.Session) {
 
 // Keep the clock, fork and boarding hall visible. The
 // HUD carries destination text, leaving just the marker above the plate.
-func compactSigns(id string) bool {
-	return id == expedition.FernPools || id == "station" || id == "plaza" || id == "terminal" || id == "cabin" || id == "landing"
+func compactSigns(m *expedition.Map) bool {
+	id := m.ID
+	return m.Site != nil || id == "station" || id == "plaza" || id == "terminal" || id == "cabin" || id == "landing"
 }
 
 // The enamel indicator sits on the door frame. At a berth it lines
@@ -202,7 +203,7 @@ func (b blockout) signs(s *expedition.Session, art *expeditionArt) {
 			c = gold
 		}
 		b.rect(x-expedition.ExitHalfWidth, y, 2*expedition.ExitHalfWidth, 5, c)
-		if compactSigns(s.Map.ID) {
+		if compactSigns(s.Map) {
 			b.travelSign(art.gangway, x, y-signHeight(s.Map.ID, e.To), ready)
 			continue
 		}
@@ -370,7 +371,7 @@ func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool, n
 		secondary = expeditionSkillHint(g.Skill, f.Skill)
 	}
 	noteColor := mint
-	if _, atExit := s.AtExit(); atExit || compactSigns(s.Map.ID) || len(s.Exits()) > 2 {
+	if _, atExit := s.AtExit(); atExit || compactSigns(s.Map) || len(s.Exits()) > 2 {
 		note, noteColor = n.cue, n.accent
 	}
 	if s.Map.ID == "cabin" && s.Elapsed >= expedition.CountdownTicks && s.Elapsed < expedition.ArrivalTick {

@@ -1,0 +1,102 @@
+{
+  "silver-saddles": {
+    "region": "N13",
+    "code": "C1",
+    "point": [
+      310,
+      805
+    ],
+    "title": "The silver saddles",
+    "label": "Silver Saddles"
+  },
+  "shipyard-shelves": {
+    "region": "N03",
+    "code": "I1",
+    "point": [
+      238,
+      263
+    ],
+    "title": "Shelves above the shipyards",
+    "label": "Shipyard Shelves"
+  },
+  "floating-stones": {
+    "region": "N07",
+    "code": "U1",
+    "point": [
+      683,
+      338
+    ],
+    "title": "Grass under the floating stones",
+    "label": "Floating Stones"
+  },
+  "floating-orchards": {
+    "region": "N12",
+    "code": "W1",
+    "point": [
+      1014,
+      722
+    ],
+    "title": "The drifting orchard",
+    "label": "Drifting Orchard"
+  },
+  "snow-line": {
+    "region": "N04",
+    "code": "T1",
+    "point": [
+      689,
+      125
+    ],
+    "title": "The moving snow line",
+    "label": "Snow Line"
+  },
+  "flood-line": {
+    "region": "N06",
+    "code": "O1",
+    "point": [
+      1018,
+      263
+    ],
+    "title": "The green flood line",
+    "label": "Flood Line"
+  },
+  "old-waterline": {
+    "region": "N10",
+    "code": "L1",
+    "point": [
+      1034,
+      574
+    ],
+    "title": "The old waterline",
+    "label": "Old Waterline"
+  },
+  "cooled-flows": {
+    "region": "N14",
+    "code": "B1",
+    "point": [
+      1191,
+      832
+    ],
+    "title": "The cooled flows",
+    "label": "Cooled Flows"
+  },
+  "storm-crowns": {
+    "region": "N05",
+    "code": "G1",
+    "point": [
+      1255,
+      106
+    ],
+    "title": "Storm-bent crowns",
+    "label": "Storm Crowns"
+  },
+  "drying-canopy": {
+    "region": "N11",
+    "code": "P1",
+    "point": [
+      1415,
+      425
+    ],
+    "title": "The drying canopy",
+    "label": "Drying Canopy"
+  }
+}

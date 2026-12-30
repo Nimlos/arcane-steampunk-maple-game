@@ -56,14 +56,14 @@ func TestNavigationDoors(t *testing.T) {
 		for _, x := range []int{14, m.Width / 2, m.Width - 14} {
 			p.X = x * sim.Unit
 			n := checkNavigation(t, s, -1)
-			if compactSigns(m.ID) && ((x == 14 && !strings.HasSuffix(n.cue, "→")) || (x == m.Width-14 && !strings.HasPrefix(n.cue, "←"))) {
+			if compactSigns(m) && ((x == 14 && !strings.HasSuffix(n.cue, "→")) || (x == m.Width-14 && !strings.HasPrefix(n.cue, "←"))) {
 				t.Errorf("directions on %s at x=%d: %s", m.ID, x, n.cue)
 			}
 		}
 		for _, e := range m.Exits {
 			p.X = e.X * sim.Unit
 			want := s.Name(e.To)
-			if !compactSigns(m.ID) || m.ID == "landing" && e.To == "reedbank" {
+			if !compactSigns(m) || m.ID == "landing" && e.To == "reedbank" {
 				want = atlas.ExitLabel(s, m, e)
 			}
 			if e.To == "cabin" {

@@ -101,7 +101,8 @@ The native export contains only the environment and terrain.
 ### Owner decision · 30 December 2026
 
 The owner approved the five-screen environment and walk in
-`old-waterline-walk.1` at commit `be0b559` without changes. This clears
+`old-waterline-walk.1` at commit `be0b559` without changes. The same assembly
+is in `641c350` on the integration branch. This clears
 the scene review for integration. The Lake exchange connection remains
 open. Leave the room unpopulated until the routes and Monster Library
 are complete. The optional Dewclaws in the review are a visual study only.

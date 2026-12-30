@@ -22,7 +22,6 @@
 package main
 
 import (
-	"fmt"
 	"image"
 	"image/color"
 	"log"
@@ -264,13 +263,13 @@ func (g *game) Update() error {
 		from := w.Player.Feet()
 		step, advanced := g.journey.step(g.route, c, g.look)
 		if s := g.sound; s != nil {
-			sound.live, sound.area = !w.Choice.Open, g.route.Map.ID
+			sound.live, sound.area = !w.Choice.Open && g.route.Map.Site == nil, g.route.Map.ID
 			if w != g.route.World {
 				s.reset(w.Restarted)
 			}
 			// A lethal contact returns the player to the city on this
 			// tick. Read the old world's confirmed results exactly once.
-			if advanced && (w == g.route.World || w.HitBy >= 0) {
+			if advanced && area.Site == nil && (w == g.route.World || w.HitBy >= 0) {
 				sound.cues = s.events.observe(w, area, g.journey.herds[w], step, from)
 				if area.ID == "station" && !g.journey.boxes {
 					sound.platform = g.journey.areas[area.ID]
@@ -926,7 +925,7 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 		"sluice":     expedition.NewSluice,
 	}[route]
 	if start == nil {
-		return fmt.Errorf("unknown ARCANE_EXPEDITION %q (choose caelbridge, terminal, landing, current, ferns, reedbank, orchard, sluice or pump)", route)
+		start = func(t tuning.Tuning) (*expedition.Session, error) { return expedition.NewHunt(t, route) }
 	}
 	s, err := start(t)
 	if err != nil {

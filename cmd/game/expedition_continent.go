@@ -41,9 +41,10 @@ func (l worldLens) pin(p continent.Point) image.Point {
 func (l worldLens) you(c *continent.Chart, s *expedition.Session) image.Point {
 	city := l.pin(c.Regions[c.Home].Sites[0].Point)
 	bank := l.pin(c.Landing)
+	if s.Map.Site != nil {
+		return l.pin(s.Map.Site.Point)
+	}
 	switch s.Map.ID {
-	case expedition.FernPools:
-		return l.pin(continent.Point{592, 481})
 	case "station", "plaza", "terminal":
 		return city
 	case "cabin":
@@ -53,9 +54,9 @@ func (l worldLens) you(c *continent.Chart, s *expedition.Session) image.Point {
 }
 
 func travellerRegion(c *continent.Chart, s *expedition.Session) int {
-	if s.Map.ID == expedition.FernPools {
+	if s.Map.Site != nil {
 		for i, r := range c.Regions {
-			if r.ID == "N08" {
+			if r.ID == s.Map.Site.Region {
 				return i
 			}
 		}
