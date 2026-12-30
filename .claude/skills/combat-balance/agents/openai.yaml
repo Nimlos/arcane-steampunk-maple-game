@@ -1,0 +1,4 @@
+interface:
+  display_name: "Combat and Game Balance"
+  short_description: "Test combat choices, progression and reward pacing"
+  default_prompt: "Use $combat-balance to compare two ways to hunt, explain the tradeoffs and recommend a playtest."
