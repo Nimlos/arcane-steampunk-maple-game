@@ -450,7 +450,7 @@ function details(p){
     'Populated':'A roster is assigned to the walkable study. Game integration is pending.',
     'Playable':'Connected to the current game through room exits.'
   };
-  status.append(node('p',text[p.stage]));
+  status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
   if(p.play)status.append(node('p',p.play));
   if(p.test)status.append(node('small','Review question'),node('p',p.test));
   if(!p.settlement&&(p.kind==='Hunting ground'||p.play||p.roster?.length)){
@@ -507,7 +507,10 @@ function compare(p){
   $('status').textContent=p.frames?(p.final?'Final':'Current build'):'Pending';
   const camera=$('camera');camera.replaceChildren();
   if(p.tour){
-    const walk=openArt(p.tour,'Walk the route');walk.className='button';camera.append(walk);
+    const walk=openArt(p.tour,'Walk the route');if(!p.game)walk.className='button';camera.append(walk);
+  }
+  if(p.game){
+    const game=openArt(p.game,'Game playtest');game.className='button';camera.append(game);
   }
   const back=node('button','←'),forward=node('button','→'),number=node('small');
   back.setAttribute('aria-label','Previous view');forward.setAttribute('aria-label','Next view');

@@ -159,6 +159,23 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	if err := json.Unmarshal(b, &c, json.RejectUnknownMembers(true)); err != nil {
 		return nil, err
 	}
+	// The private playtest borrows a marker on the Glasswater sheet. The
+	// continental map still locates the traveller in Waterfall forest.
+	for _, room := range route {
+		if room.ID == expedition.FernPools {
+			stop := Stop{
+				ID: room.ID, Label: "Fern pools", Charted: true,
+				Detail: "Test passage from Glasswater. Walk east to the falls or climb the branches.",
+				X:      425, Y: 222, LabelDY: 24, Glyph: 5, Camera: 1280,
+				Landmarks: make(map[string]LandmarkNote),
+			}
+			for _, mark := range room.Landmarks {
+				stop.Landmarks[mark.Name] = LandmarkNote{Heading: "Waterfall forest", Detail: mark.Name}
+			}
+			c.Stops = append(c.Stops, stop)
+			c.ChartedLinks = append(c.ChartedLinks, [2]string{"landing", expedition.FernPools})
+		}
+	}
 	if c.Version != 1 || c.Region == "" || c.Title == "" || len(c.Stops) != len(route) {
 		return nil, fmt.Errorf("expected a version 1 regional chart with %d stops", len(route))
 	}

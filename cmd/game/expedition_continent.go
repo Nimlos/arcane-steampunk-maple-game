@@ -42,12 +42,25 @@ func (l worldLens) you(c *continent.Chart, s *expedition.Session) image.Point {
 	city := l.pin(c.Regions[c.Home].Sites[0].Point)
 	bank := l.pin(c.Landing)
 	switch s.Map.ID {
+	case expedition.FernPools:
+		return l.pin(continent.Point{592, 481})
 	case "station", "plaza", "terminal":
 		return city
 	case "cabin":
 		return city.Add(bank.Sub(city).Mul(s.WindowX()).Div(view.WorldWidth))
 	}
 	return bank
+}
+
+func travellerRegion(c *continent.Chart, s *expedition.Session) int {
+	if s.Map.ID == expedition.FernPools {
+		for i, r := range c.Regions {
+			if r.ID == "N08" {
+				return i
+			}
+		}
+	}
+	return c.Home
 }
 
 func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
@@ -88,7 +101,7 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 			m.worldLabel(lens.regionLabel(a.World, i), r.Label, i == a.Region)
 		}
 	}
-	if !a.Inspect || a.Region == a.World.Home {
+	if !a.Inspect || a.Region == travellerRegion(a.World, s) {
 		m.locationRing(lens.you(a.World, s), lens.ringRadius())
 	}
 	if a.Inspect {
@@ -293,6 +306,6 @@ func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast boo
 	} else {
 		b.label(mid, 259, 13, mint, "You are here")
 		b.label(mid, 278, 13, ivory, s.Name(s.Map.ID))
-		b.label(mid, 295, 12, 0xccbedf, a.World.Regions[a.World.Home].Label)
+		b.label(mid, 295, 12, 0xccbedf, a.World.Regions[travellerRegion(a.World, s)].Label)
 	}
 }

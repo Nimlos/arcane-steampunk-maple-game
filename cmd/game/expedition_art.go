@@ -57,7 +57,11 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 	uploaded := make(map[*image.NRGBA]*ebiten.Image)
 	for _, room := range s.Route() {
 		id := room.ID
-		study, err := loader.LoadLayers("scenes/expedition-"+id+"/scene.json", view.Width, view.Height)
+		path := "scenes/expedition-" + id + "/scene.json"
+		if id == expedition.FernPools {
+			path = "scenes/fern-pools/game.json"
+		}
+		study, err := loader.LoadLayers(path, view.Width, view.Height)
 		if err != nil {
 			return nil, err
 		}
@@ -349,7 +353,7 @@ func (a *expeditionArt) drawActors(dst *ebiten.Image, s *expedition.Session, t *
 			return
 		}
 	}
-	t.drawAnim(dst, a.player, feet, image.Pt(cam, 0), travellerview.Spring)
+	t.drawAnim(dst, a.player, feet, image.Pt(cam, 0), travellerview.Spring, s.Map.ID == expedition.FernPools)
 }
 
 // Face the speaker in screen space, keeping the same foot anchor as drawAnim.

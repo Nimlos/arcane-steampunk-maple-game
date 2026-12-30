@@ -4,8 +4,8 @@ The owner selected [concept 01](../../art/targets/pools-in-the-ferns-v1.png)
 for the first environment pass on 29 December 2026. The original 640 × 360
 clearing in the [Waterfall forest](../waterfall-forest/brief.md) forms
 the third view in a proposed six-screen walk. The pixel composition and
-route are open for owner review. Gameplay integration, levels and
-encounters remain open. Keep this study free of monsters. Check the
+route now have a [game playtest](#game-playtest). Permanent world links,
+levels and encounters remain open. Keep this study free of monsters. Check the
 [Monster Library](../monster-library/) for reuse before commissioning
 any for H3.
 
@@ -90,3 +90,42 @@ On the [private desk](../art-previews.md), publish the standalone HTML
 under `n08-h3-fern-pools-route` with a cover from the walk. Then run
 `tools/art/review world` to update **Walk the route** on H3. The original
 scene viewer remains available for checking individual layers.
+
+## Game playtest
+
+Run `make ferns` from the repository root or set `ARCANE_EXPEDITION=ferns`
+when launching the development game. This starts the Traveller at the
+shelter. Walk right to the waterfall. Use the arrow keys and Space or
+the stick and bottom face button. Try the branches, drop to the bank
+and return on foot. Can you follow the Traveller against the foliage
+and see which branches are safe to land on?
+
+Tap Up on the plate at x48 to visit Glasswater Landing. The middle
+plate at x432 on the pier brings you back. Hold R or Start for one second
+to restart at the shelter. Open Map to see the test connection on the
+Glasswater chart. Local shows the six landmarks. World marks the actual
+location in N08. The temporary passage exists only in this run. Keep both
+forest crossings, the return to the nursery and the boss branch open for
+later route integration. No monsters, contracts or area audio were added.
+
+The [native room](../../../data/routes/fern-pools.json) and
+[scene layers](../../art/scenes/fern-pools/game.json) come from the same
+layout as the studio walk. The 16 px terrain grid places the bank at y256,
+four pixels above the study. The five upper branches move eight pixels
+right together with their supports. The Traveller has a one-pixel warm
+edge here to stand out against the roots. The collision body is unchanged.
+
+After changing the study, use the same environment as **Rebuild and check**
+above. Run the exporter without `--check` to regenerate the two game files.
+
+```sh
+"$main/.venv/bin/python" docs/production/fern-pools/game.py --check
+go test ./internal/expedition ./internal/scenestudy ./internal/atlas ./cmd/game
+python3 tools/play/orchard.py --start ferns /tmp/fern-pools.html
+```
+
+Open the saved HTML in a desktop browser for offline play. For a private
+desk download, add `--desk-cover` with a current game capture, publish the
+result under `n08-h3-fern-pools-game` and refresh `tools/art/review world`.
+The **Game playtest** link downloads a copy to run locally. **Walk the route**
+continues to open the guided studio walk.

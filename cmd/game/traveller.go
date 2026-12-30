@@ -4,6 +4,7 @@ import (
 	"image"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/colorm"
 
 	"arcanesteampunk/docs/art"
 	"arcanesteampunk/internal/creatureview"
@@ -192,18 +193,22 @@ func (t *traveller) drawMonsters(dst *ebiten.Image, room playtest.Room, w *sim.W
 }
 
 func (t *traveller) draw(dst *ebiten.Image, room playtest.Room, feet, cam image.Point) {
-	t.drawAnim(dst, t.anims[room], feet, cam, t.movement(room))
+	t.drawAnim(dst, t.anims[room], feet, cam, t.movement(room), false)
 }
 
 // drawAnim mirrors every body layer around the same foot anchor. The
 // traveller stays opaque during contact protection. Effects and confirmed
 // hit flashes draw once, over the complete pose.
-func (t *traveller) drawAnim(dst *ebiten.Image, a *travellerview.Anim, feet, cam image.Point, movement travellerview.Study) {
-	t.drawPose(dst, a, feet, movement)
+func (t *traveller) drawAnim(dst *ebiten.Image, a *travellerview.Anim, feet, cam image.Point, movement travellerview.Study, rim bool) {
+	t.paintPose(dst, a, feet, movement, rim)
 	t.drawFlashes(dst, a, cam)
 }
 
 func (t *traveller) drawPose(dst *ebiten.Image, a *travellerview.Anim, feet image.Point, movement travellerview.Study) {
+	t.paintPose(dst, a, feet, movement, false)
+}
+
+func (t *traveller) paintPose(dst *ebiten.Image, a *travellerview.Anim, feet image.Point, movement travellerview.Study, rim bool) {
 	body := a.Body(movement)
 	sheet := t.sheet
 	if movement != travellerview.Spring && t.history != nil {
@@ -226,7 +231,19 @@ func (t *traveller) drawPose(dst *ebiten.Image, a *travellerview.Anim, feet imag
 			x, y := cell%cols*travellerframes.CellW, cell/cols*travellerframes.CellH
 			rect = image.Rect(x, y, x+travellerframes.CellW, y+travellerframes.CellH)
 		}
-		dst.DrawImage(sheet.SubImage(rect).(*ebiten.Image), op)
+		img := sheet.SubImage(rect).(*ebiten.Image)
+		// A thin warm edge keeps the single traversal sprite legible against dark roots.
+		if rim && body.Count == 1 {
+			var light colorm.ColorM
+			light.Scale(0, 0, 0, 0.64)
+			light.Translate(1, .86, .54, 0)
+			for _, off := range [...]image.Point{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+				edge := colorm.DrawImageOptions{GeoM: op.GeoM}
+				edge.GeoM.Translate(float64(off.X), float64(off.Y))
+				colorm.DrawImage(dst, img, light, &edge)
+			}
+		}
+		dst.DrawImage(img, op)
 	}
 	if e, pose := a.Effect(); e != nil && t.selfEffects > 0 {
 		// The overlay sits at its approved offset from the foot anchor and

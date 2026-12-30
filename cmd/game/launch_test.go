@@ -31,6 +31,7 @@ func TestGameStart(t *testing.T) {
 		{"landing", "landing", 1, sim.NoSkill},
 		{"current", "landing", 2, sim.NoSkill},
 		{"reedbank", "reedbank", 0, sim.NoSkill},
+		{"ferns", "fern-pools", 0, sim.NoSkill},
 		{"orchard", "orchard", 0, sim.Sweep},
 		{"sluice", "sluice", 0, sim.HeavyStrike},
 	} {

@@ -45,6 +45,8 @@ func (c Clip) Duration() int { return c.Frames * c.FrameMs }
 
 // Clips mirrors the selected tags on the embedded Pixelaite strips.
 var Clips = map[string]Clip{
+	"FernCycle":     {Frames: 12, FrameMs: 200},
+	"FernCascade":   {Frames: 12, FrameMs: 100},
 	"Ripples":       {Frames: 32, FrameMs: 100},
 	"Fork":          {Frames: 48, FrameMs: 100},
 	"Aperture":      {Frames: 60, FrameMs: 100},
@@ -145,6 +147,8 @@ type Layer struct {
 	Parallax  *int       `json:"parallax"`
 	Animation *Animation `json:"animation"`
 	Shadows   []Shadow   `json:"shadows"`
+	FlipX     bool       `json:"flipX"`
+	Gap       [2]int     `json:"gap"` // transparent interval [left,right) after scaling
 }
 
 // ScalePct, OpacityPct and ParallaxPct apply the documented defaults.
@@ -201,6 +205,8 @@ func Load(art fs.FS) (*Study, error) {
 type source struct {
 	path, tag string
 	scale     int
+	flipX     bool
+	gap       [2]int
 }
 
 // Loader shares decoded frames between scenes from the same art filesystem.
@@ -235,7 +241,7 @@ func (d *Loader) LoadLayers(path string, width, height int) (*Study, error) {
 	// placement has its own phase and position.
 	for i := range st.Scene.Layers {
 		l := &st.Scene.Layers[i]
-		key := source{path: l.Image, scale: l.ScalePct()}
+		key := source{path: l.Image, scale: l.ScalePct(), flipX: l.FlipX, gap: l.Gap}
 		if l.Animation != nil {
 			key.tag = l.Animation.Tag
 		}
@@ -297,7 +303,25 @@ func newSprite(l *Layer, img *image.NRGBA) (Sprite, error) {
 	sp.H = max(1, (b.Dy()*k+50)/100)
 	for f := sp.Clip.First; f < sp.Clip.First+frames; f++ {
 		src := image.Rect(f*frameW, 0, (f+1)*frameW, b.Dy())
-		sp.Frames = append(sp.Frames, resample(img, src, sp.W, sp.H))
+		frame := resample(img, src, sp.W, sp.H)
+		if l.FlipX {
+			for y := range sp.H {
+				for x := range sp.W / 2 {
+					right := sp.W - 1 - x
+					leftPixel := frame.NRGBAAt(x, y)
+					frame.SetNRGBA(x, y, frame.NRGBAAt(right, y))
+					frame.SetNRGBA(right, y, leftPixel)
+				}
+			}
+		}
+		if l.Gap != [2]int{} {
+			left, right := l.Gap[0], l.Gap[1]
+			if left < 0 || left >= right || right > sp.W {
+				return Sprite{}, fmt.Errorf("invalid layer gap %v for width %d", l.Gap, sp.W)
+			}
+			draw.Draw(frame, image.Rect(left, 0, right, sp.H), image.Transparent, image.Point{}, draw.Src)
+		}
+		sp.Frames = append(sp.Frames, frame)
 	}
 	return sp, nil
 }

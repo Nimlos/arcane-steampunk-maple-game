@@ -124,25 +124,12 @@ func loadRoute(fsys fs.FS, t tuning.Tuning) (*route, error) {
 			return nil, fmt.Errorf("%s: duplicate room ID %q", routeFile, id)
 		}
 		file := routeDir + id + ".json"
-		b, err := fs.ReadFile(fsys, file)
+		room, err := loadRoom(fsys, file, id, t)
 		if err != nil {
 			return nil, err
 		}
-		var raw struct {
-			Version int `json:"version"`
-			Map
-		}
-		if err := json.Unmarshal(b, &raw, json.RejectUnknownMembers(true)); err != nil {
-			return nil, fmt.Errorf("%s: %w", file, err)
-		}
-		if raw.Version != 1 || raw.ID != id {
-			return nil, fmt.Errorf("%s: expected version 1 and id %q, got %d and %q", file, id, raw.Version, raw.ID)
-		}
-		if err := raw.compile(file, t); err != nil {
-			return nil, fmt.Errorf("%s: %w", file, err)
-		}
-		r.rooms = append(r.rooms, &raw.Map)
-		r.byID[id] = &raw.Map
+		r.rooms = append(r.rooms, room)
+		r.byID[id] = room
 	}
 	if r.byID[r.start] == nil || r.start == "cabin" {
 		return nil, fmt.Errorf("%s: invalid start %q, choose a room on land", routeFile, r.start)
@@ -325,4 +312,25 @@ func (r *route) checkLinks() error {
 		}
 	}
 	return nil
+}
+
+func loadRoom(fsys fs.FS, file, id string, t tuning.Tuning) (*Map, error) {
+	b, err := fs.ReadFile(fsys, file)
+	if err != nil {
+		return nil, err
+	}
+	var raw struct {
+		Version int `json:"version"`
+		Map
+	}
+	if err := json.Unmarshal(b, &raw, json.RejectUnknownMembers(true)); err != nil {
+		return nil, fmt.Errorf("%s: %w", file, err)
+	}
+	if raw.Version != 1 || raw.ID != id {
+		return nil, fmt.Errorf("%s: expected version 1 and id %q, got %d and %q", file, id, raw.Version, raw.ID)
+	}
+	if err := raw.compile(file, t); err != nil {
+		return nil, fmt.Errorf("%s: %w", file, err)
+	}
+	return &raw.Map, nil
 }

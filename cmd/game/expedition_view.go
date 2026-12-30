@@ -158,7 +158,7 @@ func (b blockout) terrain(s *expedition.Session) {
 // Keep the clock, fork and boarding hall visible. The
 // HUD carries destination text, leaving just the marker above the plate.
 func compactSigns(id string) bool {
-	return id == "station" || id == "plaza" || id == "terminal" || id == "cabin" || id == "landing"
+	return id == expedition.FernPools || id == "station" || id == "plaza" || id == "terminal" || id == "cabin" || id == "landing"
 }
 
 // The enamel indicator sits on the door frame. At a berth it lines

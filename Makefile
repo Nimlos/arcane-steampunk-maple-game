@@ -1,6 +1,6 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game caelbridge loop pump ferry landing current reedbank orchard sluice motion check gamelint macos
+.PHONY: factory up game caelbridge loop pump ferry landing current ferns reedbank orchard sluice motion check gamelint macos
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
@@ -12,6 +12,7 @@ ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "       make ferry         start at the Koi Ferry Terminal"
 	@echo "       make landing       start at the pier for Under the Rind"
 	@echo "       make current       start at the pier for Against the Flow"
+	@echo "       make ferns         play Pools in the ferns with a temporary exit to Glasswater"
 	@echo "       make reedbank      start at Reedbank Trail with the initial equipment"
 	@echo "       make orchard       start at Bellfruit Orchard with Sweep"
 	@echo "       make sluice        start at Hollow Sluice with Heavy Strike"
@@ -56,6 +57,9 @@ current:
 
 landing:
 	@ARCANE_EXPEDITION=landing go run ./cmd/game
+
+ferns:
+	@ARCANE_EXPEDITION=ferns go run ./cmd/game
 
 reedbank:
 	@ARCANE_EXPEDITION=reedbank go run ./cmd/game

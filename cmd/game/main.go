@@ -6,6 +6,7 @@
 // explicitly. Set it to terminal for the ferry, landing for the orchard job,
 // current for the last contract, or reedbank, orchard or sluice for practice.
 //
+// ARCANE_EXPEDITION=ferns opens the H3 traversal playtest.
 // J or the left face button talks in town and attacks in a hunt. At level 1,
 // choose Heavy Strike or Palm Wave in Skills or with Enter or Start in the
 // field. Use the learned skill with L or the top face button. Tab or Back
@@ -919,12 +920,13 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 		"terminal":   expedition.NewTerminal,
 		"landing":    expedition.NewLanding,
 		"current":    expedition.NewCurrent,
+		"ferns":      expedition.NewFernPools,
 		"reedbank":   expedition.NewReedbank,
 		"orchard":    expedition.NewOrchard,
 		"sluice":     expedition.NewSluice,
 	}[route]
 	if start == nil {
-		return fmt.Errorf("unknown ARCANE_EXPEDITION %q (choose caelbridge, terminal, landing, current, reedbank, orchard, sluice or pump)", route)
+		return fmt.Errorf("unknown ARCANE_EXPEDITION %q (choose caelbridge, terminal, landing, current, ferns, reedbank, orchard, sluice or pump)", route)
 	}
 	s, err := start(t)
 	if err != nil {

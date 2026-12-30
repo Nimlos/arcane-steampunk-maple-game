@@ -35,7 +35,7 @@ def atlas(root):
     ids = {r["id"] for r in regions}
     seen = set()
     fields = {"id", "region", "title", "kind", "code", "point", "scene", "review", "final", "walkthrough",
-              "production", "roster", "target"}
+              "production", "roster", "target", "playtest"}
     for p in places:
         if set(p) - fields or not {"id", "region", "title", "kind"} <= set(p):
             raise ValueError(f"Invalid location fields: {p}")
@@ -180,13 +180,13 @@ def add_review(place, reviews, site, store):
             place["concept"] = store(parser.png) if parser.png else row["cover"]
 
 
-def add_walkthrough(place, reviews, site):
+def add_walkthrough(place, reviews, site, field="walkthrough"):
     """Keep the original scene and pin its companion route to this atlas revision."""
-    row = next((r for r in reversed(reviews) if r["slug"] == place["walkthrough"]), None)
+    row = next((r for r in reversed(reviews) if r["slug"] == place[field]), None)
     if row:
         if not re.fullmatch(r"[a-f0-9]{64}\.html", row["file"]):
             raise ValueError("Invalid walkthrough file")
-        place["tour"] = scene.local(site, site / "files" / row["file"]).name
+        place["game" if field == "playtest" else "tour"] = scene.local(site, site / "files" / row["file"]).name
 
 
 def add_scene(root, browser, place, store):
@@ -246,6 +246,8 @@ def build(root, site):
                 add_review(place, reviews, site.resolve(), store)
             if "walkthrough" in place:
                 add_walkthrough(place, reviews, site.resolve())
+            if "playtest" in place:
+                add_walkthrough(place, reviews, site.resolve(), "playtest")
             if "scene" in place:
                 add_scene(root, browser, place, store)
             place["stage"] = stage(place)

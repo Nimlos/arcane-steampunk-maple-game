@@ -62,7 +62,15 @@ to the wheel. You can jump past the ram. Report back and ride home.
 Tab pauses the trip. From Character, Enter opens the relevant Journal
 entry and X opens the route map. Progress lasts for this run.
 The [offline browser build](docs/production/caelbridge-expedition/playtest.md#offline-play)
-also has an H menu with all seven starts.
+also has an H menu with all eight starts.
+
+## Try Pools in the ferns
+
+Run `make ferns` to start in [Waterfall forest](docs/production/fern-pools/brief.md#game-playtest).
+Walk right to the falls or jump along the eight branches. Tap Up at the
+left entrance to visit Glasswater Landing. The middle entrance on the
+pier leads back. Only this playtest has the passage. The normal
+Caelbridge expedition keeps its eight rooms.
 
 ## Ride the Koi Ferry
 
