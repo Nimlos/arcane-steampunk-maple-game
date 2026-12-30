@@ -40,6 +40,11 @@ the background, footing and Traveller. Tap the drawing to move the
 Traveller. Expand the inventory groups for the remaining pieces. Each
 ground stays **In production** while the scene is being assembled.
 
+For [The old waterline](../art/scenes/old-waterline/README.md), open
+`/#world/old-waterline`. **Walk the route** opens the playable assembly.
+**Scene viewer** opens the exact layers. **Concept & breakdown** keeps the
+earlier sketch. The optional crab preview is a separate roster proposal.
+
 Open **Waterfall forest** at `/#world/N08` for the
 [Plan B study](waterfall-forest/brief.md#two-independent-crossings).
 Follow the mist or cliff from either town. Dotted trails lead to optional

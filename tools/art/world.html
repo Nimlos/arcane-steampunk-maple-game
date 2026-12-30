@@ -553,6 +553,7 @@ function compare(p){
   display('concept',p.concept,p.title+' concept','No concept published yet.');
   const links=$('conceptLinks');links.replaceChildren();
   if(p.concept)links.append(openArt(p.concept,'Open image'));
+  if(p.frames&&p.landmark?.review)links.append(openArt(p.landmark.review,'First landmark'));
   if((!p.study||p.frames)&&p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
   const panel=$('proposal'),study=p.study;
   $('allStudies').hidden=!study;
@@ -629,10 +630,10 @@ function gallery(batch){
   $('subtitle').textContent=items.length+' grounds · '+items.reduce((n,p)=>n+p.study.stops.length,0)+' screens · '+new Set(items.map(p=>p.region)).size+' regions';
   for(const p of items){
     const a=link('#'+p.id,'','card'),copy=node('span','','copy');
-    if(p.thumbnail)a.append(picture(p.thumbnail,p.title));
+    if(p.thumbnail)a.append(picture(p.thumbnail,p.title,!!p.frames));
     copy.append(node('small',region(p.region).label+' · '+p.code+' · Lv '+p.study.levels),
       node('b',p.title),node('p',p.study.pitch),
-      node('span',p.study.stops.length+' screens · '+(p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));
+      node('span',p.study.stops.length+' screens · '+(p.tour?'Walk the route':p.frames?'View pixel scene':p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));
     a.append(copy);plates.append(a);
   }
 }

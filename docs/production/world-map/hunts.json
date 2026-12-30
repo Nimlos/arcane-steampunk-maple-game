@@ -116,7 +116,8 @@
     "point":[1034,574],"levels":"75–105","feet":[392,256],"count":23,"to":["city-n10"],
     "pitch":"Find the empty shells high above the lake. Split at the first shoal and meet again under the brass chain.",
     "stops":["Paired posts","Gravel shoal","Loading stages","Long shoal","Peninsula tip"],
-    "floor":256,"ledges":[[1352,1496,208],[1528,1672,160],[1704,1848,208]]
+    "floor":256,"ledges":[[1360,1504,208],[1536,1680,160],[1712,1856,208]],
+    "scene":"old-waterline","walkthrough":"old-waterline-walk"
   },
   {
     "slug":"cooled-flows","id":"cooled-flows","region":"N14","code":"B1","title":"The cooled flows","batch":2,

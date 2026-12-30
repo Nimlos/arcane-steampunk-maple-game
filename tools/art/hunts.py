@@ -17,6 +17,9 @@ def studies(root):
         slug = item["slug"]
         if not re.fullmatch("[a-z0-9-]+", slug):
             raise ValueError(f"Invalid study slug {slug}")
+        if "scene" in item or "walkthrough" in item:
+            if not all(re.fullmatch("[a-z0-9-]+", item.get(k, "")) for k in ("scene", "walkthrough")):
+                raise ValueError(f"Check scene and walkthrough slugs for {slug}")
         width = 640 * len(item["stops"])
         if not width or any(not 0 <= a < b <= width or not 112 <= y < item.get("floor", 256)
                             for a, b, y in item["ledges"]):
@@ -28,7 +31,7 @@ def studies(root):
 
 def locations(root):
     for item in studies(root):
-        fields = {k: item[k] for k in ("id", "code", "region", "title", "point") if k in item}
+        fields = {k: item[k] for k in ("id", "code", "region", "title", "point", "scene", "walkthrough") if k in item}
         yield dict(**fields, kind="Hunting ground", review=item["slug"]+"-concept",
                    study=dict(batch=item.get("batch", 1), levels=item["levels"],
                               stops=item["stops"], to=item["to"],
@@ -58,9 +61,38 @@ def traveller(root):
                 body=json.loads((root / "data/tuning.json").read_text())["player"])
 
 
-def page(root, item, actor):
+def walk(root, item):
+    """Use the exact compositor layers and current route geometry for a playable review."""
+    bundle = scene.pack(root, root / "docs/art/scenes" / item["scene"] / "scene.json")
+    layout = bundle["scene"]
+    stops = [640*i for i in range(len(item["stops"]))]
+    if (layout["width"], layout["height"], layout["cameraStops"]) != (640, 360, stops):
+        raise ValueError("Check the walk against its camera stops")
+    for layer in layout["layers"]:
+        if layer.get("shadows") or layer.get("animation", {}).get("travelMs"):
+            raise ValueError("Walk preview requires static layer origins without contact rectangles")
+    plan = json.loads((root / "docs/production" / item["slug"] / "walk.json").read_text())
+    if not 0 <= plan["start"] < 640:
+        raise ValueError("Check entrance position")
+    if "candidate" in plan:
+        candidate = plan["candidate"]
+        if not all(0 <= a < b <= stops[-1]+640 for a, b in candidate["patrols"]):
+            raise ValueError("Check proposed patrol limits")
+        source = candidate["image"]
+        cache = {}
+        ctx = ArtContext.from_env(root)
+        candidate["clips"] = {tag: scene.clip(ctx, source, {"tag": tag}, cache)
+                              for tag in ("patrol_left", "patrol_right", "turn_left", "turn_right")}
+        candidate["image"] = scene.data_url(scene.png(root, source))
+    return dict(plan, layers=layout["layers"], images=bundle["images"], clips=bundle["clips"])
+
+
+def page(root, item, actor, *, playable=False):
     content = brief(root, item["slug"])
-    data = json.dumps(dict(**item, **actor, sections=content), ensure_ascii=False,
+    payload = dict(**item, **actor, sections=content)
+    if playable:
+        payload["walk"] = walk(root, item)
+    data = json.dumps(payload, ensure_ascii=False,
                       separators=(",", ":")).replace("<", "\\u003c")
     image = scene.data_url(scene.png(root, f"docs/production/{item['slug']}/concept-01.png"))
     template = Path(__file__).with_name("hunts.html").read_text()
@@ -69,6 +101,7 @@ def page(root, item, actor):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--walk", action="store_true", help="Build a walk from a commissioned scene")
     parser.add_argument("out", type=Path)
     parser.add_argument("slugs", nargs="*")
     args = parser.parse_args()
@@ -77,7 +110,12 @@ def main():
     actor = traveller(root)
     args.out.mkdir(parents=True, exist_ok=True)
     for slug in args.slugs or items:
-        (args.out / (slug+".html")).write_text(page(root, items[slug], actor))
+        if args.walk and "scene" not in items[slug]:
+            if args.slugs:
+                parser.error(f"No commissioned scene for {slug}")
+            continue
+        name = items[slug]["walkthrough"] if args.walk else slug
+        (args.out / (name+".html")).write_text(page(root, items[slug], actor, playable=args.walk))
 
 
 if __name__ == "__main__":

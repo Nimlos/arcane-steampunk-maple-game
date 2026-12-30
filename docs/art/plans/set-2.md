@@ -32,6 +32,13 @@ drawings cover 10 of 168 new pieces. The remaining estimate includes
 the assembled art before accepting them. A shared source counts once per
 view. Extensions across the 53 proposed screens need their own estimates.
 
+## First complete route
+
+[The old waterline](../scenes/old-waterline/README.md) is the first
+assembled environment. It uses 28 pieces across five screens. Keep this
+inventory as the initial estimate and first-pass record. Use the scene
+for actual placements and avoid commissioning completed pieces again.
+
 ## Next passes
 
 1. Fit the adjoining parts above. Preserve separate motion, light and

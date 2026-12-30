@@ -1,0 +1,11 @@
+{
+  "start": 160,
+  "hint": "The guided walk climbs the three timber stages, turns beneath the willow and returns along the bank.",
+  "question": "Can you find the shell line on the way home and read all three landings without guides?",
+  "candidate": {
+    "name": "Ordinary Dewclaw",
+    "hint": "Look for two crabs on each shoal, near the sail and the beacon.",
+    "image": "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.png",
+    "patrols": [[736,928], [1008,1184], [2016,2208], [2288,2496]]
+  }
+}

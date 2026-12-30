@@ -37,7 +37,7 @@ canvas{image-rendering:pixelated}
 </style>
 <header><a id="collection" href="../#world/hunts">← Hunt concepts</a><a id="location">View on map →</a></header>
 <h1></h1>
-<div class="row"><small id="meta"></small><small>Environment proposal · 01</small></div>
+<div class="row"><small id="meta"></small><small id="edition">Environment proposal · 01</small></div>
 <main>
 <section>
   <nav aria-label="Study views">
@@ -61,7 +61,13 @@ canvas{image-rendering:pixelated}
       <button id="tour" aria-pressed="false">Guided walk</button>
     </div>
     <div id="stops"></div>
-    <p>Flat layout sketch with current movement tuning. Slopes, exits and hazards are omitted. Use ← → and Space, or hold the buttons. The guided walk tries the climb on the way out and returns along the base. Both ends stay inside this study.</p>
+    <nav id="options" aria-label="Pixel preview" hidden>
+      <button id="pause">Pause</button>
+      <button id="ledges" aria-pressed="false">Ledges</button>
+      <button id="roster" aria-pressed="false">Roster preview</button>
+    </nav>
+    <p id="rosterNote" hidden>Patrol study only. Damage and rewards are off.</p>
+    <p id="walkNotes">Flat layout sketch with current movement tuning. Slopes, exits and hazards are omitted. Use ← → and Space, or hold the buttons. The guided walk tries the climb on the way out and returns along the base. Both ends stay inside this study.</p>
   </div>
 </section>
 <aside>
@@ -167,8 +173,80 @@ function drawActor(){
   actor.drawImage(sprite,(clip.start+index)*64,0,64,64,-32,-56,64,64);
   actor.restore();
 }
-function draw(){
-  const p=player,i=Math.floor(p.x/640),k=960/width;
+const artImages=new Map();
+let showRoster=false,showGuides=false,paused=false;
+function frameAt(clip,t){
+  t%=clip.duration;
+  for(let i=0;i<clip.ms.length;i++){
+    if(t<clip.ms[i])return clip.start+i;
+    t-=clip.ms[i];
+  }
+  return clip.start;
+}
+function drawLayers(){
+  ctx.imageSmoothingEnabled=false;
+  for(const layer of data.walk.layers){
+    const img=artImages.get(layer.image),clip=data.walk.clips[layer.id];
+    const w=clip?clip.width:img.width,scale=(layer.scale??100)/100;
+    const dx=layer.x-Math.round(camera*(layer.parallax??100)/100);
+    const dw=Math.round(w*scale);
+    if(dx>=640||dx+dw<=0)continue;
+    ctx.globalAlpha=(layer.opacity??100)/100;
+    const anim=layer.animation;
+    const index=clip?frameAt(clip,clock*(anim.speed??100)/100+(anim.offsetMs??0)):0;
+    ctx.drawImage(img,index*w,0,w,img.height,dx,layer.y,dw,Math.round(img.height*scale));
+  }
+  ctx.globalAlpha=1;
+  if(showRoster)drawCandidate();
+}
+function drawCandidate(){
+  const {clips,patrols}=data.walk.candidate;
+  for(const [i,[a,b]] of patrols.entries()){
+    const moving=(b-a)*20,leg=moving+500;
+    const time=(clock+i*973)%(leg*2),part=time%leg;
+    const right=time<leg,wait=part>=moving;
+    const x=(right?a:b)+(right?1:-1)*Math.min(part,moving)/20;
+    const tag=(wait?'turn_':'patrol_')+(right!==wait?'right':'left');
+    const frame=frameAt(clips[tag],wait?part-moving:part);
+    ctx.drawImage(artImages.get('candidate'),frame*64,0,64,64,Math.round(x)-camera-32,floor-56,64,64);
+  }
+}
+async function loadWalk(){
+  const walk=data.walk;
+  const images={...walk.images};
+  if(walk.candidate)images.candidate=walk.candidate.image;
+  for(const clip of [...Object.values(walk.clips),...Object.values(walk.candidate?.clips||{})]){
+    clip.duration=clip.ms.reduce((s,n)=>s+n,0);
+  }
+  await Promise.all(Object.entries(images).map(async ([name,src])=>{
+    const img=new Image();img.src=src;await img.decode();artImages.set(name,img);
+  }));
+  $('edition').textContent='Walkable environment · 01';
+  $('meta').textContent=[data.region,data.code,data.stops.length+' screens',width.toLocaleString('en-US')+' px',
+    artImages.size-Number(!!walk.candidate)+' environment pieces'].join(' · ');
+  $('question').textContent=walk.question;
+  $('walkNotes').textContent='Walk with ← → or the buttons. Jump with Space. '+walk.hint;
+  $('route').disabled=false;$('route').textContent='Pixel route';
+  $('layout').setAttribute('aria-label','Walk the pixel route');
+  $('options').hidden=false;
+  $('roster').hidden=!walk.candidate;
+  if(walk.candidate){
+    $('roster').textContent=walk.candidate.name+' preview';
+    $('rosterNote').textContent=walk.candidate.hint+' '+$('rosterNote').textContent;
+  }
+  $('roster').onclick=()=>{
+    showRoster=!showRoster;toggle('roster',showRoster);$('rosterNote').hidden=!showRoster;
+    if(showRoster&&!tour&&player.x<640)place(walk.candidate.patrols[0][0]+96);
+    draw();
+  };
+  $('ledges').onclick=()=>{showGuides=!showGuides;toggle('ledges',showGuides);draw()};
+  $('pause').onclick=()=>setPaused(!paused);
+  place(walk.start);view(true);
+}
+function setPaused(state){
+  paused=state;$('pause').textContent=state?'Resume':'Pause';
+}
+function drawSketch(){
   ctx.fillStyle='#132133';ctx.fillRect(0,0,640,360);
   ctx.fillStyle='#1b2f41';
   for(let x=-(camera%32);x<640;x+=32)ctx.fillRect(x,0,1,360);
@@ -180,19 +258,25 @@ function draw(){
     ctx.fillStyle='#425366';ctx.fillRect(x,0,1,360);
     ctx.fillStyle='#d2dfe6';ctx.fillText('0'+(n+1)+'   /   '+data.stops[n],x+20,30);
   }
-  guide.fillStyle='#142032';guide.fillRect(0,0,960,55);
-  guide.fillStyle='#3e5466';guide.fillRect(camera*k,0,640*k,55);
   for(const [a,b,y] of surfaces){
-    const base=y===floor;
-    ctx.fillStyle=base?'#214548':'#695035';ctx.fillRect(a-camera,y,b-a,base?360-y:14);
-    guide.fillStyle=ctx.fillStyle=base?'#72dfcb':'#ffce85';
-    ctx.fillRect(a-camera,y,b-a,3);guide.fillRect(a*k,(y-80)*.22,(b-a)*k,3);
+    ctx.fillStyle=y===floor?'#214548':'#695035';ctx.fillRect(a-camera,y,b-a,y===floor?360-y:14);
   }
   for(const x of [80,width-80]){
     ctx.fillStyle='#7edfc930';ctx.fillRect(x-camera-60,floor-80,120,80);
     ctx.fillStyle='#8de4d1';ctx.fillText('Regroup',x-camera-29,floor-90);
   }
   ctx.fillStyle='#aac7d0';ctx.fillText('LAYOUT    /    640 × 360',20,330);
+}
+function draw(){
+  const p=player,i=Math.floor(p.x/640),k=960/width;
+  if(data.walk)drawLayers();else drawSketch();
+  guide.fillStyle='#142032';guide.fillRect(0,0,960,55);
+  guide.fillStyle='#3e5466';guide.fillRect(camera*k,0,640*k,55);
+  for(const [a,b,y] of surfaces){
+    guide.fillStyle=ctx.fillStyle=y===floor?'#72dfcb':'#ffce85';
+    if(!data.walk||showGuides)ctx.fillRect(a-camera,y,b-a,3);
+    guide.fillRect(a*k,(y-80)*.22,(b-a)*k,3);
+  }
   guide.fillStyle='#fff';guide.fillRect(p.x*k-2,0,4,55);
   $('prompt').textContent=(i+1)+' / '+data.stops.length+' · '+data.stops[i];
   $('x').textContent='X '+Math.round(p.x)+' / '+width+' px';
@@ -217,9 +301,9 @@ data.stops.forEach((name,i)=>{
   const button=document.createElement('button');button.textContent=(i+1)+' · '+name;
   button.onclick=()=>{place(640*i+320);draw()};$('stops').append(button);
 });
-$('tour').onclick=()=>{if(tour)guideMode(0);else{place(80);guideMode(1)}};
+$('tour').onclick=()=>{if(tour)guideMode(0);else{setPaused(false);place(data.walk?.start??80);guideMode(1)}};
 function down(id){
-  guideMode(0);if(id==='jump')jump=true;
+  setPaused(false);guideMode(0);if(id==='jump')jump=true;
   pressed.add(id);$(id).classList.add('held');
 }
 function up(id){pressed.delete(id);$(id).classList.remove('held')}
@@ -230,18 +314,23 @@ for(const el of $('keys').children){
 const keys={ArrowLeft:'left',ArrowRight:'right',Space:'jump'};
 addEventListener('keydown',e=>{
   if(!walking||!keys[e.code]||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'&&e.target.matches('button:focus-visible')&&!pressed.size)return;
   e.preventDefault();if(!e.repeat)down(keys[e.code]);
 });
 addEventListener('keyup',e=>{if(keys[e.code])up(keys[e.code])});
 addEventListener('blur',release);
 let last=0,elapsed=0;
 function animate(now){
-  if(walking){
+  if(walking&&!paused){
     elapsed+=Math.min(100,now-last);
     while(elapsed>=1000/60){tick();elapsed-=1000/60}
     draw();
   }
   last=now;requestAnimationFrame(animate);
+}
+if(data.walk){
+  $('route').disabled=true;$('route').textContent='Loading…';
+  loadWalk().catch(e=>{$('question').textContent='Unable to load artwork. '+e.message;throw e});
 }
 place(80);sprite.onload=drawActor;sprite.src=data.sprite;requestAnimationFrame(animate);
 </script>

@@ -47,3 +47,57 @@ The movement sketch is a scale guide. Scene approval, the full route,
 encounters, audio and game integration remain separate.
 
 Visual target: old-waterline-v1
+
+### Walkable assembly · 01
+
+The [scene](../../art/scenes/old-waterline/scene.json) covers the full
+3,200 px. Spawn beneath the chain at (160, 256). The original pair of
+posts carries four rings. Only the inner pair supports the chain.
+The lake gauge marks the transition to the first shoal. A saffron sail
+and a striped beacon distinguish the two hunting stretches. The willow
+marks the quiet turn. Follow the empty shells back to the market.
+
+| Camera X | Stop | What to check at 1× |
+| ---: | --- | --- |
+| 0 | Paired posts | The Traveller fits beneath the chain. Ripples stay centred on the gauge. |
+| 640 | Gravel shoal | Find the sail and read the dry lane against the reflections. |
+| 1280 | Loading stages | Jump each gap in both directions. Drop to the bank and continue. |
+| 1920 | Long shoal | Find the beacon and follow the flowers to the end of the chase. |
+| 2560 | Peninsula tip | Turn under the willow and walk home without the ledge overlay. |
+
+All three timber tops moved 8 px right from the concept sketch to match
+the 16 px terrain grid. Their half-open intervals are [1360, 1504) at y208,
+[1536, 1680) at y160 and [1712, 1856) at y208. This leaves 80 px on the
+left and 64 px on the right of the stages within the middle view. The
+entire bank supports a missed jump. The [route record](../world-map/hunts.json)
+feeds both previews and the isolated native export.
+
+The original 23 pieces all appear in the opening view. A continuous meadow
+backs the sparse grass and covers the post feet. The route adds a skiff,
+one stage drawn three times, a beacon and a willow. That makes **28 unique
+pieces in 119 placements**. The tally includes 19 original drawings, four
+adaptations and five unchanged Fern Pools inputs. The Traveller and roster
+study are separate. See the [placement notes](../../art/scenes/old-waterline/README.md)
+for the loops and handoff.
+
+### Separate roster study
+
+Switch on **Ordinary Dewclaw preview** to inspect two
+[Ordinary Dewclaws](../monster-library/dewclaw.json) per shoal. Their
+freshwater habitat and low walking profile suit the gravel. Watch for the
+raised eyes against the rim of the path. The preview places them at x736–928
+and 1008–1184 near the sail, then 2016–2208 and 2288–2496 near the beacon.
+Keep the entrance, stage approaches and peninsula clear. Retreat toward
+the posts or break away across the high stage. Each patrol reverses in place.
+
+The [River Ram](../monster-library/river-ram.json) belongs on rocky riverbanks.
+The [dormouse](../monster-library/leaf-tailed-dormouse.json) favours fruit
+groves. The [Lantern Moth](../monster-library/lantern-moth.json) has no settled
+habitat. No new creature art is commissioned. The crab's level and suitability
+for the proposed 75–105 range remain open. Roster acceptance, encounter tuning,
+pursuit, rewards, audio implementation and the Lake exchange exit are pending.
+The native export contains only the environment and terrain.
+
+Review the assembled environment and the optional roster separately. The
+original concept decision covers the painting. Keep the game connection
+pending until the owner accepts the assembled revision.

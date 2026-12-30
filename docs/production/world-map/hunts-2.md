@@ -11,6 +11,11 @@ Use [the private desk](../art-previews.md#browse-world-art) at
 remains at `/#world/hunts-1`. Each card opens its own painting, movement
 sketch, inventory, proposed soundscape and review question.
 
+[The old waterline](../old-waterline/brief.md) now has a five-screen
+walkable assembly. Open `/#world/old-waterline` and choose **Walk the route**.
+Use **Guided walk** to visit both shoals and return. The table below keeps
+the original estimates for the painted views.
+
 ## Why these places
 
 The [regional hunting study](levels.js) names a local hunt in each
