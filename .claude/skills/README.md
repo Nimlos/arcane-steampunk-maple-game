@@ -10,6 +10,7 @@ Written for this project.
 |---|---|
 | `art-direction` | Working with the owner on the art lock: the style guide, palette, concept sheets, and golden set; briefing art and filing art issues |
 | `game-direction` | Working with the owner on what the game is: the vision, the systems and their design documents, scope, and filing design cards |
+| `level-designer` | [Planning or reviewing a side-view layout](level-designer/SKILL.md) with [three interactive comparisons](../../docs/production/level-layout/review.html) of landings, hunting routes and crossings |
 | `combat-design` | [Designing or reviewing a player attack](combat-design/SKILL.md) with [three playable references](../../spikes/02-combat/README.md), from controller input and impact to repeated hunting |
 | `combat-balance` | [Comparing combat, progression and rewards](combat-balance/SKILL.md) with playable tests, a drop calculator and [research on game balance](../../docs/production/game-balance.md) |
 | `enemy-design` | [Designing a monster](../../docs/production/monster-library/design.md) with the owner, checking reuse and previewing requested poses |
