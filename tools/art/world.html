@@ -563,7 +563,7 @@ function compare(p){
   }
   panel.hidden=!study||!!p.frames;
   $('frame').closest('figure').hidden=!!(p.settlement||study)&&!p.frames;
-  if(study){
+  if(study&&!p.frames){
     const stops=node('ol');
     for(const name of study.stops)stops.append(node('li',name));
     panel.replaceChildren();
@@ -592,11 +592,11 @@ function compare(p){
   }
   const back=node('button','←'),forward=node('button','→'),number=node('small');
   back.setAttribute('aria-label','Previous view');forward.setAttribute('aria-label','Next view');
-  let i=0;
+  let i=(p.landmark?.view??1)-1;
   function frame(){
     const shot=p.frames[i];
     display('frame',shot.file,p.title+' pixel scene at X '+shot.x);
-    number.textContent='View '+(i+1)+' / '+p.frames.length+' · X '+shot.x;
+    number.textContent=(study?study.stops[i]:'View')+' '+(i+1)+' / '+p.frames.length+' · X '+shot.x;
     back.disabled=i===0;forward.disabled=i===p.frames.length-1;
   }
   if(p.frames){
@@ -626,13 +626,16 @@ function gallery(batch){
     tabs.append(tab);
   }
   const first=items.find(p=>p.landmark?.review);
-  if(first)tabs.append(openArt(first.landmark.review,'Set '+first.study.batch+' pixel studies'));
-  $('subtitle').textContent=items.length+' grounds · '+items.reduce((n,p)=>n+p.study.stops.length,0)+' screens · '+new Set(items.map(p=>p.region)).size+' regions';
+  if(first)tabs.append(openArt(first.landmark.review,'Set '+first.study.batch+' first landmarks'));
+  const walks=items.filter(p=>p.tour).length;
+  $('subtitle').textContent=items.length+' grounds · '+items.reduce((n,p)=>n+p.study.stops.length,0)+' screens · '+new Set(items.map(p=>p.region)).size+' regions'+(walks?' · '+walks+' walkable':'');
   for(const p of items){
     const a=link('#'+p.id,'','card'),copy=node('span','','copy');
     if(p.thumbnail)a.append(picture(p.thumbnail,p.title,!!p.frames));
+    const stops=p.study.stops;
+    const hint=p.tour?[stops[0],stops[Math.floor(stops.length/2)],stops.at(-1)].join(' → '):p.study.pitch;
     copy.append(node('small',region(p.region).label+' · '+p.code+' · Lv '+p.study.levels),
-      node('b',p.title),node('p',p.study.pitch),
+      node('b',p.title),node('p',hint),
       node('span',p.study.stops.length+' screens · '+(p.tour?'Walk the route':p.frames?'View pixel scene':p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));
     a.append(copy);plates.append(a);
   }

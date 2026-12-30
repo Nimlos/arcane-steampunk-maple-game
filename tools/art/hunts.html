@@ -73,7 +73,7 @@ canvas{image-rendering:pixelated}
 <aside>
   <small>Review the environment</small><div id="question"></div>
   <div id="notes"></div>
-  <p>Hunter levels and approaches are proposals. Enemy levels, ranks and roster await a separate review. Audio is a written proposal.</p>
+  <p id="scope">Hunter levels and approaches are proposals. Enemy levels, ranks and roster await a separate review. Audio is a written proposal.</p>
 </aside>
 </main>
 <script>
@@ -89,10 +89,18 @@ $('meta').textContent=[data.region,data.code,'Lv '+data.levels,data.stops.length
 $('question').textContent=data.sections.Review.replace(/\s+/g,' ');
 $('scene').alt=data.pitch;
 $('full').href=$('scene').src;$('full').download=data.slug+'-concept-01.png';
+const environmentOnly=data.walk&&!data.walk.candidate;
+if(environmentOnly){
+  const summary=document.createElement('p');
+  summary.textContent='Try the '+data.ledges.length+' raised platforms on the way out. The bank runs the full length of the route for a clear walk home.';
+  $('notes').append(summary);
+}
 for(const [name,text] of Object.entries(data.sections)){
-  if(name==='Review')continue;
+  if(name==='Review'||(environmentOnly&&name==='Audio'))continue;
   const panel=document.createElement('details'),head=document.createElement('summary');
-  panel.append(head);head.textContent=name;panel.open=name==='Experience';
+  panel.append(head);
+  head.textContent=environmentOnly?'Concept · '+name:name;
+  panel.open=!environmentOnly&&name==='Experience';
   for(const para of text.split(/\n\s*\n/)){
     const lines=para.split(/\n(?=- )/);
     const list=para.startsWith('- ')?document.createElement('ul'):null;
@@ -230,6 +238,7 @@ async function loadWalk(){
   $('layout').setAttribute('aria-label','Walk the pixel route');
   $('options').hidden=false;
   $('roster').hidden=!walk.candidate;
+  if(!walk.candidate)$('scope').textContent='Environment only. The brief describes proposed encounters. Monsters and sound are deferred.';
   if(walk.candidate){
     $('roster').textContent=walk.candidate.name+' preview';
     $('rosterNote').textContent=walk.candidate.hint+' '+$('rosterNote').textContent;

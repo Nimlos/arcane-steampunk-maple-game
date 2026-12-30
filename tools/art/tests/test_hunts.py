@@ -128,3 +128,53 @@ class HuntStudyTest(unittest.TestCase):
             self.assertEqual(report, [[[3, 256, 12], [0, 256, 12]]*2, 0, 10, 80])
             self.assertFalse(errors)
             browser.close()
+
+    @unittest.skipUnless(_chromium(), "needs Chromium")
+    def test_set_two_environment_walks(self):
+        from playwright.sync_api import sync_playwright
+
+        root = review.ROOT
+        actor = hunts.traveller(root)
+        items = [i for i in hunts.studies(root) if i.get("batch") == 2 and i["slug"] != "old-waterline"]
+        self.assertEqual(len(items), 9)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            errors = []
+            for item in items:
+                with self.subTest(slug=item["slug"]):
+                    self.assertEqual(item["scene"], item["slug"])
+                    self.assertEqual(item["walkthrough"], item["slug"]+"-walk")
+                    tab = browser.new_page(offline=True, viewport=dict(width=360, height=800))
+                    tab.on("pageerror", lambda e: errors.append(str(e)))
+                    tab.set_content(hunts.page(root, item, actor, playable=True))
+                    tab.wait_for_selector("#options")
+                    self.assertTrue(tab.locator("#roster").is_hidden())
+                    report = tab.evaluate("""()=>{
+                        $('tour').click();
+                        setPaused(true);
+                        const landed=new Set(),visited=new Set();
+                        for(let i=0;i<5000&&tour;i++){
+                            visited.add(tour+'-'+Math.floor(player.x/640));
+                            tick();
+                            if(player.y>floor||player.y<body.height_px)throw Error('Out of bounds');
+                            if(player.ground)ledges.forEach(([a,b,y],j)=>{
+                                if(player.y===y&&player.x-half>=a&&player.x+half<=b)landed.add(j);
+                            });
+                        }
+                        const result=[tour,player.x<=80,landed.size,visited.size,
+                                      document.documentElement.scrollWidth<=innerWidth,!!data.walk.candidate];
+                        // Miss the jump off each platform in both directions. A lower
+                        // shelf can catch the player before they reach the bank.
+                        for(const [a,b,y] of ledges)for(const dir of [-1,1]){
+                            place(dir>0?b-half:a+half);
+                            if(player.y!==y)throw Error('Incorrect starting ledge');
+                            pressed.add(dir>0?'right':'left');
+                            for(let t=0;t<2000&&player.y<floor;t++)tick();
+                            if(!player.ground||player.y!==floor)throw Error('Missed recovery');
+                        }
+                        return result;
+                    }""")
+                    self.assertEqual(report, [0, True, len(item["ledges"]), len(item["stops"])*2, True, False])
+                    tab.close()
+            self.assertFalse(errors)
+            browser.close()

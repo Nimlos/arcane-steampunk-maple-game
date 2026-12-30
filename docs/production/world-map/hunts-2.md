@@ -1,20 +1,19 @@
 # Hunting grounds · Set 2
 
-**30 December 2026 · Paintings approved · First pixel studies in progress.**
+**30 December 2026 · Ten approved paintings · Ten walkable assemblies**
 
-Open the [environment commission](../../art/plans/set-2.md) for ten
-landmarks and the next assembly checks. On the desk, choose **Set 2 pixel
-studies** to compare each drawing at its intended position with the painting.
+Open [the private desk](../art-previews.md#browse-world-art) at
+`/#world/hunts-2` and choose a card. The pixel view opens at the same
+stop as the painting. Step through its neighbours with the arrows.
+Choose **Walk the route** for manual controls or a **Guided walk** out
+and back. **Scene viewer** shows the individual layers. **Set 2 first
+landmarks** keeps the [first drawing](../../art/plans/set-2.md) for each.
 
-Use [the private desk](../art-previews.md#browse-world-art) at
-`/#world/hunts-2` to try the ten studies. The [first set](hunts.md)
-remains at `/#world/hunts-1`. Each card opens its own painting, movement
-sketch, inventory, proposed soundscape and review question.
-
-[The old waterline](../old-waterline/brief.md) now has a five-screen
-walkable assembly. Open `/#world/old-waterline` and choose **Walk the route**.
-Use **Guided walk** to visit both shoals and return. The table below keeps
-the original estimates for the painted views.
+[The old waterline](../old-waterline/brief.md) is the owner-approved
+five-screen reference. The other nine are ready for environment review.
+Leave population until routes and the monster library are ready. Defer
+sound until the regional themes and their local variations are planned.
+The [first set](hunts.md) remains at `/#world/hunts-1`.
 
 ## Why these places
 
@@ -31,37 +30,57 @@ Follow the dashed line back to the same settlement. The far end gives
 space to turn around. The [settlement routes](journeys.md) and game
 exits stay unchanged.
 
-## Review by route
+## Walkable assemblies
 
-- **From the delta.** Compare the scarlet sail beside the ropewalk with
-  the half-built ship above the inlet. Can you spot the way home by the
-  direction of the sail tips or the curl of the prow?
-- **From the forest.** Walk out from Terrace lifts. Try a long sweep
-  under the floating stones, then climb at the second terrace and look
-  back from the dry lip. Both choices should keep the next patch of
-  shade in sight.
+The nine new routes cover 48 screens with 39 one-way platforms.
+They use 98 distinct source drawings across 1,079 placements.
+Of these drawings, 39 are new or adapted in this pass and
+59 come from earlier work, including the nine first landmarks.
+Each row counts a shared source once for that route. The New column
+includes adaptations made during this pass. Follow the links
+for camera positions, motion, substitutions and outstanding art work.
+The last column identifies the stop in the painting, starting at 1.
 
-- **From Thaw pastures.** Try both stone lookouts. The snow between
-  them takes the full width of a lookout. Drop before you climb again.
-  In the canyons the long inspection deck lets two friends watch the
-  bend together.
-- **From the river and lake.** An orange falling from a drifting tree
-  signals a gathering. At the old waterline, the chain marks where to
-  meet again after hunting the two shoals.
-- **From Steam baths.** Watch a pair separate on the warm slabs.
-  Test the upper route over eleven basalt landings and return below.
-- **From the storm and fog.** Look for the bird above the last tuft on
-  a wind-bent pine. In the fog, climb to the pilots’ mirror. On the way
-  home, walk beneath it to reach the lower root and double back for the
-  view. The mirror sits too high for a jump straight from the bank.
+| Assembly | Region | Screens | Platforms | Drawings | New | Placements | Painting |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [The silver saddles](../../art/scenes/silver-saddles/README.md) | N13 | 4 | 3 | 18 | 6 | 99 | 1 |
+| [Shelves above the shipyards](../../art/scenes/shipyard-shelves/README.md) | N03 | 5 | 6 | 23 | 7 | 110 | 1 |
+| [Grass under the floating stones](../../art/scenes/floating-stones/README.md) | N07 | 6 | 6 | 19 | 7 | 128 | 1 |
+| [The drifting orchard](../../art/scenes/floating-orchards/README.md) | N12 | 4 | 3 | 26 | 4 | 127 | 2 |
+| [The moving snow line](../../art/scenes/snow-line/README.md) | N04 | 5 | 2 | 14 | 7 | 119 | 2 |
+| [The green flood line](../../art/scenes/flood-line/README.md) | N06 | 7 | 3 | 14 | 5 | 119 | 1 |
+| [The cooled flows](../../art/scenes/cooled-flows/README.md) | N14 | 6 | 11 | 19 | 7 | 128 | 1 |
+| [Storm-bent crowns](../../art/scenes/storm-crowns/README.md) | N05 | 6 | 3 | 15 | 9 | 123 | 1 |
+| [The drying canopy](../../art/scenes/drying-canopy/README.md) | N11 | 5 | 2 | 20 | 4 | 126 | 3 |
+
+The [route records](hunts.json) give the current 16 px collision grid.
+Every ground has a continuous, level recovery path. The silver saddles
+suggest the rise with grass instead of a slope. At the drying canopy,
+climb from the left to reach the mirror at y160. On the way home, walk
+under it and double back via the low root. At the cooled flows, try all
+eleven landings and return below. In the canyons, look for the single
+mesa on the way out and the pair on the return.
+
+## Reproduce the review
+
+From the worktree root, export the walks for a browser and the isolated
+rooms for native simulation. Use an empty directory outside the checkout.
+The game route and its exits stay unchanged.
+
+```sh
+main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
+out="$(mktemp -d)"
+"$main/.venv/bin/python" tools/art/hunts.py --walk "$out" silver-saddles shipyard-shelves floating-stones floating-orchards snow-line flood-line cooled-flows storm-crowns drying-canopy
+"$main/.venv/bin/python" tools/art/export_hunts.py --out "$out/native"
+```
 
 ## Estimates for the painted views
 
-The inventory counts independently controlled pieces in each pictured
-view. Repeats and animation frames count once. A source used in more
-than one place counts in each estimate. The full routes need a later
-pass for scenery beyond these views, including joins, foreground cover
-and extra landings.
+These earlier estimates cover the painted view only. They count repeats
+and animation frames once, and include proposed pieces that the current
+build combines, substitutes or leaves open. Use the assemblies above for
+the actual source count and placements across the full route.
 
 | Ground and brief | Region | Hunter levels | Screens | Reuse | Adapt | New | Total |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -79,15 +98,9 @@ and extra landings.
 
 ## Read the evidence
 
-At 640 × 360 the scale figure stands 48 px high. Tap the painting to
-compare it with a landmark. **Try route** uses the Traveller, current
-jump settings and one-way platforms. The sketches keep a flat recovery
-path beneath the jumps. Slopes, moving scenery, encounters and sound
-remain proposals. The full game and the individual concept reviews have
-separate approval steps.
-
+At 640 × 360 the scale figure stands 48 px high. The original briefs
+record the pitches and proposed dimensions. The assembly notes and walk
+files identify the current geometry and the question for each review.
 Record any approval against its precise revision in the shared brief.
 The [production workflow](../README.md#from-concept-to-walkable-preview)
-covers the first pixel scene, further art passes, route assembly and
-the separate roster review. See [refresh a study](hunts.md#refresh-a-study)
-for the private export commands.
+covers the art passes, route assembly and separate roster review.

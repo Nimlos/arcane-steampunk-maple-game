@@ -13,3 +13,7 @@ for the mirror above the lookout. The shelf starts at y152 and the bank at y256.
 Hold the single frame through the drip cycle at 100% parallax on both axes.
 The study uses local copies of the Fern Pools bark and moss ramps alongside
 the project palette.
+
+For the [walkable assembly](../../scenes/drying-canopy/README.md), the
+lookout snaps to y160. Place the [mirror](../drying-canopy-mirror/README.md)
+at (128, 104) on that shelf. The y152 guide above belongs to the painting.

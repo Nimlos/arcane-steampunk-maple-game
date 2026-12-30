@@ -47,3 +47,21 @@ The movement sketch is a scale guide. Scene approval, the full route,
 encounters, audio and game integration remain separate.
 
 Visual target: shipyard-shelves-v1
+
+### Walkable assembly · 01
+
+The [assembly](../../art/scenes/shipyard-shelves/README.md) covers 5 screens
+and 3,200 px. The [layout](../../art/scenes/shipyard-shelves/scene.json) uses
+23 environment drawings in 110 placements. Compare the painting
+at camera X 0. This pass uses 7 new drawings or
+adaptations and 16 sources already available, including the first landmark.
+The [walk](walk.json) uses the Traveller alone. Review the private revision
+`shipyard-shelves-walk.1` before connecting the route.
+
+For the current pass, use the [route record](../world-map/hunts.json)
+for collision. The continuous bank sits at y256. The 6 one-way
+tops align with the 16 px terrain grid. The concept dimensions and inventory
+above record the earlier proposal. Keep encounters and sound deferred.
+The map link is a proposed approach. The exported room has no live exits.
+
+**Review question**  Can you pick out the blue slate landings and return beneath the staging?

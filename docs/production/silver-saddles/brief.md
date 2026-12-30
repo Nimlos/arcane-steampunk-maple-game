@@ -45,3 +45,21 @@ The movement sketch is a scale guide. Scene approval, the full route,
 encounters, audio and game integration remain separate.
 
 Visual target: silver-saddles-v1
+
+### Walkable assembly · 01
+
+The [assembly](../../art/scenes/silver-saddles/README.md) covers 4 screens
+and 2,560 px. The [layout](../../art/scenes/silver-saddles/scene.json) uses
+18 environment drawings in 99 placements. Compare the painting
+at camera X 0. This pass uses 6 new drawings or
+adaptations and 12 sources already available, including the first landmark.
+The [walk](walk.json) uses the Traveller alone. Review the private revision
+`silver-saddles-walk.1` before connecting the route.
+
+For the current pass, use the [route record](../world-map/hunts.json)
+for collision. The continuous bank sits at y256. The 3 one-way
+tops align with the 16 px terrain grid. The concept dimensions and inventory
+above record the earlier proposal. Keep encounters and sound deferred.
+The map link is a proposed approach. The exported room has no live exits.
+
+**Review question**  Does the scarlet sail draw you home from the cropped hollow?

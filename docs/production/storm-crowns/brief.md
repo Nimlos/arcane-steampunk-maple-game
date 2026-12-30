@@ -46,3 +46,21 @@ The movement sketch is a scale guide. Scene approval, the full route,
 encounters, audio and game integration remain separate.
 
 Visual target: storm-crowns-v1
+
+### Walkable assembly · 01
+
+The [assembly](../../art/scenes/storm-crowns/README.md) covers 6 screens
+and 3,840 px. The [layout](../../art/scenes/storm-crowns/scene.json) uses
+15 environment drawings in 123 placements. Compare the painting
+at camera X 0. This pass uses 9 new drawings or
+adaptations and 6 sources already available, including the first landmark.
+The [walk](walk.json) uses the Traveller alone. Review the private revision
+`storm-crowns-walk.1` before connecting the route.
+
+For the current pass, use the [route record](../world-map/hunts.json)
+for collision. The continuous bank sits at y256. The 3 one-way
+tops align with the 16 px terrain grid. The concept dimensions and inventory
+above record the earlier proposal. Keep encounters and sound deferred.
+The map link is a proposed approach. The exported room has no live exits.
+
+**Review question**  Are the long branches easy to read as two separate paths?

@@ -26,30 +26,25 @@ two positions. The wave extends past the right edge.
 | Storm-bent crowns | [Bent pine](../studies/storm-crowns-pine/) | 0 | Check three crown contacts and the lower bough |
 | Drying canopy | [Canopy crook](../studies/drying-canopy-crook/) | 1280 | Attach the lichen and keep the mirror clear |
 
-The ten pictured views account for **239 inventory entries**. These
-drawings cover 10 of 168 new pieces. The remaining estimate includes
-158 new pieces and 45 adaptations. Check the 26 reuse candidates against
-the assembled art before accepting them. A shared source counts once per
-view. Extensions across the 53 proposed screens need their own estimates.
+The ten pictured views account for **239 inventory entries**. The first
+ten drawings came from the estimate of 168 new pieces. It also included
+45 adaptations and 26 reuse candidates. Each view counts a shared source
+once. Keep these estimates as a record of the original breakdown.
 
-## First complete route
+## Walkable routes
 
-[The old waterline](../scenes/old-waterline/README.md) is the first
-assembled environment. It uses 28 pieces across five screens. Keep this
-inventory as the initial estimate and first-pass record. Use the scene
-for actual placements and avoid commissioning completed pieces again.
+[The old waterline](../scenes/old-waterline/README.md) established the
+five-screen reference with 28 drawings. The other nine builds now cover
+48 screens. See the [route register](../../production/world-map/hunts-2.md#walkable-assemblies)
+for actual placements, shared sources and scene notes.
 
-## Next passes
+Review the joins, movement and foreground at both limits of each camera.
+Record revisions against the specific assembly. Check the existing layers
+and [placement limit](../scenes/README.md#version-1) before commissioning
+another drawing. Leave encounters for the monster library pass and sound
+for the regional themes.
 
-1. Fit the adjoining parts above. Preserve separate motion, light and
-   foreground layers. Give each new drawing or adaptation a fresh session.
-2. Add the horizon, ground and major depth layers. Check the Traveller
-   against each silhouette and verify the actual placement count against
-   the [scene limit](../scenes/README.md#version-1).
-3. Assemble the moving elements and foreground cover. Inspect the joins
-   in motion at both camera limits. Bring the owner the assembled scene
-   before extending the route or integrating gameplay. Handle rosters
-   separately through the monster library.
+## First-pass planning archive
 
 The [private comparison](../../production/art-previews.md#browse-world-art)
 shows work in progress. The production board still needs a tracking issue
@@ -63,6 +58,5 @@ factory/bin/art-plan /tmp/ground.json --out /tmp/ground-review
 ```
 
 This offline export describes the first assignment for review. Keep its
-existing drawing and avoid duplicating the assignment. The other new
-drawings and adaptations stay on hold for individual briefs. Neither
-command files issues or releases work.
+existing drawing and avoid duplicating the assignment. Check the current assembly
+before scoping further work. Neither command files issues or releases work.

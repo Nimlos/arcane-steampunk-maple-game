@@ -34,16 +34,18 @@ study & try route**. Toggle the 48 px Traveller or tap the painting to
 compare scale. **Try route** uses a separate platform sketch with manual
 controls and a guided walk. A sketch keeps its **Concept** status until art production starts.
 
-Choose **Set 2 pixel studies** or **Compare at game scale** to see a
+For [Set 2](world-map/hunts-2.md) choose a card to compare its painting
+with the matching pixel view. The arrows step through all the route's
+screens. **Walk the route** opens the playable assembly. Choose **Guided
+walk** for a round trip or use the controls to climb each shelf yourself.
+**Scene viewer** opens the layers. **Concept & breakdown** keeps the
+earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
+is a separate roster proposal.
+
+Choose **Set 2 first landmarks** to see a single
 [landmark](../art/plans/set-2.md) beside the approved painting. Toggle
 the background, footing and Traveller. Tap the drawing to move the
-Traveller. Expand the inventory groups for the remaining pieces. Each
-ground stays **In production** while the scene is being assembled.
-
-For [The old waterline](../art/scenes/old-waterline/README.md), open
-`/#world/old-waterline`. **Walk the route** opens the playable assembly.
-**Scene viewer** opens the exact layers. **Concept & breakdown** keeps the
-earlier sketch. The optional crab preview is a separate roster proposal.
+Traveller. The inventory groups record the initial estimate.
 
 Open **Waterfall forest** at `/#world/N08` for the
 [Plan B study](waterfall-forest/brief.md#two-independent-crossings).

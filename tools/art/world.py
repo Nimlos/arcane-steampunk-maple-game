@@ -276,6 +276,8 @@ def build(root, site):
                 place.setdefault("thumbnail", place["concept"])
                 place["landmark"] = dict(name=study["name"], image=store(study["png"]),
                                          size=study["size"], view=study["view"])
+                if place.get("frames"):
+                    place["thumbnail"] = place["frames"][study["view"] - 1]["file"]
                 if deck:
                     place["landmark"]["review"] = deck + "#" + study["slug"]
             place["stage"] = stage(place)

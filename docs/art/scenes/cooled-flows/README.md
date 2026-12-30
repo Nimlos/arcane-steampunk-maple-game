@@ -1,0 +1,11 @@
+# The cooled flows
+
+[Scene](scene.json) · [Approved first view](../../targets/cooled-flows-v1.png) · [Route brief](../../../production/cooled-flows/brief.md)
+
+The 640 × 360 camera stops at x 0, 640, 1280, 1920, 2560 and 3200. The layout uses 128 placements from 19 studies. The bank starts at y 230 so its salt edge meets the snapped floor at y 240, one pixel below the painted guide. All eleven shelf tops follow the [route coordinates](../../../production/world-map/hunts.json).
+
+The first breaker and spray share (296, 120) and scroll at 60%. A column cluster covers each wave's trailing edge as the camera passes. Sky and clouds travel at 3–14%, distant stacks at 21% and 40%, and vent steam, ferns and landings at 100%. The entrance vent rises from (167, 89). A plume behind the second shelf marks the warm seam. Ferns frame the rest and the final climb of columns beyond the last three vents.
+
+Thirty-three placements move. Spray, steam, glitter, current, cascades and foam use 12 frames at 200 ms. The horizon water uses 12 at 250 ms. The combined loop repeats after 12 seconds. The wave body stays fixed. The proposed swell remains open.
+
+The reused tendrils are brown where the target shows white roots, and the sun is softer behind the clouds. Review the return cue at native scale. This pass covers scenery only.

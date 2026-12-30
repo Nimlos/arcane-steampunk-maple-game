@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"io/fs"
 	"os"
+	"path/filepath"
+	"reflect"
 	"testing"
 
 	"arcanesteampunk/internal/scenestudy"
@@ -12,9 +14,9 @@ import (
 
 // Resolve only the exported scene outside docs/art. The native loader
 // reads the original PNGs directly, without copying or embedding assets.
-type waterlineArt struct{ export fs.FS }
+type huntArt struct{ export fs.FS }
 
-func (a waterlineArt) Open(name string) (fs.File, error) {
+func (a huntArt) Open(name string) (fs.File, error) {
 	if name == "game.json" {
 		return a.export.Open(name)
 	}
@@ -28,14 +30,38 @@ func TestOldWaterline(t *testing.T) {
 	if dir == "" {
 		t.Skip("requires an offline Old Waterline export")
 	}
+	testHunt(t, dir, "old-waterline")
+}
+
+// Run via tools/art/export_hunts.py for one or more commissioned studies.
+func TestHuntExports(t *testing.T) {
+	dir := os.Getenv("HUNTS_DIR")
+	if dir == "" {
+		t.Skip("requires offline hunting ground exports")
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) == 0 {
+		t.Fatalf("expected exported rooms under %s: %v", dir, err)
+	}
+	for _, entry := range entries {
+		t.Run(entry.Name(), func(t *testing.T) {
+			testHunt(t, filepath.Join(dir, entry.Name()), entry.Name())
+		})
+	}
+}
+
+func testHunt(t *testing.T, dir, slug string) {
 	files := os.DirFS(dir)
 	tune := mapTuning(t)
-	room, err := loadRoom(files, "old-waterline.json", "old-waterline", tune)
+	room, err := loadRoom(files, slug+".json", slug, tune)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if room.Width != 3200 || room.Floor != 256 || len(room.Shelves) != 3 || len(room.Exits)+len(room.Patrols) != 0 ||
-		len(room.CameraStops) != 5 || len(room.Landmarks) != 5 || len(room.Safe) != 1 || room.Safe[0] != [2]int{16, 3184} {
+	if slug == "old-waterline" && (room.Width != 3200 || room.Floor != 256 || len(room.Shelves) != 3) {
+		t.Fatal("expected the five-screen Old Waterline with three stages")
+	}
+	if room.Width != 640*len(room.CameraStops) || len(room.Exits)+len(room.Patrols) != 0 ||
+		len(room.Landmarks) != len(room.CameraStops) || len(room.Safe) != 1 || room.Safe[0] != [2]int{16, room.Width - 16} {
 		t.Fatalf("unexpected isolated room: %+v", room)
 	}
 	for i, mark := range room.Landmarks {
@@ -43,60 +69,13 @@ func TestOldWaterline(t *testing.T) {
 			t.Fatalf("misplaced landmark %q", mark.Name)
 		}
 	}
-	study, err := scenestudy.LoadLayers(waterlineArt{files}, "game.json", 640, 360)
-	if err != nil {
-		t.Fatal(err)
-	}
-	raw, err := os.ReadFile("../../docs/art/scenes/old-waterline/scene.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var source scenestudy.Scene
-	if err := json.Unmarshal(raw, &source); err != nil {
-		t.Fatal(err)
-	}
-	if study.Scene.Target != "" || study.Scene.Title != room.Name || len(study.Sprites) != len(source.Layers) {
-		t.Fatal("expected all study layers without a painting")
-	}
-	for i, l := range source.Layers {
-		got := study.Scene.Layers[i]
-		if got.ID != l.ID || got.Image != l.Image || (got.Animation == nil) != (l.Animation == nil) {
-			t.Fatalf("mismatched export for %s", l.ID)
-		}
-		if got.Animation != nil && (got.Animation.Tag != "FernCycle" || len(study.Sprites[i].Frames) != 12) {
-			t.Fatalf("expected a full FernCycle strip for %s", l.ID)
-		}
-	}
-	// Compare each millisecond across a full cycle, including staggered offsets.
-	var placements []scenestudy.Placement
-	for ms := 0; ms <= 3000; ms++ {
-		placements = study.Place(placements, 0, ms)
-		for i, l := range source.Layers {
-			a := l.Animation
-			if a == nil {
-				continue
-			}
-			pace := 200
-			switch l.Image {
-			case "docs/art/studies/old-waterline-current/current.png", "docs/art/studies/old-waterline-water/water.png":
-				pace = 250
-			}
-			speed := 100
-			if a.Speed != nil {
-				speed = *a.Speed
-			}
-			want := (ms*speed/100 + a.OffsetMs) / pace % 12
-			if placements[i].Frame != want {
-				t.Fatalf("%s at %d ms: frame %d, want %d", l.ID, ms, placements[i].Frame, want)
-			}
-		}
-	}
+	checkHuntLayers(t, files, room)
 
 	for _, climb := range []bool{false, true} {
 		w := sim.New(tune, room.Level)
 		for _, dir := range []int{1, -1} {
 			reached := map[int]bool{}
-			for range 1400 {
+			for range room.Width {
 				p := w.Player
 				cmd := sim.Command{Move: dir}
 				for i, s := range room.Shelves {
@@ -111,7 +90,7 @@ func TestOldWaterline(t *testing.T) {
 					if dir < 0 {
 						distance = x - s[1]
 					}
-					if distance >= 48 && distance < 51 && p.Y > s[2]*sim.Unit {
+					if distance >= 48 && distance < 51 && p.Y >= s[2]*sim.Unit {
 						cmd.Jump = true
 					}
 				}
@@ -121,8 +100,96 @@ func TestOldWaterline(t *testing.T) {
 				}
 			}
 			x := w.Player.X / sim.Unit
-			if (dir > 0 && x < 3184) || (dir < 0 && x > 16) || (climb && len(reached) != 3) {
-				t.Fatalf("direction %d, climb %t: ended at x=%d, reached shelves %v", dir, climb, x, reached)
+			if (dir > 0 && x < room.Width-16) || (dir < 0 && x > 16) {
+				t.Fatalf("direction %d, climb %t: ended at x=%d", dir, climb, x)
+			}
+			if climb {
+				for i := range room.Shelves {
+					// The lookout needs the low branch on the left as a step up.
+					if slug == "drying-canopy" && dir < 0 && i == 1 {
+						continue
+					}
+					if !reached[i] {
+						t.Fatalf("direction %d: missed shelf %d, reached %v", dir, i+1, reached)
+					}
+				}
+			}
+		}
+	}
+}
+
+func checkHuntLayers(t *testing.T, files fs.FS, room *Map) {
+	study, err := scenestudy.LoadLayers(huntArt{files}, "game.json", 640, 360)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile("../../docs/art/scenes/" + room.ID + "/scene.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var source scenestudy.Scene
+	if err := json.Unmarshal(raw, &source); err != nil {
+		t.Fatal(err)
+	}
+	if study.Scene.Target != "" || study.Scene.Title != room.Name || len(study.Sprites) != len(source.Layers) {
+		t.Fatal("expected all study layers without a painting")
+	}
+	var durations map[string]int
+	if raw := os.Getenv("HUNT_FRAME_MS"); raw != "" {
+		if err := json.Unmarshal([]byte(raw), &durations); err != nil {
+			t.Fatal(err)
+		}
+	} else if room.ID == "old-waterline" {
+		// Older exports ran with OLD_WATERLINE_DIR alone.
+		durations = map[string]int{
+			"docs/art/studies/fern-pools/glitter.png":            200,
+			"docs/art/studies/fern-pools/ring.png":               200,
+			"docs/art/studies/old-waterline-flowers/flowers.png": 200,
+			"docs/art/studies/old-waterline-current/current.png": 250,
+			"docs/art/studies/old-waterline-water/water.png":     250,
+		}
+	}
+	var cycle int
+	for i, l := range source.Layers {
+		got := study.Scene.Layers[i]
+		a := got.Animation
+		got.Animation = l.Animation
+		if !reflect.DeepEqual(got, l) || (a == nil) != (l.Animation == nil) {
+			t.Fatalf("mismatched export for %s", l.ID)
+		}
+		if a == nil {
+			continue
+		}
+		if a.Tag != "FernCycle" || len(study.Sprites[i].Frames) != 12 {
+			t.Fatalf("expected a full FernCycle strip for %s", l.ID)
+		}
+		pace := durations[l.Image]
+		if pace == 0 {
+			t.Fatalf("missing source timing for %s", l.ID)
+		}
+		speed := 100
+		if l.Animation.Speed != nil {
+			speed = *l.Animation.Speed
+		}
+		cycle = max(cycle, (12*pace*100+speed-1)/speed)
+	}
+	// Compare each millisecond across a full cycle, including staggered offsets.
+	var placements []scenestudy.Placement
+	for ms := 0; ms <= cycle; ms++ {
+		placements = study.Place(placements, 0, ms)
+		for i, l := range source.Layers {
+			a := l.Animation
+			if a == nil {
+				continue
+			}
+			pace := durations[l.Image]
+			speed := 100
+			if a.Speed != nil {
+				speed = *a.Speed
+			}
+			want := (ms*speed/100 + a.OffsetMs) / pace % 12
+			if placements[i].Frame != want {
+				t.Fatalf("%s at %d ms: frame %d, want %d", l.ID, ms, placements[i].Frame, want)
 			}
 		}
 	}

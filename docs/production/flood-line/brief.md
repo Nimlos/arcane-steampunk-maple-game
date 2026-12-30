@@ -46,3 +46,21 @@ The movement sketch is a scale guide. Scene approval, the full route,
 encounters, audio and game integration remain separate.
 
 Visual target: flood-line-v1
+
+### Walkable assembly · 01
+
+The [assembly](../../art/scenes/flood-line/README.md) covers 7 screens
+and 4,480 px. The [layout](../../art/scenes/flood-line/scene.json) uses
+14 environment drawings in 119 placements. Compare the painting
+at camera X 0. This pass uses 5 new drawings or
+adaptations and 9 sources already available, including the first landmark.
+The [walk](walk.json) uses the Traveller alone. Review the private revision
+`flood-line-walk.1` before connecting the route.
+
+For the current pass, use the [route record](../world-map/hunts.json)
+for collision. The continuous bank sits at y272. The 3 one-way
+tops align with the 16 px terrain grid. The concept dimensions and inventory
+above record the earlier proposal. Keep encounters and sound deferred.
+The map link is a proposed approach. The exported room has no live exits.
+
+**Review question**  Can you recognise the two canyon breaks on the return trip?

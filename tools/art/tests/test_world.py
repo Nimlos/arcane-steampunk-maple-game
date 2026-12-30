@@ -57,6 +57,9 @@ class WorldTest(TempRepoCase):
                     self.assertEqual(links - {p["id"]}, dest)
                 if p["id"] == "fern-pools":
                     p["tour"] = "walk.html"
+                if p["id"] == "drying-canopy":
+                    p.update(tour="canopy.html", viewer="layers.html", landmark={"view": 3},
+                             frames=[dict(x=i*640, file="data:,") for i in range(len(p["study"]["stops"]))])
                 p["stage"] = world.stage(p)
             self.assertEqual(by_id["reedbank"]["roster"], ["Dewclaw"] * 3)
             self.assertEqual(by_id["fern-pools"]["stage"], "Walkable")
@@ -112,6 +115,13 @@ class WorldTest(TempRepoCase):
                 self.assertTrue(expected)
                 self.assertEqual(set(tab.locator("#plates .card").evaluate_all(
                     "cards=>cards.map(a=>a.hash.slice(1))")), expected)
+            self.assertIn("1 walkable", tab.inner_text("#subtitle"))
+            tab.click('#plates a[href="#drying-canopy"]')
+            tab.wait_for_selector('#camera a.button')
+            self.assertIn("Pilots’ mirror 3 / 5", tab.inner_text("#camera"))
+            tab.click('#camera [aria-label="Previous view"]')
+            self.assertIn("Root shelf 2 / 5", tab.inner_text("#camera"))
+            tab.click("#allStudies")
             tab.click('#batches [href="#hunts"]')
             tab.wait_for_selector('#batches [aria-current][href="#hunts"]')
             self.assertEqual(tab.locator("#plates .card").count(), sum("study" in p for p in places))
