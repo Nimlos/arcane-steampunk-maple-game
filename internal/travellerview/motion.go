@@ -49,6 +49,11 @@ const (
 	studyCols    = 24
 )
 
+// FieldSheet uses the same cell numbers as StudySheet for Spring and its shared transitions.
+func FieldSheet() (image.Image, error) {
+	return art.TravellerSheet("study", studyCols, (springRun+springCells+studyCols-1)/studyCols)
+}
+
 // Pack the long source strips into one texture at load time.
 func StudySheet() (image.Image, error) {
 	const rows = (springRun + springCells + studyCols - 1) / studyCols

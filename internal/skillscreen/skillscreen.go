@@ -50,7 +50,7 @@ func Sheets() (map[string]image.Image, error) {
 		}
 		out[name] = img
 	}
-	_, atlas, err := travellerframes.Load()
+	_, atlas, err := travellerframes.FieldAtlas()
 	if err != nil {
 		return nil, err
 	}

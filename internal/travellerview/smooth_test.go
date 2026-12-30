@@ -146,16 +146,21 @@ func TestSmoothInterruptions(t *testing.T) {
 
 func TestMovingCombatLayers(t *testing.T) {
 	for study, first := range map[Study]int{Smooth: smoothRun, Spring: springRun} {
-		t.Run(study.String(), func(t *testing.T) { checkMovingLayers(t, study, first) })
+		t.Run(study.String(), func(t *testing.T) { checkMovingLayers(t, study, first, false) })
 	}
+	t.Run("field", func(t *testing.T) { checkMovingLayers(t, Spring, springRun, true) })
 }
 
-func checkMovingLayers(t *testing.T, study Study, first int) {
-	parts, err := art.MotionSheet("combat-layers", LayerColumns, LayerRows)
+func checkMovingLayers(t *testing.T, study Study, first int, field bool) {
+	load, motion := art.MotionSheet, StudySheet
+	if field {
+		load, motion = art.TravellerSheet, FieldSheet
+	}
+	parts, err := load("combat-layers", LayerColumns, LayerRows)
 	if err != nil {
 		t.Fatal(err)
 	}
-	sheet, err := StudySheet()
+	sheet, err := motion()
 	if err != nil {
 		t.Fatal(err)
 	}
