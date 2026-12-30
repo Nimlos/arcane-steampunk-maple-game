@@ -16,6 +16,8 @@ playtest. Keep ordinary hunting relaxed. Reserve demanding timing for
 deliberate choices. Distinguish settled rules, current tuning and proposals.
 Use [the research and worked example](../../../docs/production/attack-feel.md)
 for techniques and experiments. Verify current numbers before reusing them.
+For power, mana sustain, hunting pace or build tradeoffs, use
+[combat balance](../combat-balance/SKILL.md).
 
 ## Choose a reference by the question it answers
 

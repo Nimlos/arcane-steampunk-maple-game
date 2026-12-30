@@ -16,6 +16,9 @@ In Arcane Steampunk, use $game-direction for design decisions and changes to sys
 
 For the feel of a player attack, use [`$combat-design`](../../../.claude/skills/combat-design/SKILL.md)
 to compare input, impact and recovery with the [playable references](../../../spikes/02-combat/README.md).
+For power, encounter difficulty, progression or rewards, use
+[`$combat-balance`](../../../.claude/skills/combat-balance/SKILL.md) to compare
+the current game with a proposed change and check what else it affects.
 
 For every [new area](../../../docs/production/README.md#design-a-new-area),
 work with $audio-director to identify which actions need audible feedback.
