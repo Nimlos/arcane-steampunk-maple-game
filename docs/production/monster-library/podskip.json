@@ -1,0 +1,67 @@
+{
+  "id": "podskip",
+  "name": "Podskip",
+  "distribution": "Regional",
+  "habitats": [
+    "Waterfall forest",
+    "Dry roots"
+  ],
+  "notes": {
+    "Ecology": "A pocket of dry roots keeps its winter stores from sprouting. Follow paired tracks beyond the spray to find the stash.",
+    "Library match": "The Orchard dormouse carries the mark of bitten fruit. This healthy seed collector uses pouches and a tail grip to carry a second meal.",
+    "Sound identity": "Two dry pod ticks, a muffled cheek pop and a skittering husk."
+  },
+  "forms": [
+    {
+      "id": "podskip",
+      "name": "Podskip",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/podskip/podskip.lua",
+      "anchor": [
+        40,
+        62
+      ],
+      "lift": 0,
+      "contact": [
+        24,
+        18
+      ],
+      "concept": "docs/production/podskip/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass2.wav",
+        "pursuit": "cmd/game/sounds/grass2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-1.wav",
+        "attack": "docs/production/podskip/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Localised",
+      "notes": {
+        "Read at 1×": "Listen for an isolated pair of ticks under the roots. Land beside the cache as it reloads.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Seed Flick · draft": "The cheek pouches swell and the ears pin back. Jump before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N08 · H2 in the Waterfall forest. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
+    }
+  ]
+}

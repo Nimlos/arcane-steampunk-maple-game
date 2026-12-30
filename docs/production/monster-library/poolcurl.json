@@ -1,0 +1,67 @@
+{
+  "id": "poolcurl",
+  "name": "Poolcurl",
+  "distribution": "Regional",
+  "habitats": [
+    "Waterfall forest",
+    "Fern pools"
+  ],
+  "notes": {
+    "Ecology": "This walking fern stores rain in a bulb. It hops to the next pool when the moss underneath dries out.",
+    "Library match": "The Dewclaw runs on open ground. A hopping root ball gives the hunter a chance to catch two plants together as they land.",
+    "Sound identity": "A wet fibre twists under strain and uncoils with a damp slap."
+  },
+  "forms": [
+    {
+      "id": "poolcurl",
+      "name": "Poolcurl",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/poolcurl/poolcurl.lua",
+      "anchor": [
+        44,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        24
+      ],
+      "concept": "docs/production/poolcurl/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass5.wav",
+        "pursuit": "cmd/game/sounds/grass5.wav",
+        "hurt": "cmd/game/sounds/grass1.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-1.wav",
+        "attack": "docs/production/poolcurl/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Localised",
+      "notes": {
+        "Read at 1×": "Look for two curled fronds above the bank. Close in as the roots sink into wet moss.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Frond Whip · draft": "The tallest fiddlehead winds into a tight spiral. Step back before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N08 · H3 in the Waterfall forest. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "siltstilt",
+  "name": "Siltstilt",
+  "distribution": "Regional",
+  "habitats": [
+    "Reed delta",
+    "Reed channels"
+  ],
+  "notes": {
+    "Ecology": "A channel cleaner steps over the reeds to pull silt away from floodgates. It leaves the deep ferry lanes to larger dredgers.",
+    "Library match": "The Boughkeeper needs a branch. This machine straddles the channel and plants each foot in the bed.",
+    "Sound identity": "An oil piston draws in air. The tines chatter, then scrape through wet gravel."
+  },
+  "forms": [
+    {
+      "id": "siltstilt",
+      "name": "Siltstilt",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/siltstilt/siltstilt.lua",
+      "anchor": [
+        56,
+        86
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        50
+      ],
+      "concept": "docs/production/siltstilt/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/siltstilt/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Localised",
+      "notes": {
+        "Read at 1×": "Watch the space beneath the bill. Cross when the rake lifts free of the mud.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Ditch Rake · draft": "Three teeth spread as the neck folds back. Jump before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
+    }
+  ]
+}

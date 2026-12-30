@@ -1,0 +1,72 @@
+{
+  "podskip": {
+    "site": "N08 · H2",
+    "kind": "Animal",
+    "action": "Seed Flick",
+    "tell": "The cheek pouches swell and the ears pin back.",
+    "response": "Jump"
+  },
+  "siltstilt": {
+    "site": "N02",
+    "kind": "Machine",
+    "action": "Ditch Rake",
+    "tell": "Three teeth spread as the neck folds back.",
+    "response": "Jump"
+  },
+  "sunspot": {
+    "site": "N09",
+    "kind": "Animal",
+    "action": "Lantern Flash",
+    "tell": "Gold eyespots open across both wings.",
+    "response": "Step back"
+  },
+  "poolcurl": {
+    "site": "N08 · H3",
+    "kind": "Plant",
+    "action": "Frond Whip",
+    "tell": "The tallest fiddlehead winds into a tight spiral.",
+    "response": "Step back"
+  },
+  "pennantback": {
+    "site": "N08 · H5",
+    "kind": "Animal",
+    "action": "Brow Rush",
+    "tell": "The tail flag drops and the brow dips.",
+    "response": "Jump"
+  },
+  "wrackpaw": {
+    "site": "N01",
+    "kind": "Animal",
+    "action": "Kelp Lash",
+    "tell": "A wet ribbon of kelp coils over one paw.",
+    "response": "Step back"
+  },
+  "slingray": {
+    "site": "N07",
+    "kind": "Machine",
+    "action": "Cargo Drop",
+    "tell": "The winch reels the load tight beneath the fins.",
+    "response": "Step back"
+  },
+  "archmender": {
+    "site": "N06",
+    "kind": "Machine",
+    "action": "Rivet Shot",
+    "tell": "The front driver draws back and its sight narrows.",
+    "response": "Jump"
+  },
+  "moorjaw": {
+    "site": "N10",
+    "kind": "Machine",
+    "action": "Bucket Bite",
+    "tell": "The scoops part wide enough to show the violet tank.",
+    "response": "Step back"
+  },
+  "kilnback": {
+    "site": "N14",
+    "kind": "Animal",
+    "action": "Plate Roll",
+    "tell": "The dark plates fan apart and expose orange seams.",
+    "response": "Jump"
+  }
+}

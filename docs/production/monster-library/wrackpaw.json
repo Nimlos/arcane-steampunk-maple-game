@@ -1,0 +1,66 @@
+{
+  "id": "wrackpaw",
+  "name": "Wrackpaw",
+  "distribution": "Regional",
+  "habitats": [
+    "Barrier islands",
+    "Kelp strand"
+  ],
+  "notes": {
+    "Ecology": "When the tide draws back, this forager wraps kelp around a forepaw to pull limpets from the exposed rock.",
+    "Library match": "Freshwater Dewclaws have no established place on the salt flats. The kelp gives this shore hunter a longer reach.",
+    "Sound identity": "A sucking pull through shallow water and a soft, broad weed slap."
+  },
+  "forms": [
+    {
+      "id": "wrackpaw",
+      "name": "Wrackpaw",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/wrackpaw/wrackpaw.lua",
+      "anchor": [
+        44,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        30,
+        20
+      ],
+      "concept": "docs/production/wrackpaw/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass2.wav",
+        "pursuit": "cmd/game/sounds/grass2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-1.wav",
+        "attack": "docs/production/wrackpaw/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Follow the wet pawprints. Move in after the ribbon slaps the rock.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Kelp Lash · draft": "A wet ribbon of kelp coils over one paw. Step back before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N01 in the Barrier islands. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
+    }
+  ]
+}

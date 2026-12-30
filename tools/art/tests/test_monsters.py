@@ -92,14 +92,17 @@ class MonsterLibraryTest(unittest.TestCase):
         from playwright.sync_api import sync_playwright
         html = monsters.page(self.ctx)
         self.assertEqual(html, monsters.page(self.ctx))
-        with sync_playwright() as pw:
+        # Load the standalone export from disk. Passing every full-size painting
+        # through a Playwright route serializes the whole library a second time.
+        with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
+            library = Path(temp) / "library.html"
+            library.write_text(html, encoding="utf-8")
             browser = pw.chromium.launch()
             p = browser.new_page(viewport={"width": 390, "height": 800}, offline=True)
             errors = []
             p.on("pageerror", lambda e: errors.append(str(e)))
             p.set_default_timeout(4000)
-            p.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html))
-            p.goto("http://studio.test/files/library.html")
+            p.goto(library.as_uri())
             p.fill("#search", "dewclaw")
             p.click("#toggle")
             p.select_option("#rank", "Tough")
