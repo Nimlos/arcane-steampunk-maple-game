@@ -1,0 +1,66 @@
+{
+  "id": "gustmill",
+  "name": "Gustmill",
+  "distribution": "Regional",
+  "habitats": [
+    "Storm headlands",
+    "Beacon hill"
+  ],
+  "notes": {
+    "Ecology": "This walking generator climbs the ridge for clean wind and shakes snow off its blades.",
+    "Library match": "Tetherkite pulls a cable. A tilted rotor pushes a gust down the slope.",
+    "Sound identity": "Three accelerating sail chops against a low axle rumble open into a forceful rolling gust."
+  },
+  "forms": [
+    {
+      "id": "gustmill",
+      "name": "Gustmill",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/gustmill/gustmill.lua",
+      "anchor": [
+        62,
+        84
+      ],
+      "lift": 0,
+      "contact": [
+        41,
+        40
+      ],
+      "concept": "docs/production/gustmill/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-3.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-3.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-3.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/gustmill/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Climb above the line of blown snow as the rotor tips.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Blade Gust · draft": "A three bladed red wind rotor tilts down and shutters close over its hub. Climb high during the warning. Release at 700 ms, then four recovery poses. Allow 125 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

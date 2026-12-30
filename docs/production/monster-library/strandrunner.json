@@ -1,0 +1,66 @@
+{
+  "id": "strandrunner",
+  "name": "Strandrunner",
+  "distribution": "Regional",
+  "habitats": [
+    "Inland sea",
+    "Dry shell lines"
+  ],
+  "notes": {
+    "Ecology": "It piles empty shells onto its flattened nose to bulldoze beetles out of the grass.",
+    "Library match": "Sandroll curls into a ball. A tall white prow stays upright through this charge.",
+    "Sound identity": "Light shells knock in sequence above a digging grunt, then a rolling porcelain clatter."
+  },
+  "forms": [
+    {
+      "id": "strandrunner",
+      "name": "Strandrunner",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/strandrunner/strandrunner.lua",
+      "anchor": [
+        52,
+        72
+      ],
+      "lift": 0,
+      "contact": [
+        33,
+        29
+      ],
+      "concept": "docs/production/strandrunner/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/strandrunner/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Leap over the prow as the whiskers disappear.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Shell Charge · draft": "A rust red water shrew tucks its whiskers behind a shield of stacked white shells. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

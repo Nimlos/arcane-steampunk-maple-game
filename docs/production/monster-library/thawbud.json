@@ -1,16 +1,13 @@
 {
   "id": "thawbud",
   "name": "Thawbud",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Ice basins",
-    "Cushion flowers"
+    "Cushion flowers",
+    "Bent pine roots"
   ],
-  "notes": {
-    "Ecology": "A walking cushion plant warms the last thawed ground under its thick petals. Its seeds skitter over ice.",
-    "Library match": "Puffmantle releases spores at ankle height. This winter bloom snaps open in a taller halo of ice.",
-    "Sound identity": "Small ice ticks moving down a flexible stalk end with a warm low bloom and a spray of brittle petals."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "thawbud",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A walking cushion plant warms the last thawed ground under its thick petals. Its seeds skitter over ice.",
+        "Library match": "Puffmantle releases spores at ankle height. This winter bloom snaps open in a taller halo of ice.",
+        "Sound identity": "Small ice ticks moving down a flexible stalk end with a warm low bloom and a spray of brittle petals.",
         "Read at 1×": "Leave the halo clear until the petals settle.",
         "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
         "Thaw Bloom · draft": "A bead of ice slides down as the flower closes. Step back during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
         "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Ice basins",
+        "Cushion flowers"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "cone-thawbud",
+      "name": "Cone Thawbud",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/cone-thawbud/cone-thawbud.lua",
+      "anchor": [
+        42,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        26,
+        21
+      ],
+      "concept": "docs/production/cone-thawbud/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/cone-thawbud/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Storm headlands",
+        "Bent pine roots"
+      ],
+      "notes": {
+        "Ecology": "A walking cone grips the lee side of a bent pine until the wind can carry it to new soil.",
+        "Library match": "Thawbud throws out a ring. The cone springs entirely off the ground.",
+        "Sound identity": "Layered bark ticks, springy root tension and a dull cork bounce.",
+        "Read at 1×": "Pass beneath the cone while its roots are clear of the slope.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Root Spring · draft": "Shingled brown scales flatten over a compressed scarlet root. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

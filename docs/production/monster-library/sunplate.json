@@ -1,16 +1,13 @@
 {
   "id": "sunplate",
   "name": "Sunplate",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Ochre canyons",
-    "Cistern paths"
+    "Cistern paths",
+    "Cooling steps"
   ],
-  "notes": {
-    "Ecology": "This land tortoise collects dew in channels on its shell. At noon it wedges under a ledge and seals the opening with its brow.",
-    "Library match": "Kilnback tucks into a rolling shell. Sunplate plants its rear feet and pushes a broad shield forward.",
-    "Sound identity": "Claws drag against dry stone and a hollow shell rocks into place with a deep wooden shield knock."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "sunplate",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "This land tortoise collects dew in channels on its shell. At noon it wedges under a ledge and seals the opening with its brow.",
+        "Library match": "Kilnback tucks into a rolling shell. Sunplate plants its rear feet and pushes a broad shield forward.",
+        "Sound identity": "Claws drag against dry stone and a hollow shell rocks into place with a deep wooden shield knock.",
         "Read at 1×": "Go over the low back as the shell tips. Land behind the planted feet.",
         "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
         "Shield Shove · draft": "The copper-coloured shell tips forward and two stout claws brace. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
         "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Ochre canyons",
+        "Cistern paths"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "slag-sunplate",
+      "name": "Slag Sunplate",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/slag-sunplate/slag-sunplate.lua",
+      "anchor": [
+        54,
+        72
+      ],
+      "lift": 0,
+      "contact": [
+        43,
+        30
+      ],
+      "concept": "docs/production/slag-sunplate/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+        "attack": "docs/production/slag-sunplate/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Basalt shore",
+        "Cooling steps"
+      ],
+      "notes": {
+        "Ecology": "This grazer uses the edge of its broad plate to split mineral crusts from rock.",
+        "Library match": "A high plate leaves the rear open. Sunplate keeps its head lower over the dry wash.",
+        "Sound identity": "Basalt hinge groan, grains of slag, then a heavy flat stone slap.",
+        "Read at 1×": "Cross under the raised plate before its edge comes down.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Slab Fall · draft": "Its obsidian front plate rises like a hinged door and exposes a pale belly. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

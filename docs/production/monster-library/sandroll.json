@@ -1,16 +1,13 @@
 {
   "id": "sandroll",
   "name": "Sandroll",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Ochre canyons",
-    "Ochre gullies"
+    "Ochre gullies",
+    "Cinder beaches"
   ],
-  "notes": {
-    "Ecology": "An armoured burrower feeds on beetles in loose ochre. It rolls down the steepest banks to outrun a flash flood.",
-    "Library match": "The high black plates of Kilnback carry steam. The narrow striped ball travels close to the floor without a plume.",
-    "Sound identity": "A quick stack of hollow shell clicks closes into a low spinning rumble with pebbles bouncing off the bands."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "sandroll",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "An armoured burrower feeds on beetles in loose ochre. It rolls down the steepest banks to outrun a flash flood.",
+        "Library match": "The high black plates of Kilnback carry steam. The narrow striped ball travels close to the floor without a plume.",
+        "Sound identity": "A quick stack of hollow shell clicks closes into a low spinning rumble with pebbles bouncing off the bands.",
         "Read at 1×": "Clear the rolling plates. Wait for the pointed nose before closing.",
         "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
         "Band Roll · draft": "The striped plates draw together and the pointed nose disappears. Jump during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
         "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Ochre canyons",
+        "Ochre gullies"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "pumice-sandroll",
+      "name": "Pumice Sandroll",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/pumice-sandroll/pumice-sandroll.lua",
+      "anchor": [
+        50,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        33,
+        24
+      ],
+      "concept": "docs/production/pumice-sandroll/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-1.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-1.wav",
+        "attack": "docs/production/pumice-sandroll/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Basalt shore",
+        "Cinder beaches"
+      ],
+      "notes": {
+        "Ecology": "It sieves cinders through the holes in its buoyant armour for hot stones to line a nest.",
+        "Library match": "The parent rolls forward. This animal stays braced to sling a stone from its tail.",
+        "Sound identity": "Pitted stone scrape, gravel roll, then a dense hollow sling pop with a rough tail.",
+        "Read at 1×": "Keep the post between you and the raised club.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Stone Sling · draft": "A porous white tail club hooks a red pebble and draws back over the shoulders. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 165 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

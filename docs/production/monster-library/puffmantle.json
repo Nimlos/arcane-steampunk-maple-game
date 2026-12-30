@@ -3,11 +3,10 @@
   "name": "Puffmantle",
   "distribution": "Widespread",
   "habitats": [
-    "Seasonal hollows"
+    "Seasonal hollows",
+    "Wet lichen line"
   ],
-  "notes": {
-    "Ecology": "The thick cap protects its walking roots. The folds rasp as the cap fills."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "puffmantle",
@@ -123,6 +122,64 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
         "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "veil-puffmantle",
+      "name": "Veil Puffmantle",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/veil-puffmantle/veil-puffmantle.lua",
+      "anchor": [
+        44,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        24
+      ],
+      "concept": "docs/production/veil-puffmantle/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/veil-puffmantle/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Fog peninsulas",
+        "Wet lichen line"
+      ],
+      "notes": {
+        "Ecology": "A walking fungus collects water along a hanging skirt and expels it in a rolling cloud.",
+        "Library match": "Puffmantle sends spores in a circle. This cloud crawls along the ground in one direction.",
+        "Sound identity": "Fine damp gills rasp over a hollow slow intake. A deep puff sends dew skimming along the ground.",
+        "Read at 1×": "Wait for the skirt to touch the roots and jump the cloud.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Mist Roll · draft": "A veil of silvery threads lowers from a cap with a glowing coral rim. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 140 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N11 in the Fog peninsulas. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

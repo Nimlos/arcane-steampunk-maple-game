@@ -1,0 +1,66 @@
+{
+  "id": "curlcoal",
+  "name": "Curlcoal",
+  "distribution": "Regional",
+  "habitats": [
+    "Basalt shore",
+    "Fern islands"
+  ],
+  "notes": {
+    "Ecology": "New colonies root in cooled cracks. A brush against a tendril scatters heat resistant spores.",
+    "Library match": "Poolcurl lashes one bank. These fronds shed a halo on both sides.",
+    "Sound identity": "Dry fronds winding, three hollow pops and a low dusty bloom."
+  },
+  "forms": [
+    {
+      "id": "curlcoal",
+      "name": "Curlcoal",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/curlcoal/curlcoal.lua",
+      "anchor": [
+        48,
+        78
+      ],
+      "lift": 0,
+      "contact": [
+        26,
+        34
+      ],
+      "concept": "docs/production/curlcoal/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/curlcoal/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Leave room on both sides as the three heads meet.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Spore Halo · draft": "Three vermilion fiddleheads wind into a tight knot above pale roots. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

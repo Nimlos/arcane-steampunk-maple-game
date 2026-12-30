@@ -1,16 +1,13 @@
 {
   "id": "pearlcrane",
   "name": "Pearlcrane",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Inland sea",
-    "Market scales"
+    "Market scales",
+    "Slag wharf"
   ],
-  "notes": {
-    "Ecology": "A walking scale sorts the catch on the old loading path. A violet sight glass lets its operator check the balance.",
-    "Library match": "Slingray lowers freight from overhead. The suspended pan of this ground scale swings outward at waist height.",
-    "Sound identity": "A taut chain winds through a pulley. A bassy pendulum swoop strikes the frame with a resonant brass pan knock."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "pearlcrane",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A walking scale sorts the catch on the old loading path. A violet sight glass lets its operator check the balance.",
+        "Library match": "Slingray lowers freight from overhead. The suspended pan of this ground scale swings outward at waist height.",
+        "Sound identity": "A taut chain winds through a pulley. A bassy pendulum swoop strikes the frame with a resonant brass pan knock.",
         "Read at 1×": "Wait beyond the swinging pan and approach on the return.",
         "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
         "Scale Swing · draft": "A hooked pan rises and the counterweight drops behind the mast. Step back during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
         "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Inland sea",
+        "Market scales"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "ash-pearlcrane",
+      "name": "Ash Pearlcrane",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/ash-pearlcrane/ash-pearlcrane.lua",
+      "anchor": [
+        56,
+        82
+      ],
+      "lift": 0,
+      "contact": [
+        37,
+        39
+      ],
+      "concept": "docs/production/ash-pearlcrane/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/ash-pearlcrane/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Basalt shore",
+        "Slag wharf"
+      ],
+      "notes": {
+        "Ecology": "At the wharf, this orange loading crane pitches warm clinker into shallow boats.",
+        "Library match": "Pearlcrane swings a high scale. The dock variant flicks a single low weight out of its guide.",
+        "Sound identity": "Short chain run and a heavy detent click end in the dry hollow cough of an iron ball.",
+        "Read at 1×": "Jump when the round weight seats in the rail.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Counterweight Cast · draft": "The bucket locks low and a round iron counterweight slides into the guide. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 135 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

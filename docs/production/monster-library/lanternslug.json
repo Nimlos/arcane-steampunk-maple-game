@@ -1,0 +1,66 @@
+{
+  "id": "lanternslug",
+  "name": "Lanternslug",
+  "distribution": "Regional",
+  "habitats": [
+    "Fog peninsulas",
+    "Dripping trunks"
+  ],
+  "notes": {
+    "Ecology": "The luminous spots on this forest slug gather tiny flies on wet bark.",
+    "Library match": "A folding hood warns of a slide. A gecko lifts its frill to leap instead.",
+    "Sound identity": "A wet suction ripple and two soft clicks release a resonant slurp on a long sliding bed."
+  },
+  "forms": [
+    {
+      "id": "lanternslug",
+      "name": "Lanternslug",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/lanternslug/lanternslug.lua",
+      "anchor": [
+        52,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        38,
+        25
+      ],
+      "concept": "docs/production/lanternslug/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-1.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-1.wav",
+        "attack": "docs/production/lanternslug/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Jump over the hood when both lights vanish.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Ribbon Slide · draft": "Two lemon eye stalks fold into a plum hood and a broad foot ripples forward. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N11 in the Fog peninsulas. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "prunewick",
+  "name": "Prunewick",
+  "distribution": "Regional",
+  "habitats": [
+    "Fog peninsulas",
+    "Lamp boughs"
+  ],
+  "notes": {
+    "Ecology": "A two legged tree trimmer clears wet lichen around the lamps marking a forest path.",
+    "Library match": "Moorjaw scoops at ground level. Prunewick cuts at shoulder height.",
+    "Sound identity": "Twin steel pivots rasp over a low oil pump, followed by a deep thunk and one sharp snip."
+  },
+  "forms": [
+    {
+      "id": "prunewick",
+      "name": "Prunewick",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/prunewick/prunewick.lua",
+      "anchor": [
+        58,
+        82
+      ],
+      "lift": 0,
+      "contact": [
+        38,
+        42
+      ],
+      "concept": "docs/production/prunewick/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/prunewick/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Step beyond the tips as the blades part.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Branch Shear · draft": "Long gilded scissors open in front of a glowing amber signal lantern. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N11 in the Fog peninsulas. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

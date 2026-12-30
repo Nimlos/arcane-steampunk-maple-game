@@ -1,0 +1,66 @@
+{
+  "id": "glasswing",
+  "name": "Glasswing",
+  "distribution": "Regional",
+  "habitats": [
+    "Basalt shore",
+    "Warm updrafts"
+  ],
+  "notes": {
+    "Ecology": "Clear mineral dust collects along the wings as adults ride the steam rising from a fissure.",
+    "Library match": "Keelwing tracks fish with its bill. Glasswing aligns all four wing tips before a diving cut.",
+    "Sound identity": "Broad insect flutter narrows into a glassy buzz and a low rushing wing chop."
+  },
+  "forms": [
+    {
+      "id": "glasswing",
+      "name": "Glasswing",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/glasswing/glasswing.lua",
+      "anchor": [
+        58,
+        72
+      ],
+      "lift": 32,
+      "contact": [
+        32,
+        22
+      ],
+      "concept": "docs/production/glasswing/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/glasswing/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Move away as the four panes overlap.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Prism Dive · draft": "A turquoise cicada locks four amber windows into one bright blade. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "From shell to steam study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

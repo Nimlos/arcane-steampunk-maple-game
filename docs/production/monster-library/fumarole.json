@@ -1,0 +1,66 @@
+{
+  "id": "fumarole",
+  "name": "Fumarole",
+  "distribution": "Regional",
+  "habitats": [
+    "Basalt shore",
+    "Steam chimneys"
+  ],
+  "notes": {
+    "Ecology": "It stores hot vapour in a corky stem to damp the pale crust around its walking roots.",
+    "Library match": "Curlcoal scatters dry spores. The chimney vents a narrow line of mist.",
+    "Sound identity": "Deep hollow breath drawn through wet petals, then a soft bassy cork pop with a rushing tail."
+  },
+  "forms": [
+    {
+      "id": "fumarole",
+      "name": "Fumarole",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/fumarole/fumarole.lua",
+      "anchor": [
+        48,
+        78
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        36
+      ],
+      "concept": "docs/production/fumarole/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/fumarole/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Watch for the flower turning sideways and jump its breath.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Chimney Sigh · draft": "A yellow chimney flower folds its petals into a low curved pipe. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 120 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

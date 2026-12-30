@@ -1,0 +1,66 @@
+{
+  "id": "conefoot",
+  "name": "Conefoot",
+  "distribution": "Regional",
+  "habitats": [
+    "Storm headlands",
+    "Leeward burrows"
+  ],
+  "notes": {
+    "Ecology": "It strips cones under bent pines and kicks the empty cores clear of its tunnel.",
+    "Library match": "Podskip loads its cheeks. Conefoot leans back onto its fluffy tail to free both feet.",
+    "Sound identity": "A pair of muted heel drums cut through cone crackle and a small woody punt."
+  },
+  "forms": [
+    {
+      "id": "conefoot",
+      "name": "Conefoot",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Burrowing"
+      ],
+      "source": "docs/art/studies/conefoot/conefoot.lua",
+      "anchor": [
+        46,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        28,
+        21
+      ],
+      "concept": "docs/production/conefoot/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/conefoot/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Jump as both hind feet come off the ground.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Cone Kick · draft": "A round eared russet pika grips a pine cone between oversized hind feet. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 140 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

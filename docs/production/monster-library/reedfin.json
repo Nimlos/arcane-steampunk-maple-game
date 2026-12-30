@@ -1,16 +1,13 @@
 {
   "id": "reedfin",
   "name": "Reedfin",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Inland sea",
-    "Flooded grasses"
+    "Flooded grasses",
+    "Reef nurseries"
   ],
-  "notes": {
-    "Ecology": "A long green ribbon hides this fish among stems on a rising lake. Its quick sideways flick sends fry out into the open.",
-    "Library match": "Glintfin breaks upward. The long tail here drives a low lunge parallel to the shell line.",
-    "Sound identity": "A tight bubbling hiss under a wet tail flex breaks into a low fast water slap and a brief fin flutter."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "reedfin",
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A long green ribbon hides this fish among stems on a rising lake. Its quick sideways flick sends fry out into the open.",
+        "Library match": "Glintfin breaks upward. The long tail here drives a low lunge parallel to the shell line.",
+        "Sound identity": "A tight bubbling hiss under a wet tail flex breaks into a low fast water slap and a brief fin flutter.",
         "Read at 1×": "Leave the bank edge as the long fin vanishes. Strike as it rises again.",
         "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
         "Grass Lunge · draft": "A ribbon fin folds flat and the striped tail curls under the gills. Step back during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
         "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Inland sea",
+        "Flooded grasses"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "lagoon-reedfin",
+      "name": "Lagoon Reedfin",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Swimming"
+      ],
+      "source": "docs/art/studies/lagoon-reedfin/lagoon-reedfin.lua",
+      "anchor": [
+        46,
+        64
+      ],
+      "lift": 0,
+      "contact": [
+        30,
+        19
+      ],
+      "concept": "docs/production/lagoon-reedfin/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-2.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-2.wav",
+        "attack": "docs/production/lagoon-reedfin/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Reef shallows",
+        "Reef nurseries"
+      ],
+      "notes": {
+        "Ecology": "Small fish hide among branching corals and herd bright fry into the calm shallows with bubbles.",
+        "Library match": "Reedfin leaps from lake grass. A high fin marks a stationary bubble shot.",
+        "Sound identity": "Tiny wet mouth clicks inflate a deep rubbery bubble, then a short hollow plop and fizz.",
+        "Read at 1×": "Jump when the bubble pulls away from the mouth.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Bubble Dart · draft": "The coral red ribbon stands up and a clear bubble swells at the lips. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 135 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N15 in the Reef shallows. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

@@ -1,16 +1,13 @@
 {
   "id": "archmender",
   "name": "Archmender",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
     "Ochre canyons",
-    "Aqueduct walls"
+    "Aqueduct walls",
+    "Ridge walkways"
   ],
-  "notes": {
-    "Ecology": "A wall crawler anchors itself to the old aqueduct and pins loose masonry before the next flood. Smooth sand offers its clamps no grip.",
-    "Library match": "The Boughkeeper hangs under a limb. This machine hugs a vertical face and fires along an exposed shelf.",
-    "Sound identity": "A clamp bites stone, pressure builds and a blunt rivet report leaves a falling trail of grit."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "archmender",
@@ -54,6 +51,9 @@
       "placements": [],
       "distribution": "Localised",
       "notes": {
+        "Ecology": "A wall crawler anchors itself to the old aqueduct and pins loose masonry before the next flood. Smooth sand offers its clamps no grip.",
+        "Library match": "The Boughkeeper hangs under a limb. This machine hugs a vertical face and fires along an exposed shelf.",
+        "Sound identity": "A clamp bites stone, pressure builds and a blunt rivet report leaves a falling trail of grit.",
         "Read at 1×": "Watch for dust under the clamps. Clear the fastener and land during the reload.",
         "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
         "Rivet Shot · draft": "The front driver draws back and its sight narrows. Jump before the strike at 700 ms. The last four poses leave an opening.",
@@ -61,6 +61,68 @@
         "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
         "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
         "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Ochre canyons",
+        "Aqueduct walls"
+      ]
+    },
+    {
+      "id": "canopy-archmender",
+      "name": "Canopy Archmender",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/canopy-archmender/canopy-archmender.lua",
+      "anchor": [
+        52,
+        66
+      ],
+      "lift": 15,
+      "contact": [
+        37,
+        30
+      ],
+      "concept": "docs/production/canopy-archmender/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/canopy-archmender/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Fog peninsulas",
+        "Ridge walkways"
+      ],
+      "notes": {
+        "Ecology": "A repair crawler retensions the foot ropes between the tall trees above the beach.",
+        "Library match": "Archmender fires a rivet. A glowing pulse now travels below the carriage along the rope.",
+        "Sound identity": "Two clamp taps followed by a taut bass string thump with a travelling metallic shiver.",
+        "Read at 1×": "Reach the high step as the hooks spread apart.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Cable Pulse · draft": "Green grapples pull a copper cable taut under the carriage. Climb high during the warning. Release at 700 ms, then four recovery poses. Allow 125 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N11 in the Fog peninsulas. No live placement.",
+        "Production": "Through the green fog study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

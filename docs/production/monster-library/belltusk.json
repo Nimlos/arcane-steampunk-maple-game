@@ -3,11 +3,10 @@
   "name": "Belltusk",
   "distribution": "Widespread",
   "habitats": [
-    "Buried grass"
+    "Buried grass",
+    "Snow ribs"
   ],
-  "notes": {
-    "Ecology": "Pairs of hollow tusks lift the turf where grass is buried. The low call carries through the tusks."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "belltusk",
@@ -123,6 +122,64 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
         "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "rime-belltusk",
+      "name": "Rime Belltusk",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/rime-belltusk/rime-belltusk.lua",
+      "anchor": [
+        60,
+        82
+      ],
+      "lift": 0,
+      "contact": [
+        47,
+        34
+      ],
+      "concept": "docs/production/rime-belltusk/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/rime-belltusk/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Storm headlands",
+        "Snow ribs"
+      ],
+      "notes": {
+        "Ecology": "This shaggy herd animal shakes sea ice off its whiskers on exposed ridges.",
+        "Library match": "The grassland animal rushes ahead. This one showers the ground around its feet.",
+        "Sound identity": "Two resonant tusk knocks, wool rustle and a strong snort through a brittle ice shower.",
+        "Read at 1×": "Leave the circle of ice when the tusks turn in.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Rime Shake · draft": "Icicles on both tusks swing inwards as the neck twists. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

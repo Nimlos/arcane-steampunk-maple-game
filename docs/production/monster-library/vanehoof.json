@@ -3,11 +3,10 @@
   "name": "Vanehoof",
   "distribution": "Widespread",
   "habitats": [
-    "Open grass"
+    "Open grass",
+    "Scoured crest"
   ],
-  "notes": {
-    "Ecology": "A ribbon tail follows the wind as the herd grazes. Listen for hoof beats beneath the rustle of silk."
-  },
+  "notes": {},
   "forms": [
     {
       "id": "vanehoof",
@@ -181,6 +180,64 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
         "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "lee-vanehoof",
+      "name": "Lee Vanehoof",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/lee-vanehoof/lee-vanehoof.lua",
+      "anchor": [
+        52,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        37,
+        29
+      ],
+      "concept": "docs/production/lee-vanehoof/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/lee-vanehoof/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Storm headlands",
+        "Scoured crest"
+      ],
+      "notes": {
+        "Ecology": "It levers frozen roots out of windswept slopes to reach the softer shoots below.",
+        "Library match": "Vanehoof runs forward. The lee animal braces its rear hooves and drops both horns.",
+        "Sound identity": "Hoof plant and a hollow horn inhale settle into a weighty frozen earth knock.",
+        "Read at 1×": "Slip past while the horns are high and the rear feet stay planted.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Horn Hammer · draft": "The long ivory horns lift upright while a dark pennant tail points downhill. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N05 in the Storm headlands. No live placement.",
+        "Production": "Under the wind study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

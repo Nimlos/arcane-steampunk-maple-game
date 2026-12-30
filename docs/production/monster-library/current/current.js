@@ -1,6 +1,7 @@
 // All distances are native pixels. The three routes share the fight clock
 // and use the forward direction of the selected clip, including on replay.
-const sprayTint=()=>({N07:'#ffe090',N12:'#8bf7ed',N04:'#effaff',N06:'#e9a14e',N10:'#b2f3ff'})[f.site];
+const sprayTint=()=>({N07:'#ffe090',N12:'#8bf7ed',N04:'#effaff',N06:'#e9a14e',N10:'#b2f3ff',
+  N14:'#ffba66',N05:'#c5eeff',N11:'#89efd9',N15:'#8cffff'})[f.site];
 function routeHeight(action,age){
   const k=Math.floor(age/100);
   if(action==='defeat'&&f.lift){
@@ -34,10 +35,12 @@ function routeCover(){
   if(!high&&f.response!=='Take cover') return;
   const [ink,rock,light]=({
     N04:['#353e78','#6890ba','#e3ffff'],N06:['#612e40','#ac5a38','#ffbd5b'],
-    N10:['#413554','#9c664d','#efbd7b'],N12:['#492538','#9c5535','#fcb460']
+    N10:['#413554','#9c664d','#efbd7b'],N12:['#492538','#9c5535','#fcb460'],
+    N14:['#271f42','#594974','#ffb761'],N05:['#293866','#677fb9','#f1ffff'],
+    N11:['#162947','#427167','#ecdc87']
   })[f.site];
   const w=high?74:17, top=high?217:202;
-  if(f.site==='N04'||f.site==='N06'){
+  if(f.site==='N04'||f.site==='N06'||f.site==='N14'){
     for(let y=top;y<floor;y+=10){
       const u=86+(y-top)%20/5;
       local(u,y,w,11,ink);
@@ -132,6 +135,7 @@ function stream(x,y,age,start,h){
 function routeEffect(x,y,age){
   const front=dx=>x+dx*facing;
   const tint=sprayTint();
+  if(typeof coastalEffect==='function'&&coastalEffect(x,y,age,front,tint)) return;
   switch(f.effect){
     case 'shot': projectile(x,y,age); break;
     case 'jet':
