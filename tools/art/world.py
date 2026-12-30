@@ -6,6 +6,7 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
+import hunts
 import scene
 
 
@@ -32,10 +33,14 @@ def atlas(root):
     for r in regions:
         r["outline"] = outline(r["id"], data["edges"])
     places = json.loads((root / "docs/production/world-map/art.json").read_text())
+    places.extend(hunts.locations(root))
+    for place in places:
+        if place["id"] == "landing" and "landing" in data:
+            place.update(point=data["landing"], code="GL")
     ids = {r["id"] for r in regions}
     seen = set()
     fields = {"id", "region", "title", "kind", "code", "point", "scene", "review", "final", "walkthrough",
-              "production", "roster", "target", "playtest"}
+              "production", "roster", "target", "playtest", "study"}
     for p in places:
         if set(p) - fields or not {"id", "region", "title", "kind"} <= set(p):
             raise ValueError(f"Invalid location fields: {p}")
@@ -121,6 +126,13 @@ def connect(root, regions, places, study):
     index = {p["id"]: p for p in places}
     if len(index) != len(places):
         raise ValueError("Duplicate world location")
+    for place in places:
+        for other in place.get("study", {}).get("to", []):
+            if (other not in index or index[other]["region"] != place["region"]
+                    or other == place["id"] or "point" not in index[other]
+                    or "point" not in place or place["region"] == "N08"):
+                raise ValueError(f"Invalid proposed trail from {place['id']} to {other}")
+            routes.append(dict(a=place["id"], b=other, kind="Trail", paths=["L"]))
     directory = root / "data/routes/caelbridge"
     rooms = json.loads((directory / "route.json").read_text())["rooms"]
     for room in rooms:

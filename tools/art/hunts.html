@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunting ground study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffce85;--ink:#f7ecd9;--mint:#84ddc8;--line:#3a4655}
+body{margin:auto;max-width:1220px;padding:20px clamp(14px,3vw,40px) 48px;background:radial-gradient(ellipse at 38% 0,#1b303a,#10151e 75%);min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+a,small,summary{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+small{font-size:13px}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2{font:normal clamp(32px,4vw,48px)/1.15 Georgia,serif;margin:18px 0 8px}
+h2{font-size:24px;margin-top:8px}
+p,li{color:#c6ced8;margin:8px 0}ul{padding-left:20px}
+button{color:var(--ink);border:1px solid #536376;background:#1a2535;font:inherit;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:42px}
+button:hover{border-color:var(--gold)}button[aria-pressed=true],button.held{background:var(--gold);border-color:var(--gold);color:#182332}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(295px,1fr);gap:22px;align-items:start;margin-top:20px}
+section,aside{min-width:0}aside{background:#1b2230;border-radius:12px;border:1px solid var(--line);padding:16px}
+summary{cursor:pointer;padding:10px 0}details{border-top:1px solid var(--line);overflow-wrap:anywhere}
+figure{margin:12px auto;width:100%;position:relative;background:#0b1521;aspect-ratio:16/9;overflow:hidden;border-radius:8px}
+#scene,canvas{display:block;width:100%;height:100%;object-fit:contain}
+canvas{image-rendering:pixelated}
+#actor{position:absolute;inset:0;pointer-events:none}
+#view.native{max-width:640px}
+#question{font:21px/1.4 Georgia,serif;margin:8px 0 16px}
+#stops{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#stops button{font-size:13px;padding:6px 10px}
+#keys{display:flex;gap:8px}#keys button{touch-action:none;user-select:none;min-width:54px}
+#prompt{color:var(--mint)}#guide{width:100%;height:auto;margin:8px 0}
+[hidden]{display:none!important}
+@media(min-width:971px){section{position:sticky;top:10px}}
+@media(max-width:970px){main{grid-template-columns:1fr}}
+@media(max-width:520px){body{padding-top:12px}button{padding:7px 10px;font-size:14px}nav{gap:6px}header{font-size:14px}}
+</style>
+<header><a href="../#world/hunts">← Hunt concepts</a><a id="location">View on map →</a></header>
+<h1></h1>
+<div class="row"><small id="meta"></small><small>Environment proposal · 01</small></div>
+<main>
+<section>
+  <nav aria-label="Study views">
+    <div><button id="art" aria-pressed="true">Concept</button> <button id="route" aria-pressed="false">Try route</button></div>
+    <button id="native" aria-pressed="true">Fit 1×</button>
+  </nav>
+  <figure id="view" class="native">
+    <img id="scene" src="CONCEPT_PNG" alt="">
+    <canvas id="layout" width="640" height="360" hidden aria-label="Provisional platform layout"></canvas>
+    <canvas id="actor" width="640" height="360" aria-hidden="true"></canvas>
+  </figure>
+  <div id="still">
+    <div class="row"><button id="scale" aria-pressed="true">Traveller · 48 px</button><a id="full" download>Save original ↓</a></div>
+    <p>One view at 640 × 360. Tap the picture to move the scale figure. Try the route to check the distances between landmarks.</p>
+  </div>
+  <div id="walk" hidden>
+    <div class="row"><small id="prompt"></small><small id="x"></small></div>
+    <canvas id="guide" width="960" height="55" aria-label="Full route and current position"></canvas>
+    <div class="row">
+      <div id="keys"><button id="left" aria-label="Walk left">←</button><button id="right" aria-label="Walk right">→</button><button id="jump">Jump</button></div>
+      <button id="tour" aria-pressed="false">Guided walk</button>
+    </div>
+    <div id="stops"></div>
+    <p>Flat layout sketch with current movement tuning. Slopes, exits and hazards are omitted. Use ← → and Space, or hold the buttons. The guided walk tries the climb on the way out and returns along the base. Both ends stay inside this study.</p>
+  </div>
+</section>
+<aside>
+  <small>Review the environment</small><div id="question"></div>
+  <div id="notes"></div>
+  <p>Hunter levels and approaches are proposals. Enemy levels, ranks and roster await a separate review. Audio is a written proposal.</p>
+</aside>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+document.querySelector('h1').textContent=document.title=data.title;
+$('location').href='../#world/'+data.id;
+$('meta').textContent=[data.region,data.code,'Lv '+data.levels,data.stops.length+' screens',data.count+' art pieces estimated'].join(' · ');
+$('question').textContent=data.sections.Review.replace(/\s+/g,' ');
+$('scene').alt=data.pitch;
+$('full').href=$('scene').src;$('full').download=data.slug+'-concept-01.png';
+for(const [name,text] of Object.entries(data.sections)){
+  if(name==='Review')continue;
+  const panel=document.createElement('details'),head=document.createElement('summary');
+  panel.append(head);head.textContent=name;panel.open=name==='Experience';
+  for(const para of text.split(/\n\s*\n/)){
+    const lines=para.split(/\n(?=- )/);
+    const list=para.startsWith('- ')?document.createElement('ul'):null;
+    if(list)panel.append(list);
+    for(const line of lines){
+      const el=document.createElement(list?'li':'p');
+      el.textContent=line.replace(/^- /,'').replace(/\s+/g,' ');
+      (list||panel).append(el);
+    }
+  }
+  $('notes').append(panel);
+}
+const width=data.stops.length*640,body=data.body,floor=data.floor||256;
+const ledges=data.ledges,surfaces=[[0,width,floor],...ledges];
+const half=body.width_px/2,step=body.walk_speed/256;
+const sprite=new Image(),ctx=$('layout').getContext('2d'),guide=$('guide').getContext('2d'),actor=$('actor').getContext('2d');
+actor.imageSmoothingEnabled=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const pressed=new Set(),player={};
+let walking=false,tour=0,clock=0,jump=false,camera=0,position=data.feet.slice();
+function toggle(id,v){$(id).setAttribute('aria-pressed',v)}
+function release(){
+  jump=false;pressed.clear();
+  for(const b of $('keys').children)b.classList.remove('held');
+}
+function guideMode(dir){
+  tour=dir;toggle('tour',!!dir);$('tour').textContent=dir?'Stop walk':'Guided walk';
+}
+function place(x){
+  release();guideMode(0);
+  const y=Math.min(...surfaces.filter(([a,b])=>x>=a&&x<=b).map(s=>s[2]));
+  Object.assign(player,{x,y,ground:true,vy:0,dir:1,pose:'Idle',since:clock});
+  camera=clamp(x-320,0,width-640);
+}
+function pose(tag){
+  if(player.pose!==tag){player.since=clock;player.pose=tag}
+}
+function tick(){
+  clock+=1000/60;
+  const p=player;
+  if(tour===1&&p.x>=width-80)guideMode(-1);
+  if(tour===-1&&p.x<=80)guideMode(0);
+  const dir=tour||Number(pressed.has('right'))-Number(pressed.has('left'));
+  if(tour===-1&&p.ground&&p.y<floor)jump=ledges.some(([,b,y])=>y===p.y&&b<p.x&&p.x-b>=48&&p.x-b<48+step);
+  if(tour===1&&p.ground)jump=ledges.some(([a,,y])=>y<=p.y&&a-p.x>=48&&a-p.x<48+step);
+  if(dir)p.dir=dir;
+  p.x=clamp(p.x+dir*step,half,width-half);
+  const on=([a,b])=>p.x+half>a&&p.x-half<b;
+  if(p.ground&&!surfaces.some(s=>s[2]===p.y&&on(s)))p.ground=false;
+  if(p.ground&&jump){p.vy=-body.jump_speed/256;p.ground=false}
+  jump=false;
+  if(!p.ground){
+    const from=p.y;p.y+=p.vy;
+    if(p.vy>=0)for(const s of surfaces){
+      if(on(s)&&from<=s[2]&&p.y>=s[2]){p.y=s[2];p.ground=true;p.vy=0;pose('Land')}
+    }
+    if(!p.ground){pose(p.vy<0?'Jump':'Fall');p.vy+=body.gravity/256}
+  }
+  if(p.ground&&(p.pose!=='Land'||clock-p.since>80))pose(dir?'Run':'Idle');
+  camera=clamp(Math.round(p.x-320),0,width-640);
+}
+function drawActor(){
+  actor.clearRect(0,0,640,360);
+  if(!sprite.naturalWidth||(!walking&&$('scale').getAttribute('aria-pressed')==='false'))return;
+  const p=player,clip=data.poses[walking?p.pose:'Idle'];
+  const duration=clip.ms.reduce((n,t)=>n+t,0);
+  let t=walking?(clock-p.since)*(p.pose==='Run'?1.25:1):0;
+  t=p.ground?t%duration:Math.min(t,duration-1);
+  let index=0;
+  while(t>=clip.ms[index])t-=clip.ms[index++];
+  actor.save();
+  actor.translate(...(walking?[Math.round(p.x-camera),Math.round(p.y)]:position));
+  if(!walking||p.ground){
+    actor.fillStyle='#10122688';actor.beginPath();actor.ellipse(0,0,14,2,0,0,Math.PI*2);actor.fill();
+  }
+  actor.shadowColor='#ffe28cb3';actor.shadowBlur=3;
+  actor.scale(walking?p.dir:1,1);
+  actor.drawImage(sprite,(clip.start+index)*64,0,64,64,-32,-56,64,64);
+  actor.restore();
+}
+function draw(){
+  const p=player,i=Math.floor(p.x/640),k=960/width;
+  ctx.fillStyle='#132133';ctx.fillRect(0,0,640,360);
+  ctx.fillStyle='#1b2f41';
+  for(let x=-(camera%32);x<640;x+=32)ctx.fillRect(x,0,1,360);
+  for(let y=0;y<360;y+=32)ctx.fillRect(0,y,640,1);
+  ctx.font='15px system-ui';
+  for(let n=0;n<data.stops.length;n++){
+    const x=n*640-camera;
+    if(x<-640||x>=640)continue;
+    ctx.fillStyle='#425366';ctx.fillRect(x,0,1,360);
+    ctx.fillStyle='#d2dfe6';ctx.fillText('0'+(n+1)+'   /   '+data.stops[n],x+20,30);
+  }
+  guide.fillStyle='#142032';guide.fillRect(0,0,960,55);
+  guide.fillStyle='#3e5466';guide.fillRect(camera*k,0,640*k,55);
+  for(const [a,b,y] of surfaces){
+    const base=y===floor;
+    ctx.fillStyle=base?'#214548':'#695035';ctx.fillRect(a-camera,y,b-a,base?360-y:14);
+    guide.fillStyle=ctx.fillStyle=base?'#72dfcb':'#ffce85';
+    ctx.fillRect(a-camera,y,b-a,3);guide.fillRect(a*k,(y-80)*.22,(b-a)*k,3);
+  }
+  for(const x of [80,width-80]){
+    ctx.fillStyle='#7edfc930';ctx.fillRect(x-camera-60,floor-80,120,80);
+    ctx.fillStyle='#8de4d1';ctx.fillText('Regroup',x-camera-29,floor-90);
+  }
+  ctx.fillStyle='#aac7d0';ctx.fillText('LAYOUT    /    640 × 360',20,330);
+  guide.fillStyle='#fff';guide.fillRect(p.x*k-2,0,4,55);
+  $('prompt').textContent=(i+1)+' / '+data.stops.length+' · '+data.stops[i];
+  $('x').textContent='X '+Math.round(p.x)+' / '+width+' px';
+  Array.from($('stops').children).forEach((el,n)=>el.setAttribute('aria-pressed',i===n));
+  drawActor();
+}
+function view(active){
+  walking=active;release();guideMode(0);
+  for(const id of ['scene','still'])$(id).hidden=active;
+  for(const id of ['layout','walk'])$(id).hidden=!active;
+  toggle('art',!active);toggle('route',active);
+  if(active)draw();else drawActor();
+}
+$('art').onclick=()=>view(false);$('route').onclick=()=>view(true);
+$('native').onclick=()=>toggle('native',$('view').classList.toggle('native'));
+$('scale').onclick=()=>{toggle('scale',$('scale').getAttribute('aria-pressed')!=='true');drawActor()};
+$('scene').onclick=e=>{
+  position=[Math.round(e.offsetX*640/e.target.clientWidth),Math.round(e.offsetY*360/e.target.clientHeight)];
+  toggle('scale',true);drawActor();
+};
+data.stops.forEach((name,i)=>{
+  const button=document.createElement('button');button.textContent=(i+1)+' · '+name;
+  button.onclick=()=>{place(640*i+320);draw()};$('stops').append(button);
+});
+$('tour').onclick=()=>{if(tour)guideMode(0);else{place(80);guideMode(1)}};
+function down(id){
+  guideMode(0);if(id==='jump')jump=true;
+  pressed.add(id);$(id).classList.add('held');
+}
+function up(id){pressed.delete(id);$(id).classList.remove('held')}
+for(const el of $('keys').children){
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);down(el.id)};
+  el.onlostpointercapture=()=>up(el.id);
+}
+const keys={ArrowLeft:'left',ArrowRight:'right',Space:'jump'};
+addEventListener('keydown',e=>{
+  if(!walking||!keys[e.code]||e.altKey||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();if(!e.repeat)down(keys[e.code]);
+});
+addEventListener('keyup',e=>{if(keys[e.code])up(keys[e.code])});
+addEventListener('blur',release);
+let last=0,elapsed=0;
+function animate(now){
+  if(walking){
+    elapsed+=Math.min(100,now-last);
+    while(elapsed>=1000/60){tick();elapsed-=1000/60}
+    draw();
+  }
+  last=now;requestAnimationFrame(animate);
+}
+place(80);sprite.onload=drawActor;sprite.src=data.sprite;requestAnimationFrame(animate);
+</script>
+</html>

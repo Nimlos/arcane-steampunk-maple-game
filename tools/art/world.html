@@ -161,6 +161,23 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
 #info section{padding:14px}
 .stages button{font-size:12px;padding:7px 9px}
 }
+
+#plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}
+#plates .card{display:block;padding:0;overflow:hidden}
+#plates img{width:100%;display:block;border-radius:0}
+#plates .copy{padding:16px}
+#plates b{font:normal 25px Georgia,serif;margin:4px 0 9px}
+#plates p{margin:8px 0 12px}
+#plates small{color:var(--mint)}
+#plates .jump{color:var(--gold);font-size:14px}
+#proposal{padding:20px}
+#proposal h2,#proposal p{margin-bottom:13px}
+#proposal li{margin:6px 0}
+#proposal .button{display:inline-block;background:var(--gold);color:#152034;font-weight:600}
+path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
+@container (max-width:740px){
+  #map.forest .city.local{transform:translate(-90%,-90%)}
+}
 </style>
 <header><a href="../">← Review desk</a><span>Arcane Art Studio</span></header>
 <main id="atlas">
@@ -175,6 +192,7 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
     <a href="#" id="overview">Continent</a>
     <a href="#N08" id="woods">Waterfall forest</a>
     <a href="#N02" id="delta">Reed delta</a>
+    <a href="#hunts" id="studies">Hunt concepts</a>
     <button id="routes" aria-pressed="true">Routes on</button>
   </nav>
   <div class="layout">
@@ -199,9 +217,16 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
     </aside>
   </div>
 </main>
+<main id="gallery" hidden>
+  <div class="heading"><a href="#">← World map</a><h1 tabindex="-1">Hunt concepts</h1>
+    <p id="subtitle"></p>
+    <p>Choose a study to try the route and review the art and audio proposals. Estimates include potential reuse. Levels and locations are provisional.</p>
+  </div>
+  <section id="plates"></section>
+</main>
 <main id="detail" hidden>
   <div class="heading">
-    <div class="row"><a href="#">← World map</a><a id="parent"></a></div>
+    <div class="row"><a href="#">← World map</a><a href="#hunts" id="allStudies">Hunt concepts</a><a id="parent"></a></div>
   </div>
   <div class="heading">
     <div class="row"><span class="kicker" id="kind"></span><span class="badge" id="stage"></span></div>
@@ -213,6 +238,7 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
       <div id="concept"></div>
       <div class="row actions" id="conceptLinks"></div>
     </figure>
+    <figure id="proposal" hidden></figure>
     <figure>
       <figcaption class="row"><h2>Pixel scene</h2><small id="status"></small></figcaption>
       <div id="frame"></div>
@@ -248,7 +274,13 @@ const atlas=new Map(data.places.map(p=>[p.id,p]));
 const localKinds=['Mist','Cliff','Optional'];
 const narrow=matchMedia('(max-width:620px)');
 let filter='',routesOn=true;
-const isForest=()=> $('region').value==='N08';
+// Each close-up uses continent pixels, with a tighter crop on phones.
+const closeUps={
+  N08:[[265,224,555,370],[380,224,320,370]],
+  N02:[[246,407,390,260],[325,400,240,277.5]],
+  N01:[[51,341,285,190],[107,341,176,203.5]],
+  N09:[[560,519,300,200],[623,518,176,203.5]]
+};
 function entries(id){return data.places.filter(p=>!id||p.region===id)}
 function neighbours(p){
   return data.routes.filter(e=>e.a===p.id||e.b===p.id).map(e=>({
@@ -279,37 +311,39 @@ function pin(p,box,cls){
   if(left>.78)a.classList.add('east');
   if(left<.22&&!cls.includes('local'))a.classList.add('west');
   if(cls.includes('local')){
-    const positions={H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
+    const positions={GL:'left',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
     a.classList.add('label-'+positions[p.code]);
   }
   a.setAttribute('aria-label',label(p)+(p.stage?' · '+p.stage:''));
   a.append(node('span',p.title));$('map').append(a);
 }
 function mapView(){
-  const local=isForest(),m=$('map');
+  const id=$('region').value,local=!!closeUps[id],m=$('map');
   m.classList.toggle('forest',local);
-  const box=local?(narrow.matches?[380,224,320,370]:[265,224,555,370]):[0,0,1536,1024];
+  const box=local?closeUps[id][Number(narrow.matches)]:[0,0,1536,1024];
   const [x,y,w,h]=box;
   $('regions').setAttribute('viewBox',box.join(' '));
   $('regions').setAttribute('preserveAspectRatio','none');
   Object.assign($('plate').style,{left:-x/w*100+'%',top:-y/h*100+'%',width:1536/w*100+'%',height:1024/h*100+'%'});
-  $('plate').alt=local?'Waterfall forest between Water clocks and Moss nurseries':'Continent with snowfields in the north and a reef in the southeast';
+  $('plate').alt=local?region(id).label+' hunting grounds':'Continent with snowfields in the north and a reef in the southeast';
   m.querySelectorAll('.pin').forEach(el=>el.remove());
   $('lines').replaceChildren();
   for(const e of data.routes){
-    if(!e.paths||localKinds.includes(e.kind)!==local)continue;
+    if(!e.paths)continue;
+    const trail=localKinds.includes(e.kind)||e.kind==='Trail';
+    if(trail!==local||(local&&atlas.get(e.a).region!==id))continue;
     for(const bend of e.paths)draw(atlas.get(e.a).point,atlas.get(e.b).point,bend,e.kind);
   }
   if(!local&&data.ferry)draw(...data.ferry.map(id=>region(id).anchor),'Q1360 780','Reef');
   const key=$('routekey');key.replaceChildren();
-  const keys=local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
+  const keys=local&&id!=='N08'?[['Proposed trail','#90ffe4',true]]:local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
     [['Land','#ffdd97'],['Ferry','#b3eeff',true]];
   for(const [name,color,dash] of keys){
     const swatch=node('span',name,dash?'dash':'');swatch.style.setProperty('--stroke',color);key.append(swatch);
   }
   $('lines').style.display=routesOn?'':'none';key.hidden=!routesOn;
   for(const p of data.places){
-    if(!p.point||(local&&p.region!=='N08'))continue;
+    if(!p.point||(local&&p.region!==id)||(!local&&p.id==='landing'))continue;
     if(p.settlement){
       pin(p,box,'town '+(p.kind==='City'?'city ':'')+(local?'local':''));
     }else if(local||!narrow.matches||p.tour){
@@ -319,7 +353,8 @@ function mapView(){
   if(!data.places.some(p=>p.point)){
     for(const r of data.regions)pin({point:r.anchor,id:r.id,code:r.id.slice(1),title:r.label},box,'town');
   }
-  $('caption').textContent=local?
+  $('caption').textContent=local&&id!=='N08'?
+    'Local study · The dashed lines suggest approaches. See each location for current game exits.':local?
     'Plan B · Two independent crossings. The ten wild places and their exact connections are proposed.':
     'Regional loops · Proposed land and ferry links between settlements. The Reef ferry joins regions. Dock positions are open.';
   list();
@@ -502,8 +537,21 @@ function compare(p){
   display('concept',p.concept,p.title+' concept','No concept published yet.');
   const links=$('conceptLinks');links.replaceChildren();
   if(p.concept)links.append(openArt(p.concept,'Open image'));
-  if(p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
-  $('frame').closest('figure').hidden=!!p.settlement&&!p.frames;
+  if((!p.study||p.frames)&&p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
+  const panel=$('proposal'),study=p.study;
+  $('allStudies').hidden=!study;
+  panel.hidden=!study||!!p.frames;
+  $('frame').closest('figure').hidden=!!(p.settlement||study)&&!p.frames;
+  if(study){
+    const stops=node('ol');
+    for(const name of study.stops)stops.append(node('li',name));
+    panel.replaceChildren(node('small','Proposed hunter levels '+study.levels+' · '+study.count+' art pieces estimated'),
+      node('h2',study.stops.length+' screens · '+study.stops.length*640+' px'),node('p',study.pitch),stops);
+    if(p.preview){
+      const route=openArt(p.preview,'Open study & try route');route.className='button';panel.append(route);
+    }
+    panel.append(node('p','Environment review · Pixel art and monster selection are pending.'));
+  }
   $('status').textContent=p.frames?(p.final?'Final':'Current build'):'Pending';
   const camera=$('camera');camera.replaceChildren();
   if(p.tour){
@@ -536,14 +584,29 @@ function compare(p){
     $(key).href='#'+q.id;$(key).textContent=d<0?'← '+q.title:q.title+' →';
   }
 }
+function gallery(){
+  const plates=$('plates'),items=data.places.filter(p=>p.study);
+  plates.replaceChildren();
+  $('subtitle').textContent=items.length+' grounds · '+items.reduce((n,p)=>n+p.study.stops.length,0)+' screens · '+new Set(items.map(p=>p.region)).size+' regions';
+  for(const p of items){
+    const a=link('#'+p.id,'','card'),copy=node('span','','copy');
+    if(p.thumbnail)a.append(picture(p.thumbnail,p.title));
+    copy.append(node('small',region(p.region).label+' · '+p.code+' · Lv '+p.study.levels),
+      node('b',p.title),node('p',p.study.pitch),
+      node('span',p.study.stops.length+' screens · '+p.study.count+' art pieces estimated →','jump'));
+    a.append(copy);plates.append(a);
+  }
+}
 function show(){
   const wasDetail=!$('detail').hidden;
   const id=location.hash.slice(1);
   const p=data.places.find(p=>p.id===id.toLowerCase());
-  $('atlas').hidden=!!p;$('detail').hidden=!p;
-  document.title=(p?.title||'World map')+' · Arcane Art Studio';
-  if(p)compare(p);else browse(region(id.toUpperCase()));
-  if(p||wasDetail)document.querySelector('main:not([hidden]) h1').focus({preventScroll:true});
+  const isGallery=id==='hunts';
+  $('gallery').hidden=!isGallery;
+  $('atlas').hidden=!!p||isGallery;$('detail').hidden=!p;
+  document.title=(isGallery?'Hunt concepts':p?.title||'World map')+' · Arcane Art Studio';
+  if(isGallery)gallery();else if(p)compare(p);else browse(region(id.toUpperCase()));
+  if(p||wasDetail||isGallery)document.querySelector('main:not([hidden]) h1').focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 init();show();window.addEventListener('hashchange',show);

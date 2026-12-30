@@ -26,6 +26,12 @@ interactive layout with layer controls. Use `/#world/N02` for Reed delta
 or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
+Open **Hunt concepts** at `/#world/hunts` to compare the
+[environment proposals](world-map/hunts.md). Choose a card, then **Open
+study & try route**. Toggle the 48 px Traveller or tap the painting to
+compare scale. **Try route** uses a separate platform sketch with manual
+controls and a guided walk. A sketch keeps its **Concept** status.
+
 Open **Waterfall forest** at `/#world/N08` for the
 [Plan B study](waterfall-forest/brief.md#two-independent-crossings).
 Follow the mist or cliff from either town. Dotted trails lead to optional
