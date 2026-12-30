@@ -64,6 +64,35 @@ above. Record the region and suggested hunter levels separately from
 the enemy levels and ranks. Keep individual ranges provisional until
 reviewed. The following steps cover commissioning and building the ground.
 
+### From concept to walkable preview
+
+Use [Pools in the ferns](fern-pools/brief.md) as the example for a new
+hunting ground. Choose the length, routes and asset count for each place.
+
+1. **Choose the view.** From the world map, identify the approaches and
+   where friends might meet. Review one environment concept with the
+   owner at the 640 × 360 gameplay scale. Use the Traveller for scale,
+   explore one to three oversized landmarks and leave room for encounters.
+2. **Build the first screen.** Once the owner approves the reference and
+   requests artwork, have `$art-director` break it into reusable parts.
+   Assemble the silhouettes and playable surfaces first. Add depth, motion
+   and smaller details in passes. Check the original concept beside the
+   pixel scene at 1× between passes.
+3. **Extend the route.** With `$level-designer`, place the first view on
+   the route and plan what changes as the camera moves. Reuse the kit,
+   then commission missing pieces for landmarks, landings and joins.
+   Report unique assets, new or adapted pieces and placements separately.
+4. **Walk it both ways.** Use the Traveller and current movement tuning.
+   Try each approach, optional climb and recovery after a missed jump.
+   Check the views between stops for seams and obscured landings. Can
+   players find their meeting place on the return trip with guides off?
+5. **Review from the map.** Link the concept, pixel scene and walk from
+   the same [private world map entry](art-previews.md#browse-world-art).
+   Offer a guided walk and manual controls. Verify the links and controls
+   on desktop and phone layouts. Record the owner's decision against the
+   exact revision. Keep final scene approval and gameplay integration
+   separate from approval of the concept.
+
 ### Select monsters
 
 The owner can approve a hunting ground environment with the roster open.

@@ -42,6 +42,10 @@ in the concept you review with the owner. Revisit it when the route changes.
 
 ### Create a hunting ground
 
+Use the [hunting ground workflow](../../../docs/production/README.md#from-concept-to-walkable-preview)
+to take the first gameplay view through the connected route and private
+world map review. Let the layout determine how many screens it needs.
+
 Agree on the environment with the owner first. The roster can stay open.
 Lead the [separate roster review](../../../docs/production/monster-library/README.md#select-a-hunting-ground-roster)
 for every ground. In the studio brief record encounter needs, library

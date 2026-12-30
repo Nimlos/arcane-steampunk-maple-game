@@ -151,6 +151,10 @@ second pass if a plan or child cards already exist. Reconcile those first.
 
 ## Planning a hunting ground
 
+Use the [hunting ground workflow](../../../docs/production/README.md#from-concept-to-walkable-preview)
+to take the first gameplay view through the connected route and private
+world map review. Let the layout determine how many screens it needs.
+
 Explore one to three oversized signature props when designing a hunting
 ground. Give each a distinct silhouette and a reason to remember its
 location. Check at 640 × 360 with the Traveller, including the quietest
