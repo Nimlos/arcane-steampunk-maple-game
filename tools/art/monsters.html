@@ -154,6 +154,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 </section>
 <p id="error" role="alert"></p>
 </main>
+<!--PORTRAITS-->
 <script>
 'use strict';
 const data=/*DATA*/;
@@ -162,7 +163,10 @@ const $=id=>document.getElementById(id);
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 const cap=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ');
 const picture=base64=>'data:image/png;base64,'+base64;
-const portrait=value=>/^[a-f0-9]{64}\.png$/.test(value)?value:picture(value);
+function portrait(name){
+  const block=$(name);
+  return block?picture(block.textContent):name;
+}
 const labels={habitats:'Habitat',distribution:'Distribution',rank:'Rank',behaviours:'Behaviour',movement:'Movement',roles:'Combat role',corruption:'Corruption',status:'Production status',appearances:'Hunting ground'};
 const level=f=>f.level===null?'Level unassigned':'Level '+f.level;
 const display=v=>Array.isArray(v)?v.join(' · ')||'Open':v??'Open';

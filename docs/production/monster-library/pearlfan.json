@@ -1,0 +1,66 @@
+{
+  "id": "pearlfan",
+  "name": "Pearlfan",
+  "distribution": "Regional",
+  "habitats": [
+    "Reef shallows",
+    "Coral nursery"
+  ],
+  "notes": {
+    "Ecology": "Its spotted foot moves between sheltered coral heads. Sand builds into small hard beads that it spits away from the fry sheltering in its fronds.",
+    "Library match": "Lagoon Reedfin blows a low bubble. This fan fires a hard pearl through the middle of the water column.",
+    "Sound identity": "Soft gill flutter with two rising water gulps. A low resonant pop launches a hard shell click with a brief bubbling tail."
+  },
+  "forms": [
+    {
+      "id": "pearlfan",
+      "name": "Pearlfan",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/pearlfan/pearlfan.lua",
+      "anchor": [
+        52,
+        80
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        33
+      ],
+      "concept": "docs/production/pearlfan/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-1.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-1.wav",
+        "attack": "docs/production/pearlfan/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Get behind the post when the white pearl appears between the fronds.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Pearl Cast · draft": "A walking pink fan anemone folds its feathered crown around a single white pearl. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 165 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N15 in the Reef shallows. No live placement.",
+        "Production": "Beyond the lagoon study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

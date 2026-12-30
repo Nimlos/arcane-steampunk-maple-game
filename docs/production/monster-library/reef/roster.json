@@ -1,0 +1,78 @@
+{
+  "dusk-seagrip": {
+    "site": "N15",
+    "stage": "dusk",
+    "kind": "Animal",
+    "action": "Sucker Sweep",
+    "tell": "A violet sea star flattens against the rock and uncoils one gold striped arm.",
+    "response": "Step back",
+    "reach": 49,
+    "travel": 0,
+    "delay": 0,
+    "approach": 48,
+    "effect": "lash",
+    "compare": "seagrip",
+    "origin": 49,
+    "height": 9
+  },
+  "kelp-tidecomb": {
+    "site": "N15",
+    "stage": "channel",
+    "kind": "Machine",
+    "action": "Wrack Roller",
+    "tell": "A green paddle drum lifts a bundle of kelp and locks its brass rake in place.",
+    "response": "Jump",
+    "reach": 72,
+    "travel": 0,
+    "delay": 150,
+    "approach": 69,
+    "effect": "wave",
+    "compare": "tidecomb",
+    "origin": 43,
+    "height": 11
+  },
+  "pearlfan": {
+    "site": "N15",
+    "stage": "nursery",
+    "kind": "Animal",
+    "action": "Pearl Cast",
+    "tell": "A walking pink fan anemone folds its feathered crown around a single white pearl.",
+    "response": "Take cover",
+    "reach": 75,
+    "travel": 0,
+    "delay": 165,
+    "approach": 44,
+    "effect": "shot",
+    "muzzle": [
+      33,
+      33
+    ]
+  },
+  "buoybell": {
+    "site": "N15",
+    "stage": "markers",
+    "kind": "Machine",
+    "action": "Sounding Ring",
+    "tell": "A red and cream diving bell walker hoists its clapper and uncovers a band of violet glass.",
+    "response": "Step back",
+    "reach": 56,
+    "travel": 0,
+    "delay": 100,
+    "approach": 49,
+    "effect": "burst"
+  },
+  "sailjaw": {
+    "site": "N15",
+    "stage": "breaker",
+    "kind": "Animal",
+    "action": "Breaker Breach",
+    "tell": "An indigo reef shark raises a tall golden sail fin and dips its striped snout under the surface.",
+    "response": "Slip behind",
+    "reach": 80,
+    "travel": 34,
+    "delay": 0,
+    "approach": 62,
+    "effect": "breach",
+    "swim": true
+  }
+}

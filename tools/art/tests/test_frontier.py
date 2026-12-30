@@ -15,7 +15,7 @@ from tests.helpers import REPO
 class FrontierTest(unittest.TestCase):
     def test_timing_and_art(self):
         for batch in ("frontier", "shore", "ridge", "orchard", "thaw", "strand", "foragers",
-                      "basalt", "gale", "mist"):
+                      "basalt", "gale", "mist", "reef"):
             with self.subTest(batch=batch):
                 self.check_batch(batch)
 
@@ -25,9 +25,12 @@ class FrontierTest(unittest.TestCase):
         roster = json.loads((production / f"monster-library/{batch}/roster.json").read_text())
         forms = {r["id"]: r for r in monsters.monster_records.load(REPO)}
         outer = batch in ("basalt", "gale", "mist")
-        shared = outer or batch in ("orchard", "thaw", "strand")
+        reef = batch == "reef"
+        shared = outer or reef or batch in ("orchard", "thaw", "strand")
         revisited = batch == "foragers"
-        terrain = "outer" if outer else "current" if shared or revisited else batch
+        terrain = "current" if batch in ("orchard", "thaw", "strand", "foragers") else batch
+        if outer:
+            terrain = "outer"
         backdrop = REPO / f"docs/art/studies/{terrain}-routes/routes.png"
         scenes = monsters.clips_for(gallery.entry(ctx, "Studies", backdrop))
         if revisited:
@@ -39,18 +42,29 @@ class FrontierTest(unittest.TestCase):
                     self.assertEqual(original[field], original["study"][field])
                 self.assertNotEqual(original["source"], original["study"]["source"])
         else:
-            self.assertEqual(len(roster), 10)
+            self.assertEqual(len(roster), 5 if reef else 10)
+        if reef:
+            self.assertEqual(set(scenes), {r['stage'] for r in roster.values()})
+            for key, record in roster.items():
+                self.assertEqual(record['site'], 'N15')
+                self.assertIn(forms[key]['rank'], ('Ordinary', 'Tough'))
+                if record['effect'] == 'burst':
+                    self.assertGreater(record['delay'], 0)
+                if record['effect'] == 'wave':
+                    self.assertLess(record['origin'], record['reach'])
+                    self.assertGreater(record['delay'], 0)
+                    self.assertGreater(record['height'], 0)
         if shared:
-            self.assertEqual(sum('compare' in r for r in roster.values()), 5)
-            self.assertEqual(sum(r['kind'] == 'Machine' for r in roster.values()), 3)
+            self.assertEqual(sum('compare' in r for r in roster.values()), 2 if reef else 5)
+            self.assertEqual(sum(r['kind'] == 'Machine' for r in roster.values()), 2 if reef else 3)
             for record in roster.values():
                 self.assertIn(record['stage'], scenes)
                 if record['effect'] in ('shot', 'jet'):
                     self.assertEqual(len(record['muzzle']), 2)
                     self.assertGreater(record['delay'], 0)
-                    if outer:
+                    if outer or reef:
                         self.assertLess(record['muzzle'][0], record['reach'])
-                if outer:
+                if outer or reef:
                     self.assertLessEqual(record['delay'], 300)
                     self.assertIn(record['response'], {'Jump', 'Step back', 'Take cover',
                                                        'Slip behind', 'Climb high'})
@@ -82,7 +96,7 @@ class FrontierTest(unittest.TestCase):
                             bounds = [image.crop((i*w, 0, (i+1)*w, h)).convert("RGBA").getbbox()
                                       for i in (a, b)]
                             # Some drawings pivot on the centre pixel, others on the cell seam.
-                            if outer:
+                            if outer or reef:
                                 for x, y, end, bottom in bounds:
                                     self.assertGreater(min(x, y, w-end, h-bottom), 0,
                                                        f"{key} {action} {a}/{b} touches edge")

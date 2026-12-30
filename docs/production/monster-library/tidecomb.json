@@ -124,6 +124,64 @@
         "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
         "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
+    },
+    {
+      "id": "kelp-tidecomb",
+      "name": "Kelp Tidecomb",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/kelp-tidecomb/kelp-tidecomb.lua",
+      "anchor": [
+        56,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        40,
+        31
+      ],
+      "concept": "docs/production/kelp-tidecomb/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/kelp-tidecomb/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Reef shallows",
+        "Grass channels"
+      ],
+      "notes": {
+        "Ecology": "This tracked harvester rolls cut grass into bundles to clear the shallow ferry channel. Violet liquid rocks in its side glass.",
+        "Library match": "The ordinary rake reaches forward and the shoal rig charges. The kelp model stands still and sends the bundle rolling down the shelf.",
+        "Sound identity": "Low chain chatter under wet rope tension gives way to a heavy drum knock and a tumbling leafy rattle.",
+        "Read at 1×": "Wait for the drum to stop turning, then jump the rolling bundle.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Wrack Roller · draft": "A green paddle drum lifts a bundle of kelp and locks its brass rake in place. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 150 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N15 in the Reef shallows. No live placement.",
+        "Production": "Beyond the lagoon study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
     }
   ]
 }
