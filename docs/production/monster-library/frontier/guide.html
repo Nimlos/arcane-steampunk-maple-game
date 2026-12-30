@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ten on the frontier · Monster field guide</title>
+<title>{{title}} · Monster field guide</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#ffda8b;--ink:#071c22;--line:#35575a;--dim:#a4c9c4}
@@ -19,7 +19,7 @@ button:hover,a:hover,select:hover,:focus-visible{border-color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 button:disabled{opacity:.55;cursor:default}
 .primary,[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
-#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(9px,1.2vw,17px)}
+#grid{display:grid;grid-template-columns:repeat({{columns}},1fr);gap:clamp(9px,1.2vw,17px)}
 #grid a,#portrait{position:relative;padding:0;display:block;overflow:hidden;border-radius:12px}
 #grid a{background:#102e36;box-shadow:0 6px 20px #0002}
 img{display:block;width:100%;height:auto}
@@ -48,13 +48,13 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
 </style>
 <main>
 <div id="all">
-<header><div><small>Monster field guide　 /　 Vol. 02</small><h1>Ten on the frontier</h1></div>
-<div class="row"><div class="row" id="filters"></div><a class="primary" href="#tour">▶ Play all ten</a></div></header>
+<header><div><small>Monster field guide　 /　 {{volume}}</small><h1>{{title}}</h1></div>
+<div class="row"><div class="row" id="filters"></div><a class="primary" href="#tour">▶ Play all {{count}}</a></div></header>
 <div id="grid"></div>
-<br><p class="hint">Pick a portrait to watch a fight or try a dodge. Play all ten runs the full set in 45 seconds with sound.</p>
+<br><p class="hint">{{hint}} Play all {{count}} runs the full set in {{seconds}} seconds with sound.</p>
 </div>
 <div id="detail" hidden>
-<nav><a href="#">‹ All ten</a><div class="row"><a id="prev" aria-label="Previous study">←</a><span id="counter"></span><a id="next" aria-label="Next study">→</a></div></nav>
+<nav><a href="#">‹ All {{count}}</a><div class="row"><a id="prev" aria-label="Previous study">←</a><span id="counter"></span><a id="next" aria-label="Next study">→</a></div></nav>
 <header><div><small id="region"></small><h1 id="name"></h1></div>
 <div class="row"><button id="watch">Watch fight</button><button id="trial">Try dodge</button><button id="mute">Sound on</button></div></header>
 <article>
@@ -63,7 +63,7 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
 <input id="timeline" type="range" min="0" step="1" value="0" aria-label="Elapsed milliseconds">
 <div class="row"><button id="pause">Pause</button><button id="replay">Replay</button>
 <select id="clip" aria-label="Action"><option value="watch">Full fight</option><option value="trial">Try dodge</option>
-<option value="idle">Idle</option><option value="patrol">Patrol</option><option value="turn">Turn</option><option value="pursuit">Pursuit</option><option value="attack">Attack</option><option value="compare" hidden>Compare tells</option><option value="hurt">Hurt</option><option value="defeat">Defeat</option></select>
+<option value="idle">Idle</option><option value="patrol">Patrol</option><option value="turn">Turn</option><option value="pursuit">Pursuit</option><option value="attack">Attack</option><option value="compare" hidden>{{comparison}}</option><option value="hurt">Hurt</option><option value="defeat">Defeat</option></select>
 <button id="flip">Face left</button><button id="zoom">Wide</button><button id="boxes" aria-pressed="false">Contact</button>
 <span id="time" class="hint"></span></div>
 <div class="row"><button id="dodge" class="primary" hidden></button><span id="help" class="hint"></span></div>

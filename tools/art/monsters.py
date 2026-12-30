@@ -77,40 +77,46 @@ def package(ctx, *, portraits=None, only=None):
     forms = monster_records.load(ctx.root, only=only)
     overrides = json.loads((HERE / "monster_motion.json").read_text())
     for form in forms:
-        sheets, clips = [], {}
-        if form["source"]:
-            source = ctx.root / form["source"]
-            strip = monster_records.strip_path(source)
-            sheet = gallery.entry(ctx, "Sprites" if source.name == "sprite.lua" else "Studies", strip)
-            x, y = form["anchor"]
-            if not (0 <= x <= sheet["w"] and 0 <= y <= sheet["h"]):
-                raise ValueError(f"{source}: anchor outside cell")
-            sheets.append(sheet)
-            clips = clips_for(sheet)
-            if form["id"] in overrides:
-                revisions(ctx, sheets, clips, overrides.pop(form["id"]))
-        if form["status"] in ("Ready for integration", "Game-ready"):
-            missing = {"idle", "hurt", "defeat"} - clips.keys()
-            if missing:
-                raise ValueError(f"{form['id']}: missing {sorted(missing)}")
-        effects = {}
-        for cue, path in form["sounds"].items():
-            if cue not in clips:
-                raise ValueError(f"{form['id']}: sound refers to unknown clip {cue}")
-            raw = (ctx.root / path).read_bytes()
-            with wave.open(BytesIO(raw)) as audio:
-                if not audio.getnframes():
-                    raise ValueError(f"{path}: empty effect")
-            effects[cue] = encoded(raw)
-        # Discard unordered Lua tag dictionaries once converted to ordered poses.
-        images = [{key: sheet[key] for key in ("w", "h", "path", "image")} for sheet in sheets]
-        form.update(sheets=images, clips=clips, effects=effects,
-                    portrait=png(ctx.root / form["concept"], portraits) if form["concept"] else None)
+        pack_media(ctx, form, portraits, overrides)
+        if "study" in form:
+            pack_media(ctx, form["study"], portraits, {})
     if only is None and overrides:
         raise ValueError(f"Unknown form in monster_motion.json: {sorted(overrides)}")
     return dict(forms=forms, traveller=png(ctx.root / ART / "first-crossing-motion/traveller.png"),
                 sky=png(ctx.root / ART / "glasswater-morning-sky/morning-sky.png"),
                 banks=png(ctx.root / ART / "glasswater-distant-wetland/distant-wetland.png"))
+
+
+def pack_media(ctx, form, portraits, overrides):
+    sheets, clips = [], {}
+    if form["source"]:
+        source = ctx.root / form["source"]
+        strip = monster_records.strip_path(source)
+        sheet = gallery.entry(ctx, "Sprites" if source.name == "sprite.lua" else "Studies", strip)
+        x, y = form["anchor"]
+        if not (0 <= x <= sheet["w"] and 0 <= y <= sheet["h"]):
+            raise ValueError(f"{source}: anchor outside cell")
+        sheets.append(sheet)
+        clips = clips_for(sheet)
+        if form["id"] in overrides:
+            revisions(ctx, sheets, clips, overrides.pop(form["id"]))
+    if form["status"] in ("Ready for integration", "Game-ready"):
+        missing = {"idle", "hurt", "defeat"} - clips.keys()
+        if missing:
+            raise ValueError(f"{form['id']}: missing {sorted(missing)}")
+    effects = {}
+    for cue, path in form["sounds"].items():
+        if cue not in clips:
+            raise ValueError(f"{form['id']}: sound refers to unknown clip {cue}")
+        raw = (ctx.root / path).read_bytes()
+        with wave.open(BytesIO(raw)) as audio:
+            if not audio.getnframes():
+                raise ValueError(f"{path}: empty effect")
+        effects[cue] = encoded(raw)
+    # Discard unordered Lua tag dictionaries once converted to ordered poses.
+    images = [{key: sheet[key] for key in ("w", "h", "path", "image")} for sheet in sheets]
+    form.update(sheets=images, clips=clips, effects=effects,
+                portrait=png(ctx.root / form["concept"], portraits) if form["concept"] else None)
 
 
 def page(ctx, *, portraits=None):

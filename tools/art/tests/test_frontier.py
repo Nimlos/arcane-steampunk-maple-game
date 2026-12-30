@@ -14,7 +14,7 @@ from tests.helpers import REPO
 
 class FrontierTest(unittest.TestCase):
     def test_timing_and_art(self):
-        for batch in ("frontier", "shore", "ridge", "orchard", "thaw", "strand"):
+        for batch in ("frontier", "shore", "ridge", "orchard", "thaw", "strand", "foragers"):
             with self.subTest(batch=batch):
                 self.check_batch(batch)
 
@@ -24,10 +24,20 @@ class FrontierTest(unittest.TestCase):
         roster = json.loads((production / f"monster-library/{batch}/roster.json").read_text())
         forms = {r["id"]: r for r in monsters.monster_records.load(REPO)}
         shared = batch in ("orchard", "thaw", "strand")
-        terrain = "current" if shared else batch
+        revisited = batch == "foragers"
+        terrain = "current" if shared or revisited else batch
         backdrop = REPO / f"docs/art/studies/{terrain}-routes/routes.png"
         scenes = monsters.clips_for(gallery.entry(ctx, "Studies", backdrop))
-        self.assertEqual(len(roster), 10)
+        if revisited:
+            self.assertEqual(set(roster), {"dewclaw-ordinary", "dewclaw-tough", "leaf-tailed-dormouse"})
+            for key, record in roster.items():
+                self.assertIn(record["stage"], scenes)
+                original = forms[key]
+                for field in ("id", "contact", "appearances", "stats", "level"):
+                    self.assertEqual(original[field], original["study"][field])
+                self.assertNotEqual(original["source"], original["study"]["source"])
+        else:
+            self.assertEqual(len(roster), 10)
         if shared:
             self.assertEqual(sum('compare' in r for r in roster.values()), 5)
             self.assertEqual(sum(r['kind'] == 'Machine' for r in roster.values()), 3)
@@ -36,13 +46,13 @@ class FrontierTest(unittest.TestCase):
                 if record['effect'] in ('shot', 'jet'):
                     self.assertEqual(len(record['muzzle']), 2)
                     self.assertGreater(record['delay'], 0)
-        else:
+        elif not revisited:
             self.assertEqual(roster.keys(), scenes.keys())
         timing = dict(idle=[150]*8, patrol=[100]*8, turn=[100]*6, pursuit=[50]*8,
                       hurt=[50]*5, defeat=[100]*8, attack=[100]*12)
         for key in roster:
             with self.subTest(form=key):
-                row = forms[key]
+                row = forms[key]["study"] if revisited else forms[key]
                 if 'compare' in roster[key]:
                     other = forms[roster[key]['compare']]
                     self.assertNotEqual(row['id'], other['id'])

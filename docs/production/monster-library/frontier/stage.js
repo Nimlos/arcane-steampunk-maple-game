@@ -25,7 +25,8 @@ const cards=data.batch.map((f,i)=>{
   $('grid').append(link);
   return link;
 });
-for(const kind of ['All','Machine','Animal','Plant']){
+const kinds=['Machine','Animal','Plant'].filter(kind=>data.batch.some(entry=>entry.kind===kind));
+for(const kind of kinds.length>1?['All',...kinds]:[]){
   const button=document.createElement('button');
   const matches=f=>kind==='All'||f.kind===kind;
   const count=data.batch.filter(matches).length;
@@ -41,7 +42,10 @@ let touring=false;
 let n, f, mode='watch', facing=1, zoom=true, boxes=false, playing=false;
 let t=0, started=0, duration=0, dodgeAt=null, take=0;
 const fight=()=>mode==='watch'||mode==='trial';
-const clip=action=>f.clips[action==='compare'?'attack':action][facing===1?'right':'left'];
+function clip(action){
+  if(action==='compare') action=f.relative.patrol?'patrol':'attack';
+  return f.clips[action][facing===1?'right':'left'];
+}
 const clamp=x=>Math.max(0,Math.min(x,1));
 const progress=(start,span,now=t)=>clamp((now-start)/span);
 const length=c=>c.ms.reduce((a,b)=>a+b,0);
@@ -101,8 +105,9 @@ function score(){
     cue(attack,1450);
     cue(data.shared.swing,3150,.62);
     cue(s.defeat,3350);
-  }else if(mode==='compare') cue(attack,0);
-  else if(mode==='patrol'||mode==='pursuit'){
+  }else if(mode==='compare'){
+    if(!f.relative.patrol) cue(attack,0);
+  }else if(mode==='patrol'||mode==='pursuit'){
     cue(s[mode],0,.7);
     cue(s[mode],duration/2,.7);
   }else if(s[mode]) cue(mode==='attack'?attack:s[mode],0);
@@ -267,15 +272,18 @@ function routeContact(x,age){
   ctx.restore();
 }
 
-// Keep both anchors still to isolate the warning pose from travel and effects.
+// Use each original strip’s own clock. Patrol studies loop beside the revised gait.
 function comparison(){
   place();
+  if(f.relative.patrol&&f.id==='dewclaw-tough') routeCover();
   const face=facing===1?'right':'left';
-  for(const [x,actor,img,attack] of [[238,f.relative,relatives[n],f.relative.attack[face]],
-                                     [402,f,sheets[n],clip('attack')]]){
+  const original=f.relative.patrol||f.relative.attack;
+  for(const [x,actor,img,pose] of [[238,f.relative,relatives[n],original[face]],
+                                     [402,f,sheets[n],clip('compare')]]){
     const {w,h}=actor.sheet;
-    shadow(x,40);
-    ctx.drawImage(img,frame(attack,t)*w,0,w,h,x-actor.anchor[0],floor-actor.anchor[1]-f.lift,w,h);
+    shadow(x,f.relative.patrol?f.contact[0]+6:40);
+    const age=f.relative.patrol?t%length(pose):t;
+    ctx.drawImage(img,frame(pose,age)*w,0,w,h,x-actor.anchor[0],floor-actor.anchor[1]-f.lift,w,h);
   }
 }
 function draw(){
@@ -286,7 +294,7 @@ function draw(){
   else scene.drawImage(buffer,0,0);
   let caption=$('clip').selectedOptions[0].textContent;
   if(fight()) caption=action==='defeat'?'Defeat':t<800?'Approach':t<1050?'Hurt':t<1450?'Pursuit':'Counter';
-  if(action==='attack'||action==='compare'){
+  if(action==='attack'||(action==='compare'&&!f.relative.patrol)){
     caption=age<500?'Warning':age<700?'Commit':age<855?'Strike':'Recovery';
     if(fight()&&t>=strikeTime()) caption=dodgeAt===null?'Hit':'Dodged';
     else if(mode==='trial'&&dodgeAt!==null) caption='Evading';
@@ -360,13 +368,16 @@ function start(choice,continueTour=false){
   $('dodge').hidden=mode!=='trial';
   $('boxes').disabled=mode==='compare';
   $('dodge').textContent=f.response+' · Space';
-  $('help').textContent=touring?'Playing all ten. Pause here or choose a clip to inspect this study.':
+  $('help').textContent=touring?'Playing all {{count}}. Pause here or choose a clip to inspect this study.':
+    mode==='compare'&&f.relative.patrol?'Left · Playtest　　　　 Right · New study. Both patrol in place at their own speed.':
     mode==='compare'?`Left · ${f.relative.name}　　 Right · ${f.name} with sound. Both stay in place.`:
     mode==='trial'?'Press during the warning. You have 0.7 seconds.':
+    mode==='watch'&&f.relative?.patrol?'Choose Before & after to see the two patrols side by side.':
     mode==='watch'&&f.relative?`Choose Compare tells to see ${f.relative.name} beside this form.`:
     mode==='watch'?'The Traveller dodges automatically. Choose Try dodge to take over.':
     'Scrub to inspect each pose. Replay alternates the two attack sounds.';
   duration=fight()?4450:length(clip(mode));
+  if(mode==='compare'&&f.relative.patrol) duration*=4;
   $('timeline').max=duration;
   t=0;
   dodgeAt=mode==='watch'?1760:null;
@@ -388,7 +399,7 @@ function tick(now){
         if(touring){
           touring=false;
           $('watch').textContent='Watch fight';
-          $('help').textContent='Tour complete. Return to All ten to replay the set.';
+          $('help').textContent='Tour complete. Return to All {{count}} to replay the set.';
         }
       }
     }

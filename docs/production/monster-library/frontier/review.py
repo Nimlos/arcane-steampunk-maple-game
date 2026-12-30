@@ -1,4 +1,4 @@
-"""One private offline review of the ten studies. See README.md."""
+"""One private offline review of a set of studies. See README.md."""
 import argparse
 import json
 import sys
@@ -14,6 +14,7 @@ from artkit.context import ArtContext
 
 
 VOLUMES = {
+    'foragers': ('Revisited', 'Dewclaws &amp; the Dormouse', 'current'),
     'frontier': ('02', 'Ten on the frontier', 'frontier'),
     'shore': ('03', 'From reeds to ice', 'shore'),
     'ridge': ('04', 'Above the violet grove', 'ridge'),
@@ -42,9 +43,15 @@ def export(series='frontier'):
 
     batch = []
     for key, brief in ids.items():
-        f = forms[key]
+        original = forms[key]
+        f = original.get('study', original)
         item = {field: f[field] for field in ('id', 'name', 'rank', 'anchor', 'lift', 'contact',
                                               'clips', 'portrait', 'habitats')}
+        if 'study' in original:
+            patrol = original['clips']['patrol']
+            index, = {clip['sheet'] for clip in patrol.values()}
+            item['relative'] = dict(name='Playtest', anchor=original['anchor'],
+                                    sheet=original['sheets'][index], patrol=patrol)
         if 'compare' in brief:
             other = forms[brief['compare']]
             if f['speciesId'] != other['speciesId']:
@@ -62,10 +69,21 @@ def export(series='frontier'):
     payload = dict(series=series, batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
                    shared=shared, player={k: v['original'] for k, v in monsters.clips_for(hero).items()})
     stage = (HERE / 'stage.js').read_text()
-    if series != 'frontier':
+    if series == 'foragers':
+        payload['fruit'] = monsters.png(studies / 'bellfruit-dormouse/bellfruit.png')
+        stage += '\n' + (HERE.parent / series / 'foragers.js').read_text()
+    elif series != 'frontier':
         stage += '\n' + (HERE.parent / terrain / f'{terrain}.js').read_text()
     page = (HERE / 'guide.html').read_text().replace('/*STAGE*/', stage)
-    page = page.replace('Vol. 02', f'Vol. {volume}').replace('Ten on the frontier', title)
+    revisit = series == 'foragers'
+    labels = dict(title=title, volume=volume if revisit else f'Vol. {volume}',
+                  columns='3' if revisit else '5', count='three' if revisit else 'ten',
+                  seconds='14' if revisit else '45',
+                  comparison='Before &amp; after' if revisit else 'Compare tells',
+                  hint=('Use Before &amp; after in the clip menu to compare the original patrol with the new one.'
+                        if revisit else 'Pick a portrait to watch a fight or try a dodge.'))
+    for key, text in labels.items():
+        page = page.replace('{{' + key + '}}', text)
     return page.replace('/*DATA*/', json.dumps(payload, ensure_ascii=False).replace('<', '\\u003c'))
 
 

@@ -30,6 +30,7 @@ class MonsterRecordsTest(unittest.TestCase):
         self.path.parent.mkdir(parents=True)
         self.species = json.loads((ROOT / LIBRARY / self.path.name).read_text())
         self.form = self.species["forms"][0]
+        self.study = self.form.pop("study")
         self.species["forms"] = [self.form]
         for name in (self.form["source"], self.form["concept"], *self.form["sounds"].values()):
             path = self.root / name
@@ -44,6 +45,12 @@ class MonsterRecordsTest(unittest.TestCase):
     def read(self):
         self.path.write_text(json.dumps(self.species))
         return load(self.root)
+
+    def test_study_cannot_change_identity_or_tuning(self):
+        for key in ("id", "tuning", "placements"):
+            self.form["study"] = dict(self.study, **{key: "changed"})
+            with self.assertRaisesRegex(ValueError, "study must provide"):
+                self.read()
 
     def test_tuning_is_live_and_independent_of_rank(self):
         self.form["rank"] = "Elite"

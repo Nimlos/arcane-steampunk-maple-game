@@ -115,7 +115,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 <section id="detail" hidden>
 <div class="spread head">
 <div><small id="meta"></small><h2 id="title"></h2></div>
-<div class="row"><select id="choose" aria-label="Choose form"></select><a id="permanent">Permanent link</a></div>
+<div class="row"><select id="revision" aria-label="Art version" hidden><option value="study">New study</option><option value="playtest">Playtest</option></select><select id="choose" aria-label="Choose form"></select><a id="permanent">Permanent link</a></div>
 </div>
 <div id="profile" class="split" hidden>
 <div class="stack">
@@ -157,7 +157,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 <script>
 'use strict';
 const data=/*DATA*/;
-const forms=data.forms;
+const forms=data.forms.map(f=>f.study||f);
 const $=id=>document.getElementById(id);
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 const cap=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ');
@@ -286,7 +286,7 @@ function describe(f){
     $('reference').append(link,make('p','Concept reference · Select to save the original'));
   }else $('reference').append(make('p','No concept reference registered.'));
   $('related').replaceChildren();
-  for(const other of forms.filter(o=>o!==f&&o.speciesId===f.speciesId)){
+  for(const other of forms.filter(o=>o.id!==f.id&&o.speciesId===f.speciesId)){
     const a=make('a',other.name);a.href='#profile/'+other.id;
     $('related').append(make('span','Related form'),a);
   }
@@ -492,7 +492,12 @@ function render(){
   if((view==='profile'||view==='studio')&&!form){
     $('error').textContent='That form is unavailable in this revision.';view='catalogue';
   }
-  if(form)current=form;
+  const original=data.forms.find(o=>o.id===id);
+  $('revision').hidden=!original?.study;
+  if(form){
+    if(form.id!==current.id)$('revision').value='study';
+    current=$('revision').value==='playtest'?original:form;
+  }
   if(view==='studio'&&!current.sheets.length)view='profile';
   const f=current,details=view==='profile'||view==='studio';
   $('profileLink').href='#profile/'+f.id;
@@ -525,7 +530,7 @@ async function start(){
   document.querySelector('.scenery').style.backgroundImage='url('+picture(data.banks)+'),url('+picture(data.sky)+')';
   traveller=new Image();traveller.src=picture(data.traveller);
   const pending=[traveller.decode()];
-  for(const f of forms){
+  for(const f of data.forms.flatMap(o=>o.study?[o,o.study]:[o])){
     for(const sheet of f.sheets){
       sheet.img=new Image();sheet.img.src=picture(sheet.image);pending.push(sheet.img.decode());
     }
@@ -541,6 +546,14 @@ async function start(){
   prepareFilters();
   $('loading').hidden=true;
   $('navigation').hidden=false;
+  $('revision').onchange=()=>{
+    const cue=$('clip').value;
+    render();
+    if(view==='studio'&&current.clips[cue]){
+      $('clip').value=cue;
+      selectClip();
+    }
+  };
   window.onhashchange=render;
   render();
   let last=0;

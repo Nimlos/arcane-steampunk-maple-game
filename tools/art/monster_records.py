@@ -90,6 +90,18 @@ def _playtest(root, kind):
 
 
 def _entry(root, species, form):
+    # A study shares identity, tuning and placements with the current playtest.
+    base = dict(form)
+    study = base.pop("study", None)
+    row = _resolve(root, species, base)
+    if "study" in form:
+        _require(isinstance(study, dict) and set(study) == {"source", "concept", "anchor", "sounds", "notes"},
+                 "study must provide only artwork, anchor, sounds and notes")
+        row["study"] = _resolve(root, species, {**base, **study})
+    return row
+
+
+def _resolve(root, species, form):
     row = {**form, "speciesId": species["id"], "species": species["name"]}
     row.setdefault("habitats", species["habitats"])
     row.setdefault("distribution", species["distribution"])
