@@ -17,7 +17,7 @@ from artkit.lua import run_sprite
 from artkit.studies import render_study
 
 
-def combat(ctx, source):
+def combat_rows(ctx, script):
     # Export in rows to bound peak Lua memory. No scaling or filtering.
     atlas = Image.new("RGBA", (55 * 64, 50 * 64))
     # For moving attacks, place running or walking legs between the far arm and
@@ -33,7 +33,6 @@ def combat(ctx, source):
 
     leg_start = 50 * columns
     palm_folds = leg_start + 108 + 72
-    script = source.read_text()
     with tempfile.TemporaryDirectory() as tmp:
         row = Path(tmp) / 'combat.lua'
         for i in range(50):
@@ -60,6 +59,16 @@ def combat(ctx, source):
                 if not (same_pixels(back[col], back[rear]) and same_pixels(front[col], front[height[phase]])):
                     raise ValueError(f"Unexpected combat layer at row {i}, column {col}")
 
+    return atlas, parts
+
+
+def combat(ctx, source):
+    atlas, parts = combat_rows(ctx, source.read_text())
+
+    def put(index, frame):
+        parts.paste(frame, (index % 16 * 64, index // 16 * 64))
+
+    leg_start = 50 * 16
     # One drawing per pixel of travel for each gait.
     motion = HERE.parent / "studies/traveller-motion/smooth.lua"
     data = run_sprite(ctx, motion, seed=1)

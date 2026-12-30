@@ -37,6 +37,7 @@ const (
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
 	revisions  map[string]*ebiten.Image
+	history    map[string]*ebiten.Image // A–F, uploaded only for the comparison room
 	comparing  bool
 	study      travellerview.Study
 	switchHeld bool
@@ -63,6 +64,11 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	if err != nil {
 		return nil, err
 	}
+	if s.Current == playtest.Platform {
+		if t.history, err = loadMotion(true); err != nil {
+			return nil, err
+		}
+	}
 	if t.scene, err = newSceneView(); err != nil {
 		return nil, err
 	}
@@ -76,20 +82,54 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 	return t, nil
 }
 
-// loadTraveller uploads actor textures shared by the playtest and Caelbridge.
-// Each route loads its own scenery and starts its own animation clocks.
-func loadTraveller() (*traveller, error) {
-	atlas, img, err := travellerframes.Load()
+// loadMotion keeps the original character in all historical comparisons.
+func loadMotion(historical bool) (map[string]*ebiten.Image, error) {
+	gridSheet, study := art.TravellerSheet, travellerview.FieldSheet
+	if historical {
+		gridSheet, study = art.MotionSheet, travellerview.StudySheet
+	}
+	motion, err := study()
 	if err != nil {
 		return nil, err
 	}
-	motion, err := travellerview.StudySheet()
+	sheets := map[string]*ebiten.Image{"study": ebiten.NewImageFromImage(motion)}
+	if historical {
+		_, img, err := travellerframes.Load()
+		if err != nil {
+			return nil, err
+		}
+		sheets[""] = ebiten.NewImageFromImage(img)
+	}
+	for _, grid := range []struct {
+		name       string
+		cols, rows int
+	}{
+		{"walk", 12, 1}, {"stride", 29, 1}, {"air", 59, 1}, {"combat", 55, 50},
+		{"combat-layers", travellerview.LayerColumns, travellerview.LayerRows},
+	} {
+		img, err := gridSheet(grid.name, grid.cols, grid.rows)
+		if err != nil {
+			return nil, err
+		}
+		sheets[grid.name] = ebiten.NewImageFromImage(img)
+	}
+	return sheets, nil
+}
+
+// loadTraveller uploads actor textures shared by the playtest and Caelbridge.
+// Each route loads its own scenery and starts its own animation clocks.
+func loadTraveller() (*traveller, error) {
+	atlas, img, err := travellerframes.FieldAtlas()
+	if err != nil {
+		return nil, err
+	}
+	motion, err := loadMotion(false)
 	if err != nil {
 		return nil, err
 	}
 	t := &traveller{
 		atlas:       atlas,
-		revisions:   map[string]*ebiten.Image{"study": ebiten.NewImageFromImage(motion)},
+		revisions:   motion,
 		sheet:       ebiten.NewImageFromImage(img),
 		sheets:      map[string]*ebiten.Image{},
 		study:       travellerview.Spring,
@@ -99,8 +139,6 @@ func loadTraveller() (*traveller, error) {
 		name       string
 		cols, rows int
 	}{
-		{"walk", 12, 1}, {"stride", 29, 1}, {"air", 59, 1}, {"combat", 55, 50},
-		{"combat-layers", travellerview.LayerColumns, travellerview.LayerRows},
 		{level.KindOrdinary, 44, 1}, {level.KindTough, 64, 1},
 	} {
 		img, err := art.MotionSheet(grid.name, grid.cols, grid.rows)
@@ -168,7 +206,9 @@ func (t *traveller) drawAnim(dst *ebiten.Image, a *travellerview.Anim, feet, cam
 func (t *traveller) drawPose(dst *ebiten.Image, a *travellerview.Anim, feet image.Point, movement travellerview.Study) {
 	body := a.Body(movement)
 	sheet := t.sheet
-	if body.Sheet != "" {
+	if movement != travellerview.Spring && t.history != nil {
+		sheet = t.history[body.Sheet]
+	} else if body.Sheet != "" {
 		sheet = t.revisions[body.Sheet]
 	}
 	op := &ebiten.DrawImageOptions{}

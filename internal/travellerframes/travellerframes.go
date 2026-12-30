@@ -46,6 +46,29 @@ func Load() (*Atlas, image.Image, error) {
 	return loaded, loadImg, loadErr
 }
 
+//go:embed field.png
+var fieldPNG []byte
+
+var fieldAtlas = sync.OnceValues(func() (image.Image, error) {
+	return png.Decode(bytes.NewReader(fieldPNG))
+})
+
+// FieldAtlas shares the original clock and frame rectangles with all studies.
+func FieldAtlas() (*Atlas, image.Image, error) {
+	a, _, err := Load()
+	if err != nil {
+		return nil, nil, err
+	}
+	img, err := fieldAtlas()
+	if err != nil {
+		return nil, nil, err
+	}
+	if img.Bounds() != image.Rect(0, 0, a.Width, a.Height) {
+		return nil, nil, fmt.Errorf("travellerframes: unexpected field atlas bounds %v", img.Bounds())
+	}
+	return a, img, nil
+}
+
 // Rect is the rectangle of atlas frame i in the atlas image.
 func (a *Atlas) Rect(i int) image.Rectangle {
 	f := a.Frames[i]
