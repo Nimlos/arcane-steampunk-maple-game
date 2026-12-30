@@ -1,8 +1,9 @@
-# Ten hunting ground concepts
+# Hunting grounds · Set 1
 
 **Environment review 01 · 30 December 2026 · Awaiting owner review.**
 Open **Hunt concepts** on the [private desk](../art-previews.md#browse-world-art)
-at `/#world/hunts`. Follow one card into its study. Each ground has a
+at `/#world/hunts-1`. See [Set 2](hunts-2.md) for the other mainland regions.
+Follow one card into its study. Each ground has a
 separate decision. Choose the place where you would most like to spend
 another ten minutes hunting. The first test is whether the landmark
 helps you find a friend or turn back without a guide.
@@ -77,7 +78,7 @@ right edge and top in route pixels. The feet coordinates position the
 scale figure in the painting.
 
 From a trusted worktree, use the main checkout’s environment. Omit the
-slug from the first Python command to export all ten. Review the
+slug from the first Python command to export every study. Review the
 standalone HTML before publishing it. Use the exact review question
 from the brief for each publication.
 

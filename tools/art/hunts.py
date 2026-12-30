@@ -30,7 +30,8 @@ def locations(root):
     for item in studies(root):
         fields = {k: item[k] for k in ("id", "code", "region", "title", "point") if k in item}
         yield dict(**fields, kind="Hunting ground", review=item["slug"]+"-concept",
-                   study=dict(levels=item["levels"], stops=item["stops"], to=item["to"],
+                   study=dict(batch=item.get("batch", 1), levels=item["levels"],
+                              stops=item["stops"], to=item["to"],
                               count=item["count"], pitch=item["pitch"]))
 
 

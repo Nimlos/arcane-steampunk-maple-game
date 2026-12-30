@@ -1,0 +1,38 @@
+# Shelves above the shipyards · N03/I1
+
+## Experience
+
+Race a shoal along the sunlit edge of a glacial inlet. Climb to spot the next ripple. Regroup beneath a half-built ship. Try this hunt at levels 16–24.
+
+## Route
+
+Try five 640 × 360 screens over 3,200 px. Levels, length and links remain open.
+
+- Walk right from Northern shipyards. On screen one, keep the dry dock safe as far as the hanging hook. Sight the distant falls.
+- On screen two, follow the shoal past three short shelves of blue slate. Leave a quiet stretch between the last two for turning back.
+- On screen three, take the low path or jump across three one-way timber staging decks. Try 128 px tops with 32 px gaps, 56 px above the path at either end and another 48 px up in the middle. Keep the stone bank continuous and visible below every gap. Leave room for the 48 px Traveller to recover at both ends.
+- On screen four, hunt beside the trickle where meltwater fans across the salt shallows. Look back for the copper prow above the snow.
+- Turn at a sheltered cove on screen five. Leave onward links open. Follow the shoal left and walk home without jumping.
+
+## Landmarks
+
+The prow curls towards home. Keep the dock steps behind the pale walking edge at y254. The last snow clings to seams just above the tide.
+
+## Audio
+
+Crossfade from the yard into a broad horn call over a rippling synth bass. Reverse on leaving. Let the loop run through fights and the turn at the cove. Trade the soft clink of the swinging hook for surf as the dock recedes. Let one cliff bird call into the gaps and hear two echoes.
+
+Reuse firm steps on slate. Give staging a hollow knock. In either direction, play the departure surface at push-off and a heavier contact on landing. Skip push-off on falls. On repeat hunts, check that a sharp hit and a low hurt thump carry over the surf.
+
+## Art inventory
+
+Estimate 27 unique environment pieces for screen one, with 3 reuse candidates, 6 adaptations and 18 new pieces. Count repeats once.
+
+- 9 distant pieces. Reuse expedition-orchard-air sun.lua. Adapt Glasswater morning-sky.lua and water-surface.lua plus fern-pools broad-pour.lua. Add peaks, valley wall, headland, mist and drifting ice.
+- 9 dock pieces. Add a 350 px ribbed hull, cradle, lift pipe, liquid mana, crane, hook, scaffold, stepped hillside and fir. Swing each hook over six seconds.
+- 5 bank pieces. Reuse fern-pools grass.lua. Add paving, slate face, snow patches and rock slabs.
+- 4 surf pieces. Reuse fern-pools current.lua. Adapt glitter.lua, foam.lua and spray.lua for staggered three-second waves.
+
+## Review
+
+Can you pick out the safe meeting spot from the water’s edge?

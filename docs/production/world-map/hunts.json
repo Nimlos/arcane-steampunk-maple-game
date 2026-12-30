@@ -68,5 +68,75 @@
     "pitch":"Watch dark drops rise against the falling pollen. Meet where two branches just touch, then follow the seam into shade.",
     "stops":["Meeting arch","Mineral seam","Long branch","Wing shelter","Viewing ledge"],
     "floor":242,"ledges":[[144,248,178],[392,496,178],[1328,1472,194],[1504,1712,146],[1744,1888,194],[2820,3028,194]]
+  },
+  {
+    "slug":"silver-saddles","id":"silver-saddles","region":"N13","code":"C1","title":"The silver saddles","batch":2,
+    "point":[310,805],"levels":"12–18","feet":[345,258],"count":24,"to":["town-15"],
+    "pitch":"Follow the scarlet sail out to the crest. Race along the drying frames to intercept a group as the grass turns silver.",
+    "stops":["Ropewalk wheel","Sail tips","Drying frames","Cropped hollow"],
+    "floor":258,"ledges":[[1352,1496,210],[1528,1672,162],[1704,1848,210]]
+  },
+  {
+    "slug":"shipyard-shelves","id":"shipyard-shelves","region":"N03","code":"I1","title":"Shelves above the shipyards","batch":2,
+    "point":[238,263],"levels":"16–24","feet":[472,254],"count":27,"to":["city-n03"],
+    "pitch":"Follow a shoal past the slate shelves. The unfinished ship’s copper prow points back to the dry dock.",
+    "stops":["Dry dock","Blue slate","Timber staging","Meltwater fan","Sheltered cove"],
+    "floor":254,"ledges":[[704,832,222],[864,992,206],[1096,1224,222],[1376,1504,198],[1536,1664,150],[1696,1824,198]]
+  },
+  {
+    "slug":"floating-stones","id":"floating-stones","region":"N07","code":"U1","title":"Grass under the floating stones","batch":2,
+    "point":[683,338],"levels":"22–35","feet":[135,258],"count":24,"to":["city-n07"],
+    "pitch":"Run with the shadow of a drifting hillside. Take the high stones for a view of the next patch of shade.",
+    "stops":["Freight lift","Forked roots","First terrace","Meeting shadows","Spray terrace","Dry lip"],
+    "floor":258,"ledges":[[1344,1488,202],[1520,1664,146],[1696,1840,202],[2640,2784,202],[2816,2960,146],[2992,3136,202]]
+  },
+  {
+    "slug":"floating-orchards","id":"floating-orchards","region":"N12","code":"W1","title":"The drifting orchard","batch":2,
+    "point":[1014,722],"levels":"35–48","feet":[335,268],"count":24,"to":["town-14"],
+    "pitch":"The lowest orange drops from a drifting tree. Time a sweep to the first splash, then climb above the next gathering.",
+    "stops":["Grafting awning","Falling fruit","Root shelves","Seed pool"],
+    "floor":268,"ledges":[[1376,1504,204],[1536,1664,156],[1696,1824,204]]
+  },
+  {
+    "slug":"snow-line","id":"snow-line","region":"N04","code":"T1","title":"The moving snow line","batch":2,
+    "point":[689,125],"levels":"42–60","feet":[208,254],"count":23,"to":["town-05"],
+    "pitch":"Read the turn where the grass gives way to ice. A cloud of petals shows which group is heading home.",
+    "stops":["Green saddle","Eye of the blade","Twin lookouts","Short tongue","Thawed turf"],
+    "floor":254,"ledges":[[1328,1520,198],[1712,1872,190]]
+  },
+  {
+    "slug":"flood-line","id":"flood-line","region":"N06","code":"O1","title":"The green flood line","batch":2,
+    "point":[1018,263],"levels":"65–95","feet":[178,272],"count":20,"to":["city-n06"],
+    "pitch":"Sprint from one break in the canyon to the next. Count the mesas to find your way back to the brass spout.",
+    "stops":["Brass overflow","Green belt","Single mesa","Dust bend","Long straight","Twin mesas","Seed wash"],
+    "floor":272,"ledges":[[1936,2064,208],[2096,2384,160],[2416,2544,208]]
+  },
+  {
+    "slug":"old-waterline","id":"old-waterline","region":"N10","code":"L1","title":"The old waterline","batch":2,
+    "point":[1034,574],"levels":"75–105","feet":[392,256],"count":23,"to":["city-n10"],
+    "pitch":"Find the empty shells high above the lake. Split at the first shoal and meet again under the brass chain.",
+    "stops":["Paired posts","Gravel shoal","Loading stages","Long shoal","Peninsula tip"],
+    "floor":256,"ledges":[[1352,1496,208],[1528,1672,160],[1704,1848,208]]
+  },
+  {
+    "slug":"cooled-flows","id":"cooled-flows","region":"N14","code":"B1","title":"The cooled flows","batch":2,
+    "point":[1191,832],"levels":"80–110","feet":[334,239],"count":30,"to":["town-16"],
+    "pitch":"Watch for the second lizard to catch up with the first. Race across the high crust or stay on the white salt line.",
+    "stops":["Breaker","Warm seam","Fern rest","High crust","Steam vents","Cool bench"],
+    "floor":239,"ledges":[[760,904,183],[936,1080,143],[1112,1256,183],[1288,1432,175],[2072,2200,175],[2232,2360,127],[2392,2520,175],[2552,2680,127],[2712,2840,175],[2872,3000,127],[3032,3160,175]]
+  },
+  {
+    "slug":"storm-crowns","id":"storm-crowns","region":"N05","code":"G1","title":"Storm-bent crowns","batch":2,
+    "point":[1255,106],"levels":"130–155","feet":[242,258],"count":21,"to":["town-06"],
+    "pitch":"Follow the amber cones to the crown. Look for a single hovering shape in the clear strip between needles and sea.",
+    "stops":["Bent pine","First limb","High crown","Outer tip","Stone lookout","Cone hollow"],
+    "floor":258,"ledges":[[896,2176,194],[1184,1888,130],[2768,2992,202]]
+  },
+  {
+    "slug":"drying-canopy","id":"drying-canopy","region":"N11","code":"P1","title":"The drying canopy","batch":2,
+    "point":[1415,425],"levels":"140–165","feet":[306,256],"count":23,"to":["town-13"],
+    "pitch":"A glint in the pilots’ mirror marks the lookout. Follow a scatter of dew to the next landing in the fog.",
+    "stops":["Dry leaves","Root shelf","Pilots’ mirror","Canopy gap","Sea cliff"],
+    "floor":256,"ledges":[[1168,1280,208],[1312,1504,152]]
   }
 ]

@@ -1,0 +1,38 @@
+# The drying canopy · N11/P1
+
+## Experience
+
+Wait beside the pilots’ mirror for a glider to open its wings in the afternoon sun. From the bank, spot its next landing by the shower of dew. Try this sheltered stretch of the Fog peninsulas for hunters at levels 140–165.
+
+## Route
+
+Propose five 640 × 360 screens over 3,200 px. Keep length, levels and links open.
+
+- Leave Town 13, Glider care, on screen one. Meet under the first dry leaves before the fog thins.
+- On screen two, watch for short flights over the grass. Jump 48 px onto a 112 px root shelf ending at the screen edge.
+- Jump a 32 px gap and rise another 56 px onto the 192 px lookout on screen three. Try both one-way tops with the 48 px Traveller. Keep the continuous bank at y256 visible below every landing. A miss takes you onto the low shortcut under the mirror.
+- On screen four, follow longer flights across an opening in the trees. Stop pursuit before the sheltered hollow on screen five. Rest there and turn back at the sea cliff.
+- Returning from the hollow, walk under the lookout to reach the lower shelf and double back for the view. Stay low for a direct walk home.
+
+## Landmarks
+
+The crook curls out over the brass mirror. Its tip points to a line of dark treetops cutting through the fog like teeth. Coming home from the bright ocean, look for a second patch of sea reflected in the glass.
+
+## Audio
+
+Crossfade town music into a slow loop of plucked strings and airy flute. Reverse at the town gate. Loop through the cliff turn. Let surf swell towards the ocean and recede inland. A wing snap overhead releases a scatter of drops.
+
+Reuse Glasswater grass steps below. Try a hollow wood knock on both shelves. In either direction, play the surface underfoot at push-off and a heavier contact on landing. Skip push-off on falls. On repeat hunts check that a crisp hit and a low hurt thump stay distinct through the shower.
+
+## Art inventory
+
+Estimate 23 unique pieces for screen three, with 4 reuse candidates, 5 adaptations and 14 new pieces. Count repeated placements once.
+
+- 7 distant layers. Add sky, ocean, two headlands and pine silhouettes. Adapt fern-pools mist.lua and glitter.lua. Drift fog over twenty seconds.
+- 7 tree pieces. Add trunk, crook, crown, lookout and lichen. Reuse moss.lua and drips.lua. Stagger drops every three to six seconds.
+- 4 light pieces. Add brass mount, mirror and glint. Adapt rays.lua.
+- 5 bank pieces. Add violets. Adapt bank.lua and roots.lua. Reuse grass.lua and fern.lua.
+
+## Review
+
+Can you spot the mirror from the bank on the way home?

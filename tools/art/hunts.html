@@ -35,7 +35,7 @@ canvas{image-rendering:pixelated}
 @media(max-width:970px){main{grid-template-columns:1fr}}
 @media(max-width:520px){body{padding-top:12px}button{padding:7px 10px;font-size:14px}nav{gap:6px}header{font-size:14px}}
 </style>
-<header><a href="../#world/hunts">← Hunt concepts</a><a id="location">View on map →</a></header>
+<header><a id="collection" href="../#world/hunts">← Hunt concepts</a><a id="location">View on map →</a></header>
 <h1></h1>
 <div class="row"><small id="meta"></small><small>Environment proposal · 01</small></div>
 <main>
@@ -75,6 +75,10 @@ const data=/*DATA*/;
 const $=id=>document.getElementById(id);
 document.querySelector('h1').textContent=document.title=data.title;
 $('location').href='../#world/'+data.id;
+if(data.batch){
+  $('collection').href='../#world/hunts-'+data.batch;
+  $('collection').textContent='← Hunt concepts · Set '+data.batch;
+}
 $('meta').textContent=[data.region,data.code,'Lv '+data.levels,data.stops.length+' screens',data.count+' art pieces estimated'].join(' · ');
 $('question').textContent=data.sections.Review.replace(/\s+/g,' ');
 $('scene').alt=data.pitch;

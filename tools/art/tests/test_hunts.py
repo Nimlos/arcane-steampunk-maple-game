@@ -15,6 +15,7 @@ class HuntStudyTest(unittest.TestCase):
             with self.subTest(slug=item["slug"]):
                 place = by_id[item["id"]]
                 self.assertEqual(world.stage(place), "Planned")
+                self.assertEqual(place["study"]["batch"], item.get("batch", 1))
                 text = hunts.brief(review.ROOT, item["slug"])
                 self.assertIn(str(item["count"]), text["Art inventory"])
                 self.assertIn(item["levels"], text["Experience"])

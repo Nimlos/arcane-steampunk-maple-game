@@ -176,7 +176,7 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
 #proposal .button{display:inline-block;background:var(--gold);color:#152034;font-weight:600}
 path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
 @container (max-width:740px){
-  #map.forest .city.local{transform:translate(-90%,-90%)}
+  #map.forest .city.local[href="#caelbridge"]{transform:translate(-90%,-90%)}
 }
 </style>
 <header><a href="../">← Review desk</a><span>Arcane Art Studio</span></header>
@@ -222,6 +222,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
     <p id="subtitle"></p>
     <p>Choose a study to try the route and review the art and audio proposals. Estimates include potential reuse. Levels and locations are provisional.</p>
   </div>
+  <nav class="toolbar" id="batches" aria-label="Concept sets"></nav>
   <section id="plates"></section>
 </main>
 <main id="detail" hidden>
@@ -311,16 +312,29 @@ function pin(p,box,cls){
   if(left>.78)a.classList.add('east');
   if(left<.22&&!cls.includes('local'))a.classList.add('west');
   if(cls.includes('local')){
-    const positions={GL:'left',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
-    a.classList.add('label-'+positions[p.code]);
+    const positions={I1:'top',W1:'down',GL:'left',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
+    a.classList.add('label-'+(positions[p.code]||(top<.5?'top':'down')));
   }
   a.setAttribute('aria-label',label(p)+(p.stage?' · '+p.stage:''));
   a.append(node('span',p.title));$('map').append(a);
 }
+// Frame the local trail and all the settlements a hunter can use to orient themselves.
+function localBox(id){
+  if(!id)return null;
+  if(closeUps[id])return closeUps[id][Number(narrow.matches)];
+  const pins=entries(id).filter(p=>p.point);
+  if(!pins.some(p=>p.study))return null;
+  const xs=pins.map(p=>p.point[0]),ys=pins.map(p=>p.point[1]);
+  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+  const ratio=narrow.matches?320/370:1.5;
+  const h=Math.max(180,(b-t)*1.6,(r-l)*1.55/ratio),w=h*ratio;
+  const fit=(centre,size,max)=>Math.max(0,Math.min(centre-size/2,max-size));
+  return [fit((l+r)/2,w,1536),fit((t+b)/2,h,1024),w,h];
+}
 function mapView(){
-  const id=$('region').value,local=!!closeUps[id],m=$('map');
+  const id=$('region').value,crop=localBox(id),local=!!crop,m=$('map');
   m.classList.toggle('forest',local);
-  const box=local?closeUps[id][Number(narrow.matches)]:[0,0,1536,1024];
+  const box=crop||[0,0,1536,1024];
   const [x,y,w,h]=box;
   $('regions').setAttribute('viewBox',box.join(' '));
   $('regions').setAttribute('preserveAspectRatio','none');
@@ -453,7 +467,7 @@ function browse(r){
   $('atlas').querySelector('h1').textContent=r?r.label:'World map';
   const count=state=>places.filter(p=>p.stage===state).length;
   $('count').textContent=(r?r.id:data.regions.length+' regions')+' · '+places.length+' locations · '+count('Walkable')+' walkable · '+count('Playable')+' playable';
-  for(const a of document.querySelectorAll('.toolbar a')){
+  for(const a of document.querySelectorAll('#atlas .toolbar a')){
     if(a.hash===(id?'#'+id:''))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   $('description').hidden=!r;$('description').textContent=r?.detail||'';
@@ -540,6 +554,10 @@ function compare(p){
   if((!p.study||p.frames)&&p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
   const panel=$('proposal'),study=p.study;
   $('allStudies').hidden=!study;
+  if(study){
+    $('allStudies').href='#hunts-'+study.batch;
+    $('allStudies').textContent='Hunt concepts · Set '+study.batch;
+  }
   panel.hidden=!study||!!p.frames;
   $('frame').closest('figure').hidden=!!(p.settlement||study)&&!p.frames;
   if(study){
@@ -584,9 +602,17 @@ function compare(p){
     $(key).href='#'+q.id;$(key).textContent=d<0?'← '+q.title:q.title+' →';
   }
 }
-function gallery(){
-  const plates=$('plates'),items=data.places.filter(p=>p.study);
-  plates.replaceChildren();
+function gallery(batch){
+  const plates=$('plates'),tabs=$('batches'),all=data.places.filter(p=>p.study);
+  const sets=[...new Set(all.map(p=>p.study.batch))].sort((a,b)=>b-a);
+  const selected=sets.includes(batch)?batch:0;
+  const items=all.filter(p=>!selected||p.study.batch===selected).sort((a,b)=>b.study.batch-a.study.batch);
+  plates.replaceChildren();tabs.replaceChildren();
+  for(const n of [0,...sets]){
+    const tab=link(n?'#hunts-'+n:'#hunts',n?'Set '+n:'All studies');
+    if(n===selected)tab.setAttribute('aria-current','page');
+    tabs.append(tab);
+  }
   $('subtitle').textContent=items.length+' grounds · '+items.reduce((n,p)=>n+p.study.stops.length,0)+' screens · '+new Set(items.map(p=>p.region)).size+' regions';
   for(const p of items){
     const a=link('#'+p.id,'','card'),copy=node('span','','copy');
@@ -601,11 +627,11 @@ function show(){
   const wasDetail=!$('detail').hidden;
   const id=location.hash.slice(1);
   const p=data.places.find(p=>p.id===id.toLowerCase());
-  const isGallery=id==='hunts';
+  const isGallery=/^hunts(?:-[0-9]+)?$/.test(id);
   $('gallery').hidden=!isGallery;
   $('atlas').hidden=!!p||isGallery;$('detail').hidden=!p;
   document.title=(isGallery?'Hunt concepts':p?.title||'World map')+' · Arcane Art Studio';
-  if(isGallery)gallery();else if(p)compare(p);else browse(region(id.toUpperCase()));
+  if(isGallery)gallery(Number(id.split('-')[1]));else if(p)compare(p);else browse(region(id.toUpperCase()));
   if(p||wasDetail||isGallery)document.querySelector('main:not([hidden]) h1').focus({preventScroll:true});
   window.scrollTo(0,0);
 }

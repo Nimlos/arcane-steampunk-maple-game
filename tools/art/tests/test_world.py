@@ -104,7 +104,16 @@ class WorldTest(TempRepoCase):
             self.assertEqual(set(tab.locator(".neighbors a").evaluate_all("aa=>aa.map(a=>a.hash)")),
                              {"#landing", "#kite-weir", "#lantern-fen"})
             tab.click("#allStudies")
-            tab.wait_for_selector("#plates .card")
+            tab.wait_for_selector('#batches [aria-current][href="#hunts-1"]')
+            for batch in (1, 2):
+                tab.click(f'#batches [href="#hunts-{batch}"]')
+                tab.wait_for_selector(f'#batches [aria-current][href="#hunts-{batch}"]')
+                expected = {p["id"] for p in places if p.get("study", {}).get("batch") == batch}
+                self.assertTrue(expected)
+                self.assertEqual(set(tab.locator("#plates .card").evaluate_all(
+                    "cards=>cards.map(a=>a.hash.slice(1))")), expected)
+            tab.click('#batches [href="#hunts"]')
+            tab.wait_for_selector('#batches [aria-current][href="#hunts"]')
             self.assertEqual(tab.locator("#plates .card").count(), sum("study" in p for p in places))
             tab.click('#plates a[href="#kite-weir"]')
             tab.wait_for_selector("#name:text('Kite Weir')")

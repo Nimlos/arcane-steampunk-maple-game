@@ -27,7 +27,9 @@ or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
 Open **Hunt concepts** at `/#world/hunts` to compare the
-[environment proposals](world-map/hunts.md). Choose a card, then **Open
+environment proposals. Use `/#world/hunts-1` for the [first ten](world-map/hunts.md)
+or `/#world/hunts-2` for the [next ten](world-map/hunts-2.md).
+Choose a card, then **Open
 study & try route**. Toggle the 48 px Traveller or tap the painting to
 compare scale. **Try route** uses a separate platform sketch with manual
 controls and a guided walk. A sketch keeps its **Concept** status.
@@ -70,7 +72,12 @@ concept or map changes. This takes a static snapshot using the scene
 renderer and Chromium. It publishes only to the private desk. Existing
 review decisions stay intact.
 
-Add a location to [art.json](world-map/art.json) with a stable lowercase
+Hunting ground concepts use [hunts.json](world-map/hunts.json). Each
+entry has a stable location ID and a set number in `batch` which defaults
+to 1. List each proposed trail once under `to` and preserve existing Plan B
+trails in the forest study. Keep the same ID when adding a pixel scene.
+
+Add other locations to [art.json](world-map/art.json) with a stable lowercase
 `id`, a `region` from [the continent](../../data/world/continent.json),
 a `title` and a `kind`. List order also sets browsing order. Include a
 short `code` and a `point` in 1536 × 1024 map coordinates only when a

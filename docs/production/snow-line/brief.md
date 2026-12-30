@@ -1,0 +1,37 @@
+# The moving snow line · N04/T1
+
+## Experience
+
+Above the pens at Thaw pastures, summer is only a boot deep. Grazers bunch up where the grass runs out. Petals fly as they turn together. Meet them at the next patch with a sweep. Try this Ice basins hunt at levels 42–60.
+
+## Route
+
+Propose five 640 × 360 screens over 3,200 px. Levels, length and links remain open.
+
+- From Town 05, wait safely on the green saddle on screen one until the group turns away.
+- On screen two, track them across the snow beneath the blade. Keep pursuit between the two grass tips, around x160 and x470. Leave both outer flower beds clear to regroup.
+- On three, climb a 192 px stone lookout 56 px above the path. Drop to an open strip of snow 192 px wide before climbing the other lookout, 160 px wide and 64 px high. The gap is too wide to jump. Face the two grass tips in turn. Keep the snow between the shelves clear of pursuit. Test both one-way tops from either side with the 48 px Traveller.
+- On four, two groups turn at opposite ends of one short tongue. Slip behind the second to sheltered turf on five. Rest and double back when they move off. Follow the blade tip left to the saddle.
+
+## Landmarks
+
+The dawn sky shows through an eye in the ice blade. Beneath it the snow holds a straight edge at y254 even over glowing blue water. Keep each grass wedge sharply tapered so the turn reads without colour.
+
+## Audio
+
+Fade the pens behind the saddle. Carry the town horn into a spacious loop with a ringing synth pulse. Reverse the fade going home. Keep playing through fights and turns. Drop the wind in the hollow on five. Let an occasional deep ice crack decay into trickling water.
+
+Swish on grass, crunch on snow and knock on stone. In either direction sound the departing surface at push-off and weight the landing contact. Skip push-off on falls. On repeat hunts check that sharp confirmed hits and low hurt thuds cut through the crack.
+
+## Art inventory
+
+Estimate 23 unique environment pieces for screen two only, with 1 reuse candidate, 6 adaptations and 16 new pieces. Count repeats once.
+
+- 6 distant layers. Adapt Glasswater water-surface.lua. Add sky, drifting clouds, peaks, glacier and near shore.
+- 4 ice pieces. Add the 320 px blade, rim glint, shard cluster and gravel.
+- 5 bank pieces. Add snow and yellow cushions. Adapt fern-pools grass.lua and coral.lua plus expedition-orchard-air petals.lua for half-second bursts on turns.
+- 8 crevasse pieces. Reuse fern-pools ring.lua. Adapt current.lua and glitter.lua. Add back wall, two near walls, icicles and drips.
+
+## Review
+
+Can you predict the turn before the petals lift?

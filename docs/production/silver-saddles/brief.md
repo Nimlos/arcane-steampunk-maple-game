@@ -1,0 +1,36 @@
+# The silver saddles · N13/C1
+
+## Experience
+
+Watch the wind outrun a grazing group on Windward cape. Where the silver stops, the group doubles back. Try running ahead along the drying frames to meet the turn or shadowing the last grazer on foot. Propose levels 12–18.
+
+## Route
+
+Try four 640 × 360 screens over 2,560 px. Keep levels, length and links open.
+
+- Leave Town 15, Rope making, to the right. Follow the twisted grass rope to the wheel on screen one. Keep the whole pocket under the scarlet sail clear for meeting friends and recovering.
+- On screen two, pick up the chase just beyond the sail tips. Climb 32 px along a gentle grassy rise. Leave the first crest open for judging the speed of the group.
+- On screen three, jump onto three timber drying frames with one-way tops 144 px wide and 32 px gaps. Rise 48 px at either end and another 48 px to the middle. Test both climbs with the 48 px Traveller. Keep the continuous turf visible below every gap for recovery.
+- On screen four, cut across the returning group where the silver breaks at a cropped hollow. Leave the last 160 px quiet. Turn here on the same spur. Walk home under the frames and follow the rope left into town.
+
+## Landmarks
+
+Hang a single forked sail above the turf at y258. Its tips point out to sea. On the way home, the wheel appears between two waves of white plumes. Keep the bright grass behind the runner subdued along the chase.
+
+## Audio
+
+Ease from soft town brass to a skipping electronic bass as the wheel creaks under load. Reverse the fade going home. Let a canvas crack lead a sweep of grass. Keep the beat through each turn, leaving the hollow quiet enough to hear distant surf.
+
+Reuse grass steps and add dry timber taps. Sound the takeoff surface on push and a heavier contact on landing either way. Skip push on falls. On repeat laps, check that a confirmed hit clicks through the gust and a hurt thud stays distinct.
+
+## Art inventory
+
+Estimate 24 unique pieces for screen one, with 1 reuse candidate, 4 adaptations and 19 new pieces. Count repeats once.
+
+- 8 distance pieces. Adapt Glasswater morning-sky.lua and fern-pools glitter.lua. Add clouds, sea, surf, far cliffs, near spur and silver bands.
+- 10 new yard pieces. Separate cradle, 174 px wheel, hub, glass, mana, rope, mast, sail and two tails. Let the tails flick a beat apart.
+- 6 bank pieces. Reuse fern-pools roots.lua. Deepen bank.lua and shorten grass.lua. Add violets, foreground blades and plumes. Sweep the plumes right over two seconds.
+
+## Review
+
+Can you spot where to intercept the group before it turns?

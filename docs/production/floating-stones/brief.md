@@ -1,0 +1,39 @@
+# Grass under the floating stones · N07/U1
+
+## Experience
+
+Step off the last maintained deck and watch a hillside drift overhead. Follow the shade for a long running fight or hop between small outcrops to pick off isolated targets. Try this Suspended uplands hunt at levels 22–35.
+
+## Route
+
+Try six 640 × 360 screens over 3,840 px. Length, levels and links remain open.
+
+- Walk out from Terrace lifts on screen one. Keep the verge by the brass pulley safe even when the freight deck rises. Watch the first shadow from here.
+- Start the lower sweep beneath dangling roots on screen two. Keep a continuous pale track at y258 across all six screens. End pursuit before the spray.
+- On screens three and five, try three fixed one-way stone shelves per screen. Give each a 144 px top, with 32 px gaps and heights of 56, 112 and 56 px above the track. Test each climb both ways with the 48 px Traveller. Leave visible, patrol-free ground below each gap for recovery.
+- Meet for a shared sweep where two shadows overlap on screen four.
+- Turn at a safe local refuge behind the falls on screen six. Return through the spray and climb for a view or run home.
+
+## Landmarks
+
+The forked roots point down to the moving shade. Spray blows towards the refuge. The pulley catches sunlight above the grass on the return.
+
+## Audio
+
+Crossfade from market bustle into a broad horn loop over a light electronic pulse. Reverse at the pulley. Let the cable creak on ascent and the latch click on docking. Carry the loop round the refuge as the falls swell then recede. Fade in a faint ring inside each shadow over waves of grass hiss.
+
+Reuse firm steps and grass swishes. Add a dry stone clack. Play the departing surface at push-off and a heavier landing on contact either way. Skip push-off on falls. On repeat sweeps check that a sharp confirmed hit and a low hurt thump carry over the spray.
+
+## Art inventory
+
+Estimate 24 unique pieces for screen one, with 4 reuse candidates, 3 adaptations and 17 new pieces. Count repeats once.
+
+- 5 new distance layers. Sky, cloud bank, peaks, terraces and meadow.
+- 7 hillside pieces. Add a 460 px slab, violet veins, roots, crest, waterfall and shadow. Drift slab and shadow together over 16 seconds. Adapt fern-pools spray.lua.
+- 4 new lift pieces. Mast, wheel, cables and deck. Try a twelve-second round trip.
+- 5 bank pieces. Adapt fern-pools bank.lua and grass.lua. Add path and flowers. Reuse fern-pools boulder.lua.
+- 3 stream pieces. Reuse fern-pools stone.lua, current.lua and glitter.lua.
+
+## Review
+
+Can you follow the drifting shade while keeping sight of the track?

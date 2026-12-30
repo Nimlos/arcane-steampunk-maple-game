@@ -1,0 +1,37 @@
+# Storm-bent crowns · N05/G1
+
+## Experience
+
+Leave the brass bird of Storm watch behind. Every pine points the same way, even when the wind drops. Look just above the last tuft of needles for a lone cliff bird holding still in the gale. Try this Storm headlands hunt at levels 130–155.
+
+## Route
+
+Propose six 640 × 360 screens over 3,840 px. Leave length, levels and links open.
+
+- Walk right from Town 06 onto the sheltered snowbank on screen one. Look past the pine into clear sky.
+- At x256 on two, jump 64 px onto a long bare limb. Follow it 1,280 px into four. A second limb runs above its centre for 704 px, another 64 px up. Jump through either one-way top. Leave the lower limb exposed for 288 px at each end so the climb works both ways.
+- Near the end of three, approach the hovering bird from the upper tip. Drop to the lower branch to try again. Keep the snowbank continuous and visible below both tiers for recovery with the 48 px Traveller.
+- On five, jump 56 px onto a separate 224 px stone lookout. On six, turn in a quiet hollow full of cones. Sight back along the crowns from five. Climb from four or walk home below.
+
+## Landmarks
+
+Five amber cones hang over the approach. Keep their tree behind the path at y258. Reserve straight, bare tops for climbable branches farther out. Let a thin yellow line over the sea disappear behind the roots on the way home.
+
+## Audio
+
+Fade town brass into a slow loop of bowed strings and glassy pulses. Reverse at the saddle. Keep the loop through fights and the turn. Whistle through the lookout cleft on gusts. Soften the surf in the hollow.
+
+Try new snow crunches, dry branch knocks and stone taps. In either direction use the departure material at push-off and a heavier arrival contact. Skip push-off on falls. On repeat hunts check that the hit crack and lower hurt thud stay distinct above the wind.
+
+## Art inventory
+
+Estimate 21 unique environment pieces for screen one alone, with 0 reuse candidates, 4 adaptations and 17 new pieces. Count repeats once.
+
+- 5 distant layers. Add sky, cloud shelf, yellow light, far cape and nearer wooded bluff.
+- 4 sea pieces. Adapt Glasswater water-surface.lua and fern-pools foam.lua. Add sea stacks and whitecaps.
+- 5 pine pieces. Add the 490 px rooted trunk, upper crown, lower bough, swaying cone and fallen cone.
+- 7 bank and weather pieces. Add snow lip, rock face, projecting slab, icicles and drift. Adapt fern-pools grass.lua and expedition-orchard-air petals.lua for golden tufts and two-second flurries.
+
+## Review
+
+Does the pine lead your eye to the patch of sky where a bird could hover?

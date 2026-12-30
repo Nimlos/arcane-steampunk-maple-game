@@ -1,0 +1,37 @@
+# The green flood line · N06/O1
+
+## Experience
+
+The water has gone. Follow the fresh leaves and chase grazing groups between cliff breaks. This proposed Ochre canyons hunt for levels 65–95 lets one friend climb ahead to watch for dust while another runs below.
+
+## Route
+
+Try seven 640 × 360 screens over 4,480 px. Length, levels and links remain open.
+
+- Leave Canyon cisterns to the right. Meet safely under the brass spout on screen one. Pick up the chase where the leaves thicken on two.
+- The first cliff break on three exposes a single flat mesa. Leave room for a running fight until the green line resumes.
+- On four, dust spilling down the bend warns of a passing patrol. Bolt a 288 px brass inspection deck into the sheltered notch. Use its two ends to see the dust from either direction. Rise 64 px onto a 128 px step at either approach, then jump another 48 px across a 32 px gap to the deck. Use one-way tops throughout. Keep the continuous bank visible below every gap for recovery. Test both climbs with the 48 px Traveller.
+- Sprint across five to the second break on six, where twin mesas frame the last grazing patch. Turn safely among the seed heads in a dry side wash on seven. Keep upstream forks unsurveyed. Coming back, wait above the bend or walk straight through after the patrol passes.
+
+## Landmarks
+
+The fluted mouth points out of town. Returning, look for its violet studs above the last leaves. Keep the green band behind the player at y148 and the pale walking surface at y272.
+
+## Audio
+
+Fade workshop sounds into a low brass call over a running bass line at the spout. Reverse on leaving. Let the loop continue through the wash. In either direction, open the wind at each break and scatter a few stone clicks as dust falls.
+
+Reuse Glasswater firm steps on sandstone and the short brass ring on platforms. Play the departing surface at push-off and a heavier arrival contact. Skip push-off on falls. On repeat hunts listen for a confirmed hit’s snap and a deeper hurt thud above the wind.
+
+## Art inventory
+
+Estimate 20 unique pieces for screen one, with 1 reuse candidate, 4 adaptations and 15 new pieces. Count repeats once.
+
+- 5 distant layers. Adapt Glasswater morning-sky.lua. Add cloud wisps, far mesas, middle wall and distant greenery.
+- 4 cliff pieces. Reuse fern-pools moss.lua. Add striated rock, leaf belt and trailing vine. Stagger four-second gusts.
+- 5 new spout pieces. Separate tank, 200 px horn, brace, violet stud and glint.
+- 6 bank pieces. Adapt fern-pools bank.lua, stone.lua and boulder.lua for red sandstone. Add sand lip, succulent and gravel.
+
+## Review
+
+Can you tell which cliff break leads home when the spout is out of sight?
