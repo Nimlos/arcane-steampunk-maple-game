@@ -18,6 +18,14 @@ class MonsterLibraryTest(unittest.TestCase):
     def setUp(self):
         self.ctx = ArtContext.from_env(REPO)
 
+    def test_selected_guide(self):
+        names = {"pome-glintfin", "glintfin"}
+        forms = monsters.package(self.ctx, only=names)["forms"]
+        self.assertEqual({f["id"] for f in forms}, names)
+        self.assertEqual({f["speciesId"] for f in forms}, {"glintfin"})
+        with self.assertRaisesRegex(ValueError, "missing-glintfin"):
+            monsters.package(self.ctx, only={"missing-glintfin"})
+
     def test_existing_clips_and_audio(self):
         forms = {f["id"]: f for f in monsters.package(self.ctx)["forms"]}
         ordinary = forms["dewclaw-ordinary"]
@@ -29,7 +37,7 @@ class MonsterLibraryTest(unittest.TestCase):
         self.assertFalse(forms["river-ram"]["effects"])
 
     def test_boughkeeper_motion_study(self):
-        forms = monsters.package(self.ctx)["forms"]
+        forms = monsters.package(self.ctx, only={"boughkeeper"})["forms"]
         keeper = next(f for f in forms if f["id"] == "boughkeeper")
         for action in ("idle", "patrol", "turn", "pursuit", "hurt", "defeat"):
             faces = keeper["clips"][action]
@@ -39,7 +47,8 @@ class MonsterLibraryTest(unittest.TestCase):
             self.assertEqual([ms] * 16, keeper["clips"][gait]["right"]["ms"])
 
     def test_crossing_attacks_and_cues(self):
-        forms = {f["id"]: f for f in monsters.package(self.ctx)["forms"]}
+        batch = monsters.package(self.ctx, only={"boughkeeper", "veilwing"})
+        forms = {f["id"]: f for f in batch["forms"]}
         for name, attack, start, end in [("boughkeeper", "pruning_strike", 750, 1500),
                                          ("veilwing", "dive", 700, 1200)]:
             form = forms[name]
@@ -52,7 +61,8 @@ class MonsterLibraryTest(unittest.TestCase):
             self.assertEqual(end, sum(attack_ms))
 
     def test_crossing_library_sound_timing(self):
-        forms = {f["id"]: f for f in monsters.package(self.ctx)["forms"]}
+        batch = monsters.package(self.ctx, only={"boughkeeper", "veilwing"})
+        forms = {f["id"]: f for f in batch["forms"]}
 
         def pcm(raw):
             with wave.open(BytesIO(raw)) as audio:

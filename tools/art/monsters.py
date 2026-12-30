@@ -72,8 +72,9 @@ def revisions(ctx, sheets, clips, motion):
         raise ValueError(f"{sheet['path']}: check approved frame count")
 
 
-def package(ctx, *, portraits=None):
-    forms = monster_records.load(ctx.root)
+def package(ctx, *, portraits=None, only=None):
+    """Package one field guide independently or validate and pack the whole library."""
+    forms = monster_records.load(ctx.root, only=only)
     overrides = json.loads((HERE / "monster_motion.json").read_text())
     for form in forms:
         sheets, clips = [], {}
@@ -105,7 +106,7 @@ def package(ctx, *, portraits=None):
         images = [{key: sheet[key] for key in ("w", "h", "path", "image")} for sheet in sheets]
         form.update(sheets=images, clips=clips, effects=effects,
                     portrait=png(ctx.root / form["concept"], portraits) if form["concept"] else None)
-    if overrides:
+    if only is None and overrides:
         raise ValueError(f"Unknown form in monster_motion.json: {sorted(overrides)}")
     return dict(forms=forms, traveller=png(ctx.root / ART / "first-crossing-motion/traveller.png"),
                 sky=png(ctx.root / ART / "glasswater-morning-sky/morning-sky.png"),

@@ -1,0 +1,66 @@
+{
+  "id": "sandroll",
+  "name": "Sandroll",
+  "distribution": "Regional",
+  "habitats": [
+    "Ochre canyons",
+    "Ochre gullies"
+  ],
+  "notes": {
+    "Ecology": "An armoured burrower feeds on beetles in loose ochre. It rolls down the steepest banks to outrun a flash flood.",
+    "Library match": "The high black plates of Kilnback carry steam. The narrow striped ball travels close to the floor without a plume.",
+    "Sound identity": "A quick stack of hollow shell clicks closes into a low spinning rumble with pebbles bouncing off the bands."
+  },
+  "forms": [
+    {
+      "id": "sandroll",
+      "name": "Sandroll",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/sandroll/sandroll.lua",
+      "anchor": [
+        50,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        33,
+        24
+      ],
+      "concept": "docs/production/sandroll/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/sandroll/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Clear the rolling plates. Wait for the pointed nose before closing.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Band Roll · draft": "The striped plates draw together and the pointed nose disappears. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

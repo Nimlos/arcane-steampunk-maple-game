@@ -13,12 +13,24 @@ import monsters
 from artkit.context import ArtContext
 
 
+VOLUMES = {
+    'frontier': ('02', 'Ten on the frontier', 'frontier'),
+    'shore': ('03', 'From reeds to ice', 'shore'),
+    'ridge': ('04', 'Above the violet grove', 'ridge'),
+    'orchard': ('05', 'Fruit on the current', 'current'),
+    'thaw': ('06', 'From ice to ochre', 'current'),
+    'strand': ('07', 'The old waterline', 'current'),
+}
+
+
 def export(series='frontier'):
+    volume, title, terrain = VOLUMES[series]
     ctx = ArtContext.from_env(ROOT)
     ids = json.loads((HERE.parent / series / 'roster.json').read_text())
-    forms = {f['id']: f for f in monsters.package(ctx)['forms']}
+    selected = set(ids) | {r['compare'] for r in ids.values() if 'compare' in r}
+    forms = {f['id']: f for f in monsters.package(ctx, only=selected)['forms']}
     studies = ROOT / 'docs/art/studies'
-    route = gallery.entry(ctx, 'Studies', studies / f'{series}-routes/routes.png')
+    route = gallery.entry(ctx, 'Studies', studies / f'{terrain}-routes/routes.png')
     scenes = monsters.clips_for(route)
     hero = gallery.entry(ctx, 'Studies', studies / 'first-crossing-motion/traveller.png')
     audio = {}
@@ -41,7 +53,7 @@ def export(series='frontier'):
             item['relative'] = dict(name=other['name'], sheet=original, anchor=other['anchor'],
                                     attack=other['clips']['attack'])
         sheet, = f['sheets']
-        scene, = scenes[key]['original']['frames']
+        scene, = scenes[brief.get('stage', key)]['original']['frames']
         sounds = {name: add(path) for name, path in f['sounds'].items()}
         sounds['alternate'] = add(f'docs/production/{key}/attack-2.wav')
         batch.append(dict(**item, **brief, sheet=sheet, scene=scene, sounds=sounds,
@@ -51,20 +63,16 @@ def export(series='frontier'):
                    shared=shared, player={k: v['original'] for k, v in monsters.clips_for(hero).items()})
     stage = (HERE / 'stage.js').read_text()
     if series != 'frontier':
-        stage += '\n' + (HERE.parent / series / f'{series}.js').read_text()
+        stage += '\n' + (HERE.parent / terrain / f'{terrain}.js').read_text()
     page = (HERE / 'guide.html').read_text().replace('/*STAGE*/', stage)
-    if series == 'ridge':
-        page = page.replace('Vol. 02', 'Vol. 04').replace('Ten on the frontier', 'Above the violet grove')
-    elif series == 'shore':
-        page = page.replace('Vol. 02', 'Vol. 03').replace('Ten on the frontier', 'From reeds to ice')
+    page = page.replace('Vol. 02', f'Vol. {volume}').replace('Ten on the frontier', title)
     return page.replace('/*DATA*/', json.dumps(payload, ensure_ascii=False).replace('<', '\\u003c'))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument('--shore', dest='series', action='store_const', const='shore',
-                       help='build From reeds to ice')
-    group.add_argument('--ridge', dest='series', action='store_const', const='ridge',
-                       help='build Above the violet grove')
+    for series, (_, title, _) in VOLUMES.items():
+        group.add_argument('--' + series, dest='series', action='store_const', const=series,
+                           help='build ' + title)
     print(export(parser.parse_args().series or 'frontier'))

@@ -136,7 +136,7 @@ def _entry(root, species, form):
     return row
 
 
-def load(root: Path) -> list[dict]:
+def load(root: Path, *, only=None) -> list[dict]:
     """Fail with the record path and form ID when a catalogue cannot be built."""
     root = root.resolve()
     rows = []
@@ -158,8 +158,11 @@ def load(root: Path) -> list[dict]:
                 _require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", fid), "invalid form ID")
                 _require(fid not in form_ids, f"duplicate form ID: {fid}")
                 form_ids.add(fid)
-                rows.append(_entry(root, species, form))
+                if only is None or fid in only:
+                    rows.append(_entry(root, species, form))
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{owner}: {error}") from error
+    if only is not None and (missing := set(only) - form_ids):
+        raise ValueError(f"Unknown forms: {sorted(missing)}")
     _require(rows, f"no species records in {LIBRARY}")
     return rows

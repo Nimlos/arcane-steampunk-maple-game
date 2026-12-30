@@ -275,7 +275,7 @@ function comparison(){
                                      [402,f,sheets[n],clip('attack')]]){
     const {w,h}=actor.sheet;
     shadow(x,40);
-    ctx.drawImage(img,frame(attack,t)*w,0,w,h,x-actor.anchor[0],floor-actor.anchor[1],w,h);
+    ctx.drawImage(img,frame(attack,t)*w,0,w,h,x-actor.anchor[0],floor-actor.anchor[1]-f.lift,w,h);
   }
 }
 function draw(){

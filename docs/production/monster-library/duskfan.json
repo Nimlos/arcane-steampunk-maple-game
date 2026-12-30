@@ -1,15 +1,12 @@
 {
   "id": "duskfan",
   "name": "Duskfan",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Violet foothills",
-    "Grove crossings"
+    "Steep crossings"
   ],
   "notes": {
-    "Ecology": "A gliding hunter follows the moths at dusk. Watch the line of rising beads for a gap as it sails between the trunks.",
-    "Library match": "Veilwing glides along the cliff. This mammal opens a broad scalloped canopy before dropping across the branch.",
-    "Sound identity": "Taut membranes creak above a low throat call. A heavy rush of air follows the fold."
+    "Ecology": "Gliding mammals hunt from overhead cover. A low call accompanies the creak of the membranes."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A gliding hunter follows the moths at dusk. Watch the line of rising beads for a gap as it sails between the trunks.",
+        "Library match": "Veilwing glides along the cliff. This mammal opens a broad scalloped canopy before dropping across the branch.",
+        "Sound identity": "Taut membranes creak above a low throat call. A heavy rush of air follows the fold.",
         "Read at 1×": "Run beneath the branch until the beads return.",
         "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
         "Canopy Eclipse · draft": "The wings blot out the rising beads and the ears angle forward. Take cover during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N09 in the Violet foothills. No live placement.",
         "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Violet foothills",
+        "Grove crossings"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "snow-duskfan",
+      "name": "Snow Duskfan",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/snow-duskfan/snow-duskfan.lua",
+      "anchor": [
+        68,
+        76
+      ],
+      "lift": 32,
+      "contact": [
+        40,
+        22
+      ],
+      "concept": "docs/production/snow-duskfan/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-3.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-3.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-2.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-1.wav",
+        "attack": "docs/production/snow-duskfan/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ice basins",
+        "Glacier lips"
+      ],
+      "notes": {
+        "Ecology": "A gliding scavenger follows the snow line, lifting food from cracks before they close. Thick ear tufts protect it in gusts.",
+        "Library match": "The grove hunter spreads wide before its dive. A tight white fold marks a short steep drop with a clear far side.",
+        "Sound identity": "A hollow throat rattle and thick wing folds cut off abruptly, then a deep gust and muffled snow strike.",
+        "Read at 1×": "Move beyond the shadow while the wings are closed. Return as they spread.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "White Fold · draft": "The pale wings wrap the chest and the hooked tail uncurls. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

@@ -1,0 +1,152 @@
+{
+  "seedskiff": {
+    "site": "N07",
+    "stage": "meadow",
+    "kind": "Machine",
+    "action": "Seed Drill",
+    "tell": "The wind wheel folds and the ratchet drops.",
+    "response": "Jump",
+    "reach": 70,
+    "travel": 0,
+    "delay": 145,
+    "approach": 49,
+    "effect": "shot",
+    "muzzle": [
+      37,
+      10
+    ]
+  },
+  "pome-glintfin": {
+    "site": "N12",
+    "stage": "orchard",
+    "kind": "Animal",
+    "action": "Pip Spit",
+    "tell": "The pear lure dips over a widening lower jaw.",
+    "response": "Take cover",
+    "reach": 64,
+    "travel": 0,
+    "delay": 145,
+    "approach": 45,
+    "effect": "shot",
+    "compare": "glintfin",
+    "muzzle": [
+      37,
+      14
+    ],
+    "swim": true
+  },
+  "rafttail": {
+    "site": "N12",
+    "stage": "rafts",
+    "kind": "Animal",
+    "action": "Raft Slap",
+    "tell": "A green paddle rises like a parasol behind the ears.",
+    "response": "Jump",
+    "reach": 61,
+    "travel": 0,
+    "delay": 105,
+    "approach": 46,
+    "effect": "wave"
+  },
+  "pip-poolcurl": {
+    "site": "N12",
+    "stage": "roots",
+    "kind": "Plant",
+    "action": "Seed Ring",
+    "tell": "Two fruit coils draw in tight against the stem.",
+    "response": "Step back",
+    "reach": 43,
+    "travel": 0,
+    "delay": 0,
+    "approach": 40,
+    "effect": "burst",
+    "compare": "poolcurl"
+  },
+  "pressbill": {
+    "site": "N12",
+    "stage": "rafts",
+    "kind": "Machine",
+    "action": "Press Down",
+    "tell": "The upper plate rises clear of the brass jaw.",
+    "response": "Slip behind",
+    "reach": 49,
+    "travel": 0,
+    "delay": 0,
+    "approach": 60,
+    "effect": "slam",
+    "origin": 49
+  },
+  "root-sluicebell": {
+    "site": "N12",
+    "stage": "bend",
+    "kind": "Machine",
+    "action": "Flush Gate",
+    "tell": "Side vents seal and twin pipes dip to the roots.",
+    "response": "Climb high",
+    "reach": 69,
+    "travel": 0,
+    "delay": 90,
+    "approach": 52,
+    "effect": "jet",
+    "compare": "sluicebell",
+    "muzzle": [
+      41,
+      26
+    ]
+  },
+  "fig-wrackpaw": {
+    "site": "N12",
+    "stage": "roots",
+    "kind": "Animal",
+    "action": "Fig Pounce",
+    "tell": "The fruit bundle tucks against the chest and both hind feet fold.",
+    "response": "Step back",
+    "reach": 53,
+    "travel": 30,
+    "delay": 0,
+    "approach": 40,
+    "effect": "leap",
+    "compare": "wrackpaw"
+  },
+  "bargewake": {
+    "site": "N12",
+    "stage": "bend",
+    "kind": "Animal",
+    "action": "Orchard Break",
+    "tell": "The crown fin rises and floating fruit parts against the current.",
+    "response": "Climb high",
+    "reach": 72,
+    "travel": 33,
+    "delay": 0,
+    "approach": 63,
+    "effect": "breach",
+    "swim": true
+  },
+  "snow-belltusk": {
+    "site": "N04",
+    "stage": "basin",
+    "kind": "Animal",
+    "action": "Snow Plough",
+    "tell": "The white fringe drops across the eyes and the tusks level out.",
+    "response": "Jump",
+    "reach": 70,
+    "travel": 23,
+    "delay": 0,
+    "approach": 61,
+    "effect": "rush",
+    "compare": "belltusk"
+  },
+  "thawbud": {
+    "site": "N04",
+    "stage": "turf",
+    "kind": "Plant",
+    "action": "Thaw Bloom",
+    "tell": "A bead of ice slides down as the flower closes.",
+    "response": "Step back",
+    "reach": 40,
+    "travel": 0,
+    "delay": 0,
+    "approach": 37,
+    "effect": "burst"
+  }
+}

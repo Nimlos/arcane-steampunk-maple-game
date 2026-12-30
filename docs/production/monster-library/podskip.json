@@ -124,6 +124,64 @@
         "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
         "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
+    },
+    {
+      "id": "dune-podskip",
+      "name": "Dune Podskip",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Burrowing"
+      ],
+      "source": "docs/art/studies/dune-podskip/dune-podskip.lua",
+      "anchor": [
+        40,
+        62
+      ],
+      "lift": 0,
+      "contact": [
+        24,
+        18
+      ],
+      "concept": "docs/production/dune-podskip/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/dune-podskip/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ochre canyons",
+        "Dry side washes"
+      ],
+      "notes": {
+        "Ecology": "Dry sand keeps seeds from sprouting. This burrower searches for a buried cache whenever the last flood misses the wash.",
+        "Library match": "The forest relative spits a seed. A broad tail brush warns of grit spreading around the burrow.",
+        "Sound identity": "Paired paw scrapes over a short hollow patter end with a weighty swat and dry sandy fizz.",
+        "Read at 1×": "Wait beyond the dust fan and sweep when both ears show again.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Sand Fan · draft": "The tufted tail curls under the belly and both paws dig. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
     }
   ]
 }

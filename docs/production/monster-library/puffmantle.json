@@ -1,15 +1,12 @@
 {
   "id": "puffmantle",
   "name": "Puffmantle",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Violet foothills",
-    "Pollen hollows"
+    "Seasonal hollows"
   ],
   "notes": {
-    "Ecology": "Each morning this puffball uproots itself and follows the last patch of sun. Its skirt traps pollen shed by passing moths.",
-    "Library match": "Sunspot scatters pollen in flight. A grounded puffball spreads a low ring on both sides, leaving the edge of the hollow safe.",
-    "Sound identity": "Papery folds rub together before a padded thump and a breath of spores."
+    "Ecology": "The thick cap protects its walking roots. The folds rasp as the cap fills."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "Each morning this puffball uproots itself and follows the last patch of sun. Its skirt traps pollen shed by passing moths.",
+        "Library match": "Sunspot scatters pollen in flight. A grounded puffball spreads a low ring on both sides, leaving the edge of the hollow safe.",
+        "Sound identity": "Papery folds rub together before a padded thump and a breath of spores.",
         "Read at 1×": "Back out of the ring. Move in as the cap springs up.",
         "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
         "Spore Skirt · draft": "The cap lifts to expose a band of pink gills. Step back during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N09 in the Violet foothills. No live placement.",
         "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Violet foothills",
+        "Pollen hollows"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "burr-puffmantle",
+      "name": "Burr Puffmantle",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/burr-puffmantle/burr-puffmantle.lua",
+      "anchor": [
+        44,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        24
+      ],
+      "concept": "docs/production/burr-puffmantle/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/burr-puffmantle/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ochre canyons",
+        "Cactus shade"
+      ],
+      "notes": {
+        "Ecology": "A thick cap keeps moisture in the root ball. Hooked burrs ride out of the dry wash in passing fleece.",
+        "Library match": "The pollen hollow form spreads a close ring. A tilted cap throws a hooked burr straight across the wash.",
+        "Sound identity": "A papery tightening rasp and woody spine clicks give way to a low springy thump and whirring burr.",
+        "Read at 1×": "Stand behind the rock until the burr sticks. Approach as the stem uncurls.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Burr Cast · draft": "Spines gather on one edge of the cap and the stem bends away. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 140 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

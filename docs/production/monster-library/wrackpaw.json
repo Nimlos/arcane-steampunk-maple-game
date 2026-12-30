@@ -1,15 +1,12 @@
 {
   "id": "wrackpaw",
   "name": "Wrackpaw",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Barrier islands",
-    "Kelp strand"
+    "Wet banks"
   ],
   "notes": {
-    "Ecology": "When the tide draws back, this forager wraps kelp around a forepaw to pull limpets from the exposed rock.",
-    "Library match": "Freshwater Dewclaws have no established place on the salt flats. The kelp gives this shore hunter a longer reach.",
-    "Sound identity": "A sucking pull through shallow water and a soft, broad weed slap."
+    "Ecology": "These shoreline foragers bind a flexible plant stem to a deft paw. Listen for the slap of wet fibre."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "When the tide draws back, this forager wraps kelp around a forepaw to pull limpets from the exposed rock.",
+        "Library match": "Freshwater Dewclaws have no established place on the salt flats. The kelp gives this shore hunter a longer reach.",
+        "Sound identity": "A sucking pull through shallow water and a soft, broad weed slap.",
         "Read at 1×": "Follow the wet pawprints. Move in after the ribbon slaps the rock.",
         "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
         "Kelp Lash · draft": "A wet ribbon of kelp coils over one paw. Step back before the strike at 700 ms. The last four poses leave an opening.",
@@ -60,6 +60,69 @@
         "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
         "Appearances": "Proposed for N01 in the Barrier islands. No live placement.",
         "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Barrier islands",
+        "Kelp strand"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "fig-wrackpaw",
+      "name": "Fig Wrackpaw",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/fig-wrackpaw/fig-wrackpaw.lua",
+      "anchor": [
+        44,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        30,
+        20
+      ],
+      "concept": "docs/production/fig-wrackpaw/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/fig-wrackpaw/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Southern riverwoods",
+        "Fig banks"
+      ],
+      "notes": {
+        "Ecology": "A fibrous fig stem keeps ripe fruit tied to one paw as the animal jumps between flooded roots.",
+        "Library match": "A short fruit sling replaces the long ribbon of kelp. Bunched feet predict a leap across the gap.",
+        "Sound identity": "Two soft fruit knocks over a short chirrup build to an airy pouncing paw thump and squash.",
+        "Read at 1×": "Give the landing room. Close while the bundle unrolls.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Fig Pounce · draft": "The fruit bundle tucks against the chest and both hind feet fold. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

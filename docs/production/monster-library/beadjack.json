@@ -1,15 +1,12 @@
 {
   "id": "beadjack",
   "name": "Beadjack",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Violet foothills",
-    "Violet trunks"
+    "Mana deposits"
   ],
   "notes": {
-    "Ecology": "A walking pipette trims excess mana from the bark. Its glass belly keeps the drops from rising into the canopy.",
-    "Library match": "Sluicebell draws water in along the floor. A Beadjack expels one slow, heavy drop across a root bridge.",
-    "Sound identity": "A glass tick and two pump strokes end in a deep liquid pop."
+    "Ecology": "Walking collectors pump liquid mana into a glass flask. A glass tick precedes the piston stroke."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A walking pipette trims excess mana from the bark. Its glass belly keeps the drops from rising into the canopy.",
+        "Library match": "Sluicebell draws water in along the floor. A Beadjack expels one slow, heavy drop across a root bridge.",
+        "Sound identity": "A glass tick and two pump strokes end in a deep liquid pop.",
         "Read at 1×": "Clear the single drop and close while the tube drains.",
         "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
         "Bead Jet · draft": "The tube slides back as the flask fills with violet mana. Jump during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N09 in the Violet foothills. No live placement.",
         "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Violet foothills",
+        "Violet trunks"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "ice-beadjack",
+      "name": "Ice Beadjack",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/ice-beadjack/ice-beadjack.lua",
+      "anchor": [
+        50,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        36,
+        30
+      ],
+      "concept": "docs/production/ice-beadjack/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/ice-beadjack/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ice basins",
+        "Thaw stations"
+      ],
+      "notes": {
+        "Ecology": "A sample collector fractures thin ice to reach pockets of liquid mana. Its collar keeps chips away from the glass.",
+        "Library match": "The grove model shoots one bead. The frost collar warns that the ground itself will split.",
+        "Sound identity": "A pressurised glass gulp stops at a metal seal, then a low piston thud opens a rolling ice crack.",
+        "Read at 1×": "Reach the rock step before the crack crosses the ice.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Seam Split · draft": "A frost collar unfolds and the pipette points into the ice. Climb high during the warning. Release at 700 ms, then four recovery poses. Allow 110 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

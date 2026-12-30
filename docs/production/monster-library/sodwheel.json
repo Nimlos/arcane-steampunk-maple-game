@@ -124,6 +124,64 @@
         "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
         "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
+    },
+    {
+      "id": "shale-sodwheel",
+      "name": "Shale Sodwheel",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/shale-sodwheel/shale-sodwheel.lua",
+      "anchor": [
+        56,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        42,
+        32
+      ],
+      "concept": "docs/production/shale-sodwheel/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-3.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-3.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-3.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/shale-sodwheel/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ochre canyons",
+        "Dry aqueducts"
+      ],
+      "notes": {
+        "Ecology": "A maintenance cutter beds new slabs into the empty channel during the dry season. It retreats before the next flood.",
+        "Library match": "The quarry chute throws chips. A square shoe on this cutter marks a short downward strike with a safe space behind it.",
+        "Sound identity": "A heavy geared lift locks twice, then an iron shoe slams into stone with a deep casing recoil and a brief grit tail.",
+        "Read at 1×": "Vault the drum before the iron shoe drops.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Tamper Drop · draft": "A square iron shoe lifts above the wheel and a safety latch turns. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
     }
   ]
 }

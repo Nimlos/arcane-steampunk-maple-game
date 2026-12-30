@@ -1,0 +1,66 @@
+{
+  "id": "snowshoe",
+  "name": "Snowshoe",
+  "distribution": "Regional",
+  "habitats": [
+    "Ice basins",
+    "Thawed turf"
+  ],
+  "notes": {
+    "Ecology": "The wide soles of this mountain hare hold it above the crust. A warm seam brings it down to graze among the flowers.",
+    "Library match": "Crag Podskip springs from a tail pad. These ears flatten over a broad sliding kick that carries farther.",
+    "Sound identity": "Snow brushes under two pads, a muted breath catches, then both feet strike with a low soft whump."
+  },
+  "forms": [
+    {
+      "id": "snowshoe",
+      "name": "Snowshoe",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/snowshoe/snowshoe.lua",
+      "anchor": [
+        46,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        27,
+        21
+      ],
+      "concept": "docs/production/snowshoe/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/snowshoe/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Back away from the long kick. Close when the second ear rises.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Powder Kick · draft": "One long ear turns flat and the wide feet slide under the belly. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

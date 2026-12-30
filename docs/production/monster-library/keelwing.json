@@ -4,10 +4,11 @@
   "distribution": "Widespread",
   "habitats": [
     "Coastal shelves",
-    "Shallow seas"
+    "Shallow seas",
+    "Lake islands"
   ],
   "notes": {
-    "Ecology": "Diving shorebirds follow shoals along the tideline. Look for an orange bill and a twin crest."
+    "Ecology": "Diving birds follow shoals along the waterline. Look for an orange bill and twin crest."
   },
   "forms": [
     {
@@ -124,6 +125,64 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N03 in the Glacial inlets. No live placement.",
         "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "lake-keelwing",
+      "name": "Lake Keelwing",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/lake-keelwing/lake-keelwing.lua",
+      "anchor": [
+        56,
+        62
+      ],
+      "lift": 28,
+      "contact": [
+        37,
+        20
+      ],
+      "concept": "docs/production/lake-keelwing/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/lake-keelwing/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Inland sea",
+        "Island colonies"
+      ],
+      "notes": {
+        "Ecology": "The lake colony cracks shells against the mooring stones. Birds carry unbroken shells back up for a second try.",
+        "Library match": "The island diver tips its bill down for a plunge. This relative keeps height and tosses the shell ahead of it.",
+        "Sound identity": "A soft two-beat wing clap and hollow bill tap give way to a chesty short squawk and spinning shell rattle.",
+        "Read at 1×": "Duck behind a mooring post until the shell breaks.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Shell Drop · draft": "The bill lifts a pale shell and the long crest leans back. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 135 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
+        "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]
