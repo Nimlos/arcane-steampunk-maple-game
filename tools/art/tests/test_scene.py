@@ -28,6 +28,40 @@ class SceneTest(TempRepoCase):
         self.path.write_text(json.dumps(self.definition))
         return scene.pack(self.tmp, self.path)
 
+    def test_layer_motion_requires_an_ordered_closed_loop(self):
+        motion = dict(periodMs=100, keys=[[0, 0, 0, 100], [50, 2, -2, 0]])
+        self.layers[1]["motion"] = motion
+        self.assertIn(("stop", 0, 50), schedule(self.pack()))
+        for change in (dict(periodMs=0), dict(offsetMs=-1), dict(extra=1),
+                       dict(keys=[]), dict(keys=[[0, 0, 0, 100]])):
+            self.layers[1]["motion"] = {**motion, **change}
+            with self.assertRaises(ValueError):
+                self.pack()
+        for row in ([0, 1, 0, 100], [100, 1, 0, 100], [40, True, 0, 100],
+                    [30, 0, -4097, 40], [20, 1, 2, 101], [10, 0, 1]):
+            self.layers[1]["motion"] = dict(periodMs=100, keys=[[0, 0, 0, 100], row])
+            with self.assertRaises(ValueError):
+                self.pack()
+
+    @unittest.skipUnless(_chromium(), "needs Playwright and its Chromium")
+    def test_motion_on_still_art_interpolates_and_wraps(self):
+        from playwright.sync_api import sync_playwright
+        self.layers[1].update(opacity=75, motion=dict(periodMs=2000, offsetMs=500,
+                              keys=[[0, 0, 0, 100], [1000, -3, 3, 0]]))
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            tab = browser.new_page(offline=True)
+            tab.set_content(scene.page(self.pack()))
+            tab.wait_for_selector("#png[href]", state="attached")
+            self.assertTrue(tab.is_visible("#play"))
+            result = tab.evaluate("""() => [0,500,1000,1500,2000].map(t=>{
+                seek(t);
+                return layerMotion(scene.layers[1],t);
+            })""")
+            self.assertEqual(result, [[-1, 2, 38], [-3, 3, 0], [-1, 2, 38], [0, 0, 75], [-1, 2, 38]])
+            self.assertTrue(tab.evaluate("ctx.getImageData(0,0,1,1).data[2]===255"))
+            browser.close()
+
     def test_motion_loop_offset_speed_and_budget(self):
         layer = dict(id="water", animation=dict(offsetMs=525, speed=200))
         bundle = dict(scene=dict(layers=[layer]), clips={"water": dict(ms=[125, 125])})
@@ -46,6 +80,13 @@ class SceneTest(TempRepoCase):
         self.assertEqual(frame.getpixel((436, 157))[-1], 0)
         self.assertEqual(frame.getpixel((0, 305))[-1], 0)
         self.assertEqual(frame.getpixel((0, 306)), (150, 150, 150, 255))
+
+    def test_platform_layer_capacity(self):
+        self.layers[:] = [dict(self.layers[0], id=f"step-{i}") for i in range(160)]
+        self.pack()
+        self.layers.append(dict(self.layers[0], id="overflow"))
+        with self.assertRaisesRegex(ValueError, "160 layers"):
+            self.pack()
 
     def test_camera_stop_limits(self):
         for stops in ([], [1], [0, 0], [0, -2], [0, True], [0, 70000], list(range(9))):

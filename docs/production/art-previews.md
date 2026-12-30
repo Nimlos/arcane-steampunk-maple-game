@@ -26,17 +26,90 @@ interactive layout with layer controls. Use `/#world/N02` for Reed delta
 or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
+Open **Hunt concepts** at `/#world/hunts` to compare the
+environment proposals. Use `/#world/hunts-1` for the [first ten](world-map/hunts.md)
+or `/#world/hunts-2` for the [next ten](world-map/hunts-2.md).
+Choose a card, then **Open
+study & try route**. Toggle the 48 px Traveller or tap the painting to
+compare scale. **Try route** uses a separate platform sketch with manual
+controls and a guided walk. A sketch keeps its **Concept** status until art production starts.
+
+For [Set 2](world-map/hunts-2.md) choose a card to compare its painting
+with the matching pixel view. The arrows step through all the route's
+screens. **Walk the route** opens the playable assembly. All ten platform
+revisions start at the featured view. **Ledges** shows the collision
+tops and the total platform count. **Replay motion** returns to that
+view at time zero. **Pause** holds the action. Choose **Guided
+walk** for a round trip or use the controls to climb each shelf yourself.
+**Scene viewer** opens the layers. **Concept & breakdown** keeps the
+earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
+is a separate roster proposal.
+
+Choose **Set 2 first landmarks** to see a single
+[landmark](../art/plans/set-2.md) beside the approved painting. Toggle
+the background, footing and Traveller. Tap the drawing to move the
+Traveller. The inventory groups record the initial estimate.
+
+Open **Waterfall forest** at `/#world/N08` for the
+[Plan B study](waterfall-forest/brief.md#two-independent-crossings).
+Follow the mist or cliff from either town. Dotted trails lead to optional
+places. Choose a pin for its neighbours, roster, audio proposal and
+**Studio brief**. Copy the brief into an artist session to review a proposed
+place. The static desk does not commission work. **Walkable** opens the
+studio route at [H3](fern-pools/brief.md) using **Walk the route**.
+
+The continent uses the [regional loops study](world-map/journeys.md).
+Its individual connections and the precise forest trails are provisional.
+The separate Reef ferry connects regions, with docks still open. In
+**Reed delta**, the playable room links and patrols come from the
+[game route](../../data/routes/caelbridge/route.json). The **Connections**
+panel distinguishes these exits from proposals. The footer browses the
+regional catalogue independently of travel.
+
+Select a stage below the map to filter the location list. Search by
+name, code, kind, region or monster. Each location counts once, at the
+furthest stage supported by the current export.
+
+| Stage | What puts a location here |
+| --- | --- |
+| Planned | A site or location record without linked artwork |
+| Concept | Published concept or registered visual target |
+| In production | A scene or an explicit `"production": true` while art is underway |
+| Walkable | A published route preview |
+| Populated | A walkable preview with an assigned `roster` of monster names, repeated once per placement |
+| Playable | A room in the game route, with its own exits and patrols |
+
+These labels describe the material available. Keep owner approvals on
+their specific revisions. Settlement artwork such as the Caelbridge
+panorama has its own entry alongside the playable rooms in that city.
+
 Run `tools/art/review world` from the trusted studio worktree after a scene,
 concept or map changes. This takes a static snapshot using the scene
 renderer and Chromium. It publishes only to the private desk. Existing
 review decisions stay intact.
 
-Add a location to [art.json](world-map/art.json) with a stable lowercase
+Hunting ground concepts use [hunts.json](world-map/hunts.json). Each
+entry has a stable location ID and a set number in `batch` which defaults
+to 1. List each proposed trail once under `to` and preserve existing Plan B
+trails in the forest study. Keep the same ID when adding a pixel scene.
+
+Build the standalone Set 2 comparison with
+`.venv/bin/python tools/art/landmarks.py /tmp/landmarks.html`.
+Publish it under `set-2-landmarks` with a PNG cover before refreshing the
+world map. The map pins that snapshot and opens the selected drawing.
+
+Add other locations to [art.json](world-map/art.json) with a stable lowercase
 `id`, a `region` from [the continent](../../data/world/continent.json),
 a `title` and a `kind`. List order also sets browsing order. Include a
 short `code` and a `point` in 1536 × 1024 map coordinates only when a
 location has a known position. Otherwise it appears under its region.
 
+- Existing forest pins match by region and code. Use the existing ID
+  (for example `n08-h1` or `fern-pools`) to keep shared links stable.
+  Settlement entries match the lowercase site ID. Pin positions come
+  from the forest study and the continent records.
+- Set `target` to a registered visual target slug for a standalone
+  concept such as `caelbridge-panorama-v1`.
 - Set `review` to the slug of a private concept. The export takes the
   latest published PNG or the embedded PNG in an inventory's
   `<img id="scene">`, falling back to the HTML cover. The review stays
@@ -45,6 +118,10 @@ location has a known position. Otherwise it appears under its region.
   when the pixel scene exists. Its approved target takes precedence over
   the study. Keep the same location ID. Set `"final": true` only after
   owner signoff on the pixel scene.
+- For a connected route, publish its standalone HTML preview first and
+  put its slug in `walkthrough`. The next atlas export links **Walk the
+  route** to that revision alongside the existing scene viewer. See the
+  [H3 example](fern-pools/brief.md).
 
 ## Publish from the artist session
 

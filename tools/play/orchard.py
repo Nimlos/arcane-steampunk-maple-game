@@ -2,6 +2,7 @@
 import argparse
 import base64
 import gzip
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -9,11 +10,13 @@ import tempfile
 
 
 def main():
+    root = Path(__file__).resolve().parents[2]
+    sites = json.loads((root / "data/routes/hunts/index.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--start", choices=("station", "terminal", "landing", "current", "reedbank", "orchard", "sluice"), default="orchard")
+    parser.add_argument("--start", choices=("station", "terminal", "landing", "current", "ferns", "reedbank", "orchard", "sluice", *sites), default="orchard")
+    parser.add_argument("--desk-cover", type=Path, help="PNG for a download page when served on the private desk")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[2]
     goroot = subprocess.check_output(["go", "env", "GOROOT"], cwd=root, text=True)
     runtime = Path(goroot.strip()) / "lib/wasm/wasm_exec.js"
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
@@ -24,6 +27,15 @@ def main():
                        check=True)
         blob = gzip.compress(binary.read_bytes(), compresslevel=5, mtime=0)
     template = template.replace("START_ROOM", args.start)
+    labels = {slug: site["label"] for slug, site in sites.items()}
+    template = template.replace("HUNT_LABELS", json.dumps(labels).replace("<", r"\u003c"))
+    cover = ""
+    if args.desk_cover:
+        png = args.desk_cover.read_bytes()
+        if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+            parser.error("--desk-cover needs a PNG")
+        cover = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+    template = template.replace("DESK_COVER", cover)
     page = template.replace("/*GO_RUNTIME*/", runtime.read_text(encoding="utf-8"))
     args.output.write_text(page.replace("WASM_GZIP", base64.b64encode(blob).decode("ascii")),
                            encoding="utf-8")

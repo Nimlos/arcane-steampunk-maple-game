@@ -1,0 +1,19 @@
+{
+  "width": 3840,
+  "floor": 260,
+  "start": 112,
+  "stops": [
+    {"name": "Root shelter", "camera": 0, "hint": "Regroup in the shade. Take the bank or climb the mossy branches."},
+    {"name": "Lower pools", "camera": 640, "hint": "Follow the little spills toward the tall root."},
+    {"name": "Central clearing", "camera": 1280, "hint": "Meet at the high curl, the broad cup or the paired fiddleheads."},
+    {"name": "Upper canopy", "camera": 1920, "hint": "Jump near each branch tip to cross above the bank."},
+    {"name": "Deep pools", "camera": 2560, "hint": "Follow the giant basin’s lip to its landing pool."},
+    {"name": "Waterfall crossing", "camera": 3200, "hint": "Cross the falls on dry planks. Turn back at the far bank."}
+  ],
+  "branches": [
+    [336,480,212], [512,656,164], [688,832,212],
+    [1944,2088,212], [2120,2264,164], [2296,2440,132],
+    [2472,2616,164], [2648,2792,212]
+  ],
+  "bridge": [3328,3712]
+}

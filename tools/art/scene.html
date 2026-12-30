@@ -70,6 +70,8 @@ function frameAt(clip,animation,time=ms){
   return clip.start;
 }
 
+/*LAYER_MOTION*/
+
 // Include the full scaled width so the trailing edge clears before re-entry.
 function screenX(layer,clip,time){
   const origin=layer.x-Math.round(+el('camera').value*(layer.parallax??100)/100);
@@ -85,9 +87,10 @@ function timing(){
   span=1;
   for(const layer of scene.layers){
     const clip=clips.get(layer.id);
+    if(layer.motion)span=Math.max(span,layer.motion.periodMs);
     if(clip)span=Math.max(span,layer.animation.travelMs??0,Math.ceil(clip.duration*100/(layer.animation.speed??100)));
   }
-  el('transport').hidden=!clips.size;
+  el('transport').hidden=!clips.size&&!scene.layers.some(layer=>layer.motion);
 }
 
 function pause(){
@@ -126,6 +129,10 @@ function draw(previous){
   el('elapsed').value=(ms/1000).toFixed(3)+' s';
   if(typeof previous==='number' && !scene.layers.some(layer=>{
     const clip=clips.get(layer.id);
+    if(layer.motion){
+      const before=layerMotion(layer,previous),after=layerMotion(layer,ms);
+      if(before.some((n,i)=>n!==after[i]))return true;
+    }
     return clip && (frameAt(clip,layer.animation,previous)!==frameAt(clip,layer.animation)
       || screenX(layer,clip,previous)!==screenX(layer,clip,ms));
   }))return;
@@ -136,9 +143,10 @@ function draw(previous){
     if(hidden.has(layer.id))continue;
     const image=images.get(layer.image),k=(layer.scale??100)/100;
     const clip=clips.get(layer.id);
-    const x=screenX(layer,clip,ms);
-    const y=layer.y,dim=n=>Math.max(1,Math.round(n*k));
-    ctx.globalAlpha=(layer.opacity??100)/100;
+    const [ox,oy,alpha]=layerMotion(layer,ms);
+    const x=screenX(layer,clip,ms)+ox;
+    const y=layer.y+oy,dim=n=>Math.max(1,Math.round(n*k));
+    ctx.globalAlpha=alpha/100;
     for(const [dx,dy,w,h,color] of layer.shadows??[]){
       ctx.fillStyle=color;
       ctx.fillRect(x+Math.round(dx*k),y+Math.round(dy*k),dim(w),dim(h));

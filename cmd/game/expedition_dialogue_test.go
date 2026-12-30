@@ -122,7 +122,7 @@ func TestFerrySignsClearTravellerAndClock(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, m := range maps {
-		if !compactSigns(m.ID) {
+		if !compactSigns(m) {
 			continue
 		}
 		for _, e := range m.Exits {

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pools in the ferns · Waterfall forest</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffce85;--ink:#fff1dc;--soft:#bac6d3;--line:#384658;--mint:#87e4c6}
+body{background:radial-gradient(ellipse at 50% 25%,#163037,#101621 66%);color:var(--ink);font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1260px;padding:22px clamp(14px,4vw,48px) 40px;min-height:100vh}
+.row,nav,.keys{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header{margin-bottom:18px}
+small,.stat{font-size:11px;letter-spacing:1.9px;color:var(--gold);font-weight:650;text-transform:uppercase}
+h1,h2,p{margin:0}h1,h2{font:normal clamp(27px,3vw,42px)/1.2 Georgia,serif}
+h2{font-size:24px}p{color:var(--soft)}
+button,a{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:#1a2534;padding:9px 14px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:var(--gold)}button[aria-pressed=true],#tour{background:var(--gold);color:#152127;border-color:var(--gold)}
+#tour[aria-pressed=true]{background:var(--mint);border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+#window{border-radius:12px;overflow:hidden;background:#0e1926;box-shadow:0 12px 32px #0005;position:relative}
+canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:16/9}
+#loading{position:absolute;inset:43% 0 auto;text-align:center}
+main{max-width:min(100%,max(712px,94vh));margin:auto}
+#stops{display:grid;grid-template-columns:repeat(6,1fr);margin:14px 0 8px;gap:5px}
+#stops button{padding:9px 2px;font-size:13px;border-radius:6px;min-height:44px}
+#overview{position:relative;margin:12px 0 0;overflow:hidden;border-radius:6px;min-height:44px}
+#overview canvas{aspect-ratio:32/3;min-height:44px;image-rendering:auto}
+#focus{position:absolute;inset:0 auto 0 0;border:2px solid var(--gold);border-radius:5px;box-shadow:0 0 0 2000px #09142780}
+#cursor{position:absolute;bottom:0;transform:translateX(-50%);border:6px solid transparent;border-bottom:10px solid white}
+#overview:focus-within{outline:2px solid var(--mint)}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.info{margin:12px 0}.info h2{margin-bottom:4px}
+.keys button{touch-action:none;user-select:none;-webkit-user-select:none;min-width:58px;min-height:47px;font-weight:bold}
+.keys .held{background:var(--mint);color:#152127}
+footer{padding-top:15px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+footer .stat{letter-spacing:.8px}
+#progress{color:var(--mint);font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:780px){
+body{padding-top:12px}header{margin-bottom:12px}#stops{grid-template-columns:repeat(3,1fr)}
+header nav{width:100%}header nav>*{flex:1;text-align:center}button,a{padding:9px 8px;font-size:13px}
+.info{gap:14px}.info p{font-size:14px;min-height:40px}.keys{width:100%}.keys button{flex:1;font-size:17px}
+}
+</style>
+<header class="row"><div><small>Waterfall forest &nbsp; / &nbsp; N08 · H3</small><h1>Pools in the ferns</h1></div>
+<nav aria-label="View controls"><button id="tour" aria-pressed="false">Walk route</button><button id="pause">Pause</button><button id="guide" aria-pressed="false">Show ledges</button></nav>
+</header>
+<main>
+<div id="window"><canvas width="640" height="360" aria-label="Walk the dry bank or jump across the overhead branches"></canvas><p id="loading" role="status">Opening the forest…</p></div>
+<div id="overview">
+<canvas id="panorama" height="360" width="3840" aria-hidden="true"></canvas>
+<div id="focus"></div><div id="cursor"></div>
+<input id="track" aria-label="Travel along the bank" type="range" min="0" step="1">
+</div>
+<nav id="stops" aria-label="Visit a section"></nav>
+<div class="row info"><div><h2 id="name"></h2><p id="hint"></p></div>
+<div class="keys"><button id="left" aria-label="Walk left">←</button><button id="right" aria-label="Walk right">→</button><button id="jump">Jump</button></div></div>
+<footer class="row"><div>Move with A / D or ← / →. Jump with Space. Select any section to start there.</div>
+<span id="progress"></span></footer>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const images={},width=data.width, floor=data.floor, body=data.body;
+const layers=[];
+const anchor=data.stops[2].camera;
+const round=Math.round;
+// Coordinates are in native pixels. The three source clusters keep their shared local clock.
+function add(key,x,y,scale=100,offset=0,opacity=100,flip=false,rate=1){
+  layers.push({key,x,y,scale,offset,opacity,flip,rate});
+}
+function tile(key,y,rate){
+  for(let i=-Math.ceil(anchor*rate/640);i<=Math.ceil((width-640-anchor)*rate/640);i++)
+    add(key,round(anchor*rate)+640*i,y,100,0,100,!!(i%2),rate);
+}
+function scatter(key,points){for(const p of points)add(key,...p)}
+function cup(which,x,scale,delay){
+  const [a,b]=[[215,239],[412,239],[553,239]][which];
+  const plant=['high','broad','spring'][which];
+  const group=['high','broad','low'][which];
+  const phase=[800,0,1600][which];
+  const from=[plant,group+'-water',group+'-pour','foam','spray','ring','spill-light','drips'];
+  for(const s of data.clearing){
+    if(!from.includes(s.key)||s.offset!==phase||(s.key==='ring'&&s.y<200))continue;
+    add(s.key,x+round((s.x-a)*scale/100),b+round((s.y-b)*scale/100),round(s.scale*scale/100),delay);
+  }
+}
+function compose(){
+  // Slow distant layers stay in registration with the original camera at x1280.
+  add('morning-sky',0,0,100,0,100,false,0);
+  tile('ridge',35,.13);
+  for(const i of [-1,0,1])add('falls',round(anchor*.13)+640*i+(i?78:420),55,100,0,100,i!==0,.13);
+  tile('trees',0,.23);
+  tile('understory',110,.36);
+  tile('mist',105,.36);
+  scatter('rays',[[170,8,122],[941,-5,119],[anchor+130,16],[2420,0,128],[2764,-23,174],[3550,0,130]]);
+  for(let x=0;x<width;x+=640)add('stream',x,230);
+  // A column at each side of the clearing continues the root and bough past their original crop.
+  scatter('trunk',[[433,-61,124],[1175,0],[1814,-5,102],[2170,-76,130],[2544,-4,102],[3091,-67,125],[3654,-28,111]]);
+  // West entrance, one great root with a sheltered approach.
+  add('arch',-6,-20,109);add('mana',-6,-20,109);
+  scatter('moss',[[40,23,163],[113,-18,151],[448,17,116],[1172,24,106],[2186,12,120],[3145,36,140]]);
+  scatter('twin',[[232,82,151],[299,152,93],[773,114,115],[1155,102,127],[2056,152,90],[3218,139,92],[3711,101,123]]);
+  // Little cups step down to the clearing. The eastern bowl is nearly twice the original size.
+  cup(0,934,73,0);cup(1,1080,66,1600);cup(2,1180,71,800);
+  cup(1,3072,183,0);
+  add('rain',2842,-7,112,800);
+  add('cascade',3417,-1);
+  add('spill-light',3465,237,165);
+  for(const x of [3429,3488,3555])add('spray',x-24,204,82,(x%3)*200);
+  // The branch and all three groups of moving water stay together at their original positions.
+  const continuous=new Set(['morning-sky','ridge','trees','falls','understory','mist','rays','stream',
+    'bank','current','glitter','shore','grass']);
+  const below=s=>s.y>=265;
+  function clearing(lower){
+    for(const s of data.clearing)
+      if(!continuous.has(s.key)&&below(s)===lower)add(s.key,s.x+anchor,s.y,s.scale,s.offset,s.opacity);
+  }
+  clearing(false);
+  for(const x of [0,300,419,545,722,768,1070,1124,1920,2065,2164,2242,2312,2480,2530,2668,3075,3174,3608,3730])
+    add('crown',x,-17-x%16,90+x%60);
+  scatter('hanging',[[64,4,126],[265,-14,150,600],[539,-12,128],[901,-4,120],[1131,-12,98,600],
+    [1924,-4,164,600],[2380,-10,98],[2635,14,100],[3006,-7,106,800],[3240,-3,149],[3666,-18,178]]);
+  scatter('pendant',[[357,-67,96,600],[551,-34,90],[1938,-42,116],[2096,-32,102,800],
+    [2223,-27,87,1200],[2415,-22,93,400],[2523,-19,128,1000],[3286,-39,110,800],[3653,-30,93]]);
+  for(const x of [193,263,527,832,1115,2045,2170,2253,2496,2556,3230,3716])
+    add('rain',x,31+x%38,80+x%55,x%12*200);
+  // Supporting limbs point back into their parent trunks. Low braces grow from the bank.
+  scatter('brace',[[399,217,61],[519,171,94,0,100,true],[704,218,58],
+    [1914,216,62,0,100,true],[2144,169,100],[2242,139,112,0,100,true],
+    [2511,170,86],[2635,217,58,0,100,true]]);
+  for(const x of [3,25,191,257,373,423,555,724,805,868,961,1120,1210,1942,2081,2160,2326,2498,2657,2720,2810,3125,3178,3250,3728,3800]){
+    const size=85+x%84;
+    add('shade',x-30,260-round(44*size/100),size);
+    add('fern',x-10,261-round(54*(size-14)/100),size-14);
+    if(x%3)add('coral',x,262-round(35*size/115),round(size/1.15));
+    if(x%2)add('lilac',x-15,260-round(40*size/100),size);
+  }
+  scatter('shade',[[287,226,79],[861,226,80],[2076,229,78],[2930,230,75]]);
+  const [west,east]=data.bridge;
+  // Continue the moving current through the open space underneath the deck.
+  for(let y=255;y<=304;y+=49)add('current',3200,y);
+  for(let x=0;x<width;x+=640){
+    for(const [key,y] of [['grass',245],['bank',252],['shore',308]]){
+      add(key,x,y);if(x<=west&&x+640>=east)layers.at(-1).cut=[west+20,east-20];
+    }
+    if(x!==anchor){
+      for(const dx of [61,236,426]){
+        const base=x+dx+(x/16+dx)%38;
+        if(base>west-50&&base<east)continue;
+        add('roots',base,270,91+base%21);
+        add('boulder',base+49,276,88);
+      }
+    }
+    add('current',x,311);add('glitter',x,312);
+    if(x===anchor)continue;
+    for(const dx of [84,244,493]){
+      const left=x+dx+(x/32)%52,y=315+(dx+x/16)%15;
+      add('outcrop',left,y);add('wake',left-10,y+22,100,dx%4*200);
+      add('stone',left-29,y+13,88);
+    }
+  }
+  clearing(true);
+  for(const x of [0,413,770,1090,1998,2380,2715,3120,3750]){
+    const size=86+(x%38);
+    add('left',x,364-round(83*size/100),size);add('blue',x+18,327);
+    if(x%3!==1)add('coral',x+62,322,95);
+  }
+  for(const x of [329,995,2350,3729])add('right',x,280,113);
+  // Tuck the cropped edges of the original corner plants into adjoining clumps.
+  add('right',1164,277,113);add('left',1916,274,111);
+  add('blue',1234,331);add('blue',1889,326);
+  add('bridge',west,floor-26);
+  for(const [x,end,y] of data.branches)add('ledge',x,y-4);
+}
+const maxCamera=width-640;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+const player={};
+const pressed=new Set();
+let camera=0,clock=0,paused=false,touring=false,jump=false,guide=false,prevStop=-1,ready=false;
+const surfaces=[[0,width,floor],...data.branches];
+const half=body.width_px/2;
+function place(x){
+  Object.assign(player,{x,y:floor,vy:0,ground:true,dir:1,pose:'Idle',since:clock});
+  camera=clamp(round(x-320),0,maxCamera);
+  for(const id of pressed)$(id).classList.remove('held');
+  pressed.clear();jump=false;
+}
+function pose(tag){
+  if(player.pose!==tag){player.since=clock;player.pose=tag}
+}
+function move(dir,leap){
+  const p=player;
+  if(dir)p.dir=dir;
+  p.x=clamp(p.x+dir*body.walk_speed/256,half,width-half);
+  const on=([start,end])=>p.x+half>start&&p.x-half<end;
+  if(p.ground&&!surfaces.some(s=>s[2]===p.y&&on(s)))p.ground=false;
+  if(p.ground&&leap){p.vy=-body.jump_speed/256;p.ground=false}
+  if(!p.ground){
+    const from=p.y;p.y+=p.vy;
+    if(p.vy>=0)for(const s of surfaces){
+      if(on(s)&&from<=s[2]&&p.y>=s[2]){p.y=s[2];p.ground=true;p.vy=0;pose('Land')}
+    }
+    if(!p.ground){pose(p.vy<0?'Jump':'Fall');p.vy+=body.gravity/256}
+  }
+  if(p.ground&&(p.pose!=='Land'||clock-p.since>80))pose(dir?'Run':'Idle');
+  camera=clamp(round(p.x-320),0,maxCamera);
+}
+function tick(){
+  clock+=1000/60;
+  let dir=Number(pressed.has('right'))-Number(pressed.has('left'));
+  if(touring){
+    dir=1;
+    jump=player.ground&&data.branches.some(([x,,y])=>y<player.y&&x-player.x>=48&&x-player.x<51);
+    if(player.x>=width-80){tour(false);dir=0}
+  }
+  move(dir,jump);jump=false;
+}
+function frame(clip,time){
+  const total=clip.ms.reduce((sum,n)=>sum+n,0);
+  let t=time%total;
+  for(let i=0;i<clip.ms.length;i++){if(t<clip.ms[i])return clip.start+i;t-=clip.ms[i]}
+  return clip.start;
+}
+function paint(showPlayer=true){
+  ctx.clearRect(0,0,640,360);
+  for(const s of layers){
+    const img=images[s.key],clip=data.clips[s.key];
+    const w=clip?clip.width:img.width,dw=round(w*s.scale/100);
+    const x=s.x-round(camera*s.rate);
+    if(x>=640||x+dw<=0)continue;
+    ctx.globalAlpha=s.opacity/100;
+    const fx=clip?frame(clip,clock+s.offset)*w:0;
+    if(s.cut||s.flip)ctx.save();
+    if(s.cut){
+      ctx.beginPath();ctx.rect(-camera,0,s.cut[0],360);ctx.rect(s.cut[1]-camera,0,width-s.cut[1],360);ctx.clip();
+    }
+    if(s.flip){ctx.translate(2*x+dw,0);ctx.scale(-1,1)}
+    ctx.drawImage(img,fx,0,w,img.height,x,s.y,dw,round(img.height*s.scale/100));
+    if(s.cut||s.flip)ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  if(!showPlayer)return;
+  if(guide){
+    for(const [a,b,y] of surfaces){
+      ctx.fillStyle='#192344';ctx.fillRect(a-camera,y-4,b-a,5);
+      ctx.fillStyle='#70ffe4';ctx.fillRect(a-camera,y-3,b-a,3);
+    }
+  }
+  const p=player,clip=data.poses[p.pose];
+  let t=clock-p.since;
+  if(p.pose==='Run')t*=1.25;
+  if(p.pose==='Jump'||p.pose==='Fall')t=Math.min(t,clip.ms.reduce((a,b)=>a+b)-1);
+  ctx.save();ctx.translate(round(p.x)-camera,round(p.y));
+  if(p.ground){
+    ctx.fillStyle='#15153088';ctx.beginPath();ctx.ellipse(0,0,13,2,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.shadowColor='#ffe28cb3';ctx.shadowBlur=3;
+  ctx.scale(p.dir,1);ctx.drawImage(images.traveller,frame(clip,t)*64,0,64,64,-32,-56,64,64);
+  ctx.restore();
+  const index=Math.floor(p.x/640);
+  if(index!==prevStop){
+    const stop=data.stops[index];
+    $('name').textContent=stop.name;$('hint').textContent=stop.hint;
+    Array.from($('stops').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===index));
+    prevStop=index;
+  }
+  $('track').value=round(p.x);
+  $('focus').style.left=(100*camera/width)+'%';
+  $('cursor').style.left=(100*p.x/width)+'%';
+  $('progress').textContent=round(p.x)+' / '+width+' px  ·  '+round(floor-p.y)+' px above bank';
+}
+function overview(){
+  const strip=$('panorama').getContext('2d');
+  $('focus').style.width=(64000/width)+'%';
+  for(const stop of data.stops){
+    camera=stop.camera;paint(false);strip.drawImage(canvas,camera,0);
+  }
+  camera=0;
+}
+function pause(value){paused=value;$('pause').textContent=value?'Resume':'Pause'}
+function tour(value){
+  touring=value;$('tour').setAttribute('aria-pressed',value);
+  $('tour').textContent=value?'Stop tour':'Walk route';
+}
+function travel(x){tour(false);place(x);if(ready)paint()}
+function input(action,down){
+  if(down){tour(false);pause(false);pressed.add(action);if(action==='jump')jump=true}
+  else pressed.delete(action);
+  $(action).classList.toggle('held',down);
+}
+function controls(){
+  for(const [i,stop] of data.stops.entries()){
+    const btn=document.createElement('button');btn.textContent=stop.name;
+    btn.onclick=()=>travel(stop.camera+(i?320:data.start));$('stops').append(btn);
+  }
+  for(const button of document.querySelectorAll('button')){
+    button.addEventListener('mousedown',e=>e.preventDefault());
+  }
+  $('track').min=half;$('track').max=width-half;
+  $('track').oninput=e=>travel(+e.target.value);
+  $('pause').onclick=()=>pause(!paused);
+  $('tour').onclick=()=>{if(!touring){place(data.start);pause(false)}tour(!touring)};
+  $('guide').onclick=()=>{
+    guide=!guide;$('guide').setAttribute('aria-pressed',guide);
+    $('guide').textContent=guide?'Hide ledges':'Show ledges';paint();
+  };
+  const commands={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
+  window.onkeydown=e=>{
+    if(!commands[e.code]||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.target===$('track')&&e.code.startsWith('Arrow'))return;
+    if(e.target.tagName==='BUTTON'&&e.code==='Space'&&e.target.matches(':focus-visible'))return;
+    e.preventDefault();if(!e.repeat){if(e.code!=='Space')e.target.blur();input(commands[e.code],true)}
+  };
+  $('track').onpointerup=()=>$('track').blur();
+  window.onkeyup=e=>{if(commands[e.code])input(commands[e.code],false)};
+  for(const id of ['left','right','jump']){
+    const b=$(id);
+    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);input(id,true)};
+    b.onlostpointercapture=()=>input(id,false);
+    b.onclick=e=>{if(!e.detail){input(id,true);setTimeout(()=>input(id,false),130)}};
+  }
+  window.onblur=()=>{for(const key of pressed)input(key,false);jump=false};
+}
+async function start(){
+  await Promise.all(Object.entries(data.images).map(async([key,src])=>{
+    const img=new Image();img.src=src;await img.decode();images[key]=img;
+  }));
+  compose();overview();controls();place(data.start);ready=true;$('loading').hidden=true;
+  pause(matchMedia('(prefers-reduced-motion: reduce)').matches);
+  paint();
+  let last=performance.now(),buffer=0;
+  function loop(now){
+    if(!paused){
+      buffer+=Math.min(100,now-last);
+      while(buffer>=1000/60){tick();buffer-=1000/60}
+      paint();
+    }
+    last=now;requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+start().catch(e=>{$('loading').textContent='Could not load the route. '+e.message;throw e});
+</script></html>

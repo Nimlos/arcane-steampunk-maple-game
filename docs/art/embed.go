@@ -50,4 +50,5 @@ import "embed"
 //go:embed scenes/expedition-reedbank/scene.json
 //go:embed studies/expedition-catkins/catkins.png studies/expedition-grotto/grotto.png studies/expedition-trail/trail.png
 //go:embed studies/expedition-shallows/shallows.png studies/expedition-shallows/runoff.png
+//go:embed scenes/fern-pools/game.json studies/fern-pools/*.png studies/fern-route/*.png
 var FS embed.FS

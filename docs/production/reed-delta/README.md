@@ -80,9 +80,20 @@ choices for hunters of similar levels. Travel links remain open.
 
 ## Grounds in design
 
-No new N02 ground has a shared brief yet. Replace this line when the
-first brief is ready. For each ground include a link, its hunter levels,
-the nearby hunt it overlaps and what the owner has approved.
+These four environments await individual concept review. The proposed
+fork starts at Glasswater Landing and rejoins before Town 02. Every
+existing game exit and hunter suggestion stays in place.
+
+| Study | Proposed hunter levels | Nearby hunt | Purpose |
+| --- | --- | --- | --- |
+| [Bobbin Bank](../bobbin-bank/brief.md) | 1–3 | Reedbank Trail | Practise a first skill on the quieter bank. |
+| [Kite Weir](../kite-weir/brief.md) | 3–6 | Bobbin Bank and Lantern Fen | Scout a patrol from the timber deck. |
+| [Lantern Fen](../lantern-fen/brief.md) | 5–9 | Kite Weir and Kelp beds | Split the pools with a friend. |
+| [Loom Reach](../loom-reach/brief.md) | 8–12 | Lantern Fen and the forest bank | Return at level 10 to try the new job. |
+
+See the [environment review](../world-map/hunts.md) for all ten studies.
+The two inner paths are alternatives. Neither counts as a permanent
+connection or a change to the playable level range.
 
 ## Next milestone
 

@@ -355,6 +355,15 @@ camera in any translation unless the owner explicitly revises it. Recompose
 the steam, simplify trim and reserve clear space around small figures.
 Do not trace or shrink the concept into the game.
 
+## Pools in the ferns · Waterfall forest H3
+
+[Concept 01](pools-in-the-ferns-v1.png) is an original studio image made for
+this project. The owner selected it for environmental asset production on
+29 December 2026. Preserve the sheltering root, three different fern cups,
+twin curls at the low pool and the continuous dry path. Translate one
+640 × 360 view. The painted figure gives scale. Keep actors out of the
+scenery. See the [area brief](../../production/fern-pools/brief.md).
+
 ## Approval and handoff
 
 1. Show the concept alongside the existing study. Record the owner's choice
@@ -373,3 +382,25 @@ Do not trace or shrink the concept into the game.
 4. Let the owner move the refined card to Ready. Review actual pixels at
    game scale. Record where simplification changed the result. Approval of
    a concept does not approve any implementation or production changes.
+
+## Hunting grounds · Set 2
+
+On 30 December 2026 the owner selected these ten original studio paintings
+from [Set 2](../../production/world-map/hunts-2.md) for environment art.
+Each file is an exact copy of the painting in its reviewed concept revision.
+Use it to direct original deterministic Pixelaite drawings for this project.
+Keep the images separate from shipped pixels. Approval covers the pictured
+view only. Platforms, rosters and the assembled pixel scene remain open.
+
+| Approved target | Native view | Preserve |
+| --- | --- | --- |
+| [silver-saddles-v1](silver-saddles-v1.png) | N13 C1 · 1 | Brass and timber wheel with a forked scarlet sail above the silver grass |
+| [shipyard-shelves-v1](shipyard-shelves-v1.png) | N03 I1 · 1 | Open ribs, copper scroll and strips of snow above the fjord |
+| [floating-stones-v1](floating-stones-v1.png) | N07 U1 · 1 | The broken rock silhouette, exposed roots and matching shadow |
+| [floating-orchards-v1](floating-orchards-v1.png) | N12 W1 · 2 | A rooted raft, low oranges and the upside-down tree in still water |
+| [snow-line-v1](snow-line-v1.png) | N04 T1 · 2 | Dawn through the eye in the ice and the luminous crack below the snow |
+| [flood-line-v1](flood-line-v1.png) | N06 O1 · 1 | The dry fluted spout and a bright band of leaves across the canyon |
+| [old-waterline-v1](old-waterline-v1.png) | N10 L1 · 1 | Shell strand beneath chained posts and the distant measuring staff |
+| [cooled-flows-v1](cooled-flows-v1.png) | N14 B1 · 1 | The teal breaker against black pillars, steam and white roots |
+| [storm-crowns-v1](storm-crowns-v1.png) | N05 G1 · 1 | A horizontal pine silhouetted against the yellow strip of sky |
+| [drying-canopy-v1](drying-canopy-v1.png) | N11 P1 · 3 | A hooked limb around a brass mirror with a distant break in the fog |

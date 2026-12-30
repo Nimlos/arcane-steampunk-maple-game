@@ -35,8 +35,20 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
  #help .settings{padding-bottom:4px;margin-bottom:4px}
  #help footer{margin-top:4px}
 }
+#download{max-width:640px;margin:auto;padding:28px 18px;font:16px/1.5 system-ui}
+#download img{width:100%;image-rendering:pixelated;border-radius:10px}
+#download a{display:inline-block;color:#151c26;background:#ffcd83;padding:12px 20px;border-radius:7px;font-weight:650;text-decoration:none}
+#download h1{font-size:clamp(28px,6vw,42px)}
 </style>
 <body><main id="load"><small>Caelbridge</small><h1 id="area"></h1><p>Loading the game…</p>Press H for controls and starting points</main>
+<main id="download" hidden>
+<small>ARCANE ART STUDIO · GAME PLAYTEST</small>
+<h1></h1><img alt="Gameplay frame">
+<p>Save the game, then open the downloaded HTML file in a desktop browser. It runs offline.</p>
+<a href="" download>Download the game</a>
+<p id="directions"></p>
+<div>← → Walk &nbsp; · &nbsp; Space Jump &nbsp; · &nbsp; ↑ Travel &nbsp; · &nbsp; H Controls</div>
+</main>
 <aside id="help" hidden aria-label="Paused"><section>
 <header><h1>Caelbridge</h1><button id="resume">H &nbsp; Resume</button></header>
 <dl>
@@ -54,14 +66,22 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <div class="tab settings"><strong>Settings tab</strong> <kbd>C</kbd> minimap · <kbd>Enter</kbd> tracker · <kbd>Space</kbd> skill effects · <kbd>X</kbd> map motion</div>
 <strong>Start a new run</strong>
 <nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
-<nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#reedbank">Reedbank</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
+<nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#ferns">Fern pools</a><a href="#reedbank">Reedbank</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
+<nav id="grounds" aria-label="Set 2 hunting grounds"><span>Hunting grounds</span></nav>
 <footer>In Settings, ← → change music, ↓ ↑ change sound effects and Y toggles station sound.<br>Restart clears progress. &nbsp; V shows the blockout.</footer>
 </section></aside>
 <script>/*GO_RUNTIME*/
-const rooms={station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
+const grounds=HUNT_LABELS
+for(const [slug,label] of Object.entries(grounds)){
+ const link=document.createElement('a')
+ link.href='#'+slug
+ link.textContent=label
+ document.getElementById('grounds').append(link)
+}
+const rooms={...grounds,ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
 const hash=location.hash.slice(1)
 const start=Object.hasOwn(rooms,hash)?hash:'START_ROOM'
-document.title=rooms[start]+' · Caelbridge'
+document.title=rooms[start]+(Object.hasOwn(grounds,start)?' · Hunting grounds':start==='ferns'?' · Waterfall forest':' · Caelbridge')
 document.getElementById('area').textContent=rooms[start]
 const help=document.getElementById('help')
 // The canvas loses key state when focus moves to Resume. Keep only the
@@ -84,7 +104,7 @@ addEventListener('keydown',e=>{
  }
  if(help.hidden&&['Tab','Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault()
 })
-document.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash=a.hash;location.reload()})
+document.querySelectorAll('#help a').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash=a.hash;location.reload()})
 async function run(){
  // Local files have an opaque origin. Chromium rejects Oto's blob worklet
  // there, so let its built-in ScriptProcessor fallback handle offline audio.
@@ -102,5 +122,16 @@ async function run(){
  document.getElementById('load').remove()
  await go.run(w.instance)
 }
-addEventListener('load',()=>run().catch(e=>{document.body.innerText=String(e); console.error(e)}))
+// The review desk serves downloads. Only the saved local copy runs WebAssembly.
+const cover='DESK_COVER'
+if(cover && location.protocol!=='file:'){
+ const page=document.getElementById('download')
+ document.getElementById('load').remove()
+ page.querySelector('img').src=cover
+ page.querySelector('h1').textContent=rooms[start]
+ page.querySelector('a').download=start+'-playtest.html'
+ if(Object.hasOwn(grounds,start))document.getElementById('directions').textContent='All ten hunting grounds are in this file. Press H and choose a ground to start a new run. Use Up at the left entrance to reach Glasswater Landing and the middle entrance on the pier to return.'
+ if(start==='ferns')document.getElementById('directions').textContent='Head right to the waterfall. Use the blue exit on the left to reach Glasswater Landing. The middle exit on the pier brings you back. This test has no forest monsters.'
+ page.hidden=false
+}else addEventListener('load',()=>run().catch(e=>{document.body.innerText=String(e); console.error(e)}))
 </script><script id="wasm" type="application/octet-stream">WASM_GZIP</script></body></html>
