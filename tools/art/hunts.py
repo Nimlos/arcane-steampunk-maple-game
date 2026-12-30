@@ -74,6 +74,8 @@ def walk(root, item):
     plan = json.loads((root / "docs/production" / item["slug"] / "walk.json").read_text())
     if not 0 <= plan["start"] < 640:
         raise ValueError("Check entrance position")
+    if "focus" in plan:
+        scene.number(plan["focus"], 1, len(stops), "motion focus")
     if "candidate" in plan:
         candidate = plan["candidate"]
         if not all(0 <= a < b <= stops[-1]+640 for a, b in candidate["patrols"]):
@@ -96,7 +98,7 @@ def page(root, item, actor, *, playable=False):
                       separators=(",", ":")).replace("<", "\\u003c")
     image = scene.data_url(scene.png(root, f"docs/production/{item['slug']}/concept-01.png"))
     template = Path(__file__).with_name("hunts.html").read_text()
-    return template.replace("/*DATA*/", data).replace("CONCEPT_PNG", image)
+    return scene.with_motion(template).replace("/*DATA*/", data).replace("CONCEPT_PNG", image)
 
 
 def main():

@@ -19,20 +19,26 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def native_animation(layer, clip):
-    """Match the compositor's time * speed / 100 + offset on FernCycle."""
+    """Match the compositor clock using the native clip duration."""
     key = layer["id"]
     anim = layer["animation"]
-    with Image.open(ROOT / layer["image"]) as strip:
-        if (clip["start"] != 0 or strip.width != 12 * clip["width"]
-                or clip["ms"] not in ([100] * 12, [200] * 12, [250] * 12)
-                or anim.get("travelMs")):
-            raise ValueError(f"{key} must use one full uniform 12-frame strip")
+    frames = len(clip["ms"])
     pace = clip["ms"][0]
-    speed, rem_speed = divmod(anim.get("speed", 100) * 200, pace)
-    offset, rem_offset = divmod(anim.get("offsetMs", 0) * 200, pace)
+    if frames == 120 and pace == 20:
+        tag, frame_ms = "FreightLift", 20
+    elif frames == 12 and pace in (100, 200, 250):
+        tag, frame_ms = "FernCycle", 200
+    else:
+        raise ValueError(f"{key} has no matching native animation clip")
+    with Image.open(ROOT / layer["image"]) as strip:
+        if (clip["start"] != 0 or strip.width != frames * clip["width"]
+                or clip["ms"] != [pace] * frames or anim.get("travelMs")):
+            raise ValueError(f"{key} must use a full uniform strip")
+    speed, rem_speed = divmod(anim.get("speed", 100) * frame_ms, pace)
+    offset, rem_offset = divmod(anim.get("offsetMs", 0) * frame_ms, pace)
     if rem_speed or rem_offset:
-        raise ValueError(f"{key} timing cannot be represented exactly on FernCycle")
-    return dict(tag="FernCycle", speed=speed, offsetMs=offset)
+        raise ValueError(f"{key} timing cannot be represented exactly on {tag}")
+    return dict(tag=tag, speed=speed, offsetMs=offset)
 
 
 def check_shelves(item, layers):
@@ -43,7 +49,7 @@ def check_shelves(item, layers):
         match = re.fullmatch(prefix + r"-(\d+)(?:-[a-z]+)?", layer["id"])
         if not match:
             continue
-        if layer.get("parallax", 100) != 100 or "animation" in layer:
+        if layer.get("parallax", 100) != 100 or "animation" in layer or "motion" in layer:
             raise ValueError(f"{layer['id']} must stay at player depth")
         scale = layer.get("scale", 100)
         with Image.open(ROOT / layer["image"]) as image:

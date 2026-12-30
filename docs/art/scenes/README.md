@@ -42,6 +42,7 @@ offset when positioning layers. An omitted list gives one view at X 0.
 | opacity | Optional integer percent from 0 to 100, default 100. |
 | parallax | Optional integer percent from 0 to 400, default 100. X shifts by the rounded product of camera X and this fraction. Zero stays fixed. |
 | animation | Optional object selecting a Pixelaite timeline. See below. |
+| motion | Optional loop of timed position and opacity keys, independent of strip playback. |
 | shadows | Optional contact rectangles [local x, local y, width, height, "#rrggbbaa"] drawn just behind the image with its transform. |
 
 **Save layout** downloads editable JSON. To adopt a change, inspect the
@@ -78,6 +79,29 @@ loop. Start returns to zero without undoing edits. Choose an animated
 layer to adjust its timing. Save PNG pauses on the visible frame.
 For a repeatable sample add `--time-ms 640` to the PNG command above.
 Without this option export samples time zero.
+
+## Layer motion
+
+Use `motion` on a still image or animated strip. For example, these
+keys shift a raft six pixels to either side over eight seconds.
+
+```json
+{"periodMs":8000,"offsetMs":0,"keys":[[0,0,0,100],[2000,6,-1,100],[4000,0,0,100],[6000,-6,1,100]]}
+```
+
+Each key gives time in milliseconds, horizontal and vertical offsets in
+scene pixels and a percentage of the layer opacity. Use 2–64 strictly
+increasing keys starting at zero and ending before the period. The last
+key returns to the first at the loop boundary. The period is 1–3,600,000
+ms. The optional time offset is 0–3,600,000 ms. Position offsets are
+−4096 to 4096 and opacity is 0 to 100. All entries are integers.
+
+The viewer and native renderer interpolate each channel linearly and round
+to the nearest integer, with ties towards positive infinity. Apply the
+offsets after camera movement and crossings. Match keys across attached
+parts. For a shadow on the ground, copy only the horizontal motion.
+Keep walkable platforms fixed. The walk preview’s **Replay motion**
+button resets scene time and returns to the featured camera stop.
 
 ## Meridian Gateway
 

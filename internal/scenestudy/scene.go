@@ -45,6 +45,7 @@ func (c Clip) Duration() int { return c.Frames * c.FrameMs }
 
 // Clips mirrors the selected tags on the embedded Pixelaite strips.
 var Clips = map[string]Clip{
+	"FreightLift":   {Frames: 120, FrameMs: 20},
 	"FernCycle":     {Frames: 12, FrameMs: 200},
 	"FernCascade":   {Frames: 12, FrameMs: 100},
 	"Ripples":       {Frames: 32, FrameMs: 100},
@@ -136,6 +137,56 @@ type Animation struct {
 	TravelMs int    `json:"travelMs"`
 }
 
+// Motion moves and fades a layer independently of its animation strip.
+type Motion struct {
+	PeriodMs int         `json:"periodMs"`
+	OffsetMs int         `json:"offsetMs"`
+	Keys     []MotionKey `json:"keys"`
+}
+
+// MotionKey gives the pixel offsets and opacity percentage at one point in a loop.
+type MotionKey struct {
+	Ms, DX, DY, Alpha int
+}
+
+func (k MotionKey) MarshalJSON() ([]byte, error) {
+	return json.Marshal([4]int{k.Ms, k.DX, k.DY, k.Alpha})
+}
+
+// UnmarshalJSON reads exactly [ms, dx, dy, alpha]. Decoding into a fixed
+// array would silently truncate long keys and pad short ones with zeros.
+func (k *MotionKey) UnmarshalJSON(data []byte) error {
+	var values []*int
+	if err := json.Unmarshal(data, &values); err != nil {
+		return err
+	}
+	if len(values) != 4 || values[0] == nil || values[1] == nil || values[2] == nil || values[3] == nil {
+		return fmt.Errorf("expected motion key [ms, dx, dy, alpha]")
+	}
+	*k = MotionKey{*values[0], *values[1], *values[2], *values[3]}
+	return nil
+}
+
+func (m *Motion) validate() error {
+	if m.PeriodMs < 1 || m.PeriodMs > 3600000 || m.OffsetMs < 0 || m.OffsetMs > 3600000 {
+		return fmt.Errorf("invalid motion period %d or offset %d", m.PeriodMs, m.OffsetMs)
+	}
+	if len(m.Keys) < 2 || len(m.Keys) > 64 || m.Keys[0].Ms != 0 {
+		return fmt.Errorf("motion requires 2 to 64 keys starting at 0 ms")
+	}
+	prev := -1
+	for i, k := range m.Keys {
+		if k.Ms <= prev || k.Ms >= m.PeriodMs {
+			return fmt.Errorf("motion key %d must follow the previous key and precede the period", i)
+		}
+		if k.DX < -4096 || k.DX > 4096 || k.DY < -4096 || k.DY > 4096 || k.Alpha < 0 || k.Alpha > 100 {
+			return fmt.Errorf("motion key %d has invalid offsets or opacity", i)
+		}
+		prev = k.Ms
+	}
+	return nil
+}
+
 // Layer is one entry of the scene definition, back to front.
 type Layer struct {
 	ID        string     `json:"id"`
@@ -146,6 +197,7 @@ type Layer struct {
 	Opacity   *int       `json:"opacity"`
 	Parallax  *int       `json:"parallax"`
 	Animation *Animation `json:"animation"`
+	Motion    *Motion    `json:"motion"`
 	Shadows   []Shadow   `json:"shadows"`
 	FlipX     bool       `json:"flipX"`
 	Gap       [2]int     `json:"gap"` // transparent interval [left,right) after scaling
@@ -241,6 +293,11 @@ func (d *Loader) LoadLayers(path string, width, height int) (*Study, error) {
 	// placement has its own phase and position.
 	for i := range st.Scene.Layers {
 		l := &st.Scene.Layers[i]
+		if l.Motion != nil {
+			if err := l.Motion.validate(); err != nil {
+				return nil, fmt.Errorf("layer %q: %w", l.ID, err)
+			}
+		}
 		key := source{path: l.Image, scale: l.ScalePct(), flipX: l.FlipX, gap: l.Gap}
 		if l.Animation != nil {
 			key.tag = l.Animation.Tag

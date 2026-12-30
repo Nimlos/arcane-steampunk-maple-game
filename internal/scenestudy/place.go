@@ -1,5 +1,7 @@
 package scenestudy
 
+import "math"
+
 // TicksPerSecond is the logic rate. Scene time is derived from ticks only.
 const TicksPerSecond = 60
 
@@ -51,6 +53,12 @@ func (st *Study) Place(dst []Placement, camX, ms int) []Placement {
 			p.Frame = frameAt(sp.Clip, a, ms)
 			p.X = crossing(p.X, st.Scene.Width, sp.W, a.TravelMs, ms)
 		}
+		if m := l.Motion; m != nil {
+			dx, dy, alpha := m.at(ms)
+			p.X += dx
+			p.Y += dy
+			p.Opacity = (p.Opacity*alpha + 50) / 100
+		}
 		dst = append(dst, p)
 	}
 	return dst
@@ -90,4 +98,25 @@ func crossing(origin, viewport, width, travelMs, ms int) int {
 	distance := viewport + width
 	shift := (ms % travelMs) * distance / travelMs
 	return mod(origin+width+shift, distance) - width
+}
+
+// at closes the loop with a copy of the first key at the period boundary.
+func (m *Motion) at(ms int) (dx, dy, alpha int) {
+	t := mod(ms%m.PeriodMs+m.OffsetMs, m.PeriodMs)
+	a, b := m.Keys[0], m.Keys[0]
+	b.Ms = m.PeriodMs
+	for _, key := range m.Keys[1:] {
+		if key.Ms > t {
+			b = key
+			break
+		}
+		a = key
+	}
+	// Divide once after weighting to preserve exact half-pixels. As in
+	// Math.round, negative ties round towards positive infinity.
+	lerp := func(x, y int) int {
+		sum := float64(x)*float64(b.Ms-t) + float64(y)*float64(t-a.Ms)
+		return int(math.Floor(sum/float64(b.Ms-a.Ms) + 0.5))
+	}
+	return lerp(a.DX, b.DX), lerp(a.DY, b.DY), lerp(a.Alpha, b.Alpha)
 }

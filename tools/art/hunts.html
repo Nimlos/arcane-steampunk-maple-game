@@ -62,6 +62,7 @@ canvas{image-rendering:pixelated}
     </div>
     <div id="stops"></div>
     <nav id="options" aria-label="Pixel preview" hidden>
+      <button id="replay" hidden>Replay motion</button>
       <button id="pause">Pause</button>
       <button id="ledges" aria-pressed="false">Ledges</button>
       <button id="roster" aria-pressed="false">Roster preview</button>
@@ -92,6 +93,11 @@ $('full').href=$('scene').src;$('full').download=data.slug+'-concept-01.png';
 const environmentOnly=data.walk&&!data.walk.candidate;
 if(environmentOnly){
   const summary=document.createElement('p');
+  if(data.walk.cue){
+    const cue=document.createElement('p');
+    cue.textContent=data.walk.cue;
+    $('notes').append(cue);
+  }
   summary.textContent='Try the '+data.ledges.length+' raised platforms on the way out. The bank runs the full length of the route for a clear walk home.';
   $('notes').append(summary);
 }
@@ -191,18 +197,20 @@ function frameAt(clip,t){
   }
   return clip.start;
 }
+/*LAYER_MOTION*/
 function drawLayers(){
   ctx.imageSmoothingEnabled=false;
   for(const layer of data.walk.layers){
     const img=artImages.get(layer.image),clip=data.walk.clips[layer.id];
     const w=clip?clip.width:img.width,scale=(layer.scale??100)/100;
-    const dx=layer.x-Math.round(camera*(layer.parallax??100)/100);
+    const [ox,oy,alpha]=layerMotion(layer,clock);
+    const dx=layer.x+ox-Math.round(camera*(layer.parallax??100)/100);
     const dw=Math.round(w*scale);
     if(dx>=640||dx+dw<=0)continue;
-    ctx.globalAlpha=(layer.opacity??100)/100;
+    ctx.globalAlpha=alpha/100;
     const anim=layer.animation;
     const index=clip?frameAt(clip,clock*(anim.speed??100)/100+(anim.offsetMs??0)):0;
-    ctx.drawImage(img,index*w,0,w,img.height,dx,layer.y,dw,Math.round(img.height*scale));
+    ctx.drawImage(img,index*w,0,w,img.height,dx,layer.y+oy,dw,Math.round(img.height*scale));
   }
   ctx.globalAlpha=1;
   if(showRoster)drawCandidate();
@@ -229,7 +237,7 @@ async function loadWalk(){
   await Promise.all(Object.entries(images).map(async ([name,src])=>{
     const img=new Image();img.src=src;await img.decode();artImages.set(name,img);
   }));
-  $('edition').textContent='Walkable environment · 01';
+  $('edition').textContent=walk.focus?'Environment motion · 02':'Walkable environment · 01';
   $('meta').textContent=[data.region,data.code,data.stops.length+' screens',width.toLocaleString('en-US')+' px',
     artImages.size-Number(!!walk.candidate)+' environment pieces'].join(' · ');
   $('question').textContent=walk.question;
@@ -250,7 +258,16 @@ async function loadWalk(){
   };
   $('ledges').onclick=()=>{showGuides=!showGuides;toggle('ledges',showGuides);draw()};
   $('pause').onclick=()=>setPaused(!paused);
-  place(walk.start);view(true);
+  if(walk.focus){
+    $('replay').hidden=false;
+    $('replay').onclick=()=>{
+      clock=elapsed=0;
+      place(walk.focus===1?Math.min(320,walk.start):(walk.focus-1)*640+320);
+      setPaused(false);draw();
+    };
+    $('replay').click();
+  }else place(walk.start);
+  view(true);
 }
 function setPaused(state){
   paused=state;$('pause').textContent=state?'Resume':'Pause';

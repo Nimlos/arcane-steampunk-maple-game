@@ -1,5 +1,7 @@
 {
   "start": 328,
   "hint": "Follow the pale salt line or cross eleven shelves above it. Rest at the ferns between climbs.",
-  "question": "Can you see the recovery path beneath the steam and the high crust?"
+  "question": "Does the moving surf leave the pale walking edge easy to follow?",
+  "focus": 1,
+  "cue": "Watch the breaker rise and fall over eight seconds. Look for the spray against the dark columns."
 }

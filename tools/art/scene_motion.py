@@ -9,6 +9,9 @@ def schedule(bundle):
     span = 0
     travel = False
     for layer in scene["layers"]:
+        if motion := layer.get("motion"):
+            travel = True
+            span = max(span, motion["periodMs"])
         if layer["id"] in clips:
             anim = layer["animation"]
             speed = anim.get("speed", 100)

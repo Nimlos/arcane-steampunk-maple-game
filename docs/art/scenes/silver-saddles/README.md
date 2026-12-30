@@ -1,7 +1,7 @@
 # The silver saddles
 
 Compare [the scene](scene.json) at camera x 0 with the [approved painting](../../targets/silver-saddles-v1.png).
-The 640 × 360 view travels over 2,560 px. There are 99 placements from 18 drawings.
+The 640 × 360 view travels over 2,560 px. There are 102 placements from 19 drawings.
 
 | Camera x | Outbound and return landmarks |
 | --- | --- |
@@ -14,7 +14,9 @@ The [route geometry](../../../production/world-map/hunts.json) sets feet at y256
 
 The Glasswater sky scrolls at 5% and the clouds at 13%. The fixed sea sits behind two ranks of cliffs at 20% and 46%. The beacon shares the nearer cliff's scroll. The skiff moves at 63%, the rear plumes at 87% and the foreground ferns at 107%. The wheel, mast, frames and bluff travel with the ground.
 
-The sail, grass, flowers and glitter use staggered 12-frame strips at 200 ms per frame. The sweep takes 2.4 seconds. The wheel stays still.
+The wheel advances one spoke clockwise every two seconds around the fixed axle. A glint follows each passing brass stud at upper left. A smaller reflection crosses the reservoir glass every six seconds. The grass sweeps right in two seconds, with a stagger between the two ranks. The sail, flowers and sea glitter keep their 2.4-second loops.
+
+The skiff drifts 25 px either side of its mooring over 28 seconds, bobbing one or two pixels with each swell. Two cloud layers take turns drifting right at 5 px per second, overlapping for two seconds every half minute.
 
 ## Review
 

@@ -65,3 +65,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Can you pick out the first root through the fog and climb to the pilots’ mirror?
+
+### Motion review · 02
+
+Open `drying-canopy-walk.2` on the private desk. **Replay motion** returns to
+view 3 at time zero. Watch the mist shift behind the mirror for twenty seconds. Look under the crook for falling dew.
+
+This [revision](../../art/scenes/drying-canopy/README.md) uses 20 drawings in
+127 placements, of which 31 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Does the light in the mirror still lead your eye through the shifting fog?

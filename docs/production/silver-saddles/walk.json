@@ -1,5 +1,7 @@
 {
   "start": 348,
   "hint": "Watch the grass change direction, climb the drying frames and turn where the silver gives out.",
-  "question": "Does the scarlet sail draw you home from the cropped hollow?"
+  "question": "Does the wheel turn smoothly behind the fixed hub?",
+  "focus": 1,
+  "cue": "Watch the wheel behind the rope and follow the wind from the sail tips into the grass."
 }

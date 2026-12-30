@@ -1,5 +1,7 @@
 {
   "start": 158,
   "hint": "Take the low root first to reach the mirror. Coming back, walk under the lookout and double back to climb.",
-  "question": "Can you pick out the first root through the fog and climb to the pilots’ mirror?"
+  "question": "Does the light in the mirror still lead your eye through the shifting fog?",
+  "focus": 3,
+  "cue": "Watch the mist shift behind the mirror for twenty seconds. Look under the crook for falling dew."
 }

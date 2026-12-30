@@ -64,3 +64,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Are the long branches easy to read as two separate paths?
+
+### Motion review · 02
+
+Open `storm-crowns-walk.2` on the private desk. **Replay motion** returns to
+view 1 at time zero. Look past the snow to the five swaying cones. Then try the two branch paths.
+
+This [revision](../../art/scenes/storm-crowns/README.md) uses 16 drawings in
+126 placements, of which 71 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Can you still read the bare branches through the flurries?

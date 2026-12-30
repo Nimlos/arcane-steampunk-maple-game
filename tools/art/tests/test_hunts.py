@@ -150,6 +150,11 @@ class HuntStudyTest(unittest.TestCase):
                     tab.wait_for_selector("#options")
                     self.assertTrue(tab.locator("#roster").is_hidden())
                     report = tab.evaluate("""()=>{
+                        place(width-80);
+                        clock=5500;
+                        setPaused(true);
+                        $('replay').click();
+                        if(paused||clock!==0||camera!==(data.walk.focus-1)*640)throw Error('Replay failed');
                         $('tour').click();
                         setPaused(true);
                         const landed=new Set(),visited=new Set();

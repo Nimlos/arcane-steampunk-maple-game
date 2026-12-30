@@ -66,3 +66,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Can you follow the shadows to the second terrace and spot the way back?
+
+### Motion review · 02
+
+Open `floating-stones-walk.2` on the private desk. **Replay motion** returns to
+view 1 at time zero. Give the hills 16 seconds to drift out and back. Watch the shadow, the falls and the lift at the left.
+
+This [revision](../../art/scenes/floating-stones/README.md) uses 19 drawings in
+128 placements, of which 84 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Do the shadows and falling water make the hills feel suspended?

@@ -1,5 +1,7 @@
 {
   "start": 148,
   "hint": "Reach the ice eye on screen two. Drop to the snow between the two lookouts, then jump again.",
-  "question": "Can you tell where the grass gives way to ice from either direction?"
+  "question": "Can you read the blade’s outline when the glint passes through?",
+  "focus": 2,
+  "cue": "Follow the light across the ice and watch for petals at the edge of the snow."
 }

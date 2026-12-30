@@ -1,6 +1,6 @@
 # The moving snow line
 
-Compare [the scene](scene.json) at camera x 640 with the [approved painting](../../targets/snow-line-v1.png). The 3,200 px route uses 119 placements of 14 drawings across five 640 × 360 views.
+Compare [the scene](scene.json) at camera x 640 with the [approved painting](../../targets/snow-line-v1.png). The 3,200 px route uses 128 placements of 18 drawings across five 640 × 360 views.
 
 | Camera x | Outbound and return landmarks |
 | --- | --- |
@@ -14,6 +14,8 @@ The [map](../../../production/world-map/hunts.json) puts the tread at y256, row 
 
 Dawn and the lake hold still behind the pan. The peaks scroll at 14%, the blade and its shards at 45%, the shore at 70% and the pool at 80%. The banks, lookouts, icicles and ice fans inside the crack follow the ground.
 
-Lake reflections cycle through 12 frames at 250 ms each. Flowers, glints on water and rings beneath the icicles cycle through 12 frames at 200 ms each. The combined loop repeats after 12 seconds. The blade holds a painted highlight. Turn-triggered petals await encounter work.
+High clouds drift 68 px right over 12 seconds at 9% parallax, fading before they reset. Every six seconds a glint traces the blade for 2.49 seconds, dimming at both notches. Lake reflections cycle through 12 frames at 250 ms each. Flowers and water sparkles run at 200 ms per frame. Six drops share the 2.4 second cycles of their rings, touching down on frame one.
+
+On screens two and four, wind lifts petals at each grass tip once every four seconds. The 12 frames play at 240% speed for half a second, fading at release and dispersal. The gusts run on a timer while encounters remain deferred. The full scene repeats every 12 seconds.
 
 During review, pan back from the tall fan and check whether each grass tip signals the turn before the next flower bed comes into view.

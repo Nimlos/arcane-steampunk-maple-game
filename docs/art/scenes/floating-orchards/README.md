@@ -15,9 +15,14 @@ gardens at 58–69%, fruiting rafts at 75%, footing at 100% and near ferns
 at 107%. At X 640 the main hull meets the water at y201. Its inverted
 roots are part of the raft image.
 
-The 19 animated placements use twelve 200 ms frames. Hanging ferns,
-glitter, rings and wakes run out of phase. The fruit and rafts stay fixed
-within their layers. The drop and independent drift remain outside this
-study. Checked all four stops and three midpoints at native scale,
-including the 2400 ms loop boundary. Collision and jump tests remain
-for integration.
+Each raft carries its tree and reflection through an eight-second drift.
+At X 640 the main raft moves 18 px either way and bobs 2 px. The low
+orange drops at 2 s and hits the water at 2.4 s. The ring spreads over
+the next second as the smaller fruit bobs up and drifts right. A new
+orange fades in on the branch from 6 to 7.5 s. At X 1920 the second
+fruiting tree lands its orange at 7.2 s.
+
+The 19 strips use twelve 200 ms frames each. Hanging ferns run at 90%,
+impact rings at 150% and the other water effects at 120%, so all repeat
+at the eight-second boundary. Collision and jump tests remain for
+integration.

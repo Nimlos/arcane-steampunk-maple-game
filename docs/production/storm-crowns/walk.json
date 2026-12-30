@@ -1,5 +1,7 @@
 {
   "start": 246,
   "hint": "Climb from the lower limb onto the high crown, then follow the light to the last lookout.",
-  "question": "Are the long branches easy to read as two separate paths?"
+  "question": "Can you still read the bare branches through the flurries?",
+  "focus": 1,
+  "cue": "Look past the snow to the five swaying cones. Then try the two branch paths."
 }

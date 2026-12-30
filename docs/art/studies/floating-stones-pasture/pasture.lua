@@ -16,7 +16,7 @@ local function put(x,y,i)
   if y>=0 and y<90 then c:px(x%640,y,"field"..i) end
 end
 local function round(x) return math.floor(x+.5) end
--- Upper crest, two folds in the grass and the bank below the shadow.
+-- Upper crest, two folds in the grass and the lower bank.
 local slopes={
   {0,39,50,62,75},{45,42,55,64,78},{96,41,52,61,72},
   {138,37,48,58,77},{196,36,49,60,78},{223,35,47,63,80},
@@ -24,13 +24,6 @@ local slopes={
   {428,17,29,48,73},{482,14,30,44,69},{527,17,32,49,64},
   {558,19,30,47,65},{582,24,35,52,68},{620,35,46,57,73},
   {640,39,50,62,75}
-}
--- Detached steps on the lee side break up the island's cast shadow.
-local shade={
-  {151,45,46},{177,39,47},{188,39,52},{221,37,50},
-  {239,35,55},{249,34,65},{278,33,68},{320,31,72},
-  {368,28,74},{397,24,70},{440,21,63},{474,23,60},
-  {512,21,58},{539,23,51},{570,28,47},{590,34,45},{610,39,40}
 }
 local function sample(nodes,x,k)
   for j=2,#nodes do
@@ -48,12 +41,6 @@ for x=0,639 do
     local w=y+.9*math.sin(13*u+.34*y)+.55*math.sin(33*u+.7*y)
     local k=w<b and 9 or w<d and 8 or w<e and 9 or 7
     if w<a+2 or (w>b-5 and w<b-2) or (w>d+2 and w<e-3) then k=k+1 end
-    if x>=151 and x<=610 then
-      local top,base=sample(shade,x,2),sample(shade,x,3)
-      if w>=top and w<=base then
-        k=(w<top+2 or w>base-2) and 4 or w<(base+top)/2 and 3 or 2
-      end
-    end
     paint[x][y]=k
     put(x,y,k)
   end
@@ -71,7 +58,7 @@ for j=1,3700 do
     end
   end
 end
--- Backlit tips break both the skyline and the penumbra.
+-- Backlit tips break the skyline and catch light across the folds.
 for y=12,89 do
   for x=0,639 do
     local k=paint[x][y]

@@ -6,6 +6,8 @@ The 640 × 360 camera stops at x 0, 640, 1280, 1920, 2560 and 3200. The layout u
 
 The first breaker and spray share (296, 120) and scroll at 60%. A column cluster covers each wave's trailing edge as the camera passes. Sky and clouds travel at 3–14%, distant stacks at 21% and 40%, and vent steam, ferns and landings at 100%. The entrance vent rises from (167, 89). A plume behind the second shelf marks the warm seam. Ferns frame the rest and the final climb of columns beyond the last three vents.
 
-Thirty-three placements move. Spray, steam, glitter, current, cascades and foam use 12 frames at 200 ms. The horizon water uses 12 at 250 ms. The combined loop repeats after 12 seconds. The wave body stays fixed. The proposed swell remains open.
+Each breaker carries its spray towards the baths, falls and draws back over eight seconds. The three swells start 0.5, 3.25 and 5.8 seconds into that cycle. Each vent brightens twice during the retreat, with a softer second pulse.
+
+Forty-two placements animate. Spray, steam, glitter, current, cascades, foam and glowing fissures use 12 frames at 200 ms. Each bank section starts 400 ms ahead of its left neighbour. Horizon water uses 12 frames at 250 ms. The full scene repeats every 24 seconds.
 
 The reused tendrils are brown where the target shows white roots, and the sun is softer behind the clouds. Review the return cue at native scale. This pass covers scenery only.

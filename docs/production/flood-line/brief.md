@@ -64,3 +64,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Can you recognise the two canyon breaks on the return trip?
+
+### Motion review · 02
+
+Open `flood-line-walk.2` on the private desk. **Replay motion** returns to
+view 1 at time zero. Watch for the flash of brass, then follow the gusts to the dust bend on screen four.
+
+This [revision](../../art/scenes/flood-line/README.md) uses 16 drawings in
+128 placements, of which 52 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Can you follow the wind through the vines and dust without losing the path?

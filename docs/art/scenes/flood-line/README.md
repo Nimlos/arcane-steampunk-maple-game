@@ -2,7 +2,7 @@
 
 [Scene](scene.json) · [Opening painting](../../targets/flood-line-v1.png) · [Route](../../../production/world-map/hunts.json)
 
-The 640 × 360 camera follows a 4,480 px sandstone bank. This study uses 119 placements from 14 drawings. Sand starts at y262 with feet on row 10, leaving the full 48 px Traveller clear at (178, 272).
+The 640 × 360 camera follows a 4,480 px sandstone bank. This study uses 128 placements from 16 drawings. Sand starts at y262 with feet on row 10, leaving the full 48 px Traveller clear at (178, 272).
 
 | Camera x | Direction cues |
 | --- | --- |
@@ -16,6 +16,8 @@ The 640 × 360 camera follows a 4,480 px sandstone bank. This study uses 119 pla
 
 The morning sky scrolls at 5%, wisps at 12% and sandstone ridges at 15%, 35% and 60%. Near rock, ivy, cistern and horn travel together at 85%. The bank, flowers and decks follow the camera at 100%. Foreground ferns pass at 107%.
 
-The ivy, hanging vines and flowers use staggered 12-frame loops at 200 ms per frame. This gives a 2.4 s breeze instead of the four seconds sketched in the [brief](../../../production/flood-line/brief.md). The horn stays still. The separate glint and patrol dust are absent from this pass. Brass-capped timber stands in for the inspection deck and ferns for the succulents.
+A four-second gust passes from left to right through the ivy, hanging vines and flowers. Their 12-frame strips play at 60% speed. The high clouds drift 17 px either side of their starting point over 16 seconds, with the nearer wisps moving 24 px.
+
+At the cistern a highlight runs over the brass lip at (195, 7), then catches each violet stud in turn. Six dust eddies follow the wind from the bend onto the straight. Each strip plays at 120% speed for one two-second pass per gust. The dust travels behind the inspection deck and settles below the steps. Brass-capped timber stands in for the deck and ferns for the succulents.
 
 Check both breaks on the return pan in the [offline viewer](../README.md). Can you tell which leads home before the horn reappears?

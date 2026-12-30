@@ -63,3 +63,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Does the scarlet sail draw you home from the cropped hollow?
+
+### Motion review · 02
+
+Open `silver-saddles-walk.2` on the private desk. **Replay motion** returns to
+view 1 at time zero. Watch the wheel behind the rope and follow the wind from the sail tips into the grass.
+
+This [revision](../../art/scenes/silver-saddles/README.md) uses 19 drawings in
+102 placements, of which 46 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Does the wheel turn smoothly behind the fixed hub?

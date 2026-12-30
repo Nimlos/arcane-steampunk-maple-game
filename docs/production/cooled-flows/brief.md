@@ -65,3 +65,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Can you see the recovery path beneath the steam and the high crust?
+
+### Motion review · 02
+
+Open `cooled-flows-walk.2` on the private desk. **Replay motion** returns to
+view 1 at time zero. Watch the breaker rise and fall over eight seconds. Look for the spray against the dark columns.
+
+This [revision](../../art/scenes/cooled-flows/README.md) uses 19 drawings in
+128 placements, of which 42 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Does the moving surf leave the pale walking edge easy to follow?

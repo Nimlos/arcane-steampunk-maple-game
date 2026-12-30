@@ -65,3 +65,14 @@ above record the earlier proposal. Keep encounters and sound deferred.
 The map link is a proposed approach. The exported room has no live exits.
 
 **Review question**  Can you pick out the blue slate landings and return beneath the staging?
+
+### Motion review · 02
+
+Open `shipyard-shelves-walk.2` on the private desk. **Replay motion** returns to
+view 1 at time zero. Watch the six-second hook swing. Look for ice sliding across the inlet, especially at the meltwater fan.
+
+This [revision](../../art/scenes/shipyard-shelves/README.md) uses 25 drawings in
+120 placements, of which 79 move or change appearance. The terrain
+and route remain as in 01. Encounters and sound stay deferred.
+
+**Review question**  Can you follow the drifting ice without losing the outline of the dock?

@@ -32,26 +32,30 @@ exits stay unchanged.
 
 ## Walkable assemblies
 
-The nine new routes cover 48 screens with 39 one-way platforms.
-They use 98 distinct source drawings across 1,079 placements.
-Of these drawings, 39 are new or adapted in this pass and
-59 come from earlier work, including the nine first landmarks.
-Each row counts a shared source once for that route. The New column
-includes adaptations made during this pass. Follow the links
-for camera positions, motion, substitutions and outstanding art work.
-The last column identifies the stop in the painting, starting at 1.
+The nine routes in motion review 02 cover 48 screens with 39 one-way
+platforms. They use 105 distinct drawings in 1,114 placements, of which
+506 move or change appearance. This pass introduces 8 new or adapted
+sources and draws 97 from earlier work. The existing meadow now lets
+the drifting islands cast their own shadows. The initial assemblies used
+98 drawings in 1,079 placements.
 
-| Assembly | Region | Screens | Platforms | Drawings | New | Placements | Painting |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [The silver saddles](../../art/scenes/silver-saddles/README.md) | N13 | 4 | 3 | 18 | 6 | 99 | 1 |
-| [Shelves above the shipyards](../../art/scenes/shipyard-shelves/README.md) | N03 | 5 | 6 | 23 | 7 | 110 | 1 |
-| [Grass under the floating stones](../../art/scenes/floating-stones/README.md) | N07 | 6 | 6 | 19 | 7 | 128 | 1 |
-| [The drifting orchard](../../art/scenes/floating-orchards/README.md) | N12 | 4 | 3 | 26 | 4 | 127 | 2 |
-| [The moving snow line](../../art/scenes/snow-line/README.md) | N04 | 5 | 2 | 14 | 7 | 119 | 2 |
-| [The green flood line](../../art/scenes/flood-line/README.md) | N06 | 7 | 3 | 14 | 5 | 119 | 1 |
-| [The cooled flows](../../art/scenes/cooled-flows/README.md) | N14 | 6 | 11 | 19 | 7 | 128 | 1 |
-| [Storm-bent crowns](../../art/scenes/storm-crowns/README.md) | N05 | 6 | 3 | 15 | 9 | 123 | 1 |
-| [The drying canopy](../../art/scenes/drying-canopy/README.md) | N11 | 5 | 2 | 20 | 4 | 126 | 3 |
+Choose **Replay motion** to return to the painting’s camera stop at time
+zero. For example, watch the orange land at 2.4 seconds or hold the
+camera still for a 16-second island drift. Each row counts a shared
+drawing once for that route. New counts sources from this motion pass.
+The last column numbers the painting’s stop from 1.
+
+| Assembly | Region | Screens | Platforms | Drawings | New | Placements | Animated | Painting |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [The silver saddles](../../art/scenes/silver-saddles/README.md) | N13 | 4 | 3 | 19 | 2 | 102 | 46 | 1 |
+| [Shelves above the shipyards](../../art/scenes/shipyard-shelves/README.md) | N03 | 5 | 6 | 25 | 2 | 120 | 79 | 1 |
+| [Grass under the floating stones](../../art/scenes/floating-stones/README.md) | N07 | 6 | 6 | 19 | 1 | 128 | 84 | 1 |
+| [The drifting orchard](../../art/scenes/floating-orchards/README.md) | N12 | 4 | 3 | 26 | 0 | 127 | 45 | 2 |
+| [The moving snow line](../../art/scenes/snow-line/README.md) | N04 | 5 | 2 | 18 | 2 | 128 | 56 | 2 |
+| [The green flood line](../../art/scenes/flood-line/README.md) | N06 | 7 | 3 | 16 | 2 | 128 | 52 | 1 |
+| [The cooled flows](../../art/scenes/cooled-flows/README.md) | N14 | 6 | 11 | 19 | 1 | 128 | 42 | 1 |
+| [Storm-bent crowns](../../art/scenes/storm-crowns/README.md) | N05 | 6 | 3 | 16 | 1 | 126 | 71 | 1 |
+| [The drying canopy](../../art/scenes/drying-canopy/README.md) | N11 | 5 | 2 | 20 | 0 | 127 | 31 | 3 |
 
 The [route records](hunts.json) give the current 16 px collision grid.
 Every ground has a continuous, level recovery path. The silver saddles

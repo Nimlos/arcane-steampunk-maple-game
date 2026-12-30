@@ -1,5 +1,7 @@
 {
   "start": 456,
   "hint": "Cross the slate steps and the timber staging. Turn at the cove and follow the prow home.",
-  "question": "Can you pick out the blue slate landings and return beneath the staging?"
+  "question": "Can you follow the drifting ice without losing the outline of the dock?",
+  "focus": 1,
+  "cue": "Watch the six-second hook swing. Look for ice sliding across the inlet, especially at the meltwater fan."
 }

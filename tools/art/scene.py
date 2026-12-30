@@ -68,6 +68,25 @@ def clip(ctx, name, animation, cache):
     return dict(width=width, start=start, ms=durations[start:end])
 
 
+def check_motion(motion, key):
+    check(isinstance(motion, dict) and set(motion) <= {"periodMs", "offsetMs", "keys"},
+          f"Invalid motion on {key}")
+    period = motion.get("periodMs")
+    number(period, 1, 3600000, key + " motion period")
+    number(motion.get("offsetMs", 0), 0, 3600000, key + " motion offset")
+    keys = motion.get("keys")
+    check(isinstance(keys, list) and 2 <= len(keys) <= 64, f"Expected 2..64 motion keys on {key}")
+    previous = -1
+    for row in keys:
+        check(isinstance(row, list) and len(row) == 4, f"Invalid motion key on {key}")
+        ms, x, y, alpha = row
+        number(ms, previous + 1, 0 if previous < 0 else period - 1, key + " key time")
+        number(x, -4096, 4096, key + " motion x")
+        number(y, -4096, 4096, key + " motion y")
+        number(alpha, 0, 100, key + " motion opacity")
+        previous = ms
+
+
 def pack(root, path):
     scene = json.loads(local(root, path).read_text(encoding="utf-8"))
     check(isinstance(scene, dict) and set(scene) <= {
@@ -89,7 +108,7 @@ def pack(root, path):
     clips, cache = {}, {}
     for layer in layers:
         check(isinstance(layer, dict) and set(layer) <= {
-            "id", "image", "x", "y", "opacity", "scale", "parallax", "shadows", "animation"},
+            "id", "image", "x", "y", "opacity", "scale", "parallax", "shadows", "animation", "motion"},
             "Unknown layer fields")
         key = layer.get("id")
         check(isinstance(key, str) and key.strip() and key not in ids, f"Bad or repeated id {key}")
@@ -99,6 +118,8 @@ def pack(root, path):
               and ".." not in Path(name).parts, f"Invalid layer path in {key}")
         if name not in images:
             images[name] = data_url(png(root, name))
+        if "motion" in layer:
+            check_motion(layer["motion"], key)
         if "animation" in layer:
             clips[key] = clip(ctx, name, layer["animation"], cache)
         for axis in ("x", "y"):
@@ -124,9 +145,13 @@ def pack(root, path):
     return dict(scene=scene, images=images, reference=reference, clips=clips)
 
 
+def with_motion(template):
+    return template.replace("/*LAYER_MOTION*/", TEMPLATE.with_name("layer_motion.js").read_text())
+
+
 def page(bundle):
     payload = json.dumps(bundle, sort_keys=True).replace("<", "\\u003c")
-    return TEMPLATE.read_text(encoding="utf-8").replace("/*SCENE*/", payload)
+    return with_motion(TEMPLATE.read_text(encoding="utf-8")).replace("/*SCENE*/", payload)
 
 
 def render(html, output, time_ms=0):

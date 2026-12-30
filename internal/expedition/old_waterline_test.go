@@ -150,6 +150,7 @@ func checkHuntLayers(t *testing.T, files fs.FS, room *Map) {
 		}
 	}
 	var cycle int
+	var placements []scenestudy.Placement
 	for i, l := range source.Layers {
 		got := study.Scene.Layers[i]
 		a := got.Animation
@@ -157,11 +158,29 @@ func checkHuntLayers(t *testing.T, files fs.FS, room *Map) {
 		if !reflect.DeepEqual(got, l) || (a == nil) != (l.Animation == nil) {
 			t.Fatalf("mismatched export for %s", l.ID)
 		}
+		// Check authored poses even on static sprites and long loops.
+		if m := l.Motion; m != nil {
+			for _, k := range m.Keys {
+				ms := (k.Ms + m.PeriodMs - m.OffsetMs%m.PeriodMs) % m.PeriodMs
+				placements = study.Place(placements, 0, ms)
+				p := placements[i]
+				wantOpacity := (l.OpacityPct()*k.Alpha + 50) / 100
+				if p.X != l.X+k.DX || p.Y != l.Y+k.DY || p.Opacity != wantOpacity {
+					t.Fatalf("%s at %d ms: placement %+v does not match key %+v", l.ID, ms, p, k)
+				}
+			}
+		}
 		if a == nil {
 			continue
 		}
-		if a.Tag != "FernCycle" || len(study.Sprites[i].Frames) != 12 {
-			t.Fatalf("expected a full FernCycle strip for %s", l.ID)
+		frames := 12
+		if a.Tag == "FreightLift" {
+			frames = 120
+		} else if a.Tag != "FernCycle" {
+			t.Fatalf("unexpected animation tag for %s", l.ID)
+		}
+		if len(study.Sprites[i].Frames) != frames {
+			t.Fatalf("expected a full animation strip for %s", l.ID)
 		}
 		pace := durations[l.Image]
 		if pace == 0 {
@@ -171,10 +190,9 @@ func checkHuntLayers(t *testing.T, files fs.FS, room *Map) {
 		if l.Animation.Speed != nil {
 			speed = *l.Animation.Speed
 		}
-		cycle = max(cycle, (12*pace*100+speed-1)/speed)
+		cycle = max(cycle, (frames*pace*100+speed-1)/speed)
 	}
 	// Compare each millisecond across a full cycle, including staggered offsets.
-	var placements []scenestudy.Placement
 	for ms := 0; ms <= cycle; ms++ {
 		placements = study.Place(placements, 0, ms)
 		for i, l := range source.Layers {
@@ -187,7 +205,7 @@ func checkHuntLayers(t *testing.T, files fs.FS, room *Map) {
 			if a.Speed != nil {
 				speed = *a.Speed
 			}
-			want := (ms*speed/100 + a.OffsetMs) / pace % 12
+			want := (ms*speed/100 + a.OffsetMs) / pace % len(study.Sprites[i].Frames)
 			if placements[i].Frame != want {
 				t.Fatalf("%s at %d ms: frame %d, want %d", l.ID, ms, placements[i].Frame, want)
 			}
