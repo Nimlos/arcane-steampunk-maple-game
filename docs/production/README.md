@@ -64,6 +64,14 @@ above. Record the region and suggested hunter levels separately from
 the enemy levels and ranks. Keep individual ranges provisional until
 reviewed. The following steps cover commissioning and building the ground.
 
+### Current route pass
+
+Finish the routes and the Monster Library before populating new hunting
+grounds. Review terrain, landmarks, camera movement and the return trip
+with the Traveller alone. Keep encounter ideas in the brief for the
+later roster review. Defer sound production. For future arrangements,
+record how the location draws on its [regional soundtrack](../audio/music-guide.md#regional-soundtracks).
+
 ### From concept to walkable preview
 
 Use [Pools in the ferns](fern-pools/brief.md) as the example for a new

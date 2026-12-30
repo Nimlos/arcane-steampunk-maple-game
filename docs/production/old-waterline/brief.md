@@ -98,6 +98,14 @@ for the proposed 75–105 range remain open. Roster acceptance, encounter tuning
 pursuit, rewards, audio implementation and the Lake exchange exit are pending.
 The native export contains only the environment and terrain.
 
-Review the assembled environment and the optional roster separately. The
-original concept decision covers the painting. Keep the game connection
-pending until the owner accepts the assembled revision.
+### Owner decision · 30 December 2026
+
+The owner approved the five-screen environment and walk in
+`old-waterline-walk.1` at commit `be0b559` without changes. This clears
+the scene review for integration. The Lake exchange connection remains
+open. Leave the room unpopulated until the routes and Monster Library
+are complete. The optional Dewclaws in the review are a visual study only.
+
+Defer sound production. Revisit the audio ideas above as a local arrangement
+of the [Inland sea soundtrack](../../audio/music-guide.md#regional-soundtracks)
+alongside the Lake exchange.

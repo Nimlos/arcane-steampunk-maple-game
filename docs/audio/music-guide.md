@@ -12,6 +12,23 @@ The [studio direction](../studio-direction.md) sets the journey. The
 guide records the approved musical direction and suggests ways to test
 new cues. The [production audio pipeline](../pre-production.md) remains open.
 
+## Regional soundtracks
+
+The owner wants each region to have its own soundtrack. Towns, hunting
+grounds and other locations in that region can share its musical identity
+through local arrangements. Sound production is deferred during the route pass.
+
+One approach to try later is to keep a recognisable phrase across the
+journey while changing who plays it and how much space it gets. For the
+Inland sea, the Lake exchange could give the phrase to warm brass over a
+busy market rhythm. At [the old waterline](../production/old-waterline/brief.md),
+a lone horn could carry it over a rolling bass with room for the waves.
+On returning to town, listen for the market rhythm coming back into earshot.
+
+For a listening check, can someone recognise the region with the screen
+off and still tell when they have left town? The instruments, transitions
+and number of cues remain open.
+
 ## Main theme
 
 The owner chose *Keel & Fin* as the main theme on 21 December 2026.
