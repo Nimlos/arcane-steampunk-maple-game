@@ -1,5 +1,5 @@
 // All offsets use the right-facing local frame. Both directions share the same clock.
-function shoreHeight(action,age){
+function routeHeight(action,age){
   const pose=Math.min(11,Math.floor(age/100));
   if(action==='defeat'&&f.lift){
     const fall=f.id==='keelwing'?[0,0,4,11,20,27,28,28]:[0,3,11,21,26,28,28,28];
@@ -15,7 +15,7 @@ function shoreHeight(action,age){
   return 0;
 }
 
-function shoreCover(){
+function routeCover(){
   const local=(u,y,w,h,tint)=>rect(facing>0?300+u:340-u-w,y,w,h,tint);
   if(f.id==='glintfin'){
     // A solid take-off step beside a strip of water.
@@ -58,7 +58,7 @@ function shoreCover(){
   }
 }
 
-function shoreSurface(x,action,age){
+function routeSurface(x,action,age){
   if(f.id==='glintfin'||f.id==='frost-keelwing'){
     if(f.id==='glintfin'){
       rect(x-36,floor,72,8,'#3385b5bb');
@@ -83,7 +83,7 @@ function shoreSurface(x,action,age){
   }
 }
 
-function shoreEffect(x,y,age){
+function routeEffect(x,y,age){
   const ahead=dx=>x+dx*facing;
   switch(f.id){
     case 'mudspring':
@@ -132,16 +132,4 @@ function shoreEffect(x,y,age){
       spray(ahead(-8),floor+1,age-80,'#c9eeff',34);
       break;
   }
-}
-
-// Traveller's existing aether overlay is authored around (55,22).
-function shoreContact(x,age){
-  const spark=data.player.impact;
-  if(age<0||age>=length(spark)) return;
-  const height=f.lift?36:Math.min(34,f.contact[1]);
-  ctx.save();
-  ctx.translate(x+facing*(f.approach-23),floor-height);
-  ctx.scale(-facing,1);
-  ctx.drawImage(hero,frame(spark,age)*64,0,64,64,-55,-22,64,64);
-  ctx.restore();
 }

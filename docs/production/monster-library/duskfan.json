@@ -1,0 +1,66 @@
+{
+  "id": "duskfan",
+  "name": "Duskfan",
+  "distribution": "Regional",
+  "habitats": [
+    "Violet foothills",
+    "Grove crossings"
+  ],
+  "notes": {
+    "Ecology": "A gliding hunter follows the moths at dusk. Watch the line of rising beads for a gap as it sails between the trunks.",
+    "Library match": "Veilwing glides along the cliff. This mammal opens a broad scalloped canopy before dropping across the branch.",
+    "Sound identity": "Taut membranes creak above a low throat call. A heavy rush of air follows the fold."
+  },
+  "forms": [
+    {
+      "id": "duskfan",
+      "name": "Duskfan",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/duskfan/duskfan.lua",
+      "anchor": [
+        68,
+        76
+      ],
+      "lift": 32,
+      "contact": [
+        40,
+        22
+      ],
+      "concept": "docs/production/duskfan/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/duskfan/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Run beneath the branch until the beads return.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Canopy Eclipse · draft": "The wings blot out the rising beads and the ears angle forward. Take cover during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N09 in the Violet foothills. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

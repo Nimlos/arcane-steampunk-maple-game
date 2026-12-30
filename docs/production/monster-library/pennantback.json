@@ -1,15 +1,12 @@
 {
   "id": "pennantback",
   "name": "Pennantback",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Waterfall forest",
     "Tall grass"
   ],
   "notes": {
-    "Ecology": "The herd crops seed heads at the forest edge. A bright tail vane keeps the others in sight above the grass.",
-    "Library match": "The solitary River Ram plants its hooves at a turn. These light herd runners keep pace through the grass and bunch at the bend.",
-    "Sound identity": "A short nose blast and a double hoof scrape break into a low rush."
+    "Ecology": "A tail fan signals the herd above tall grass. Paired hoof beats warn of sudden movement."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "The herd crops seed heads at the forest edge. A bright tail vane keeps the others in sight above the grass.",
+        "Library match": "The solitary River Ram plants its hooves at a turn. These light herd runners keep pace through the grass and bunch at the bend.",
+        "Sound identity": "A short nose blast and a double hoof scrape break into a low rush.",
         "Read at 1×": "Run level with the flags, then sweep across the herd when it bunches.",
         "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
         "Brow Rush · draft": "The tail flag drops and the brow dips. Jump before the strike at 700 ms. The last four poses leave an opening.",
@@ -60,6 +60,69 @@
         "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
         "Appearances": "Proposed for N08 · H5 in the Waterfall forest. No live placement.",
         "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Waterfall forest",
+        "Tall grass"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "terrace-pennantback",
+      "name": "Terrace Pennantback",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/terrace-pennantback/terrace-pennantback.lua",
+      "anchor": [
+        48,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        36,
+        28
+      ],
+      "concept": "docs/production/terrace-pennantback/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/terrace-pennantback/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Suspended uplands",
+        "Grass terraces"
+      ],
+      "notes": {
+        "Ecology": "These grazers stamp seeds out of tussocks under the moving stones. The herd keeps its twin pennants high in the shade.",
+        "Library match": "Forest Pennantbacks lower their flag for a rush. The split flag here rises high above a stationary stomp.",
+        "Sound identity": "Two dry hoof taps mark the lift. The landing sends a low rolling knock through the turf.",
+        "Read at 1×": "Jump the moving seam of dirt while the split fan stays high.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Double Stamp · draft": "The split fan rises and the forefeet leave the turf together. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

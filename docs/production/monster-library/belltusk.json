@@ -1,0 +1,66 @@
+{
+  "id": "belltusk",
+  "name": "Belltusk",
+  "distribution": "Regional",
+  "habitats": [
+    "Suspended uplands",
+    "Spray meadows"
+  ],
+  "notes": {
+    "Ecology": "A pair of hollow tusks lifts wet sod beside the falls. The soft grass underneath feeds the smallest members of the herd.",
+    "Library match": "River Ram lowers its head at a turn. This grazer digs in and scoops upward in front of its nose, exposing its rear.",
+    "Sound identity": "A hollow bellow vibrates through the tusks before a tearing scoop of turf."
+  },
+  "forms": [
+    {
+      "id": "belltusk",
+      "name": "Belltusk",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/belltusk/belltusk.lua",
+      "anchor": [
+        60,
+        82
+      ],
+      "lift": 0,
+      "contact": [
+        47,
+        34
+      ],
+      "concept": "docs/production/belltusk/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/belltusk/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Vault over the shaggy back while the tusks are low.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Tusk Scoop · draft": "The heavy fringe parts as the tusks scrape the turf. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

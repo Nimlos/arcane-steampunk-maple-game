@@ -1,0 +1,66 @@
+{
+  "id": "beadjack",
+  "name": "Beadjack",
+  "distribution": "Regional",
+  "habitats": [
+    "Violet foothills",
+    "Violet trunks"
+  ],
+  "notes": {
+    "Ecology": "A walking pipette trims excess mana from the bark. Its glass belly keeps the drops from rising into the canopy.",
+    "Library match": "Sluicebell draws water in along the floor. A Beadjack expels one slow, heavy drop across a root bridge.",
+    "Sound identity": "A glass tick and two pump strokes end in a deep liquid pop."
+  },
+  "forms": [
+    {
+      "id": "beadjack",
+      "name": "Beadjack",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/beadjack/beadjack.lua",
+      "anchor": [
+        50,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        36,
+        30
+      ],
+      "concept": "docs/production/beadjack/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/beadjack/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Clear the single drop and close while the tube drains.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Bead Jet · draft": "The tube slides back as the flask fills with violet mana. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N09 in the Violet foothills. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

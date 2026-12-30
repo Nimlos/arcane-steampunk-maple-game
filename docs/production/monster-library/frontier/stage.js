@@ -11,7 +11,9 @@ function image(base64){
   return img;
 }
 const routes=image(data.scenes), hero=image(data.hero);
+const hasTerrain=data.series!=='frontier';
 const sheets=data.batch.map(f=>image(f.sheet.image));
+const relatives=data.batch.map(f=>f.relative&&image(f.relative.sheet.image));
 const cards=data.batch.map((f,i)=>{
   const link=document.createElement('a');
   link.href='#'+f.id;
@@ -39,7 +41,7 @@ let touring=false;
 let n, f, mode='watch', facing=1, zoom=true, boxes=false, playing=false;
 let t=0, started=0, duration=0, dodgeAt=null, take=0;
 const fight=()=>mode==='watch'||mode==='trial';
-const clip=action=>f.clips[action][facing===1?'right':'left'];
+const clip=action=>f.clips[action==='compare'?'attack':action][facing===1?'right':'left'];
 const clamp=x=>Math.max(0,Math.min(x,1));
 const progress=(start,span,now=t)=>clamp((now-start)/span);
 const length=c=>c.ms.reduce((a,b)=>a+b,0);
@@ -99,7 +101,8 @@ function score(){
     cue(attack,1450);
     cue(data.shared.swing,3150,.62);
     cue(s.defeat,3350);
-  }else if(mode==='patrol'||mode==='pursuit'){
+  }else if(mode==='compare') cue(attack,0);
+  else if(mode==='patrol'||mode==='pursuit'){
     cue(s[mode],0,.7);
     cue(s[mode],duration/2,.7);
   }else if(s[mode]) cue(mode==='attack'?attack:s[mode],0);
@@ -153,7 +156,7 @@ function spray(x,y,age,colour,spread=26){
   }
 }
 function effect(x,y,age){
-  if(data.shore) return shoreEffect(x,y,age);
+  if(hasTerrain) return routeEffect(x,y,age);
   if(age<0) return;
   const front=dx=>x+dx*facing;
   switch(f.id){
@@ -205,7 +208,7 @@ function traveller(){
   let gap=30+Math.round((f.contact[0]-30)*.4);
   const target=32+(f.reach??ranges[f.id]);
   if(f.id==='moorjaw') gap=47;
-  if(data.shore) gap=f.approach;
+  gap=f.approach??gap;
   let dx=gap+(target-gap)*progress(860,590);
   if(t>2580) dx+=(gap+32-target)*progress(2580,555);
   if(t>=600&&t<1030){action='basicattack'; age=t-600}
@@ -243,7 +246,7 @@ function traveller(){
   }
   const x=Math.round(320+facing*(dx-52)), y=floor-Math.round(lift);
   shadow(x,22);
-  if(data.shore&&action==='basicattack'&&f.contact[1]<=22&&!f.lift) action='sweep';
+  if(hasTerrain&&action==='basicattack'&&f.contact[1]<=22&&!f.lift) action='sweep';
   const c=data.player[action], i=frame(c,action==='run'||action==='idle'?age%length(c):age);
   ctx.save();
   ctx.translate(x,y);
@@ -252,45 +255,38 @@ function traveller(){
   ctx.restore();
   if(dodgeAt===null) spray(x,y-20,t-strikeTime(),'#ff7850',16);
 }
+// Traveller's existing aether overlay is authored around (55,22).
+function routeContact(x,age){
+  const spark=data.player.impact;
+  if(age<0||age>=length(spark)) return;
+  const height=f.lift?36:Math.min(34,f.contact[1]);
+  ctx.save();
+  ctx.translate(x+facing*(f.approach-23),floor-height);
+  ctx.scale(-facing,1);
+  ctx.drawImage(hero,frame(spark,age)*64,0,64,64,-55,-22,64,64);
+  ctx.restore();
+}
+
+// Keep both anchors still to isolate the warning pose from travel and effects.
+function comparison(){
+  place();
+  const face=facing===1?'right':'left';
+  for(const [x,actor,img,attack] of [[238,f.relative,relatives[n],f.relative.attack[face]],
+                                     [402,f,sheets[n],clip('attack')]]){
+    const {w,h}=actor.sheet;
+    shadow(x,40);
+    ctx.drawImage(img,frame(attack,t)*w,0,w,h,x-actor.anchor[0],floor-actor.anchor[1],w,h);
+  }
+}
 function draw(){
   const [action,age]=fight()?fightState():[mode,t];
-  const stride=action==='patrol'?100:50;
-  let shift=fight()?(t<1050?0:32):16;
-  if(action==='pursuit'||action==='patrol') shift=4*Math.min(7,Math.floor(age/stride));
-  if(action==='attack'){
-    const travel=f.travel??{pennantback:15,kilnback:36}[f.id]??0;
-    shift+=travel*(progress(500,200,age)-progress(850,350,age));
-  }
-  const x=320+facing*(Math.round(shift)-(fight()?52:36));
-  const drop=action==='defeat'&&f.id==='sunspot'?progress(100,400,age):0;
-  const y=floor-Math.round(f.lift*(1-drop))+(data.shore?shoreHeight(action,age):0);
-  place();
-  if(data.shore) shoreCover();
-  shadow(x,f.contact[0]+6);
-  const {w,h}=f.sheet, i=frame(clip(action),age);
-  ctx.drawImage(sheets[n],i*w,0,w,h,x-f.anchor[0],y-f.anchor[1],w,h);
-  if(f.id==='moorjaw'){
-    rect(x-52,floor+1,108,11,'#295677aa');
-    for(let j=0;j<13;j++) rect(x-49+8*j,floor+Math.sin(j*3+t/180)*2,9,2,'#abf7ea');
-  }
-  if(data.shore) shoreSurface(x,action,age);
-  if(fight()) traveller();
-  if(action==='attack') effect(x,y,age-700);
-  if(fight()&&data.shore){
-    for(const hit of [800,3350]) shoreContact(x,t-hit);
-  }else if(fight()){
-    for(const hit of [800,3350]) spray(x+facing*12,y-12,t-hit,'#ffbe4d',15);
-  }
-  if(boxes&&action!=='defeat'){
-    const [width,height]=f.contact;
-    ctx.strokeStyle='#ff4879';
-    ctx.strokeRect(Math.floor(x-width/2)+.5,y-height+.5,width,height);
-  }
+  if(action==='compare') comparison();
+  else encounter(action,age);
   if(zoom) scene.drawImage(buffer,160,119,320,180,0,0,640,360);
   else scene.drawImage(buffer,0,0);
   let caption=$('clip').selectedOptions[0].textContent;
   if(fight()) caption=action==='defeat'?'Defeat':t<800?'Approach':t<1050?'Hurt':t<1450?'Pursuit':'Counter';
-  if(action==='attack'){
+  if(action==='attack'||action==='compare'){
     caption=age<500?'Warning':age<700?'Commit':age<855?'Strike':'Recovery';
     if(fight()&&t>=strikeTime()) caption=dodgeAt===null?'Hit':'Dodged';
     else if(mode==='trial'&&dodgeAt!==null) caption='Evading';
@@ -302,14 +298,49 @@ function draw(){
   $('time').textContent=(t/1000).toFixed(2)+' s';
 }
 
+function encounter(action,age){
+  const stride=action==='patrol'?100:50;
+  let shift=fight()?(t<1050?0:32):16;
+  if(action==='pursuit'||action==='patrol') shift=4*Math.min(7,Math.floor(age/stride));
+  if(action==='attack'){
+    const travel=f.travel??{pennantback:15,kilnback:36}[f.id]??0;
+    shift+=travel*(progress(500,200,age)-progress(850,350,age));
+  }
+  const x=320+facing*(Math.round(shift)-(fight()?52:36));
+  const drop=action==='defeat'&&f.id==='sunspot'?progress(100,400,age):0;
+  const y=floor-Math.round(f.lift*(1-drop))+(hasTerrain?routeHeight(action,age):0);
+  place();
+  if(hasTerrain) routeCover();
+  shadow(x,f.contact[0]+6);
+  const {w,h}=f.sheet, i=frame(clip(action),age);
+  ctx.drawImage(sheets[n],i*w,0,w,h,x-f.anchor[0],y-f.anchor[1],w,h);
+  if(f.id==='moorjaw'){
+    rect(x-52,floor+1,108,11,'#295677aa');
+    for(let j=0;j<13;j++) rect(x-49+8*j,floor+Math.sin(j*3+t/180)*2,9,2,'#abf7ea');
+  }
+  if(hasTerrain) routeSurface(x,action,age);
+  if(fight()) traveller();
+  if(action==='attack') effect(x,y,age-700);
+  if(fight()&&hasTerrain){
+    for(const hit of [800,3350]) routeContact(x,t-hit);
+  }else if(fight()){
+    for(const hit of [800,3350]) spray(x+facing*12,y-12,t-hit,'#ffbe4d',15);
+  }
+  if(boxes&&action!=='defeat'){
+    const [width,height]=f.contact;
+    ctx.strokeStyle='#ff4879';
+    ctx.strokeRect(Math.floor(x-width/2)+.5,y-height+.5,width,height);
+  }
+}
+
 function canDodge(){
   return mode==='trial' && playing && dodgeAt===null && t>=1450 && t<2150;
 }
 function dodge(){
   if(!canDodge()) return;
   // The button queues an evasive pose through the release.
-  const latest={kilnback:1900,tidecomb:1790,sodwheel:1910,'frost-keelwing':1910};
-  dodgeAt=Math.min(latest[f.id]??2030,Math.max(t,1740));
+  const latest={kilnback:1900,'Slip behind':1790,'Climb high':1910,'Take cover':1940};
+  dodgeAt=Math.min(latest[f.id]??latest[f.response]??2030,Math.max(t,1740));
   draw();
 }
 function pause(value){
@@ -327,9 +358,12 @@ function start(choice,continueTour=false){
   $('watch').setAttribute('aria-pressed',mode==='watch');
   $('trial').setAttribute('aria-pressed',mode==='trial');
   $('dodge').hidden=mode!=='trial';
+  $('boxes').disabled=mode==='compare';
   $('dodge').textContent=f.response+' · Space';
   $('help').textContent=touring?'Playing all ten. Pause here or choose a clip to inspect this study.':
+    mode==='compare'?`Left · ${f.relative.name}　　 Right · ${f.name} with sound. Both stay in place.`:
     mode==='trial'?'Press during the warning. You have 0.7 seconds.':
+    mode==='watch'&&f.relative?`Choose Compare tells to see ${f.relative.name} beside this form.`:
     mode==='watch'?'The Traveller dodges automatically. Choose Try dodge to take over.':
     'Scrub to inspect each pose. Replay alternates the two attack sounds.';
   duration=fight()?4450:length(clip(mode));
@@ -377,6 +411,7 @@ function showStudy(index,tour){
   scrollTo(0,0);
   if(n<0) return;
   f=data.batch[n]; take=0;
+  $('clip').querySelector('[value=compare]').hidden=!f.relative;
   $('counter').textContent=(n+1)+' / '+cards.length;
   $('prev').href=cards[(n+cards.length-1)%cards.length].hash;
   $('next').href=cards[(n+1)%cards.length].hash;

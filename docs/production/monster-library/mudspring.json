@@ -1,15 +1,12 @@
 {
   "id": "mudspring",
   "name": "Mudspring",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Reed delta",
-    "Exposed mud"
+    "Shallow banks"
   ],
   "notes": {
-    "Ecology": "As the tide recedes, a Mudspring traps water in its cheeks and vaults between footprints on its paddle fins.",
-    "Library match": "Try spaced Dewclaws first on a quiet bank. A skipper earns its own place on soft mud if the short leap changes when a hunter steps in.",
-    "Sound identity": "A low throat pop bursts into a slap of wet fins."
+    "Ecology": "Paddle fins and water-storing cheeks let these skippers feed on exposed banks. A wet throat pop precedes release."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "As the tide recedes, a Mudspring traps water in its cheeks and vaults between footprints on its paddle fins.",
+        "Library match": "Try spaced Dewclaws first on a quiet bank. A skipper earns its own place on soft mud if the short leap changes when a hunter steps in.",
+        "Sound identity": "A low throat pop bursts into a slap of wet fins.",
         "Read at 1×": "Leave the wet footprint clear, then strike when the sail stands up again.",
         "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
         "Cheek Vault · draft": "Its cheeks flatten and the sail pulls tight. Step back during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
         "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Reed delta",
+        "Exposed mud"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "rime-mudspring",
+      "name": "Rime Mudspring",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/rime-mudspring/rime-mudspring.lua",
+      "anchor": [
+        40,
+        58
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        16
+      ],
+      "concept": "docs/production/rime-mudspring/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-1.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-1.wav",
+        "attack": "docs/production/rime-mudspring/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Glacial inlets",
+        "Meltwater coves"
+      ],
+      "notes": {
+        "Ecology": "This cold-water skipper packs soft slush into its cheeks along the melt line. It spits a plug through thin ice to expose the shrimp below.",
+        "Library match": "The delta form flattens its cheeks to leap. The white cheek sacs here inflate to fire from a standstill.",
+        "Sound identity": "Ice crunches inside a round throat gulp. An abrupt wet cough dislodges the plug.",
+        "Read at 1×": "Put the ice spur between you and the swelling cheeks.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Sleet Spit · draft": "Frost swells each cheek and the sail stands straight. Take cover during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N03 in the Glacial inlets. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

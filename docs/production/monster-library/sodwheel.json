@@ -1,15 +1,12 @@
 {
   "id": "sodwheel",
   "name": "Sodwheel",
-  "distribution": "Regional",
+  "distribution": "Widespread",
   "habitats": [
-    "Windward cape",
-    "Rope yard slopes"
+    "Maintained slopes"
   ],
   "notes": {
-    "Ecology": "A turf cutter opens drainage trenches across the cape. Soil piled against the wind gives away a buried blade.",
-    "Library match": "The stationary bite of a Tidecomb leaves its rear open. This machine cuts along the ground. A high ledge clears the moving furrow.",
-    "Sound identity": "Low blade chatter turns into a grinding advance and a clod of soil breaks free."
+    "Ecology": "Tracked cutters open paths through loose ground. The pitch of the wheel changes under load."
   },
   "forms": [
     {
@@ -53,6 +50,9 @@
       },
       "placements": [],
       "notes": {
+        "Ecology": "A turf cutter opens drainage trenches across the cape. Soil piled against the wind gives away a buried blade.",
+        "Library match": "The stationary bite of a Tidecomb leaves its rear open. This machine cuts along the ground. A high ledge clears the moving furrow.",
+        "Sound identity": "Low blade chatter turns into a grinding advance and a clod of soil breaks free.",
         "Read at 1×": "Use the high step as soon as the grass parts against the wind.",
         "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
         "Furrow Break · draft": "The cutting wheel dips and a ridge of earth gathers. Climb high during the warning. Release at 700 ms, then four recovery poses.",
@@ -60,6 +60,69 @@
         "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
         "Appearances": "Proposed for N13 in the Windward cape. No live placement.",
         "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Windward cape",
+        "Rope yard slopes"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "scree-sodwheel",
+      "name": "Scree Sodwheel",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/scree-sodwheel/scree-sodwheel.lua",
+      "anchor": [
+        56,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        43,
+        32
+      ],
+      "concept": "docs/production/scree-sodwheel/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-3.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-3.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-3.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/scree-sodwheel/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Suspended uplands",
+        "Quarry lips"
+      ],
+      "notes": {
+        "Ecology": "A quarry cutter clears splinters from the edges of floating stone. It throws loose chips into bins along the work deck.",
+        "Library match": "The cape model advances through turf. The quarry machine stays put and throws gravel above the tread.",
+        "Sound identity": "A ratchet skips in reverse. A grinding kick throws a short spray of grit.",
+        "Read at 1×": "Use the stone post. Advance as the chute folds away.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Gravel Cast · draft": "The toothed wheel reverses and a chute tilts up. Take cover during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

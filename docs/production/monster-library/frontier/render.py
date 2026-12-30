@@ -41,16 +41,17 @@ def render(folder, cue, length, peak, reference, save=True):
 
 if __name__ == '__main__':
     import json
-    shore = sys.argv[1:2] == ['--shore']
-    folder = HERE.parent / 'shore' if shore else HERE
-    selection = sys.argv[2:] if shore else sys.argv[1:]
+    selection = sys.argv[1:]
+    folder = HERE
+    if selection and selection[0] in ('--shore', '--ridge'):
+        folder = HERE.parent / selection.pop(0)[2:]
     ids = json.loads((folder / 'roster.json').read_text())
     for name in (selection or ids):
         if name not in ids:
             raise ValueError(name)
         ref = MIX['read'](PRODUCTION / 'boughkeeper/weight/strike-1.wav')
         render(PRODUCTION / name, 'attack', 1200, -7, ref)
-    if shore and not selection:
+    if folder.name == 'shore' and not selection:
         render(folder, 'lapping', 200, -13, MIX['read'](PRODUCTION / 'veilwing/weight/wing-1.wav'))
         render(folder, 'splash', 800, -7, MIX['read'](PRODUCTION / 'veilwing/weight/defeat-1.wav'))
     if not sys.argv[1:]:

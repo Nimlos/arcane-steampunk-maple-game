@@ -13,8 +13,7 @@ import monsters
 from artkit.context import ArtContext
 
 
-def export(shore=False):
-    series = 'shore' if shore else 'frontier'
+def export(series='frontier'):
     ctx = ArtContext.from_env(ROOT)
     ids = json.loads((HERE.parent / series / 'roster.json').read_text())
     forms = {f['id']: f for f in monsters.package(ctx)['forms']}
@@ -34,6 +33,13 @@ def export(shore=False):
         f = forms[key]
         item = {field: f[field] for field in ('id', 'name', 'rank', 'anchor', 'lift', 'contact',
                                               'clips', 'portrait', 'habitats')}
+        if 'compare' in brief:
+            other = forms[brief['compare']]
+            if f['speciesId'] != other['speciesId']:
+                raise ValueError(f"{key} must be compared with its own family")
+            original, = other['sheets']
+            item['relative'] = dict(name=other['name'], sheet=original, anchor=other['anchor'],
+                                    attack=other['clips']['attack'])
         sheet, = f['sheets']
         scene, = scenes[key]['original']['frames']
         sounds = {name: add(path) for name, path in f['sounds'].items()}
@@ -41,18 +47,24 @@ def export(shore=False):
         batch.append(dict(**item, **brief, sheet=sheet, scene=scene, sounds=sounds,
                           ecology=f['notes']['Ecology'], tip=f['notes']['Read at 1×']))
     shared = {name: add(f'cmd/game/sounds/shell/{name}-1.wav') for name in ('contact','swing')}
-    payload = dict(shore=shore, batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
+    payload = dict(series=series, batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
                    shared=shared, player={k: v['original'] for k, v in monsters.clips_for(hero).items()})
     stage = (HERE / 'stage.js').read_text()
-    if shore:
-        stage += '\n' + (HERE.parent / series / 'shore.js').read_text()
+    if series != 'frontier':
+        stage += '\n' + (HERE.parent / series / f'{series}.js').read_text()
     page = (HERE / 'guide.html').read_text().replace('/*STAGE*/', stage)
-    if shore:
+    if series == 'ridge':
+        page = page.replace('Vol. 02', 'Vol. 04').replace('Ten on the frontier', 'Above the violet grove')
+    elif series == 'shore':
         page = page.replace('Vol. 02', 'Vol. 03').replace('Ten on the frontier', 'From reeds to ice')
     return page.replace('/*DATA*/', json.dumps(payload, ensure_ascii=False).replace('<', '\\u003c'))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--shore', action='store_true', help='build From reeds to ice')
-    print(export(parser.parse_args().shore))
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--shore', dest='series', action='store_const', const='shore',
+                       help='build From reeds to ice')
+    group.add_argument('--ridge', dest='series', action='store_const', const='ridge',
+                       help='build Above the violet grove')
+    print(export(parser.parse_args().series or 'frontier'))
