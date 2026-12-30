@@ -18,6 +18,29 @@
       "behaviours": ["Retaliatory"],
       "roles": ["Melee"],
       "movement": ["Ground"],
+      "study": {
+        "source": "docs/art/studies/leaf-tailed-dormouse/leaf-tailed-dormouse.lua",
+        "anchor": [
+          48,
+          66
+        ],
+        "concept": "docs/art/targets/bellfruit-dormouse-v3.png",
+        "sounds": {
+          "patrol": "cmd/game/sounds/grass2.wav",
+          "pursuit": "cmd/game/sounds/grass2.wav",
+          "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+          "defeat": "docs/production/monster-library/frontier/collapse-1.wav",
+          "attack": "docs/production/leaf-tailed-dormouse/attack-1.wav"
+        },
+        "notes": {
+          "Ecology": "A fork of corruption runs from the bitten bellfruit into the cheek and split leaf of this orchard forager.",
+          "Read at 1×": "Jump over the bite and land as the leaf uncurls.",
+          "Behaviour": "Roams and deals contact damage. Pursues after surviving a hit. The corruption leaves these rules intact.",
+          "Briar Bite · draft": "The leaf stands up, then folds flat as the hind legs bunch. Jump before the strike at 700 ms. The last four poses show recovery.",
+          "Audio": "A dry leaf crinkles over a low growl. A rush of air ends in a quick tooth snap. The release also plays on a miss. Movement and reactions reuse existing cues.",
+          "Production": "Draft study only. The placements, contact box and statistics refer to the current playtest. Switch to Playtest for the earlier art and approval history."
+        }
+      },
       "source": "docs/art/studies/bellfruit-dormouse/dormouse.lua",
       "anchor": [32, 56],
       "concept": "docs/art/targets/bellfruit-dormouse-v3.png",

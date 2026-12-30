@@ -1,0 +1,66 @@
+{
+  "id": "seedskiff",
+  "name": "Seedskiff",
+  "distribution": "Regional",
+  "habitats": [
+    "Suspended uplands",
+    "Sowing terraces"
+  ],
+  "notes": {
+    "Ecology": "A walking sower follows the shade of floating stone. It drills seeds into turf the wind has stripped bare.",
+    "Library match": "Tetherkite sweeps a long cable across the grass. The sower launches a single spinning seed through the gap.",
+    "Sound identity": "Three dry ratchet ticks pull against canvas before a deep spring kick and a spinning husk buzz."
+  },
+  "forms": [
+    {
+      "id": "seedskiff",
+      "name": "Seedskiff",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/seedskiff/seedskiff.lua",
+      "anchor": [
+        52,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        36,
+        30
+      ],
+      "concept": "docs/production/seedskiff/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/seedskiff/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Jump the drill seed and approach as the wheel opens.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Seed Drill · draft": "The wind wheel folds and the ratchet drops. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 145 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

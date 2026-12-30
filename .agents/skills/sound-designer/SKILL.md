@@ -13,6 +13,11 @@ Start with the [Arcane Steampunk audio guidelines](../../../docs/audio/README.md
 2. Specify duration, variation, spatial falloff, relative level and voice limits. Protect critical cues from masking.
 3. Test rapid repetition and crowded encounters. Identify essential information that needs a visual equivalent.
 
+For monsters, follow [weight, body and detail](../../../docs/audio/README.md#monster-weight).
+Give the movement audible body on small speakers and preserve the warning.
+Try licensed recorded textures with synthesis. Match the reference level
+and check timing, interruptions and repeated playback in context.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

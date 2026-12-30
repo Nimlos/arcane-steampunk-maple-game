@@ -1,0 +1,38 @@
+{
+  "dewclaw-ordinary": {
+    "site": "Reedbank Trail",
+    "stage": "pool",
+    "kind": "Animal",
+    "action": "Bubble Nip",
+    "tell": "The bead goes flat as the small claw draws back.",
+    "response": "Step back",
+    "reach": 28,
+    "travel": 8,
+    "delay": 0,
+    "approach": 28
+  },
+  "dewclaw-tough": {
+    "site": "Pumping station",
+    "stage": "causeway",
+    "kind": "Animal",
+    "action": "Anvil Drop",
+    "tell": "The great pincer lifts above the eyes and the violet curl bends back.",
+    "response": "Slip behind",
+    "reach": 51,
+    "travel": 5,
+    "delay": 0,
+    "approach": 39
+  },
+  "leaf-tailed-dormouse": {
+    "site": "Bellfruit Orchard",
+    "stage": "orchard",
+    "kind": "Animal",
+    "action": "Briar Bite",
+    "tell": "The leaf stands up, then folds flat as the hind legs bunch.",
+    "response": "Jump",
+    "reach": 43,
+    "travel": 24,
+    "delay": 0,
+    "approach": 30
+  }
+}

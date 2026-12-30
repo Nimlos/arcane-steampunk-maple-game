@@ -1,0 +1,66 @@
+{
+  "id": "kilnback",
+  "name": "Kilnback",
+  "distribution": "Regional",
+  "habitats": [
+    "Basalt shore",
+    "Steam shelves"
+  ],
+  "notes": {
+    "Ecology": "A heat-seeking lizard basks in pairs on sunlit basalt. It traps warm air beneath its plates before crossing a cold strip of foam.",
+    "Library match": "The armoured Dewclaw patrols freshwater banks. This reptile uses a rolling defence and reads clearly through steam.",
+    "Sound identity": "Dry scales grate together, followed by a rolling stone rumble and a puff of steam."
+  },
+  "forms": [
+    {
+      "id": "kilnback",
+      "name": "Kilnback",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/kilnback/kilnback.lua",
+      "anchor": [
+        52,
+        72
+      ],
+      "lift": 0,
+      "contact": [
+        40,
+        24
+      ],
+      "concept": "docs/production/kilnback/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/tough-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/tough-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/tough-hurt-3.wav",
+        "defeat": "cmd/game/sounds/shell/tough-defeat-1.wav",
+        "attack": "docs/production/kilnback/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Watch the orange seams through the spray. Jump the roll and land behind the tail.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Plate Roll · draft": "The dark plates fan apart and expose orange seams. Jump before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N14 in the Basalt shore. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
+    }
+  ]
+}

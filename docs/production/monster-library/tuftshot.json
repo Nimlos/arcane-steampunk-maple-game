@@ -1,0 +1,129 @@
+{
+  "id": "tuftshot",
+  "name": "Tuftshot",
+  "distribution": "Widespread",
+  "habitats": [
+    "Flood plains"
+  ],
+  "notes": {
+    "Ecology": "Mobile bulbs scatter burrs over bare soil. A hollow seed rattle precedes release."
+  },
+  "forms": [
+    {
+      "id": "tuftshot",
+      "name": "Tuftshot",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/tuftshot/tuftshot.lua",
+      "anchor": [
+        44,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        26
+      ],
+      "concept": "docs/production/tuftshot/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/tuftshot/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Ecology": "A reed bulb shuffles toward bare mud to sow its burrs. Its roots form little islands around the remains of an old flood gate.",
+        "Library match": "Poolcurl has a close whip. This bent seed head sends a burr across exposed stones, giving the old flood posts a use.",
+        "Sound identity": "Two wet reed knocks, a flexing stalk and a husky seed crack.",
+        "Read at 1×": "Get behind a flood post before the burr crosses the path.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Burr Spit · draft": "A seed head bends back until the red collar shows. Take cover during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Reed delta",
+        "Rush beds"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "silt-tuftshot",
+      "name": "Silt Tuftshot",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/silt-tuftshot/silt-tuftshot.lua",
+      "anchor": [
+        44,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        26
+      ],
+      "concept": "docs/production/silt-tuftshot/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/silt-tuftshot/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ochre canyons",
+        "Flood meadows"
+      ],
+      "notes": {
+        "Ecology": "Falling water leaves round burrs in the clay. The plant rolls them along dry ground to the next green ledge.",
+        "Library match": "A delta burr flies high enough to need a post. The flat case launches a seed that skims the soil.",
+        "Sound identity": "A hollow pod rattles in a descending reed flex, then a dry cork pop trails a tumbling woody buzz.",
+        "Read at 1×": "Jump the low seed and land before the stalk straightens.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Skipping Burr · draft": "A flat seed case turns edge on and drops to ankle height. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 120 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

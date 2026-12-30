@@ -1,0 +1,66 @@
+{
+  "id": "sunplate",
+  "name": "Sunplate",
+  "distribution": "Regional",
+  "habitats": [
+    "Ochre canyons",
+    "Cistern paths"
+  ],
+  "notes": {
+    "Ecology": "This land tortoise collects dew in channels on its shell. At noon it wedges under a ledge and seals the opening with its brow.",
+    "Library match": "Kilnback tucks into a rolling shell. Sunplate plants its rear feet and pushes a broad shield forward.",
+    "Sound identity": "Claws drag against dry stone and a hollow shell rocks into place with a deep wooden shield knock."
+  },
+  "forms": [
+    {
+      "id": "sunplate",
+      "name": "Sunplate",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/sunplate/sunplate.lua",
+      "anchor": [
+        54,
+        72
+      ],
+      "lift": 0,
+      "contact": [
+        43,
+        30
+      ],
+      "concept": "docs/production/sunplate/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/sunplate/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Go over the low back as the shell tips. Land behind the planted feet.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Shield Shove · draft": "The copper-coloured shell tips forward and two stout claws brace. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

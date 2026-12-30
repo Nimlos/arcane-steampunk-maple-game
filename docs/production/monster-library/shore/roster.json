@@ -1,0 +1,112 @@
+{
+  "mudspring": {
+    "site": "N02",
+    "kind": "Animal",
+    "action": "Cheek Vault",
+    "tell": "Its cheeks flatten and the sail pulls tight.",
+    "response": "Step back",
+    "reach": 53,
+    "travel": 30,
+    "delay": 0,
+    "approach": 35
+  },
+  "sluicebell": {
+    "site": "N02",
+    "kind": "Machine",
+    "action": "Undertow",
+    "tell": "The grate shuts and the bellows expand.",
+    "response": "Jump",
+    "reach": 56,
+    "travel": 0,
+    "delay": 0,
+    "approach": 49
+  },
+  "tuftshot": {
+    "site": "N02",
+    "kind": "Plant",
+    "action": "Burr Spit",
+    "tell": "A seed head bends back until the red collar shows.",
+    "response": "Take cover",
+    "reach": 60,
+    "travel": 0,
+    "delay": 130,
+    "approach": 39
+  },
+  "bank-dewclaw": {
+    "site": "N08",
+    "kind": "Animal",
+    "action": "Gravel Sweep",
+    "tell": "The pale hook drags a crescent through the gravel.",
+    "response": "Step back",
+    "reach": 45,
+    "travel": 0,
+    "delay": 0,
+    "approach": 45
+  },
+  "tidecomb": {
+    "site": "N01",
+    "kind": "Machine",
+    "action": "Comb Down",
+    "tell": "The teeth rise as a chain draws tight.",
+    "response": "Slip behind",
+    "reach": 50,
+    "travel": 0,
+    "delay": 0,
+    "approach": 63
+  },
+  "keelwing": {
+    "site": "N01",
+    "kind": "Animal",
+    "action": "Sounding Dive",
+    "tell": "Two wing beats lift the breast. The orange bill tips down.",
+    "response": "Take cover",
+    "reach": 64,
+    "travel": 26,
+    "delay": 0,
+    "approach": 58
+  },
+  "vanehoof": {
+    "site": "N13",
+    "kind": "Animal",
+    "action": "Crosswind Rush",
+    "tell": "A ribbon tail snaps sideways and the forefeet brace.",
+    "response": "Jump",
+    "reach": 58,
+    "travel": 22,
+    "delay": 0,
+    "approach": 50
+  },
+  "sodwheel": {
+    "site": "N13",
+    "kind": "Machine",
+    "action": "Furrow Break",
+    "tell": "The cutting wheel dips and a ridge of earth gathers.",
+    "response": "Climb high",
+    "reach": 69,
+    "travel": 27,
+    "delay": 0,
+    "approach": 56
+  },
+  "glintfin": {
+    "site": "N03",
+    "kind": "Animal",
+    "action": "Shoal Breach",
+    "tell": "The tail coils beneath a widening ring of bubbles.",
+    "response": "Step back",
+    "reach": 49,
+    "travel": 23,
+    "delay": 0,
+    "approach": 43
+  },
+  "frost-keelwing": {
+    "site": "N03",
+    "kind": "Animal",
+    "action": "Split Wake",
+    "tell": "The wings cup the air and two white trails open below the bill.",
+    "response": "Climb high",
+    "reach": 66,
+    "travel": 29,
+    "delay": 0,
+    "approach": 58
+  }
+}

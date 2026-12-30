@@ -1,0 +1,66 @@
+{
+  "id": "slingray",
+  "name": "Slingray",
+  "distribution": "Regional",
+  "habitats": [
+    "Suspended uplands",
+    "Freight decks"
+  ],
+  "notes": {
+    "Ecology": "A freight carrier glides between hanging shelves. It lowers cargo by chain where the rock is too narrow for a landing.",
+    "Library match": "Veilwing has a low hunting glide. A moving sling can descend directly below a hovering carrier and block the deck.",
+    "Sound identity": "A low lift motor strains against a chain. A wooden crate lands with a brass catch."
+  },
+  "forms": [
+    {
+      "id": "slingray",
+      "name": "Slingray",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/slingray/slingray.lua",
+      "anchor": [
+        56,
+        62
+      ],
+      "lift": 24,
+      "contact": [
+        44,
+        23
+      ],
+      "concept": "docs/production/slingray/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-3.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-3.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/slingray/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Follow the cargo shadow against the floating rocks. Cross behind the winch as it reels in.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Cargo Drop · draft": "The winch reels the load tight beneath the fins. Step back before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
+    }
+  ]
+}

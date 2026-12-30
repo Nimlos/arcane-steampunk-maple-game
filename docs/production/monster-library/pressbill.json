@@ -1,0 +1,66 @@
+{
+  "id": "pressbill",
+  "name": "Pressbill",
+  "distribution": "Regional",
+  "habitats": [
+    "Southern riverwoods",
+    "Juice landings"
+  ],
+  "notes": {
+    "Ecology": "A mobile cider mill tests each load of fallen fruit. The pulp left on its brass bill draws fish to the landing.",
+    "Library match": "A Tidecomb rakes sand. This press traps the front of the raft between two flat plates.",
+    "Sound identity": "Slow helical crank ticks under a sticky suction lift. A massive cushioned press closes with a wet squelch."
+  },
+  "forms": [
+    {
+      "id": "pressbill",
+      "name": "Pressbill",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/pressbill/pressbill.lua",
+      "anchor": [
+        56,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        41,
+        33
+      ],
+      "concept": "docs/production/pressbill/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/pressbill/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Vault behind the mill while the jaws are apart.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Press Down · draft": "The upper plate rises clear of the brass jaw. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

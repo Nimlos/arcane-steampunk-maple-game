@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Monster field guide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda8b;--ink:#071c22;--line:#35575a;--dim:#a4c9c4}
+body{margin:0;background:radial-gradient(ellipse at 38% -20%,#204c4d,transparent 70%),var(--ink);color:#fff3dc;font:16px/1.45 system-ui,sans-serif;min-height:100vh}
+main{width:min(94%,1310px);margin:auto;padding:3vh 0}
+h1,h2,p{margin:0}
+h1,h2,strong{font:normal clamp(2rem,4vw,3.8rem)/1.12 Georgia,serif}
+h2{font-size:clamp(1.7rem,3vw,2.4rem)}
+strong{font-size:clamp(1.2rem,2vw,1.52rem)}
+small{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;color:var(--gold)}
+header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{margin:14px 0 22px;justify-content:space-between;align-items:end}
+nav{justify-content:space-between}
+button,a,select{background:#12333c;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit;padding:.45em .82em}
+button:hover,a:hover,select:hover,:focus-visible{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.primary,[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat({{columns}},1fr);gap:clamp(9px,1.2vw,17px)}
+#grid a,#portrait{position:relative;padding:0;display:block;overflow:hidden;border-radius:12px}
+#grid a{background:#102e36;box-shadow:0 6px 20px #0002}
+img{display:block;width:100%;height:auto}
+#grid img{aspect-ratio:3/2;object-fit:cover}
+.index{position:absolute;left:8px;top:8px;color:#fff4d8;background:#061924d9;padding:3px 8px;border-radius:6px;font-size:.78rem}
+.caption{display:grid;gap:5px;padding:12px}
+p,.hint,.caption span{color:var(--dim)}
+.hint,.caption span,.row{font-size:.9rem}
+article{display:grid;grid-template-columns:minmax(0,2fr) minmax(285px,1fr);gap:24px}
+aside,section{display:flex;flex-direction:column;gap:12px;min-width:0}
+#portrait span{position:absolute;right:9px;bottom:8px;padding:4px 10px;background:#06242cd4;border-radius:6px}
+#stage{position:relative;overflow:hidden;border-radius:10px;background:#031720}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#phase{position:absolute;top:12px;left:12px;background:#071c22e8;border-radius:6px;padding:6px 12px;color:var(--gold);font-weight:bold}
+#timeline{width:100%;accent-color:var(--gold);margin:0;cursor:pointer}
+#time{margin-left:auto;font-variant-numeric:tabular-nums}
+dialog{background:transparent;padding:0;border:0;cursor:zoom-out}
+dialog::backdrop{background:#020f15ea}
+dialog img{max-height:90vh;max-width:95vw;object-fit:contain}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
+[hidden]{display:none!important}
+@media(min-width:821px) and (max-height:820px){main{padding:10px 0}#detail header{margin:5px 0 12px}#detail h1{font-size:2.55rem}section,aside{gap:8px}article{grid-template-columns:minmax(0,2fr) minmax(285px,1fr)}#detail{max-width:max(1040px,164vh);margin:auto}}
+@media(max-width:1050px){#grid{grid-template-columns:repeat(3,1fr)}article{gap:15px}}
+@media(max-width:820px){#grid{grid-template-columns:repeat(2,1fr)}article{grid-template-columns:1fr}#portrait{max-width:450px}}
+@media(max-width:520px){.caption{padding:9px}.hint,.caption span,.row,small{font-size:.8rem}button,select{padding:.52em .6em}#phase{top:5px;left:5px;font-size:.8rem}}
+</style>
+<main>
+<div id="all">
+<header><div><small>Monster field guide　 /　 {{volume}}</small><h1>{{title}}</h1></div>
+<div class="row"><div class="row" id="filters"></div><a class="primary" href="#tour">▶ Play all {{count}}</a></div></header>
+<div id="grid"></div>
+<br><p class="hint">{{hint}} Play all {{count}} runs the full set in {{seconds}} seconds with sound.</p>
+</div>
+<div id="detail" hidden>
+<nav><a href="#">‹ All {{count}}</a><div class="row"><a id="prev" aria-label="Previous study">←</a><span id="counter"></span><a id="next" aria-label="Next study">→</a></div></nav>
+<header><div><small id="region"></small><h1 id="name"></h1></div>
+<div class="row"><button id="watch">Watch fight</button><button id="trial">Try dodge</button><button id="mute">Sound on</button></div></header>
+<article>
+<section>
+<div id="stage"><canvas width="640" height="360" id="screen" aria-label="Combat study with the Traveller"></canvas><div id="phase"></div></div>
+<input id="timeline" type="range" min="0" step="1" value="0" aria-label="Elapsed milliseconds">
+<div class="row"><button id="pause">Pause</button><button id="replay">Replay</button>
+<select id="clip" aria-label="Action"><option value="watch">Full fight</option><option value="trial">Try dodge</option>
+<option value="idle">Idle</option><option value="patrol">Patrol</option><option value="turn">Turn</option><option value="pursuit">Pursuit</option><option value="attack">Attack</option><option value="compare" hidden>{{comparison}}</option><option value="hurt">Hurt</option><option value="defeat">Defeat</option></select>
+<button id="flip">Face left</button><button id="zoom">Wide</button><button id="boxes" aria-pressed="false">Contact</button>
+<span id="time" class="hint"></span></div>
+<div class="row"><button id="dodge" class="primary" hidden></button><span id="help" class="hint"></span></div>
+</section>
+<aside>
+<button id="portrait" aria-label="View full painting"><img alt="" id="painting"><span>Enlarge ↗</span></button>
+<p id="ecology"></p><hr>
+<small id="kind"></small><h2 id="action"></h2>
+<p id="tell"></p><p id="tip"></p>
+</aside>
+</article>
+</div>
+<dialog id="light"><img alt="Full concept painting" id="large"></dialog>
+</main>
+<script>
+const data=/*DATA*/;
+/*STAGE*/
+</script>
+</html>

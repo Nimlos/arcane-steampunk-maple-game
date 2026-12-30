@@ -50,7 +50,7 @@ input{accent-color:var(--gold)}
 .card{display:flex;flex-direction:column;max-width:420px;color:inherit;text-decoration:none}
 .plate{position:relative;background:radial-gradient(ellipse at 50% 64%,#f0efd1,var(--tone,#8cbeba));height:180px;display:grid;place-items:end center;overflow:hidden}
 .plate:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#193d4310 1px,transparent 1px),linear-gradient(90deg,#193d4310 1px,transparent 1px);background-size:20px 20px;background-position:50% 50%}
-.plate canvas{position:relative;max-width:100%;max-height:100%}
+.plate canvas{position:relative;max-width:100%;max-height:100%;object-fit:contain}
 .plate span{position:absolute;top:11px;left:13px;font:600 12px monospace;letter-spacing:.08em;color:#173740}
 .card .info{display:flex;flex-direction:column;gap:9px;padding:17px;flex:1}
 .card h3{margin-bottom:4px}
@@ -94,12 +94,13 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 <canvas id="party" width="216" height="72" aria-hidden="true"></canvas>
 </div>
 </header>
-<nav aria-label="Library views">
+<nav id="navigation" aria-label="Library views" hidden>
 <a href="#catalogue">Catalogue</a><a id="profileLink">Monster profile</a>
 <a id="studioLink">Animation studio</a><a href="#compare">Comparison</a>
 </nav>
 <main>
-<section id="catalogueView">
+<p role="status" id="loading">Loading the monster library…</p>
+<section id="catalogueView" hidden>
 <div class="tools">
 <input type="search" id="search" aria-label="Search library" placeholder="Search forms, habitats or grounds">
 <select id="species" aria-label="Species"></select>
@@ -114,7 +115,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 <section id="detail" hidden>
 <div class="spread head">
 <div><small id="meta"></small><h2 id="title"></h2></div>
-<div class="row"><select id="choose" aria-label="Choose form"></select><a id="permanent">Permanent link</a></div>
+<div class="row"><select id="revision" aria-label="Art version" hidden><option value="study">New study</option><option value="playtest">Playtest</option></select><select id="choose" aria-label="Choose form"></select><a id="permanent">Permanent link</a></div>
 </div>
 <div id="profile" class="split" hidden>
 <div class="stack">
@@ -156,11 +157,12 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 <script>
 'use strict';
 const data=/*DATA*/;
-const forms=data.forms;
+const forms=data.forms.map(f=>f.study||f);
 const $=id=>document.getElementById(id);
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 const cap=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ');
 const picture=base64=>'data:image/png;base64,'+base64;
+const portrait=value=>/^[a-f0-9]{64}\.png$/.test(value)?value:picture(value);
 const labels={habitats:'Habitat',distribution:'Distribution',rank:'Rank',behaviours:'Behaviour',movement:'Movement',roles:'Combat role',corruption:'Corruption',status:'Production status',appearances:'Hunting ground'};
 const level=f=>f.level===null?'Level unassigned':'Level '+f.level;
 const display=v=>Array.isArray(v)?v.join(' · ')||'Open':v??'Open';
@@ -242,7 +244,7 @@ function card(f,index){
     canvas.style.width=canvas.width*3+'px';
     f.thumbnail=canvas.getContext('2d');plate.append(canvas);
   }else if(f.portrait){
-    const image=new Image();image.src=picture(f.portrait);image.alt='Concept';image.className='portrait';plate.append(image);
+    const image=new Image();image.loading='lazy';image.src=portrait(f.portrait);image.alt='Concept';image.className='portrait';plate.append(image);
   }else plate.append(make('p','Art pending'));
   plate.append(make('span','Nº '+String(index+1).padStart(2,'0')));
   const info=make('div','');info.className='info';
@@ -265,7 +267,9 @@ function thumbnails(t){
     if(!f.thumbnail)continue;
     const ctx=f.thumbnail, c=ctx.canvas,pose=Object.values(defaultClip(f))[0];
     ctx.clearRect(0,0,c.width,c.height);
-    paint(ctx,f,pose,phase(pose,t),Math.floor(c.width/2),Math.floor(c.height/2)+f.lift+Math.floor((f.contact?.[1]||0)/2));
+    // A suspended actor can extend far above its contact area. Show its entire cell.
+    const bottom=Math.floor(c.height/2)+Math.floor((f.contact?.[1]||0)/2);
+    paint(ctx,f,pose,phase(pose,t),Math.floor(c.width/2),f.lift?f.anchor[1]+f.lift:bottom);
   }
 }
 $('motion').onclick=()=>{animate=!animate;thumbnails(0)};
@@ -277,12 +281,12 @@ function describe(f){
   $('reference').replaceChildren();
   if(f.portrait){
     const link=make('a',''),img=new Image();
-    img.src=picture(f.portrait);img.className='portrait';img.alt=f.name+' concept reference';
+    img.src=portrait(f.portrait);img.className='portrait';img.alt=f.name+' concept reference';
     link.href=img.src;link.download=f.concept.split('/').pop();link.append(img);
     $('reference').append(link,make('p','Concept reference · Select to save the original'));
   }else $('reference').append(make('p','No concept reference registered.'));
   $('related').replaceChildren();
-  for(const other of forms.filter(o=>o!==f&&o.speciesId===f.speciesId)){
+  for(const other of forms.filter(o=>o.id!==f.id&&o.speciesId===f.speciesId)){
     const a=make('a',other.name);a.href='#profile/'+other.id;
     $('related').append(make('span','Related form'),a);
   }
@@ -488,7 +492,12 @@ function render(){
   if((view==='profile'||view==='studio')&&!form){
     $('error').textContent='That form is unavailable in this revision.';view='catalogue';
   }
-  if(form)current=form;
+  const original=data.forms.find(o=>o.id===id);
+  $('revision').hidden=!original?.study;
+  if(form){
+    if(form.id!==current.id)$('revision').value='study';
+    current=$('revision').value==='playtest'?original:form;
+  }
   if(view==='studio'&&!current.sheets.length)view='profile';
   const f=current,details=view==='profile'||view==='studio';
   $('profileLink').href='#profile/'+f.id;
@@ -516,12 +525,12 @@ function render(){
   document.title=(details?f.name+' · ':'')+'Monster Library';
   window.scrollTo(0,0);
 }
-function report(error){$('error').textContent='Preview unavailable. '+error.message}
+function report(error){$('loading').hidden=true;$('error').textContent='Preview unavailable. '+error.message}
 async function start(){
   document.querySelector('.scenery').style.backgroundImage='url('+picture(data.banks)+'),url('+picture(data.sky)+')';
   traveller=new Image();traveller.src=picture(data.traveller);
   const pending=[traveller.decode()];
-  for(const f of forms){
+  for(const f of data.forms.flatMap(o=>o.study?[o,o.study]:[o])){
     for(const sheet of f.sheets){
       sheet.img=new Image();sheet.img.src=picture(sheet.image);pending.push(sheet.img.decode());
     }
@@ -535,6 +544,16 @@ async function start(){
   options($('choose'),forms.map(f=>[f.id,f.name]));
   $('choose').onchange=()=>location.hash=view+'/'+$('choose').value;
   prepareFilters();
+  $('loading').hidden=true;
+  $('navigation').hidden=false;
+  $('revision').onchange=()=>{
+    const cue=$('clip').value;
+    render();
+    if(view==='studio'&&current.clips[cue]){
+      $('clip').value=cue;
+      selectClip();
+    }
+  };
   window.onhashchange=render;
   render();
   let last=0;

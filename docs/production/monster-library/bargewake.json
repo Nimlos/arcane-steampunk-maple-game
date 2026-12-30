@@ -1,0 +1,66 @@
+{
+  "id": "bargewake",
+  "name": "Bargewake",
+  "distribution": "Regional",
+  "habitats": [
+    "Southern riverwoods",
+    "River bends"
+  ],
+  "notes": {
+    "Ecology": "A massive river fish shovels whole fallen fruit from the surface. Its crown cuts a path upstream through the floating orchard.",
+    "Library match": "Glintfin breaks the surface close to the shelf. This broad back carries a crest of water past the low bank.",
+    "Sound identity": "A rolling underwater growl shakes floating fruit before a huge bow wave, bubbling body and wet tail slap."
+  },
+  "forms": [
+    {
+      "id": "bargewake",
+      "name": "Bargewake",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Swimming"
+      ],
+      "source": "docs/art/studies/bargewake/bargewake.lua",
+      "anchor": [
+        62,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        48,
+        32
+      ],
+      "concept": "docs/production/bargewake/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-2.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-2.wav",
+        "attack": "docs/production/bargewake/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Take the upper root while the crown fin crosses below.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Orchard Break · draft": "The crown fin rises and floating fruit parts against the current. Climb high during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

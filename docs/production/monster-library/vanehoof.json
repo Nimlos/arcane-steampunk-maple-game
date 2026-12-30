@@ -1,0 +1,187 @@
+{
+  "id": "vanehoof",
+  "name": "Vanehoof",
+  "distribution": "Widespread",
+  "habitats": [
+    "Open grass"
+  ],
+  "notes": {
+    "Ecology": "A ribbon tail follows the wind as the herd grazes. Listen for hoof beats beneath the rustle of silk."
+  },
+  "forms": [
+    {
+      "id": "vanehoof",
+      "name": "Vanehoof",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/vanehoof/vanehoof.lua",
+      "anchor": [
+        52,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        37,
+        29
+      ],
+      "concept": "docs/production/vanehoof/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/vanehoof/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Ecology": "Vanehoofs crop the grassy ridge in single file. Their long tails point downwind even when the herd turns uphill.",
+        "Library match": "Pennantback drops its fan before a brow charge. The cape grazer reads the wind through a streaming tail and drives forward shoulder first.",
+        "Sound identity": "A hoof scuffs turf. Wind snaps the tail taut over a low paired footfall.",
+        "Read at 1×": "Track the tail above silver grass and jump the shoulder as the herd turns.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Crosswind Rush · draft": "A ribbon tail snaps sideways and the forefeet brace. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N13 in the Windward cape. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Windward cape",
+        "Silver saddles"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "silk-vanehoof",
+      "name": "Silk Vanehoof",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/silk-vanehoof/silk-vanehoof.lua",
+      "anchor": [
+        52,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        36,
+        29
+      ],
+      "concept": "docs/production/silk-vanehoof/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/silk-vanehoof/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Windward cape",
+        "Sailcloth folds"
+      ],
+      "notes": {
+        "Ecology": "In the lee of the sailcloth, a long silk tail can reach seed heads beyond the grazed turf. A gust can knot it around a fence.",
+        "Library match": "Recognise the streaming tail of the cape herd. This one coils it up to whip the space in front while its hooves stay planted.",
+        "Sound identity": "A soft hoof shuffle and a winding swish end with a cloth snap over a low stamp.",
+        "Read at 1×": "Keep clear of the loop until the tassel touches grass.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Ribbon Lash · draft": "The pale tail winds into a loop over its back. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N13 in the Windward cape. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "scarp-vanehoof",
+      "name": "Scarp Vanehoof",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/scarp-vanehoof/scarp-vanehoof.lua",
+      "anchor": [
+        52,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        37,
+        29
+      ],
+      "concept": "docs/production/scarp-vanehoof/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/scarp-vanehoof/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ochre canyons",
+        "Green flood line"
+      ],
+      "notes": {
+        "Ecology": "A herd grazes on the last green strip above the dry channel. The strongest hooves crack out roots buried under baked clay.",
+        "Library match": "Cape Vanehoofs rush along the grass. An upright tail and wide feet mark a stationary stamp that shakes a longer stretch of ground.",
+        "Sound identity": "A deep hoof test, tail swish and glottal snort end with one huge stomp rippling through baked clay.",
+        "Read at 1×": "Reach the ledge before the seam of loose rock passes.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Scarp Stamp · draft": "The dark tail points straight up and a broad hoof tests the ledge. Climb high during the warning. Release at 700 ms, then four recovery poses. Allow 110 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

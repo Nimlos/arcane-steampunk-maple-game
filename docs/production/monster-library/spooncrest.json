@@ -1,0 +1,66 @@
+{
+  "id": "spooncrest",
+  "name": "Spooncrest",
+  "distribution": "Regional",
+  "habitats": [
+    "Inland sea",
+    "Shallow pools"
+  ],
+  "notes": {
+    "Ecology": "A wading bird sifts the little pools left high in the shell meadow. Each dip leaves a neat circle free of silt.",
+    "Library match": "Siltstilt drags a mechanical rake. The broad bill sweeps down from head height and leaves the rear open.",
+    "Sound identity": "A breathy throat trill ends in a descending wing rustle and a deep bill slap with a little hollow water scoop."
+  },
+  "forms": [
+    {
+      "id": "spooncrest",
+      "name": "Spooncrest",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/spooncrest/spooncrest.lua",
+      "anchor": [
+        54,
+        84
+      ],
+      "lift": 0,
+      "contact": [
+        28,
+        40
+      ],
+      "concept": "docs/production/spooncrest/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/spooncrest/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Cross over the folded neck. Strike behind the bird while its bill drains.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Spoon Dip · draft": "A spoon-shaped bill turns flat and the curved neck draws back. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
+        "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

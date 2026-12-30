@@ -1,0 +1,129 @@
+{
+  "id": "glintfin",
+  "name": "Glintfin",
+  "distribution": "Widespread",
+  "habitats": [
+    "Shallows"
+  ],
+  "notes": {
+    "Ecology": "Schools of fish follow food along the shallows. A bright fin flashes over a low bubbling surge."
+  },
+  "forms": [
+    {
+      "id": "glintfin",
+      "name": "Glintfin",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Swimming"
+      ],
+      "source": "docs/art/studies/glintfin/glintfin.lua",
+      "anchor": [
+        44,
+        60
+      ],
+      "lift": 0,
+      "contact": [
+        27,
+        17
+      ],
+      "concept": "docs/production/glintfin/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-2.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-2.wav",
+        "attack": "docs/production/glintfin/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Ecology": "A flash from the foremost fish turns a shoal toward the light. The shoal follows the warm side of the shipyard shelves.",
+        "Library match": "Mudspring crosses dry footprints. Glintfin stays in the inlet and breaches close to a stone shelf where a grounded hunter can reach it.",
+        "Sound identity": "A bubbling swell opens into a slap of scales and a short wash.",
+        "Read at 1×": "Watch for the expanding ring, then sweep as the fish breaks the surface.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Shoal Breach · draft": "The tail coils beneath a widening ring of bubbles. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N03 in the Glacial inlets. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Glacial inlets",
+        "Shipyard shelves"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "pome-glintfin",
+      "name": "Pome Glintfin",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Swimming"
+      ],
+      "source": "docs/art/studies/pome-glintfin/pome-glintfin.lua",
+      "anchor": [
+        44,
+        60
+      ],
+      "lift": 0,
+      "contact": [
+        28,
+        18
+      ],
+      "concept": "docs/production/pome-glintfin/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-2.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-2.wav",
+        "attack": "docs/production/pome-glintfin/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Southern riverwoods",
+        "Floating orchards"
+      ],
+      "notes": {
+        "Ecology": "Fruit draws these round fish out of the tangled roots. They swallow the pulp and spit the seeds onto higher ground.",
+        "Library match": "The cold shoal breaches above stone. The red belly and lure mark a seed shot from the surface.",
+        "Sound identity": "Wet lower jaw gulp and two lip bubbles end in a dense woody pip pop through water.",
+        "Read at 1×": "Use the orchard post before the seed crosses the raft.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Pip Spit · draft": "The pear lure dips over a widening lower jaw. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 145 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

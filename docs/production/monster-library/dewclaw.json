@@ -18,6 +18,29 @@
       "behaviours": ["Retaliatory"],
       "roles": ["Melee"],
       "movement": ["Ground"],
+      "study": {
+        "source": "docs/art/studies/dewclaw-ordinary/dewclaw-ordinary.lua",
+        "anchor": [
+          48,
+          66
+        ],
+        "concept": "docs/production/dewclaw-ordinary/portrait-v2.png",
+        "sounds": {
+          "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+          "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+          "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+          "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+          "attack": "docs/production/dewclaw-ordinary/attack-1.wav"
+        },
+        "notes": {
+          "Ecology": "It picks droplets from the reed tips. The little bead on its back wobbles with every step.",
+          "Read at 1×": "Wait for the claw to shut before moving in.",
+          "Behaviour": "Roams until a hit lands. A survivor pursues its attacker. Brushing past costs health without provoking pursuit.",
+          "Bubble Nip · draft": "The bead goes flat as the small claw draws back. Step back before the strike at 700 ms. The last four poses show recovery.",
+          "Audio": "A wet intake pulls the bead tight. A hollow pop and a short shell click mark the nip. The release also plays on a miss. Movement and reactions reuse existing cues.",
+          "Production": "Draft study only. The placements, contact box and statistics refer to the current playtest. Switch to Playtest for the earlier art and approval history."
+        }
+      },
       "source": "docs/art/studies/glasswater-ordinary-Dewclaw/dewclaw.lua",
       "anchor": [32, 56],
       "concept": "docs/art/targets/dewclaw-ordinary-v1.png",
@@ -48,6 +71,29 @@
       "behaviours": ["Retaliatory"],
       "roles": ["Melee"],
       "movement": ["Ground"],
+      "study": {
+        "source": "docs/art/studies/dewclaw-tough/dewclaw-tough.lua",
+        "anchor": [
+          56,
+          74
+        ],
+        "concept": "docs/production/dewclaw-tough/portrait-v2.png",
+        "sounds": {
+          "patrol": "cmd/game/sounds/shell/tough-scuttle-1.wav",
+          "hurt": "cmd/game/sounds/shell/tough-hurt-1.wav",
+          "defeat": "cmd/game/sounds/shell/tough-defeat-1.wav",
+          "pursuit": "cmd/game/sounds/shell/tough-scuttle-1.wav",
+          "attack": "docs/production/dewclaw-tough/attack-1.wav"
+        },
+        "notes": {
+          "Ecology": "Broad feet grip the pipe while a massive claw cracks open the shells that cling to its seams.",
+          "Read at 1×": "Get behind the raised claw. The heavy jaw sticks for a moment after it lands.",
+          "Behaviour": "Roams until a hit lands. A survivor pursues its attacker. Brushing past costs health without provoking pursuit.",
+          "Anvil Drop · draft": "The great pincer lifts above the eyes and the violet curl bends back. Slip behind before the strike at 700 ms. The last four poses show recovery.",
+          "Audio": "The joint creaks under load. A deep shell knock sets the pipe ringing. The release also plays on a miss. Movement and reactions reuse existing cues.",
+          "Production": "Draft study only. The placements, contact box and statistics refer to the current playtest. Switch to Playtest for the earlier art and approval history."
+        }
+      },
       "source": "docs/art/studies/glasswater-tough-Dewclaw/dewclaw.lua",
       "anchor": [32, 56],
       "concept": "docs/art/targets/dewclaw-tough-v1.png",
@@ -64,6 +110,64 @@
         "Read at 1×": "A large pincer and a hooked curl distinguish the crossing guard. Check the gap between the jaws and the clearance above the curl.",
         "Audio": "Heavier shell reactions distinguish this form. Preview uses the first take of each effect.",
         "Production": "Visual target approved 16 December 2026. Motion set approved 20 December. Used in the crossing playtest. Stage is provisional. Final level, defence and drops remain open."
+      }
+    },
+    {
+      "id": "bank-dewclaw",
+      "name": "Bank Dewclaw",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/bank-dewclaw/bank-dewclaw.lua",
+      "anchor": [
+        48,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        30,
+        22
+      ],
+      "concept": "docs/production/bank-dewclaw/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+        "attack": "docs/production/bank-dewclaw/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Waterfall forest",
+        "Gravel bars"
+      ],
+      "notes": {
+        "Ecology": "A chalk crust protects the long claw as it scrapes food out of gravel. Deep water wears the crust away.",
+        "Library match": "Test the ordinary crab on both banks first. Keep this relative only if the long low sweep or a different fixed level matters. The pale hook distinguishes it from the dark heavy pincer.",
+        "Sound identity": "Stone grinds beneath the hook, followed by a shell knock and falling grit.",
+        "Read at 1×": "Hold outside the chalk arc and close when the claw folds.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Gravel Sweep · draft": "The pale hook drags a crescent through the gravel. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N08 in the Waterfall forest. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
       }
     }
   ]

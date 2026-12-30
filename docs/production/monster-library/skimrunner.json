@@ -1,0 +1,66 @@
+{
+  "id": "skimrunner",
+  "name": "Skimrunner",
+  "distribution": "Regional",
+  "habitats": [
+    "Ice basins",
+    "Blue ice lanes"
+  ],
+  "notes": {
+    "Ecology": "A survey sled measures the blue channels exposed during the thaw. It races to the next marker when the surface cracks.",
+    "Library match": "Sodwheel cuts below ground. The twin skate tracks signal a straight run along the surface.",
+    "Sound identity": "Two sliding steel runners chatter into a winding flywheel, then a short motor shove and low ice skid."
+  },
+  "forms": [
+    {
+      "id": "skimrunner",
+      "name": "Skimrunner",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/skimrunner/skimrunner.lua",
+      "anchor": [
+        54,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        38,
+        27
+      ],
+      "concept": "docs/production/skimrunner/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-3.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-3.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-3.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/skimrunner/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Jump the twin skates and land after the tail passes.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Runner Dash · draft": "The skates pinch inward and a flywheel spins under the hood. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

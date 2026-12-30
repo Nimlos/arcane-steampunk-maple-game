@@ -1,0 +1,66 @@
+{
+  "id": "thawbud",
+  "name": "Thawbud",
+  "distribution": "Regional",
+  "habitats": [
+    "Ice basins",
+    "Cushion flowers"
+  ],
+  "notes": {
+    "Ecology": "A walking cushion plant warms the last thawed ground under its thick petals. Its seeds skitter over ice.",
+    "Library match": "Puffmantle releases spores at ankle height. This winter bloom snaps open in a taller halo of ice.",
+    "Sound identity": "Small ice ticks moving down a flexible stalk end with a warm low bloom and a spray of brittle petals."
+  },
+  "forms": [
+    {
+      "id": "thawbud",
+      "name": "Thawbud",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/thawbud/thawbud.lua",
+      "anchor": [
+        42,
+        66
+      ],
+      "lift": 0,
+      "contact": [
+        26,
+        21
+      ],
+      "concept": "docs/production/thawbud/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/thawbud/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Leave the halo clear until the petals settle.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Thaw Bloom · draft": "A bead of ice slides down as the flower closes. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N04 in the Ice basins. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

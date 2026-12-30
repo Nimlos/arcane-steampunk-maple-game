@@ -28,6 +28,64 @@
         "Audio": "No creature effects assigned.",
         "Production": "First Crossing contact animation approved for the visual study. Concept is a provisional library stage. No combat statistics or placements assigned."
       }
+    },
+    {
+      "id": "sunspot",
+      "name": "Sunspot Lantern Moth",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/sunspot/sunspot.lua",
+      "anchor": [
+        48,
+        55
+      ],
+      "lift": 29,
+      "contact": [
+        26,
+        18
+      ],
+      "concept": "docs/production/sunspot/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-2.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-2.wav",
+        "hurt": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/sunspot/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Localised",
+      "habitats": [
+        "Violet foothills",
+        "Pollen hollows"
+      ],
+      "notes": {
+        "Ecology": "A broad-winged Lantern Moth catches pollen above rising beads of healthy liquid mana. Its low flight keeps it in reach from the bank.",
+        "Library match": "The Lantern Moth study established the eyespot and forked tail. This new form opens wider wings to scatter pollen and throws a larger shadow.",
+        "Sound identity": "A soft wing tremor gathers into a rounded puff of pollen. The bright edge ends quickly so the beads remain audible.",
+        "Read at 1×": "Follow the gold eyespot through the low glide. Wait outside the pollen cloud until the wings fold.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Lantern Flash · draft": "Gold eyespots open across both wings. Step back before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N09 in the Violet foothills. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      }
     }
   ]
 }

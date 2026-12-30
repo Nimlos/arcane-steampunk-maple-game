@@ -1,0 +1,66 @@
+{
+  "id": "tetherkite",
+  "name": "Tetherkite",
+  "distribution": "Regional",
+  "habitats": [
+    "Suspended uplands",
+    "Mooring lawns"
+  ],
+  "notes": {
+    "Ecology": "This small rig carries a pilot line across narrow gaps. It skims the grass to catch a bollard on the far shelf.",
+    "Library match": "Slingray drops a freight load directly below. This lighter kite trails a sweeping line across the next landing.",
+    "Sound identity": "Reel clicks accelerate into a taut cable hum and the low clunk of a brake."
+  },
+  "forms": [
+    {
+      "id": "tetherkite",
+      "name": "Tetherkite",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/tetherkite/tetherkite.lua",
+      "anchor": [
+        56,
+        68
+      ],
+      "lift": 25,
+      "contact": [
+        37,
+        22
+      ],
+      "concept": "docs/production/tetherkite/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/tetherkite/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Reach the upper step before the cable skims the grass.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Line Sweep · draft": "The spool spins down and a brass weight drops below the fins. Climb high during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N07 in the Suspended uplands. No live placement.",
+        "Production": "Ridge study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

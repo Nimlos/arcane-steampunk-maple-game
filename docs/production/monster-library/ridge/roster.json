@@ -1,0 +1,117 @@
+{
+  "beadjack": {
+    "site": "N09",
+    "kind": "Machine",
+    "action": "Bead Jet",
+    "tell": "The tube slides back as the flask fills with violet mana.",
+    "response": "Jump",
+    "reach": 70,
+    "travel": 0,
+    "delay": 145,
+    "approach": 45
+  },
+  "puffmantle": {
+    "site": "N09",
+    "kind": "Plant",
+    "action": "Spore Skirt",
+    "tell": "The cap lifts to expose a band of pink gills.",
+    "response": "Step back",
+    "reach": 42,
+    "travel": 0,
+    "delay": 0,
+    "approach": 41
+  },
+  "duskfan": {
+    "site": "N09",
+    "kind": "Animal",
+    "action": "Canopy Eclipse",
+    "tell": "The wings blot out the rising beads and the ears angle forward.",
+    "response": "Take cover",
+    "reach": 68,
+    "travel": 34,
+    "delay": 0,
+    "approach": 49
+  },
+  "silk-vanehoof": {
+    "site": "N13",
+    "kind": "Animal",
+    "action": "Ribbon Lash",
+    "tell": "The pale tail winds into a loop over its back.",
+    "response": "Step back",
+    "reach": 48,
+    "travel": 0,
+    "delay": 0,
+    "approach": 49,
+    "compare": "vanehoof"
+  },
+  "rime-mudspring": {
+    "site": "N03",
+    "kind": "Animal",
+    "action": "Sleet Spit",
+    "tell": "Frost swells each cheek and the sail stands straight.",
+    "response": "Take cover",
+    "reach": 64,
+    "travel": 0,
+    "delay": 150,
+    "approach": 35,
+    "compare": "mudspring"
+  },
+  "terrace-pennantback": {
+    "site": "N07",
+    "kind": "Animal",
+    "action": "Double Stamp",
+    "tell": "The split fan rises and the forefeet leave the turf together.",
+    "response": "Jump",
+    "reach": 54,
+    "travel": 0,
+    "delay": 80,
+    "approach": 46,
+    "compare": "pennantback"
+  },
+  "crag-podskip": {
+    "site": "N07",
+    "kind": "Animal",
+    "action": "Spring Heel",
+    "tell": "The tail pad braces against stone and both ears fold.",
+    "response": "Step back",
+    "reach": 50,
+    "travel": 30,
+    "delay": 0,
+    "approach": 34,
+    "compare": "podskip"
+  },
+  "scree-sodwheel": {
+    "site": "N07",
+    "kind": "Machine",
+    "action": "Gravel Cast",
+    "tell": "The toothed wheel reverses and a chute tilts up.",
+    "response": "Take cover",
+    "reach": 70,
+    "travel": 0,
+    "delay": 120,
+    "approach": 55,
+    "compare": "sodwheel"
+  },
+  "belltusk": {
+    "site": "N07",
+    "kind": "Animal",
+    "action": "Tusk Scoop",
+    "tell": "The heavy fringe parts as the tusks scrape the turf.",
+    "response": "Slip behind",
+    "reach": 51,
+    "travel": 0,
+    "delay": 0,
+    "approach": 55
+  },
+  "tetherkite": {
+    "site": "N07",
+    "kind": "Machine",
+    "action": "Line Sweep",
+    "tell": "The spool spins down and a brass weight drops below the fins.",
+    "response": "Climb high",
+    "reach": 65,
+    "travel": 0,
+    "delay": 115,
+    "approach": 33
+  }
+}

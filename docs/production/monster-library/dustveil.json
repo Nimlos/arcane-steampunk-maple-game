@@ -1,0 +1,66 @@
+{
+  "id": "dustveil",
+  "name": "Dustveil",
+  "distribution": "Regional",
+  "habitats": [
+    "Ochre canyons",
+    "Succulent steps"
+  ],
+  "notes": {
+    "Ecology": "A long-legged ground bird steps between thorn clusters to pry insects out of the stems with a hooked spur.",
+    "Library match": "The machine rake travels along the floor. A lifted knee warns of a single high kick that can catch a jump.",
+    "Sound identity": "A raspy two-part croak and foot scrape spring into a weighty hollow leg flick with a short feather rush."
+  },
+  "forms": [
+    {
+      "id": "dustveil",
+      "name": "Dustveil",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/dustveil/dustveil.lua",
+      "anchor": [
+        54,
+        82
+      ],
+      "lift": 0,
+      "contact": [
+        31,
+        39
+      ],
+      "concept": "docs/production/dustveil/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/run1.wav",
+        "pursuit": "cmd/game/sounds/run1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-2.wav",
+        "defeat": "docs/production/monster-library/frontier/collapse-2.wav",
+        "attack": "docs/production/dustveil/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Keep a step beyond the raised spur and move in as the crest relaxes.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Spur Flick · draft": "One saffron leg folds into the feathers and the crest points forward. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

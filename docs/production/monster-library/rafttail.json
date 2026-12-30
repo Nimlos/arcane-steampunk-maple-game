@@ -1,0 +1,66 @@
+{
+  "id": "rafttail",
+  "name": "Rafttail",
+  "distribution": "Regional",
+  "habitats": [
+    "Southern riverwoods",
+    "Orchard rafts"
+  ],
+  "notes": {
+    "Ecology": "A family builds floating nests from fruit stems. Each adult carries a fresh lily pad above its tail to shade the pups.",
+    "Library match": "Wrackpaw lashes at close range. The paddle sends a shallow wave well past the end of the tail.",
+    "Sound identity": "Leafy rubber flex over a wooden creak and then a broad water slap that pushes a low surge ahead."
+  },
+  "forms": [
+    {
+      "id": "rafttail",
+      "name": "Rafttail",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/rafttail/rafttail.lua",
+      "anchor": [
+        54,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        37,
+        26
+      ],
+      "concept": "docs/production/rafttail/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-1.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-1.wav",
+        "attack": "docs/production/rafttail/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Jump the first ridge of water and land near the folded leaf.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Raft Slap · draft": "A green paddle rises like a parasol behind the ears. Jump during the warning. Release at 700 ms, then four recovery poses. Allow 105 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

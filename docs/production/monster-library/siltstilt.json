@@ -1,0 +1,129 @@
+{
+  "id": "siltstilt",
+  "name": "Siltstilt",
+  "distribution": "Widespread",
+  "habitats": [
+    "Waterworks"
+  ],
+  "notes": {
+    "Ecology": "Long-legged service machines tend waterworks. The folding neck clicks into place before each tool stroke."
+  },
+  "forms": [
+    {
+      "id": "siltstilt",
+      "name": "Siltstilt",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/siltstilt/siltstilt.lua",
+      "anchor": [
+        56,
+        86
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        50
+      ],
+      "concept": "docs/production/siltstilt/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/siltstilt/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Localised",
+      "notes": {
+        "Ecology": "A channel cleaner steps over the reeds to pull silt away from floodgates. It leaves the deep ferry lanes to larger dredgers.",
+        "Library match": "The Boughkeeper needs a branch. This machine straddles the channel and plants each foot in the bed.",
+        "Sound identity": "An oil piston draws in air. The tines chatter, then scrape through wet gravel.",
+        "Read at 1×": "Watch the space beneath the bill. Cross when the rake lifts free of the mud.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Ditch Rake · draft": "Three teeth spread as the neck folds back. Jump before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Reed delta",
+        "Reed channels"
+      ]
+    },
+    {
+      "id": "well-siltstilt",
+      "name": "Well Siltstilt",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/well-siltstilt/well-siltstilt.lua",
+      "anchor": [
+        56,
+        86
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        50
+      ],
+      "concept": "docs/production/well-siltstilt/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/well-siltstilt/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Ochre canyons",
+        "Water lifts"
+      ],
+      "notes": {
+        "Ecology": "A well tender tests pressure in the pipes along the aqueduct. Its tall legs keep the pump above sudden floodwater.",
+        "Library match": "A delta rake works low. The capped bill on a well tender shoots a stream across the walkway at chest height.",
+        "Sound identity": "A brass valve squeaks shut over a deep priming knock before a piston cough releases a sustained stream.",
+        "Read at 1×": "Use the nearest stone pier until the valve closes.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Spout Test · draft": "The long bill telescopes shut and a red valve stands upright. Take cover during the warning. Release at 700 ms, then four recovery poses. Allow 100 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N06 in the Ochre canyons. No live placement.",
+        "Production": "From ice to ochre study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

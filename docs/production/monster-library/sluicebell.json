@@ -1,0 +1,129 @@
+{
+  "id": "sluicebell",
+  "name": "Sluicebell",
+  "distribution": "Widespread",
+  "habitats": [
+    "Water channels"
+  ],
+  "notes": {
+    "Ecology": "Walking pumps keep shallow channels clear. The bellows compress before the flow changes."
+  },
+  "forms": [
+    {
+      "id": "sluicebell",
+      "name": "Sluicebell",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/sluicebell/sluicebell.lua",
+      "anchor": [
+        52,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        38,
+        34
+      ],
+      "concept": "docs/production/sluicebell/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/sluicebell/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Ecology": "A walking sieve recovers lost fittings from shallow canals. Water streams toward its feet before a larger object slips through the grate.",
+        "Library match": "Siltstilt rakes the mud with a long bill. The sieve pulls a low stream toward itself across a narrower canal walk.",
+        "Sound identity": "Air compresses in a brass chamber. A hollow pump gulp pulls loose grit through the intake.",
+        "Read at 1×": "Jump the line of foam. Move in as the chamber vents.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Undertow · draft": "The grate shuts and the bellows expand. Jump during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      },
+      "habitats": [
+        "Reed delta",
+        "Canal grates"
+      ],
+      "distribution": "Regional"
+    },
+    {
+      "id": "root-sluicebell",
+      "name": "Root Sluicebell",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/root-sluicebell/root-sluicebell.lua",
+      "anchor": [
+        52,
+        74
+      ],
+      "lift": 0,
+      "contact": [
+        38,
+        34
+      ],
+      "concept": "docs/production/root-sluicebell/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/root-sluicebell/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Southern riverwoods",
+        "Flooded channels"
+      ],
+      "notes": {
+        "Ecology": "A root cleaner pumps a layer of silt out of the flooded channels. Blue stripes help workers find it in shade.",
+        "Library match": "The canal model draws foam inward. A pair of nozzles sends a sustained outward flush across the lower bank.",
+        "Sound identity": "A leaky twin valve seals twice before a deep pump kick discharges two sustained water jets.",
+        "Read at 1×": "Reach the dry step and wait for both streams to fade.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Flush Gate · draft": "Side vents seal and twin pipes dip to the roots. Climb high during the warning. Release at 700 ms, then four recovery poses. Allow 90 ms for travel after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

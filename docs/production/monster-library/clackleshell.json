@@ -1,0 +1,66 @@
+{
+  "id": "clackleshell",
+  "name": "Clackleshell",
+  "distribution": "Regional",
+  "habitats": [
+    "Inland sea",
+    "Empty shell meadows"
+  ],
+  "notes": {
+    "Ecology": "A freshwater clam walks on a single muscular foot to follow the shallows. Its pale rings mark each high-water season.",
+    "Library match": "Dewclaw reaches with a hook. The two valves clap together and push water out around the foot.",
+    "Sound identity": "Two ceramic taps part over a watery suction sound. A hollow heavy shell clap displaces a short ring of water."
+  },
+  "forms": [
+    {
+      "id": "clackleshell",
+      "name": "Clackleshell",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/clackleshell/clackleshell.lua",
+      "anchor": [
+        46,
+        68
+      ],
+      "lift": 0,
+      "contact": [
+        32,
+        23
+      ],
+      "concept": "docs/production/clackleshell/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "pursuit": "cmd/game/sounds/shell/ordinary-scuttle-1.wav",
+        "hurt": "cmd/game/sounds/shell/ordinary-hurt-1.wav",
+        "defeat": "cmd/game/sounds/shell/ordinary-defeat-1.wav",
+        "attack": "docs/production/clackleshell/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Leave room on both sides for the ring. Close on the sealed shell.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Pearl Snap · draft": "Two fluted valves part and a striped siphon contracts. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N10 in the Inland sea. No live placement.",
+        "Production": "The old waterline study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

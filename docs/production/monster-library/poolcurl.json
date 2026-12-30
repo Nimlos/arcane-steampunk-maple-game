@@ -1,0 +1,129 @@
+{
+  "id": "poolcurl",
+  "name": "Poolcurl",
+  "distribution": "Widespread",
+  "habitats": [
+    "Wet roots"
+  ],
+  "notes": {
+    "Ecology": "Paired coils store water around the fern crown. Listen for tension building inside the stems."
+  },
+  "forms": [
+    {
+      "id": "poolcurl",
+      "name": "Poolcurl",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/poolcurl/poolcurl.lua",
+      "anchor": [
+        44,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        24
+      ],
+      "concept": "docs/production/poolcurl/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass5.wav",
+        "pursuit": "cmd/game/sounds/grass5.wav",
+        "hurt": "cmd/game/sounds/grass1.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-1.wav",
+        "attack": "docs/production/poolcurl/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Localised",
+      "notes": {
+        "Ecology": "This walking fern stores rain in a bulb. It hops to the next pool when the moss underneath dries out.",
+        "Library match": "The Dewclaw runs on open ground. A hopping root ball gives the hunter a chance to catch two plants together as they land.",
+        "Sound identity": "A wet fibre twists under strain and uncoils with a damp slap.",
+        "Read at 1×": "Look for two curled fronds above the bank. Close in as the roots sink into wet moss.",
+        "Behaviour": "Contact hurts and the patrol continues. A missed swing leaves it alone. A surviving hit starts pursuit.",
+        "Frond Whip · draft": "The tallest fiddlehead winds into a tight spiral. Step back before the strike at 700 ms. The last four poses leave an opening.",
+        "Motion": "The anchor sits at the bottom of the contact box. Turn starts facing the named direction and finishes reversed. Inspect both sides with the Traveller.",
+        "Audio": "Play the warning from the first attack pose. A miss still plays the release. Cancel the sound on interruption. Only confirmed player damage adds the jacket sound. The studio uses shared movement and reaction effects.",
+        "Appearances": "Proposed for N08 · H3 in the Waterfall forest. No live placement.",
+        "Production": "Batch study. Rank, distribution, attacks and contact are proposals. Fixed level, HP, damage, defence, XP and drops are open."
+      },
+      "habitats": [
+        "Waterfall forest",
+        "Fern pools"
+      ]
+    },
+    {
+      "id": "pip-poolcurl",
+      "name": "Pip Poolcurl",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/pip-poolcurl/pip-poolcurl.lua",
+      "anchor": [
+        44,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        24
+      ],
+      "concept": "docs/production/pip-poolcurl/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/pip-poolcurl/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Southern riverwoods",
+        "Root pools"
+      ],
+      "notes": {
+        "Ecology": "A ring of green kernels takes root in wet bark around the parent plant. A dry season leaves the coils empty.",
+        "Library match": "The forest fern reaches forward. These twin pods throw a close circle on both sides.",
+        "Sound identity": "Dry kernels knock inside two tightening stalks. A hollow double pop scatters crisp seeds.",
+        "Read at 1×": "Back out of the ring and return after the kernels fall.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Seed Ring · draft": "Two fruit coils draw in tight against the stem. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N12 in the Southern riverwoods. No live placement.",
+        "Production": "Fruit on the current study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}
