@@ -56,6 +56,10 @@ func (s study) descent(x int, jump bool) {
 	// 204 px each way at 0.5 px/tick, with two 30-tick pauses.
 	const phases = 876
 	hits := 0
+	// Keep moving past touchdown, then release and wait one more patrol
+	// cycle. Include the first extra tick that loses the safe pause.
+	held := []int{0, 3, 4, 18, 19}
+	unsafe := make([]int, len(held))
 	for wait := range phases {
 		w := s.start(x, 224)
 		advance(w, 0, wait, false)
@@ -68,6 +72,15 @@ func (s study) descent(x int, jump bool) {
 				if w.Hits > 0 {
 					hits++
 				}
+				for i, extra := range held {
+					after := *w
+					after.Monsters = slices.Clone(w.Monsters)
+					advance(&after, 1, extra, false)
+					advance(&after, 0, phases, false)
+					if after.Hits > 0 {
+						unsafe[i]++
+					}
+				}
 				break
 			}
 			if n == 90 {
@@ -76,6 +89,7 @@ func (s study) descent(x int, jump bool) {
 		}
 	}
 	fmt.Printf(", contact by landing %d/%d\n", hits, phases)
+	fmt.Printf("  Extra ticks %v, trials with contact by end of pause %v\n", held, unsafe)
 }
 
 func (s study) bypass(x, dir int, trial bool) {

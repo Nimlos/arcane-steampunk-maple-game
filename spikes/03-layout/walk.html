@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reed delta · Walk the layouts</title>
+<style>
+:root{color-scheme:light;--text:#163838;--sea:#07675a;--hair:#d1d6c9;--cream:#f7f5ed;--muted:#496461}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font:16px/1.45 system-ui,sans-serif;color:var(--text)}
+main{max-width:1180px;margin:auto;padding:20px 30px}
+header,nav,.row,.group,.buttons,.legend,.status,.help{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.status,.help{justify-content:space-between}
+button:disabled{opacity:.55;cursor:default}
+#field:focus{outline:none}
+#field:focus-visible{outline:2px solid #e8ba63;outline-offset:-2px}
+header{border-bottom:1px solid var(--hair);padding-bottom:10px}
+small,.mono,output{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.075em}
+header small{color:var(--sea)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(27px,3vw,42px)/1.13 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:18px}
+p{max-width:69ch}
+button,select{font:600 14px/1.2 system-ui;color:inherit;background:#fffef9;border:1px solid #bdc9bf;border-radius:6px;min-height:38px;padding:8px 13px;cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--sea);background:#edf5ee}
+button[aria-pressed=true],button.prime{background:var(--sea);color:white;border-color:var(--sea)}
+button.prime:hover,button[aria-pressed=true]:hover{background:#0b504a}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d7832a;outline-offset:3px}
+button:active,button.down{background:#ffdf92;color:#1b3d39}
+[hidden]{display:none!important}
+nav{gap:6px}
+nav button{background:transparent;border-color:transparent}
+nav button b{font:12px ui-monospace,monospace;margin-right:8px}
+.intro{margin:13px 0 14px}
+.intro p{margin-top:7px}
+#overview{position:relative;margin:0 auto 15px}
+canvas{display:block;width:100%;background:#102e34;border-radius:8px}
+#map{max-height:255px;object-fit:contain}
+.legend{font-size:13px;gap:6px 20px;margin-top:8px;color:#405655}
+.legend i{display:inline-block;width:15px;height:7px;background:var(--c);margin-right:5px;border-radius:1px;vertical-align:middle}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(326px,1fr);gap:20px;align-items:start}
+#field{aspect-ratio:640/306;border-radius:8px 8px 0 0}
+.status{background:#183e43;color:#faf6df;border-top:1px solid #376165;padding:10px 15px;min-height:46px;border-radius:0 0 8px 8px}
+.status span{font-size:14px;font-weight:600}
+.status output{color:#a7e6d9}
+.help{margin:10px 0;font-size:13px;color:var(--muted)}
+kbd{font:600 12px system-ui;display:inline-block;min-width:20px;text-align:center;padding:1px 5px;background:white;border-radius:4px;border:1px solid var(--hair);border-bottom-width:2px;color:var(--text)}
+aside{background:#fffef9;border:1px solid var(--hair);border-radius:8px;padding:16px}
+aside .row+div,aside section+section{padding-top:12px}
+aside section{padding:10px 0 14px;border-bottom:1px solid var(--hair)}
+.buttons{gap:7px}
+.buttons button,.buttons select{flex:auto}
+label{color:var(--muted);font-size:13px;font-weight:600}
+#run{width:100%;margin:5px 0 8px;text-overflow:ellipsis}
+#start{min-width:0;width:120px}
+#scrubber{width:100%;cursor:pointer;accent-color:var(--sea);margin:8px 0 0}
+#runStatus{color:var(--muted);font-size:12px;margin-top:6px}
+#blind{margin-top:12px;font-size:13px}
+#marks{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#marks button{background:#edf4ef;color:#075d51;border-color:transparent;font-size:12px;padding:4px 8px;min-height:32px}
+#marks button:hover{border-color:var(--sea)}
+#guide{margin:10px 0 0;font-size:14px}
+#guide small{display:block;color:var(--sea);margin-bottom:4px}
+#touch{display:none;gap:10px;margin:10px 0}
+#touch button{flex:1;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
+footer{padding:12px 0;border-top:1px solid var(--hair);color:var(--muted);font-size:13px}
+footer p{max-width:100ch}
+summary{cursor:pointer;font-weight:600}
+details p{margin:5px 0}
+@media(min-width:901px) and (max-height:900px){#map{max-height:clamp(94px,calc(100vh - 630px),245px)}}
+@media(min-width:901px) and (max-height:768px){main{padding-top:10px}.intro{margin:8px 0}#overview{margin-bottom:8px}}
+@media (pointer:coarse),(max-width:830px){#touch{display:flex}.help{display:none}}
+@media(max-width:900px){main{padding:15px 18px}.layout{grid-template-columns:1fr;gap:8px}header{justify-content:center}.intro{gap:14px}#map{max-height:200px}aside{margin-bottom:10px}.buttons button,.buttons select{min-height:44px}}
+@media(max-width:600px){main{padding:12px 10px}nav{width:100%;gap:3px}nav button{flex:1;padding:5px;font-size:13px}nav button b{display:none}.intro{margin:12px 0}.intro p{font-size:14px}.legend{gap:5px 12px;font-size:12px}.status{display:grid;gap:3px;padding:8px 9px}.status output,.status span{font-size:12px}#overview{margin-bottom:9px}aside{padding:12px}.intro .group{width:100%}.intro button{flex:1}}
+</style>
+</head>
+<body>
+<script id="rooms" type="application/json">
+[
+  {
+    "id":"reedbank",
+    "name":"Reedbank Trail",
+    "label":"A · Current",
+    "width":2560,
+    "goal":"Walk right off the last shelf. Stop where you land and watch the patrol turn.",
+    "question":"Where would you stop?",
+    "note":"Compare both banks with the same input. A clean landing can still leave you in reach of the next patrol.",
+    "solids":[[0,272,2560,368]],
+    "tops":[[736,864,224],[896,1024,176],[1056,1280,128],[1312,1472,176],[1504,1616,224]],
+    "patrols":[[250,390,320,272],[474,614,544,272],[1674,1878,1776,272]],
+    "exits":[[48,272],[2512,272]],
+    "starts":[[1592,224],[96,272],[2464,272]],
+    "startNames":["Last shelf","West bank","East bank"],
+    "marker":{"name":"Vein","x":1216,"y":128,"half":32},
+    "runs":[
+      {"name":"Walk off and stop","start":0,"wait":550,"legs":[[1,32],[0,90]],"hits":1,"marks":[[32,"Landing"]]},
+      {"name":"Jump off and stop","start":0,"wait":550,"legs":[[1,47,1],[0,90]],"hits":1,"marks":[[47,"Landing"]]},
+      {"name":"Walk 18 more ticks · 0.30 s","start":0,"wait":550,"legs":[[1,50],[0,90]],"hits":2,"marks":[[32,"Landing"],[50,"Release"]]},
+      {"name":"Walk 19 more ticks · 0.32 s","start":0,"wait":550,"legs":[[1,51],[0,90]],"hits":2,"marks":[[32,"Landing"],[51,"Release"]]},
+      {"name":"Full trail · east to orchard","start":1,"wait":1,"legs":[[1,614,92,138,244,299,363,465,541],[0,27],[1,352,1]],"exitX":2512,"visit":true,"marks":[[448,"Vein"],[541,"Jump press"],[589,"Full patrol"],[595,"Last shelf"],[641,"Wait"]],"note":"The current trail replay jumps from shelf four at tick 541. Compare the same press on B, then check where the player is at tick 595."},
+      {"name":"Return · below the shelves","start":2,"wait":995,"legs":[[-1,966,245,725,840]],"exitX":48,"marks":[[200,"Approach"],[264,"Pass"],[429,"Footbridge"]],"note":"Coming from the orchard, watch the last patrol from the ground. Both versions let you stay low on the way home."},
+      {"name":"Return · climb to the vein","start":2,"wait":995,"legs":[[-1,966,245,326,375,452,725,840]],"exitX":48,"visit":true,"marks":[[358,"Shelf five"],[407,"Shelf four"],[499,"Vein"]],"note":"Both routes climb from the east bank. On B the first two climbing jumps come 26 ticks later to follow the shifted shelves."}
+    ]
+  },
+  {
+    "id":"early",
+    "name":"Reedbank Trail",
+    "label":"B · Earlier descent",
+    "width":2560,
+    "goal":"Walk right off the last shelf. Stop where you land and watch the patrol turn.",
+    "question":"Where would you stop?",
+    "note":"B moves the lip 64 px west. The far end of the patrol comes into view during the descent.",
+    "solids":[[0,272,2560,368]],
+    "tops":[[736,864,224],[896,1024,176],[1056,1280,128],[1312,1408,176],[1440,1552,224]],
+    "patrols":[[250,390,320,272],[474,614,544,272],[1674,1878,1776,272]],
+    "exits":[[48,272],[2512,272]],
+    "starts":[[1528,224],[96,272],[2464,272]],
+    "startNames":["Last shelf","West bank","East bank"],
+    "marker":{"name":"Vein","x":1216,"y":128,"half":32},
+    "runs":[
+      {"name":"Walk off and stop","start":0,"wait":550,"legs":[[1,32],[0,90]],"marks":[[32,"Landing"]]},
+      {"name":"Jump off and stop","start":0,"wait":550,"legs":[[1,47,1],[0,90]],"marks":[[47,"Landing"]]},
+      {"name":"Walk 18 more ticks · 0.30 s","start":0,"wait":550,"legs":[[1,50],[0,90]],"marks":[[32,"Landing"],[50,"Release"]]},
+      {"name":"Walk 19 more ticks · 0.32 s","start":0,"wait":550,"legs":[[1,51],[0,90]],"hits":1,"marks":[[32,"Landing"],[51,"Release"]]},
+      {"name":"Full trail · east to orchard","start":1,"wait":1,"legs":[[1,614,92,138,244,299,363,465,541],[0,27],[1,352,1]],"exitX":2512,"visit":true,"marks":[[448,"Vein"],[541,"Jump press"],[589,"Full patrol"],[595,"Descending"],[641,"Wait"]],"note":"On B, the same jump press comes after leaving shelf four. Walk onto the last shelf and reach the floor sooner."},
+      {"name":"Return · below the shelves","start":2,"wait":995,"legs":[[-1,966,245,725,840]],"exitX":48,"marks":[[200,"Approach"],[264,"Pass"],[429,"Footbridge"]],"note":"Coming from the orchard, watch the last patrol from the ground. Both versions let you stay low on the way home."},
+      {"name":"Return · climb to the vein","start":2,"wait":995,"legs":[[-1,966,245,352,401,452,725,840]],"exitX":48,"visit":true,"marks":[[384,"Shelf five"],[433,"Shelf four"],[499,"Vein"]],"note":"Both routes climb from the east bank. On B the first two climbing jumps come 26 ticks later to follow the shifted shelves."}
+    ]
+  },
+  {
+    "id":"splitwater",
+    "name":"Splitwater Levee",
+    "label":"Proposal · 1–3",
+    "width":1664,
+    "goal":"Get past both hunts. Take a different path home.",
+    "question":"Which side would you hunt?",
+    "note":"The pair occupy the low west bank. Two singles patrol the high east bridge. Try walking and jumping off the same ledge.",
+    "solids":[[0,288,1664,368],[0,240,160,288],[720,240,880,288],[1504,240,1664,288],[944,192,1440,208]],
+    "tops":[[208,672,192],[928,944,192],[1440,1456,192]],
+    "patrols":[[352,560,384,288],[352,560,528,288],[1040,1126,1080,192],[1268,1354,1312,192]],
+    "exits":[[48,240],[752,240],[1616,240]],
+    "starts":[[800,240],[96,240],[1568,240]],
+    "startNames":["Centre","West bank","East bank"],
+    "marker":{"name":"High water","x":1192,"y":288,"half":16},
+    "runs":[
+      {"name":"West · over the pair","start":0,"legs":[[-1,301,27]],"exitX":48,"marks":[[59,"Above the pair"],[259,"West bank"]]},
+      {"name":"West · return above","start":1,"legs":[[1,263,20]],"exitX":752,"marks":[[52,"Above the pair"],[253,"Island"]]},
+      {"name":"East · under the bridge","start":0,"legs":[[1,326,268]],"exitX":1616,"marks":[[54,"Under the bridge"],[300,"East bank"]],"visit":true},
+      {"name":"East · return below","start":2,"legs":[[-1,326,262]],"exitX":752,"marks":[[48,"Under the bridge"],[294,"Island"]],"visit":true},
+      {"name":"East · pass both patrols","start":0,"legs":[[1,326,27,110,185]],"exitX":1616,"marks":[[59,"On the bridge"],[150,"Between patrols"]]},
+      {"name":"East · return above","start":2,"legs":[[-1,326,20,100,171]],"exitX":752,"marks":[[52,"On the bridge"],[140,"Between patrols"]]},
+      {"name":"West · stop before the pair","start":0,"legs":[[-1,54],[0,100]],"marks":[[54,"Landing"],[154,"Wait"]]}
+    ]
+  },
+  {
+    "id":"stillbend",
+    "name":"Stillbend",
+    "label":"Proposal · 0–3",
+    "width":1408,
+    "goal":"Reach the spring above the entrance. Come back to the same door.",
+    "question":"How do you get up there?",
+    "note":"The upper trail doubles back. Jump the gap to visit the spring, or drop into the quiet space between the patrols.",
+    "solids":[[0,288,1408,368],[224,144,592,160],[704,144,1088,160]],
+    "tops":[[592,624,144],[672,704,144],[1120,1232,192],[1264,1408,240]],
+    "patrols":[[352,496,424,288],[832,976,904,288]],
+    "exits":[[64,288]],
+    "starts":[[112,288],[1396,288]],
+    "startNames":["Entrance","Far bend"],
+    "marker":{"name":"Spring","x":304,"y":144,"half":16},
+    "runs":[
+      {"name":"Out low · home by the spring","start":0,"legs":[[1,514,134,297],[-1,533,1,45,101,281]],"exitX":64,"marks":[[514,"Far wall"],[795,"At the gap"],[951,"Spring"]],"visit":true},
+      {"name":"Drop between patrols","start":0,"legs":[[1,514,134,297],[-1,533,1,45,101,356]],"exitX":64,"marks":[[514,"Far wall"],[838,"Landing"],[865,"Still clear"]]},
+      {"name":"Stay on the low path","start":0,"legs":[[1,514,134,297],[-1,533,196,356]],"exitX":64,"marks":[[514,"Far wall"],[750,"First dodge"],[910,"Second dodge"]]},
+      {"name":"Miss the gap · try again","start":0,"legs":[[1,514,134,297],[-1,324,1,45,101,295],[1,324,110],[-1,533,1,45,101,281]],"exitX":64,"marks":[[838,"Miss"],[1443,"Retry"],[1599,"Spring"]],"visit":true}
+    ]
+  }
+]
+</script>
+
+<main>
+<header>
+  <small>Reed delta &nbsp; / &nbsp; Movement study &nbsp; · &nbsp; 02</small>
+  <nav id="grounds" aria-label="Hunting ground"></nav>
+</header>
+<div class="row intro">
+  <div><h1 id="question"></h1><p id="goal"></p></div>
+  <div class="group" id="compare" role="group" aria-label="Reedbank layout"></div>
+  <small id="range"></small>
+</div>
+<section id="overview" aria-label="Map">
+  <canvas id="map" aria-label="Full layout and current camera position"></canvas>
+  <div class="legend">
+    <span><i style="--c:#d69c2a"></i>You</span>
+    <span><i style="--c:#6b8c91"></i>Solid</span>
+    <span><i style="--c:#229b83"></i>Jump through</span>
+    <span><i style="--c:#da6449"></i>Patrol</span>
+    <span><i style="--c:#519ad0"></i>Exit</span>
+    <span>Frame = player view</span>
+  </div>
+</section>
+<div class="layout">
+  <div>
+    <canvas id="field" width="1280" height="612" aria-label="Player view. Use Left and Right to walk and Space to jump."></canvas>
+    <div class="status">
+      <span id="status" role="status"></span>
+      <output id="stats" aria-live="off"></output>
+    </div>
+    <div id="touch">
+      <button data-key="left" aria-label="Walk left">◀</button>
+      <button data-key="right" aria-label="Walk right">▶</button>
+      <button data-key="jump">Jump</button>
+      <button data-key="up">Exit ↑</button>
+    </div>
+    <div class="help">
+      <span><kbd>←</kbd> <kbd>→</kbd> Walk</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span><kbd>↑</kbd> Exit</span>
+      <span><kbd>P</kbd> Pause</span>
+      <span><kbd>R</kbd> Reset</span>
+    </div>
+  </div>
+  <aside>
+    <div class="row">
+      <h2>Walk it</h2>
+      <div class="group">
+        <button id="showMap" aria-pressed="true">Map</button>
+        <button id="showLanes" aria-pressed="false">Patrol limits</button>
+      </div>
+    </div>
+    <section>
+      <div class="buttons">
+        <label for="start">Start</label>
+        <select id="start"></select>
+        <button id="reset">Reset</button>
+        <button id="pause">Begin</button>
+      </div>
+    </section>
+    <section id="replays">
+      <label for="run">Watch a route</label>
+      <select id="run"></select>
+      <div class="buttons">
+        <button id="watch" class="prime">Watch</button>
+        <button id="step">Step +1</button>
+        <button id="takeover">Take over</button>
+      </div>
+      <input id="scrubber" type="range" min="0" max="1" value="0" aria-label="Route tick">
+      <p class="row" id="runStatus"><span id="hint">Drag to inspect</span><output id="position" aria-live="off"></output></p>
+      <div id="marks" role="group" aria-label="Inspect a moment"></div>
+    </section>
+    <p id="guide"></p>
+    <button id="blind" aria-pressed="false">Try without hints</button>
+  </aside>
+</div>
+<footer>
+  <details><summary>What the test includes</summary>
+    <p>A silent movement study at 60 ticks per second. Choose Try without hints to hide the overview, replay options and advice.
+    A fresh jump press works while your feet are supported. Walk into a patrol to see the shove. Test boxes stand in for ordinary enemies.
+    Combat, HP, quests and travel to other maps are outside this preview. Up at an exit ends a walk.</p>
+    <p>The routes start from fixed patrol positions. Reedbank waits 550 ticks before the short descents to show the approaching Dewclaw.
+    The longer routes start at the outer banks. Play the full trail and then try either return. Both returns use the patrol timing after taking the orchard exit.
+    Jump to a labelled moment to pause the replay there. The numbers are ticks from the start of that route.
+    The two new grounds and their suggested hunter levels are proposals.</p>
+  </details>
+</footer>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const rooms=JSON.parse($('rooms').textContent)
+const clamp=(v,l,r)=>Math.max(l,Math.min(v,r))
+const overlap=(l,r,a,b)=>l<b&&r>a
+const spans=(x,l,r)=>overlap(x-12,x+12,l,r)
+const insideExit=(r,p)=>p.on&&r.exits.some(([x,y])=>Math.abs(p.x-x)<=16&&y===p.y)
+
+// Movement only. The test replays these same commands in internal/sim.
+// All floors are grid-aligned and no single step crosses a whole tile.
+function spawn(r,start,wait=0){
+  const [x,y]=r.starts[start]
+  const p={x,y,vy:0,on:true,dir:1,hits:0,safe:0,shove:0,held:false,t:0,found:false,
+    mobs:r.patrols.map(([lo,hi,x,y],i)=>({lo,hi,x,y,dir:i%2?-1:1,pause:0}))}
+  for(let n=0;n<wait;n++) roam(p.mobs)
+  return p
+}
+function roam(mobs){
+  for(const m of mobs){
+    if(m.pause){m.pause--;continue}
+    const limit=m.dir>0?m.hi:m.lo
+    if(Math.abs(m.x-limit)<=0.5){m.x=limit;m.pause=30;m.dir*=-1}
+    else m.x+=0.5*m.dir
+  }
+  // The only shared lane has one pair, walking head-on with room to turn.
+  for(let i=1;i<mobs.length;i++){
+    const a=mobs[i-1],b=mobs[i]
+    if(a.y!==b.y||a.hi<b.lo||b.x-a.x>=24)continue
+    const centre=(a.x+b.x)/2
+    a.x=centre-12;b.x=centre+12
+    a.dir=-1;b.dir=1
+  }
+}
+function step(r,p,move,jump){
+  p.t++
+  if(p.safe)p.safe--
+  if(move)p.dir=move
+  let dx=move*2.5
+  if(p.shove){dx+=p.push*1.5;p.shove--}
+  let x=clamp(p.x+dx,12,r.width-12)
+  for(const [l,y,h,b] of r.solids){
+    if(!overlap(p.y-48,p.y,y,b)||!spans(x,l,h)) continue
+    x=dx>0?l-12:h+12
+  }
+  p.x=x
+  const support=r.tops.some(([l,h,y])=>p.y===y&&spans(x,l,h))||
+                r.solids.some(([l,y,h])=>p.y===y&&spans(x,l,h))
+  if(p.on&&!support)p.on=false
+  if(jump&&!p.held&&p.on){p.vy=-1760/256;p.on=false}
+  p.held=jump
+  if(!p.on){
+    let y=p.y+p.vy, ceiling=false
+    if(p.vy<0){
+      for(const [l,,h,b] of r.solids){
+        if(spans(x,l,h)&&p.y-48>=b&&y-48<b){y=b+48;ceiling=true}
+      }
+    }else{
+      const land=(l,h,top)=>{
+        if(spans(x,l,h)&&p.y<=top&&y>=top){y=top;p.on=true}
+      }
+      for(const [l,top,h] of r.solids)land(l,h,top)
+      for(const [l,h,top] of r.tops)land(l,h,top)
+    }
+    p.y=y
+    p.vy=p.on||ceiling?0:p.vy+88/256
+  }
+  roam(p.mobs)
+  if(!p.safe)for(const m of p.mobs){
+    if(Math.abs(m.x-x)<20&&overlap(p.y-46,p.y-2,m.y-16,m.y)){
+      p.hits++;p.safe=60;p.shove=12;p.push=Math.sign(x-m.x)||m.dir
+      break
+    }
+  }
+  const m=r.marker
+  if(p.on&&p.y===m.y&&p.x>=m.x-m.half&&p.x<m.x+m.half)p.found=true
+}
+function replay(r,route){
+  const p=spawn(r,route.start,route.wait)
+  const frames=[structuredClone(p)]
+  for(const [dir,count,...jumps] of route.legs){
+    for(let n=1;n<=count;n++){
+      step(r,p,dir,jumps.includes(n))
+      frames.push(structuredClone(p))
+    }
+  }
+  return frames
+}
+
+// The full side view is drawn in the same coordinates as the cropped view.
+function paint(canvas,r,p,full,lanes,trail) {
+  const view=clamp(Math.round(p.x)-320,0,r.width-640)
+  const width=full?r.width:640
+  const g=canvas.getContext('2d')
+  g.setTransform(canvas.width/width,0,0,canvas.height/306,0,0)
+  function bar(x,y,w,h,fill){g.fillStyle=fill;g.fillRect(x,y,w,h)}
+  function line(x,y,x2,y2,stroke,w=1){
+    g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2)
+    g.lineWidth=w;g.strokeStyle=stroke;g.stroke()
+  }
+  function text(x,y,msg,c,size=12){
+    g.fillStyle=c;g.textAlign='center';g.font='600 '+size+'px system-ui';g.fillText(msg,x,y)
+  }
+  bar(0,0,width,306,'#102e34')
+  if(!full)g.translate(-view,0)
+  for(let a=32;a<r.width;a+=32)line(a,0,a,306,a%160?'#16373d':'#1c4247')
+  for(let b=16;b<306;b+=32)line(0,b,r.width,b,'#16373d')
+  if(full)bar(view,0,640,306,'#d7f5eb0e')
+  for(const [l,y,h,b] of r.solids){
+    bar(l,y,h-l,b-y,'#476970')
+    bar(l,y,h-l,4,'#acc4c4')
+    for(let x=l;x+12<h;x+=16)line(x,y+15,x+11,y+4,'#557b80',2)
+  }
+  for(const [l,h,top] of r.tops){
+    bar(l,top,h-l,5,'#71e2b9')
+    for(let x=l+3;x<h-1;x+=8)bar(x,top+7,3,3,'#58a797')
+  }
+  for(const [x,y] of r.exits){
+    bar(x-16,y-56,32,56,'#5dbaef33')
+    bar(x-16,y-3,32,3,'#82cfff')
+    line(x,y-11,x,y-37,'#82cfff',3)
+    line(x-8,y-29,x,y-37,'#82cfff',3);line(x+8,y-29,x,y-37,'#82cfff',3)
+  }
+  if(r.marker.name==='Spring'||p.found){
+    const {x,y,name}=r.marker
+    line(x,y-30,x,y,'#b4d7fa',2)
+    text(x,y-37,name+(p.found?' ✓':''),'#c4ddff',full?20:13)
+  }
+  if(lanes) for(const [lo,hi,,y] of r.patrols){
+    bar(lo-10,y-16,hi-lo+20,16,'#fc846238')
+    for(const x of [lo-10,hi+10])line(x,y-23,x,y,'#ffb099',2)
+  }
+  if(trail){
+    g.beginPath();g.moveTo(trail[0].x,trail[0].y)
+    for(const point of trail)g.lineTo(point.x,point.y)
+    g.lineWidth=full?4:2;g.strokeStyle='#ffdc87';g.setLineDash([6,5]);g.stroke();g.setLineDash([])
+  }
+  for(const m of p.mobs){
+    bar(m.x-10,m.y-16,20,16,'#ff8466')
+    if(!m.pause)bar(m.x+(m.dir>0?4:-8),m.y-12,4,5,'#6f3022')
+    else bar(m.x-4,m.y-10,8,2,'#6f3022')
+  }
+  if(p.safe)bar(p.x-16,p.y-52,32,56,'#ff79598c')
+  bar(p.x-12,p.y-48,24,48,p.shove?'#fff':p.safe?'#ffd4ab':'#ffd16a')
+  bar(p.x+(p.dir>0?3:-12),p.y-40,9,5,'#453f27')
+  if(full){
+    g.strokeStyle='#d2f3e7';g.lineWidth=4
+    g.strokeRect(view+2,2,636,302)
+  }else if(insideExit(r,p))text(p.x,p.y-66,'↑ Exit','#c4e6ff')
+}
+</script>
+<script>
+let room, player, frames, tick=0, running=false, demo=false, ended=false, lanes=false
+let previous=0, elapsed=0, jumpTap=false
+const keys=new Set(), fingers=new Map()
+const down=action=>keys.has(action)||[...fingers.values()].includes(action)
+function say(id,value){
+  if($(id).textContent!==value)$(id).textContent=value
+}
+function draw(){
+  const trail=demo?frames.slice(0,tick+1):null
+  if(!$('overview').hidden)paint($('map'),room,player,true,lanes,trail)
+  paint($('field'),room,player,false,lanes,trail)
+  let label=running?'Walking':player.t?'Paused':'Move to begin'
+  if(demo)label=running?'Replay':tick===frames.length-1?'Replay complete':'Replay paused'
+  if(ended)label='Exit reached'+(player.found?' · '+room.marker.name+' found':'')
+  else if(player.shove)label='Contact · pushed back'
+  else if(player.found)label+=' · '+room.marker.name+' found'
+  say('status',label)
+  const motion=player.on?'Grounded':player.vy<0?'Rising':'Falling'
+  say('stats',motion+' · x '+player.x+'   y '+Math.round(player.y)+'  /  hits '+player.hits)
+  say('pause',running?'Pause':ended?'Retry':player.t?'Resume':'Begin')
+  say('hint',demo?'Move to take over':'Drag to inspect')
+  say('position',(demo?tick:0)+' / '+(frames.length-1)+' ticks')
+  $('scrubber').value=demo?tick:0
+  $('takeover').disabled=!demo
+  say('watch',demo?'Replay':'Watch')
+}
+function stopKeys(){
+  keys.clear();fingers.clear();jumpTap=false
+  for(const key of $('touch').children)key.classList.remove('down')
+}
+function play(value){
+  running=value
+  previous=0;elapsed=0
+  if(!running)stopKeys()
+  draw()
+}
+function promptForStart(){
+  const bank=Number($('start').value)
+  const trail=room.name===rooms[0].name
+  const outbound=trail&&bank===1,back=trail&&bank===2
+  say('question',back?'Which way home?':outbound?'Can you reach the vein?':room.question)
+  say('goal',back?'Return to the west exit. Try the low trail, then climb to the vein.':
+    outbound?'Find the vein on the upper bank. Continue east to the orchard exit.':room.goal)
+}
+function reset(){
+  stopKeys();demo=false;ended=false;tick=0
+  const i=Number($('start').value)
+  promptForStart()
+  player=spawn(room,i,room.runs.find(r=>r.start===i)?.wait)
+  play(false)
+}
+function inspect(n,autoplay=false){
+  stopKeys();demo=true;ended=false
+  $('start').value=room.runs[Number($('run').value)].start
+  promptForStart()
+  tick=clamp(n,0,frames.length-1)
+  player=frames[tick]
+  play(autoplay)
+}
+function takeOver(){
+  if(!demo)return
+  player=structuredClone(player)
+  demo=false
+}
+function selectRun(){
+  const route=room.runs[Number($('run').value)]
+  const lead=document.createElement('small')
+  lead.textContent=room.name===rooms[0].name?'Compare':'Try this'
+  $('guide').replaceChildren(lead,route.note||room.note)
+  frames=replay(room,route)
+  const marks=route.marks.slice()
+  const touch=frames.findIndex(p=>p.hits)
+  if(touch>=0)marks.push([touch,'First hit'])
+  $('marks').replaceChildren(...marks.sort((a,b)=>a[0]-b[0]).map(([n,label])=>{
+    const b=document.createElement('button')
+    b.textContent=label+' · '+n
+    b.onclick=()=>{inspect(n);$('field').focus({preventScroll:true})}
+    return b
+  }))
+  $('scrubber').max=frames.length-1
+  $('start').value=route.start
+  reset()
+}
+function button(caption,active,fn){
+  const b=document.createElement('button')
+  b.textContent=caption;b.setAttribute('aria-pressed',active);b.onclick=fn
+  return b
+}
+function updateLink(){
+  history.replaceState(null,'','#'+room.id+($('replays').hidden?'-blind':''))
+}
+function choose(index){
+  const first=index<2
+  // Keep the selected route and replay time for a direct A/B comparison.
+  const compare=first&&room?.name===rooms[0].name
+  const route=compare?Number($('run').value):0
+  const from=compare?Number($('start').value):0
+  const moment=compare&&demo?tick:null
+  room=rooms[index]
+  updateLink()
+  $('grounds').replaceChildren(...[0,2,3].map((i,n)=>{
+    const b=button(rooms[i].name,i===(first?0:index),()=>choose(i))
+    const label=document.createElement('b')
+    label.textContent='0'+(n+1)
+    b.prepend(label)
+    return b
+  }))
+  $('compare').hidden=!first
+  $('compare').replaceChildren(...[0,1].map(i=>button(rooms[i].label,i===index,()=>choose(i))))
+  $('range').hidden=first
+  say('range',first?'':'Proposed hunter levels · '+room.label.split(' · ')[1])
+  $('map').width=room.width
+  $('map').height=306
+  $('start').replaceChildren(...room.startNames.map((name,i)=>new Option(name,i)))
+  $('run').replaceChildren(...room.runs.map((r,i)=>new Option(r.name,i)))
+  $('run').value=route;selectRun()
+  $('start').value=from
+  if(moment!==null)inspect(moment)
+  else reset()
+}
+function toggle(){
+  if(ended){reset();return}
+  if(demo&&tick===frames.length-1){inspect(0,true);return}
+  play(!running)
+}
+function update(now){
+  if(running){
+    if(previous)elapsed+=Math.min(now-previous,100)
+    previous=now
+    while(elapsed>=1000/60&&running){
+      elapsed-=1000/60
+      if(demo){
+        player=frames[++tick]
+        if(tick===frames.length-1)running=false
+      }else{
+        const dir=Number(down('right'))-Number(down('left'))
+        step(room,player,dir,jumpTap||down('jump'));jumpTap=false
+      }
+    }
+    draw()
+  }
+  requestAnimationFrame(update)
+}
+function press(action){
+  if(ended)return
+  if(action==='up'){
+    if(insideExit(room,player)){takeOver();ended=true;play(false)}
+    return
+  }
+  if(action==='jump')jumpTap=true
+  takeOver()
+  if(!running)play(true)
+}
+$('blind').onclick=e=>{
+  const hidden=!$('replays').hidden
+  for(const id of ['overview','replays','guide','showMap','showLanes'])$(id).hidden=hidden
+  lanes=false
+  $('showMap').setAttribute('aria-pressed',!hidden)
+  $('showLanes').setAttribute('aria-pressed',false)
+  e.currentTarget.setAttribute('aria-pressed',hidden)
+  say('blind',hidden?'Show map and examples':'Try without hints')
+  updateLink()
+  if(hidden){$('start').value=0;reset()}
+  else draw()
+}
+$('watch').onclick=()=>inspect(0,true)
+$('step').onclick=()=>inspect(demo?tick+1:1)
+$('takeover').onclick=()=>{takeOver();play(true)}
+$('pause').onclick=toggle
+$('scrubber').oninput=e=>inspect(Number(e.target.value))
+$('reset').onclick=reset
+$('start').onchange=reset
+$('run').onchange=selectRun
+$('showMap').onclick=e=>{
+  $('overview').hidden=!$('overview').hidden
+  e.currentTarget.setAttribute('aria-pressed',!$('overview').hidden);draw()
+}
+$('showLanes').onclick=e=>{
+  lanes=!lanes;e.currentTarget.setAttribute('aria-pressed',lanes);draw()
+}
+const bindings={ArrowLeft:'left',ArrowRight:'right',Space:'jump',ArrowUp:'up'}
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return
+  if(e.code==='KeyR'||e.code==='KeyP'){
+    if(!e.repeat)(e.code==='KeyR'?reset:toggle)()
+    return
+  }
+  const action=bindings[e.code]
+  if(!action||e.target.matches('select,input')||e.code==='Space'&&e.target.matches('button,summary'))return
+  e.preventDefault()
+  if(e.repeat)return
+  $('field').focus({preventScroll:true})
+  keys.add(action);press(action)
+})
+addEventListener('keyup',e=>keys.delete(bindings[e.code]))
+for(const b of $('touch').children){
+  b.onpointerdown=e=>{
+    e.preventDefault();b.setPointerCapture(e.pointerId)
+    fingers.set(e.pointerId,b.dataset.key);b.classList.add('down');press(b.dataset.key)
+  }
+  b.onlostpointercapture=e=>{fingers.delete(e.pointerId);b.classList.remove('down')}
+  b.oncontextmenu=e=>e.preventDefault()
+}
+addEventListener('blur',()=>play(false))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)})
+// Return focus after choosing a start or taking control so the next
+// arrow or Space input moves the player even after using a drop-down.
+for(const id of ['watch','takeover','pause','reset','blind','showLanes','showMap']){
+  $(id).addEventListener('click',()=>$('field').focus({preventScroll:true}))
+}
+for(const id of ['start','run']){
+  $(id).addEventListener('change',()=>$('field').focus({preventScroll:true}))
+}
+$('field').tabIndex=0
+$('field').onclick=()=>{$('field').focus();if(!running)toggle()}
+const initial=location.hash.slice(1)
+choose(Math.max(0,rooms.findIndex(r=>r.id===initial.replace(/-blind$/,''))))
+if(initial.endsWith('-blind'))$('blind').click()
+requestAnimationFrame(update)
+</script>
+</body></html>

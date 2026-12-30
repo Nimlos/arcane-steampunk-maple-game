@@ -104,8 +104,14 @@ them turn back and where they would hunt again.
 
 For Caelbridge, use [practice starts and controls](../../../docs/production/caelbridge-expedition/playtest.md)
 and press **V** for blockout. Run `go test -count=1 ./internal/expedition ./internal/sim`
-for existing coverage. Identify which cases used geometry alone, simulation
-or a person with a controller. Leave untested claims open.
+for existing coverage. For a worked example, [walk the Reed delta layouts](../../../spikes/03-layout/README.md)
+and run `go test -count=1 -v ./spikes/03-layout`. Compare stopping on
+landing with holding direction for a few more ticks and then waiting
+through a full patrol cycle. Time a missed jump until the next attempt.
+For repeated hunts, try the same basic attack from both approaches before
+attributing any difference to the layout. Identify which cases used
+geometry alone, simulation or a person with a controller. Leave untested
+claims open.
 
 ## Studio handoff
 

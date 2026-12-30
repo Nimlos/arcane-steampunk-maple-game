@@ -15,6 +15,12 @@ with **Reedbank B**, compare **Orchard** for variety between neighbours,
 and use **Sluice** to challenge the idea that a longer timing window always
 makes a better crossing.
 
+**Follow-up · [Walk the blockouts](../../../spikes/03-layout/walk.html).**
+Compare the two Reedbank descents, then try the principle in two new
+[Reed delta concepts](../reed-delta/README.md#grounds-in-design).
+The [walk notes](../../../spikes/03-layout/README.md) cover controls
+and verification.
+
 ## What the evidence supports
 
 ### A route is a sequence of actions
@@ -187,8 +193,9 @@ All B results below are isolated simulation probes. We used the same
 default tuning and `sim.World.Step` as A. The program changes one-way tops
 on private copies or changes the starting mark, places the traveller with
 `World.Arrive` and uses fresh worlds for independent trials. No attack,
-protection or skill was used in traversal probes. Existing whole-trip
-replays cover A only. See the [original plan](../caelbridge-expedition/layout.md)
+protection or skill was used in traversal probes. Existing expedition
+tests cover A. The [movement study](../../../spikes/03-layout/README.md)
+also tries the Reedbank inputs on B in isolation. See the [original plan](../caelbridge-expedition/layout.md)
 and [practice controls](../caelbridge-expedition/playtest.md).
 
 ### 1 · Reedbank Trail — where does a natural descent end?
@@ -218,11 +225,32 @@ inputs across a patrol cycle. They cannot predict human failure rates or
 safety after continuing forward. Even B's running jump has only 6.5 px
 until the conservative clearance limit x1652. A later takeoff eats that up.
 
+**Can I stop here?** Now keep holding right after touchdown, then release
+and wait another full patrol cycle. On A all 876 walk-off trials take a hit
+by the end of the pause, even on immediate release. With B, holding for
+18 more ticks (0.30 seconds) ends at x1653 without a hit in any trial.
+At 19 ticks, all 876 take a hit by the end of the pause. After a jump the
+same boundary is three ticks versus four. The extra space chiefly helps
+someone who simply walks down. Recommend B for the next controller test.
+Keep the planned standing point inside x1652 for full-body clearance.
+
 **Cost.** From B's x1528 the camera ends at x1848, hiding the last 40 px
 of the patrol body range. A shows the full range from x1592. B restores
-that view on the floor. If players jump again to look ahead or cannot
-predict the patrol, try less setback. On return, approach from the willow
-at x1964 and check that the full patrol is visible before the climb.
+that view at x1568 on tick 16 of the short walk, just after the feet
+leave the lip. If seeing the full range from a standstill on the shelf
+is essential, keep A for now. On return, the ground at x1964 gives the
+full view on either layout.
+
+**From the pier to the willow.** In [the walkthrough](../../../spikes/03-layout/walk.html#reedbank),
+pick **Full trail**. Count from the first movement tick after the initial
+idle tick. A jumps from shelf four at 541 and lands on the last shelf
+at 587. On B that same press comes in midair and has no effect. The
+traveller steps down naturally, landing on shelf five at 547. At 589
+both cameras show the whole patrol range. A is still standing. B is
+already falling. Both reach the same pause at x1631, then the orchard
+exit without contact. The existing [last-bank check](../../../internal/expedition/reedbank_test.go)
+expects grounded feet at x1583 on tick 595. B is airborne there.
+Resolve that tradeoff with the owner before changing a playable route.
 
 **Repeated hunt.** The second and third patrol centres at spawn are 1232 px
 apart. The direct walk takes about 8.2 seconds, longer than the ordinary

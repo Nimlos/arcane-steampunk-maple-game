@@ -95,6 +95,17 @@ See the [environment review](../world-map/hunts.md) for all ten studies.
 The two inner paths are alternatives. Neither counts as a permanent
 connection or a change to the playable level range.
 
+### Separate layout studies
+
+[Walk the proposals](../../../spikes/03-layout/walk.html) or read the
+[layout tests](../../../spikes/03-layout/README.md). These are independent
+studies of local routes. No links, ranges or rosters have been approved.
+
+| Ground | Proposed hunter levels | Neighbouring option | Review |
+| --- | --- | --- | --- |
+| [Splitwater Levee](../splitwater-levee/brief.md) | 1–3 | Bellfruit Orchard at 1 | Can players find shelter above one fight and below the other? |
+| [Stillbend](../stillbend/brief.md) | 0–3 | Reedbank at 0–1 and Orchard at 1 | Is the spring worth the journey back along the roof? |
+
 ## Next milestone
 
 Start with a regional atlas of existing maps, safe places, proposed
