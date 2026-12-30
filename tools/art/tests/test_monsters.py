@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import monsters
 import review
+import review_server
 from artkit.context import ArtContext
 from tests.helpers import REPO
 from tests.test_gallery_check import _chromium
@@ -87,6 +88,48 @@ class MonsterLibraryTest(unittest.TestCase):
                     review.main()
             self.assertEqual("last revision", path.read_text())
 
+    def test_bad_portrait_adds_no_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "portrait.png"
+            path.write_bytes(b"broken")
+            files = {}
+            with self.assertRaisesRegex(ValueError, "portrait.png: invalid PNG"):
+                monsters.png(path, files)
+            self.assertEqual({}, files)
+
+    @unittest.skipUnless(_chromium(), "needs Chromium")
+    def test_desk_loads_original_portrait_on_demand(self):
+        from playwright.sync_api import sync_playwright
+
+        original = (REPO / "docs/art/targets/dewclaw-tough-v1.png").read_bytes()
+        name = review.digest(original) + ".png"
+        forms = [f for f in monsters.monster_records.load(REPO)
+                 if f["id"] in {"dewclaw-ordinary", "dewclaw-tough"}]
+        with patch.object(monsters.monster_records, "load", return_value=forms):
+            row, files = review.monster_preview(self.ctx, "test")
+        self.assertEqual(original, files[name])
+        self.assertNotIn(base64.b64encode(original), files[row["file"]])
+        with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
+            site = Path(temp)
+            review.publish(site, [(row, files)])
+            browser = pw.chromium.launch()
+            tab = browser.new_page()
+            tab.set_default_timeout(4000)
+            requests = []
+            tab.on("request", lambda request: requests.append(request.url))
+            tab.route("**/*", lambda route: route.fulfill(
+                path=review_server.resource(site, route.request.url.split(".test")[1])))
+            base = "https://studio.test/files/"
+            tab.goto(base + row["file"])
+            tab.wait_for_selector(".card")
+            self.assertNotIn(base + name, requests)
+            tab.click("a[href='#profile/dewclaw-tough'].card")
+            tab.wait_for_function("document.querySelector('#reference img')?.naturalWidth > 0")
+            self.assertIn(base + name, requests)
+            self.assertEqual(base + name, tab.get_attribute("#reference a", "href"))
+            self.assertEqual("/#monster-library/dewclaw-tough", tab.get_attribute("#permanent", "href"))
+            browser.close()
+
     @unittest.skipUnless(_chromium(), "needs Chromium")
     def test_studio(self):
         from playwright.sync_api import sync_playwright
@@ -112,6 +155,8 @@ class MonsterLibraryTest(unittest.TestCase):
             p.select_option("#species", "Dewclaw")
             p.click("a[href='#profile/dewclaw-tough'].card")
             p.wait_for_selector("#facts")
+            p.wait_for_function("document.querySelector('#reference img')?.naturalWidth > 0")
+            self.assertTrue(p.get_attribute("#reference img", "src").startswith("data:image/png;base64,"))
             self.assertIn("Pipe", p.inner_text("#facts"))
             p.click("#inspect")
             p.select_option("#face", "right")

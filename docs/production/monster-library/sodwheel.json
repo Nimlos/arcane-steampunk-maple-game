@@ -1,0 +1,66 @@
+{
+  "id": "sodwheel",
+  "name": "Sodwheel",
+  "distribution": "Regional",
+  "habitats": [
+    "Windward cape",
+    "Rope yard slopes"
+  ],
+  "notes": {
+    "Ecology": "A turf cutter opens drainage trenches across the cape. Soil piled against the wind gives away a buried blade.",
+    "Library match": "The stationary bite of a Tidecomb leaves its rear open. This machine cuts along the ground. A high ledge clears the moving furrow.",
+    "Sound identity": "Low blade chatter turns into a grinding advance and a clod of soil breaks free."
+  },
+  "forms": [
+    {
+      "id": "sodwheel",
+      "name": "Sodwheel",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Burrowing"
+      ],
+      "source": "docs/art/studies/sodwheel/sodwheel.lua",
+      "anchor": [
+        56,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        42,
+        32
+      ],
+      "concept": "docs/production/sodwheel/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-3.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-3.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-3.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-2.wav",
+        "attack": "docs/production/sodwheel/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Use the high step as soon as the grass parts against the wind.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Furrow Break · draft": "The cutting wheel dips and a ridge of earth gathers. Climb high during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N13 in the Windward cape. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

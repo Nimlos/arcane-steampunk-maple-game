@@ -94,12 +94,13 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;padding:3px}
 <canvas id="party" width="216" height="72" aria-hidden="true"></canvas>
 </div>
 </header>
-<nav aria-label="Library views">
+<nav id="navigation" aria-label="Library views" hidden>
 <a href="#catalogue">Catalogue</a><a id="profileLink">Monster profile</a>
 <a id="studioLink">Animation studio</a><a href="#compare">Comparison</a>
 </nav>
 <main>
-<section id="catalogueView">
+<p role="status" id="loading">Loading the monster library…</p>
+<section id="catalogueView" hidden>
 <div class="tools">
 <input type="search" id="search" aria-label="Search library" placeholder="Search forms, habitats or grounds">
 <select id="species" aria-label="Species"></select>
@@ -161,6 +162,7 @@ const $=id=>document.getElementById(id);
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 const cap=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ');
 const picture=base64=>'data:image/png;base64,'+base64;
+const portrait=value=>/^[a-f0-9]{64}\.png$/.test(value)?value:picture(value);
 const labels={habitats:'Habitat',distribution:'Distribution',rank:'Rank',behaviours:'Behaviour',movement:'Movement',roles:'Combat role',corruption:'Corruption',status:'Production status',appearances:'Hunting ground'};
 const level=f=>f.level===null?'Level unassigned':'Level '+f.level;
 const display=v=>Array.isArray(v)?v.join(' · ')||'Open':v??'Open';
@@ -242,7 +244,7 @@ function card(f,index){
     canvas.style.width=canvas.width*3+'px';
     f.thumbnail=canvas.getContext('2d');plate.append(canvas);
   }else if(f.portrait){
-    const image=new Image();image.src=picture(f.portrait);image.alt='Concept';image.className='portrait';plate.append(image);
+    const image=new Image();image.loading='lazy';image.src=portrait(f.portrait);image.alt='Concept';image.className='portrait';plate.append(image);
   }else plate.append(make('p','Art pending'));
   plate.append(make('span','Nº '+String(index+1).padStart(2,'0')));
   const info=make('div','');info.className='info';
@@ -279,7 +281,7 @@ function describe(f){
   $('reference').replaceChildren();
   if(f.portrait){
     const link=make('a',''),img=new Image();
-    img.src=picture(f.portrait);img.className='portrait';img.alt=f.name+' concept reference';
+    img.src=portrait(f.portrait);img.className='portrait';img.alt=f.name+' concept reference';
     link.href=img.src;link.download=f.concept.split('/').pop();link.append(img);
     $('reference').append(link,make('p','Concept reference · Select to save the original'));
   }else $('reference').append(make('p','No concept reference registered.'));
@@ -518,7 +520,7 @@ function render(){
   document.title=(details?f.name+' · ':'')+'Monster Library';
   window.scrollTo(0,0);
 }
-function report(error){$('error').textContent='Preview unavailable. '+error.message}
+function report(error){$('loading').hidden=true;$('error').textContent='Preview unavailable. '+error.message}
 async function start(){
   document.querySelector('.scenery').style.backgroundImage='url('+picture(data.banks)+'),url('+picture(data.sky)+')';
   traveller=new Image();traveller.src=picture(data.traveller);
@@ -537,6 +539,8 @@ async function start(){
   options($('choose'),forms.map(f=>[f.id,f.name]));
   $('choose').onchange=()=>location.hash=view+'/'+$('choose').value;
   prepareFilters();
+  $('loading').hidden=true;
+  $('navigation').hidden=false;
   window.onhashchange=render;
   render();
   let last=0;

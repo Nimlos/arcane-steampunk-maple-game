@@ -1,0 +1,66 @@
+{
+  "id": "glintfin",
+  "name": "Glintfin",
+  "distribution": "Regional",
+  "habitats": [
+    "Glacial inlets",
+    "Shipyard shelves"
+  ],
+  "notes": {
+    "Ecology": "A flash from the foremost fish turns a shoal toward the light. The shoal follows the warm side of the shipyard shelves.",
+    "Library match": "Mudspring crosses dry footprints. Glintfin stays in the inlet and breaches close to a stone shelf where a grounded hunter can reach it.",
+    "Sound identity": "A bubbling swell opens into a slap of scales and a short wash."
+  },
+  "forms": [
+    {
+      "id": "glintfin",
+      "name": "Glintfin",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Swimming"
+      ],
+      "source": "docs/art/studies/glintfin/glintfin.lua",
+      "anchor": [
+        44,
+        60
+      ],
+      "lift": 0,
+      "contact": [
+        27,
+        17
+      ],
+      "concept": "docs/production/glintfin/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-2.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-2.wav",
+        "attack": "docs/production/glintfin/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Watch for the expanding ring, then sweep as the fish breaks the surface.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Shoal Breach · draft": "The tail coils beneath a widening ring of bubbles. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N03 in the Glacial inlets. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

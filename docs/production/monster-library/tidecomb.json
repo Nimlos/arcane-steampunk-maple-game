@@ -1,0 +1,66 @@
+{
+  "id": "tidecomb",
+  "name": "Tidecomb",
+  "distribution": "Regional",
+  "habitats": [
+    "Barrier islands",
+    "Kelp racks"
+  ],
+  "notes": {
+    "Ecology": "A beach harvester follows the retreating foam and draws long strands of kelp onto drying racks.",
+    "Library match": "Wrackpaw lashes from a moving strand. A winding machine plants itself for a broad forward rake and leaves its back open.",
+    "Sound identity": "Chain links draw against a drum before the heavy comb beds in wet sand."
+  },
+  "forms": [
+    {
+      "id": "tidecomb",
+      "name": "Tidecomb",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/tidecomb/tidecomb.lua",
+      "anchor": [
+        56,
+        76
+      ],
+      "lift": 0,
+      "contact": [
+        40,
+        31
+      ],
+      "concept": "docs/production/tidecomb/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-2.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-2.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-2.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/tidecomb/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Move past the lifted teeth before the comb drops. Stay clear of its tracks.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Comb Down · draft": "The teeth rise as a chain draws tight. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N01 in the Barrier islands. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

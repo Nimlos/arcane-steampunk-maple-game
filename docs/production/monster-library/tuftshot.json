@@ -1,0 +1,66 @@
+{
+  "id": "tuftshot",
+  "name": "Tuftshot",
+  "distribution": "Regional",
+  "habitats": [
+    "Reed delta",
+    "Rush beds"
+  ],
+  "notes": {
+    "Ecology": "A reed bulb shuffles toward bare mud to sow its burrs. Its roots form little islands around the remains of an old flood gate.",
+    "Library match": "Poolcurl has a close whip. This bent seed head sends a burr across exposed stones, giving the old flood posts a use.",
+    "Sound identity": "Two wet reed knocks, a flexing stalk and a husky seed crack."
+  },
+  "forms": [
+    {
+      "id": "tuftshot",
+      "name": "Tuftshot",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Ranged"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/tuftshot/tuftshot.lua",
+      "anchor": [
+        44,
+        70
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        26
+      ],
+      "concept": "docs/production/tuftshot/portrait-v1.png",
+      "sounds": {
+        "patrol": "cmd/game/sounds/grass1.wav",
+        "pursuit": "cmd/game/sounds/grass1.wav",
+        "hurt": "cmd/game/sounds/grass2.wav",
+        "defeat": "docs/production/boughkeeper/audio/leaves-2.wav",
+        "attack": "docs/production/tuftshot/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Get behind a flood post before the burr crosses the path.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Burr Spit · draft": "A seed head bends back until the red collar shows. Take cover during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

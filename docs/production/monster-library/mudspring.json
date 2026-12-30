@@ -1,0 +1,66 @@
+{
+  "id": "mudspring",
+  "name": "Mudspring",
+  "distribution": "Regional",
+  "habitats": [
+    "Reed delta",
+    "Exposed mud"
+  ],
+  "notes": {
+    "Ecology": "As the tide recedes, a Mudspring traps water in its cheeks and vaults between footprints on its paddle fins.",
+    "Library match": "Try spaced Dewclaws first on a quiet bank. A skipper earns its own place on soft mud if the short leap changes when a hunter steps in.",
+    "Sound identity": "A low throat pop bursts into a slap of wet fins."
+  },
+  "forms": [
+    {
+      "id": "mudspring",
+      "name": "Mudspring",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/mudspring/mudspring.lua",
+      "anchor": [
+        40,
+        58
+      ],
+      "lift": 0,
+      "contact": [
+        25,
+        15
+      ],
+      "concept": "docs/production/mudspring/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-1.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-1.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-1.wav",
+        "attack": "docs/production/mudspring/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Leave the wet footprint clear, then strike when the sail stands up again.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Cheek Vault · draft": "Its cheeks flatten and the sail pulls tight. Step back during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N02 in the Reed delta. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

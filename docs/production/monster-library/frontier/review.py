@@ -1,4 +1,5 @@
 """One private offline review of the ten studies. See README.md."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -12,12 +13,13 @@ import monsters
 from artkit.context import ArtContext
 
 
-def export():
+def export(shore=False):
+    series = 'shore' if shore else 'frontier'
     ctx = ArtContext.from_env(ROOT)
-    ids = json.loads((HERE / 'roster.json').read_text())
+    ids = json.loads((HERE.parent / series / 'roster.json').read_text())
     forms = {f['id']: f for f in monsters.package(ctx)['forms']}
     studies = ROOT / 'docs/art/studies'
-    route = gallery.entry(ctx, 'Studies', studies / 'frontier-routes/routes.png')
+    route = gallery.entry(ctx, 'Studies', studies / f'{series}-routes/routes.png')
     scenes = monsters.clips_for(route)
     hero = gallery.entry(ctx, 'Studies', studies / 'first-crossing-motion/traveller.png')
     audio = {}
@@ -39,11 +41,18 @@ def export():
         batch.append(dict(**item, **brief, sheet=sheet, scene=scene, sounds=sounds,
                           ecology=f['notes']['Ecology'], tip=f['notes']['Read at 1×']))
     shared = {name: add(f'cmd/game/sounds/shell/{name}-1.wav') for name in ('contact','swing')}
-    payload = dict(batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
+    payload = dict(shore=shore, batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
                    shared=shared, player={k: v['original'] for k, v in monsters.clips_for(hero).items()})
-    page = (HERE / 'guide.html').read_text().replace('/*STAGE*/', (HERE / 'stage.js').read_text())
+    stage = (HERE / 'stage.js').read_text()
+    if shore:
+        stage += '\n' + (HERE.parent / series / 'shore.js').read_text()
+    page = (HERE / 'guide.html').read_text().replace('/*STAGE*/', stage)
+    if shore:
+        page = page.replace('Vol. 02', 'Vol. 03').replace('Ten on the frontier', 'From reeds to ice')
     return page.replace('/*DATA*/', json.dumps(payload, ensure_ascii=False).replace('<', '\\u003c'))
 
 
 if __name__ == '__main__':
-    print(export())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--shore', action='store_true', help='build From reeds to ice')
+    print(export(parser.parse_args().shore))

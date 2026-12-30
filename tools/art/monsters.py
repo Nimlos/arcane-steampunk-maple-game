@@ -1,5 +1,6 @@
 """Generate the private Monster Library from a trusted checkout."""
 import base64
+import hashlib
 import json
 import re
 import wave
@@ -19,10 +20,19 @@ def encoded(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def png(path):
-    with Image.open(path, formats=["PNG"]) as image:
-        image.verify()
-    return encoded(path.read_bytes())
+def png(path, files=None):
+    """Embed a verified PNG or collect its original bytes beside the desk page."""
+    data = path.read_bytes()
+    try:
+        with Image.open(BytesIO(data), formats=["PNG"]) as image:
+            image.verify()
+    except (OSError, SyntaxError) as error:
+        raise ValueError(f"{path}: invalid PNG") from error
+    if files is None:
+        return encoded(data)
+    name = hashlib.sha256(data).hexdigest() + ".png"
+    files[name] = data
+    return name
 
 
 def clips_for(sheet):
@@ -62,7 +72,7 @@ def revisions(ctx, sheets, clips, motion):
         raise ValueError(f"{sheet['path']}: check approved frame count")
 
 
-def package(ctx):
+def package(ctx, *, portraits=None):
     forms = monster_records.load(ctx.root)
     overrides = json.loads((HERE / "monster_motion.json").read_text())
     for form in forms:
@@ -94,7 +104,7 @@ def package(ctx):
         # Discard unordered Lua tag dictionaries once converted to ordered poses.
         images = [{key: sheet[key] for key in ("w", "h", "path", "image")} for sheet in sheets]
         form.update(sheets=images, clips=clips, effects=effects,
-                    portrait=png(ctx.root / form["concept"]) if form["concept"] else None)
+                    portrait=png(ctx.root / form["concept"], portraits) if form["concept"] else None)
     if overrides:
         raise ValueError(f"Unknown form in monster_motion.json: {sorted(overrides)}")
     return dict(forms=forms, traveller=png(ctx.root / ART / "first-crossing-motion/traveller.png"),
@@ -102,6 +112,7 @@ def package(ctx):
                 banks=png(ctx.root / ART / "glasswater-distant-wetland/distant-wetland.png"))
 
 
-def page(ctx):
-    payload = json.dumps(package(ctx), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+def page(ctx, *, portraits=None):
+    data = package(ctx, portraits=portraits)
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return (HERE / "monsters.html").read_text().replace("/*DATA*/", payload)

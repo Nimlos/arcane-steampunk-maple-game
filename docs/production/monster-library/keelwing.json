@@ -1,0 +1,130 @@
+{
+  "id": "keelwing",
+  "name": "Keelwing",
+  "distribution": "Widespread",
+  "habitats": [
+    "Coastal shelves",
+    "Shallow seas"
+  ],
+  "notes": {
+    "Ecology": "Diving shorebirds follow shoals along the tideline. Look for an orange bill and a twin crest."
+  },
+  "forms": [
+    {
+      "id": "keelwing",
+      "name": "Keelwing",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/keelwing/keelwing.lua",
+      "anchor": [
+        56,
+        62
+      ],
+      "lift": 28,
+      "contact": [
+        37,
+        20
+      ],
+      "concept": "docs/production/keelwing/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-1.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-1.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-1.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-2.wav",
+        "attack": "docs/production/keelwing/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Barrier islands",
+        "Drying frames"
+      ],
+      "notes": {
+        "Ecology": "Keelwings plunge between kelp frames to catch fish stranded by the ebb. Their shadows pass over the drying racks first.",
+        "Library match": "Veilwing reads against a spray cliff. This diving bird hunts between posts, announcing its plunge with two beats and a pointed bill.",
+        "Sound identity": "Two low wing beats fold into a rush of air and a soft impact on sand.",
+        "Read at 1×": "Step under the drying frame when the bill tilts toward the beach.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Sounding Dive · draft": "Two wing beats lift the breast. The orange bill tips down. Take cover during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N01 in the Barrier islands. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    },
+    {
+      "id": "frost-keelwing",
+      "name": "Frost Keelwing",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Flying"
+      ],
+      "source": "docs/art/studies/frost-keelwing/frost-keelwing.lua",
+      "anchor": [
+        56,
+        62
+      ],
+      "lift": 28,
+      "contact": [
+        38,
+        22
+      ],
+      "concept": "docs/production/frost-keelwing/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/veilwing/weight/wing-3.wav",
+        "pursuit": "docs/production/veilwing/weight/wing-3.wav",
+        "hurt": "docs/production/veilwing/weight/hurt-2.wav",
+        "defeat": "docs/production/veilwing/weight/defeat-1.wav",
+        "attack": "docs/production/frost-keelwing/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "distribution": "Regional",
+      "habitats": [
+        "Glacial inlets",
+        "Meltwater coves"
+      ],
+      "notes": {
+        "Ecology": "A colder-water Keelwing skims the inlet for herring. Its long pale flight feathers divide the surface into two wakes.",
+        "Library match": "Compare the island dive. The familiar crest and orange bill remain, but the pale wing edge and low skim call for a high shelf instead of overhead cover.",
+        "Sound identity": "A muffled wing clap splits into two low surges of water.",
+        "Read at 1×": "Get above both wakes. Drop to the low shelf after the second trail passes.",
+        "Behaviour": "Contact hurts. It keeps patrolling until struck, then gives chase if it survives.",
+        "Split Wake · draft": "The wings cup the air and two white trails open below the bill. Climb high during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N03 in the Glacial inlets. No live placement.",
+        "Production": "Shore study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

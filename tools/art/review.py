@@ -107,7 +107,8 @@ def preview(args, source):
 def monster_preview(ctx, source):
     from playwright.sync_api import sync_playwright
 
-    html = monsters.page(ctx)
+    portraits = {}
+    html = monsters.page(ctx, portraits=portraits)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         tab = browser.new_page(viewport={"width": 1200, "height": 675}, offline=True,
@@ -116,9 +117,11 @@ def monster_preview(ctx, source):
         tab.wait_for_selector(".card", timeout=5000)
         cover = tab.screenshot()
         browser.close()
-    return prepare("monster-library", "Monster Library", "Creative Director",
-                   "Which forms fit the habitat and the encounter?",
-                   "Monster Library", None, source, html.encode(), ".html", cover)
+    entry, blobs = prepare("monster-library", "Monster Library", "Creative Director",
+                           "Which forms fit the habitat and the encounter?",
+                           "Monster Library", None, source, html.encode(), ".html", cover)
+    blobs.update(portraits)
+    return entry, blobs
 
 
 def library(ctx, source):

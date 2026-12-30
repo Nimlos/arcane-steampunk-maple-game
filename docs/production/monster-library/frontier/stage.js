@@ -35,6 +35,7 @@ for(const kind of ['All','Machine','Animal','Plant']){
   };
   $('filters').append(button);
 }
+let touring=false;
 let n, f, mode='watch', facing=1, zoom=true, boxes=false, playing=false;
 let t=0, started=0, duration=0, dodgeAt=null, take=0;
 const fight=()=>mode==='watch'||mode==='trial';
@@ -152,6 +153,7 @@ function spray(x,y,age,colour,spread=26){
   }
 }
 function effect(x,y,age){
+  if(data.shore) return shoreEffect(x,y,age);
   if(age<0) return;
   const front=dx=>x+dx*facing;
   switch(f.id){
@@ -191,7 +193,7 @@ function effect(x,y,age){
 }
 const ranges={podskip:54,siltstilt:40,sunspot:38,poolcurl:41,pennantback:58,
               wrackpaw:39,slingray:36,archmender:69,moorjaw:44,kilnback:44};
-const strikeTime=()=>2150+({podskip:130,slingray:65,archmender:65}[f.id]||0);
+const strikeTime=()=>2150+(f.delay??{podskip:130,slingray:65,archmender:65}[f.id]??0);
 function fightState(){
   for(const [start,action] of [[3350,'defeat'],[2650,'idle'],[1450,'attack'],
                                [1050,'pursuit'],[800,'hurt'],[0,'idle']]){
@@ -199,10 +201,11 @@ function fightState(){
   }
 }
 function traveller(){
-  let action='idle', age=t, lift=0;
+  let action='idle', age=t, lift=0, turn=1;
   let gap=30+Math.round((f.contact[0]-30)*.4);
-  const target=32+ranges[f.id];
+  const target=32+(f.reach??ranges[f.id]);
   if(f.id==='moorjaw') gap=47;
+  if(data.shore) gap=f.approach;
   let dx=gap+(target-gap)*progress(860,590);
   if(t>2580) dx+=(gap+32-target)*progress(2580,555);
   if(t>=600&&t<1030){action='basicattack'; age=t-600}
@@ -217,6 +220,19 @@ function traveller(){
         dx+=34*progress(2100,260)*(1-progress(2600,280));
       }
       if(u<1){action=u<.45?'jump':'fall'; age=Math.abs(u-.45)*680}
+    }else if(f.response==='Climb high'){
+      const up=progress(dodgeAt,220), down=progress(2500,310);
+      dx+=50*(up-down);
+      lift=49*(up-down)+68*(up*(1-up)+down*(1-down));
+      if(up<1||down>0) action=up<1?'jump':'fall';
+    }else if(f.response==='Slip behind'){
+      const arc=progress(dodgeAt,520);
+      // Vault over the drum and turn back as the rake lands.
+      dx-=(f.reach+66)*(arc-progress(2470,430));
+      const back=progress(2470,430);
+      lift=356*(arc*(1-arc)+back*(1-back));
+      if(arc>.5&&back<.5) turn=-1;
+      if(lift>0) action=arc<.5||(back>0&&back<.5)?'jump':'fall';
     }else{
       dx+=60*Math.min(progress(dodgeAt,195),1-progress(2490,400));
       if(t<dodgeAt+195||t>2490) action='run';
@@ -227,10 +243,11 @@ function traveller(){
   }
   const x=Math.round(320+facing*(dx-52)), y=floor-Math.round(lift);
   shadow(x,22);
+  if(data.shore&&action==='basicattack'&&f.contact[1]<=22&&!f.lift) action='sweep';
   const c=data.player[action], i=frame(c,action==='run'||action==='idle'?age%length(c):age);
   ctx.save();
   ctx.translate(x,y);
-  ctx.scale(-facing,1);
+  ctx.scale(-facing*turn,1);
   ctx.drawImage(hero,i*64,0,64,64,-32,-56,64,64);
   ctx.restore();
   if(dodgeAt===null) spray(x,y-20,t-strikeTime(),'#ff7850',16);
@@ -241,13 +258,14 @@ function draw(){
   let shift=fight()?(t<1050?0:32):16;
   if(action==='pursuit'||action==='patrol') shift=4*Math.min(7,Math.floor(age/stride));
   if(action==='attack'){
-    const travel=({pennantback:15,kilnback:36}[f.id]||0);
+    const travel=f.travel??{pennantback:15,kilnback:36}[f.id]??0;
     shift+=travel*(progress(500,200,age)-progress(850,350,age));
   }
   const x=320+facing*(Math.round(shift)-(fight()?52:36));
   const drop=action==='defeat'&&f.id==='sunspot'?progress(100,400,age):0;
-  const y=floor-Math.round(f.lift*(1-drop));
+  const y=floor-Math.round(f.lift*(1-drop))+(data.shore?shoreHeight(action,age):0);
   place();
+  if(data.shore) shoreCover();
   shadow(x,f.contact[0]+6);
   const {w,h}=f.sheet, i=frame(clip(action),age);
   ctx.drawImage(sheets[n],i*w,0,w,h,x-f.anchor[0],y-f.anchor[1],w,h);
@@ -255,9 +273,12 @@ function draw(){
     rect(x-52,floor+1,108,11,'#295677aa');
     for(let j=0;j<13;j++) rect(x-49+8*j,floor+Math.sin(j*3+t/180)*2,9,2,'#abf7ea');
   }
+  if(data.shore) shoreSurface(x,action,age);
   if(fight()) traveller();
   if(action==='attack') effect(x,y,age-700);
-  if(fight()){
+  if(fight()&&data.shore){
+    for(const hit of [800,3350]) shoreContact(x,t-hit);
+  }else if(fight()){
     for(const hit of [800,3350]) spray(x+facing*12,y-12,t-hit,'#ffbe4d',15);
   }
   if(boxes&&action!=='defeat'){
@@ -287,7 +308,8 @@ function canDodge(){
 function dodge(){
   if(!canDodge()) return;
   // The button queues an evasive pose through the release.
-  dodgeAt=Math.min(f.id==='kilnback'?1900:2030,Math.max(t,1740));
+  const latest={kilnback:1900,tidecomb:1790,sodwheel:1910,'frost-keelwing':1910};
+  dodgeAt=Math.min(latest[f.id]??2030,Math.max(t,1740));
   draw();
 }
 function pause(value){
@@ -297,14 +319,17 @@ function pause(value){
   score();
   draw();
 }
-function start(choice){
+function start(choice,continueTour=false){
+  touring=continueTour;
+  $('watch').textContent=touring?'Stop tour':'Watch fight';
   mode=choice;
   $('clip').value=mode;
   $('watch').setAttribute('aria-pressed',mode==='watch');
   $('trial').setAttribute('aria-pressed',mode==='trial');
   $('dodge').hidden=mode!=='trial';
   $('dodge').textContent=f.response+' · Space';
-  $('help').textContent=mode==='trial'?'Press during the warning. You have 0.7 seconds.':
+  $('help').textContent=touring?'Playing all ten. Pause here or choose a clip to inspect this study.':
+    mode==='trial'?'Press during the warning. You have 0.7 seconds.':
     mode==='watch'?'The Traveller dodges automatically. Choose Try dodge to take over.':
     'Scrub to inspect each pose. Replay alternates the two attack sounds.';
   duration=fight()?4450:length(clip(mode));
@@ -322,7 +347,17 @@ function tick(now){
       $('help').textContent='Hit. Replay and '+f.response.toLowerCase()+' as the warning starts.';
     }
     if(mode==='trial'&&dodgeAt!==null&&t>=strikeTime()) $('help').textContent='Dodged! The recovery leaves time to strike.';
-    if(t===duration) pause(true);
+    if(t===duration){
+      if(touring&&n+1<cards.length) showStudy(n+1,true);
+      else{
+        pause(true);
+        if(touring){
+          touring=false;
+          $('watch').textContent='Watch fight';
+          $('help').textContent='Tour complete. Return to All ten to replay the set.';
+        }
+      }
+    }
     else draw();
   }
   requestAnimationFrame(tick);
@@ -330,9 +365,13 @@ function tick(now){
 function replay(){take++; start(mode)}
 function step(by){location.hash=data.batch[(n+by+cards.length)%cards.length].id}
 function openStudy(){
+  const tour=location.hash==='#tour';
+  showStudy(tour?0:data.batch.findIndex(entry=>'#'+entry.id===location.hash),tour);
+}
+function showStudy(index,tour){
   playing=false;
   stop();
-  n=data.batch.findIndex(entry=>'#'+entry.id===location.hash);
+  n=index;
   $('detail').hidden=n<0;
   $('all').hidden=n>=0;
   scrollTo(0,0);
@@ -345,15 +384,16 @@ function openStudy(){
   $('region').textContent=f.site+'　 /　 '+f.habitats.join(' · ');
   $('kind').textContent=f.rank+' · '+f.kind+'　 /　 '+f.response;
   for(const key of ['name','ecology','tell','tip','action']) $(key).textContent=f[key];
-  start('watch');
+  start('watch',tour);
 }
 $('portrait').onclick=()=>{
+  if(playing) pause(true);
   $('large').src=$('painting').src;
   $('light').showModal();
 };
 $('light').onclick=()=>$('light').close();
 $('trial').onclick=()=>start('trial');
-$('watch').onclick=()=>start('watch');
+$('watch').onclick=()=>{if(touring) location.hash=''; else start('watch')};
 $('dodge').onclick=dodge;
 $('replay').onclick=replay;
 $('pause').onclick=()=>t===duration?replay():pause(playing);

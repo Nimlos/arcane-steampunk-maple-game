@@ -1,4 +1,4 @@
-"""Cross-check the ten field studies against the release clock used by the guide."""
+"""Cross-check both sets of field studies against the release clock used by the guide."""
 import json
 import struct
 import unittest
@@ -14,11 +14,16 @@ from tests.helpers import REPO
 
 class FrontierTest(unittest.TestCase):
     def test_timing_and_art(self):
+        for batch in ("frontier", "shore"):
+            with self.subTest(batch=batch):
+                self.check_batch(batch)
+
+    def check_batch(self, batch):
         ctx = ArtContext.from_env(REPO)
         production = REPO / "docs/production"
-        roster = json.loads((production / "monster-library/frontier/roster.json").read_text())
+        roster = json.loads((production / f"monster-library/{batch}/roster.json").read_text())
         forms = {r["id"]: r for r in monsters.monster_records.load(REPO)}
-        backdrop = REPO / "docs/art/studies/frontier-routes/routes.png"
+        backdrop = REPO / f"docs/art/studies/{batch}-routes/routes.png"
         scenes = monsters.clips_for(gallery.entry(ctx, "Studies", backdrop))
         self.assertEqual(len(roster), 10)
         self.assertEqual(roster.keys(), scenes.keys())
