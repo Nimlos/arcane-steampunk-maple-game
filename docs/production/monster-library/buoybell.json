@@ -1,0 +1,66 @@
+{
+  "id": "buoybell",
+  "name": "Buoybell",
+  "distribution": "Regional",
+  "habitats": [
+    "Reef shallows",
+    "Ferry markers"
+  ],
+  "notes": {
+    "Ecology": "It walks the boundary between the pale reef and the deep channel. A sounding pulse measures the water above the rocks for passing ferries.",
+    "Library match": "Sluicebell fires a jet. Four anchored feet and a raised brass clapper signal a circular pressure pulse instead.",
+    "Sound identity": "Two muffled latch knocks and a rising air pocket lead into one low bronze strike, a short underwater ring and a curtain of bubbles."
+  },
+  "forms": [
+    {
+      "id": "buoybell",
+      "name": "Buoybell",
+      "level": null,
+      "rank": "Ordinary",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Melee"
+      ],
+      "movement": [
+        "Ground"
+      ],
+      "source": "docs/art/studies/buoybell/buoybell.lua",
+      "anchor": [
+        54,
+        82
+      ],
+      "lift": 0,
+      "contact": [
+        36,
+        40
+      ],
+      "concept": "docs/production/buoybell/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/boughkeeper/weight/hook-1.wav",
+        "pursuit": "docs/production/boughkeeper/weight/hook-1.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "attack": "docs/production/buoybell/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Leave the ring as the clapper rises. Return while the floats refill.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Sounding Ring · draft": "A red and cream diving bell walker hoists its clapper and uncovers a band of violet glass. Step back during the warning. Release at 700 ms, then four recovery poses. The ring reaches full radius 100 ms after release.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N15 in the Reef shallows. No live placement.",
+        "Production": "Beyond the lagoon study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

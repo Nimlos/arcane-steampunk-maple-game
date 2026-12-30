@@ -26,6 +26,14 @@ function routeCover(){
       local(u,floor+1+i*31%93,5+i%22,1,i%3?'#3f8296':'#73b5c3');
     }
     local(-340,floor,355,2,'#b3fff2');
+    if(f.id==='sailjaw'&&fight()){
+      // Dry footing on the other side of the cut for the return jump.
+      local(-108,floor,84,7,'#ffd583');
+      local(-106,floor+7,80,12,'#b5735b');
+      local(-103,floor+19,73,4,'#593e5a');
+      local(-99,floor+23,66,2,'#9bffef');
+      for(const u of [-100,-73,-55,-38]) local(u,floor,8,2,'#fffada');
+    }
     local(11,floor,9,92,'#41283b');
     local(11,floor,10,12,'#dc974c');
     local(11,floor,10,2,'#fff9c1');
@@ -37,7 +45,7 @@ function routeCover(){
     N04:['#353e78','#6890ba','#e3ffff'],N06:['#612e40','#ac5a38','#ffbd5b'],
     N10:['#413554','#9c664d','#efbd7b'],N12:['#492538','#9c5535','#fcb460'],
     N14:['#271f42','#594974','#ffb761'],N05:['#293866','#677fb9','#f1ffff'],
-    N11:['#162947','#427167','#ecdc87']
+    N11:['#162947','#427167','#ecdc87'],N15:['#24365c','#ae6553','#ffdf94']
   })[f.site];
   const w=high?74:17, top=high?217:202;
   if(f.site==='N04'||f.site==='N06'||f.site==='N14'){

@@ -158,6 +158,8 @@ class MonsterLibraryTest(unittest.TestCase):
             p.on("pageerror", lambda e: errors.append(str(e)))
             p.set_default_timeout(4000)
             p.goto(library.as_uri())
+            p.wait_for_selector(".card")
+            self.assertEqual(len(monsters.monster_records.load(REPO)), p.locator(".card").count())
             p.fill("#search", "dewclaw")
             p.click("#toggle")
             p.select_option("#rank", "Tough")

@@ -24,6 +24,7 @@ VOLUMES = {
     'basalt': ('08', 'From shell to steam', 'outer'),
     'gale': ('09', 'Under the wind', 'outer'),
     'mist': ('10', 'Through the green fog', 'outer'),
+    'reef': ('11', 'Beyond the lagoon', 'reef'),
 }
 
 
@@ -36,8 +37,9 @@ def export(series='frontier'):
     studies = ROOT / 'docs/art/studies'
     route = gallery.entry(ctx, 'Studies', studies / f'{terrain}-routes/routes.png')
     scenes = monsters.clips_for(route)
-    hero = gallery.entry(ctx, 'Studies', studies / ('traveller-refinish/traveller.png'
-                         if terrain == 'outer' else 'first-crossing-motion/traveller.png'))
+    refreshed = terrain in ('outer', 'reef')
+    hero_dir = 'traveller-refinish' if refreshed else 'first-crossing-motion'
+    hero = gallery.entry(ctx, 'Studies', studies / hero_dir / 'traveller.png')
     audio = {}
 
     def add(path):
@@ -73,7 +75,7 @@ def export(series='frontier'):
     payload = dict(series=series, batch=batch, scenes=route['image'], hero=hero['image'], audio=audio,
                    shared=shared, player={k: v['original'] for k, v in monsters.clips_for(hero).items()})
     stage = (HERE / 'stage.js').read_text()
-    if terrain == 'outer':
+    if refreshed:
         # The reviewed leap combines ascent and descent on the 60 Hz clock.
         player = payload['player']
         fx = gallery.entry(ctx, 'Studies', studies / 'first-crossing-motion/traveller.png')
@@ -83,7 +85,7 @@ def export(series='frontier'):
         for name, section in [('jump', slice(0, 19)), ('fall', slice(19, None))]:
             player[name] = {k: arc[k][section] for k in ('frames', 'ms')}
         stage += '\n' + (HERE.parent / 'current/current.js').read_text()
-        stage += '\n' + (HERE.parent / 'outer/outer.js').read_text()
+        stage += '\n' + (HERE.parent / terrain / f'{terrain}.js').read_text()
     elif series == 'foragers':
         payload['fruit'] = monsters.png(studies / 'bellfruit-dormouse/bellfruit.png')
         stage += '\n' + (HERE.parent / series / 'foragers.js').read_text()
@@ -91,9 +93,10 @@ def export(series='frontier'):
         stage += '\n' + (HERE.parent / terrain / f'{terrain}.js').read_text()
     page = (HERE / 'guide.html').read_text().replace('/*STAGE*/', stage)
     revisit = series == 'foragers'
+    count = {3: 'three', 5: 'five', 10: 'ten'}[len(batch)]
     labels = dict(title=title, volume=volume if revisit else f'Vol. {volume}',
-                  columns='3' if revisit else '5', count='three' if revisit else 'ten',
-                  seconds='14' if revisit else '45',
+                  columns=str(min(len(batch), 5)), count=count,
+                  seconds=str((4450 * len(batch) + 999) // 1000),
                   comparison='Before &amp; after' if revisit else 'Compare tells',
                   hint=('Use Before &amp; after in the clip menu to compare the original patrol with the new one.'
                         if revisit else 'Pick a portrait to watch a fight or try a dodge.'))

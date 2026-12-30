@@ -1,0 +1,66 @@
+{
+  "id": "sailjaw",
+  "name": "Sailjaw",
+  "distribution": "Regional",
+  "habitats": [
+    "Reef shallows",
+    "Far breaker"
+  ],
+  "notes": {
+    "Ecology": "This solitary hunter follows the dark cut between the shelves. Its bright fin crosses the white line of surf before it breaks into the lagoon.",
+    "Library match": "Glintfin coils its tail at a stone shelf. This larger shark lowers the whole snout and drives forward under a single bright sail.",
+    "Sound identity": "Deep water draw with a rough fin flutter. A sudden broad bass surge, jaw clap and short burst of foam mark the breach."
+  },
+  "forms": [
+    {
+      "id": "sailjaw",
+      "name": "Sailjaw",
+      "level": null,
+      "rank": "Tough",
+      "status": "In production",
+      "corruption": "Healthy",
+      "behaviours": [
+        "Retaliatory"
+      ],
+      "roles": [
+        "Charger"
+      ],
+      "movement": [
+        "Swimming"
+      ],
+      "source": "docs/art/studies/sailjaw/sailjaw.lua",
+      "anchor": [
+        64,
+        80
+      ],
+      "lift": 0,
+      "contact": [
+        48,
+        28
+      ],
+      "concept": "docs/production/sailjaw/portrait-v1.png",
+      "sounds": {
+        "patrol": "docs/production/monster-library/shore/lapping-2.wav",
+        "pursuit": "docs/production/monster-library/shore/lapping-2.wav",
+        "hurt": "docs/production/monster-library/frontier/flinch-1.wav",
+        "defeat": "docs/production/monster-library/shore/splash-2.wav",
+        "attack": "docs/production/sailjaw/attack-1.wav"
+      },
+      "stats": {
+        "Study patrol": "40 px/s",
+        "Study pursuit": "80 px/s",
+        "Attack release": "700 ms"
+      },
+      "placements": [],
+      "notes": {
+        "Read at 1×": "Vault past the raised fin before the jaws clear the water. Land on the reef behind it.",
+        "Behaviour": "Contact hurts. It patrols until struck and chases if it survives.",
+        "Breaker Breach · draft": "An indigo reef shark raises a tall golden sail fin and dips its striped snout under the surface. Slip behind during the warning. Release at 700 ms, then four recovery poses.",
+        "Motion": "The named direction starts each turn. The host supplies travel, floor effects and shots. Hold the last defeat pose.",
+        "Audio": "Start the warning with pose one and cancel it on interruption. A miss still plays the release. Reserve the Traveller reaction for damage. Movement and reaction sounds are shared.",
+        "Appearances": "Proposed for N15 in the Reef shallows. No live placement.",
+        "Production": "Beyond the lagoon study. Rank and attack are proposals. Level, HP, defence, damage, XP and drops are open."
+      }
+    }
+  ]
+}

@@ -43,7 +43,9 @@ if __name__ == '__main__':
     import json
     selection = sys.argv[1:]
     folder = HERE
-    if selection and selection[0] in ('--shore', '--ridge', '--orchard', '--thaw', '--strand', '--basalt', '--gale', '--mist', '--foragers'):
+    batches = ('--shore', '--ridge', '--orchard', '--thaw', '--strand',
+               '--basalt', '--gale', '--mist', '--reef', '--foragers')
+    if selection and selection[0] in batches:
         folder = HERE.parent / selection.pop(0)[2:]
     ids = json.loads((folder / 'roster.json').read_text())
     for name in (selection or ids):

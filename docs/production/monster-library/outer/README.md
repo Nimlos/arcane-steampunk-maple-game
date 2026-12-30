@@ -4,8 +4,8 @@ Three field guides take the proposed continent roster from 67 to 97 forms
 in 58 species. Fifteen forms start families and fifteen are regional
 variants. Nine are machines. Steam Moorjaw, Gustmill and Prunewick are
 Tough studies. The remaining 27 are Ordinary. Levels, placements, damage,
-rewards and actual collision remain open. Five spaces remain on the
-optional reef route in the 102-form plan.
+rewards and actual collision remain open. See [Beyond the lagoon](../reef/)
+for the last five forms on the optional reef route in the 102-form plan.
 
 | Guide | Route | Try this |
 | --- | --- | --- |

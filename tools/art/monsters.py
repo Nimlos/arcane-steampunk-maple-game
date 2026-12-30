@@ -120,6 +120,15 @@ def pack_media(ctx, form, portraits, overrides):
 
 
 def page(ctx, *, portraits=None):
-    data = package(ctx, portraits=portraits)
+    # A single script containing the full-size paintings can stall Chromium.
+    # Reuse the desk's content hashes, embedding one data block per original
+    # in the standalone file so the viewer only reads the selected portrait.
+    images = {} if portraits is None else portraits
+    data = package(ctx, portraits=images)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    return (HERE / "monsters.html").read_text().replace("/*DATA*/", payload)
+    html = (HERE / "monsters.html").read_text().replace("/*DATA*/", payload)
+    blocks = ""
+    if portraits is None:
+        blocks = "\n".join(f'<script type="image/png" id="{name}">{encoded(raw)}</script>'
+                           for name, raw in images.items())
+    return html.replace("<!--PORTRAITS-->", blocks)
