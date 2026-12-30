@@ -1,5 +1,8 @@
+import base64
 import tempfile
 import unittest
+import wave
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,6 +49,30 @@ class MonsterLibraryTest(unittest.TestCase):
             attack_ms = form["clips"][attack]["right"]["ms"]
             self.assertEqual(start, sum(attack_ms[:9 if name == "boughkeeper" else 7]))
             self.assertEqual(end, sum(attack_ms))
+
+    def test_crossing_library_sound_timing(self):
+        forms = {f["id"]: f for f in monsters.package(self.ctx)["forms"]}
+
+        def pcm(raw):
+            with wave.open(BytesIO(raw)) as audio:
+                self.assertEqual(audio.getparams()[:3], (1, 2, 44100))
+                return audio.readframes(audio.getnframes())
+
+        for name, cue, file in [("boughkeeper", "pruning_strike", "strike"),
+                                ("veilwing", "dive", "dive")]:
+            folder = REPO / "docs/production" / name / "weight"
+            for action, take in [(cue, file), ("hurt", "hurt"), ("defeat", "defeat")]:
+                raw = base64.b64decode(forms[name]["effects"][action])
+                self.assertEqual(raw, (folder / f"{take}-1.wav").read_bytes())
+                duration = sum(forms[name]["clips"][action]["right"]["ms"])
+                self.assertLessEqual(len(pcm(raw)), 2 * round(44.1 * duration))
+
+        folder = REPO / "docs/production/boughkeeper/weight"
+        first, second = [pcm((folder / f"hook-{n}.wav").read_bytes()) for n in (1, 2)]
+        for gait, ms in [("patrol", 800), ("pursuit", 400)]:
+            gap = 2 * (44100 * ms // 1000) - len(first)
+            actual = pcm(base64.b64decode(forms["boughkeeper"]["effects"][gait]))
+            self.assertEqual(first + bytes(gap) + second, actual)
 
     def test_failed_build_preserves_export(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -42,6 +42,13 @@ stones and jacket contact. Keep glides and turns quiet. A hit that kills
 replaces the startled chirrup with a failing call. Let the falling feathers
 trail off without inventing a landing.
 
+The revised [listening takes](weight/) give the wingbeat a broader push
+of air. The bird's own voice adds a lower rasp under the dive warning.
+The [CC0 snow recordings](../../../tools/audio/combat/foley/README.md)
+supply friction between feathers. The shared renderer matches each
+gesture to its original duration and K-weighted level. The cliff stones
+keep their original sound. This mix awaits listening feedback.
+
 On a deliberate dive, open the beak and cry, tuck at 500 ms and reach with
 the talons from 700 to 900 ms. Try one rake within x +4 to +27 and y +15
 to +23 relative to the breast, mirrored for left. Recover for 300 ms.

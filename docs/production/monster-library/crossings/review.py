@@ -19,9 +19,12 @@ def sounds(files):
 
 def study(form, scene, cues):
     sheet, = form["sheets"]
-    folder = PRODUCTION / form["id"] / "audio"
-    audio = {name: sounds(folder / f"{name}-{i}.wav" for i in range(1, count+1))
-             for name, count in cues.items()}
+    folder = PRODUCTION / form["id"]
+    audio = {}
+    for name, count in cues.items():
+        # Leave warnings that belong to the scenery on their original track.
+        source = folder / ("audio" if name in {"creak", "leaves", "stone"} else "weight")
+        audio[name] = sounds(source / f"{name}-{i}.wav" for i in range(1, count+1))
     return dict(audio=audio, sheet=sheet, portrait=form["portrait"], clips=form["clips"],
                 anchor=form["anchor"], contact=form["contact"], lift=form["lift"],
                 scene=monsters.png(ROOT / "docs/art/studies" / scene))

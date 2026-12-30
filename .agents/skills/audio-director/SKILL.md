@@ -32,6 +32,13 @@ designer session per new effect. Bring individual sounds and synchronised
 animation playback to the owner for private approval before integration.
 Check the mix during repeated fights.
 
+Brief [weight, body and detail](../../../docs/audio/README.md#monster-weight)
+for each monster. Use the owner's Boughkeeper B preference as a reference.
+Name what carries the weight, what the listener hears on small speakers
+and which warning must cut through. Compare revisions at matched loudness
+with the same poses, takes and background. Keep the sound specific to the
+creature and its size.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.

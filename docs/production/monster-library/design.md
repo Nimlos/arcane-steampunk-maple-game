@@ -90,6 +90,10 @@ differences in the form notes and local ambience in the area brief.
 For example, the [Boughkeeper](../boughkeeper/README.md#sound-plan)
 carries its brass clicks everywhere. The creaking branch belongs to D1.
 
+Use [weight, body and detail](../../audio/README.md#monster-weight) to
+describe the gesture. What moves, what material do we hear and what
+detail tells the player to act? Check the result on small speakers.
+
 For each cue, name the visible action, the event that starts or cancels
 the sound and the player's response. Include deliberate silence and
 reuse. Check triggers with the Game Designer and Technical Director.

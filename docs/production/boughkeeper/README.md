@@ -133,9 +133,13 @@ with first-time players, first muted and then with sound.
 
 The owner liked the animation in `wave-one-crossings.1` and heard too
 much treble on the monsters. The [comparison](weight/compare.html)
-keeps the original Boughkeeper recordings as A. The [new takes](weight/)
-are candidate B for listening on laptop speakers. Keep the library and
-the game unchanged pending a listening decision.
+keeps the original Boughkeeper recordings as A. The owner preferred
+[version B](weight/) in `boughkeeper-weight.1` on 30 December 2026.
+The Monster Library and the shared crossing use those ten takes.
+The forest cues and Traveller stay unchanged. Game integration remains open.
+
+Compared export SHA-256
+`e9fbd8ecb9f7e0787f58d2db55bc55187d6ef3ae47b481d8a180c23ec28cb267`.
 
 - **Hook** uses friction and a wood knock under the existing brass seat.
   The same three plants serve both gait speeds.
@@ -167,5 +171,5 @@ and the same selected take, gains and optional background on each pass.
 The browser check rendered each option at 48 kHz, alone and with the
 waterfall and nearby fight together. Across 60 renders the highest sample
 peak was −6.88 dBFS. The full sequences differed by at most 0.04 dB in
-K-weighted level. Listen for the warning and the blade closure on the
-physical laptop before choosing the direction for other monsters.
+K-weighted level. For future monsters, follow the
+[weight, body and detail guidance](../../audio/README.md#monster-weight).

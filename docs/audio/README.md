@@ -98,6 +98,32 @@ weight of the catch. Follow it with a quiet, rising aether tone as the
 mechanism powers up. If the musical pulse hides the click at low volume,
 shift the click’s pitch. If the tail masks the next action, shorten it.
 
+### Monster weight
+
+In `boughkeeper-weight.1` the owner preferred **B** at matched loudness.
+Use its [Pruning Strike](../production/boughkeeper/weight/strike.py)
+to hear the difference a moving casing makes beneath the blade click.
+
+- **Weight** comes from whatever moves the most mass. Let a frame recoil,
+  a wing displace air or a foot load the ground. Reserve the player's
+  damage sound for a confirmed hit. A missed attack can still move air
+  or hit a mechanical stop.
+- **Body** reveals the material. Try a short recording of grain, friction
+  or a hollow impact under the synthesis. Keep the source and licence.
+  Support deep movement with audible lower mids, especially on laptops.
+  For a large creature try listening around 190–400 Hz. A small insect
+  or a distant warning can stay light.
+- **Detail** tells the player when to act. Preserve the onset of the cry,
+  spring or catch. Let the brightest layer decay before it masks the next
+  movement. Keep the species distinct from local foliage and gravel.
+
+When revising an effect, keep the same take, animation, background and
+trigger times on both passes. Match loudness over each whole gesture.
+The [comparison renderer](../production/boughkeeper/weight/match.py)
+uses ungated K-weighted energy for short sounds. Check on small speakers
+and in a repeated fight. Listen for a recognisable warning and a clear
+difference between a miss, an interruption and damage.
+
 ## Movement and surfaces
 
 Keep the Traveller’s boots, clothing and sense of weight consistent across

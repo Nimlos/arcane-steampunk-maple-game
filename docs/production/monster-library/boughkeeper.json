@@ -25,11 +25,11 @@
       "contact": [38, 40],
       "concept": "docs/production/boughkeeper/portrait-v1.png",
       "sounds": {
-        "patrol": "docs/production/boughkeeper/audio/patrol.wav",
-        "pursuit": "docs/production/boughkeeper/audio/pursuit.wav",
-        "hurt": "docs/production/boughkeeper/audio/hurt-1.wav",
-        "defeat": "docs/production/boughkeeper/audio/defeat-1.wav",
-        "pruning_strike": "docs/production/boughkeeper/audio/strike-1.wav"
+        "patrol": "docs/production/boughkeeper/weight/patrol.wav",
+        "pursuit": "docs/production/boughkeeper/weight/pursuit.wav",
+        "hurt": "docs/production/boughkeeper/weight/hurt-1.wav",
+        "defeat": "docs/production/boughkeeper/weight/defeat-1.wav",
+        "pruning_strike": "docs/production/boughkeeper/weight/strike-1.wav"
       },
       "stats": {
         "Study patrol": "20 px/s",
@@ -46,7 +46,7 @@
         "Pruning Strike · draft": "After provocation, an amber eye and a rising spring whine would warn you to step back. The blades snap even on a miss. A soft latch marks recovery. An interruption cuts the whine short. The draft lunges at 600 ms, snaps at 750 ms and latches at 1.1 s. The hooks stay planted.",
         "Listening check": "After ten crossings, can you still hear the opening over the falls and another hunter’s attacks? Drop hook clicks first. Repeat from both banks with sound off to check the visual cues.",
         "Appearances": "Proposed for the mist crossing at N08 D1. The cliff crossing stays independent. No live placement.",
-        "Production": "Portrait approved 29 December 2026, revision boughkeeper-concept.2. Motion, contact and sound are studies. The clips have draft audio for review only. Rank, distribution and habitat are proposals. Level, HP, damage, defence, XP and drops remain open."
+        "Production": "Portrait approved 29 December 2026, revision boughkeeper-concept.2. On 30 December the owner preferred B in boughkeeper-weight.1. The studio uses its heavier hook, casing, strike and shutdown. Encounter tuning stays open. Rank, distribution and habitat are proposals. Level, HP, damage, defence, XP and drops remain open."
       }
     }
   ]

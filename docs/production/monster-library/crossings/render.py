@@ -1,4 +1,4 @@
-"""Rebuild both studies' original effects, including the library gait examples."""
+"""Rebuild the original and weighted takes for the crossings and library."""
 import math
 import runpy
 import struct
@@ -9,8 +9,8 @@ RATE = 44100
 PRODUCTION = Path(__file__).resolve().parents[2]
 
 
-def write(folder, name, samples):
-    pcm = [round(x * 32767) for x in samples]
+def write(folder, name, samples, scale=32767):
+    pcm = [round(x * scale) for x in samples]
     if not any(pcm) or max(map(abs, pcm)) >= 32767:
         raise ValueError(f"{name}: silent or clipped")
     with wave.open(str(folder / f"{name}.wav"), "wb") as w:
@@ -37,6 +37,14 @@ def takes(folder, cue, peaks):
     return result
 
 
+def gaits(folder, hooks, scale):
+    # The library triggers one file at clip start. Offset the second plant
+    # to pose 9. The interactive crossing fires each plant separately.
+    for gait, ms in [('patrol', 800), ('pursuit', 400)]:
+        gap = RATE * ms // 1000 - len(hooks[0])
+        write(folder, gait, hooks[0] + [0.0]*gap + hooks[1], scale)
+
+
 def main():
     keeper = PRODUCTION / "boughkeeper/audio"
     takes(keeper, "falls", [-12])
@@ -44,16 +52,26 @@ def main():
     for cue, count, peak in [("hurt", 3, -7), ("defeat", 2, -6), ("creak", 2, -10),
                              ("leaves", 2, -10), ("strike", 2, -8)]:
         takes(keeper, cue, [peak]*count)
-    # The library triggers one file at clip start. Offset the second plant
-    # to pose 9. The interactive crossing fires each plant separately.
-    for gait, ms in [('patrol', 800), ('pursuit', 400)]:
-        gap = RATE * ms // 1000 - len(hooks[0])
-        write(keeper, gait, hooks[0] + [0.0]*gap + hooks[1])
+    gaits(keeper, hooks, 32767)
     bird = PRODUCTION / "veilwing/audio"
     takes(bird, "wing", [-12, -14, -13])
     for cue, peak in [("stone", -9), ("hurt", -8), ("defeat", -7), ("dive", -8)]:
         takes(bird, cue, [peak]*2)
 
 
+def weighted():
+    keeper, bird = (PRODUCTION / name / "weight" for name in ("boughkeeper", "veilwing"))
+    matcher = runpy.run_path(str(keeper / "match.py"))
+    for folder, cues in [(keeper, matcher["TAKES"]),
+                         (bird, dict(wing=3, hurt=2, defeat=2, dive=2))]:
+        for cue, count in cues.items():
+            matcher["build"](cue, count, folder)
+
+    # Keep both B plants bit-identical to their solo takes in the library.
+    hooks = [matcher["read"](keeper / f"hook-{n}.wav") for n in (1, 2)]
+    gaits(keeper, hooks, 32768)
+
+
 if __name__ == "__main__":
     main()
+    weighted()

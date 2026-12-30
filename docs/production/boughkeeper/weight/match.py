@@ -56,16 +56,16 @@ def match(original, raw):
     return pcm, delta, 20*math.log10(peak)
 
 
-def build(cue, count):
-    render = runpy.run_path(str(HERE / f"{cue}.py"))["render"]
+def build(cue, count, folder=HERE):
+    render = runpy.run_path(str(folder / f"{cue}.py"))["render"]
     for take in range(1, count+1):
         name = f"{cue}-{take}.wav"
-        original = read(ORIGINAL / name)
+        original = read(folder.parent / "audio" / name)
         plank = normalized(read(FOLEY / "impactPlank_medium_001.wav"))
         grit = normalized(read(FOLEY / f"footstep_snow_00{(take-1)%2}.wav"))
         raw = render(take, normalized(original), plank, grit)
         pcm, delta, peak = match(original, raw)
-        with wave.open(str(HERE / name), "wb") as w:
+        with wave.open(str(folder / name), "wb") as w:
             w.setparams((1, 2, RATE, 0, "NONE", ""))
             w.writeframes(struct.pack(f"<{len(pcm)}h", *pcm))
         print(f"{name:14} {len(pcm)*1000/RATE:4.0f} ms  {delta:+.4f} dB vs A  {peak:.1f} dBFS peak")
