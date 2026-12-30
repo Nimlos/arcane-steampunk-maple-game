@@ -1,0 +1,757 @@
+[
+  {
+    "slug": "silver-saddles",
+    "key": "wheel",
+    "name": "Ropewalk wheel",
+    "view": 1,
+    "size": [
+      176,
+      176
+    ],
+    "positions": [
+      [
+        49,
+        45
+      ]
+    ],
+    "parallax": 100,
+    "brief": "Segment the brass tyre over a dark timber hoop. Give each of twelve wooden spokes a riveted shoe. Catch the upper left in brass highlights. Leave the axle, glass, mana, rope, mast and support frame to later layers.",
+    "checks": [
+      "Centre the axle at local (88,88) and span x1–174 and y1–174.",
+      "Keep the bays open at radius 45. Extend the spokes to radius 16 behind the 23 px hub.",
+      "Keep the lowest pixel at y219 in the scene, with 38 rows free before the turf."
+    ],
+    "assembly": "Draw the entire rim behind braces. Centre the hub on (137,133). The rope crosses at y144. Keep the mast to the right of x223 and hold the wheel still through the two-second grass sweep.",
+    "reuse": "The Caelbridge lock wheel has six spokes and includes its own stand. The twelve-bay rope wheel needs new geometry.",
+    "groups": {
+      "Distance": {
+        "adapt": [
+          "docs/art/studies/glasswater-morning-sky/morning-sky.png",
+          "docs/art/studies/fern-pools/glitter.png"
+        ],
+        "create": [
+          "Clouds",
+          "Sea",
+          "Surf",
+          "Far cliffs",
+          "Near spur",
+          "Silver bands"
+        ]
+      },
+      "Yard": {
+        "create": [
+          "Cradle",
+          "Ropewalk wheel",
+          "Hub",
+          "Glass",
+          "Mana",
+          "Rope",
+          "Mast",
+          "Sail",
+          "Top tail",
+          "Bottom tail"
+        ]
+      },
+      "Bank": {
+        "reuse": [
+          "docs/art/studies/fern-pools/roots.png"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/bank.png",
+          "docs/art/studies/fern-pools/grass.png"
+        ],
+        "create": [
+          "Violets",
+          "Foreground blades",
+          "Plumes"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "shipyard-shelves",
+    "key": "hull",
+    "name": "Unfinished hull",
+    "view": 1,
+    "size": [
+      350,
+      148
+    ],
+    "positions": [
+      [
+        7,
+        36
+      ]
+    ],
+    "parallax": 65,
+    "brief": "Curl the high copper prow inwards over dark timber planks. Sweep a riveted rail under the open ribs and taper the stern. Light from upper left. Exclude crane, cradle, scaffold, lift pipe and mana.",
+    "checks": [
+      "Place the scroll near (14,65), central rib tip near (142,55) and stern near (355,86), within 3 px.",
+      "Show at least ten curved ribs with transparent gaps at least 3 px wide.",
+      "Keep hull pixels above y184 and leave the full y206–253 lane open."
+    ],
+    "assembly": "Put the cradle in front. Run planks 4 px under contacts at (119,164), (207,170) and (279,177). The separate pipe owns its clamps and runs from (111,148) to (306,170). Hold the hull still while hooks swing.",
+    "reuse": "The closed Caelbridge ferry cabin lacks exposed frames and a high curled prow.",
+    "groups": {
+      "Inlet": {
+        "reuse": [
+          "docs/art/studies/expedition-orchard-air/sun.png"
+        ],
+        "adapt": [
+          "docs/art/studies/glasswater-morning-sky/morning-sky.png",
+          "docs/art/studies/glasswater-water-surface/water-surface.png",
+          "docs/art/studies/fern-pools/broad-pour.png"
+        ],
+        "create": [
+          "Peaks",
+          "Valley wall",
+          "Headland",
+          "Mist",
+          "Drifting ice"
+        ]
+      },
+      "Dock": {
+        "create": [
+          "Unfinished hull",
+          "Cradle",
+          "Lift pipe",
+          "Liquid mana",
+          "Crane",
+          "Hook",
+          "Scaffold",
+          "Stepped hillside",
+          "Fir"
+        ]
+      },
+      "Bank": {
+        "reuse": [
+          "docs/art/studies/fern-pools/grass.png"
+        ],
+        "create": [
+          "Paving",
+          "Slate face",
+          "Snow patches",
+          "Rock slabs"
+        ]
+      },
+      "Surf": {
+        "reuse": [
+          "docs/art/studies/fern-pools/current.png"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/glitter.png",
+          "docs/art/studies/fern-pools/foam.png",
+          "docs/art/studies/fern-pools/spray.png"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "floating-stones",
+    "key": "slab",
+    "name": "Floating hillside",
+    "view": 1,
+    "size": [
+      460,
+      152
+    ],
+    "positions": [
+      [
+        165,
+        -1
+      ]
+    ],
+    "parallax": 65,
+    "brief": "Lift broad iron and slate planes to the right. Break the underside into two points. Catch the upper-left fracture in warm light. Keep the turf, roots, veins, falls, spray and shadow independent.",
+    "checks": [
+      "Place the tips within 3 px of (362,148) and (380,138).",
+      "Cut the notch between them up to y131 or higher.",
+      "Hold all rock above y150 through the drift. Check the shadow and both tips against a clear sky."
+    ],
+    "assembly": "Overlap the crest by 4 px at (169,52), (282,52), (417,39), (469,41) and (516,31). Register root collars at (252,84), (295,91) and (438,99). The later drift moves slab and shadow together by ±8 px over 16 seconds.",
+    "reuse": "The valley study has shallow 134 px islands and the fern boulder has a planted base. Neither has this deep fork.",
+    "groups": {
+      "Distance": {
+        "create": [
+          "Sky",
+          "Cloud bank",
+          "Peaks",
+          "Terraces",
+          "Meadow"
+        ]
+      },
+      "Hillside": {
+        "create": [
+          "Floating hillside",
+          "Veins",
+          "Roots",
+          "Crest",
+          "Waterfall",
+          "Shadow"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/spray.png"
+        ]
+      },
+      "Lift": {
+        "create": [
+          "Mast",
+          "Wheel",
+          "Cables",
+          "Deck"
+        ]
+      },
+      "Bank": {
+        "adapt": [
+          "docs/art/studies/fern-pools/bank.png",
+          "docs/art/studies/fern-pools/grass.png"
+        ],
+        "create": [
+          "Path",
+          "Flowers"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/boulder.png"
+        ]
+      },
+      "Stream": {
+        "reuse": [
+          "docs/art/studies/fern-pools/stone.png",
+          "docs/art/studies/fern-pools/current.png",
+          "docs/art/studies/fern-pools/glitter.png"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "floating-orchards",
+    "key": "trunk",
+    "name": "Raft tree",
+    "view": 2,
+    "size": [
+      384,
+      152
+    ],
+    "positions": [
+      [
+        52,
+        35
+      ]
+    ],
+    "parallax": 75,
+    "brief": "Twist dark timber into a broad S. Sweep the fruit bough right over arched roots. Light the raised grain in copper and brass against plum folds. Exclude separate stems, fruit, foliage, hull and reflection.",
+    "checks": [
+      "Keep the 20 × 10 window at (228,166) open beneath the root.",
+      "Put bark under the sockets at (196,54), (263,83) and (406,128).",
+      "Leave x382–430 from y134 to the water free of wood for the lowest fruit."
+    ],
+    "assembly": "Place the foot at (151,183) behind the hull lip with a 2 px overlap. Stems own the joints. Bind the wood, stems and crown to the same eight-second raft drift. Reflect the group below the waterline in a later pass.",
+    "reuse": "The upright fern-route trunk crops off the upper limbs. Use its grain as reference and draw the spreading root arch from scratch.",
+    "groups": {
+      "Woodland": {
+        "adapt": [
+          "docs/art/studies/fern-pools/trees.png",
+          "docs/art/studies/fern-pools/mist.png"
+        ],
+        "create": [
+          "Flooded trunks",
+          "Edge bough",
+          "Trailing vines",
+          "Sun shafts"
+        ]
+      },
+      "Raft": {
+        "create": [
+          "Hull",
+          "Raft tree",
+          "Crown",
+          "Undergrowth",
+          "Stem",
+          "Orange",
+          "Distant raft"
+        ]
+      },
+      "Water": {
+        "adapt": [
+          "docs/art/studies/glasswater-water-surface/water-surface.png",
+          "docs/art/studies/fern-pools/ring.png"
+        ],
+        "create": [
+          "Floating fruit",
+          "Gold streaks",
+          "Reflection mask"
+        ]
+      },
+      "Bank": {
+        "adapt": [
+          "docs/art/studies/fern-pools/bank.png"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/grass.png",
+          "docs/art/studies/fern-pools/fern.png",
+          "docs/art/studies/fern-pools/lilac.png"
+        ],
+        "create": [
+          "Exposed roots",
+          "Golden lip"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "snow-line",
+    "key": "blade",
+    "name": "Ice blade",
+    "view": 2,
+    "size": [
+      320,
+      199
+    ],
+    "positions": [
+      [
+        222,
+        17
+      ]
+    ],
+    "parallax": 45,
+    "brief": "Sweep a left-facing hooked tip from a broad right foot. Cut an oval eye through the upper bend. Lay a broken snow ribbon over turquoise facets with warm dawn light high on the left. Keep glint, shore, gravel and detached shards separate.",
+    "checks": [
+      "Reach (223,32) at the left tip.",
+      "Keep the sky visible through an eye about 38 × 32 px near (425,87).",
+      "Run the foot through y214 behind the shore. Keep the snow lane clear at y254."
+    ],
+    "assembly": "Cover the last 8 rows at the base with the shore from y207. The separate glint sits on the tip. Use the same scroll rate as the blade and keep the eye clear throughout.",
+    "reuse": "The wooden arch from the fern pools has an open fork and rounded bark. The closed eye and crystalline planes need a new outline.",
+    "groups": {
+      "Lake": {
+        "adapt": [
+          "docs/art/studies/glasswater-water-surface/water-surface.png"
+        ],
+        "create": [
+          "Sky",
+          "Clouds",
+          "Peaks",
+          "Glacier",
+          "Near shore"
+        ]
+      },
+      "Ice": {
+        "create": [
+          "Ice blade",
+          "Rim glint",
+          "Shards",
+          "Gravel"
+        ]
+      },
+      "Bank": {
+        "create": [
+          "Snow",
+          "Yellow cushions"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/grass.png",
+          "docs/art/studies/fern-pools/coral.png",
+          "docs/art/studies/expedition-orchard-air/petals.png"
+        ]
+      },
+      "Crevasse": {
+        "reuse": [
+          "docs/art/studies/fern-pools/ring.png"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/current.png",
+          "docs/art/studies/fern-pools/glitter.png"
+        ],
+        "create": [
+          "Back wall",
+          "Left wall",
+          "Right wall",
+          "Icicles",
+          "Drips"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "flood-line",
+    "key": "horn",
+    "name": "Overflow horn",
+    "view": 1,
+    "size": [
+      200,
+      126
+    ],
+    "positions": [
+      [
+        52,
+        4
+      ]
+    ],
+    "parallax": 85,
+    "brief": "Flare a narrow ringed neck rightwards into a scalloped brass bell. Light the rolled lip from the upper left and break the barrel with verdigris. Keep the throat dark and opaque. Exclude feed pipe, tank, brace, studs, glint and water.",
+    "checks": [
+      "Span x166–250 at the bell with six or more scallops.",
+      "Check a dark opaque throat at (187,63).",
+      "Keep the lowest pixel at y128 or above so the y148 leaves remain legible."
+    ],
+    "assembly": "Seat the collar over the feed at (56,67) and run the brace behind (132,90), each by 4 px. Hold the horn still and put the glint on its own clock at (195,7).",
+    "reuse": "The Glasswater pipe bridge shows suitable brass joins, but its straight pipe has no expanding throat.",
+    "groups": {
+      "Distance": {
+        "adapt": [
+          "docs/art/studies/glasswater-morning-sky/morning-sky.png"
+        ],
+        "create": [
+          "Cloud wisps",
+          "Far mesas",
+          "Middle wall",
+          "Distant greenery"
+        ]
+      },
+      "Cliff": {
+        "reuse": [
+          "docs/art/studies/fern-pools/moss.png"
+        ],
+        "create": [
+          "Striated rock",
+          "Leaf belt",
+          "Vine"
+        ]
+      },
+      "Overflow": {
+        "create": [
+          "Tank",
+          "Overflow horn",
+          "Brace",
+          "Violet stud",
+          "Glint"
+        ]
+      },
+      "Bank": {
+        "adapt": [
+          "docs/art/studies/fern-pools/bank.png",
+          "docs/art/studies/fern-pools/stone.png",
+          "docs/art/studies/fern-pools/boulder.png"
+        ],
+        "create": [
+          "Sand lip",
+          "Succulent",
+          "Gravel"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "old-waterline",
+    "key": "post",
+    "name": "Banded mooring post",
+    "view": 1,
+    "size": [
+      65,
+      182
+    ],
+    "positions": [
+      [
+        30,
+        51
+      ],
+      [
+        232,
+        51
+      ]
+    ],
+    "parallax": 100,
+    "brief": "Split the timber crown and flare a mossy foot below a shell fan in relief on a tarnished collar. Light from upper left. Leave mounting rings, chain, grass and shells independent. Repeat the same post twice.",
+    "checks": [
+      "Paint rows 1–180 and centre the shaft on local x32.",
+      "Carry solid metal through both sockets at local (12,43) and (52,43).",
+      "Align both crowns at y52 and cover the last eight rows with bank grass."
+    ],
+    "assembly": "Use two upright placements. Mount rings on (42,94), (82,94), (244,94) and (284,94). Span only the inner pair with the chain. Cover y224–231 with grass and keep the shell strand clear.",
+    "reuse": "The expedition pier has short, narrow supports without the split shaft or shell relief. Draw one tall post and instance it twice.",
+    "groups": {
+      "Lake": {
+        "create": [
+          "Sky",
+          "Crescent",
+          "Clouds",
+          "Hills",
+          "Islands"
+        ],
+        "adapt": [
+          "docs/art/studies/glasswater-water-surface/water-surface.png"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/glitter.png"
+        ]
+      },
+      "Mooring": {
+        "create": [
+          "Banded mooring post",
+          "Brass ring",
+          "Chain",
+          "Staff"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/ring.png"
+        ]
+      },
+      "Bank": {
+        "adapt": [
+          "docs/art/studies/fern-pools/bough.png",
+          "docs/art/studies/fern-pools/bank.png"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/grass.png"
+        ],
+        "create": [
+          "Gravel",
+          "Large shells",
+          "Small shells",
+          "Flowers"
+        ]
+      },
+      "Shallows": {
+        "reuse": [
+          "docs/art/studies/fern-pools/boulder.png",
+          "docs/art/studies/fern-pools/stone.png"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/current.png"
+        ],
+        "create": [
+          "Trailing leaves"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "cooled-flows",
+    "key": "wave",
+    "name": "Curling breaker",
+    "view": 1,
+    "size": [
+      352,
+      128
+    ],
+    "positions": [
+      [
+        296,
+        120
+      ]
+    ],
+    "parallax": 60,
+    "brief": "Sweep a low left toe into a left-hooking barrel. Turn turquoise bands around an open throat, with upper-left light against deep teal. Continue the shoulder past the right edge. Exclude crest foam, spray, vent, horizon and bank.",
+    "checks": [
+      "Reach (478,126) at the crown and (400,173) at the lip within 4 px.",
+      "Keep x416–437 at y176–189 transparent.",
+      "Pass the shoulder through x639 at y175–188, behind the path."
+    ],
+    "assembly": "Draw over the horizon behind the vent and bank. Foam overlaps the body by 4 px along the lip, crown and shoulder at (574,151). The body stays fixed for the proposed eight-second swell. The next pass supplies moving foam and spray.",
+    "reuse": "The fern current supplies shallow facets. Its horizontal strip cannot form a full barrel.",
+    "groups": {
+      "Distance": {
+        "adapt": [
+          "docs/art/studies/expedition-orchard-air/sun.png",
+          "docs/art/studies/fern-pools/mist.png"
+        ],
+        "create": [
+          "Sky",
+          "Sun disc",
+          "Clouds",
+          "Far stacks",
+          "Near stacks"
+        ]
+      },
+      "Sea": {
+        "create": [
+          "Horizon water",
+          "Curling breaker",
+          "Crest spray",
+          "Vent rock",
+          "Steam"
+        ]
+      },
+      "Pillars": {
+        "adapt": [
+          "docs/art/studies/fern-pools/fern.png"
+        ],
+        "create": [
+          "Tall column",
+          "Middle column",
+          "Low column",
+          "White roots",
+          "Rim light"
+        ]
+      },
+      "Bank": {
+        "create": [
+          "Slab face",
+          "Cap",
+          "Salt edge",
+          "Fissure",
+          "Glow"
+        ]
+      },
+      "Pools": {
+        "reuse": [
+          "docs/art/studies/fern-pools/foam.png",
+          "docs/art/studies/fern-pools/spray.png",
+          "docs/art/studies/fern-pools/glitter.png",
+          "docs/art/studies/fern-pools/fern.png"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/low-pour.png"
+        ],
+        "create": [
+          "Pool",
+          "Rocks"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "storm-crowns",
+    "key": "pine",
+    "name": "Bent pine",
+    "view": 1,
+    "size": [
+      490,
+      258
+    ],
+    "positions": [
+      [
+        0,
+        0
+      ]
+    ],
+    "parallax": 100,
+    "brief": "Spread clawed roots across the bank. Double the trunk through a tight elbow and sweep tapering wood rightwards. Light broken snow and twisted copper ridges from upper left. Exclude crown needles, lower fork beyond its joint, cones and ground.",
+    "checks": [
+      "Leave open gaps among roots and limbs.",
+      "Check wood at (43,151), (150,115) and the thin twig at (445,111).",
+      "Leave x200–489 clear from y160 down and check a 48 px Traveller at x75."
+    ],
+    "assembly": "Seat the upper crown 6 px over wood at (107,39), (225,87) and (355,99). Put the lower bough behind (263,108) by 8 px. Keep pivots fixed while cones swing. Cover root tips at y252–257 with the snow lip.",
+    "reuse": "The fern-route trunk grows upright and the fern bough has no grounded elbow. Use their grain as reference.",
+    "groups": {
+      "Distance": {
+        "create": [
+          "Sky",
+          "Cloud shelf",
+          "Yellow light",
+          "Far cape",
+          "Near bluff"
+        ]
+      },
+      "Sea": {
+        "adapt": [
+          "docs/art/studies/glasswater-water-surface/water-surface.png",
+          "docs/art/studies/fern-pools/foam.png"
+        ],
+        "create": [
+          "Sea stacks",
+          "Whitecaps"
+        ]
+      },
+      "Pine": {
+        "create": [
+          "Bent pine",
+          "Upper crown",
+          "Lower bough",
+          "Swaying cone",
+          "Fallen cone"
+        ]
+      },
+      "Weather": {
+        "create": [
+          "Snow lip",
+          "Rock face",
+          "Slab",
+          "Icicles",
+          "Drift"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/grass.png",
+          "docs/art/studies/expedition-orchard-air/petals.png"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "drying-canopy",
+    "key": "crook",
+    "name": "Canopy crook",
+    "view": 3,
+    "size": [
+      288,
+      136
+    ],
+    "positions": [
+      [
+        44,
+        0
+      ]
+    ],
+    "parallax": 100,
+    "brief": "Sweep twisted dark bark into the mossy ridge above the mirror. Taper down on the right and curl the tip inward. Pick out broken grain with upper-left light. Leave the upright trunk, crown, hanging lichen, dew, mirror and lookout independent.",
+    "checks": [
+      "Carry wood through the trunk joint at screen x60–79 and y92–109.",
+      "Keep an 8 × 8 opening at (299,96) in the curled tip.",
+      "Leave x128–166 at y100–151 open for the mirror above the lookout."
+    ],
+    "assembly": "Layer crown, crook and upright trunk in that order. Hang lichen 4 px into bark at (151,53), (222,34) and (273,43). Hold the wood still through the drip cycle. Keep the y152 shelf and y256 bank clear.",
+    "reuse": "The fern arch includes an integral trunk and roots. A free hook above the lookout needs a new drawing.",
+    "groups": {
+      "Distance": {
+        "create": [
+          "Sky",
+          "Ocean",
+          "Far headland",
+          "Near headland",
+          "Pines"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/mist.png",
+          "docs/art/studies/fern-pools/glitter.png"
+        ]
+      },
+      "Tree": {
+        "create": [
+          "Trunk",
+          "Canopy crook",
+          "Crown",
+          "Lookout",
+          "Lichen"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/moss.png",
+          "docs/art/studies/fern-pools/drips.png"
+        ]
+      },
+      "Light": {
+        "create": [
+          "Brass mount",
+          "Mirror",
+          "Glint"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/rays.png"
+        ]
+      },
+      "Bank": {
+        "create": [
+          "Violets"
+        ],
+        "adapt": [
+          "docs/art/studies/fern-pools/bank.png",
+          "docs/art/studies/fern-pools/roots.png"
+        ],
+        "reuse": [
+          "docs/art/studies/fern-pools/grass.png",
+          "docs/art/studies/fern-pools/fern.png"
+        ]
+      }
+    }
+  }
+]

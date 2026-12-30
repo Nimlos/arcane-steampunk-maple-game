@@ -35,3 +35,14 @@ Estimate 21 unique environment pieces for screen one alone, with 0 reuse candida
 ## Review
 
 Does the pine lead your eye to the patch of sky where a bird could hover?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `storm-crowns-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/storm-crowns-v1.png)
+for view 1 of 6 at camera X 0. A horizontal pine silhouetted against the yellow strip of sky must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y258.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: storm-crowns-v1

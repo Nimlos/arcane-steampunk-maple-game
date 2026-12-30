@@ -40,6 +40,8 @@ def brief(root, slug):
     sections = {}
     for part in source.split("\n## ")[1:]:
         name, body = part.split("\n", 1)
+        if name.strip() == "Environment commission":
+            continue
         sections[name.strip()] = body.strip()
     if list(sections) != ["Experience", "Route", "Landmarks", "Audio", "Art inventory", "Review"]:
         raise ValueError(f"Check the brief headings for {slug}")

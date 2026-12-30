@@ -35,3 +35,14 @@ Estimate 23 unique environment pieces for screen two only, with 1 reuse candidat
 ## Review
 
 Can you predict the turn before the petals lift?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `snow-line-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/snow-line-v1.png)
+for view 2 of 5 at camera X 640. Dawn through the eye in the ice and the luminous crack below the snow must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y254.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: snow-line-v1

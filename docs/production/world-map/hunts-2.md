@@ -1,6 +1,10 @@
 # Hunting grounds · Set 2
 
-**Environment review 01 · 30 December 2026 · Awaiting owner review.**
+**30 December 2026 · Paintings approved · First pixel studies in progress.**
+
+Open the [environment commission](../../art/plans/set-2.md) for ten
+landmarks and the next assembly checks. On the desk, choose **Set 2 pixel
+studies** to compare each drawing at its intended position with the painting.
 
 Use [the private desk](../art-previews.md#browse-world-art) at
 `/#world/hunts-2` to try the ten studies. The [first set](hunts.md)

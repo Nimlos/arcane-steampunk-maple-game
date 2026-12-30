@@ -36,3 +36,14 @@ Estimate 27 unique environment pieces for screen one, with 3 reuse candidates, 6
 ## Review
 
 Can you pick out the safe meeting spot from the water’s edge?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `shipyard-shelves-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/shipyard-shelves-v1.png)
+for view 1 of 5 at camera X 0. Open ribs, copper scroll and strips of snow above the fjord must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y254.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: shipyard-shelves-v1

@@ -36,3 +36,14 @@ Estimate 23 unique pieces for screen three, with 4 reuse candidates, 5 adaptatio
 ## Review
 
 Can you spot the mirror from the bank on the way home?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `drying-canopy-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/drying-canopy-v1.png)
+for view 3 of 5 at camera X 1280. A hooked limb around a brass mirror with a distant break in the fog must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y256.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: drying-canopy-v1

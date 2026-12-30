@@ -36,3 +36,14 @@ Estimate 23 unique pieces for screen one, with 5 reuse candidates, 4 adaptations
 ## Review
 
 Can you trace the former shore through the grass at gameplay scale?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `old-waterline-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/old-waterline-v1.png)
+for view 1 of 5 at camera X 0. Shell strand beneath chained posts and the distant measuring staff must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y256.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: old-waterline-v1

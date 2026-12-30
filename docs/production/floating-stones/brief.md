@@ -37,3 +37,14 @@ Estimate 24 unique pieces for screen one, with 4 reuse candidates, 3 adaptations
 ## Review
 
 Can you follow the drifting shade while keeping sight of the track?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `floating-stones-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/floating-stones-v1.png)
+for view 1 of 6 at camera X 0. The broken rock silhouette, exposed roots and matching shadow must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y258.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: floating-stones-v1

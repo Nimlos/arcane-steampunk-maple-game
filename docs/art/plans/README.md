@@ -5,6 +5,9 @@ plan an existing epic. The director coordinates the individual refinement
 sessions in that chat. A `director:art` label identifies an epic for people.
 The PM continues to watch implementation cards only.
 
+See the [Set 2 environment commission](set-2.md) for the first ten landmark
+studies and the per-ground inventory export.
+
 ## Choose asset boundaries
 
 Start with the changes the director expects to make at gameplay scale.

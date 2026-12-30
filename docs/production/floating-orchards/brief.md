@@ -35,3 +35,14 @@ Estimate 24 unique environment pieces for screen two, with 3 reuse candidates, 5
 ## Review
 
 Can you pick out the dry footing beneath the upside-down roots at a glance?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `floating-orchards-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/floating-orchards-v1.png)
+for view 2 of 4 at camera X 640. A rooted raft, low oranges and the upside-down tree in still water must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y268.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: floating-orchards-v1

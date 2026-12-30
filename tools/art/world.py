@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import hunts
+import landmarks
 import scene
 
 
@@ -245,6 +246,12 @@ def build(root, site):
     regions, places = atlas(root)
     manifest = site / "reviews.json"
     reviews = json.loads(manifest.read_text()) if manifest.exists() else []
+    drawings = landmarks.load(root)
+    deck = next((r["file"] for r in reversed(reviews) if r["slug"] == "set-2-landmarks"), None)
+    if deck:
+        if not re.fullmatch(r"[a-f0-9]{64}\.html", deck):
+            raise ValueError("Invalid landmark review")
+        scene.local(site.resolve(), site.resolve() / "files" / deck)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         routes = []
@@ -262,6 +269,15 @@ def build(root, site):
                 add_walkthrough(place, reviews, site.resolve(), "playtest")
             if "scene" in place:
                 add_scene(root, browser, place, store)
+            if study := drawings.get(place["id"]):
+                place["target"] = study["target"]
+                place["production"] = True
+                place["concept"] = store(study["painting"])
+                place.setdefault("thumbnail", place["concept"])
+                place["landmark"] = dict(name=study["name"], image=store(study["png"]),
+                                         size=study["size"], view=study["view"])
+                if deck:
+                    place["landmark"]["review"] = deck + "#" + study["slug"]
             place["stage"] = stage(place)
         browser.close()
     cover = (root / "docs/production/world-map/continent-01.png").read_bytes()

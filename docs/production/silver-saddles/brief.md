@@ -34,3 +34,14 @@ Estimate 24 unique pieces for screen one, with 1 reuse candidate, 4 adaptations 
 ## Review
 
 Can you spot where to intercept the group before it turns?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `silver-saddles-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/silver-saddles-v1.png)
+for view 1 of 4 at camera X 0. Brass and timber wheel with a forked scarlet sail above the silver grass must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y258.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: silver-saddles-v1

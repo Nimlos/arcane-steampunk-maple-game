@@ -35,3 +35,14 @@ Estimate 20 unique pieces for screen one, with 1 reuse candidate, 4 adaptations 
 ## Review
 
 Can you tell which cliff break leads home when the spout is out of sight?
+
+## Environment commission
+
+On 30 December 2026 the owner approved the painting in `flood-line-concept.1`
+for the first environment pass. Use the [registered target](../../art/targets/flood-line-v1.png)
+for view 1 of 7 at camera X 0. The dry fluted spout and a bright band of leaves across the canyon must remain legible
+at 640 × 360. Keep the 48 px Traveller clear at y272.
+The movement sketch is a scale guide. Scene approval, the full route,
+encounters, audio and game integration remain separate.
+
+Visual target: flood-line-v1

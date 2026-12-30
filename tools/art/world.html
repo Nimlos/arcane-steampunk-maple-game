@@ -173,6 +173,8 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
 #proposal{padding:20px}
 #proposal h2,#proposal p{margin-bottom:13px}
 #proposal li{margin:6px 0}
+#proposal .drawing{display:block;width:100%;height:clamp(140px,16vw,230px);object-fit:contain;background:#243045;border-radius:6px;margin:10px 0}
+#proposal .row{margin-bottom:20px}
 #proposal .button{display:inline-block;background:var(--gold);color:#152034;font-weight:600}
 path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
 @container (max-width:740px){
@@ -563,12 +565,21 @@ function compare(p){
   if(study){
     const stops=node('ol');
     for(const name of study.stops)stops.append(node('li',name));
-    panel.replaceChildren(node('small','Proposed hunter levels '+study.levels+' · '+study.count+' art pieces estimated'),
+    panel.replaceChildren();
+    if(p.landmark){
+      const art=p.landmark,links=node('div','','row');
+      const img=picture(art.image,art.name,true);img.classList.add('drawing');
+      const original=openArt(art.image,'Native PNG');links.append(original);
+      if(art.review)links.append(openArt(art.review,'Compare at game scale'));
+      panel.append(node('small','Pixel study · View '+art.view+' · '+art.size.join(' × ')+' px'),
+        node('h2',art.name),img,links);
+    }
+    panel.append(node('small','Proposed hunter levels '+study.levels+' · '+study.count+' art pieces estimated'),
       node('h2',study.stops.length+' screens · '+study.stops.length*640+' px'),node('p',study.pitch),stops);
     if(p.preview){
       const route=openArt(p.preview,'Open study & try route');route.className='button';panel.append(route);
     }
-    panel.append(node('p','Environment review · Pixel art and monster selection are pending.'));
+    panel.append(node('p',p.landmark?'First landmark pass · Scene assembly and monster selection are pending.':'Environment review · Pixel art and monster selection are pending.'));
   }
   $('status').textContent=p.frames?(p.final?'Final':'Current build'):'Pending';
   const camera=$('camera');camera.replaceChildren();
@@ -613,13 +624,15 @@ function gallery(batch){
     if(n===selected)tab.setAttribute('aria-current','page');
     tabs.append(tab);
   }
+  const first=items.find(p=>p.landmark?.review);
+  if(first)tabs.append(openArt(first.landmark.review,'Set '+first.study.batch+' pixel studies'));
   $('subtitle').textContent=items.length+' grounds · '+items.reduce((n,p)=>n+p.study.stops.length,0)+' screens · '+new Set(items.map(p=>p.region)).size+' regions';
   for(const p of items){
     const a=link('#'+p.id,'','card'),copy=node('span','','copy');
     if(p.thumbnail)a.append(picture(p.thumbnail,p.title));
     copy.append(node('small',region(p.region).label+' · '+p.code+' · Lv '+p.study.levels),
       node('b',p.title),node('p',p.study.pitch),
-      node('span',p.study.stops.length+' screens · '+p.study.count+' art pieces estimated →','jump'));
+      node('span',p.study.stops.length+' screens · '+(p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));
     a.append(copy);plates.append(a);
   }
 }

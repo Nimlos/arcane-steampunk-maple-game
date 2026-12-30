@@ -32,7 +32,13 @@ or `/#world/hunts-2` for the [next ten](world-map/hunts-2.md).
 Choose a card, then **Open
 study & try route**. Toggle the 48 px Traveller or tap the painting to
 compare scale. **Try route** uses a separate platform sketch with manual
-controls and a guided walk. A sketch keeps its **Concept** status.
+controls and a guided walk. A sketch keeps its **Concept** status until art production starts.
+
+Choose **Set 2 pixel studies** or **Compare at game scale** to see a
+[landmark](../art/plans/set-2.md) beside the approved painting. Toggle
+the background, footing and Traveller. Tap the drawing to move the
+Traveller. Expand the inventory groups for the remaining pieces. Each
+ground stays **In production** while the scene is being assembled.
 
 Open **Waterfall forest** at `/#world/N08` for the
 [Plan B study](waterfall-forest/brief.md#two-independent-crossings).
@@ -76,6 +82,11 @@ Hunting ground concepts use [hunts.json](world-map/hunts.json). Each
 entry has a stable location ID and a set number in `batch` which defaults
 to 1. List each proposed trail once under `to` and preserve existing Plan B
 trails in the forest study. Keep the same ID when adding a pixel scene.
+
+Build the standalone Set 2 comparison with
+`.venv/bin/python tools/art/landmarks.py /tmp/landmarks.html`.
+Publish it under `set-2-landmarks` with a PNG cover before refreshing the
+world map. The map pins that snapshot and opens the selected drawing.
 
 Add other locations to [art.json](world-map/art.json) with a stable lowercase
 `id`, a `region` from [the continent](../../data/world/continent.json),
