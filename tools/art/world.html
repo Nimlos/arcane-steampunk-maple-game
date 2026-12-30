@@ -31,12 +31,6 @@ a:hover{color:white}button:hover,.button:hover,.card:hover{border-color:var(--go
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 polygon{fill:transparent;stroke:#fff2ce50;stroke-width:1.6;cursor:pointer}
 polygon:hover,polygon.active{stroke:#ffe2a3;stroke-width:4;fill:#ffd37a22}
-.pin{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);border:1px solid #faf3daaa;background:#0d152ada;color:white;border-radius:50%;width:30px;height:30px;font-weight:650;font-size:12px;box-shadow:0 2px 6px #10121c88}
-.pin.ready{background:var(--gold);color:#17131a;border:2px solid #473122;box-shadow:0 0 0 2px #fff3bdaf}
-.pin.draft{background:var(--mint);border-radius:8px}
-.pin:hover,.pin:focus-visible,.pin.active{z-index:2;outline:3px solid white;color:white;background:#2e414a}
-.pin span{display:none;position:absolute;bottom:110%;padding:3px 8px;white-space:nowrap;background:#11151eef;border-radius:5px;color:var(--ink)}
-.pin:hover span,.pin:focus-visible span,.ready:not(.draft) span{display:block}
 button:disabled{opacity:.42;cursor:default}
 input::placeholder{color:var(--soft)}
 .legend{margin-top:12px;font-size:13px;color:var(--soft)}
@@ -59,7 +53,7 @@ figcaption,.actions{padding:15px}
 footer{margin-top:25px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:1050px){
 .layout{grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-.pin{width:25px;height:25px;font-size:11px}.card{gap:9px}
+.card{gap:9px}
 }
 @media(max-width:880px){
 .layout,.pair{grid-template-columns:1fr}#list{max-height:none;overflow:visible}
@@ -67,28 +61,133 @@ footer{margin-top:25px;padding-top:16px;border-top:1px solid var(--line)}
 }
 @media(max-width:620px){
 header{font-size:14px}header span{font-size:10px;letter-spacing:1px}
-.pin:not(.ready){display:none}.pin.ready{width:26px;height:26px}
-.pin.ready span{display:none}.pin.draft{margin:10px 0 0 10px}.legend{gap:6px}
+.legend{gap:6px}
 .heading p{font-size:14px}.switch{width:100%}.switch button{flex:1}
+}
+body{background:radial-gradient(ellipse at 38% 0,#192b34,#10151e 75%);min-height:100vh}
+#map{container-type:inline-size;aspect-ratio:3/2;overflow:hidden}
+#plate{position:absolute;max-width:none;border-radius:0}
+#regions{overflow:visible}
+#regions polygon{stroke-width:1;vector-effect:non-scaling-stroke}
+#regions polygon.active{stroke:#ffdd9e;stroke-width:2}
+#map.forest polygon{cursor:default;fill:#0a142ab5;stroke:transparent;pointer-events:none}
+#map.forest polygon.active{fill:#10182826;stroke:#ffe4ad99;stroke-width:1.4}
+#map.forest #plate{filter:saturate(.83)}
+path{stroke:#101928dd;stroke-width:5;vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round;pointer-events:none}
+path.strand{stroke:#ffdd97;stroke-width:2}
+path.Ferry,path.Reef{stroke:#b3eeff;stroke-dasharray:3 6}
+path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
+.forest path{stroke-width:7}.forest path.strand{stroke-width:3}
+#map .pin{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;margin:0;box-shadow:0 2px 6px #000b;border:2px solid #fff3da;background:#202632;color:#fff4dd;font:700 12px system-ui}
+#map .town{width:26px;height:26px;border-radius:7px;background:#1a222f;color:#ffe1ad;border-color:#f6cb84}
+#map .city{background:#ffcf80;color:#111927;border-color:#3a2f26;width:32px}
+#map .marker{background:var(--tone);color:#111927;border-color:#1b2233;box-shadow:0 0 0 2px #fff9,0 4px 8px #0009}
+#map .local{width:38px;height:38px;font-size:14px}
+#map .pin:is(:hover,:focus-visible){outline:3px solid white;z-index:5}
+#map .pin span{position:absolute;bottom:122%;padding:4px 9px;border-radius:6px;color:var(--ink);background:#101622f5;font-size:13px;pointer-events:none;max-width:175px;white-space:normal;width:max-content;text-align:center;line-height:1.5}
+#map .pin span{display:none}#map .pin:is(:hover,:focus-visible) span{display:block}
+@container (min-width:750px){
+#map.forest .local span{display:block;font-size:13px}
+#map.forest .local.label-left span{right:122%;bottom:auto;top:auto}
+#map.forest .local.label-right span{left:122%;bottom:auto}
+#map.forest .local.label-top span{bottom:122%;top:auto}
+#map.forest .local.label-down span{top:122%;bottom:auto}
+#map.forest .local.feature span{left:0;color:#8edcff}
+}
+#map .pin.low span{top:115%;bottom:auto}
+#map .pin.east span{right:0}#map .pin.west span{left:0}
+#map .pin.feature{box-shadow:0 0 0 2px white,0 0 0 6px #52cdff55,0 3px 8px #061026}
+#map .muted{opacity:.42}#map .muted:hover,#map .muted:focus-visible{opacity:1}
+#map .spot{width:23px;height:23px}
+#map .spot:not(.feature){font-size:0;width:12px;height:12px;border-width:1px}
+.toolbar,.stages,.routekey,.neighbors,.trail{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar{margin:0 0 14px}
+.toolbar a,.toolbar button,.neighbors a,.trail a{border:1px solid #475569;background:#172031;border-radius:7px;padding:8px 12px;font-size:14px;color:var(--ink)}
+.toolbar a[aria-current],.toolbar button[aria-pressed=true]{color:var(--mint);border-color:#77d9ca;background:#193738}
+.toolbar a:hover,.neighbors a:hover,.trail a:hover{border-color:var(--gold)}
+#routes{margin-left:auto}
+.stages{gap:6px;margin:12px 0}
+.stages button{padding:7px 10px;font-size:13px;border-radius:18px;background:#151d2b;border:1px solid var(--line);display:flex;align-items:center;gap:6px;color:#dfe4eb}
+.stages button:is([aria-pressed=true],:hover){border-color:var(--tone,var(--gold));background:#283243;color:white}
+.stages button b{font-weight:550;color:var(--tone,var(--gold))}
+.dot{display:inline-block;width:10px;height:10px;background:var(--tone);border-radius:50%;flex:none}
+.routekey{gap:12px;font-size:13px;color:var(--soft)}
+.routekey span:before{content:'';display:inline-block;width:20px;vertical-align:middle;border-top:3px solid var(--stroke);margin-right:6px}
+.routekey span.dash:before{border-top-style:dotted}
+#caption{font-size:13px;margin:8px 0 10px}
+#plan{margin-top:16px}
+#plan h2{margin-bottom:10px}
+.trail{font-size:13px;color:var(--soft);gap:7px;margin:8px 0}
+.trail b{min-width:52px;color:var(--ink)}
+.trail a{padding:7px 10px}
+.card .state,.badge{display:flex;gap:7px;color:var(--tone);align-items:center;font-size:13px}
+.card .stamp{display:grid;place-items:center;min-width:46px;height:46px;background:#0f1723;color:var(--tone);border:1px solid #445063;border-radius:12px;font-weight:650;font-size:14px}
+.card:hover,.card:focus-visible{background:#233044}
+.card{min-height:80px}
+#list{max-height:clamp(390px,calc(44vw - 90px),820px)}
+#headingText{max-width:76ch}
+#info{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:20px 0}
+#info section{padding:20px;border:1px solid var(--line);border-radius:12px;background:#192130}
+#info h2{margin:0 0 10px}
+#info p{margin:8px 0}.neighbors{margin:10px 0}
+#info small{display:block;margin:14px 0 5px}
+#info .neighbors a{color:var(--gold)}
+#camera .button{background:var(--gold);color:#181d28;font-weight:600}
+.badge{font-weight:600;font-size:16px}
+#back{display:inline-block;margin-bottom:10px}
+#info details{margin-top:14px;color:var(--soft)}
+#info summary{color:var(--gold)}
+#info button{margin-top:10px}
+#plan .trail:has(b:empty) b{display:none}
+#detail footer small{margin:auto}
+#detail footer{justify-content:space-between}
+#brief{width:100%;height:13em;font:14px/1.5 system-ui;background:#101722;color:var(--ink);padding:10px;display:block;margin:10px 0}
+@media(max-width:880px){
+#info{grid-template-columns:1fr}
+#list{max-height:none}
+#map .pin{display:grid}
+.toolbar{gap:6px}.toolbar a,.toolbar button{font-size:13px;padding:8px}
+}
+@media(max-width:620px){
+#map.forest{aspect-ratio:320/370}
+#map .pin:not(.local):not(.feature){font-size:0;width:10px;height:10px;border-width:1px;box-shadow:0 1px 3px #0008}
+#map .pin.local{width:34px;height:34px;font-size:13px}
+#map .pin.feature:not(.local){width:22px;height:22px;font-size:10px}
+#map.forest .pin.east span{right:0}
+#map:not(.forest) path{stroke-width:2.6}#map:not(.forest) path.strand{stroke-width:1.2}
+#map .pin span{max-width:119px;font-size:12px}
+
+#routes{margin-left:0}
+#info section{padding:14px}
+.stages button{font-size:12px;padding:7px 9px}
 }
 </style>
 <header><a href="../">← Review desk</a><span>Arcane Art Studio</span></header>
 <main id="atlas">
   <div class="row heading">
-    <div><h1 tabindex="-1">World map</h1><p id="count"></p></div>
+    <div><a id="back" href="#" hidden>← All regions</a><h1 tabindex="-1">World map</h1><p id="count"></p></div>
     <div class="switch" aria-label="Map style">
       <button id="painted" aria-pressed="true">Concept art</button>
       <button id="pixel" aria-pressed="false">Pixel art</button>
     </div>
   </div>
+  <nav class="toolbar" aria-label="Map views">
+    <a href="#" id="overview">Continent</a>
+    <a href="#N08" id="woods">Waterfall forest</a>
+    <a href="#N02" id="delta">Reed delta</a>
+    <button id="routes" aria-pressed="true">Routes on</button>
+  </nav>
   <div class="layout">
     <section>
       <div class="map" id="map">
         <img id="plate" alt="Continent with snowfields in the north and a reef in the southeast">
-        <svg id="regions" viewBox="0 0 1536 1024" aria-hidden="true"></svg>
+        <svg id="regions" viewBox="0 0 1536 1024" aria-hidden="true"><g id="borders"></g><g id="lines"></g></svg>
       </div>
-      <div class="row legend"><span><b>●</b> Regions with art &nbsp; <strong>■</strong> Location pin</span>
+      <div class="row legend"><div id="routekey" class="routekey"></div>
       <a id="original" target="_blank" rel="noopener">Open full map ↗</a></div>
+      <p id="caption"></p>
+      <div id="stages" class="stages" role="group" aria-label="Filter by production stage"></div>
+      <div id="plan"></div>
     </section>
     <aside aria-label="Locations">
       <select id="region" aria-label="Region"><option value="">All regions</option></select>
@@ -96,7 +195,7 @@ header{font-size:14px}header span{font-size:10px;letter-spacing:1px}
       <input id="search" type="search" aria-label="Find a location" placeholder="Search locations or hunting grounds">
       <div class="row summary"><h2>Locations</h2><small id="hits" aria-live="polite"></small></div>
       <div id="list"></div>
-      <details id="sites" hidden><summary>Settlement studies</summary></details>
+
     </aside>
   </div>
 </main>
@@ -104,7 +203,10 @@ header{font-size:14px}header span{font-size:10px;letter-spacing:1px}
   <div class="heading">
     <div class="row"><a href="#">← World map</a><a id="parent"></a></div>
   </div>
-  <div class="heading"><span class="kicker" id="kind"></span><h1 id="name" tabindex="-1"></h1></div>
+  <div class="heading">
+    <div class="row"><span class="kicker" id="kind"></span><span class="badge" id="stage"></span></div>
+    <h1 id="name" tabindex="-1"></h1><p id="headingText"></p>
+  </div>
   <div class="pair">
     <figure>
       <figcaption class="row"><h2>Concept art</h2><small id="source"></small></figcaption>
@@ -117,7 +219,8 @@ header{font-size:14px}header span{font-size:10px;letter-spacing:1px}
       <div class="row actions" id="camera"></div>
     </figure>
   </div>
-  <footer><a id="prev"></a><a id="next"></a></footer>
+  <div id="info"></div>
+  <footer><a id="prev"></a><small>Browse this region</small><a id="next"></a></footer>
 </main>
 <script>
 const data=/*WORLD*/;
@@ -140,58 +243,247 @@ function styleMap(key){
   $('plate').classList.toggle('pixel',key==='pixel');
   for(const k of ['painted','pixel'])$(k).setAttribute('aria-pressed',k===key);
 }
-function pin(point,id,code,title,cls){
-  const a=link('#'+id,code,'pin '+cls);
-  a.style.left=point[0]/1536*100+'%';a.style.top=point[1]/1024*100+'%';
-  a.setAttribute('aria-label',title);a.append(node('span',title));$('map').append(a);
+const stages={'Planned':'#dedee6','Concept':'#f9d565','In production':'#ffab69','Walkable':'#72cbff','Populated':'#cca5ff','Playable':'#8ce2aa'};
+const atlas=new Map(data.places.map(p=>[p.id,p]));
+const localKinds=['Mist','Cliff','Optional'];
+const narrow=matchMedia('(max-width:620px)');
+let filter='',routesOn=true;
+const isForest=()=> $('region').value==='N08';
+function entries(id){return data.places.filter(p=>!id||p.region===id)}
+function neighbours(p){
+  return data.routes.filter(e=>e.a===p.id||e.b===p.id).map(e=>({
+    place:atlas.get(e.a===p.id?e.b:e.a),kind:e.kind
+  }));
+}
+function label(p){return (p.code?p.code+' · ':'')+p.title}
+function badge(el,p){
+  el.style.setProperty('--tone',stages[p.stage]);
+  el.replaceChildren(node('i','','dot'),document.createTextNode(p.stage));
+}
+function svg(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  return el;
+}
+function draw(a,b,bend,kind){
+  const d='M'+a+' '+bend+' '+b;
+  $('lines').append(svg('path',{d}),svg('path',{d,class:'strand '+kind}));
+}
+function pin(p,box,cls){
+  const [x,y,w,h]=box;
+  const left=(p.point[0]-x)/w,top=(p.point[1]-y)/h;
+  const a=link('#'+p.id,p.code,'pin '+cls);
+  a.style.left=left*100+'%';a.style.top=top*100+'%';
+  a.style.setProperty('--tone',stages[p.stage]);
+  if(top<.18&&!cls.includes('local'))a.classList.add('low');
+  if(left>.78)a.classList.add('east');
+  if(left<.22&&!cls.includes('local'))a.classList.add('west');
+  if(cls.includes('local')){
+    const positions={H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
+    a.classList.add('label-'+positions[p.code]);
+  }
+  a.setAttribute('aria-label',label(p)+(p.stage?' · '+p.stage:''));
+  a.append(node('span',p.title));$('map').append(a);
+}
+function mapView(){
+  const local=isForest(),m=$('map');
+  m.classList.toggle('forest',local);
+  const box=local?(narrow.matches?[380,224,320,370]:[265,224,555,370]):[0,0,1536,1024];
+  const [x,y,w,h]=box;
+  $('regions').setAttribute('viewBox',box.join(' '));
+  $('regions').setAttribute('preserveAspectRatio','none');
+  Object.assign($('plate').style,{left:-x/w*100+'%',top:-y/h*100+'%',width:1536/w*100+'%',height:1024/h*100+'%'});
+  $('plate').alt=local?'Waterfall forest between Water clocks and Moss nurseries':'Continent with snowfields in the north and a reef in the southeast';
+  m.querySelectorAll('.pin').forEach(el=>el.remove());
+  $('lines').replaceChildren();
+  for(const e of data.routes){
+    if(!e.paths||localKinds.includes(e.kind)!==local)continue;
+    for(const bend of e.paths)draw(atlas.get(e.a).point,atlas.get(e.b).point,bend,e.kind);
+  }
+  if(!local&&data.ferry)draw(...data.ferry.map(id=>region(id).anchor),'Q1360 780','Reef');
+  const key=$('routekey');key.replaceChildren();
+  const keys=local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
+    [['Land','#ffdd97'],['Ferry','#b3eeff',true]];
+  for(const [name,color,dash] of keys){
+    const swatch=node('span',name,dash?'dash':'');swatch.style.setProperty('--stroke',color);key.append(swatch);
+  }
+  $('lines').style.display=routesOn?'':'none';key.hidden=!routesOn;
+  for(const p of data.places){
+    if(!p.point||(local&&p.region!=='N08'))continue;
+    if(p.settlement){
+      pin(p,box,'town '+(p.kind==='City'?'city ':'')+(local?'local':''));
+    }else if(local||!narrow.matches||p.tour){
+      pin(p,box,'marker '+(local?'local':'spot')+(p.tour?' feature':''));
+    }
+  }
+  if(!data.places.some(p=>p.point)){
+    for(const r of data.regions)pin({point:r.anchor,id:r.id,code:r.id.slice(1),title:r.label},box,'town');
+  }
+  $('caption').textContent=local?
+    'Plan B · Two independent crossings. The ten wild places and their exact connections are proposed.':
+    'Regional loops · Proposed land and ferry links between settlements. The Reef ferry joins regions. Dock positions are open.';
+  list();
 }
 function init(){
-  const n=data.places.filter(p=>p.frames).length;
-  $('count').textContent=data.regions.length+' regions · '+data.places.length+' locations · '+n+' pixel scenes';
   for(const k of ['pixel','painted'])$(k).onclick=()=>styleMap(k);
   styleMap('painted');
   for(const r of data.regions){
-    const count=data.places.filter(p=>p.region===r.id).length;
+    const count=entries(r.id).length;
     $('region').add(new Option(r.id+' · '+r.label+(count?' ('+count+')':''),r.id));
-    const area=document.createElementNS('http://www.w3.org/2000/svg','polygon');
-    area.setAttribute('points',r.outline.join(' '));area.id=r.id;
+    const area=svg('polygon',{points:r.outline.join(' '),id:r.id});
     area.onclick=()=>location.hash=r.id;
-    const label=document.createElementNS(area.namespaceURI,'title');label.textContent=r.label;area.append(label);
-    $('regions').append(area);
-    pin(r.anchor,r.id,r.id.slice(1),r.label,count?'ready':'');
+    const title=svg('title',{});title.textContent=r.label;area.append(title);
+    $('borders').append(area);
   }
-  for(const p of data.places)if(p.point)pin(p.point,p.id,p.code,p.title,'ready draft');
   $('region').onchange=()=>location.hash=$('region').value;
   $('search').oninput=list;
+  $('routes').onclick=()=>{
+    routesOn=!routesOn;
+    $('routes').textContent=routesOn?'Routes on':'Routes off';
+    $('routes').setAttribute('aria-pressed',routesOn);
+    $('lines').style.display=routesOn?'':'none';$('routekey').hidden=!routesOn;
+  };
+  narrow.addEventListener('change',mapView);
+}
+function stageFilters(places){
+  $('stages').replaceChildren();
+  for(const name of ['',...Object.keys(stages)]){
+    const button=node('button',name||'All');
+    button.dataset.stage=name;
+    if(name){
+      button.style.setProperty('--tone',stages[name]);button.prepend(node('i','','dot'));
+    }
+    button.append(node('b',places.filter(p=>!name||p.stage===name).length));
+    button.onclick=()=>{filter=name===filter?'':name;list()};
+    $('stages').append(button);
+  }
 }
 function list(){
   const id=$('region').value,words=$('search').value.toLowerCase().trim().split(/\s+/);
-  const hits=data.places.filter(p=>{
-    const text=[p.title,p.kind,p.code,p.region,region(p.region).label].join(' ').toLowerCase();
-    return (!id||p.region===id)&&words.every(w=>text.includes(w));
+  const hits=entries(id).filter(p=>{
+    const text=[p.title,p.kind,p.code,p.region,region(p.region).label,p.stage,...(p.roster||[])].join(' ').toLowerCase();
+    return (!filter||p.stage===filter)&&words.every(w=>text.includes(w));
   });
+  for(const el of $('stages').children)el.setAttribute('aria-pressed',filter===el.dataset.stage);
+  for(const el of $('map').querySelectorAll('.pin')){
+    const p=atlas.get(el.hash.slice(1));
+    el.classList.toggle('muted',!!p&&(!id||p.region===id)&&!hits.includes(p));
+  }
   $('hits').textContent=hits.length+' found';$('list').replaceChildren();$('list').scrollTop=0;
-  if(!hits.length)$('list').append(node('p',words[0]?'No matching locations.':'No artwork published for this region yet.'));
+  if(!hits.length)$('list').append(node('p',filter||words[0]?'No matching locations.':'No locations recorded yet.'));
   for(const p of hits){
     const card=link('#'+p.id,'','card');
     if(p.thumbnail)card.append(picture(p.thumbnail,'',!!p.frames));
-    const info=node('span');
-    info.append(node('small',region(p.region).label+(p.code?' · '+p.code:'')),node('b',p.title),
-      node('small',p.kind+' · '+(p.final?'Final':p.frames?'Pixel scene':p.concept?'Concept':'Pending'),'state'));
+    else{
+      const stamp=node('span',p.code||'·','stamp');
+      stamp.style.setProperty('--tone',stages[p.stage]);card.append(stamp);
+    }
+    const info=node('span'),state=node('small','','state');badge(state,p);
+    info.append(node('small',(id?p.kind:region(p.region).label)+(p.code?' · '+p.code:'')),node('b',p.title),state);
     card.append(info);$('list').append(card);
   }
 }
+function plans(r){
+  const panel=$('plan');panel.replaceChildren();
+  if(!r)return;
+  const local=r.id==='N08';
+  const edges=data.routes.filter(e=>local?localKinds.includes(e.kind):e.kind==='Exit'&&atlas.get(e.a).region===r.id);
+  if(!edges.length)return;
+  panel.append(node('h2',local?'Forest crossings':'Playable expedition'));
+  if(!local)panel.append(node('p','Room connections in the current game. Positions on the painting are still open.'));
+  function chain(name,ids){
+    const row=node('div','','trail');row.append(node('b',name));
+    for(const id of ids){
+      if(row.children.length>1)row.append('↔');
+      const p=atlas.get(id),a=link('#'+id,p.code||p.title);
+      a.title=p.title;a.setAttribute('aria-label',label(p));row.append(a);
+    }
+    panel.append(row);
+  }
+  if(local){
+    for(const kind of ['Mist','Cliff']){
+      const path=edges.filter(e=>e.kind===kind);
+      chain(kind,[path[0].a,...path.map(e=>e.b)]);
+    }
+    for(const e of edges.filter(e=>e.kind==='Optional'))chain('Side',[e.a,e.b]);
+  }else{
+    for(const e of edges)chain('',[e.a,e.b]);
+  }
+}
 function browse(r){
-  const id=r?r.id:'';
-  if($('search').dataset.region!==id)$('search').value='';
+  const id=r?r.id:'',places=entries(id);
+  if($('search').dataset.region!==id){$('search').value='';filter=''}
   $('search').dataset.region=$('region').value=id;
+  $('back').hidden=!id;
+  $('atlas').querySelector('h1').textContent=r?r.label:'World map';
+  const count=state=>places.filter(p=>p.stage===state).length;
+  $('count').textContent=(r?r.id:data.regions.length+' regions')+' · '+places.length+' locations · '+count('Walkable')+' walkable · '+count('Playable')+' playable';
+  for(const a of document.querySelectorAll('.toolbar a')){
+    if(a.hash===(id?'#'+id:''))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
   $('description').hidden=!r;$('description').textContent=r?.detail||'';
-  for(const el of document.querySelectorAll('polygon,.pin'))
-    el.classList.toggle('active',!!r&&(el.id===r.id||el.hash==='#'+r.id));
-  const sites=$('sites');sites.hidden=!r?.sites.length;sites.open=false;
-  sites.replaceChildren(node('summary','Settlement studies'));
-  for(const s of r?.sites||[])sites.append(node('p',s.label+' · '+s.detail));
-  list();
+  for(const el of document.querySelectorAll('polygon'))el.classList.toggle('active',el.id===id);
+  stageFilters(places);mapView();plans(r);
+}
+function details(p){
+  const info=$('info');info.replaceChildren();
+  badge($('stage'),p);
+  $('headingText').textContent=p.view||'';
+  document.querySelector('.pair').hidden=!(p.concept||p.tour||p.frames||p.review||p.scene);
+  const links=node('section'),status=node('section');
+  links.append(node('h2','Connections'));
+  const all=neighbours(p);
+  for(const kind of new Set(all.map(q=>q.kind))){
+    const box=node('div','','neighbors');
+    links.append(node('small',kind==='Exit'?'In-game exits':kind==='Optional'?'Proposed side trail':'Proposed · '+kind));
+    for(const {place} of all.filter(q=>q.kind===kind))box.append(link('#'+place.id,label(place)));
+    links.append(box);
+  }
+  if(p.id==='caelbridge')links.append(node('small','Playable rooms'),link('#station','Central Station · Start of the expedition →'));
+  if(!all.length)links.append(node('p','No connections recorded yet.'));
+  status.append(node('h2','Production'));
+  const text={
+    'Planned':'Site proposed. No artwork is linked yet.',
+    'Concept':'Concept available for review.',
+    'In production':p.frames?'A pixel scene is available for review.':'Artwork is in progress.',
+    'Walkable':'Explore the route in the studio preview. Game integration is pending.',
+    'Populated':'A roster is assigned to the walkable study. Game integration is pending.',
+    'Playable':'Connected to the current game through room exits.'
+  };
+  status.append(node('p',text[p.stage]));
+  if(p.play)status.append(node('p',p.play));
+  if(p.test)status.append(node('small','Review question'),node('p',p.test));
+  if(!p.settlement&&(p.kind==='Hunting ground'||p.play||p.roster?.length)){
+    const roster=p.roster||[],counts=new Map();
+    for(const name of roster)counts.set(name,(counts.get(name)||0)+1);
+    status.append(node('small',p.room?'Patrols in game':'Monster roster'),
+      node('p',counts.size?[...counts].map(([name,n])=>n+' × '+name).join(' · '):'No roster assigned.'),
+      link('../#monster-library','Browse Monster Library ↗'));
+  }
+  if(p.sound){
+    const audio=node('details');audio.append(node('summary','Audio proposal'),node('p',p.sound));status.append(audio);
+  }
+  if(p.play){
+    const brief=node('details'),field=node('textarea'),copy=node('button','Copy brief');
+    field.id='brief';field.readOnly=true;field.setAttribute('aria-label','Location brief');
+    field.value=[
+      '$creative-director review '+p.region+'/B/'+p.code+' · '+p.title+' in '+region(p.region).label+'.',
+      'Current stage · '+p.stage+'. Check the existing scene and decisions before proposing artwork.',
+      p.view,p.play,'Proposed neighbours · '+all.map(q=>label(q.place)+' ('+q.kind+')').join(', ')+'.',
+      'Audio proposal · '+p.sound,p.test,
+      'Preserve both independent crossings. Keep the roster separate. Use the existing world map and area brief. No production is commissioned.'
+    ].join('\n');
+    copy.onclick=async()=>{
+      field.focus();field.select();
+      try{
+        if(navigator.clipboard)await navigator.clipboard.writeText(field.value);
+        else if(!document.execCommand('copy'))throw Error();
+        copy.textContent='Copied';
+      }catch{copy.textContent='Select and copy the brief above'}
+    };
+    brief.append(node('summary','Studio brief'),field,copy);links.append(brief);
+  }
+  info.append(links,status);
 }
 function display(id,file,alt,empty){
   if(file){
@@ -202,6 +494,7 @@ function display(id,file,alt,empty){
   }
 }
 function compare(p){
+  details(p);
   const r=region(p.region);
   $('name').textContent=p.title;$('kind').textContent=[p.kind,p.code].filter(Boolean).join(' · ');
   $('parent').href='#'+r.id;$('parent').textContent=r.label+' →';
@@ -210,6 +503,7 @@ function compare(p){
   const links=$('conceptLinks');links.replaceChildren();
   if(p.concept)links.append(openArt(p.concept,'Open image'));
   if(p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
+  $('frame').closest('figure').hidden=!!p.settlement&&!p.frames;
   $('status').textContent=p.frames?(p.final?'Final':'Current build'):'Pending';
   const camera=$('camera');camera.replaceChildren();
   if(p.tour){
@@ -232,7 +526,7 @@ function compare(p){
     camera.append(openArt(p.viewer,'Scene viewer'));frame();
   }
   else display('frame',null,'','Pixel art hasn’t been built for this location yet.');
-  const nearby=data.places.filter(q=>q.region===r.id);
+  const nearby=entries(r.id);
   $('prev').parentElement.hidden=nearby.length<2;
   for(const [key,d] of [['prev',-1],['next',1]]){
     const q=nearby[(nearby.indexOf(p)+nearby.length+d)%nearby.length];

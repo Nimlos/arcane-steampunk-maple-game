@@ -117,3 +117,16 @@ const forestSites = {
     test: "Can a returning visitor recognise the nursery connection without any dialogue?"
   }
 };
+
+// Only the studio walk shows links. Each chain is reversible.
+const approaches={
+ fork:[["T09","H1","D1","H2","T10"],["T09","H4","D2","H3","T10"]],
+ mist:[["T09","H1","D1","H2","T10"],["T09","H4","D1","H3","T10"]]
+};
+// Keep the sketch inside the narrow shoulders of N08.
+const bends={
+ "H4-D2":" Q548,365 ",
+ "H2-T10":" Q559,455 ",
+ "H1-S1":" Q461,311 "
+};
+const forestSpurs=[["H1","S1"],["T10","H5","S2"],["H3","F1"]];

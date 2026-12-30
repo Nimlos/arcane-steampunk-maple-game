@@ -137,7 +137,6 @@ const $=id=>document.getElementById(id);
 const names={N02:"Caelbridge",N03:"Shipyards",N06:"Cisterns",N07:"Lifts",N10:"Exchange",N11:"Pilots",N12:"River market",N13:"Sailmakers"};
 const title=id=>settlements.get(id).name;
 const allIds=[...settlements.keys()];
-const edgePaths={"09-10":["Q454 398","Q620 394"]};
 for(const id of allIds){
  const [x,y]=settlements.get(id).point;
  const button=document.createElement("button");

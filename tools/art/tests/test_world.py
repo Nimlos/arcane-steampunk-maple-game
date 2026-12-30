@@ -22,6 +22,86 @@ class WorldTest(TempRepoCase):
         with self.assertRaisesRegex(ValueError, "Open boundary"):
             world.outline("a", [{"regions": ["a"], "points": [[0, 0], [1, 1]]}])
 
+    def test_production_stages(self):
+        place = {}
+        for field, stage in [(None, "Planned"), ("concept", "Concept"),
+                             ("frames", "In production"), ("tour", "Walkable"),
+                             ("roster", "Populated"), ("room", "Playable")]:
+            if field:
+                place[field] = True
+            self.assertEqual(world.stage(place), stage)
+        self.assertEqual(world.stage({"production": True}), "In production")
+        self.assertEqual(world.stage({"walkthrough": "unpublished"}), "Planned")
+        self.assertEqual(world.stage({"roster": ["candidate"]}), "Planned")
+
+    @unittest.skipUnless(_chromium(), "needs Chromium")
+    def test_planned_crossings_and_playable_exits(self):
+        from playwright.sync_api import sync_playwright
+
+        regions, places = world.atlas(review.ROOT)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            study = world.study_network(review.ROOT, browser)
+            routes = world.connect(review.ROOT, regions, places, study)
+            self.assertEqual(sum(r["kind"] == "Land" for r in routes), 32)
+            self.assertEqual(sum(r["kind"] == "Ferry" for r in routes), 2)
+            self.assertEqual(sum(p.get("room", False) for p in places), 8)
+            self.assertEqual(sum(p.get("settlement", False) for p in places), 24)
+            by_id = {p["id"]: p for p in places}
+            for p in places:
+                if p.get("room"):
+                    record = review.ROOT / "data/routes/caelbridge" / (p["id"]+".json")
+                    dest = {door["to"] for door in json.loads(record.read_text())["exits"]}
+                    links = {e[end] for e in routes for end in ("a", "b")
+                             if e["kind"] == "Exit" and p["id"] in (e["a"], e["b"])}
+                    self.assertEqual(links - {p["id"]}, dest)
+                if p["id"] == "fern-pools":
+                    p["tour"] = "walk.html"
+                p["stage"] = world.stage(p)
+            self.assertEqual(by_id["reedbank"]["roster"], ["Dewclaw"] * 3)
+            self.assertEqual(by_id["fern-pools"]["stage"], "Walkable")
+            self.assertEqual(by_id["n08-h1"]["stage"], "Planned")
+            tab = browser.new_page(offline=True)
+            tab.set_default_timeout(3000)
+            errors = []
+            tab.on("pageerror", lambda e: errors.append(str(e)))
+            tab.set_content(world.page(dict(regions=regions, places=places, routes=routes,
+                                             painted="data:,", pixel="data:,")))
+            tab.click("#woods")
+            tab.wait_for_selector(".pin.local")
+            self.assertEqual(tab.locator(".pin.local").count(), 12)
+            self.assertEqual(tab.locator("path.Mist").count(), 4)
+            self.assertEqual(tab.locator("path.Cliff").count(), 4)
+            self.assertEqual(tab.locator("path.Optional").count(), 4)
+            for width in (320, 390, 740, 1280, 1700):
+                tab.set_viewport_size(dict(width=width, height=1200))
+                tab.wait_for_function("document.querySelector('#regions').viewBox.baseVal.width === (innerWidth<=620?320:555)")
+                self.assertTrue(tab.evaluate("""() => [...document.querySelectorAll('.pin')].every(a=>{
+                  const b=a.getBoundingClientRect();
+                  return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('a')===a;
+                })"""), width)
+                self.assertTrue(tab.evaluate("document.body.scrollWidth <= innerWidth"))
+            tab.click("#routes")
+            self.assertFalse(tab.is_visible("#lines"))
+            tab.click('[data-stage="Walkable"]')
+            self.assertEqual(tab.locator(".card").count(), 1)
+            tab.click('.pin[href="#fern-pools"]')
+            tab.wait_for_selector("#stage")
+            self.assertEqual(tab.inner_text("#stage"), "Walkable")
+            self.assertEqual(set(tab.locator(".neighbors a").evaluate_all("aa=>aa.map(a=>a.hash)")),
+                             {"#n08-d2", "#town-10", "#n08-f1"})
+            tab.click('a[href="#n08-d2"]:visible')
+            tab.wait_for_selector("#stage:text('Planned')")
+            self.assertFalse(tab.is_visible(".pair"))
+            self.assertIn("N08/B/D2", tab.input_value("#brief"))
+            tab.click("#parent")
+            tab.click("#delta")
+            tab.click('.card[href="#reedbank"]')
+            tab.wait_for_selector("#stage:text('Playable')")
+            self.assertIn("3 × Dewclaw", tab.inner_text("#info"))
+            self.assertFalse(errors, errors)
+            browser.close()
+
     def test_private_concept(self):
         place = {"review": "grove"}
         world.add_review(place, [], self.tmp, None)
@@ -90,7 +170,7 @@ class WorldTest(TempRepoCase):
             tab.wait_for_url(desk + "files/" + latest["file"] + "#grove")
             self.assertEqual(tab.get_attribute("#concept img", "src"), review.digest(concept)+".png")
             self.assertEqual(tab.inner_text("#status"), "Pending")
-            tab.click('a[href="#"]')
+            tab.click('#detail a[href="#"]')
             tab.click("#pixel")
             tab.click(".pin")
             tab.wait_for_selector("#description")

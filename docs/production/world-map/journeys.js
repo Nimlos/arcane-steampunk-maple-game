@@ -88,3 +88,5 @@ function routes(edges,from,to) {
   candidates.sort((a,b)=>a.length-b.length || shared(a)-shared(b));
   return candidates.length?[first,candidates[0]]:[first];
 }
+
+const edgePaths={"09-10":["Q454 398","Q620 394"]};
