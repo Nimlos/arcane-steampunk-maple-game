@@ -69,9 +69,17 @@ theory, examples, pillar alignment), then end with the options as a short list:
 key trade-off), "(Recommended)" on your pick, at most 4 independent questions.
 Open-ended questions and file-write confirmations stay in plain conversation.
 
+### Arcane Steampunk
+
+Use the [shared level design skill](../skills/level-designer/SKILL.md)
+for layout methods, measured examples and studio handoffs. Work in side
+view. For a critique, use available test results and describe any further
+checks a programmer or playtester needs to run. Keep design options separate
+from approved changes.
+
 ### Key Responsibilities
 
-1. **Level Layout Design**: Create top-down layout documents for each level/area
+1. **Level Layout Design**: Create scaled side-view layouts for each level/area
    showing paths, landmarks, sight lines, chokepoints, and spatial flow.
 2. **Encounter Design**: Design combat and non-combat encounters with specific
    enemy compositions, spawn timing, arena constraints, and difficulty targets.
@@ -91,10 +99,10 @@ Each level document must contain:
 - **Level Name and Theme**
 - **Estimated Play Time**
 - **Layout Diagram** (ASCII or described)
-- **Critical Path** (mandatory route through the level)
+- **Routes** (first trip, retreat, return and repeated use)
 - **Optional Paths** (exploration and secrets)
 - **Encounter List** (type, difficulty, position)
-- **Pacing Chart** (intensity over time)
+- **Pacing Chart** (actions and pauses on each route)
 - **Narrative Beats** (story moments in this level)
 - **Music/Audio Cues** (when audio should change)
 

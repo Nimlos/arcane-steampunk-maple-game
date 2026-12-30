@@ -22,6 +22,10 @@ gaps and proposed overlaps before drafting a new ground.
 The earlier [route studies](world-map/README.md#earlier-route-studies)
 explore possible journeys. Their markers and place counts remain open.
 
+For local routes, use the [side-scroller layout study](level-layout/README.md)
+and [compare three blockouts](level-layout/review.html) with the Level
+Designer. Check the first approach, retreat and repeated use.
+
 Start every town, hunting ground, interior or other playable location with
 `$creative-director`. Save the concept in `docs/production/<slug>/brief.md`.
 Keep design conversations and open questions off the project board. Link

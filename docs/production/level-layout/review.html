@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route studies · Caelbridge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3eb;color:#172e35;font:16px/1.48 system-ui,sans-serif}
+main{width:min(1360px,96%);margin:auto;padding:24px 12px}
+header,.row,nav,.legend,.switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid #b7bfba;padding-bottom:14px}
+small,.tag,output{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+a{color:#185652}
+h1,h2,p{margin:0}
+h1{font:normal clamp(27px,3.2vw,45px)/1.13 Georgia,serif;letter-spacing:-.02em;margin:19px 0 8px}
+h2{font-size:18px}
+p{max-width:84ch}
+nav{margin:20px 0 8px}
+button,input{cursor:pointer;accent-color:#146e64}
+button{color:inherit;border:1px solid #aeb9b6;border-radius:6px;padding:9px 14px;background:transparent;font:600 14px system-ui}
+button:hover{background:#e2e8de}
+button[aria-pressed=true]{background:#184b4b;color:white;border-color:#184b4b}
+:focus-visible{outline:3px solid #ba6612;outline-offset:3px}
+.controls{margin:20px 0 14px}
+#boards,.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#boards.wide{grid-template-columns:1fr}
+article{overflow:hidden;background:#fffdf7;border-radius:9px;border:1px solid #c7cbc3}
+article .row{padding:10px 14px}
+article .tag{color:#306861}
+svg{width:100%;height:auto;display:block;background:#112933}
+.summary{padding:12px 14px;font-size:15px}
+.summary strong{display:block;color:#175c53;font-size:18px}
+.legend{gap:20px;margin-top:12px;font-size:14px}
+.legend span:before{display:inline-block;content:"";width:20px;vertical-align:middle;border-bottom:4px solid var(--ink);margin-right:6px}
+.legend .trail:before{border-bottom-style:dotted}
+.pan{display:flex;align-items:center;gap:16px;padding:12px 0}
+
+#tick{flex:1;min-width:40px;width:100%}
+.notes{border-top:1px solid #b7bfba;padding:16px 0}
+.notes h2{margin-bottom:5px}
+footer{padding-top:12px;border-top:1px solid #b7bfba;font-size:14px;color:#425962}
+@media(max-width:850px){#boards,.notes{grid-template-columns:1fr}main{padding:14px 6px}nav button{flex:1;padding:8px}button{font-size:13px}.legend{gap:8px 14px}}
+</style>
+<main>
+<header><small>Caelbridge &nbsp; / &nbsp; Layout study &nbsp; · &nbsp; 01–03</small><a href="README.md">Research &amp; test inputs ↗</a></header>
+<nav aria-label="Ground" id="grounds"></nav>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="row controls">
+<div class="switch" id="views" role="group" aria-label="Scale"></div>
+<div class="switch" id="cases" role="group" aria-label="Experiment"></div>
+</div>
+<section id="boards" aria-label="Layout comparison" aria-live="polite"></section>
+<div class="legend">
+<span style="--ink:#257e6a">One-way shelf</span>
+<span style="--ink:#c05843">Patrol body range</span>
+<span class="trail" style="--ink:#b27615">Feet without a hit</span>
+<span style="--ink:#3b86ba">Exit</span>
+</div>
+<div class="pan">
+<label for="tick">Follow route</label><input id="tick" type="range" min="0" step="1">
+<output id="current" for="tick"></output>
+<button id="reset">Start</button>
+</div>
+<div class="notes">
+<section><h2>What changes</h2><p id="cost"></p></section>
+<section><h2>Review together</h2><p id="prompt"></p></section>
+</div>
+<footer>Study based on 7768ca8 · A is playable with <code id="start"></code> and V. B is a proposal.
+Scrub the unobstructed path at 60 ticks per second. Patrol ranges stay fixed. Contact results come from separate Go simulations.
+Player view shows 640 × 306 world pixels before screen overlays. No measured player success rates.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const grounds = [
+  {
+    id:'reedbank', name:'Reedbank Trail', width:2560, floor:272,
+    question:'Can I keep walking when the bank ends?',
+    intro:'Come down from the discovery route. Compare where you touch the floor with the furthest reach of the last Dewclaw.',
+    titles:['Five banks','Earlier descent'],
+    cases:['Walk off','Jump off'],
+    shelves:[[736,864,224],[896,1024,176],[1056,1280,128],[1312,1472,176],[1504,1616,224]],
+    trial:[[736,864,224],[896,1024,176],[1056,1280,128],[1312,1408,176],[1440,1552,224]],
+    patrols:[[240,400],[464,624],[1664,1888]], exits:[48,2512],
+    cost:'B pulls the last shelf back 64 px. At the marked start, 40 px of the patrol range lie beyond the right edge of the view. The whole patrol fits once you reach the floor.',
+    prompt:'Try B first. Does the extra landing room give you time to decide whether to approach? Switch to Jump off. A later jump can still land in danger.'
+  },
+  {
+    id:'orchard', name:'Bellfruit Orchard', width:1280, floor:256,
+    question:'How often should the high road ask me to jump?',
+    intro:'Take the bypass above two dormice. Jump uphill and keep walking downhill. The pair still share the same space below.',
+    titles:['High arch','Long middle shelf'], cases:['To Sluice →','← To Reedbank'],
+    shelves:[[224,352,208],[384,512,160],[544,736,128],[768,896,160],[928,1056,208]],
+    trial:[[224,352,208],[384,896,160],[928,1056,208]],
+    patrols:[[352,768]], exits:[48,1232],
+    cost:'B saves a jump each way. Both routes cover 920 px in 368 ticks. The long shelf removes two gaps where you could stop between the lips and drop into the fight.',
+    prompt:'Choose a place to leave the high road and join the hunt near x518. Do you prefer the quieter crossing on B or the extra openings on A?'
+  },
+  {
+    id:'sluice', name:'Hollow Sluice', width:1280, floor:256,
+    question:'How close should I stand to the ram?',
+    intro:'Jump when the ram turns at the near end. Each trial waits another 0–45 ticks before jumping. Compare the suggested position with a two-tick walking error in either direction.',
+    titles:['Current takeoff','10 px nearer'], cases:['5 px back','On mark','5 px closer'],
+    shelves:[[256,352,208],[384,480,160]], patrols:[[528,752]], exits:[48],
+    cost:'B buys 13 ticks on the mark. Overshoot it by 5 px and the ram can catch you on the way up. The same timing results apply from the opposite bank.',
+    prompt:'Keep A for now. Watch someone approach from both sides. Do they stop accurately and jump late, or do they tend to walk too far before jumping?'
+  }
+]
+let ground, choice, wide=false, tick=0
+function buttons(id,labels,active,select){
+  const group=$(id)
+  group.replaceChildren(...labels.map((label,i)=>{
+    const b=document.createElement('button')
+    b.textContent=label
+    b.setAttribute('aria-pressed',i===active)
+    b.onclick=()=>{select(i); group.children[i].focus()}
+    return b
+  }))
+}
+function selectGround(i){
+  ground=grounds[i]
+  choice=i===2?1:0
+  tick=i===1?119:0
+  history.replaceState(null,'','#'+ground.id)
+  $('start').textContent='make '+ground.id
+  for(const key of ['question','intro','cost','prompt']) $(key).textContent=ground[key]
+  buttons('grounds',grounds.map((g,j)=>'0'+(j+1)+'   '+g.name),i,selectGround)
+  controls()
+}
+function controls(){
+  buttons('views',['Player view','Full route'],+wide,i=>{wide=!!i; draw()})
+  buttons('cases',ground.cases,choice,i=>{choice=i; tick=ground.id==='orchard'?119:0; controls()})
+  draw()
+}
+// Horizontal motion is followed by support, then vertical motion.
+// Only these unobstructed one-way routes are represented here.
+function trace(shelves,b){
+  const {id,floor}=ground
+  const d=id==='orchard'&&choice===1?-1:1
+  let x,y,jumps,end
+  if(id==='reedbank'){
+    x=shelves.at(-1)[1]-24; y=224
+    jumps=choice?[x]:[]; end=choice?47:32
+  }else if(id==='orchard'){
+    x=d===1?192:1088; y=floor
+    jumps=d===1?[192,329.5,489.5]:[1088,950.5,790.5]
+    if(b) jumps.pop()
+    end=368
+  }else{
+    x=496+10*b+(choice-1)*5; y=floor
+    jumps=[x]; end=41
+  }
+  const points=[[x,y]]
+  let vy=0
+  const tops=[[0,ground.width,floor],...shelves]
+  for(let n=0;n<end;n++){
+    if(jumps.includes(x)) vy=-1760/256
+    x+=d*2.5
+    const next=y+vy
+    const land=tops.filter(([l,r,t])=>x+12>l&&x-12<r&&y<=t&&t<=next)
+    if(land.length){y=Math.min(...land.map(s=>s[2]));vy=0}
+    else{y=next;vy+=88/256}
+    points.push([x,y])
+  }
+  return {points,jumps}
+}
+function diagram(b){
+  const {id,width,floor,patrols,exits}=ground
+  const shelves=b&&ground.trial||ground.shelves
+  const {points,jumps}=trace(shelves,b)
+  const [x]=points[0], [last,feet]=points.at(-1)
+  const [px,py]=points[tick]
+  const camera=Math.max(0,Math.min(width-640,Math.round(px)-320))
+  const left=wide?0:camera, size=wide?width:640
+  const mark=b?'B':'A'
+  if(!b){
+    $('tick').max=points.length-1
+    $('tick').value=tick
+    $('current').textContent='Tick '+tick+' / '+(points.length-1)
+  }
+  let metric,detail
+  if(id==='reedbank'){
+    const hits=b?0:choice?168:101
+    metric=hits+' / 876 patrol phases with contact'
+    detail='From x'+x+' to x'+last+' by tick '+(points.length-1)+'. Count stops at the first floor landing.'
+  }else if(id==='orchard'){
+    metric=jumps.length+' jump presses · 6.13 seconds'
+    detail='Jump at x'+jumps.join(', ')+'. Walk down to x'+last+'.'
+  }else{
+    const late=[[15,22,28],[28,35,-1]][b][choice]
+    metric=late<0?'No clean jump in 46 trials':'Clean at delays 0–'+late+' ticks'
+    detail='Take off at x'+x+'. The nearest ram centre is '+(548-x)+' px away.'
+  }
+  const top=wide&&width>1280?26:14
+  let svg='<svg role="img" aria-label="'+ground.titles[b]+', x'+left+' to '+(left+size)+'. '+detail+'" viewBox="'+left+' 0 '+size+' 306">'
+  function rect(x,y,w,h,fill,alpha=1){svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" opacity="'+alpha+'" fill="'+fill+'"/>'}
+  function label(x,y,msg,c='#d4e4e6',anchor='middle'){
+    svg+='<text x="'+x+'" y="'+y+'" font-size="'+top+'" fill="'+c+'" font-family="monospace" text-anchor="'+anchor+'">'+msg+'</text>'
+  }
+  for(let a=0;a<width;a+=32) rect(a,0,1,306,'#aac1cc',a%160?.06:.16)
+  for(let a=16;a<floor;a+=32) rect(0,a,width,1,'#aac1cc',.06)
+  for(let a=0;a<width;a+=top>14?320:160) if(a>=left+28&&a<=left+size-28) label(a,top+9,'x'+a,'#9bb4c2')
+  rect(0,floor,width,306-floor,'#324952')
+  rect(0,floor,width,3,'#c8dbd9')
+  for(const e of exits){
+    rect(e-16,floor-58,32,58,'#77caff',.18)
+    rect(e-2,floor-58,4,58,'#77caff')
+  }
+  for(const [l,r,t] of shelves){
+    rect(l,t,r-l,12,'#72daba',.18)
+    rect(l,t,r-l,5,'#72daba')
+  }
+  for(const [l,r] of patrols){
+    const h=id==='sluice'?32:16
+    rect(l,floor-h,r-l,h,'#ff8368',.5)
+    rect(l,floor-h,r-l,3,'#ff977e')
+    if(id==='sluice')rect(528,floor-h,40,h,'#ff977e')
+  }
+  svg+='<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#ffce72" stroke-width="'+(top>14?6:3)+'" stroke-linecap="round" stroke-dasharray="2 7"/>'
+  rect(px-12,py-48,24,48,'#ffe5ab',.8)
+  for(const j of jumps){
+    const [,t]=points.find(p=>p[0]===j)
+    svg+='<circle cx="'+j+'" cy="'+t+'" r="6" fill="#ffce72"/>'
+  }
+  rect(last-3,feet-12,6,16,'#ffe5ab')
+  if(id==='sluice')rect(782-b*10,floor-8,4,8,'#ffe5ab')
+  if(id==='orchard'){
+    rect(516,floor-32,4,32,'#ecf6f4')
+    label(518,floor+31,'Core','#ecf6f4')
+  }
+  svg+='</svg>'
+  return '<article><div class="row"><h2>'+mark+' · '+ground.titles[b]+'</h2><span class="tag">x'+left+' – '+(left+size)+'</span></div>'+svg+
+    '<div class="summary"><strong>'+metric+'</strong>'+detail+'</div></article>'
+}
+function draw(){
+  $('boards').classList.toggle('wide',wide)
+  $('boards').innerHTML=diagram(0)+diagram(1)
+}
+$('tick').oninput=e=>{tick=Number(e.target.value); draw()}
+$('reset').onclick=()=>{tick=0; draw()}
+selectGround(Math.max(0,grounds.findIndex(g=>g.id===location.hash.slice(1))))
+</script>
+</html>
