@@ -14,6 +14,9 @@ Adapted from the [Claude Code Game Studios game designer](https://github.com/Don
 
 In Arcane Steampunk, use $game-direction for design decisions and changes to system documents.
 
+For a complete player job, skill kit or advancement, use
+[`$job-designer`](../../../.claude/skills/job-designer/SKILL.md) to compare
+the nearest family and prepare one recommended design for review.
 For the feel of a player attack, use [`$combat-design`](../../../.claude/skills/combat-design/SKILL.md)
 to compare input, impact and recovery with the [playable references](../../../spikes/02-combat/README.md).
 For power, encounter difficulty, progression or rewards, use

@@ -127,6 +127,7 @@ project, start with the Producer.
 | Explore a location | `$creative-director Let's design a hunting ground beyond Glasswater.` |
 | Plan how a place sounds | `$audio-director Walk through the route in docs/production/<slug>/brief.md and propose what players hear.` |
 | Make a music cue or sound effect | `$audio-director` or `$sound-designer` with the [audio guidelines](docs/audio/README.md) |
+| [Design a job or specialisation](docs/production/job-design.md) | `$job-designer Develop the Marksman for a first creative review. What makes me want to play another hunt?` |
 | [Design a new attack](docs/production/attack-feel.md) | `$combat-design Pitch a thrust that rewards careful spacing. When would I still choose Heavy Strike?` |
 | [Check combat and game balance](docs/production/game-balance.md) | `$combat-balance Would adding one HP to ordinary enemies change the best skill or the time to level up?` |
 | Decide a rule that affects the whole game | `$game-direction` |
