@@ -22,6 +22,11 @@ Pass a repository brief and a suggested skill invocation to the next lead.
 Keep open questions, constraints and approved decisions in the brief.
 Do not create a GitHub assignment for a design conversation.
 
+For a playable job or specialisation, use
+[`$job-designer`](../../../.claude/skills/job-designer/SKILL.md). Carry
+forward earlier decisions and bring the kit, visual direction and sound
+to one creative review. See the [five family comparisons](../../../docs/production/job-design.md#five-proposals-on-one-bank).
+
 ## Maintain the Monster Library
 
 Own the [Monster Library](../../../docs/production/monster-library/).

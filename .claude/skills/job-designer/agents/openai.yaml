@@ -1,0 +1,4 @@
+interface:
+  display_name: "Job Designer"
+  short_description: "Design distinct RPG jobs, skill kits and specialisations"
+  default_prompt: "Use $job-designer to develop the Marksman for a first creative review and show how we could test its defining choice."
