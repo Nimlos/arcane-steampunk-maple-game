@@ -1,4 +1,4 @@
-# Arcane Steampunk — Desktop playtest
+# Beyond the Aetherline — Desktop playtest
 
 Extract the ZIP first. On Windows, launch Arcane.exe. On macOS, launch Arcane from the extracted folder in Terminal with `./Arcane`. Choose arm64 for Apple Silicon or amd64 for Intel.
 

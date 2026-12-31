@@ -2,7 +2,7 @@
 
 See the [studio direction](studio-direction.md) for the latest full-game decisions and differences from the playtest drafts.
 
-Working title: *Arcane Steampunk* (placeholder).
+Working title: *Beyond the Aetherline*.
 
 Lines marked **Decided** come from the project owner. Lines marked **Proposal** are
 suggestions that still need a decision.

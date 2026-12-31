@@ -143,6 +143,7 @@ const (
 const debugRemoveKey = ebiten.KeyK
 
 type game struct {
+	title      *splash
 	session    *playtest.Session
 	route      *expedition.Session
 	helpHeld   bool
@@ -162,6 +163,37 @@ type game struct {
 	look       *traveller
 	chord      chord.Guard
 	focusSeen  bool
+}
+
+type splash struct {
+	frame *ebiten.Image
+	ticks int
+}
+
+func (g *game) titleActive() bool {
+	if g.title == nil {
+		return false
+	}
+	g.title.ticks++
+	if g.title.ticks <= 2*sim.TicksPerSecond && !g.skipTitle() {
+		return true
+	}
+	// Let the first action reach the game on the same tick.
+	g.title = nil
+	return false
+}
+
+func (g *game) skipTitle() bool {
+	if len(inpututil.AppendJustPressedKeys(nil)) > 0 || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) ||
+		len(inpututil.AppendJustPressedTouchIDs(nil)) > 0 || (g.pad != nil && g.pad.current.Buttons != 0) {
+		return true
+	}
+	for _, id := range g.gamepadIDs {
+		if len(inpututil.AppendJustPressedGamepadButtons(id, nil)) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // The chord modifiers on a standard layout: ZL and ZR, the lower front
@@ -218,6 +250,9 @@ func (g *game) Update() error {
 	buttons := readMenu(g.gamepadIDs, g.gate.Menu.SettingsActive())
 	wasSettings := g.gate.Menu.SettingsActive()
 	g.pad.tick(g.gamepadIDs, &cmd, &buttons, &raw, wasSettings)
+	if g.titleActive() {
+		return nil
+	}
 	g.applyChord(&cmd, raw)
 	if g.gate.Menu.CharacterActive() || g.gate.Menu.SkillsActive() || g.gate.Menu.JournalActive() {
 		readCharacter(&buttons)
@@ -405,6 +440,10 @@ func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.title != nil {
+		screen.DrawImage(g.title.frame, nil)
+		return
+	}
 	if g.helpHeld && !expeditionHelpOpen() {
 		defer func() {
 			fillRect(screen, image.Rect(140, 145, 500, 177), panelColor)
@@ -820,7 +859,9 @@ func runGame() {
 	}
 
 	ebiten.SetTPS(sim.TicksPerSecond)
-	ebiten.SetWindowTitle("Arcane Steampunk")
+	if err := setGameWindow(""); err != nil {
+		log.Fatal(err)
+	}
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
@@ -853,7 +894,10 @@ func runGame() {
 			log.Fatal(err)
 		}
 		mm.UseLocalMap(g.localPage)
-		ebiten.SetWindowTitle("Arcane Steampunk · Caelbridge")
+		g.title, err = newTitle(os.Getenv("ARCANE_EXPEDITION"))
+		if err != nil {
+			log.Fatal(err)
+		}
 	} else {
 		mm.BeginExpedition()
 		mm.UseExpedition(g.session.Live)

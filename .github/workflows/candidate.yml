@@ -14,7 +14,7 @@ on:
       title:
         description: Release title (version appended automatically)
         type: string
-        default: Arcane Steampunk playtest
+        default: Beyond the Aetherline playtest
       notes:
         description: Additional notes above the controls and known limitations
         type: string
