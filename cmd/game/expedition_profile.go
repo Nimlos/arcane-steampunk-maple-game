@@ -170,15 +170,16 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 		b.label(320, 340, 13, gold, "Reconnect the controller and release every button")
 		return true
 	}
-	toggle := "Tab"
+	toggle, trial := "Tab", "C"
 	if pad {
-		toggle = "Back"
+		toggle, trial = "Back", "ZL"
 	}
-	b.label(64, 340, 14, ivory, keys[settings.A]+"   Journal")
-	b.label(192, 340, 14, ivory, keys[settings.X]+"   Map")
-	b.label(320, 340, 14, ivory, keys[settings.Y]+"   Attributes")
-	b.label(448, 340, 14, ivory, keys[settings.L]+" / "+keys[settings.R]+"   Tabs")
-	b.label(576, 340, 14, ivory, toggle+"   Close")
+	b.label(61, 340, 14, ivory, keys[settings.A]+"   Journal")
+	b.label(146, 340, 14, ivory, keys[settings.X]+"   Map")
+	b.label(229, 340, 14, ivory, keys[settings.Y]+"   Attributes")
+	b.label(347, 340, 14, mint, trial+"   Machinist trial")
+	b.label(475, 340, 14, ivory, keys[settings.L]+" / "+keys[settings.R]+"   Tabs")
+	b.label(584, 340, 14, ivory, toggle+"   Close")
 	return true
 }
 

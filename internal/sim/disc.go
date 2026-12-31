@@ -63,7 +63,7 @@ func (d *Disc) Step(w *World, c Command) {
 		d.Returning = false
 	}
 	falls, defeats := w.Respawns, w.Defeats
-	w.step(c, pose, func() int {
+	resolve := func() int {
 		if w.Respawns != falls {
 			return 0
 		}
@@ -85,7 +85,8 @@ func (d *Disc) Step(w *World, c Command) {
 			xp += d.fly(w)
 		}
 		return xp
-	})
+	}
+	w.step(c, combatStep{skill: pose, resolve: resolve, contact: w.contact})
 	if w.Restarted || w.Respawns != falls || w.Defeats != defeats {
 		// Lethal contact comes after damage. Keep only confirmed impacts.
 		if len(d.Hits) == 0 {

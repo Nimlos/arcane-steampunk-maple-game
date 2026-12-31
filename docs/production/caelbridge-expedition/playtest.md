@@ -13,6 +13,15 @@ and [the previous pass](cast-review-v2.md) for the ferry signs and dialogue.
 The brass Up signs turn ivory and gold when an exit is in reach.
 The arrow over the cabin door appears once the ship docks.
 
+## Borrow the Machinist kit
+
+On the Character overview press **C** or the left trigger. The traveller
+stays paused while you play the [Reedbank trial](../../../spikes/snap-shut/README.md)
+with all six skills. **Tab** or **Back** shows the controls and tally.
+From there press **Esc** or the right face button to return. Your original
+position, quests, resources, equipment and level 1 skill choice stay intact.
+Reopening the trial starts a fresh hunt. `make machinist` goes there directly.
+
 ## Read the live HUD
 
 The illustrated console appears as soon as you start `make game`. Press V

@@ -1,0 +1,7 @@
+{
+  "Wheel": {"Cost": 5, "Cooldown": 360, "Range": 144, "Flight": 12, "Window": 120, "Catch": 30, "Radius": 48, "Damage": 11, "Recovery": 14},
+  "Grenade": {"Cost": 6, "Cooldown": 480, "Range": 144, "Flight": 18, "Fuse": 72, "Radius": 96, "Damage": 15, "Recovery": 19, "Pull": 8, "Hold": 24},
+  "Assembly": {"Cost": 12, "Cooldown": 1440, "Radius": 96, "Damage": 26, "Hold": 12, "Recovery": 38, "StrikeDelay": 25},
+  "Refund": 1, "Shield": 5, "ShieldTicks": 120,
+  "PressTick": 66, "PressDamage": 10
+}

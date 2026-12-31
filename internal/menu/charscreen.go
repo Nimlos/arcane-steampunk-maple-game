@@ -28,6 +28,14 @@ func (m *Menu) CharacterOps() []charscreen.Op {
 	})
 }
 
+// TakeMachinistRequest consumes one request to borrow the Machinist kit.
+// The profile remains the active page for when the trial ends.
+func (m *Menu) TakeMachinistRequest() bool {
+	request := m.machinistRequest
+	m.machinistRequest = false
+	return request
+}
+
 // stepCharacter passes the tick's fresh presses to the Character screen and
 // leaves it as the screen says.
 func (m *Menu) stepCharacter(b, prev Buttons) {
@@ -52,6 +60,8 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 			m.profileJournal()
 		case held(settings.X):
 			m.switchTab(4)
+		case now(b.ZL, prev.ZL):
+			m.machinistRequest = true
 		}
 		return
 	}

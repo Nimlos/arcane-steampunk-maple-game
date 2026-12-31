@@ -33,6 +33,20 @@ For a separate [combat study](spikes/02-combat/README.md), run
 original effects, then steer a returning Brass Disc. Press **T** for a
 demonstration or **Tab** for controls.
 
+## Try the Machinist
+
+Open **Character** with **Tab** and press **C** for the [Machinist trial](spikes/snap-shut/README.md).
+On a controller use **Back**, then the left trigger. Or run `make machinist`
+to start there. The full rank I kit is on loan for this hunt. Pause with
+**Tab** and press **Esc** to return to the same traveller. On a controller
+use **Back**, then the right face button.
+
+Throw the wheel with **K**. Once it lands, tap **K** again to swap places
+or hold **U** to spend it on Grand Assembly. Try both while a pack closes
+in. **L** snaps the claw, **I** throws the grenade and **G** recalls a
+flying claw to guard. The [studio effects](spikes/snap-shut/sounds/README.md)
+are optional. The game includes the Reedbank score and shell responses.
+
 ## Take the first contract
 
 Press J beside the Commission clerk in Founders’ Plaza. Press Enter to

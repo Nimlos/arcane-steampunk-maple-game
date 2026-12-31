@@ -114,8 +114,9 @@ type Menu struct {
 	preview skillPreview
 	// Illustrated shows the Journal tab as the Journal 03 screen, and
 	// hudRequest asks the game to show the HUD its View HUD left for.
-	Illustrated bool
-	hudRequest  bool
+	Illustrated      bool
+	hudRequest       bool
+	machinistRequest bool
 	// Sheet is the Character tab's equipment and attribute draft.
 	Sheet *character.Sheet
 	// Char is the Character 03 screen, or nil for the plain lists, and

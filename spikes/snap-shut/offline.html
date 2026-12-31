@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machinist · Reedbank Trail</title>
+<style>
+body{margin:0;background:#15142a;color:#fff4db;font:16px/1.5 system-ui}
+main{width:min(90vw,540px);margin:8vh auto}
+h1{font:36px Georgia,serif;color:#ffdb95;margin:0}
+small{color:#92e6df;text-transform:uppercase;letter-spacing:3px}
+a{display:inline-block;padding:10px 19px;border-radius:4px;background:#ffda90;color:#18152a;text-decoration:none;font-weight:bold}
+strong{color:#92e6df}
+canvas{image-rendering:pixelated}
+</style>
+<body><main id="intro">
+<small>Reedbank Trail &nbsp; / &nbsp; Field trial</small>
+<h1>Machinist</h1>
+<p id="status">Preparing the trial…</p>
+<p>Start in <strong>9 · Trio</strong> with the full kit. Hunt between the pier and the first raised bank. Try catching two shells while keeping an eye on the third. Compare <strong>6 · Pair</strong> on the same stretch.</p>
+<p><strong>Tab</strong> pauses and shows time, kills, double catches, casts refused for low MP and deaths. Check before you switch. <strong>R</strong> restarts the hunt and <strong>F</strong> changes kits. Both reset the tally.</p>
+<p>Run right to the yellow grass. Lob <strong>I</strong>, step closer, tap <strong>I</strong> again as the petals open and press <strong>L</strong> as the shells meet. Try <strong>K</strong> to throw the wheel, then <strong>K</strong> again to swap or hold <strong>U</strong> to build on it.</p>
+<p><strong>7 · Copper Dividend</strong> and <strong>8 · Bubble Glass</strong> each play once, then wait for you. Press <strong>C</strong> to switch just that passive between A (original) and B (revised). <strong>E</strong> replays and <strong>R</strong> hands you control.</p>
+<p>For Copper, tap <strong>L</strong> and watch the backpack and MP. Throw <strong>I</strong> at 6 MP. For Glass, run right and tap <strong>L</strong> together, then hold <strong>G</strong> while the claw is out. Step back after the block.</p>
+<p>Try <strong>2 · Catch both</strong>. Jump with <strong>Space</strong>, tap <strong>I</strong> on the way up and tap it again when the petals open. Try <strong>Down + I</strong> in the air to drop the grenade straight below you. Press <strong>R</strong> to retry.</p>
+<p>Try <strong>3 · Hunt</strong> for the original separate patrols. The passive choices carry into all three hunts in the full kit.</p>
+<p>Press <strong>5</strong> to start at the banks. Tap <strong>K</strong> to throw onto the first platform. When the mark turns mint, tap <strong>K</strong> again to swap. Hold <strong>Down</strong> during the throw to aim beneath the platform.</p>
+<p>Press <strong>4</strong>, then <strong>E</strong> to watch the escape. Try it yourself with <strong>K</strong> to throw the wheel, <strong>Down + I</strong> to drop the grenade, then <strong>K</strong> again to swap. Take a short step left and tap <strong>L</strong> as the shells meet.</p>
+<p>Press <strong>V</strong> to switch between the revised and previous sound edits. <strong>B</strong> toggles the music.</p>
+<p>Press <strong>Tab</strong> for controls.</p>
+</main>
+<script>/*GO_RUNTIME*/</script>
+<script id="data" type="application/octet-stream">WASM_GZIP</script>
+<script>
+async function play() {
+  const status=document.getElementById('status')
+  // The private desk serves downloads. Only run WebAssembly on the laptop.
+  if(location.protocol!=='file:'){
+    status.textContent='Save the trial and open the downloaded file in Chrome. It runs offline.'
+    const link=document.createElement('a')
+    link.href=location.href
+    link.download='Machinist-Reedbank.html'
+    link.textContent='Download playtest'
+    status.after(link)
+    return
+  }
+  addEventListener('keydown',e=>{
+    if(['Tab','Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault()
+  })
+  const go=new Go()
+  const data=document.getElementById('data')
+  const raw=atob(data.textContent)
+  data.remove()
+  const buf=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i)
+  const src=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const w=await WebAssembly.instantiate(await new Response(src).arrayBuffer(),go.importObject)
+  document.getElementById('intro').remove()
+  await go.run(w.instance)
+}
+play().catch(e=>{document.body.innerText=String(e); console.error(e)})
+</script></body></html>

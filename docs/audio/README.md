@@ -13,6 +13,8 @@ See [the project instructions](../../AGENTS.md).
 
 See [game audio](playback.md) for the released Founders’ Plaza and
 Reedbank loops, their sources, the combat mix and playback controls.
+For repeated combat effects, use the [attack sound guide](attack-sound-guide.md)
+when briefing the designer and reviewing the mix.
 
 ## Design the sound of an area
 
@@ -92,6 +94,14 @@ a recognisable attack, then shape its body and tail for the material and
 distance. Set variation, interruption and simultaneous voice limits. Try
 the fastest repeat and several targets at once. Can the player still tell
 a landed hit from taking damage? Keep that distinction visible with sound off.
+
+**Repeated attacks.** In the brief, describe when contact happens, what
+pushes back and how soon the sound must clear. Start with two to five
+related takes. Keep contact on the same event, vary the strain or release and
+[rotate the takes](attack-sound-guide.md#rotate-related-takes) without
+immediate repeats. Compare one take repeated with the rotation at the
+same level and pace. Listen quietly on small speakers. Can you hear the
+weight of each hit, the next swing and the Traveller taking damage?
 
 **Example to try.** For a ferry latch, let a short metal click carry the
 weight of the catch. Follow it with a quiet, rising aether tone as the

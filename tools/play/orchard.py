@@ -14,15 +14,18 @@ def main():
     sites = json.loads((root / "data/routes/hunts/index.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--start", choices=("world","station", "terminal", "landing", "current", "ferns", "reedbank", "orchard", "sluice", *sites), default="orchard")
+    parser.add_argument("--start", choices=("world","station", "terminal", "landing", "current", "ferns", "reedbank", "machinist", "orchard", "sluice", *sites), default="orchard")
     parser.add_argument("--desk-cover", type=Path, help="PNG for a download page when served on the private desk")
+    parser.add_argument("--private-machinist-audio", action="store_true",
+                        help="include the prepared game effects for a private studio review")
     args = parser.parse_args()
+    tags = ["-tags=machiniststudio"] if args.private_machinist_audio else []
     goroot = subprocess.check_output(["go", "env", "GOROOT"], cwd=root, text=True)
     runtime = Path(goroot.strip()) / "lib/wasm/wasm_exec.js"
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as work:
         binary = Path(work) / "game.wasm"
-        subprocess.run(["go", "build", "-trimpath", "-ldflags=-s -w", "-o", binary,
+        subprocess.run(["go", "build", *tags, "-trimpath", "-ldflags=-s -w", "-o", binary,
                         "./cmd/game"], cwd=root, env={**os.environ, "GOOS": "js", "GOARCH": "wasm"},
                        check=True)
         blob = gzip.compress(binary.read_bytes(), compresslevel=5, mtime=0)
