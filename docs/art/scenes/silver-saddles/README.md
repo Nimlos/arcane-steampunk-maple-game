@@ -6,7 +6,7 @@ The 640 × 360 view travels over 2,560 px. There are 110 placements from 21 draw
 | Camera x | Outbound and return landmarks |
 | --- | --- |
 | 0 | The brass wheel centres on (137, 133). Take the first timber step at x480 below the sail tips. Follow the rope home. |
-| 640 | Climb to the 192 px deck at y112 above the skiff. Two grassy ledges lead down to the drying frames. |
+| 640 | Climb to the 192 px deck at y128 above the skiff. Two grassy ledges lead down to the drying frames. |
 | 1280 | Three 144 px drying frames rise to y208, y160 and y208. Both 32 px gaps expose the turf. |
 | 1920 | Cross three grassy rocks below the lighthouse. The last rock ends 176 px before the turn at the far edge. |
 
@@ -29,4 +29,4 @@ out="$(mktemp -d)"
 "$main/.venv/bin/python" tools/art/scene.py docs/art/scenes/silver-saddles/scene.json --html "$out/scene.html" --png "$out/home.png"
 ```
 
-Check the wheel and both sail tips at the opening. Try the three 48 px jumps to the high deck, then walk home on the level turf beneath it. Pan right to see whether the break in the grass signals the turn while the lighthouse is still on the right.
+Check the wheel and both sail tips at the opening. Try two 48 px jumps and a final 32 px rise to the high deck, then walk home on the level turf beneath it. Pan right to see whether the break in the grass signals the turn while the lighthouse is still on the right.

@@ -14,7 +14,7 @@ The town side has a 112 px shelf at x1168, y208. The sea side has a
 rise 48 px to the 192 px lookout at x1312, y160.
 
 Beyond the mirror, five shelves climb out of the fog and descend towards
-the cliff. From the high root at x2256, y112, check that you can see both
+the cliff. From the high root at x2256, y128, check that you can see both
 lower terraces. A final low shelf marks the turn back. Walk the bank
 underneath for a direct return.
 

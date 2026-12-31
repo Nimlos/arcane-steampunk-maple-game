@@ -57,7 +57,8 @@ to compare the height of a shelf or check a sightline. **Try route** is a
 flat platform sketch that reads the Traveller clips and player tuning.
 Run, jump, miss a shelf and walk home. Use the guided walk to check the
 length and climbs. The ground stays continuous beneath the shelves.
-The clearing and grove perches use a 64 px rise. The meadow and loom have
+The clearing perch rises 48 px and the grove perches rise 64 px.
+The meadow and loom have
 extra steps to reach the high timber. The sketches omit slopes, gates,
 hazards, combat, scenery joins and audio playback. Exit intent and
 listening checks are in each brief.
@@ -67,6 +68,27 @@ Use the [hunting ground workflow](../README.md#from-concept-to-walkable-preview)
 for pixel work, an assembled route and a separate roster review.
 Hunter ranges, enemy levels and ranks, permanent exits and commissions
 remain open. No gameplay data changes with these proposals.
+
+## Set 1 · Route sketches · 31 December 2026
+
+These are movement sketches. The original paintings and their figure positions stay as drawn. Use the floor and ledge coordinates in the [route records](hunts.json) for the current walk. The earlier dimensions in the individual concept briefs describe the initial proposals.
+
+All ten routes now fit the 16 px collision grid. A scripted climb in the browser visited all **48 landing surfaces in each direction** with room for the full 24 px body. Walking off each of the 96 ends with direction held eventually returned the Traveller to the bank. A lower shelf can catch the player first. Each route also has a continuous floor with no mandatory jumps.
+
+For the climb, start at x80 or 80 px from the far boundary. Hold direction and press jump when grounded 48 to under 50.5 px before the near edge of a level or higher surface. Count full support only when the centre is at least 12 px inside both edges. For recovery, start 12 px inside each lip and walk out without jumping. The guided preview climbs east and takes the easier way home. These checks used the actual sketch simulation. Combat spacing and human timing remain open.
+
+| Ground | What to try | Measured result |
+| --- | --- | --- |
+| An easy riverbank | Coming home from the mist, use the new root at x864–976 to climb to the alder. Walk underneath to skip the climb. | The westward pass reached all four tops in three jumps. The earlier westward pass missed the alder. |
+| A sheltered clearing | Jump right from x544 to the dry perch and walk off the end. Stop before the leaves. | The perch now ends at x720. Landing on the bank moved from x838.5 to x776.5, 83.5 px before the proposed near patrol limit at x860. Even after 18 more walking ticks, 38.5 px remain. Verify the eventual body and pursuit range separately. |
+| A braided stream | Follow the gravel across the shallow bed or miss a bar and keep walking. Regain the higher path by jumping onto a later bar. | Short outer lips now end the crossing at x576 and x1968. Both approaches meet the exposed floor at y272. The bars rise 16 px and the root rises 48 px. The lower route stays open under the bars. |
+| Grass above the spray | Chase along the turf, then return on the fallen log. | Both ends rise 32 px to a stump and another 48 px to the 384 px log. Two jumps reached the log from either side. |
+| Bobbin Bank | Practise on the three frames, then find the kite tails or lamps. | The two-jump climb ends by x1840. The whole last view remains clear for the fork. |
+| Kite Weir | Scout the far end of the upper deck before choosing where to descend. | The existing 608 px centre span stays intact. Only the first 320 px of it fit ahead at x1296. |
+| Lantern Fen | Swap pools under the tunnel or cross the two woven racks. | Both original 144 px racks and their 32 px gap remain. Two jumps visited both tops in either direction. |
+| Loom Reach | Drop beneath the diamond cloth and decide which rack to climb back onto. | Two 112 px recovery steps leave 160 px clear between them. The steps rise 64 px above the floor, then the original high racks are another 48 px up. Nine jumps reached all 14 tops each way. Previously the same approach visited 10 of 12. |
+| Kelp beds | Try the short return between the three fronds and the basalt bench. Leave the long approach open. | The 224 px bench at x2160 is now 48 px above the bank. From x80, reaching its near edge takes about 13.9 seconds on foot. |
+| The violet grove | Meet between the two arrival branches. Use the grass to cross from one to the other. | The two 112 px perches retain the 144 px break. A level jump only travels 102.5 px. Both perches are reachable from the floor. |
 
 ## Refresh a study
 

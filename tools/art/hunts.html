@@ -68,7 +68,7 @@ canvas{image-rendering:pixelated}
       <button id="roster" aria-pressed="false">Roster preview</button>
     </nav>
     <p id="rosterNote" hidden>Patrol study only. Damage and rewards are off.</p>
-    <p id="walkNotes">Flat layout sketch with current movement tuning. Slopes, exits and hazards are omitted. Use ← → and Space, or hold the buttons. The guided walk tries the climb on the way out and returns along the base. Both ends stay inside this study.</p>
+    <p id="walkNotes">Route sketch with current movement tuning. Slopes, exits and hazards are omitted. Use ← → and Space, or hold the buttons. The guided walk tries the climb on the way out and returns along the base. Both ends stay inside this study.</p>
   </div>
 </section>
 <aside>
@@ -120,7 +120,18 @@ for(const [name,text] of Object.entries(data.sections)){
   $('notes').append(panel);
 }
 const width=data.stops.length*640,body=data.body,floor=data.floor||256;
-const ledges=data.ledges,surfaces=[[0,width,floor],...ledges];
+const ledges=data.ledges,banks=data.banks||[];
+const terrain=[];
+let start=0;
+for(const bank of banks){
+  if(start<bank[0])terrain.push([start,bank[0],floor]);
+  terrain.push(bank);
+  start=bank[1];
+}
+if(start<width)terrain.push([start,width,floor]);
+const surfaces=[...terrain,...ledges].sort((a,b)=>a[2]-b[2]);
+// Adjacent pieces of the same deck share one takeoff.
+const climbs=ledges.filter(([a,,y])=>!ledges.some(([,b,h])=>a===b&&h===y));
 const half=body.width_px/2,step=body.walk_speed/256;
 const sprite=new Image(),ctx=$('layout').getContext('2d'),guide=$('guide').getContext('2d'),actor=$('actor').getContext('2d');
 actor.imageSmoothingEnabled=false;
@@ -137,7 +148,7 @@ function guideMode(dir){
 }
 function place(x){
   release();guideMode(0);
-  const y=Math.min(...surfaces.filter(([a,b])=>x>=a&&x<=b).map(s=>s[2]));
+  const y=Math.min(...surfaces.filter(([a,b])=>x+half>a&&x-half<b).map(s=>s[2]));
   Object.assign(player,{x,y,ground:true,vy:0,dir:1,pose:'Idle',since:clock});
   camera=clamp(x-320,0,width-640);
 }
@@ -150,10 +161,19 @@ function tick(){
   if(tour===1&&p.x>=width-80)guideMode(-1);
   if(tour===-1&&p.x<=80)guideMode(0);
   const dir=tour||Number(pressed.has('right'))-Number(pressed.has('left'));
-  if(tour===-1&&p.ground&&p.y<floor)jump=ledges.some(([,b,y])=>y===p.y&&b<p.x&&p.x-b>=48&&p.x-b<48+step);
-  if(tour===1&&p.ground)jump=ledges.some(([a,,y])=>y<=p.y&&a-p.x>=48&&a-p.x<48+step);
+  if(tour&&p.ground){
+    const near=([a,b])=>{
+      const dx=dir===1?a-p.x:p.x-b;
+      return dx>=48&&dx<48+step;
+    };
+    jump=banks.some(s=>s[2]<p.y&&near(s))||
+         (dir===1&&climbs.some(s=>s[2]<=p.y&&near(s)));
+  }
   if(dir)p.dir=dir;
   p.x=clamp(p.x+dir*step,half,width-half);
+  for(const [a,b,y] of banks){
+    if(p.y>y&&p.x+half>a&&p.x-half<b)p.x=dir>0?a-half:b+half;
+  }
   const on=([a,b])=>p.x+half>a&&p.x-half<b;
   if(p.ground&&!surfaces.some(s=>s[2]===p.y&&on(s)))p.ground=false;
   if(p.ground&&jump){p.vy=-body.jump_speed/256;p.ground=false}
@@ -161,7 +181,7 @@ function tick(){
   if(!p.ground){
     const from=p.y;p.y+=p.vy;
     if(p.vy>=0)for(const s of surfaces){
-      if(on(s)&&from<=s[2]&&p.y>=s[2]){p.y=s[2];p.ground=true;p.vy=0;pose('Land')}
+      if(on(s)&&from<=s[2]&&p.y>=s[2]){p.y=s[2];p.ground=true;p.vy=0;pose('Land');break}
     }
     if(!p.ground){pose(p.vy<0?'Jump':'Fall');p.vy+=body.gravity/256}
   }
@@ -237,7 +257,7 @@ async function loadWalk(){
   await Promise.all(Object.entries(images).map(async ([name,src])=>{
     const img=new Image();img.src=src;await img.decode();artImages.set(name,img);
   }));
-  $('edition').textContent='Platform review · '+walk.revision;
+  $('edition').textContent='Layout review · '+walk.revision;
   $('ledges').textContent='Ledges · '+ledges.length;
   $('meta').textContent=[data.region,data.code,data.stops.length+' screens',width.toLocaleString('en-US')+' px',
     artImages.size-Number(!!walk.candidate)+' environment pieces'].join(' · ');
@@ -285,8 +305,11 @@ function drawSketch(){
     ctx.fillStyle='#425366';ctx.fillRect(x,0,1,360);
     ctx.fillStyle='#d2dfe6';ctx.fillText('0'+(n+1)+'   /   '+data.stops[n],x+20,30);
   }
-  for(const [a,b,y] of surfaces){
-    ctx.fillStyle=y===floor?'#214548':'#695035';ctx.fillRect(a-camera,y,b-a,y===floor?360-y:14);
+  for(const [a,b,y] of terrain){
+    ctx.fillStyle='#214548';ctx.fillRect(a-camera,y,b-a,360-y);
+  }
+  for(const [a,b,y] of ledges){
+    ctx.fillStyle='#695035';ctx.fillRect(a-camera,y,b-a,14);
   }
   for(const x of [80,width-80]){
     ctx.fillStyle='#7edfc930';ctx.fillRect(x-camera-60,floor-80,120,80);
@@ -299,8 +322,9 @@ function draw(){
   if(data.walk)drawLayers();else drawSketch();
   guide.fillStyle='#142032';guide.fillRect(0,0,960,55);
   guide.fillStyle='#3e5466';guide.fillRect(camera*k,0,640*k,55);
-  for(const [a,b,y] of surfaces){
-    guide.fillStyle=ctx.fillStyle=y===floor?'#72dfcb':'#ffce85';
+  for(const s of surfaces){
+    const [a,b,y]=s;
+    guide.fillStyle=ctx.fillStyle=terrain.includes(s)?'#72dfcb':'#ffce85';
     if(!data.walk||showGuides)ctx.fillRect(a-camera,y,b-a,3);
     guide.fillRect(a*k,(y-80)*.22,(b-a)*k,3);
   }

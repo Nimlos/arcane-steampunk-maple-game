@@ -28,6 +28,28 @@ class HuntStudyTest(unittest.TestCase):
                                     for (ax, ay), (bx, by) in zip(outline, outline[1:]))
                     self.assertEqual(crossings % 2, 1)
 
+    def test_solid_banks_follow_the_terrain(self):
+        import json
+
+        # Each of these terrain tiles covers one screen. The offset is
+        # measured from the top of its drawing to the walking surface.
+        tiles = {"snow-line": ("crevasse-3", 14),
+                 "cooled-flows": ("crust-4", 10),
+                 "floating-stones": ("bluff-3", 6)}
+        for slug, (tile, offset) in tiles.items():
+            with self.subTest(slug=slug):
+                item = next(i for i in hunts.studies(review.ROOT) if i["slug"] == slug)
+                folder = review.ROOT / "docs/art/scenes" / slug
+                room = json.loads((review.ROOT / "data/routes/hunts" / (slug+".json")).read_text())
+                self.assertEqual(item["banks"], room["banks"])
+                for filename in ("scene.json", "game.json"):
+                    layers = json.loads((folder / filename).read_text())["layers"]
+                    layer = next(l for l in layers if l["id"] == tile)
+                    self.assertEqual(layer.get("parallax", 100), 100)
+                    self.assertEqual(layer.get("scale", 100), 100)
+                    x = layer["x"]
+                    self.assertEqual(item["banks"], [[x, x+640, layer["y"]+offset]])
+
     @unittest.skipUnless(_chromium(), "needs Chromium")
     def test_route_studies(self):
         from playwright.sync_api import sync_playwright
@@ -181,8 +203,10 @@ class HuntStudyTest(unittest.TestCase):
                             place(dir>0?b-half:a+half);
                             if(player.y!==y)throw Error('Incorrect starting ledge');
                             pressed.add(dir>0?'right':'left');
-                            for(let t=0;t<2000&&player.y<floor;t++)tick();
-                            if(!player.ground||player.y!==floor)throw Error('Missed recovery');
+                            const recovered=()=>player.ground&&terrain.some(([l,r,h])=>
+                              player.y===h&&player.x+half>l&&player.x-half<r);
+                            for(let t=0;t<2000&&!recovered();t++)tick();
+                            if(!recovered())throw Error('Missed recovery');
                         }
                         return result;
                     }""")

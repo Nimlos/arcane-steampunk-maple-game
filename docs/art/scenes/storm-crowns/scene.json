@@ -122,7 +122,7 @@
     {"id":"shelf-8","image":"docs/art/studies/storm-crowns-limb/limb.png","x":2384,"y":160,"scale":50},
     {"id":"shelf-9","image":"docs/art/studies/shipyard-shelves-shelf/shelf.png","x":2592,"y":128},
     {"id":"shelf-10","image":"docs/art/studies/shipyard-shelves-shelf/shelf.png","x":3040,"y":160},
-    {"id":"shelf-11","image":"docs/art/studies/storm-crowns-limb/limb.png","x":3216,"y":112,"scale":50},
+    {"id":"shelf-11","image":"docs/art/studies/storm-crowns-limb/limb.png","x":3216,"y":128,"scale":50},
     {"id":"shelf-12","image":"docs/art/studies/storm-crowns-limb/limb.png","x":3424,"y":144,"scale":40},
     {"id":"shelf-13","image":"docs/art/studies/storm-crowns-limb/limb.png","x":3584,"y":208,"scale":40},
     {"id":"shelf-1-a","image":"docs/art/studies/storm-crowns-limb/limb.png","x":896,"y":192},

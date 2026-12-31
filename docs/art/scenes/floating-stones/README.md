@@ -4,14 +4,13 @@
 
 Six 640 × 360 views run from camera X 0 to 3200 in 640 px steps.
 The freight lift marks home. The bluff carries feet at y256, two pixels
-above the painting guide. The 17 fixed grass ledges include the two
-original terraces with 144 px tops at y192, y144 and y192.
+above the painting guide. The third screen raises the turf to y224.
 
-Climb from x320 to the 192 px lookout at y112. Drop to the track under
-the forked roots before the first terrace. From its far end, climb again
-to the 160 px lookout at y112 over the meeting shadows. Check the return
-jumps across both climbs and follow the final pair of ledges back from
-the falls. The spray and dry boulder mark the open turnaround.
+Climb from x320 to the 192 px lookout at y128. Drop to the track under
+the forked roots. The first terrace rises to y128 from a pair of y176
+steps. Beyond it three ledges form a continuous 416 px lookout at y144.
+Compare the shorter climb from y208 to y160 near the falls. The spray
+and dry boulder mark the open turnaround.
 
 The 139 placements use 20 drawings and include a distant sky, clouds
 and peaks scrolling at 4%, 10% and 12%. The pasture carries broad shade

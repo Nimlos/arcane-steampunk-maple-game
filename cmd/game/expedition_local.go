@@ -148,6 +148,12 @@ func (b blockout) localTerrain(l *atlas.Local, focus int, s *expedition.Session,
 	}
 	b.rect(28, 256, 433, 5, slate)
 	b.rect(28, 256, 433, 1, ivory)
+	for _, bank := range room.Banks {
+		a := localPosition(room, bank[0], bank[2])
+		z := localPosition(room, bank[1], bank[2])
+		b.rect(a.X, a.Y, z.X-a.X, 257-a.Y, slate)
+		b.rect(a.X, a.Y, z.X-a.X, 1, ivory)
+	}
 	for _, shelf := range room.Shelves {
 		a := localPosition(room, shelf[0], shelf[2])
 		z := localPosition(room, shelf[1], shelf[2])

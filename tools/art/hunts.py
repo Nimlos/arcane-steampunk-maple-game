@@ -21,9 +21,21 @@ def studies(root):
             if not all(re.fullmatch("[a-z0-9-]+", item.get(k, "")) for k in ("scene", "walkthrough")):
                 raise ValueError(f"Check scene and walkthrough slugs for {slug}")
         width = 640 * len(item["stops"])
-        if not width or any(not 0 <= a < b <= width or not 112 <= y < item.get("floor", 256)
-                            for a, b, y in item["ledges"]):
+        floor = item.get("floor", 256)
+        banks = item.get("banks", [])
+
+        def valid(span):
+            a, b, y = span
+            return (0 <= a < b <= width and 128 <= y < floor
+                    and all(v % 16 == 0 for v in span))
+
+        if not width or floor % 16 or not all(map(valid, banks + item["ledges"])):
             raise ValueError(f"Check the route geometry for {slug}")
+        if any(a[1] > b[0] for a, b in zip(banks, banks[1:])):
+            raise ValueError(f"Check the order and extent of banks for {slug}")
+        for a, b, y in banks:
+            if any(l < b and r > a and top >= y for l, r, top in item["ledges"]):
+                raise ValueError(f"Buried ledge in {slug}")
         if len(set(item["to"])) != len(item["to"]):
             raise ValueError(f"Repeated connection for {slug}")
     return records
