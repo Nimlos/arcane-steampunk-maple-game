@@ -36,9 +36,11 @@ practice starts below retain their temporary passage.
 Run `make hunt` for Old Waterline. To start elsewhere, use one of the
 commands below. In the browser, choose **Game playtest** on any Set 2
 card, save the HTML file and open it locally. Press **H** and select a
-hunting ground to begin a fresh run. The same file includes all ten.
+hunting ground to begin a fresh [connected run](playable.md). The same
+file includes both sets.
 
-Walk with the arrows and jump with Space. At the left entrance, press
+For isolated practice with `make hunt`, walk with the arrows and jump
+with Space. At the left entrance, press
 Up to reach Glasswater Landing. The middle entrance on the pier leads
 back. The far end of each ground is a turnaround. Hold R to restart.
 The temporary passage appears only in the selected playtest. The world
@@ -150,7 +152,8 @@ out and follow the salt line home.
 
 From the worktree root, export the walks for a browser and the isolated
 rooms for native simulation. Use an empty directory outside the checkout.
-Add `--install` to the final command to regenerate the committed game
+After refreshing the [world graph](playable.md#replace-a-placeholder),
+add `--install` to the final command to regenerate the committed game
 rooms, scene layers and embedded art list after the simulation passes.
 The temporary passage is attached when the selected game starts.
 

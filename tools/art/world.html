@@ -287,7 +287,7 @@ const closeUps={
 function entries(id){return data.places.filter(p=>!id||p.region===id)}
 function neighbours(p){
   return data.routes.filter(e=>e.a===p.id||e.b===p.id).map(e=>({
-    place:atlas.get(e.a===p.id?e.b:e.a),kind:e.kind
+    place:atlas.get(e.a===p.id?e.b:e.a),kind:e.connected?'Exit':e.kind
   }));
 }
 function label(p){return (p.code?p.code+' · ':'')+p.title}
@@ -501,8 +501,11 @@ function details(p){
     'Populated':'A roster is assigned to the walkable study. Game integration is pending.',
     'Playable':'Connected to the current game through room exits.'
   };
-  status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
-  if(p.game&&p.playtest==='set-2-game')status.append(node('p','The download starts at Old Waterline. Press H and choose '+p.study.label+' from the hunting grounds to start a new run.'));
+  if(p.game&&p.playtest==='world-game'){
+    status.append(node('p','Choose Game playtest and open the downloaded file. Press H and choose '+p.study.label+' to start here in the connected world.'));
+  }else{
+    status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
+  }
   if(p.play)status.append(node('p',p.play));
   if(p.test)status.append(node('small','Review question'),node('p',p.test));
   if(!p.settlement&&(p.kind==='Hunting ground'||p.play||p.roster?.length)){
@@ -521,7 +524,7 @@ function details(p){
     field.value=[
       '$creative-director review '+p.region+'/B/'+p.code+' · '+p.title+' in '+region(p.region).label+'.',
       'Current stage · '+p.stage+'. Check the existing scene and decisions before proposing artwork.',
-      p.view,p.play,'Proposed neighbours · '+all.map(q=>label(q.place)+' ('+q.kind+')').join(', ')+'.',
+      p.view,p.play,'Neighbours · '+all.map(q=>label(q.place)+' ('+q.kind+')').join(', ')+'.',
       'Audio proposal · '+p.sound,p.test,
       'Preserve both independent crossings. Keep the roster separate. Use the existing world map and area brief. No production is commissioned.'
     ].join('\n');

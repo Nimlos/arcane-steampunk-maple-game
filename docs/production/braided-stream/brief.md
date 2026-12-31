@@ -43,7 +43,7 @@ On 31 December 2026 the owner selected [concept 01](../../art/targets/braided-st
 for pixel production. Compare view 3 of 5 at camera x1280 and floor y272.
 Keep the 48 px Traveller clear. The visual reference is approved for the environment.
 [Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
-[scene layers](../../art/scenes/braided-stream/scene.json). Review the assembly before integration.
+[scene layers](../../art/scenes/braided-stream/scene.json). The owner approved this assembly for the [connected game](../world-map/hunts.md#play-in-the-game).
 Monsters and audio remain separate.
 
 **Review question**  Can you read the next landing against the moving water?

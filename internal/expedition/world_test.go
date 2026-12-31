@@ -35,7 +35,7 @@ func TestWorld(t *testing.T) {
 			}
 		}
 	}
-	if len(regions) != 15 || kinds["City"] != 8 || kinds["Town"] != 16 || kinds["Road"] != 31 || kinds["Ferry"] != 3 || drawn < 11 {
+	if len(regions) != 15 || kinds["City"] != 8 || kinds["Town"] != 16 || kinds["Road"] != 31 || kinds["Ferry"] != 3 || drawn < 21 {
 		t.Fatalf("%v %v %d", regions, kinds, drawn)
 	}
 	// Exercise the real Up edge and both directions, including ferry clocks.
@@ -66,6 +66,25 @@ func TestWorld(t *testing.T) {
 			s.Step(sim.Command{Up: true})
 			if s.Map.ID != e.To {
 				t.Fatal("held Up repeated travel")
+			}
+			// Turn around after arriving at a multi-way hunting junction.
+			// The visitor should be able to walk straight back through
+			// the same gate without jumping or entering a different trail.
+			if s.Map.Location != nil && s.Map.Location.Gates != nil {
+				dir := -1
+				if s.Map.Location.Gates[m.ID] > e.At {
+					dir = 1
+				}
+				for range 24 {
+					if _, ok := s.AtExit(); ok {
+						break
+					}
+					s.Step(sim.Command{Move: dir})
+				}
+				s.Step(sim.Command{Up: true})
+				if s.Map != m || s.World.Stuck() {
+					t.Fatalf("%s could not return to %s", e.To, m.ID)
+				}
 			}
 		}
 	}
@@ -185,5 +204,29 @@ func TestWorldTownReplacement(t *testing.T) {
 	town := r.byID["town-05"]
 	if town.Grey() || !town.Location.Authored || town.Floor != 240 || len(town.Exits) != 3 || r.byID["snow-line"].Exits[0].To != "town-05" {
 		t.Fatal("upgrading a town lost terrain or connections")
+	}
+}
+
+// Both delta trails leave at Bobbin Bank's fork and meet on Loom Reach's
+// first screen. The hidden forest turn belongs under the ridge, before the mist.
+func TestHuntJunctions(t *testing.T) {
+	s, err := NewWorld(mapTuning(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, screens := range map[string]map[string]int{
+		"n08-h1":      {"town-09": 1, "n08-s1": 3, "n08-d1": 4},
+		"bobbin-bank": {"landing": 1, "kite-weir": 4, "lantern-fen": 4},
+		"loom-reach":  {"kite-weir": 1, "lantern-fen": 1, "town-02": 6},
+	} {
+		m := s.Room(id)
+		if m == nil || m.Grey() || len(m.Exits) != len(screens) {
+			t.Fatalf("missing junction %s", id)
+		}
+		for _, gate := range m.Exits {
+			if gate.X/640+1 != screens[gate.To] {
+				t.Fatalf("%s to %s on wrong screen at x%d", id, gate.To, gate.X)
+			}
+		}
 	}
 }

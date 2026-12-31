@@ -117,9 +117,16 @@ def install(out, items):
     routes = ROOT / "data/routes/hunts"
     art = ROOT / "docs/art"
     routes.mkdir(exist_ok=True)
+    # The forest study owns its map pins. Use the connected atlas for
+    # every practice start, including those whose scene and room IDs differ.
+    world = json.loads((ROOT / "data/world/routes.json").read_text())
+    places = {room["id"]: room for room in world["rooms"]}
     index, assets = {}, set()
     for slug, item in items.items():
-        index[slug] = {key: item[key] for key in ("region", "code", "point", "title", "label")}
+        place = places[item["id"]]
+        if place.get("scene") != slug:
+            raise ValueError(f"Run tools/art/export_world.py before installing {slug}")
+        index[slug] = {key: place[key] for key in ("region", "code", "point", "title", "label")}
         shutil.copyfile(out / slug / f"{slug}.json", routes / f"{slug}.json")
         game = json.loads((out / slug / "game.json").read_text())
         path = f"scenes/{slug}/game.json"

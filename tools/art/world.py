@@ -151,7 +151,7 @@ def connect(root, regions, places, study):
 
 
 def stage(place):
-    if place.get("room"):
+    if place.get("room") or (place.get("playtest") == "world-game" and place.get("game")):
         return "Playable"
     if place.get("roster") and place.get("tour"):
         return "Populated"
@@ -258,6 +258,14 @@ def build(root, site):
         routes = []
         if (root / "docs/production/world-map/journeys.js").exists():
             routes = connect(root, regions, places, study_network(root, browser))
+            # The atlas also contains proposals. Mark direct game exits
+            # separately while preserving the map's trail colours and paths.
+            graph = root / "data/world/routes.json"
+            if graph.exists():
+                links = {frozenset(pair) for pair in json.loads(graph.read_text())["links"]}
+                for route in routes:
+                    if frozenset((route["a"], route["b"])) in links:
+                        route["connected"] = True
         for place in places:
             if "target" in place:
                 png = scene.png(root, "docs/art/targets/" + place["target"] + ".png")

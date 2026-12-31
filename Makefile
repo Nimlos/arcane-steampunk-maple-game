@@ -13,7 +13,7 @@ ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "       make ferry         start at the Koi Ferry Terminal"
 	@echo "       make landing       start at the pier for Under the Rind"
 	@echo "       make current       start at the pier for Against the Flow"
-	@echo "       make hunt          play Set 2 (HUNT=old-waterline by default)"
+	@echo "       make hunt          practise a hunt (HUNT=old-waterline by default)"
 	@echo "       make ferns         play Pools in the ferns with a temporary exit to Glasswater"
 	@echo "       make reedbank      start at Reedbank Trail with the initial equipment"
 	@echo "       make orchard       start at Bellfruit Orchard with Sweep"

@@ -1,4 +1,104 @@
 {
+  "alder-bank": {
+    "region": "N08",
+    "code": "H1",
+    "point": [
+      475,
+      271
+    ],
+    "title": "An easy riverbank",
+    "label": "Alder Bank"
+  },
+  "root-clearing": {
+    "region": "N08",
+    "code": "H2",
+    "point": [
+      503,
+      428
+    ],
+    "title": "A sheltered clearing",
+    "label": "Dry Clearing"
+  },
+  "braided-stream": {
+    "region": "N08",
+    "code": "H4",
+    "point": [
+      586,
+      308
+    ],
+    "title": "A braided stream",
+    "label": "Braided Stream"
+  },
+  "silver-grass": {
+    "region": "N08",
+    "code": "H5",
+    "point": [
+      571,
+      549
+    ],
+    "title": "Grass above the spray",
+    "label": "Spray Meadow"
+  },
+  "bobbin-bank": {
+    "region": "N02",
+    "code": "R1",
+    "point": [
+      457,
+      503
+    ],
+    "title": "Bobbin Bank",
+    "label": "Bobbin Bank"
+  },
+  "kite-weir": {
+    "region": "N02",
+    "code": "R2",
+    "point": [
+      492,
+      547
+    ],
+    "title": "Kite Weir",
+    "label": "Kite Weir"
+  },
+  "lantern-fen": {
+    "region": "N02",
+    "code": "R3",
+    "point": [
+      398,
+      543
+    ],
+    "title": "Lantern Fen",
+    "label": "Lantern Fen"
+  },
+  "loom-reach": {
+    "region": "N02",
+    "code": "R4",
+    "point": [
+      462,
+      584
+    ],
+    "title": "Loom Reach",
+    "label": "Loom Reach"
+  },
+  "kelp-beds": {
+    "region": "N01",
+    "code": "K1",
+    "point": [
+      223,
+      414
+    ],
+    "title": "Kelp beds",
+    "label": "Kelp beds"
+  },
+  "violet-grove": {
+    "region": "N09",
+    "code": "V1",
+    "point": [
+      733,
+      607
+    ],
+    "title": "The violet grove",
+    "label": "Violet Grove"
+  },
   "silver-saddles": {
     "region": "N13",
     "code": "C1",

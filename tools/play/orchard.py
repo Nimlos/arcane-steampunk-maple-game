@@ -27,7 +27,12 @@ def main():
                        check=True)
         blob = gzip.compress(binary.read_bytes(), compresslevel=5, mtime=0)
     template = template.replace("START_ROOM", args.start)
-    labels = {slug: site["label"] for slug, site in sites.items()}
+    if args.start == "world":
+        # The forest uses stable atlas IDs for travel and art slugs for practice.
+        rooms = json.loads((root / "data/world/routes.json").read_text())["rooms"]
+        labels = {room["id"]: room["label"] for room in rooms if room.get("scene") in sites}
+    else:
+        labels = {slug: site["label"] for slug, site in sites.items()}
     template = template.replace("HUNT_LABELS", json.dumps(labels).replace("<", r"\u003c"))
     cover = ""
     if args.desk_cover:

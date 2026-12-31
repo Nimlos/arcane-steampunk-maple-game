@@ -31,6 +31,8 @@ class WorldTest(TempRepoCase):
                 place[field] = True
             self.assertEqual(world.stage(place), stage)
         self.assertEqual(world.stage({"production": True}), "In production")
+        self.assertEqual(world.stage({"playtest": "world-game", "game": "world.html"}), "Playable")
+        self.assertEqual(world.stage({"playtest": "world-game", "tour": "walk.html"}), "Walkable")
         self.assertEqual(world.stage({"walkthrough": "unpublished"}), "Planned")
         self.assertEqual(world.stage({"roster": ["candidate"]}), "Planned")
 

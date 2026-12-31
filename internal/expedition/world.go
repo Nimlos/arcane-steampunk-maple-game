@@ -20,6 +20,8 @@ type WorldRoom struct {
 	Kind    string `json:"kind"`
 	Screens int    `json:"screens,omitempty"`
 	Scene   string `json:"scene,omitempty"`
+	// Gates lets a junction position each door by its neighbour's atlas ID.
+	Gates map[string]int `json:"gates,omitempty"`
 	// Authored locations supply their own geometry and art. The atlas
 	// remains responsible for all destinations and return links.
 	Authored bool `json:"-"`
@@ -111,7 +113,7 @@ func (r *route) addWorld(files fs.FS, t tuning.Tuning) error {
 			if m == nil {
 				return fmt.Errorf("%s: missing endpoint %q", worldFile, id)
 			}
-			x, err := gateX(m, next[id], len(neighbours[id]))
+			x, err := gateX(m, pair[1-i], next[id], len(neighbours[id]))
 			if err != nil {
 				return err
 			}
@@ -194,7 +196,7 @@ func loadWorldRoom(files fs.FS, loc *WorldRoom, n int, t tuning.Tuning) (*Map, e
 	return m, nil
 }
 
-func gateX(m *Map, i, n int) (int, error) {
+func gateX(m *Map, to string, i, n int) (int, error) {
 	switch m.ID {
 	case "plaza":
 		return 224, nil
@@ -203,6 +205,13 @@ func gateX(m *Map, i, n int) (int, error) {
 	}
 	if m.Location == nil {
 		return 0, fmt.Errorf("%s needs an authored gate", m.ID)
+	}
+	if gates := m.Location.Gates; gates != nil {
+		x, ok := gates[to]
+		if !ok || len(gates) != n {
+			return 0, fmt.Errorf("%s: expected one gate per neighbour, including %s", m.ID, to)
+		}
+		return x, nil
 	}
 	if !m.Grey() && !m.Location.Authored {
 		if n == 1 || i == 0 {

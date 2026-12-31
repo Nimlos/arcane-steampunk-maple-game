@@ -34,6 +34,8 @@ class HuntStudyTest(unittest.TestCase):
 
         root = review.ROOT
         index = json.loads((root / "data/routes/hunts/index.json").read_text())
+        routes = json.loads((root / "data/world/routes.json").read_text())
+        rooms = {room["id"]: room for room in routes["rooms"]}
         for item in hunts.studies(root):
             if item.get("batch", 1) != 1:
                 continue
@@ -44,8 +46,14 @@ class HuntStudyTest(unittest.TestCase):
                 self.assertEqual((root / "docs/art/targets" / (slug + "-v1.png")).read_bytes(),
                                  (root / "docs/production" / slug / "concept-01.png").read_bytes())
                 check_shelves(item, layout["layers"])
-                if item.get("previewOnly"):
-                    self.assertNotIn(slug, index)
+                room = rooms[item["id"]]
+                self.assertEqual(room["scene"], slug)
+                self.assertEqual(index[slug], {k: room[k] for k in ("title", "code", "label", "region", "point")})
+                route = json.loads((root / "data/routes/hunts" / (slug + ".json")).read_text())
+                self.assertEqual(route["shelves"], item["ledges"])
+                self.assertEqual(route["floor"], item["floor"])
+                self.assertEqual(route["exits"], [])
+                self.assertEqual(route["patrols"], [])
 
     def test_solid_banks_follow_the_terrain(self):
         import json

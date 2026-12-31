@@ -33,7 +33,7 @@ return to see the name appear over the same plate.
 
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
-file locally. Press H for controls. The ten hunt shortcuts and Fern Pools
+file locally. Press H for controls. All twenty hunt shortcuts and Fern Pools
 start fresh connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
@@ -50,8 +50,8 @@ two settlement ferries. The local koi ferry remains part of Caelbridge.
 The game currently has 94 rooms. Eight belong to the original expedition.
 The other 86 comprise 24 settlements, 31 roads, three ferries, a dock,
 22 hunting grounds, two danger areas, two hidden places and one field
-boss location. Eleven of these rooms use finished scenery. The other
-75 have a flat grey floor and no scenery assets. No population or sound
+boss location. Twenty-one of these rooms use finished scenery. The other
+65 have a flat grey floor and no scenery assets. No population or sound
 is added to the new locations.
 
 The world plan fixes the pattern of connections. Individual endpoints,
@@ -71,10 +71,13 @@ The game embeds [the generated routes](../../../data/world/routes.json).
 Edit the source studies to change the plan. Keep the existing location ID
 when replacing a room, even if its art folder uses another name.
 
-- **Hunting grounds.** Export the [native scene and geometry](hunts-2.md#reproduce-the-review)
-  with the hunt pipeline, then regenerate the world routes. The atlas
-  assigns the doors. The standalone playtest passage stays out of the
-  connected world.
+- **Hunting grounds.** Regenerate the world routes first. Then install the
+  [native scene and geometry](hunts-2.md#reproduce-the-review) so practice
+  starts use the same labels and map pins. The atlas assigns the doors.
+  At a junction, set `gates` in [the study](hunts.json) to a map of each
+  neighbour's location ID to the plate's centre in pixels. The two
+  return trails at Loom Reach share the first screen. The standalone
+  practice passage stays out of the connected world.
 - **Towns, roads and other destinations.** Supply
   `data/world/<id>.room.json` in the [room format](../../../data/README.md#caelbridge-route)
   with an empty `exits` list, and embed `scenes/<id>/game.json` and its

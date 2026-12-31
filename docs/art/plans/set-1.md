@@ -2,7 +2,7 @@
 
 The owner selected all ten [concept 01 paintings](../targets/README.md#hunting-grounds--set-1)
 on 31 December 2026. Compare each painting with the scene at its featured stop.
-The current assembly is **walk 01**, awaiting review. Existing level sketches
+The owner approved all ten **walk 01** assemblies for the game. Existing level sketches
 provided the first 48 surfaces. The added climbs give each screen a place to
 pause, with a continuous route below. The simulation tests use a 24 px body
 and the gallery shows the 48 px Traveller.
@@ -60,5 +60,5 @@ and returns below. To test a miss, start 12 px inside either lip and walk
 off. A lower shelf may catch the Traveller before the bank. These tests
 cover unopposed movement. Revisit pursuit and recovery with a roster.
 
-The paintings are approved. Pixel assemblies, combat, regional sound and
-game integration remain separate decisions.
+[Play the connected routes](../../production/world-map/hunts.md#play-in-the-game).
+Combat and regional sound remain separate passes.

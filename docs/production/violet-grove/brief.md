@@ -42,7 +42,7 @@ On 31 December 2026 the owner selected [concept 01](../../art/targets/violet-gro
 for pixel production. Compare view 1 of 5 at camera x0 and floor y240.
 Keep the 48 px Traveller clear. The visual reference is approved for the environment.
 [Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
-[scene layers](../../art/scenes/violet-grove/scene.json). Review the assembly before integration.
+[scene layers](../../art/scenes/violet-grove/scene.json). The owner approved this assembly for the [connected game](../world-map/hunts.md#play-in-the-game).
 Monsters and audio remain separate.
 
 **Review question**  Do the two perches read as separate climbs?

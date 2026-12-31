@@ -34,16 +34,21 @@ study & try route**. Toggle the 48 px Traveller or tap the painting to
 compare scale. **Try route** uses a separate platform sketch with manual
 controls and a guided walk. A sketch keeps its **Concept** status until art production starts.
 
-For [Set 2](world-map/hunts-2.md) choose a card to compare its painting
+For either approved set choose a card to compare its painting
 with the matching pixel view. The arrows step through all the route's
-screens. **Walk the route** opens the playable assembly. All ten platform
-revisions start at the featured view. **Ledges** shows the collision
+screens. **Walk the route** opens the playable assembly. Each route
+starts at the featured view. **Ledges** shows the collision
 tops and the total platform count. **Replay motion** returns to that
 view at time zero. **Pause** holds the action. Choose **Guided
 walk** for a round trip or use the controls to climb each shelf yourself.
 **Scene viewer** opens the layers. **Concept & breakdown** keeps the
 earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
 is a separate roster proposal.
+
+**Game playtest** opens the connected world download for both sets.
+Open the downloaded file locally and press H to choose a starting ground.
+Publish the [browser build](world-map/playable.md#try-a-shorter-walk) with
+`--desk-cover` under `world-game` before refreshing the atlas.
 
 Choose **Set 2 first landmarks** to see a single
 [landmark](../art/plans/set-2.md) beside the approved painting. Toggle
@@ -77,7 +82,7 @@ furthest stage supported by the current export.
 | In production | A scene or an explicit `"production": true` while art is underway |
 | Walkable | A published route preview |
 | Populated | A walkable preview with an assigned `roster` of monster names, repeated once per placement |
-| Playable | A room in the game route, with its own exits and patrols |
+| Playable | An expedition room or a ground linked to the published connected game |
 
 These labels describe the material available. Keep owner approvals on
 their specific revisions. Settlement artwork such as the Caelbridge

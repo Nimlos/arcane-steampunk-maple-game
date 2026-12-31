@@ -39,7 +39,7 @@ On 31 December 2026 the owner selected [concept 01](../../art/targets/root-clear
 for pixel production. Compare view 2 of 3 at camera x640 and floor y256.
 Keep the 48 px Traveller clear. The visual reference is approved for the environment.
 [Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
-[scene layers](../../art/scenes/root-clearing/scene.json). Review the assembly before integration.
+[scene layers](../../art/scenes/root-clearing/scene.json). The owner approved this assembly for the [connected game](../world-map/hunts.md#play-in-the-game).
 Monsters and audio remain separate.
 
 **Review question**  Is the quiet patch under the arch easy to pick out after the spray?

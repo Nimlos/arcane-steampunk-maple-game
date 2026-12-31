@@ -1,9 +1,9 @@
 # Hunting grounds · Set 1
 
-**31 December 2026 · Ten approved paintings · Walk 01 for review**
+**31 December 2026 · Ten approved Walk 01 assemblies in the game**
 
 On the [private desk](../art-previews.md#browse-world-art) open
-**Hunt concepts** at `/#world/hunts-1` after publication. Each card pairs
+**Hunt concepts** at `/#world/hunts-1`. Each card pairs
 the approved painting with its featured pixel view. Try **Walk the route**
 to climb the platforms, **Guided walk** to visit both ends, and **Ledges**
 to compare the visible tops and collision. **Replay motion** returns to the
@@ -26,10 +26,36 @@ The other gives two friends a pool each.
   optional recess. H3 already has its own study and development playtest.
 - Try the four overlapping [Reed delta bands](../reed-delta/README.md#grounds-in-design).
   Keep Glasswater Landing safe. R1 forks to R2 and R3. They rejoin at
-  R4 on the way to Reed weaving. These links are proposals.
+  R4 on the way to Reed weaving.
 - The [regional hunting study](levels.md) suggests Kelp beds near
   Kelp gardens and The violet grove near Moth watching. Try each from
   its nearby town. Leave the far crossing open.
+
+## Play in the game
+
+Use `make world START=bobbin-bank` to take either branch of the fork on
+screen four. They meet on the first screen of Loom Reach. Cross the six
+screens to reach Reed Weaving. At Alder Bank look for the hidden hollow
+under the ridge on screen three. Tap Up on the ground to travel.
+
+For an isolated practice session use `make hunt HUNT=alder-bank`.
+The left plate leads to Glasswater Landing and the middle plate on the
+pier brings you back. In the browser, choose **Game playtest**, download
+the HTML file, open it locally and press **H**. Picking a ground starts a
+new run with all its [world connections](playable.md).
+
+| Game label | Connected `START` | Practice `HUNT` |
+| --- | --- | --- |
+| Alder Bank | `n08-h1` | `alder-bank` |
+| Dry Clearing | `n08-h2` | `root-clearing` |
+| Braided Stream | `n08-h4` | `braided-stream` |
+| Spray Meadow | `n08-h5` | `silver-grass` |
+| Bobbin Bank | `bobbin-bank` | `bobbin-bank` |
+| Kite Weir | `kite-weir` | `kite-weir` |
+| Lantern Fen | `lantern-fen` | `lantern-fen` |
+| Loom Reach | `loom-reach` | `loom-reach` |
+| Kelp beds | `kelp-beds` | `kelp-beds` |
+| Violet Grove | `violet-grove` | `violet-grove` |
 
 ## Art estimates
 
@@ -53,7 +79,7 @@ the inventory against approved references before commissioning assets.
 | [V1 · The violet grove](../violet-grove/brief.md) | 10–16 | 5 | 3 | 5 | 17 | 25 |
 | **Across studies** | | **47** | **57** | **45** | **151** | **253** |
 
-## Scope of this review
+## Approved environment pass
 
 The ten environments cover 47 screens and 99 optional platforms. The
 continuous lower path remains accessible without jumping. Look for an
@@ -61,10 +87,9 @@ interesting change on the return trip, such as a different landing or a
 shortcut under the timber. Check the 48 px Traveller against the quietest
 and busiest poses. Review each ground independently.
 
-The owner approved the paintings for environment art. The new scenes
-remain in review. Their `previewOnly` flag keeps them out of the
-[game](playable.md) until approved. Leave the existing IDs and connections
-in place when integrating. Population and sound have separate passes.
+The ten approved scenes replace their grey rooms in the [game](playable.md).
+They keep the existing location IDs and connections. Population and sound
+have separate passes.
 
 ## Earlier route sketches · 31 December 2026
 
@@ -111,5 +136,6 @@ attached to the reviewed revision.
 
 For an approved scene, check the atlas ID, label and point before removing
 `previewOnly`. Forest locations use their Plan B IDs and points, which differ
-from the names of the art folders. Verify the approved room and layers
-before regenerating the route graph and testing travel from each neighbour.
+from the names of the art folders. Regenerate the [route graph](playable.md#replace-a-placeholder) first.
+Run the exporter above with `--install` in place of the slug to update all
+approved rooms and layers. Test travel from each neighbour.

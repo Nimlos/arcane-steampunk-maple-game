@@ -51,8 +51,8 @@ def locations(root):
             plan = json.loads((root / "docs/production" / item["slug"] / "walk.json").read_text())
             focus = plan.get("focus", 1)
             scene.number(focus, 1, len(item["stops"]), "motion focus")
-        if item.get("batch") == 2 and "scene" in item:
-            fields["playtest"] = "set-2-game"
+        if "scene" in item and not item.get("previewOnly"):
+            fields["playtest"] = "world-game"
         yield dict(**fields, kind="Hunting ground", review=item["slug"]+"-concept",
                    study=dict(focus=focus, label=item.get("label", item["title"]), batch=item.get("batch", 1), levels=item["levels"],
                               stops=item["stops"], to=item["to"],

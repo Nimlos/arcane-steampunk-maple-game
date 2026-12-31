@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "root-clearing",
+  "name": "A sheltered clearing",
+  "width": 1920,
+  "floor": 256,
+  "cameraStops": [
+    0,
+    640,
+    1280
+  ],
+  "spawn": [
+    80,
+    256
+  ],
+  "shelves": [
+    [
+      240,
+      384,
+      208
+    ],
+    [
+      592,
+      720,
+      208
+    ],
+    [
+      1088,
+      1232,
+      208
+    ],
+    [
+      1264,
+      1440,
+      160
+    ],
+    [
+      1472,
+      1600,
+      208
+    ]
+  ],
+  "exits": [],
+  "landmarks": [
+    {
+      "name": "Last spray",
+      "x": 320,
+      "y": 256
+    },
+    {
+      "name": "Dry perch",
+      "x": 960,
+      "y": 256
+    },
+    {
+      "name": "Root heel",
+      "x": 1600,
+      "y": 256
+    }
+  ],
+  "patrols": [],
+  "safe": [
+    [
+      16,
+      1904
+    ]
+  ]
+}

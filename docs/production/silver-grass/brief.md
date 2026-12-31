@@ -39,7 +39,7 @@ On 31 December 2026 the owner selected [concept 01](../../art/targets/silver-gra
 for pixel production. Compare view 4 of 6 at camera x1920 and floor y256.
 Keep the 48 px Traveller clear. The visual reference is approved for the environment.
 [Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
-[scene layers](../../art/scenes/silver-grass/scene.json). Review the assembly before integration.
+[scene layers](../../art/scenes/silver-grass/scene.json). The owner approved this assembly for the [connected game](../world-map/hunts.md#play-in-the-game).
 Monsters and audio remain separate.
 
 **Review question**  Can you see both ways past the log during a gust?

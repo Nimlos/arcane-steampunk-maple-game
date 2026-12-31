@@ -14,10 +14,9 @@ TARGET = ROOT / "data/world/routes.json"
 # Short field labels. The full names and map pins come from the atlas.
 SHORT = {
     "city-n03": "Shipyards", "town-10": "Nurseries", "town-14": "Orchards",
-    "n08-h1": "Alder Bank", "n08-h2": "Dry Clearing", "n08-h4": "Braided Stream",
-    "n08-h5": "Spray Meadow", "n08-d1": "Mist Crossing", "n08-d2": "Cliff Crossing",
+    "n08-d1": "Mist Crossing", "n08-d2": "Cliff Crossing",
     "n08-s1": "Ridge Hollow", "n08-s2": "Spray Recess", "n08-f1": "Fall Basin",
-    "fern-pools": "Fern Pools", "violet-grove": "Violet Grove",
+    "fern-pools": "Fern Pools",
 }
 
 
@@ -39,6 +38,8 @@ def compile_routes(root, browser):
             # A walkable review can precede approval for the live game.
             if "scene" in study and not study.get("previewOnly"):
                 nodes[key]["scene"] = study["scene"]
+                if "gates" in study:
+                    nodes[key]["gates"] = study["gates"]
         elif key == "fern-pools":
             nodes[key]["scene"] = key
 
