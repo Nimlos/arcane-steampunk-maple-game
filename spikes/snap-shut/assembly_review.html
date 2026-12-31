@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Assembly · Listening room</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111426;color:#fff4dc;font:16px/1.5 system-ui,sans-serif}
+main{width:min(92%,660px);margin:clamp(20px,7vh,80px) auto}
+header,footer,.row{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between}
+header{color:#8edaca;font:bold 12px monospace;letter-spacing:1.6px}
+header span{color:#ffcb78}
+h1{font:normal clamp(36px,7vw,54px)/1.1 Georgia,serif;margin:20px 0 8px}
+p{color:#c2c7dc;margin:0 0 22px}
+section{padding:clamp(14px,4vw,27px);background:#1b2039;border:1px solid #404665;border-top:3px solid #e8ab57}
+button,select{background:#292f50;color:inherit;font:inherit;cursor:pointer;border:1px solid #525879;padding:10px 12px;border-radius:4px}
+select{width:100%;margin:7px 0 22px}
+label,output,small{font-size:14px;color:#c6cce3}
+button:hover,select:hover{border-color:#ffcb78}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #92e8cd;outline-offset:3px}
+#pair button{flex:1;background:#ffd18b;color:#211e32;font:bold 21px Georgia;padding:20px 4px;border:0}
+#pair button[aria-pressed=true]{background:#98e9d1}
+#pair button:hover{filter:brightness(1.09)}
+#transport{margin:16px 0 0}
+#transport button{width:95px;font-size:14px}
+input{flex:1;min-width:40px;accent-color:#98e9d1}
+output{font-variant-numeric:tabular-nums}
+footer{margin-top:22px;border-top:1px solid #444964;padding-top:18px}
+footer button{font-size:14px}
+#result{color:#98e9d1;font-weight:600;margin:12px 0 0}
+#result:empty{display:none}
+small{display:block;margin:16px 2px}
+</style>
+<main>
+<header>MACHINIST <span>LISTENING ROOM</span></header>
+<h1>Grand Assembly</h1>
+<p>Which feels heavier, A or B? Listen for the legs taking the weight, then the jaws closing against resistance.</p>
+<section>
+<label for="mode">Listen to</label>
+<select id="mode">
+<option value="both">Full cast · catch</option>
+<option value="summon">Summon alone</option>
+<option value="attack">Pincers alone · catch</option>
+<option value="miss">Full cast · miss</option>
+<option value="repeat">Six casts · fixed vs rotating takes</option>
+</select>
+<div class="row" id="pair"><button id="a" aria-pressed="false">▶ Play A</button><button id="b" aria-pressed="false">▶ Play B</button></div>
+<div class="row" id="transport"><button id="pause" disabled>Pause</button><input id="seek" aria-label="Playback position" type="range" min="0" max="1" value="0" step=".001"><output id="time">0.00 s</output></div>
+<footer><button id="shuffle">Shuffle</button><button id="reveal">Reveal order</button></footer>
+<p id="result" aria-live="polite"></p>
+</section>
+<small id="note">Matched levels · No music or enemy sounds. The order stays the same as you isolate each part. A tie or neither is fine.</small>
+</main>
+<script>
+const clips=/*CLIPS*/;
+const $=id=>document.getElementById(id);
+let ctx, ready, source, buffer, start, offset=0, flip, serial=0;
+function load(){
+  ctx=new AudioContext({sampleRate:48000});
+  return Promise.all(Object.values(clips).flat().map(async c=>{
+    const pcm=await ctx.decodeAudioData(Uint8Array.from(atob(c.wav),x=>x.charCodeAt(0)).buffer);
+    c.samples=pcm.getChannelData(0);
+  }));
+}
+function mix(index){
+  const mode=$('mode').value, repeat=mode==='repeat', n=repeat?6:1;
+  const out=ctx.createBuffer(1,n*48000,48000), dst=out.getChannelData(0);
+  function put(clip,at){
+    clip.samples.forEach((v,i)=>{dst[at+i]+=v*clip.gain});
+  }
+  for(let i=0;i<n;i++){
+    const t=i*48000+3600, take=repeat&&index?i%3:0;
+    const variant=repeat?1:index;
+    if(mode!=='attack')put(clips.deploy[variant+take],t);
+    if(mode!=='summon'){
+      const hit=mode==='miss'?clips['clamp-empty'][variant]:clips.clamp[variant+[0,2,1][take]];
+      put(hit,t+(mode==='attack'?0:20000));
+    }
+  }
+  return out;
+}
+function position(t){
+  $('seek').value=t;
+  $('time').value=t.toFixed(2)+' s';
+}
+function stop(){
+  if(source){source.onended=null;source.stop();source=null}
+}
+function play(){
+  stop();
+  if(offset>=buffer.duration)offset=0;
+  source=ctx.createBufferSource();
+  source.buffer=buffer;
+  source.connect(ctx.destination);
+  start=ctx.currentTime-offset;
+  source.onended=()=>{source=null;offset=0;position(0);$('pause').textContent='Replay'};
+  source.start(0,offset);
+  $('pause').disabled=false;
+  $('pause').textContent='Pause';
+}
+function tick(){
+  if(source)position(Math.min(buffer.duration,ctx.currentTime-start));
+  requestAnimationFrame(tick);
+}
+async function audition(i){
+  const request=++serial;
+  ready??=load();
+  await ctx.resume();
+  await ready;
+  if(request!==serial)return;
+  for(const [j,id] of ['a','b'].entries())$(id).setAttribute('aria-pressed',j===i);
+  buffer=mix(i^flip);offset=0;play();
+}
+function reset(shuffle){
+  serial++;stop();buffer=null;offset=0;
+  if(shuffle)flip=Math.random()<.5?1:0;
+  const repeat=$('mode').value==='repeat';
+  $('seek').max=repeat?6:1;position(0);
+  $('pause').disabled=true;$('pause').textContent='Pause';
+  for(const id of ['a','b'])$(id).setAttribute('aria-pressed',false);
+  $('result').textContent='';
+  $('note').textContent=repeat?'Both use the new sounds at one cast per second for comparison. Which stays comfortable through six casts?':'Matched levels · No music or enemy sounds. The order stays the same as you isolate each part. A tie or neither is fine.';
+}
+$('a').onclick=()=>audition(0);$('b').onclick=()=>audition(1);
+$('mode').onchange=()=>reset(false);
+$('shuffle').onclick=()=>reset(true);
+$('pause').onclick=()=>{
+  if(source){offset=ctx.currentTime-start;stop();$('pause').textContent='Resume'}
+  else if(buffer)play();
+};
+$('seek').oninput=()=>{
+  if(!buffer)return;
+  offset=Number($('seek').value);position(offset);
+  if(source)play();
+};
+$('reveal').onclick=()=>{
+  const names=$('mode').value==='repeat'?['One take','Three takes']:['Revision 9','New pressure mix'];
+  $('result').textContent='A — '+names[flip]+'     /     B — '+names[1-flip];
+};
+reset(true);tick();
+</script>
+</html>

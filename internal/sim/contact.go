@@ -36,6 +36,11 @@ func (w *World) Touching() (i int, ok bool) {
 // changes the monster. A hit that takes the last of the player's health
 // defeats them instead.
 func (w *World) contact() {
+	w.contactWithShield(nil)
+}
+
+// The shield absorbs damage only. Protection and the contact shove still apply.
+func (w *World) contactWithShield(b *Bubble) {
 	w.HitBy = -1
 	p := &w.Player
 	if p.Protected > 0 {
@@ -49,7 +54,11 @@ func (w *World) contact() {
 	w.Hits++
 	w.HitBy = i
 	p.Protected = w.Body.Protection
-	p.HP -= w.Touch(m.Body.ContactDamage)
+	damage := w.Touch(m.Body.ContactDamage)
+	if b != nil {
+		damage = b.absorb(damage)
+	}
+	p.HP -= damage
 	if p.HP <= 0 {
 		w.defeat()
 		return

@@ -79,6 +79,10 @@ type Command struct {
 	// MP, even if held. When the skill and the attack start on the same
 	// tick, the skill wins.
 	Skill bool
+	// Guard is the right shoulder in the Machinist trial.
+	Guard bool
+	// Device controls are read only by the Machinist trial.
+	Wheel, Grenade, Assembly, Drop, CancelAssembly bool
 	// ZL and ZR report whether the controller's modifier buttons are down,
 	// and Face the one chord face button that is down with them, if any.
 	// Together they name a chord slot, as ChordSlot says. A chord uses the
@@ -306,12 +310,19 @@ func (w *World) recoverMana() {
 // touching the player can hit them unless staggered. The spring's cue counts down, or
 // starts when the player first stands in the spring.
 func (w *World) Step(c Command) {
-	w.step(c, w.Progress.Skill, w.resolveSwing)
+	w.step(c, combatStep{skill: w.Progress.Skill, resolve: w.resolveSwing, contact: w.contact})
 }
 
-// step runs the same tick for any attack. Resolve after both sides have
-// moved so a hit can interrupt contact on this tick.
-func (w *World) step(c Command, skill Skill, resolve func() int) {
+// Every loadout shares movement, spacing, XP and contact order. A kit
+// can claim the input before a basic swing, even on an otherwise idle tick.
+type combatStep struct {
+	skill   Skill
+	prepare func(*World, Command) bool
+	resolve func() int
+	contact func()
+}
+
+func (w *World) step(c Command, combat combatStep) {
 	w.Killed, w.KilledAll, w.Earned, w.LeveledUp, w.Restarted = -1, nil, 0, false, false
 	defer func() { w.prev = c }()
 	if w.stepRestart(c) {
@@ -325,6 +336,7 @@ func (w *World) step(c Command, skill Skill, resolve func() int) {
 		w.attackHeld = false
 	}
 	attack := c.Attack && !w.attackHeld
+	skill := combat.skill
 	if !(c.Skill && !w.prev.Skill || w.SkillChordPressed(c)) {
 		skill = NoSkill
 	}
@@ -332,6 +344,9 @@ func (w *World) step(c Command, skill Skill, resolve func() int) {
 		w.Player.Protected--
 	}
 	w.recoverMana()
+	if combat.prepare != nil {
+		attack = combat.prepare(w, c) && attack
+	}
 	w.stepSwing(c.Move, attack, skill)
 	w.stepPlayer(c)
 	w.stepMonsters()
@@ -341,8 +356,8 @@ func (w *World) step(c Command, skill Skill, resolve func() int) {
 		}
 	}
 	w.spaceMonsters()
-	w.earn(resolve())
-	w.contact()
+	w.earn(combat.resolve())
+	combat.contact()
 	w.stepSpring()
 }
 

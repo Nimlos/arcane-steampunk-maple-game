@@ -6,6 +6,7 @@
 // eight-map trip. Set it to terminal for the ferry, landing for the orchard job,
 // current for the last contract, or reedbank, orchard or sluice for practice.
 //
+// ARCANE_EXPEDITION=machinist opens the Reedbank job trial directly.
 // ARCANE_EXPEDITION=ferns opens the H3 traversal playtest.
 // J or the left face button talks in town and attacks in a hunt. At level 1,
 // choose Heavy Strike or Palm Wave in Skills or with Enter or Start in the
@@ -38,6 +39,7 @@ import (
 	"arcanesteampunk/internal/expedition"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
+	"arcanesteampunk/internal/machinist"
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
@@ -148,6 +150,7 @@ type game struct {
 	route      *expedition.Session
 	helpHeld   bool
 	journey    *expeditionArt
+	machinist  *machinist.Game
 	sound      *gameSound
 	gate       *menu.Router
 	pads       menu.PadWatch
@@ -233,10 +236,16 @@ func (g *game) Update() error {
 	}
 	if g.route != nil && expeditionHelpOpen != nil && expeditionHelpOpen() {
 		// Hold input until neutral on return, including a held gamepad.
+		if g.machinist.Active() {
+			g.machinist.Suspend()
+		}
 		g.helpHeld = true
 		return nil
 	}
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
+	if g.machinist.Active() {
+		return g.updateMachinist()
+	}
 	if g.route != nil {
 		if g.gate.Menu.Quests != g.route.Quests {
 			// Restart creates a new run, with its starting kit.
@@ -268,6 +277,9 @@ func (g *game) Update() error {
 	}
 	c, play := g.gate.Route(cmd, buttons, connected)
 	g.pad.routed(c, g.gate.Menu.Open)
+	if g.route != nil && g.gate.Menu.TakeMachinistRequest() {
+		return g.openMachinist()
+	}
 	if g.route != nil && g.gate.Menu.Open {
 		// A quest can be abandoned in the Journal. Re-evaluate the speaker
 		// on the next talk press instead of resuming a stale offer.
@@ -440,11 +452,15 @@ func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.machinist.Active() {
+		g.machinist.Draw(screen)
+		return
+	}
 	if g.title != nil {
 		screen.DrawImage(g.title.frame, nil)
 		return
 	}
-	if g.helpHeld && !expeditionHelpOpen() {
+	if g.helpHeld && (expeditionHelpOpen == nil || !expeditionHelpOpen()) {
 		defer func() {
 			fillRect(screen, image.Rect(140, 145, 500, 177), panelColor)
 			blockout{dst: screen}.label(320, 161, 15, ivory, "Release all controls to resume")
@@ -916,6 +932,11 @@ func runGame() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if !release && os.Getenv("ARCANE_EXPEDITION") == "machinist" {
+		if err := g.startMachinist(); err != nil {
+			log.Fatal(err)
+		}
+	}
 	var app ebiten.Game = g
 	if release {
 		ebiten.SetRunnableOnUnfocused(true)
@@ -942,6 +963,8 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 	switch {
 	case release:
 		route, path, motion = "pump", "", false
+	case route == "machinist":
+		route = "world"
 	case route == "":
 		route = "world"
 		if path != "" || motion || os.Getenv(travellerEnv) == "1" || os.Getenv(frameStatsEnv) == "1" {

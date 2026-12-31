@@ -6,6 +6,26 @@ or material cleared for this use. Keep third-party inspiration links in
 [Art references](../references.md). Record the source and permitted use for
 each new image here.
 
+## Machinist kit · Floating plates
+
+The owner approved the [V2 sheet](machinist-kit-v2.png) on 29 December
+2026 as the visual target for the Machinist. At 48 px, keep the short
+vermilion Winch jacket, open hand and visible gap below the floating
+claw. Repeat the wheel’s three separate brass plates around the crab’s
+violet heart. The [Art Director handoff](../../production/machinist/art-direction.md)
+pairs the sheet with the recovered ready and cast gestures.
+
+Use this studio original as a reference for new Pixelaite drawings.
+See the [V2 source record](../../production/machinist/concept-v2.md) for
+the inputs and prompts. The [first sheet](machinist-kit-v1.png) and
+[its source record](../../production/machinist/concept-v1.md) remain for
+comparison. The [playable study](../studies/machinist/README.md) brings the
+floating claw into Ready and Snap Shut for a separate sprite review.
+
+```text
+Visual target: machinist-kit-v2
+```
+
 ## Settings 01 · Interface
 
 The owner authorised registration of the [native 640 × 360 study](settings-01-interface-v1.png)

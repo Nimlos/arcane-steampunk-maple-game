@@ -68,8 +68,16 @@ func ownership(ids []ebiten.GamepadID, focused bool) licpad.Ownership {
 // tick samples the pad once and adds its actions to c and b, before the menu
 // gate sees them. It never forces window focus.
 func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons, raw *chord.Raw, inSettings bool) {
+	if s := p.sample(ids); s != nil {
+		applyPad(*s, c, b, raw, inSettings)
+	}
+}
+
+// sample keeps native pad ownership and reconnect handling the same
+// while the job trial has its own button layout.
+func (p *padInput) sample(ids []ebiten.GamepadID) *licpad.Sample {
 	if p == nil {
-		return
+		return nil
 	}
 	o := ownership(ids, ebiten.IsFocused())
 	if !p.started || o != p.own {
@@ -86,9 +94,10 @@ func (p *padInput) tick(ids []ebiten.GamepadID, c *sim.Command, b *menu.Buttons,
 		p.logf("STATE %s", status)
 		p.status = status
 	}
-	if licpad.Ready(status) {
-		applyPad(s, c, b, raw, inSettings)
+	if !licpad.Ready(status) {
+		return nil
 	}
+	return &p.current
 }
 
 // routed logs one line per change after the menu gate has run.
