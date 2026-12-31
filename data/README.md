@@ -25,6 +25,14 @@ right edge. Patrols and safe intervals give inclusive centre positions.
 Keep the patrol list in marker order. Equal patrol bounds for the same
 body size give two creatures the same area.
 
+In the [hunting ground playtests](../docs/production/world-map/hunts-2.md),
+optional `banks` raise the solid ground. Each entry gives the left
+edge, exclusive right edge and top y in pixels on the same grid as
+shelves. Order them left to right without overlap. Keep spawns, exits,
+arrivals and floor patrols on the base floor. Update the [route
+records](../docs/production/world-map/hunts.json) and scene placements,
+then regenerate the [rooms](routes/hunts/) with the [exporter](../tools/art/export_hunts.py).
+
 Connect rooms through their `exits`. Every room must be reachable from
 `start`. Give each connection one exit in each direction, including
 secret paths. Set `to` to the other room’s ID and `via` to the entrance

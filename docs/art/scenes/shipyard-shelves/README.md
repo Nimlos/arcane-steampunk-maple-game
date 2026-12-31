@@ -25,7 +25,7 @@ steps.
 
 Jump onto the first gantry to the right of the hook. Beyond the staging,
 a second gantry leads down to the slate. Look through the 112 px gap at
-the meltwater fan, then climb to y112 and descend to the 160 px shelf
+the meltwater fan, then climb to y128 and descend to the 160 px shelf
 beside the beacon. Check that you can turn there and walk back along
 the bank without jumping.
 

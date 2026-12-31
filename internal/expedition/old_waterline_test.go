@@ -65,52 +65,141 @@ func testHunt(t *testing.T, dir, slug string) {
 		t.Fatalf("unexpected isolated room: %+v", room)
 	}
 	for i, mark := range room.Landmarks {
-		if mark.X != room.CameraStops[i]+320 || mark.Y != room.Floor {
+		if mark.X != room.CameraStops[i]+320 || mark.Y != room.GroundY(mark.X, mark.X+1) {
 			t.Fatalf("misplaced landmark %q", mark.Name)
 		}
 	}
 	checkHuntLayers(t, files, room)
 
+	walkHunt(t, room)
+}
+
+// The low road only jumps to get onto solid ground. The high road
+// also takes every shelf. Abutting pieces form a single walking surface.
+func walkHunt(t *testing.T, room *Map) {
+	t.Helper()
+	tune := mapTuning(t)
 	for _, climb := range []bool{false, true} {
 		w := sim.New(tune, room.Level)
+		half := w.Body.Width / 2
 		for _, dir := range []int{1, -1} {
 			reached := map[int]bool{}
+			jumps := 0
 			for range room.Width {
 				p := w.Player
+				x := p.X
+				if dir > 0 && x >= room.Width*sim.Unit-half || dir < 0 && x <= half {
+					break
+				}
 				cmd := sim.Command{Move: dir}
-				for i, s := range room.Shelves {
-					if !climb || !p.Grounded {
-						continue
-					}
-					x := p.X / sim.Unit
-					if p.Y == s[2]*sim.Unit && x >= s[0]+12 && x < s[1]-12 {
-						reached[i] = true
-					}
-					distance := s[0] - x
+				near := func(span [3]int) bool {
+					dx := span[0]*sim.Unit - x
 					if dir < 0 {
-						distance = x - s[1]
+						dx = x - span[1]*sim.Unit
 					}
-					if distance >= 48 && distance < 51 && p.Y >= s[2]*sim.Unit {
-						cmd.Jump = true
+					return dx >= 48*sim.Unit && dx < 48*sim.Unit+w.Body.WalkSpeed
+				}
+				if p.Grounded {
+					for _, bank := range room.Banks {
+						if p.Y > bank[2]*sim.Unit && near(bank) {
+							cmd.Jump = true
+						}
+					}
+					for i, s := range room.Shelves {
+						if p.Y == s[2]*sim.Unit && x >= s[0]*sim.Unit+half && x <= s[1]*sim.Unit-half {
+							reached[i] = true
+						}
+						if !climb || p.Y < s[2]*sim.Unit || !near(s) {
+							continue
+						}
+						joined := false
+						for _, other := range room.Shelves {
+							if other[2] == s[2] && (dir > 0 && other[1] == s[0] || dir < 0 && other[0] == s[1]) {
+								joined = true
+							}
+						}
+						if !joined {
+							cmd.Jump = true
+						}
 					}
 				}
+				if cmd.Jump {
+					jumps++
+				}
 				w.Step(cmd)
-				if w.Stuck() || w.Player.Y > room.Floor*sim.Unit || (!climb && w.Player.Y != room.Floor*sim.Unit) {
-					t.Fatalf("lost route at x=%d", w.Player.X/sim.Unit)
+				if w.Stuck() || w.Player.Y > room.Floor*sim.Unit {
+					t.Fatalf("%s lost route at x=%d", room.ID, x/sim.Unit)
 				}
 			}
 			x := w.Player.X / sim.Unit
 			if (dir > 0 && x < room.Width-16) || (dir < 0 && x > 16) {
-				t.Fatalf("direction %d, climb %t: ended at x=%d", dir, climb, x)
+				t.Fatalf("%s direction %d, climb %t ended at x=%d", room.ID, dir, climb, x)
 			}
 			if climb {
 				for i := range room.Shelves {
 					if !reached[i] {
-						t.Fatalf("direction %d: missed shelf %d, reached %v", dir, i+1, reached)
+						t.Errorf("%s direction %d missed shelf %d %v", room.ID, dir, i+1, room.Shelves[i])
 					}
 				}
+			} else if jumps != len(room.Banks) || len(reached) > 0 {
+				t.Errorf("%s low route direction %d, jumps %d, shelves %v", room.ID, dir, jumps, reached)
 			}
+			t.Logf("%s dir %d climb %t jumps %d", room.ID, dir, climb, jumps)
 		}
+	}
+}
+
+func TestHuntGeometry(t *testing.T) {
+	sites, err := HuntSites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id := range sites {
+		t.Run(id, func(t *testing.T) {
+			s, err := NewHunt(mapTuning(t), id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, span := range s.Map.Shelves {
+				if span[2] < 128 {
+					t.Errorf("insufficient jump headroom at %v", span)
+				}
+			}
+			walkHunt(t, s.Map)
+			for _, bank := range s.Map.Banks {
+				for _, dir := range []int{1, -1} {
+					checkBankApproach(t, s.Map, bank, dir)
+				}
+			}
+		})
+	}
+}
+
+// A player who misses the takeoff can jump straight from the foot of the bank.
+func checkBankApproach(t *testing.T, m *Map, bank [3]int, dir int) {
+	t.Helper()
+	w := sim.New(mapTuning(t), m.Level)
+	face := bank[0]
+	if dir < 0 {
+		face = bank[1]
+	}
+	w.Arrive(w, face-dir*48, m.Floor, sim.Command{})
+	for range 30 {
+		w.Step(sim.Command{Move: dir})
+	}
+	if w.Player.X != face*sim.Unit-dir*w.Body.Width/2 || w.Player.Y != m.Floor*sim.Unit {
+		t.Fatalf("expected a solid face at %d, got %+v", face, w.Player)
+	}
+	w.Step(sim.Command{Move: dir, Jump: true})
+	for range 60 {
+		w.Step(sim.Command{Move: dir})
+		if w.Player.Grounded {
+			break
+		}
+	}
+	p := w.Player
+	if !p.Grounded || p.Y != bank[2]*sim.Unit || (p.X-face*sim.Unit)*dir < w.Body.Width/2 {
+		t.Errorf("failed to recover at %d, got %+v", face, p)
 	}
 }
 

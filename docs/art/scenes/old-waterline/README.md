@@ -15,8 +15,8 @@ The scene uses 29 drawings in 129 placements.
 
 From under the chain, jump to the lone deck before the gauge. Cross the
 short rise beside the sail and drop back to the bank before the loading
-stages. Beyond the beacon the long pier reaches y112. Follow its two
-upper decks down toward the willow. On the return, try the climb from
+stages. Beyond the beacon the long pier reaches y128. Follow its two
+upper decks at the same height toward the willow. On the return, try the climb from
 the last low deck or follow the shells along the uninterrupted bank.
 
 ## Layer order

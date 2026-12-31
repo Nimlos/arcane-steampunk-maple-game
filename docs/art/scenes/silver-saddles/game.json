@@ -55,7 +55,7 @@
     {"id": "sail-1", "image": "docs/art/studies/silver-saddles-sail/sail.png", "x": 203, "y": 2, "animation": {"tag": "FernCycle", "speed": 100, "offsetMs": 0}},
     {"id": "shelf-4", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 480, "y": 208},
     {"id": "shelf-5", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 640, "y": 160},
-    {"id": "shelf-6", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 800, "y": 112, "scale": 150},
+    {"id": "shelf-6", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 800, "y": 128, "scale": 150},
     {"id": "shelf-7", "image": "docs/art/studies/floating-stones-shelf/shelf.png", "x": 1040, "y": 144},
     {"id": "shelf-8", "image": "docs/art/studies/floating-stones-shelf/shelf.png", "x": 1200, "y": 208},
     {"id": "shelf-9", "image": "docs/art/studies/floating-stones-shelf/shelf.png", "x": 1904, "y": 192, "scale": 125},

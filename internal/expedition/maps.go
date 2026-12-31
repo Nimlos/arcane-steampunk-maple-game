@@ -25,6 +25,8 @@ const (
 // Map holds the reviewed coordinates in world pixels and the terrain used by sim.
 // A shelf spans [left,right) at y. Safe intervals include both endpoints.
 type Map struct {
+	// Banks are raised solid ground spanning [left, right) from y to Floor.
+	Banks       [][3]int   `json:"banks,omitempty"`
 	Site        *HuntSite  `json:"-"`
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`
@@ -93,9 +95,10 @@ func LoadWithTuning(t tuning.Tuning) ([]*Map, error) {
 }
 
 type route struct {
-	start string
-	rooms []*Map
-	byID  map[string]*Map
+	playerHalfWidth int
+	start           string
+	rooms           []*Map
+	byID            map[string]*Map
 }
 
 func loadRoute(fsys fs.FS, t tuning.Tuning) (*route, error) {
@@ -114,7 +117,7 @@ func loadRoute(fsys fs.FS, t tuning.Tuning) (*route, error) {
 	if manifest.Version != 1 || len(manifest.Rooms) == 0 {
 		return nil, fmt.Errorf("%s: expected version 1 and at least one room", routeFile)
 	}
-	r := &route{start: manifest.Start, byID: make(map[string]*Map, len(manifest.Rooms))}
+	r := &route{playerHalfWidth: (t.Player.WidthPx + 1) / 2, start: manifest.Start, byID: make(map[string]*Map, len(manifest.Rooms))}
 	for i, id := range manifest.Rooms {
 		// Each room is one file beside the manifest.
 		if !fs.ValidPath(id) || id == "." || id == "route" ||
@@ -142,6 +145,18 @@ func loadRoute(fsys fs.FS, t tuning.Tuning) (*route, error) {
 		return nil, err
 	}
 	return r, nil
+}
+
+// GroundY returns the highest solid surface under a horizontal span.
+// Shelves can be jumped through and do not change the terrain.
+func (m *Map) GroundY(left, right int) int {
+	y := m.Floor
+	for _, b := range m.Banks {
+		if left < b[1] && right > b[0] {
+			y = min(y, b[2])
+		}
+	}
+	return y
 }
 
 func (m *Map) clear(x, radius int) bool {
@@ -177,10 +192,17 @@ func (m *Map) compile(file string, t tuning.Tuning) error {
 			return fmt.Errorf("invalid safe interval %d: %v", i, s)
 		}
 	}
+	for i, bank := range m.Banks {
+		left, right, y := bank[0], bank[1], bank[2]
+		if left < 0 || right > m.Width || left >= right || y < t.Player.HeightPx || y >= m.Floor ||
+			left%tile != 0 || right%tile != 0 || y%tile != 0 || i > 0 && left < m.Banks[i-1][1] {
+			return fmt.Errorf("invalid solid bank %d: %v", i, bank)
+		}
+	}
 	if m.ID == "plaza" && !m.clear(320, 0) {
 		return fmt.Errorf("unsafe plaza recovery x320")
 	}
-	if !m.clear(m.Spawn[0], 0) || m.Spawn[1] != m.Floor {
+	if !m.clear(m.Spawn[0], 0) || m.Spawn[1] != m.Floor || m.GroundY(m.Spawn[0]-half, m.Spawn[0]+half) != m.Floor {
 		return fmt.Errorf("unsafe spawn %v", m.Spawn)
 	}
 	l := &level.Map{
@@ -191,10 +213,17 @@ func (m *Map) compile(file string, t tuning.Tuning) error {
 	for i := m.Floor / tile * l.W; i < len(l.Solid); i++ {
 		l.Solid[i] = true
 	}
+	for _, b := range m.Banks {
+		for y := b[2] / tile; y < m.Floor/tile; y++ {
+			for x := b[0] / tile; x < b[1]/tile; x++ {
+				l.Solid[y*l.W+x] = true
+			}
+		}
+	}
 	l.Tops = make([]bool, len(l.Solid))
 	for i, s := range m.Shelves {
 		left, right, y := s[0], s[1], s[2]
-		if left < 0 || right > m.Width || left >= right || y < t.Player.HeightPx || y >= m.Floor || left%tile != 0 || right%tile != 0 || y%tile != 0 {
+		if left < 0 || right > m.Width || left >= right || y < t.Player.HeightPx || y >= m.GroundY(left, right) || left%tile != 0 || right%tile != 0 || y%tile != 0 {
 			return fmt.Errorf("invalid shelf %d: %v", i, s)
 		}
 		for x := left / tile; x < right/tile; x++ {
@@ -222,6 +251,9 @@ func (m *Map) compile(file string, t tuning.Tuning) error {
 			return fmt.Errorf("invalid patrol %d at x%d in [%d,%d] for %dx%d body", i, p.X, p.Min, p.Max, body.WidthPx, body.HeightPx)
 		}
 		left, right := p.Min-radius, p.Max+radius
+		if m.GroundY(left, right) != m.Floor {
+			return fmt.Errorf("patrol %d intersects a bank", i)
+		}
 		for _, s := range m.Safe {
 			if s[0]-half < right && s[1]+half > left {
 				return fmt.Errorf("patrol %d [%d,%d) overlaps safe interval %v", i, left, right, s)
@@ -256,10 +288,10 @@ func (r *route) checkLinks() error {
 				return fmt.Errorf("%s: exit %d repeats destination %q", m.Level.File, j, e.To)
 			}
 			seen[e.To] = true
-			if e.Via == "" || !m.clear(e.X, ExitHalfWidth) {
+			if e.Via == "" || !m.clear(e.X, ExitHalfWidth) || m.GroundY(e.X-ExitHalfWidth, e.X+ExitHalfWidth) != m.Floor {
 				return fmt.Errorf("%s: unlabelled or unsafe exit %d at x%d to %s", m.Level.File, j, e.X, e.To)
 			}
-			if !dest.clear(e.At, 0) {
+			if !dest.clear(e.At, 0) || dest.GroundY(e.At-r.playerHalfWidth, e.At+r.playerHalfWidth) != dest.Floor {
 				return fmt.Errorf("%s: exit %d has unsafe arrival at %s x%d", m.Level.File, j, dest.Level.File, e.At)
 			}
 			if e.To == "cabin" && !m.Station {

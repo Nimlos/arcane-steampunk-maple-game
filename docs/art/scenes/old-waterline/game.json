@@ -36,7 +36,7 @@
     {"id": "stage-8", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 1120, "y": 208},
     {"id": "stage-9", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 1968, "y": 208},
     {"id": "stage-10", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 2128, "y": 160, "scale": 125},
-    {"id": "stage-11", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 2320, "y": 112, "scale": 150},
+    {"id": "stage-11", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 2320, "y": 128, "scale": 150},
     {"id": "stage-12", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 2544, "y": 128, "scale": 125},
     {"id": "stage-13", "image": "docs/art/studies/shipyard-shelves-gantry/gantry.png", "x": 2752, "y": 192},
     {"id": "stage-1", "image": "docs/art/studies/old-waterline-stage/stage.png", "x": 1360, "y": 208},

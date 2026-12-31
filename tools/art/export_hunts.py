@@ -91,11 +91,18 @@ def export(out, item):
 
     plan = json.loads((ROOT / "docs/production" / slug / "walk.json").read_text())
     width = stops[-1] + 640
-    landmarks = [dict(name=name, x=cam + 320, y=item["floor"])
+    banks = item.get("banks", [])
+
+    def ground(x):
+        return next((y for a, b, y in banks if a <= x < b), item["floor"])
+
+    landmarks = [dict(name=name, x=cam + 320, y=ground(cam + 320))
                  for cam, name in zip(stops, item["stops"])]
     room = dict(version=1, id=slug, name=item["title"], width=width, floor=item["floor"],
                 cameraStops=stops, spawn=[plan["start"], item["floor"]], shelves=item["ledges"],
                 exits=[], landmarks=landmarks, patrols=[], safe=[[16, width - 16]])
+    if banks:
+        room["banks"] = banks
     game = {key: layout[key] for key in ("title", "width", "height", "layers")}
     out.mkdir(parents=True, exist_ok=True)
     for name, data in (("game", game), (slug, room)):

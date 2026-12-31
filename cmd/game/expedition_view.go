@@ -142,6 +142,10 @@ func (b blockout) terrain(s *expedition.Session) {
 		b.rect(x, m.Floor+6, 2, 12, ink)
 		b.rect(x+15, m.Floor+18, 2, 24, ink)
 	}
+	for _, bank := range m.Banks {
+		b.rect(bank[0], bank[2], bank[1]-bank[0], m.Floor-bank[2]+6, base)
+		b.rect(bank[0], bank[2], bank[1]-bank[0], 3, lip)
+	}
 	for _, e := range m.Shelves {
 		left, right, y := e[0], e[1], e[2]
 		if right+b.x <= 0 || left+b.x >= view.Width {

@@ -38,6 +38,11 @@ func (h *fieldHUD) drawMinimap(b blockout, s *expedition.Session) {
 	b.stamp(h.console, image.Rect(6, 4, 129, 58), 6, 4)
 	b.hudText(67, 17, minimapTitleSize, ivory, s.Map.Name)
 	b.rect(minimapLeft, minimapFloor, minimapRight-minimapLeft+1, 2, terrain)
+	for _, bank := range s.Map.Banks {
+		a := minimapPoint(s.Map, bank[0], bank[2])
+		z := minimapPoint(s.Map, bank[1], bank[2])
+		b.rect(a.X, a.Y, max(1, z.X-a.X), minimapFloor-a.Y, terrain)
+	}
 	for _, shelf := range s.Map.Shelves {
 		left := minimapPoint(s.Map, shelf[0], shelf[2])
 		right := minimapPoint(s.Map, shelf[1], shelf[2])

@@ -13,7 +13,7 @@ Compare [the scene](scene.json) at camera x0 with [the painting](../../targets/s
 
 The [map](../../../production/world-map/hunts.json) puts the snow at y256, two pixels above the [brief](../../../production/storm-crowns/brief.md). The lower limb runs from x896 to x2176 at y192. The upper spans x1184–1888 at y128, leaving 288 px of exposed wood at either end. The lookout spans x2768–2992 at y192, eight pixels higher above the floor than proposed.
 
-All 13 one-way tops sit above a continuous snowbank. From the first step at x336, climb 64 px to a 192 px limb. Beyond the lookout, climb to y112 and follow the branches down to x3712. The last 128 px of snow leave room to turn and climb back.
+All 13 one-way tops sit above a continuous snowbank. From the first step at x336, climb 64 px to a 192 px limb. Beyond the lookout, climb to y128 and follow the branches down to x3712. The last 128 px of snow leave room to turn and climb back.
 
 The sky and sea backdrops hold still. Distant headlands scroll at 16%, islands at 45%, wooded bluffs at 58% and whitecaps at 64%. The main pine starts at (0, 0) and moves with the ground. A thin layer of Snow Line ice over Shipyard slate gives the cliff its snow rim and icicles.
 

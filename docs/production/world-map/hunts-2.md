@@ -1,6 +1,6 @@
 # Hunting grounds · Set 2
 
-**30 December 2026 · Ten approved paintings · Ten walkable assemblies**
+**31 December 2026 · Ten approved paintings · Ten walkable assemblies**
 
 Open [the private desk](../art-previews.md#browse-world-art) at
 `/#world/hunts-2` and choose a card. The pixel view opens at the same
@@ -10,8 +10,8 @@ and back. **Scene viewer** shows the individual layers. **Set 2 first
 landmarks** keeps the [first drawing](../../art/plans/set-2.md) for each.
 
 [The old waterline](../old-waterline/brief.md) is the owner-approved
-five-screen reference in revision 01. Its platform revision 02 and
-the other nine platform revisions 03 are ready for review.
+five-screen reference in revision 01. Its layout revision 03 and
+the other nine layout revisions 04 are ready for review.
 Leave population until routes and the monster library are ready. Defer
 sound until the regional themes and their local variations are planned.
 The [first set](hunts.md) remains at `/#world/hunts-1`.
@@ -58,11 +58,64 @@ Monsters and sound are deferred in these rooms.
 | Storm Crowns | `make hunt HUNT=storm-crowns` |
 | Drying Canopy | `make hunt HUNT=drying-canopy` |
 
+## Layout review · 31 December 2026
+
+Try Snow Line first. Run into the rise at the third screen, jump onto
+the snow from a standstill, then climb one lookout and return via the
+other. The 192 px break is too wide for a level jump. Use the snow
+below to switch sides. Compare this with the longer runs on Cooled
+Flows and Floating Stones. Can you tell where to drop and how to get
+back up without the ledge overlay?
+
+| Ground | What changed or stayed | Jumps out / back on the high route |
+| --- | --- | ---: |
+| Silver Saddles | The last rise over the skiff is now 32 px. Keep the turf open for the return. | 7 / 6 |
+| Shipyard Shelves | Three 48 px steps lead onto the gantries. Descend from the cove crest towards the beacon. | 9 / 9 |
+| Floating Stones | The third screen rises 32 px. Three grass pieces make one 416 px lookout at x1936–2352. Drop at either end. | 10 / 9 |
+| Drifting Orchard | Start with a 48 px hop. Two lower crests frame the splash with a 16 px dip between them. | 6 / 6 |
+| Snow Line | The central perch moves out of the gap. A 16 px snow step gives both lookouts a 64 px approach. | 9 / 9 |
+| Flood Line | Four easier approaches flank the long crossing. Turn at the 288 px inspection deck or continue to the twin mesas. | 14 / 12 |
+| Old Waterline | Lower the x2320 peak one tile. Keep the three central stages and the open shoal. | 9 / 9 |
+| Cooled Flows | Jump onto a 32 px basalt step. Four caps form a 512 px return deck at x2240–2752 with no midspan drop. | 11 / 8 |
+| Storm Crowns | Keep the two overlapping limbs and the 288 px recovery at each end. Lower the late lookout one tile. | 8 / 7 |
+| Drying Canopy | Keep the sea-side step back to the mirror. Lower the high root beyond the fog. | 9 / 8 |
+
+These counts come from `TestHuntGeometry` in the game simulation. It
+holds direction and jumps roughly 48 px before the next level or higher
+landing. It requires the full width of the body to land on each piece
+both ways. Counts describe one path through all the pieces. The lower
+route needs one jump each way in the three grounds with raised terrain
+and none in the other seven. The tests also check that the player can
+jump from a stop against either face of a rise.
+
+### Missed jumps
+
+In a separate simulation, approach a bank from 98 px away. Hold
+direction for 20 ticks at 2.5 px per tick before jumping. Repeat with
+14 and 26 ticks. For each timing, also try releasing or reversing
+direction after 12 airborne ticks. On landing, resume the approach
+and jump again if stopped against the step. All 54 trials across six
+approaches reached solid ground on top.
+
+From x1232 on Snow Line, holding right lands at x1329.5 on the snow
+after 39 ticks. Six ticks earlier, the shelf catches the edge of the
+body at x1287 after 28 ticks. Keep walking for 19 more ticks to reach
+the snow. This catch happens on both sides of Snow Line and on the
+west approach to Floating Stones. At Cooled Flows, releasing or
+reversing early can return the player to the lower floor for a retry.
+Controller feel and combat spacing remain open.
+
+The highest tops moved from y112 to y128 to keep the Traveller in
+frame at the peak of a jump. Only the positions of 65 existing layers
+changed. The source drawings, scale, stacking order and motion stay
+the same. Use the [route records](hunts.json) for the latest dimensions.
+Earlier briefs describe the original proposals.
+
 ## Walkable assemblies
 
-The platform pass adds 100 one-way landings, bringing the total from
+The earlier platform pass added 100 one-way landings, bringing the total from
 42 to 142 across 53 screens. Every screen has a raised path. All ten
-grounds retain a continuous lower route. The [route records](hunts.json)
+grounds retain a lower route. The [route records](hunts.json)
 define the tops on a 16 px grid. The native simulation visits each
 landing in both directions. Choose **Ledges** to highlight the tops,
 or **Replay motion** to return to the painting’s camera stop.
