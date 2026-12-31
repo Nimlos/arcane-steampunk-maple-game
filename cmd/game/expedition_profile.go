@@ -107,19 +107,27 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 
 	progress := g.journey.chart.Progress(s.Visited)
 	b.label(536, 57, 16, gold, fmt.Sprintf("Areas visited    %d / %d", len(s.Visited), len(progress)))
-	for i, index := range progress {
-		stop := g.journey.chart.Stops[index]
-		x := 466 + i*20
-		b.dot(x, 78, 6, slate)
-		if s.Visited[stop.ID] {
-			b.dot(x, 78, 4, mint)
-		}
-		if s.Map.ID == stop.ID {
-			b.atlasGoal(x, 78)
+	if len(progress) > 9 {
+		b.rect(465, 76, 142, 4, slate)
+		b.rect(465, 76, 142*len(s.Visited)/len(progress), 4, mint)
+	} else {
+		for i, index := range progress {
+			stop := g.journey.chart.Stops[index]
+			x := 466 + i*20
+			b.dot(x, 78, 6, slate)
+			if s.Visited[stop.ID] {
+				b.dot(x, 78, 4, mint)
+			}
+			if s.Map.ID == stop.ID {
+				b.atlasGoal(x, 78)
+			}
 		}
 	}
 	note := "Glasswater expedition"
-	if s.Vein {
+	if s.Map.Location != nil {
+		note = s.Map.Name
+	}
+	if s.Vein && s.Map.Location == nil {
 		note = "Reedbank vein found"
 	}
 	b.label(536, 98, 13, ivory, note)
@@ -189,6 +197,10 @@ func (b blockout) profileMeter(y int, label string, current, limit, tint int) {
 func (g *game) profileLandscape(screen *ebiten.Image, r image.Rectangle) {
 	s := g.route
 	a := g.journey.areas[s.Map.ID]
+	if a == nil {
+		screen.SubImage(r).(*ebiten.Image).Fill(pigment(greySky))
+		return
+	}
 	dst := screen.SubImage(r).(*ebiten.Image)
 	cam := s.CameraX()
 	const scale = 2

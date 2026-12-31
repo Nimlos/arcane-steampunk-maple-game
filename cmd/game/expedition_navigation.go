@@ -50,6 +50,9 @@ func navigation(s *expedition.Session, chart *atlas.Chart, focused int) fieldNav
 		return ferryNavigation(s)
 	}
 
+	if s.Map.Crossing() && s.DockingTicks() > 0 {
+		return fieldNavigation{s.Map.Name, sailingCue(s), mint}
+	}
 	n := fieldNavigation{s.Map.Name, "", mint}
 	goal := navigationGoal(s, focused)
 	if goal != "" {
@@ -104,6 +107,15 @@ func exitName(s *expedition.Session, chart *atlas.Chart, e expedition.Exit, shor
 			return atlas.ExitPosition(s, s.Map, e)
 		}
 		return atlas.ExitLabel(s, s.Map, e)
+	}
+	if s.Room(e.To).Location != nil {
+		if short {
+			return s.Room(e.To).Site.Code
+		}
+		if s.Room(e.To).Crossing() {
+			return "Board ferry"
+		}
+		return e.Via
 	}
 	if e.To == "cabin" {
 		if s.Map.ID == "landing" {

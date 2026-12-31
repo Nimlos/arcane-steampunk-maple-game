@@ -9,6 +9,13 @@ After you change tuning or the Tiled map, run `go run ./cmd/gamelint` from the r
 checks both files without opening a window and writes every problem it finds, with
 where it is and how to fix it, as JSON. See `cmd/gamelint/README.md`.
 
+## Connected world
+
+The normal game adds [world/routes.json](world/routes.json) to the
+Caelbridge rooms. Follow the [world guide](../docs/production/world-map/playable.md)
+to update links, replace a grey room or try a location directly.
+`make caelbridge` keeps the original eight rooms in isolation.
+
 ## Caelbridge route
 
 [route.json](routes/caelbridge/route.json) lists the normal starting room

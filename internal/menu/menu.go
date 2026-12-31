@@ -127,6 +127,7 @@ type Menu struct {
 	liveJournal              bool
 	atlas                    AtlasState
 	continent                *continent.Chart
+	worldRegion              func() int
 	localMap                 func(offset int, from string) LocalPage
 	hideTracker, hideMinimap bool
 	stillMap, stationSound   bool

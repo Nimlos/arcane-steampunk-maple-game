@@ -152,35 +152,42 @@ func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	guide := expeditionGuide(s)
 	chart := g.journey.chart
 	browse := chart.Browse(s.Discovery, s.Map.ID, guide.target, state.Offset)
-	var paper ebiten.DrawImageOptions
-	paper.GeoM.Translate(10, 40)
-	paper.ColorScale.Scale(.8, .83, .9, 1)
-	screen.DrawImage(atlasRegion, &paper)
-	for _, link := range browse.Links {
-		from, to := chart.Stops[link.From], chart.Stops[link.To]
-		phase := state.Tick
-		if browse.Reverse(link, s.Origin) {
-			phase = 119 - phase
+	if s.Room(chart.Stops[browse.Selected].ID).Location != nil {
+		b.connections(s, chart, browse)
+	} else {
+		var paper ebiten.DrawImageOptions
+		paper.GeoM.Translate(10, 40)
+		paper.ColorScale.Scale(.8, .83, .9, 1)
+		screen.DrawImage(atlasRegion, &paper)
+		for _, link := range browse.Links {
+			from, to := chart.Stops[link.From], chart.Stops[link.To]
+			if s.Room(from.ID).Location != nil || s.Room(to.ID).Location != nil {
+				continue
+			}
+			phase := state.Tick
+			if browse.Reverse(link, s.Origin) {
+				phase = 119 - phase
+			}
+			b.atlasPath(from, to, phase, from.Ferry || to.Ferry)
 		}
-		b.atlasPath(from, to, phase, from.Ferry || to.Ferry)
-	}
-	for i, stop := range chart.Stops {
-		if browse.Visible[i] {
-			b.atlasPoint(stop, stop.ID == s.Map.ID, i == browse.Selected, stop.ID == guide.target, stop.Knowledge(s.Visited) != atlas.Unknown)
+		for i, stop := range chart.Stops {
+			if browse.Visible[i] && s.Room(stop.ID).Location == nil {
+				b.atlasPoint(stop, stop.ID == s.Map.ID, i == browse.Selected, stop.ID == guide.target, stop.Knowledge(s.Visited) != atlas.Unknown)
+			}
 		}
-	}
-	b.plaque(18, 48, 184, 28, 6, dialogueNavy)
-	b.label(70, 62, 15, ivory, chart.Title)
-	b.label(155, 62, 12, mint, fmt.Sprintf("%d / %d visited", len(s.Visited), len(chart.Progress(s.Visited))))
-	b.plaque(213, 273, 256, 26, 6, dialogueNavy)
-	b.shape(mint, 225, 282, 237, 282, 231, 291)
-	b.label(256, 286, 13, ivory, "You")
-	b.dot(296, 286, 6, gold)
-	b.dot(296, 286, 4, dialogueNavy)
-	b.label(337, 286, 13, ivory, "Selected")
-	b.atlasGoal(388, 286)
-	b.label(427, 286, 13, ivory, "Contract")
+		b.plaque(18, 48, 184, 28, 6, dialogueNavy)
+		b.label(70, 62, 15, ivory, chart.Title)
+		b.label(155, 62, 12, mint, fmt.Sprintf("%d / %d visited", len(s.Visited), len(chart.Progress(s.Visited))))
+		b.plaque(213, 273, 256, 26, 6, dialogueNavy)
+		b.shape(mint, 225, 282, 237, 282, 231, 291)
+		b.label(256, 286, 13, ivory, "You")
+		b.dot(296, 286, 6, gold)
+		b.dot(296, 286, 4, dialogueNavy)
+		b.label(337, 286, 13, ivory, "Selected")
+		b.atlasGoal(388, 286)
+		b.label(427, 286, 13, ivory, "Contract")
 
+	}
 	if browse.Hunt != nil {
 		b.atlasHunt(*browse.Hunt, s.World.Progress.Level)
 	}
@@ -257,6 +264,20 @@ func (g *game) atlasPreview(screen *ebiten.Image, stop atlas.Stop) {
 func (g *game) atlasScene(screen *ebiten.Image, stop atlas.Stop, frame image.Rectangle, scale float64, left, top int, local bool) {
 	dst := screen.SubImage(frame).(*ebiten.Image)
 	area := g.journey.areas[stop.ID]
+	if area == nil {
+		dst.Fill(pigment(greySky))
+		m := g.route.Room(stop.ID)
+		b := blockout{dst: dst, x: frame.Min.X, y: frame.Min.Y}
+		y := int(float64(m.Floor-top) * scale)
+		b.rect(0, y, frame.Dx(), max(0, frame.Dy()-y), greyFloor)
+		for _, e := range m.Exits {
+			if g.route.VisibleExit(m.ID, e) {
+				x := int(float64(e.X-stop.Camera-left) * scale)
+				b.rect(x-2, y-14, 4, 14, mint)
+			}
+		}
+		return
+	}
 	draw := func(img *ebiten.Image, x, y, opacity int) {
 		var op ebiten.DrawImageOptions
 		op.Filter = ebiten.FilterLinear

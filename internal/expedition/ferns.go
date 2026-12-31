@@ -9,11 +9,10 @@ import (
 	"arcanesteampunk/internal/tuning"
 )
 
-// FernPools is accessible only in the traversal playtest.
+// FernPools also has an isolated traversal playtest.
 const FernPools = "fern-pools"
 
-// HuntSite locates a traversal playtest on the continental chart. Its
-// temporary passage is independent of the planned settlement connections.
+// HuntSite locates a room on the continental chart.
 type HuntSite struct {
 	Label  string `json:"label"`
 	Region string `json:"region"`

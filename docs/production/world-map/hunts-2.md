@@ -28,8 +28,8 @@ an unsited ferry landing.
 
 All ten pins suggest local excursions from existing settlement sites.
 Follow the dashed line back to the same settlement. The far end gives
-space to turn around. The [settlement routes](journeys.md) and default
-expedition stay unchanged.
+space to turn around. The [connected game](playable.md) follows these links. The isolated
+practice starts below retain their temporary passage.
 
 ## Play in the game
 

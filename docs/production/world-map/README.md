@@ -1,5 +1,9 @@
 # World atlas studies
 
+[Walk the connected world](playable.md) from Central Station or a chosen
+settlement. The game uses these studies to connect grey rooms and
+finished locations.
+
 ## Where to hunt
 
 For a new hunting ground, look up the

@@ -1,9 +1,9 @@
 // Command game runs the game. It turns the keyboard and gamepad into one
 // simulation command per tick and draws the simulation's state.
 //
-// The eight-map trip starts at Central Station in Caelbridge. Tap Up at a
-// marked exit to travel. ARCANE_EXPEDITION=caelbridge selects this start
-// explicitly. Set it to terminal for the ferry, landing for the orchard job,
+// The connected world starts at Central Station in Caelbridge. Tap Up at a
+// marked exit to travel. ARCANE_EXPEDITION=caelbridge selects the isolated
+// eight-map trip. Set it to terminal for the ferry, landing for the orchard job,
 // current for the last contract, or reedbank, orchard or sluice for practice.
 //
 // ARCANE_EXPEDITION=ferns opens the H3 traversal playtest.
@@ -26,6 +26,7 @@ import (
 	"image/color"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -840,6 +841,7 @@ func runGame() {
 			log.Fatal(err)
 		}
 		mm.UseWorldMap(worldMap)
+		mm.UseWorldRegion(func() int { return travellerRegion(worldMap, g.route) })
 		// Travel and restart replace the active world.
 		mm.UseExpedition(func() *sim.World { return g.route.World })
 		g.look, err = loadTraveller()
@@ -897,7 +899,7 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 	case release:
 		route, path, motion = "pump", "", false
 	case route == "":
-		route = "caelbridge"
+		route = "world"
 		if path != "" || motion || os.Getenv(travellerEnv) == "1" || os.Getenv(frameStatsEnv) == "1" {
 			route = "pump"
 		}
@@ -914,6 +916,12 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 		return nil
 	}
 
+	if route == "world" || strings.HasPrefix(route, "world/") {
+		var err error
+		_, start, _ := strings.Cut(route, "/")
+		g.route, err = expedition.NewWorld(t, start)
+		return err
+	}
 	start := map[string]func(tuning.Tuning) (*expedition.Session, error){
 		"caelbridge": expedition.New,
 		"terminal":   expedition.NewTerminal,

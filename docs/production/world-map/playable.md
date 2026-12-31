@@ -1,0 +1,102 @@
+# Walk the connected world
+
+Run `make game` from the repository root. Start in Central Station and head
+right through the sunlit arch into Founders’ Plaza. **Tap Up at the fountain**
+to enter the city gates. The right arch still goes to the koi ferry. At
+Glasswater Landing the middle exit leads to Bobbin Bank and the right
+exit leads to Reedbank.
+
+Walk with Left and Right, jump with Space and tap Up at a plate to
+travel. A held key does not take a second exit. Roads show the town at
+the far end. Hunting trails start with directional labels and acquire
+names after you cross. The two hidden forest spurs stay off the map
+until found. The Map tab shows the current connections and local exits.
+Back out to the continent to see the regional loops and your current
+region. Hold R to start over with fresh discoveries.
+
+## Try a shorter walk
+
+`make world` starts at the city gates. Give it a location ID to begin a
+fresh connected run elsewhere. For example, `make world START=town-05`
+starts in Thaw Pastures. Take the rightmost exit to Snow Line, then
+return to see the name appear over the same plate.
+
+| Start ID | Trip to try |
+| --- | --- |
+| `town-09` | Choose the mist or cliff from Water Clocks. Both reach Moss Nurseries. The cliff crosses Fern Pools. |
+| `town-10` | Return via the other forest trail or take a road up to Terrace Lifts. |
+| `town-02` | Walk back from Loom Reach via either Kite Weir or Lantern Fen to Bobbin Bank and Glasswater Landing. |
+| `city-n03` | Visit Shipyard Shelves before heading for the forest. |
+| `city-n07` | Compare the six road destinations at Terrace Lifts with the local trail to Floating Stones. |
+| `town-12` | Take the lake ferry to Lake Exchange and come back overland via Floating Orchards. |
+| `basalt-dock` | Board the ferry to Outer Reef. Wait for the countdown, cross to the other door and tap Up to disembark. |
+
+In a browser, build a local playtest with
+`python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
+file locally. Press H for controls. The ten hunt shortcuts and Fern Pools
+start fresh connected runs in this build. The contract and combat practice
+shortcuts still open their individual exercises. The existing `make hunt`,
+`make ferns` and `make caelbridge` starts retain their isolated routes.
+
+## What the grey rooms represent
+
+The [regional loops](journeys.md) plan supplies 24 settlements, 32 land
+links and two settlement ferries. The first 31 ordinary road rooms each
+stand for one stretch of country. The remaining land link between towns
+09 and 10 uses the two separate [forest chains](forest.js). The
+[Reef ferry](levels.md#reef-ferry) is a third service in addition to those
+two settlement ferries. The local koi ferry remains part of Caelbridge.
+
+The game currently has 94 rooms. Eight belong to the original expedition.
+The other 86 comprise 24 settlements, 31 roads, three ferries, a dock,
+22 hunting grounds, two danger areas, two hidden places and one field
+boss location. Eleven of these rooms use finished scenery. The other
+75 have a flat grey floor and no scenery assets. No population or sound
+is added to the new locations.
+
+The world plan fixes the pattern of connections. Individual endpoints,
+lengths and the sites of the two reef stops are provisional. The dock
+and reef use the regional anchors. Road pins use the midpoint between
+towns. A grey hunt keeps the screen count in its sketch. Junctions grow
+to fit their signs. The three new ferries use a ten-second departure
+interval and a three-second crossing for this playtest. Discover a
+departure station by entering its room. Board there to wait for the next
+sailing. No fare, quest or previous visit to the far shore is required.
+
+## Replace a placeholder
+
+The [exporter](../../../tools/art/export_world.py) uses the same
+`world.study_network` and `world.connect` functions as the studio map.
+The game embeds [the generated routes](../../../data/world/routes.json).
+Edit the source studies to change the plan. Keep the existing location ID
+when replacing a room, even if its art folder uses another name.
+
+- **Hunting grounds.** Export the [native scene and geometry](hunts-2.md#reproduce-the-review)
+  with the hunt pipeline, then regenerate the world routes. The atlas
+  assigns the doors. The standalone playtest passage stays out of the
+  connected world.
+- **Towns, roads and other destinations.** Supply
+  `data/world/<id>.room.json` in the [room format](../../../data/README.md#caelbridge-route)
+  with an empty `exits` list, and embed `scenes/<id>/game.json` and its
+  layers in [the art filesystem](../../art/embed.go). The loader picks up
+  the new layout under the same ID. It uses the original neighbouring
+  rooms. For a single gate reserve x96. Multiple gates run from x96
+  to width minus 96 in connection order. Keep the floor clear at the
+  gate and the arrival point 48 px towards the centre. Check both directions.
+- **Longer routes.** Insert intermediate locations in the source plan and
+  regenerate. Do not copy a second list of connections into a scene.
+
+From a worktree, refresh the data and run the checks with the main
+checkout's Python environment.
+
+```sh
+main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
+"$main/.venv/bin/python" tools/art/export_world.py
+"$main/.venv/bin/python" tools/art/export_world.py --check
+go test ./internal/expedition ./internal/atlas ./cmd/game
+```
+
+`TestWalkWorld` walks from the station to all 86 additions and back
+using ordinary movement and Up. `TestWorldTownReplacement` substitutes a
+different town layout and checks the connection to Snow Line. The browser
+atlas test compares the embedded route file with the source studies.

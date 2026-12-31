@@ -69,7 +69,9 @@ func (g *game) drawExpedition(screen *ebiten.Image) {
 	if showField && g.gate.Menu.TrackerVisible() {
 		focus = g.shortcut.focused(s.Quests)
 	}
-	if area := g.journey.areas[s.Map.ID]; area != nil && !g.journey.boxes {
+	if s.Map.Grey() {
+		b.greyRoom(s)
+	} else if area := g.journey.areas[s.Map.ID]; area != nil && !g.journey.boxes {
 		area.draw(world, f.CamX, s)
 		g.journey.fieldProps(world, s, f.CamX)
 	} else {
@@ -207,6 +209,10 @@ func (b blockout) signs(s *expedition.Session, art *expeditionArt) {
 			c = gold
 		}
 		b.rect(x-expedition.ExitHalfWidth, y, 2*expedition.ExitHalfWidth, 5, c)
+		if s.Map.Grey() {
+			b.greySign(s, art.chart, e, c)
+			continue
+		}
 		if compactSigns(s.Map) {
 			b.travelSign(art.gangway, x, y-signHeight(s.Map.ID, e.To), ready)
 			continue

@@ -67,7 +67,8 @@ On approval, record the exact revision and scope in the area brief.
 Use the [hunting ground workflow](../README.md#from-concept-to-walkable-preview)
 for pixel work, an assembled route and a separate roster review.
 Hunter ranges, enemy levels and ranks, permanent exits and commissions
-remain open. No gameplay data changes with these proposals.
+remain open. The [connected game](playable.md) uses grey rooms for
+these sites until their scenes are ready.
 
 ## Set 1 · Route sketches · 31 December 2026
 

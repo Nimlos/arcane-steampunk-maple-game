@@ -14,7 +14,7 @@ def main():
     sites = json.loads((root / "data/routes/hunts/index.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--start", choices=("station", "terminal", "landing", "current", "ferns", "reedbank", "orchard", "sluice", *sites), default="orchard")
+    parser.add_argument("--start", choices=("world","station", "terminal", "landing", "current", "ferns", "reedbank", "orchard", "sluice", *sites), default="orchard")
     parser.add_argument("--desk-cover", type=Path, help="PNG for a download page when served on the private desk")
     args = parser.parse_args()
     goroot = subprocess.check_output(["go", "env", "GOROOT"], cwd=root, text=True)

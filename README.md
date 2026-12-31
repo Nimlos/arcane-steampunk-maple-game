@@ -64,6 +64,15 @@ entry and X opens the route map. Progress lasts for this run.
 The [offline browser build](docs/production/caelbridge-expedition/playtest.md#offline-play)
 also has an H menu with all eight starts.
 
+## Explore the connected world
+
+In `make game`, tap Up at the fountain in Founders’ Plaza for the city
+gates. Follow the road signs to explore all 15 regions. The unfinished
+locations have flat grey floors. The ten Set 2 grounds and Fern Pools
+open from their planned neighbours. Use `make world START=town-05` and
+the rightmost exit for a short trip to Snow Line. See the [walkthrough
+and room replacement guide](docs/production/world-map/playable.md).
+
 ## Play the ten Set 2 hunting grounds
 
 Run `make hunt` for Old Waterline or `make hunt HUNT=storm-crowns` for
@@ -71,15 +80,15 @@ Storm Crowns. See [all ten starts](docs/production/world-map/hunts-2.md#play-in-
 Use the arrow keys to walk, Space to jump and Up at the left entrance to
 reach Glasswater Landing. The middle entrance there returns to your
 chosen ground. These development runs have no monsters or audio in the
-new rooms. The default expedition keeps its existing routes.
+new rooms. Use `make world START=storm-crowns` for the connected route.
 
 ## Try Pools in the ferns
 
 Run `make ferns` to start in [Waterfall forest](docs/production/fern-pools/brief.md#game-playtest).
 Walk right to the falls or jump along the eight branches. Tap Up at the
 left entrance to visit Glasswater Landing. The middle entrance on the
-pier leads back. Only this playtest has the passage. The normal
-Caelbridge expedition keeps its eight rooms.
+pier leads back. Only this playtest has the passage. The isolated
+`make caelbridge` start keeps its original eight rooms.
 
 ## Ride the Koi Ferry
 
