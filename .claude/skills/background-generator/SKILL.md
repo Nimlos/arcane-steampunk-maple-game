@@ -18,6 +18,8 @@ Read `docs/art/style-guide.md` and the world and art direction in `docs/vision.m
 
 Keep the camera orthographic. Build depth with overlap, scale and contrast. Establish large shapes and a few value steps, then use finer pixel clusters for details such as mullions, pipe fittings and roof trim. Where machinery exposes its power supply, dark-purple liquid mana has a visible path through glass and metal fittings. Keep the player-height band calm enough for a 48 px warrior. Leave actors, collision surfaces, interactive props and HUD to their own layers outside this background.
 
+For new art and revisions apply [art refinement](../art-refinement/SKILL.md) at gameplay scale. Check depth and contrast while scrolling behind the playable route.
+
 ## Draw and render
 
 Work from the repository root. For a study, make a distinct temporary directory named for the area and keep its editable `sprite.lua` with the PNGs. Honor a requested destination. The project art lock and approved concepts are maintained through art direction.

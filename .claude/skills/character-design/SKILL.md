@@ -7,6 +7,8 @@ description: Design and render original aetherpunk player characters and NPCs fr
 
 Turn a role or character brief into editable pixelaite Lua and transparent sprite art. Read `docs/art/style-guide.md`, `tools/pixelaite/CLAUDE.md`, and the world and art direction in `docs/vision.md`. Start from the user's pose, props and references. When details are open, derive the costume from the character's job, district and materials.
 
+For new art and revisions apply [art refinement](../art-refinement/SKILL.md) at gameplay scale. Compare the face, clothing and hand contacts through the requested poses.
+
 ## Before drawing a human NPC
 
 Open the [Human NPCs guide](../../../docs/art/style-guide.md#human-npcs)

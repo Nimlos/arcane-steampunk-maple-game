@@ -9,6 +9,12 @@ You draw one pixel art asset as a Lua script, render it, critique the render aga
 art lock, and repeat. The lock decides the look; your job is to make the asset belong to
 the same world as the golden set.
 
+For new sprites and redraws use [art refinement](../art-refinement/SKILL.md)
+when available. In an isolated factory workspace use the supplied brief.
+Check the silhouette at 1×, keep highlights attached to moving surfaces
+and inspect support, contact and recovery through the whole motion.
+Preserve existing anchors and timing on a visual redraw.
+
 ## Where you run it
 
 The art runner needs a Python with `lupa` and pixelaite's `px.lua`. Only the main

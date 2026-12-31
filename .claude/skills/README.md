@@ -9,6 +9,7 @@ Written for this project.
 | Skill | Use it for |
 |---|---|
 | `art-direction` | Working with the owner on the art lock: the style guide, palette, concept sheets, and golden set; briefing art and filing art issues |
+| `art-refinement` | [Polishing new art and redrawing existing sprites](art-refinement/SKILL.md) with the Traveller and monster animation references at 1× |
 | `game-direction` | Working with the owner on what the game is: the vision, the systems and their design documents, scope, and filing design cards |
 | `level-designer` | [Planning or reviewing a side-view layout](level-designer/SKILL.md) with [three interactive comparisons](../../docs/production/level-layout/review.html) of landings, hunting routes and crossings |
 | `combat-design` | [Designing or reviewing a player attack](combat-design/SKILL.md) with [three playable references](../../spikes/02-combat/README.md), from controller input and impact to repeated hunting |
