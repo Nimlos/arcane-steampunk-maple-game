@@ -80,6 +80,17 @@ For scripted input, multi-frame runs, and golden images, use the
 `run-ebitengine-app-headless` skill. Write screenshots outside the repo so they
 are never committed.
 
+## Monster and boss design
+
+When the owner asks to brainstorm, design or revise a monster, variant or
+boss of any rank, start with [`$enemy-design`](.agents/skills/enemy-design/SKILL.md).
+Check the Monster Library for related forms and build on the owner's ideas.
+Keep concept discussions at the design stage until the owner requests production.
+
+For visual work, use [`$art-director`](.agents/skills/art-director/SKILL.md)
+to guide the concept and [`$art-refinement`](.agents/skills/art-refinement/SKILL.md)
+from the first pose through the 1× animation review beside the Traveller.
+
 ## Art
 
 Art is drawn as code with pixelaite's `px.lua` and rendered by `tools/art/art.py`. An
