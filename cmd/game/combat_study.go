@@ -30,7 +30,9 @@ import (
 
 func main() {
 	ebiten.SetTPS(sim.TicksPerSecond)
-	ebiten.SetWindowTitle("Arcane Steampunk · Combat study")
+	if err := setGameWindow(" · Combat study"); err != nil {
+		log.Fatal(err)
+	}
 	ebiten.SetWindowSize(2*view.Width, 2*view.Height)
 	ebiten.SetWindowSizeLimits(view.Width, view.Height, -1, -1)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)

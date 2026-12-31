@@ -29,7 +29,7 @@ def identity(version, revision):
 
 
 def details():
-    title = os.getenv("RC_TITLE", "").strip() or "Arcane Steampunk playtest"
+    title = os.getenv("RC_TITLE", "").strip() or "Beyond the Aetherline playtest"
     extra = os.getenv("RC_NOTES", "").strip()
     if len(title) > 100 or not title.isprintable() or title.startswith("-"):
         raise ValueError("Expected a single-line release title of at most 100 characters")

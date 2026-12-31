@@ -1,4 +1,4 @@
-# Arcane Steampunk
+# Beyond the Aetherline
 
 An original 2D side-scrolling RPG about exploring the frontier, finding hunting
 grounds and growing strong enough to venture farther. We build the game in Go
@@ -12,7 +12,9 @@ request per card. The owner plays the result and decides what to change.
 
 Run `make game` from the repository root or use the
 [Mac launcher](setup/linux-desktop.md#play-the-latest-main-on-the-laptop)
-with `arcane_play`. Both start at [Central Station](docs/art/scenes/expedition-station/).
+with `arcane_play`. The title appears for two seconds before you
+arrive at [Central Station](docs/art/scenes/expedition-station/). Press a key
+or controller button to start playing immediately.
 Walk right from the train and tap Up under the sunlit arch when the plate
 turns gold. [*Under the Canopies*](docs/audio/playback.md) starts as you
 step into Founders’ Plaza. Cross the square past the crystal fountain and

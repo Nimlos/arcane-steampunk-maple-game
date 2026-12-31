@@ -26,6 +26,9 @@ def main():
                         "./cmd/game"], cwd=root, env={**os.environ, "GOOS": "js", "GOARCH": "wasm"},
                        check=True)
         blob = gzip.compress(binary.read_bytes(), compresslevel=5, mtime=0)
+    brand = root / "cmd/game/brand"
+    for token, name in (("GAME_ICON", "compass.png"), ("GAME_LOGO", "leap.png")):
+        template = template.replace(token, base64.b64encode((brand / name).read_bytes()).decode("ascii"))
     template = template.replace("START_ROOM", args.start)
     labels = {slug: site["label"] for slug, site in sites.items()}
     template = template.replace("HUNT_LABELS", json.dumps(labels).replace("<", r"\u003c"))
