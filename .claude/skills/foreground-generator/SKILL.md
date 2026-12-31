@@ -14,6 +14,8 @@ Turn the brief into editable pixelaite Lua and transparent PNG layers. Read `doc
 - Draw in orthographic side elevation on the native pixel grid. Review against a 48 px player. Give the door, rail or window believable proportions relative to the player. Keep long platforms readable with broad shapes and restrained material detail.
 - In the lower docks, use patched timber, shared supports and warm windows. In the upper docks, use open landings, maintained metalwork and the clear glass fittings of ferry infrastructure. Draw a visible path for purple liquid mana wherever the brief calls for exposed lift plumbing.
 
+For new art and revisions apply [art refinement](../art-refinement/SKILL.md) at gameplay scale. Check the silhouette, usable edges and moving joints with the Traveller on the route.
+
 ## Draw and export
 
 Use the area dimensions at 640×360 pixels per screen. For an individual piece use its own canvas. Foreground pieces scroll with the world camera on both axes at 100%. Align an area study to the map's top-left origin. Work in a separate study folder unless the user supplies a destination. Read the nearby `sprite` skill when the user requests a registered production asset.

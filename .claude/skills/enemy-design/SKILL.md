@@ -40,6 +40,8 @@ Keep one form and all its clips with one fresh artist.
 Update its animation and gameplay sections, including the
 [required clips](../../../docs/production/monster-library/README.md#animation-coverage).
 
+For new art and revisions apply [art refinement](../art-refinement/SKILL.md) at gameplay scale. Check the warning silhouette, the release and the return to patrol beside the Traveller.
+
 ## Draw the first pose
 
 - Start with one still pose in strict side view. Face right by default. Choose a silhouette that shows how the enemy carries its weight and which way it moves. Set its apparent size beside the roughly 48 px player at game scale.

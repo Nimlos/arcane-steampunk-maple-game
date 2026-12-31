@@ -14,6 +14,11 @@ Adapted from the [Claude Code Game Studios art director](https://github.com/Donc
 
 In Arcane Steampunk, follow the art lock, use the relevant asset workflow, and respect playtest milestones that defer artwork.
 
+For new pixel art and redraws, use [$art-refinement](../art-refinement/SKILL.md)
+when briefing the artist and reviewing the result. Name one visible feature,
+the motion that should carry it and what must stay fixed. Include the
+relevant checks in the brief for artists working without the project skills.
+
 ## Refine an issue or start directly
 
 - **With an issue number or URL:** Read the issue and relevant project decisions. Treat settled direction as a constraint. Work through open questions with the owner, then update the same issue with the agreed scope, verification or acceptance criteria, dependencies, and any remaining blockers. Keep it in Backlog while it is being refined. Summarize what changed and leave the Ready move to the owner.
