@@ -27,6 +27,7 @@ const (
 type Map struct {
 	// Banks are raised solid ground spanning [left, right) from y to Floor.
 	Banks       [][3]int   `json:"banks,omitempty"`
+	Location    *WorldRoom `json:"-"`
 	Site        *HuntSite  `json:"-"`
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`

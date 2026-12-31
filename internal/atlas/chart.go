@@ -162,6 +162,15 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	// The private playtest borrows a marker on the Glasswater sheet. The
 	// continental map still locates the traveller at the planned site.
 	for _, room := range route {
+		if loc := room.Location; loc != nil {
+			stop := Stop{ID: room.ID, Label: room.Name, Charted: room.Public(), Detail: loc.Title,
+				X: 240, Y: 160, Glyph: 5, Landmarks: make(map[string]LandmarkNote)}
+			for _, mark := range room.Landmarks {
+				stop.Landmarks[mark.Name] = LandmarkNote{Heading: room.Name, Detail: mark.Name}
+			}
+			c.Stops = append(c.Stops, stop)
+			continue
+		}
 		if site := room.Site; site != nil {
 			stop := Stop{
 				ID: room.ID, Label: "Fern pools", Charted: true,
@@ -180,6 +189,22 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 			}
 			c.Stops = append(c.Stops, stop)
 			c.ChartedLinks = append(c.ChartedLinks, [2]string{"landing", room.ID})
+		}
+	}
+	// Only public links between charted stops belong on a fresh chart.
+	// Trails and secret entrances still depend on personal discovery.
+	public := map[string]bool{}
+	for _, room := range route {
+		public[room.ID] = room.Public()
+	}
+	for _, room := range route {
+		if !room.Public() {
+			continue
+		}
+		for _, e := range room.Exits {
+			if e.To == "plaza" || room.ID < e.To && public[e.To] {
+				c.ChartedLinks = append(c.ChartedLinks, [2]string{room.ID, e.To})
+			}
 		}
 	}
 	if c.Version != 1 || c.Region == "" || c.Title == "" || len(c.Stops) != len(route) {

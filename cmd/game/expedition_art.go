@@ -54,16 +54,26 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 	}
 	a := &expeditionArt{chart: chart, areas: make(map[string]*landscape), herds: make(map[*sim.World]*creatureview.Herd), species: make(map[string]*ebiten.Image)}
 	loader := scenestudy.NewLoader(art.FS)
+	hunts := scenestudy.NewLoader(art.Hunts)
 	uploaded := make(map[*image.NRGBA]*ebiten.Image)
 	for _, room := range s.Route() {
+		if room.Grey() {
+			continue
+		}
 		id := room.ID
 		path := "scenes/expedition-" + id + "/scene.json"
 		roomLoader := loader
-		if id == expedition.FernPools {
+		if room.Location != nil && room.Location.Authored {
+			path = "scenes/" + id + "/game.json"
+		} else if id == expedition.FernPools {
 			path = "scenes/fern-pools/game.json"
 		} else if room.Site != nil {
-			roomLoader = scenestudy.NewLoader(art.Hunts)
-			path = "scenes/" + id + "/game.json"
+			roomLoader = hunts
+			scene := id
+			if room.Location != nil {
+				scene = room.Location.Scene
+			}
+			path = "scenes/" + scene + "/game.json"
 		}
 		study, err := roomLoader.LoadLayers(path, view.Width, view.Height)
 		if err != nil {

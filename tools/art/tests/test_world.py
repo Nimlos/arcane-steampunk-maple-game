@@ -41,6 +41,10 @@ class WorldTest(TempRepoCase):
         regions, places = world.atlas(review.ROOT)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
+            import export_world
+            routes_file = review.ROOT / "data/world/routes.json"
+            self.assertEqual(export_world.compile_routes(review.ROOT, browser),
+                             json.loads(routes_file.read_text()), "Run tools/art/export_world.py")
             study = world.study_network(review.ROOT, browser)
             routes = world.connect(review.ROOT, regions, places, study)
             self.assertEqual(sum(r["kind"] == "Land" for r in routes), 32)

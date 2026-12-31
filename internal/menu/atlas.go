@@ -38,6 +38,9 @@ func (m *Menu) Atlas() (AtlasState, *settings.Profile) {
 
 func (m *Menu) UseWorldMap(chart *continent.Chart) { m.continent = chart }
 
+// Follow the live traveller when opening the continent from a regional chart.
+func (m *Menu) UseWorldRegion(region func() int) { m.worldRegion = region }
+
 func (m *Menu) UseLocalMap(lookup func(offset int, from string) LocalPage) {
 	m.localMap = lookup
 	m.resetAtlas()
@@ -69,6 +72,9 @@ func (m *Menu) stepAtlas(b, prev Buttons) {
 		case a.World == nil && m.continent != nil:
 			a.World = m.continent
 			a.Region = a.World.Home
+			if m.worldRegion != nil {
+				a.Region = m.worldRegion()
+			}
 		default:
 			m.switchTab(-m.Tab)
 		}

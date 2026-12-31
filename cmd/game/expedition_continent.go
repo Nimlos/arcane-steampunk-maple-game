@@ -2,6 +2,7 @@ package main
 
 import (
 	"image"
+	"strings"
 
 	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/atlas/continent"
@@ -76,6 +77,7 @@ func (b blockout) worldMap(a menu.AtlasState, s *expedition.Session) {
 	op.GeoM.Translate(float64(lens.origin.X), float64(lens.origin.Y))
 	m.dst.DrawImage(atlasContinent, &op)
 	m.regionOutline(lens, region)
+	m.worldRoutes(lens, a, s)
 
 	// Connect the regions' anchors. No docks or land trails are implied.
 	service := a.World.Ferry
@@ -263,7 +265,7 @@ func (b blockout) worldKey() {
 	for x := 200; x <= 210; x += 5 {
 		b.dot(x, 289, 2, mint)
 	}
-	b.label(256, 289, 12, ivory, "Reef ferry")
+	b.label(247, 289, 12, ivory, "Ferry")
 }
 
 func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast bool, site *continent.Site) {
@@ -286,7 +288,13 @@ func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast boo
 		if site.ID == "caelbridge" {
 			b.label(mid, 294, 12, mint, "Glasswater chart")
 		} else {
-			b.label(mid, 294, 12, 0xccbedf, "Provisional site")
+			status := "Provisional site"
+			if id := strings.ToLower(site.ID); s.Visited[id] {
+				status = "Visited"
+			} else if s.Room(id) != nil {
+				status = "Charted"
+			}
+			b.label(mid, 294, 12, 0xccbedf, status)
 		}
 		return
 	}
@@ -303,7 +311,11 @@ func (b blockout) worldNotes(a menu.AtlasState, s *expedition.Session, coast boo
 	if coast {
 		b.label(mid, 257, 13, mint, "Scheduled ferry")
 		b.label(mid, 275, 12, ivory, "Basalt to Reef")
-		b.label(mid, 293, 12, 0xccbedf, "Dock uncharted")
+		status := "Dock uncharted"
+		if s.Visited["basalt-dock"] {
+			status = "Dock discovered"
+		}
+		b.label(mid, 293, 12, 0xccbedf, status)
 	} else {
 		b.label(mid, 259, 13, mint, "You are here")
 		b.label(mid, 278, 13, ivory, s.Name(s.Map.ID))

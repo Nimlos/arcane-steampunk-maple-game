@@ -25,8 +25,9 @@ type Session struct {
 	Dialogue *Dialogue
 
 	// Origin is the departure shore while aboard. Elapsed saturates at docking.
-	Origin  string
-	Elapsed int
+	Origin                  string
+	Elapsed                 int
+	sailingClock, departure int
 
 	route        []*Map
 	maps         map[string]*Map
@@ -131,6 +132,7 @@ func (s *Session) reset(t tuning.Tuning) {
 		s.World.Progress = sim.Progress{Level: 1, XP: s.World.Progression.Level1XP, Skill: s.skill, AttributePoints: sim.Level1AttributePoints}
 	}
 	s.Origin, s.Elapsed = "", 0
+	s.sailingClock, s.departure = 0, 0
 }
 
 // Route returns the loaded area definitions in manifest order for read-only use.
@@ -161,6 +163,17 @@ func (s *Session) WindowX() int {
 
 // The single cabin door cannot reopen on the departure side.
 func (s *Session) openExits() []Exit {
+	if s.Map.Crossing() {
+		if s.DockingTicks() > 0 {
+			return nil
+		}
+		for i, e := range s.Map.Exits {
+			if e.To != s.Origin {
+				return s.Map.Exits[i : i+1]
+			}
+		}
+		return nil
+	}
 	if s.Map.ID != "cabin" {
 		return s.Map.Exits
 	}
@@ -213,7 +226,10 @@ func (s *Session) atExit(exits []Exit) (Exit, bool) {
 
 func (s *Session) enter(id string, x int, held sim.Command) {
 	s.Origin, s.Elapsed = "", 0
-	if id == "cabin" {
+	if s.maps[id].Crossing() {
+		s.Origin = s.Map.ID
+		s.departure = s.DepartureTicks()
+	} else if id == "cabin" {
 		s.Origin = s.Map.ID
 	}
 	dst := s.worlds[id]
@@ -258,7 +274,8 @@ func (s *Session) Step(c sim.Command) {
 		s.enter("plaza", 320, held)
 		return
 	}
-	if s.Map.ID == "cabin" && s.Elapsed < ArrivalTick {
+	s.sailingClock = (s.sailingClock + 1) % SailingInterval
+	if s.Map.Crossing() && s.DockingTicks() > 0 || s.Map.ID == "cabin" && s.Elapsed < ArrivalTick {
 		s.Elapsed++
 	}
 	if w.Respawns != falls {
@@ -269,7 +286,7 @@ func (s *Session) Step(c sim.Command) {
 		s.Vein = true
 	}
 	if up && eligible && !c.Jump && w.HitBy < 0 {
-		if before.To == "cabin" && !s.StationDiscovered(s.Map.ID) {
+		if (before.To == "cabin" || s.maps[before.To].Crossing()) && !s.StationDiscovered(s.Map.ID) {
 			return
 		}
 		if after, ok := s.atExit(s.openExits()); ok && after == before {
