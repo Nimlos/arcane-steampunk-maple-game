@@ -225,7 +225,8 @@ def add_scene(root, browser, place, store):
         url = tab.locator("#png").get_attribute("href")
         frames.append(dict(x=x, file=store(base64.b64decode(url.split(",")[1]))))
     tab.close()
-    place.update(frames=frames, thumbnail=frames[0]["file"])
+    view = place.get("study", {}).get("focus", 1)
+    place.update(frames=frames, thumbnail=frames[view - 1]["file"])
 
 
 def page(data):

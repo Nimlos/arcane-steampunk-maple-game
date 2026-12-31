@@ -36,7 +36,8 @@ def compile_routes(root, browser):
                           code=place["code"], label=label, title=place["title"])
         if study:
             nodes[key]["screens"] = len(study["stops"])
-            if "scene" in study:
+            # A walkable review can precede approval for the live game.
+            if "scene" in study and not study.get("previewOnly"):
                 nodes[key]["scene"] = study["scene"]
         elif key == "fern-pools":
             nodes[key]["scene"] = key

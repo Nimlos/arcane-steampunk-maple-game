@@ -36,3 +36,14 @@ Estimate 25 unique environment pieces for screen one. Try 2 reuses, 6 adaptation
 ## Review
 
 Can you pick out the way home by the three glowing seeds?
+
+## Environment commission
+
+On 31 December 2026 the owner selected [concept 01](../../art/targets/lantern-fen-v1.png)
+for pixel production. Compare view 1 of 4 at camera x0 and floor y256.
+Keep the 48 px Traveller clear. The visual reference is approved for the environment.
+[Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
+[scene layers](../../art/scenes/lantern-fen/scene.json). Review the assembly before integration.
+Monsters and audio remain separate.
+
+**Review question**  Can you find the homeward bank by the seed lights?

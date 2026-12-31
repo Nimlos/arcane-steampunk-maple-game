@@ -35,3 +35,14 @@ Estimate 24 unique pieces for screen one, with 4 reuse candidates, 5 adaptations
 ## Review
 
 Can you follow the thread home at gameplay scale?
+
+## Environment commission
+
+On 31 December 2026 the owner selected [concept 01](../../art/targets/bobbin-bank-v1.png)
+for pixel production. Compare view 1 of 4 at camera x0 and floor y240.
+Keep the 48 px Traveller clear. The visual reference is approved for the environment.
+[Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
+[scene layers](../../art/scenes/bobbin-bank/scene.json). Review the assembly before integration.
+Monsters and audio remain separate.
+
+**Review question**  Does the copper shuttle lead you home from either fork?

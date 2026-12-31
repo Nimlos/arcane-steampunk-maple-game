@@ -17,6 +17,8 @@ def studies(root):
         slug = item["slug"]
         if not re.fullmatch("[a-z0-9-]+", slug):
             raise ValueError(f"Invalid study slug {slug}")
+        if not isinstance(item.get("previewOnly", False), bool) or (item.get("previewOnly") and "scene" not in item):
+            raise ValueError(f"Check previewOnly for {slug}")
         if "scene" in item or "walkthrough" in item:
             if not all(re.fullmatch("[a-z0-9-]+", item.get(k, "")) for k in ("scene", "walkthrough")):
                 raise ValueError(f"Check scene and walkthrough slugs for {slug}")
@@ -44,10 +46,15 @@ def studies(root):
 def locations(root):
     for item in studies(root):
         fields = {k: item[k] for k in ("id", "code", "region", "title", "point", "scene", "walkthrough") if k in item}
+        focus = 1
+        if "scene" in item:
+            plan = json.loads((root / "docs/production" / item["slug"] / "walk.json").read_text())
+            focus = plan.get("focus", 1)
+            scene.number(focus, 1, len(item["stops"]), "motion focus")
         if item.get("batch") == 2 and "scene" in item:
             fields["playtest"] = "set-2-game"
         yield dict(**fields, kind="Hunting ground", review=item["slug"]+"-concept",
-                   study=dict(label=item.get("label", item["title"]), batch=item.get("batch", 1), levels=item["levels"],
+                   study=dict(focus=focus, label=item.get("label", item["title"]), batch=item.get("batch", 1), levels=item["levels"],
                               stops=item["stops"], to=item["to"],
                               count=item["count"], platforms=len(item["ledges"]), pitch=item["pitch"]))
 

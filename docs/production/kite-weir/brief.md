@@ -36,3 +36,14 @@ Estimate 28 unique pieces for screen one, counting repeats once. Try 6 reuses, 5
 ## Review
 
 Can you spot the way back from either lookout before stepping into pursuit?
+
+## Environment commission
+
+On 31 December 2026 the owner selected [concept 01](../../art/targets/kite-weir-v1.png)
+for pixel production. Compare view 1 of 5 at camera x0 and floor y240.
+Keep the 48 px Traveller clear. The visual reference is approved for the environment.
+[Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
+[scene layers](../../art/scenes/kite-weir/scene.json). Review the assembly before integration.
+Monsters and audio remain separate.
+
+**Review question**  Can you follow the deck past the bright net?

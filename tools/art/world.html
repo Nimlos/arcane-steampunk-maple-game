@@ -593,7 +593,7 @@ function compare(p){
   }
   const back=node('button','←'),forward=node('button','→'),number=node('small');
   back.setAttribute('aria-label','Previous view');forward.setAttribute('aria-label','Next view');
-  let i=(p.landmark?.view??1)-1;
+  let i=(p.landmark?.view??p.study?.focus??1)-1;
   function frame(){
     const shot=p.frames[i];
     display('frame',shot.file,p.title+' pixel scene at X '+shot.x);

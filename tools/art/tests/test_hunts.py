@@ -28,6 +28,25 @@ class HuntStudyTest(unittest.TestCase):
                                     for (ax, ay), (bx, by) in zip(outline, outline[1:]))
                     self.assertEqual(crossings % 2, 1)
 
+    def test_set_one_paintings_and_footing(self):
+        import json
+        from export_hunts import check_shelves
+
+        root = review.ROOT
+        index = json.loads((root / "data/routes/hunts/index.json").read_text())
+        for item in hunts.studies(root):
+            if item.get("batch", 1) != 1:
+                continue
+            slug = item["slug"]
+            with self.subTest(slug=slug):
+                layout = json.loads((root / "docs/art/scenes" / slug / "scene.json").read_text())
+                self.assertEqual(layout["target"], slug + "-v1")
+                self.assertEqual((root / "docs/art/targets" / (slug + "-v1.png")).read_bytes(),
+                                 (root / "docs/production" / slug / "concept-01.png").read_bytes())
+                check_shelves(item, layout["layers"])
+                if item.get("previewOnly"):
+                    self.assertNotIn(slug, index)
+
     def test_solid_banks_follow_the_terrain(self):
         import json
 
@@ -154,13 +173,14 @@ class HuntStudyTest(unittest.TestCase):
             browser.close()
 
     @unittest.skipUnless(_chromium(), "needs Chromium")
-    def test_set_two_environment_walks(self):
+    def test_commissioned_environment_walks(self):
         from playwright.sync_api import sync_playwright
 
         root = review.ROOT
         actor = hunts.traveller(root)
-        items = [i for i in hunts.studies(root) if i.get("batch") == 2]
-        self.assertEqual(len(items), 10)
+        items = [i for i in hunts.studies(root) if i.get("batch", 1) in (1, 2)]
+        for batch in (1, 2):
+            self.assertEqual(sum(i.get("batch", 1) == batch for i in items), 10)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             errors = []

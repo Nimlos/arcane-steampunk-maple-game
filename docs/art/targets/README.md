@@ -404,3 +404,23 @@ view only. Platforms, rosters and the assembled pixel scene remain open.
 | [cooled-flows-v1](cooled-flows-v1.png) | N14 B1 · 1 | The teal breaker against black pillars, steam and white roots |
 | [storm-crowns-v1](storm-crowns-v1.png) | N05 G1 · 1 | A horizontal pine silhouetted against the yellow strip of sky |
 | [drying-canopy-v1](drying-canopy-v1.png) | N11 P1 · 3 | A hooked limb around a brass mirror with a distant break in the fog |
+
+## Hunting grounds · Set 1
+
+On 31 December 2026 the owner approved the ten original [Set 1 paintings](../../production/world-map/hunts.md)
+for environment production. Each target is a byte-for-byte copy of concept 01.
+Use the named view for comparison at 640 × 360. Review the playable assemblies
+separately. Keep population and audio for later passes.
+
+| Visual target | View | Preserve |
+| --- | --- | --- |
+| [alder-bank-v1](alder-bank-v1.png) | N08 H1 · 2 | Five striped corks above the crooked alder |
+| [root-clearing-v1](root-clearing-v1.png) | N08 H2 · 2 | Dry root arch with five hanging lights |
+| [braided-stream-v1](braided-stream-v1.png) | N08 H4 · 3 | Double stone wave above the gravel bars |
+| [silver-grass-v1](silver-grass-v1.png) | N08 H5 · 4 | Fallen bole against silver grass and distant falls |
+| [bobbin-bank-v1](bobbin-bank-v1.png) | N02 R1 · 1 | Copper shuttle and spool of bright gold thread |
+| [kite-weir-v1](kite-weir-v1.png) | N02 R2 · 1 | Suspended saffron lift net and violet counterweight |
+| [lantern-fen-v1](lantern-fen-v1.png) | N02 R3 · 1 | Three luminous seed heads reflected in moonlit water |
+| [loom-reach-v1](loom-reach-v1.png) | N02 R4 · 3 | Diamond cloth stretched on a timber loom |
+| [kelp-beds-v1](kelp-beds-v1.png) | N01 K1 · 3 | Three yellow-green blades against the surf |
+| [violet-grove-v1](violet-grove-v1.png) | N09 V1 · 1 | Almost touching purple branches over rising mana |

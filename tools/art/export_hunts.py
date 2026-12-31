@@ -152,6 +152,9 @@ def main(*, legacy=False):
         parser.error("Choose an empty directory outside the checkout")
 
     items = {h["slug"]: h for h in hunts.studies(ROOT) if "scene" in h}
+    if not legacy and args.install:
+        # Keep the commissioned reviews available for offline loader tests.
+        items = {slug: h for slug, h in items.items() if not h.get("previewOnly")}
     slugs = ["old-waterline"] if legacy else args.slugs or items
     if not slugs or set(slugs) - items.keys() or len(set(slugs)) != len(slugs):
         parser.error(f"Choose distinct commissioned scenes from {', '.join(items)}")

@@ -1,15 +1,18 @@
 # Hunting grounds · Set 1
 
-**Environment review 01 · 30 December 2026 · Awaiting owner review.**
-Open **Hunt concepts** on the [private desk](../art-previews.md#browse-world-art)
-at `/#world/hunts-1`. See [Set 2](hunts-2.md) for the other mainland regions.
-Follow one card into its study. Each ground has a
-separate decision. Choose the place where you would most like to spend
-another ten minutes hunting. The first test is whether the landmark
-helps you find a friend or turn back without a guide.
+**31 December 2026 · Ten approved paintings · Walk 01 for review**
+
+On the [private desk](../art-previews.md#browse-world-art) open
+**Hunt concepts** at `/#world/hunts-1` after publication. Each card pairs
+the approved painting with its featured pixel view. Try **Walk the route**
+to climb the platforms, **Guided walk** to visit both ends, and **Ledges**
+to compare the visible tops and collision. **Replay motion** returns to the
+featured view. The [inventory](../../art/plans/set-1.md) gives source counts,
+camera choices and route checks. See [Set 2](hunts-2.md) for the other
+mainland regions.
 
 Start with **A sheltered clearing**. The spray stops at the root and a
-single low perch overlooks the hunt. Compare it with the open chase in
+low perch overlooks the hunt. Compare it with the open chase in
 **Grass above the spray**. For a first visit to the delta, compare
 **Kite Weir** with **Lantern Fen**. One gives a solo player a lookout.
 The other gives two friends a pool each.
@@ -50,29 +53,22 @@ the inventory against approved references before commissioning assets.
 | [V1 · The violet grove](../violet-grove/brief.md) | 10–16 | 5 | 3 | 5 | 17 | 25 |
 | **Across studies** | | **47** | **57** | **45** | **151** | **253** |
 
-## What the sketch tests
+## Scope of this review
 
-**Concept** shows a single painting at gameplay scale. Move the Traveller
-to compare the height of a shelf or check a sightline. **Try route** is a
-flat platform sketch that reads the Traveller clips and player tuning.
-Run, jump, miss a shelf and walk home. Use the guided walk to check the
-length and climbs. The ground stays continuous beneath the shelves.
-The clearing perch rises 48 px and the grove perches rise 64 px.
-The meadow and loom have
-extra steps to reach the high timber. The sketches omit slopes, gates,
-hazards, combat, scenery joins and audio playback. Exit intent and
-listening checks are in each brief.
+The ten environments cover 47 screens and 99 optional platforms. The
+continuous lower path remains accessible without jumping. Look for an
+interesting change on the return trip, such as a different landing or a
+shortcut under the timber. Check the 48 px Traveller against the quietest
+and busiest poses. Review each ground independently.
 
-On approval, record the exact revision and scope in the area brief.
-Use the [hunting ground workflow](../README.md#from-concept-to-walkable-preview)
-for pixel work, an assembled route and a separate roster review.
-Hunter ranges, enemy levels and ranks, permanent exits and commissions
-remain open. The [connected game](playable.md) uses grey rooms for
-these sites until their scenes are ready.
+The owner approved the paintings for environment art. The new scenes
+remain in review. Their `previewOnly` flag keeps them out of the
+[game](playable.md) until approved. Leave the existing IDs and connections
+in place when integrating. Population and sound have separate passes.
 
-## Set 1 · Route sketches · 31 December 2026
+## Earlier route sketches · 31 December 2026
 
-These are movement sketches. The original paintings and their figure positions stay as drawn. Use the floor and ledge coordinates in the [route records](hunts.json) for the current walk. The earlier dimensions in the individual concept briefs describe the initial proposals.
+These results describe the earlier movement sketches before walk 01. The original paintings and their figure positions stay as drawn. Use the floor and ledge coordinates in the [route records](hunts.json) for the current walk. The earlier dimensions in the individual concept briefs describe the initial proposals.
 
 All ten routes now fit the 16 px collision grid. A scripted climb in the browser visited all **48 landing surfaces in each direction** with room for the full 24 px body. Walking off each of the 96 ends with direction held eventually returned the Traveller to the bank. A lower shelf can catch the player first. Each route also has a continuous floor with no mandatory jumps.
 
@@ -91,29 +87,29 @@ For the climb, start at x80 or 80 px from the far boundary. Hold direction and p
 | Kelp beds | Try the short return between the three fronds and the basalt bench. Leave the long approach open. | The 224 px bench at x2160 is now 48 px above the bank. From x80, reaching its near edge takes about 13.9 seconds on foot. |
 | The violet grove | Meet between the two arrival branches. Use the grass to cross from one to the other. | The two 112 px perches retain the 144 px break. A level jump only travels 102.5 px. Both perches are reachable from the floor. |
 
+
 ## Refresh a study
 
-The [study registry](hunts.json) feeds the private map. Keep each location
-ID stable. Forest pins and trails come from [Plan B](forest.js). Other
-pins are provisional continent coordinates. List each proposed trail
-once under `to`. Each stop spans 640 px. Each ledge gives its left edge,
-right edge and top in route pixels. The feet coordinates position the
-scale figure in the painting.
-
-From a trusted worktree, use the main checkout’s environment. Omit the
-slug from the first Python command to export every study. Review the
-standalone HTML before publishing it. Use the exact review question
-from the brief for each publication.
+Use the main checkout’s environment from the worktree root. The first
+command produces offline HTML for the gallery. The second runs the
+native room, animation and movement checks outside the checkout.
+Substitute any Set 1 slug to check one assembly.
 
 ```sh
 main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
 export PIXELAITE_PX="$main/tools/pixelaite/px/px.lua"
 out="$(mktemp -d)"
-"$main/.venv/bin/python" tools/art/hunts.py "$out" root-clearing
-tools/art/review publish root-clearing-concept "$out/root-clearing.html" \
-  --cover docs/production/root-clearing/concept-01.png --stage owner \
-  --title "A sheltered clearing · N08 H2" --artist "Art Studio" \
-  --kind "Hunting ground concept" \
-  --ask "After escaping D1, would you stop on the perch to choose a target or keep running to town?"
-tools/art/review world
+"$main/.venv/bin/python" tools/art/hunts.py --walk "$out" root-clearing
+"$main/.venv/bin/python" tools/art/export_hunts.py --out "$out/native" root-clearing
 ```
+
+Open `root-clearing-walk.html` in a browser. Use the review question
+from the [walk settings](../root-clearing/walk.json). The studio workflow
+uses the walkthrough slug from [hunts.json](hunts.json) and refreshes the
+private world index after the walks are available. Keep each decision
+attached to the reviewed revision.
+
+For an approved scene, check the atlas ID, label and point before removing
+`previewOnly`. Forest locations use their Plan B IDs and points, which differ
+from the names of the art folders. Verify the approved room and layers
+before regenerating the route graph and testing travel from each neighbour.

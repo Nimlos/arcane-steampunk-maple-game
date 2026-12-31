@@ -38,3 +38,14 @@ Estimate for the pictured third view. Sources under docs/art/studies. Count 26 u
 ## Review
 
 Can you spot where to drop and regroup from either high stand?
+
+## Environment commission
+
+On 31 December 2026 the owner selected [concept 01](../../art/targets/loom-reach-v1.png)
+for pixel production. Compare view 3 of 6 at camera x1280 and floor y256.
+Keep the 48 px Traveller clear. The visual reference is approved for the environment.
+[Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
+[scene layers](../../art/scenes/loom-reach/scene.json). Review the assembly before integration.
+Monsters and audio remain separate.
+
+**Review question**  Can you find both ways back up from the cloth?
