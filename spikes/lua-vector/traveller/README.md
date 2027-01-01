@@ -1,5 +1,8 @@
 # The Traveller in six vector assets
 
+**Archived on 1 January 2027. Do not implement or merge.** The owner
+rejected this design. See the [visual comparison and decision](../../../docs/art/studies/vector-traveller/).
+
 This is a hand-drawn, right-facing standing pose for the
 [Lua to vector study](../README.md). Six artists worked from the same
 [Traveller reference](../../../docs/art/studies/traveller-refinish/README.md)
@@ -25,9 +28,7 @@ The hand artist softened the knuckle contours after the first assembly.
 Each SVG uses the full transparent 640 × 640 canvas. The common foot
 anchor is (320, 560), equivalent to (32, 56) in the 64 × 64 game cell.
 [assemble.py](assemble.py) interleaves nine groups to tuck the far arm
-behind the torso and put the near arm over the field kit. The drawings
-have overlaps for this pose. Other poses need their own joint and
-occlusion checks before animation.
+behind the torso and put the near arm over the field kit. The group overlaps apply only to this standing pose.
 
 ## Rebuild
 

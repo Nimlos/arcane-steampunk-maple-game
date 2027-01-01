@@ -1,12 +1,12 @@
-# Can the Lua art become vector art?
+# Lua to vector · archived experiment
 
-**Yes, with a selective redraw.** Scene placement, depth, timing, pose
-anchors and much of the geometry carry over. The largest art cost is
-turning pixel patterns into shapes that still look intentional at 2× and
-3×. The largest runtime risk is the size of the animation assets.
+**Closed on 1 January 2027. Do not implement or merge.** The owner rejected
+both the conversion and the hand-drawn follow-up. See the
+[archived comparison and decision](../../docs/art/studies/vector-traveller/).
 
-This is an isolated rendering experiment against f0f7b08. It leaves the
-art lock, game, source artwork and Pixelaite unchanged.
+Scene placement, depth, timing, pose anchors and much of the geometry
+carried over. Many textures and details still needed redrawing.
+The art lock, game, source artwork and Pixelaite remain unchanged.
 
 ## Run from the worktree root
 
@@ -77,8 +77,8 @@ shared helper internals and cannot estimate redraw time by itself.
 
 The tree made 304,470 individual pixel writes in 333,507 drawing operations
 including the whole offscreen extent. The replacement uses 14,324 operations.
-The iris went from 67,805 to 7,274. Those are recorder counts before SVG
-batching, not GPU draw counts.
+The iris went from 67,805 to 7,274. The recorder counted operations before SVG
+batching. GPU draw counts were outside the study.
 
 | Scene | Direct SVG | Redrawn SVG | Direct bake | Redrawn bake |
 | --- | ---: | ---: | ---: | ---: |
@@ -108,7 +108,7 @@ combined hypothetical 3× cost from 279.49 to 32.01 MiB. Keep each crop's
 offset for placement. The opaque lake still needs a different treatment,
 such as a static base with animated highlights.
 
-## Cost and recommendation
+## Technical assessment at the time of the study
 
 | Work | Difficulty | Main driver |
 | --- | --- | --- |
@@ -118,21 +118,8 @@ such as a static base with animated highlights.
 | Present sharper world art in the game | Medium to high | Separate texture and logical dimensions, clip at output scale, budget uploads and test camera motion |
 | Render the whole catalogue as live paths | High and unmeasured | Many thousands of paths even after the redraw, plus clipping and translucent layers |
 
-I would budget **one to two developer weeks** for a bounded PC pilot with
-one scrolling room, one moving character, a 2× asset pack and profiling,
-assuming reuse of these studies and no new art direction. That is a planning
-estimate. Production art, all combat clips, tools for the full catalogue,
-Switch profiling and sign-off are additional work. Two stills give too little
-evidence for a reliable full migration schedule.
-
-Start with vector source for the landmarks and character shapes that
-benefit most. Bake selected layers and trimmed frames offline. Keep the
-640 × 360 logical coordinates for physics, anchors and inputs. The current
-[Layout and final scaling](../../cmd/game/main.go) enlarge a completed
-low-resolution frame. A sharper world needs a higher-resolution render
-target, a separate HUD pass and explicit logical sizes in the
-[scene loader](../../internal/scenestudy/scene.go). Preserve camera rounding
-and guard the world/HUD boundary. Compare a scrolling run, landing and
-attack at 1×, 2× and 3× for foot contact, shimmer and readability. Measure
-upload time, peak texture memory and frame times on target hardware before
-expanding the scope.
+The [game renderer](../../cmd/game/main.go) enlarges a completed
+low-resolution frame. A higher-resolution asset alone would still
+pass through that frame. The study also identified texture memory
+and the [scene loader](../../internal/scenestudy/scene.go) as constraints.
+The investigation ended before any runtime work or Switch testing.

@@ -13,6 +13,11 @@ They remain experiments outside the art lock. Open each study for source and ren
 
 ## Archived studies
 
+[The Traveller in vector](vector-traveller/) · 1 January 2027
+
+We explored Lua export, a selective redraw and a six-part SVG illustration.
+The owner rejected the vector direction. Keep the existing pixel art.
+
 [Swallow Compass Traveller](swallow-compass/) · 22 December 2026
 
 The 129-frame concept and 200-frame trial explored a saffron cape and a
