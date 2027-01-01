@@ -598,5 +598,105 @@
     ],
     "title": "Red Breath",
     "label": "Red Breath"
+  },
+  "paper-fleet": {
+    "region": "N02",
+    "code": "R6",
+    "point": [
+      527,
+      629
+    ],
+    "title": "Paper Fleet",
+    "label": "Paper Fleet"
+  },
+  "bell-shadow": {
+    "region": "N05",
+    "code": "G6",
+    "point": [
+      997,
+      106
+    ],
+    "title": "Bell Shadow",
+    "label": "Bell Shadow"
+  },
+  "ember-fold": {
+    "region": "N04",
+    "code": "T4",
+    "point": [
+      862,
+      173
+    ],
+    "title": "Ember Fold",
+    "label": "Ember Fold"
+  },
+  "sunken-noon": {
+    "region": "N12",
+    "code": "W4",
+    "point": [
+      901,
+      656
+    ],
+    "title": "Sunken Noon",
+    "label": "Sunken Noon"
+  },
+  "needle-eye": {
+    "region": "N13",
+    "code": "C4",
+    "point": [
+      258,
+      643
+    ],
+    "title": "Needle Eye",
+    "label": "Needle Eye"
+  },
+  "fog-window": {
+    "region": "N11",
+    "code": "P6",
+    "point": [
+      1263,
+      432
+    ],
+    "title": "Fog Window",
+    "label": "Fog Window"
+  },
+  "tide-glass": {
+    "region": "N15",
+    "code": "Q5",
+    "point": [
+      1475,
+      832
+    ],
+    "title": "Tide Glass",
+    "label": "Tide Glass"
+  },
+  "seedfall": {
+    "region": "N07",
+    "code": "U4",
+    "point": [
+      875,
+      502
+    ],
+    "title": "Seedfall",
+    "label": "Seedfall"
+  },
+  "kiln-mouth": {
+    "region": "N14",
+    "code": "B6",
+    "point": [
+      970,
+      836
+    ],
+    "title": "Kiln Mouth",
+    "label": "Kiln Mouth"
+  },
+  "whale-stair": {
+    "region": "N03",
+    "code": "I4",
+    "point": [
+      98,
+      158
+    ],
+    "title": "Whale Stair",
+    "label": "Whale Stair"
   }
 }

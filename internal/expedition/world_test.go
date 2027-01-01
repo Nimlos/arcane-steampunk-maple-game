@@ -35,7 +35,7 @@ func TestWorld(t *testing.T) {
 			}
 		}
 	}
-	if len(regions) != 15 || kinds["City"] != 8 || kinds["Town"] != 16 || kinds["Road"] != 31 || kinds["Ferry"] != 3 || kinds["Hunting ground"] != 61 || drawn < 61 {
+	if len(regions) != 15 || kinds["City"] != 8 || kinds["Town"] != 16 || kinds["Road"] != 31 || kinds["Ferry"] != 3 || kinds["Hunting ground"] != 71 || drawn < 71 {
 		t.Fatalf("%v %v %d", regions, kinds, drawn)
 	}
 	// Exercise the real Up edge and both directions, including ferry clocks.
@@ -230,8 +230,13 @@ func TestWorldTownReplacement(t *testing.T) {
 		t.Fatal(err)
 	}
 	town := r.byID["town-05"]
-	if town.Grey() || !town.Location.Authored || town.Floor != 240 || len(town.Exits) != 3 || r.byID["snow-line"].Exits[0].To != "town-05" {
+	if town.Grey() || !town.Location.Authored || town.Floor != 240 || len(town.Exits) != 4 {
 		t.Fatal("upgrading a town lost terrain or connections")
+	}
+	for i, id := range []string{"snow-line", "ember-fold"} {
+		if town.Exits[i+2].To != id || r.byID[id].Exits[0].To != town.ID {
+			t.Fatalf("upgrading Thaw Pastures changed the route to %s", id)
+		}
 	}
 }
 

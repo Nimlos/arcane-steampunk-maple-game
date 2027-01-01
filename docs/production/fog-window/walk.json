@@ -1,0 +1,8 @@
+{
+  "start": 80,
+  "hint": "Catch a glimpse before the fog returns. Climb to the telescope, pass through the mist and turn around for a second look.",
+  "question": "How long does it take you to find the island in the mist?",
+  "focus": 4,
+  "cue": "Stay by the telescope long enough to see the fog close and open over the beacon.",
+  "revision": "01"
+}

@@ -27,6 +27,11 @@ or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
 Open **Hunt concepts** at `/#world/hunts` to browse the hunting grounds.
+For the ten newest playable grounds, open [Set 7](world-map/hunts-7.md) at
+`/#world/hunts-7`. Check the first impression before expanding **Intended
+feeling and art review**. Choose **Walk the route** for the animated
+pixel scene or **Concept & breakdown** for the original study.
+
 For the ten newest playable grounds, open [Set 6](world-map/hunts-6.md) at
 `/#world/hunts-6`. Look at each painting before expanding **Intended
 feeling and art review**. Choose **Walk the route** for the animated
@@ -49,7 +54,7 @@ earlier sketch. The optional crab preview at [The old waterline](../art/scenes/o
 is a separate roster proposal.
 
 **Game playtest** opens the same connected world download for Keelward
-and Sets 1–6. Open the downloaded file locally and press **H** to choose
+and Sets 1–7. Open the downloaded file locally and press **H** to choose
 a starting point. For [Keelward](keelward/brief.md#first-playable-street)
 use `/#world/city-n03` to see the quay from the Traveller’s starting point.
 Publish the [browser build](world-map/playable.md#try-a-shorter-walk) with

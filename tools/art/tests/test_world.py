@@ -126,7 +126,8 @@ class WorldTest(TempRepoCase):
             tab.click("#delta")
             tab.click("#routes")
             tab.wait_for_selector('path.Trail')
-            self.assertEqual(tab.locator('path.Trail').count(), 7)
+            self.assertEqual(tab.locator('path.Trail').count(), 8)
+            self.assertEqual(by_id['paper-fleet']['study']['to'], ['town-02'])
             self.assertEqual(by_id['quiet-sluice']['study']['to'], ['sluice'])
             tab.click('.pin[href="#bobbin-bank"]')
             tab.wait_for_selector('#proposal')
@@ -134,7 +135,7 @@ class WorldTest(TempRepoCase):
                              {"#landing", "#kite-weir", "#lantern-fen"})
             tab.click("#allStudies")
             tab.wait_for_selector('#batches [aria-current][href="#hunts-1"]')
-            for batch in (6, 3, 4, 5, 1, 2):
+            for batch in (7, 6, 3, 4, 5, 1, 2):
                 tab.click(f'#batches [href="#hunts-{batch}"]')
                 tab.wait_for_selector(f'#batches [aria-current][href="#hunts-{batch}"]')
                 expected = {p["id"] for p in places if p.get("study", {}).get("batch") == batch}

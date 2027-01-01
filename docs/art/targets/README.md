@@ -525,3 +525,23 @@ for [world integration](../../production/world-map/hunts-6.md#play-in-the-game).
 | [one-more-drop-v1](one-more-drop-v1.png) | N06 O5 · 3 | The viewer should be able to trace a fine leak to a single patch of living colour. |
 | [button-strand-v1](button-strand-v1.png) | N10 L5 · 3 | Punched circles and one winding thread lead to a single warm pearl. |
 | [red-breath-v1](red-breath-v1.png) | N14 B5 · 4 | A concentrated upward blast must visibly separate dark hot stone from a cooler refuge. |
+
+## Set 7 · Ten hunting grounds
+
+The owner selected these [studio paintings](../../production/world-map/hunts-7.md)
+on 1 January 2027 for Pixelaite environment studies. Preserve the visual
+cues at 640 × 360. The owner approved all ten Walk 01 assemblies
+for [world integration](../../production/world-map/hunts-7.md#play-in-the-game).
+
+| Visual target | Featured view | Read at game scale |
+| --- | --- | --- |
+| [paper-fleet-v1](paper-fleet-v1.png) | N02 R6 · 3 | Childlike eagerness to join a race. |
+| [bell-shadow-v1](bell-shadow-v1.png) | N05 G6 · 4 | Hushed suspense. |
+| [ember-fold-v1](ember-fold-v1.png) | N04 T4 · 3 | Relief at a pocket of warmth. |
+| [sunken-noon-v1](sunken-noon-v1.png) | N12 W4 · 3 | A dizzy sense of standing over another sky. |
+| [needle-eye-v1](needle-eye-v1.png) | N13 C4 · 3 | The thrill of threading a tight gap. |
+| [fog-window-v1](fog-window-v1.png) | N11 P6 · 4 | Fleeting clarity. |
+| [tide-glass-v1](tide-glass-v1.png) | N15 Q5 · 3 | Wonder at a hidden living world. |
+| [seedfall-v1](seedfall-v1.png) | N07 U4 · 2 | The urge to catch something just before it lands. |
+| [kiln-mouth-v1](kiln-mouth-v1.png) | N14 B6 · 3 | A forbidden peek behind a workshop door. |
+| [whale-stair-v1](whale-stair-v1.png) | N03 I4 · 3 | A sense of tiny human scale in deep time. |
