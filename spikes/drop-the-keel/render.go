@@ -70,7 +70,7 @@ func (a *images) load() error {
 		path    string
 		w, h, n int
 	}{
-		{&a.body, "vanguard/guard", 144, 96, 38},
+		{&a.body, "vanguard/guard", 144, 96, wardCarry + carryFrames},
 		{&a.quake, "vanguard/quake", quakeWidth, 64, 8},
 		{&a.bankQuake, "vanguard/quake-bank", bankWidth, 64, 8},
 		{&a.ward, "vanguard/ward", 40, 64, 16},
@@ -132,19 +132,37 @@ func (g *game) Draw(d *ebiten.Image) {
 	x, y := hud.Pixels(p.X)-cam, hud.Pixels(p.Y)
 	g.earth(d, cam)
 	g.wake(d, x, y)
-	g.actor(d, x, y)
+	// A cut crosses the near face of both the plate and the target.
+	// The confirmed contact spark still lands on top of the edge.
+	cutting := p.Swing.Active || g.Kit.Action == sim.KeelCut
+	if !cutting {
+		g.actor(d, x, y)
+	}
 	for i := range g.World.Monsters {
 		g.monster(d, i, cam)
 	}
 	g.shield(d, x, y)
+	if cutting {
+		g.actor(d, x, y)
+	}
 	g.sparks(d, cam, x, y)
 	g.panel(d)
 }
 
-func (g *game) actor(d *ebiten.Image, x, y int) {
+// Extra poses at the end of guard.lua, zero-based here. The drive leads
+// the falling edge by two ticks. The recall brings it back past the fist.
+const (
+	heavyDrive = 38 + iota
+	returnDrive
+	cutRecall
+	heavyRecall
+	wardCarry
+	carryFrames = 4 + 8 + 3 // Idle, Run, Air
+)
+
+func (g *game) actorPose() (int, int) {
 	p, k := &g.World.Player, &g.Kit
 	pose, dir := (g.clock/10)%4, p.Facing
-	charged := k.Weight > 0 || k.Heavy
 	switch {
 	case k.Guard > 0:
 		pose, dir = 18, k.GuardDir
@@ -203,28 +221,48 @@ func (g *game) actor(d *ebiten.Image, x, y int) {
 	case g.fx.running:
 		pose = 4 + (g.fx.walk/(8*sim.Unit))%8
 	}
+	// Both carries share their stride and breathing phase. Keep the high
+	// one until the plate's shoulder breaks away, even in mid-jump.
+	plate := k.Slab > 0 && k.SlabDir == dir || g.fx.ward > 6 && g.fx.wardDir == dir
+	if pose < carryFrames && plate {
+		pose += wardCarry
+	}
+	return pose, dir
+}
+
+func (g *game) actor(d *ebiten.Image, x, y int) {
+	pose, dir := g.actorPose()
 	frames := g.body
-	if charged {
+	if g.Kit.Weight > 0 || g.Kit.Heavy {
 		frames = g.loaded
 	}
 	alpha := float32(1)
-	if p.Protected > 0 && (p.Protected/5)%2 == 0 {
+	if p := &g.World.Player; p.Protected > 0 && (p.Protected/5)%2 == 0 {
 		alpha = .66
 	}
 	sprite(d, frames[pose], x, y, 56, 84, dir, alpha)
 }
 
 func cutPose(t int, heavy bool) int {
+	hit := sim.KeelCut.Timing().Impact
 	if heavy {
 		switch {
-		case t < 8:
+		case t < hit-2:
 			return 25
-		case t < 12:
+		case t < hit:
+			return heavyDrive
+		case t < hit+4:
 			return 26
-		case t < 18:
+		case t < hit+6:
+			return heavyRecall
+		case t < sim.KeelReturn-2:
 			return 27
-		case t < 24:
+		case t < sim.KeelReturn:
+			return returnDrive
+		case t < sim.KeelReturn+6:
 			return 28
+		case t < sim.KeelReturn+8:
+			return heavyRecall
 		default:
 			return 29
 		}
@@ -232,12 +270,14 @@ func cutPose(t int, heavy bool) int {
 	switch {
 	case t < 3:
 		return 20
-	case t < 6:
+	case t < hit-2:
 		return 21
-	case t < 8:
+	case t < hit:
 		return 22
-	case t < 15:
+	case t < hit+4:
 		return 23
+	case t < hit+7:
+		return cutRecall
 	default:
 		return 24
 	}
@@ -288,15 +328,15 @@ func (g *game) monster(d *ebiten.Image, i, cam int) {
 	if m.Removed {
 		return
 	}
-	top := y - m.Body.Height/sim.Unit - 10
-	if c.Active {
-		top -= 14
-	}
+	// Leave the whole swing visible. The five-pixel health bar fits
+	// between the claw's feet and the mana refund at y+7.
 	if m.HP < m.Body.MaxHP {
-		rect(d, x-14, top, 28, 5, ink)
-		rect(d, x-13, top+1, max(1, 26*m.HP/m.Body.MaxHP), 3, coral)
+		rect(d, x-14, y+1, 28, 5, ink)
+		rect(d, x-13, y+2, max(1, 26*m.HP/m.Body.MaxHP), 3, coral)
 	}
 	if c.Warning() {
-		g.warning(d, x, top-12, c, big, g.GuardCue(i))
+		// Clear the raised sword while keeping the key below the drill prompt.
+		top := max(94, y-m.Body.Height/sim.Unit-80)
+		g.warning(d, x, top, c, big, g.GuardCue(i))
 	}
 }

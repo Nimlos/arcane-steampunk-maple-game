@@ -40,18 +40,20 @@ end
 
 -- Two folds moving along the mantle. The nearer ridge lifts first in
 -- each step. The free corner rolls over as the planted boot takes weight.
+local wardOffset=42 -- WardIdle, WardRun and WardAir mirror Idle, Run and Air.
 local runFold={{-1,1},{-2,0},{1,-2},{2,0}}
 local folds={
   [13]={0,1}, [14]={-2,0}, [15]={1,-2},
   [18]={-1,0}, [19]={0,-1}, [20]={2,0},
   [22]={1,0}, [23]={-1,1}, [24]={2,-2}, [25]={1,2},
   [27]={-1,1}, [28]={-2,0}, [29]={2,-2}, [30]={0,2},
+  [39]={-1,2}, [40]={-2,1}, [41]={0,2}, [42]={-1,1},
   [32]={2,-2}, [33]={-1,1},
   [35]={-1,1}, [36]={2,-2}, [37]={1,1}, [38]={-1,2},
 }
 local function tails(x,y,hip,h,tip)
   local a,b,turn=table.unpack(tip)
-  local f=c.frame
+  local f=c.frame>wardOffset and c.frame-wardOffset or c.frame
   local lag=f>=5 and f<=12 and runFold[(f-5)%4+1] or folds[f] or {0,0}
   local function at(start,last,t) return round(start+(last-start)*t) end
   local u,v=at(x-5,a,.36),at(y,b,.36)-2+lag[1]
@@ -132,6 +134,11 @@ local function face(x,y,flinch)
   if flinch then line('hair',x+2,y-6,x+4,y-6) end
 end
 local hands={
+  guard={'.iiiii.','iLACCri','iCCrBri','irBoCBi','ibobBdi','.ibBbi.','..iii..'},
+  jab={'..iiii.','.iCCrdi','iBCfrfi','iobBddi','iboBdi.','.ibbi..','..ii...'},
+  raised={'..iii.','.iCCri','iBCfri','iobBdi','iboBdi','.ibbi.','..ii..'},
+  drive={'.iiii..','iCrBBii','iroorfi','ibobddi','ibbBdi.','.iiii..'},
+
   guide={'.....ii.','ii..ifi.','ifiifiii','.iBdddfi','.ibbBii.','..iii...'},
   stop={'..ii..','..ifi.','.iifi.','idBdi.','ibBdi.','.ibbi.','..ii..'},
   sweep={'..iiii..','.iBfffi.','ibBddiii','ibbbBdii','.iiiii..'},
@@ -306,8 +313,13 @@ local function hose(k,far,near,sway)
   local raised=math.max(0,math.min(1,(a+5)/13))
   local q,r,u,v=bend-4,y+12,bend-13+6*raised,b+19-24*raised
   -- Swing clear of the leading hand, tuck behind the flat when braced.
-  -- On a downward cut the coupling loops back up towards the waist.
-  if k[1]>10 and y<48 and k[3]<80 then
+  -- The loop follows the point down, still swinging as the steel lands.
+  if c.frame==24 or c.frame==27 or c.frame==29 then
+    q,r,u,v=x+24,y+15,a+31,b+10
+  elseif c.frame>wardOffset then
+    -- Hold the high loop inside the plate, even as the knee comes through.
+    q,r,u,v=x+16,y+31,c.frame<=wardOffset+4 and 25 or 24,64
+  elseif k[1]>10 and (y<48 or k[3]<0) and k[3]<80 then
     q,r,u,v=x+18,y+21,a+33,b-8
   elseif k[1]>10 and y<48 then
     q,r,u,v=x+2,y+22,a+18,b-7
@@ -368,17 +380,26 @@ local function draw(f,chest,tip,lead,rear,near,far,blade,sway,ms,flinch)
   s:duration(f,ms)
 end
 
+-- Keep the same body, stride and trailing cloth under the ward.
+local motion={}
+local function carry(f,...)
+  motion[f]={...}
+  draw(f,...)
+end
+
 local stand={6,79,6,68,'flat'}
 local back={-7,79,-4,68,'flat'}
--- The palm breathes with the chest. Let the slab float on its own beat.
+-- Weight low over the feet, near glove high, far glove calling the slab.
+local ready={6,79,10,70,'flat'}
+local post={-7,79,-2,70,'flat'}
 local function idle(f,y,hand,blade,hem)
-  draw(f,{0,y,0,58},{-18,hem,1},{11,y,16,hand,'guide'},{-11,y+9,-10,60},
-    stand,back,{-4,blade,-12},0,220)
+  carry(f,{1,y,0,61},{-18,hem,1},{13,y+6,17,hand,'jab'},{0,y+9,9,y,'guard'},
+    ready,post,{30,blade,-43},0,220)
 end
-idle(1,45,37,25,64)
-idle(2,44,36,24,64)
-idle(3,44,36,23,63)
-idle(4,45,37,24,63)
+idle(1,48,44,45,64)
+idle(2,47,43,44,64)
+idle(3,47,42,43,63)
+idle(4,48,43,44,63)
 s:tag('Idle',1,4)
 
 -- Eight pixels of host travel per cel. Two plants, a toe release and a
@@ -390,32 +411,34 @@ local stride={
   {7,73,11,63,'trail'}, {12,77,10,66,'reach'},
 }
 local pump={
-  {-3,54,-8,61}, {-4,56,-7,63}, {-2,55,0,62}, {1,52,6,56},
-  {3,53,8,55}, {1,56,6,59}, {-1,55,-1,61}, {-3,52,-7,59},
+  {1,55,10,47}, {0,57,9,50}, {1,55,10,47}, {3,52,11,44},
+  {4,53,12,45}, {4,56,12,48}, {2,55,11,47}, {1,53,10,46},
 }
 for i=1,8 do
   local beat=(i-1)%4+1
   local y=({46,48,46,44})[beat]
-  local top=({24,25,25,24})[beat]
+  local top=({44,45,44,43})[beat]
   local hem=({57,56,57,58})[beat]
-  draw(4+i,{4,y,0,y+13},{-24,hem,({1,0,-1,0})[beat]},
-    {14,y+1,19,y-6,'guide'},pump[i],stride[i],stride[(i+3)%8+1],
-    {-3,top,-9},-4,53)
+  local hand=({21,22,22,21,20,20,20,21})[i]
+  local rear=pump[i]
+  carry(4+i,{4,y,0,y+13},{-24,hem,({1,0,-1,0})[beat]},
+    {hand-4,y+6,hand,y-3,'jab'},{rear[1],rear[2],rear[3],rear[4],'guard'},
+    stride[i],stride[(i+3)%8+1],{hand+14,top,-38},-4,53)
 end
 s:tag('Run',5,12)
 
 -- The game supplies the jump height and the shove on contact.
-draw(13,{4,45,0,58},{-20,66,2},{13,44,17,38,'guide'},{-8,53,-13,57},
-  {6,74,10,65,'trail'},{-10,74,-2,67,'trail'},{-2,25,-10},-2,110)
-draw(14,{2,44,0,57},{-23,60,1},{12,43,17,37,'guide'},{-9,50,-15,51},
-  {7,71,11,62,'trail'},{-10,69,0,66,'hang'},{-5,24,-6},-3,90)
-draw(15,{1,46,0,59},{-23,52,-1},{11,45,17,40,'guide'},{-10,49,-16,46},
-  {8,78,8,67,'reach'},{-8,74,-2,67,'trail'},{-4,23,6},-5,135)
+carry(13,{4,45,0,58},{-20,66,2},{16,51,20,41,'jab'},{2,54,11,46,'guard'},
+  {6,74,10,65,'trail'},{-10,74,-2,67,'trail'},{34,43,-39},-2,110)
+carry(14,{2,44,0,57},{-23,60,1},{14,50,18,40,'jab'},{1,53,10,44,'guard'},
+  {7,71,11,62,'trail'},{-10,69,0,66,'hang'},{32,41,-42},-3,90)
+carry(15,{1,46,0,59},{-23,52,-1},{13,51,18,41,'jab'},{0,54,9,46,'guard'},
+  {8,78,8,67,'reach'},{-8,74,-2,67,'trail'},{32,41,-44},-5,135)
 s:tag('Air',13,15)
-draw(16,{-6,45,-1,58},{-19,68,1},{4,45,8,41,'stop'},{-6,55,0,52},
-  {8,76,6,66,'reach'},back,{-10,24,-18},0,90,true)
-draw(17,{-1,50,0,63},{-18,64,2},{10,52,14,47,'stop'},{-9,57,-6,63},
-  {9,79,11,70,'flat'},{-7,79,-3,71,'flat'},{0,28,2},1,120,true)
+draw(16,{-6,45,-1,58},{-19,68,1},{4,49,10,40,'stop'},{-8,53,0,47,'guard'},
+  {8,76,6,66,'reach'},back,{26,43,-36},0,90,true)
+draw(17,{-1,50,0,63},{-18,64,2},{10,56,15,47,'stop'},{-3,59,6,51,'guard'},
+  {9,79,11,70,'flat'},{-7,79,-3,71,'flat'},{28,50,-39},1,120,true)
 s:tag('Hurt',16,17)
 
 -- The crossguard rises first. The upright sword catches the charge
@@ -430,36 +453,36 @@ draw(20,{0,52,-2,65},{-19,60,0},{9,59,13,51,'stop'},{0,60,8,55},
   {8,79,11,72,'flat'},{-8,79,-3,73,'flat'},{23,37,90},1,100)
 s:tag('Guard',18,20)
 
--- Light cut. Lift the leading boot into the draw and land it with
--- the swing. The hilt slips under the palm on the long horizontal reach.
+-- Light cut. Lift the leading boot in the draw. The knuckles launch
+-- first, the point drops through the target as the wrist turns over.
 local lunge={12,79,15,68,'flat'}
 local pivot={-7,79,-3,70,'flat'}
-draw(21,{-1,47,0,60},{-17,65,2},{9,47,13,40,'guide'},{-11,55,-9,61},
-  stand,back,{-8,25,-17},-2,33)
-draw(22,{-3,49,-2,62},{-19,66,2},{7,49,11,41,'guide'},{-12,54,-14,61},
-  {9,76,10,67,'reach'},pivot,{-19,27,-20},-4,67)
-draw(23,{5,48,2,61},{-22,62,1},{15,52,18,46,'sweep'},{-6,55,-12,56},
-  lunge,pivot,{21,34,32},-3,33)
-draw(24,{6,50,2,62},{-24,58,0},{15,55,18,53,'sweep'},{-6,54,-12,56},
-  lunge,pivot,{18,66,5},-3,100)
-draw(25,{3,48,1,61},{-22,62,-1},{12,54,15,49,'guide'},{-8,55,-12,59},
-  {9,79,10,69,'flat'},pivot,{20,32,14},0,100)
+draw(21,{-1,47,0,60},{-17,65,2},{10,53,14,43,'jab'},{-2,56,7,47,'guard'},
+  stand,back,{28,44,-49},-2,33)
+draw(22,{-3,49,-2,62},{-19,66,2},{7,55,12,44,'jab'},{-4,58,5,49,'guard'},
+  {9,76,10,67,'reach'},pivot,{26,46,-56},-4,67)
+draw(23,{5,48,2,61},{-22,62,1},{18,49,26,41,'drive'},{4,57,13,48,'guard'},
+  lunge,pivot,{22,58,-21},-3,33)
+draw(24,{6,50,2,62},{-24,58,0},{18,55,24,53,'drive'},{5,59,14,50,'guard'},
+  lunge,pivot,{18,67,5},-3,100)
+draw(25,{3,48,1,61},{-22,62,-1},{14,55,19,45,'jab'},{2,57,11,48,'guard'},
+  {9,79,10,69,'flat'},pivot,{32,47,-39},0,100)
 s:tag('Cut',21,25)
 
 -- Heavy Keel Cut. Both heels stay down through the first blow, lift
 -- of the edge and the short second blow.
 local brace={11,79,13,70,'flat'}
 local braceBack={-9,79,-5,70,'flat'}
-draw(26,{-3,47,-2,60},{-18,69,1},{7,46,11,38,'guide'},{-11,54,-9,60},
-  brace,braceBack,{-13,23,-17},-4,100)
-draw(27,{6,50,2,63},{-23,60,1},{15,54,21,47,'sweep'},{-6,55,-12,55},
-  brace,braceBack,{20,60,12},-2,67)
-draw(28,{2,47,0,60},{-22,65,-1},{11,52,15,46,'guide'},{-9,53,-13,58},
-  brace,braceBack,{19,32,18},-4,83)
-draw(29,{8,53,3,65},{-24,56,-1},{18,57,24,54,'down'},{-5,55,-11,52},
+draw(26,{-3,47,-2,60},{-18,69,1},{7,53,12,42,'jab'},{-4,56,5,47,'guard'},
+  brace,braceBack,{26,46,-60},-4,100)
+draw(27,{6,50,2,63},{-23,60,1},{18,54,24,52,'drive'},{5,59,14,50,'guard'},
+  brace,braceBack,{20,65,12},-2,67)
+draw(28,{2,47,0,60},{-22,65,-1},{12,53,17,42,'jab'},{1,56,10,47,'guard'},
+  brace,braceBack,{30,45,-38},-4,83)
+draw(29,{8,53,3,65},{-24,56,-1},{20,56,26,54,'drive'},{7,62,16,53,'guard'},
   brace,braceBack,{18,67,13},-4,100)
-draw(30,{4,50,1,63},{-20,62,-1},{14,55,17,48,'guide'},{-9,55,-13,58},
-  {9,79,11,70,'flat'},anchor,{20,33,12},0,117)
+draw(30,{4,50,1,63},{-20,62,-1},{15,57,20,46,'jab'},{3,59,12,50,'guard'},
+  {9,79,11,70,'flat'},anchor,{33,48,-38},0,117)
 s:tag('Heavy',26,30)
 
 -- Coil against the two cylinders, lead with the point, brake on the heel.
@@ -486,4 +509,33 @@ draw(37,{7,56,2,67},{-20,65,1},{17,61,22,62,'down'},{-5,60,-11,58},
 draw(38,{4,50,1,63},{-20,67,2},{14,55,18,49,'guide'},{-8,57,-11,61},
   brace,anchor,{21,35,10},0,133)
 s:tag('Slam',34,38)
+
+-- Keep the shipped tag ranges stable. The game interleaves these
+-- short transitions with the contacts in Cut and Heavy.
+draw(39,{4,48,1,61},{-21,63,2},{17,48,25,40,'drive'},{3,57,12,48,'guard'},
+  brace,braceBack,{22,57,-23},-3,33)
+draw(40,{7,50,2,63},{-24,60,0},{20,51,28,43,'drive'},{6,59,15,50,'guard'},
+  brace,braceBack,{24,59,-16},-4,33)
+s:tag('Drive',39,40)
+
+draw(41,{5,49,2,62},{-23,60,0},{16,54,22,46,'drive'},{4,58,13,49,'guard'},
+  lunge,pivot,{25,59,-13},-2,50)
+draw(42,{5,50,2,63},{-23,61,1},{16,55,22,47,'drive'},{4,59,13,50,'guard'},
+  brace,braceBack,{25,60,-10},-2,33)
+s:tag('Recall',41,42)
+
+-- Raise both lead knuckles and the blade clear of the ward's shoulder.
+-- The plate moves on its own beat, so even the low breath clears it.
+for f,pose in ipairs(motion) do
+  local chest,tip,lead,rear,near,far,blade,sway,ms=table.unpack(pose)
+  local y=chest[2]
+  local hand=f<=4 and lead[4]-3 or math.min(y-7,rear[4]-8)
+  local top=f<=4 and blade[2]-20 or 23+round((y-44)/2)
+  local x=f<=4 and 14 or 15
+  draw(f+wardOffset,chest,tip,{x-3,y+4,x,hand,f<=4 and 'jab' or 'raised'},rear,
+    near,far,{19,top,-20},sway,ms)
+end
+s:tag('WardIdle',43,46)
+s:tag('WardRun',47,54)
+s:tag('WardAir',55,57)
 return s

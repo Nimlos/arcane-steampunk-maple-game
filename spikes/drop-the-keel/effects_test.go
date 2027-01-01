@@ -11,20 +11,74 @@ import (
 	"arcanesteampunk/spikes/drop-the-keel/trial"
 )
 
-func TestDeadweightFitsTheLedge(t *testing.T) {
-	read := func(name string) image.Image {
-		t.Helper()
-		data, err := art.Vanguard.ReadFile("studies/vanguard/" + name + ".png")
-		if err != nil {
-			t.Fatal(err)
-		}
-		im, err := png.Decode(bytes.NewReader(data))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return im
+func readStudy(t *testing.T, path string) image.Image {
+	t.Helper()
+	data, err := art.Vanguard.ReadFile("studies/" + path + ".png")
+	if err != nil {
+		t.Fatal(err)
 	}
-	full, small := read("quake"), read("quake-bank")
+	im, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return im
+}
+
+func TestCutMeetsTheShellOnImpact(t *testing.T) {
+	// In Catch the small claw commits at 33 px. Check the actual steel
+	// against its first stagger pose, without the trail or hit flash.
+	body := readStudy(t, "vanguard/guard")
+	claw := readStudy(t, "dewclaw-ordinary/dewclaw-ordinary")
+	touches := func(pose, recoil int) bool {
+		for x := 33; x < 48; x++ {
+			for y := -14; y < 0; y++ {
+				_, _, _, a := body.At(pose*144+56+x, 84+y).RGBA()
+				_, _, _, b := claw.At(recoil*96+48+x-33, 66+y).RGBA()
+				if a > 0 && b > 0 {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	first := sim.KeelCut.Timing().Impact
+	for _, hit := range []struct {
+		tick  int
+		heavy bool
+	}{{first, false}, {first, true}, {sim.KeelReturn, true}} {
+		for _, recoil := range []int{60, 65} {
+			if touches(cutPose(hit.tick-1, hit.heavy), recoil) || !touches(cutPose(hit.tick, hit.heavy), recoil) {
+				t.Errorf("blade contact out of sync at tick %d, heavy %t, stagger pose %d", hit.tick, hit.heavy, recoil)
+			}
+		}
+	}
+}
+
+func TestCarryFollowsThePlate(t *testing.T) {
+	g := testGame(t)
+	p := &g.World.Player
+	g.Kit.Slab, g.Kit.SlabDir = 1, 1
+	for _, dir := range []int{-1, 1} {
+		p.Facing = dir
+		for phase := range carryFrames {
+			g.clock = phase * 10
+			g.fx.running = phase >= 4 && phase < 12
+			g.fx.walk = (phase - 4) * 8 * sim.Unit
+			p.Grounded = phase < 12
+			p.VY = (phase - 13) * 2 * sim.Unit
+			want := phase
+			if dir == g.Kit.SlabDir {
+				want += wardCarry
+			}
+			if pose, face := g.actorPose(); pose != want || face != dir {
+				t.Fatalf("phase %d, facing %d: pose %d facing %d, want pose %d", phase, dir, pose, face, want)
+			}
+		}
+	}
+}
+
+func TestDeadweightFitsTheLedge(t *testing.T) {
+	full, small := readStudy(t, "vanguard/quake"), readStudy(t, "vanguard/quake-bank")
 	for n := 1; n <= quakeWidth; n++ {
 		offset, bank := quakeWindow(n)
 		im, width := full, quakeWidth

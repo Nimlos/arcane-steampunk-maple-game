@@ -21,9 +21,11 @@ end
 
 -- Sweep a tapered band along a cubic, with the origin eight pixels in.
 -- Positive offsets lie inside a clockwise turn.
-local function sweep(c,curve)
+local function sweep(c,curve,extent)
   local x,y,a,b,h,k,u,v=table.unpack(curve)
+  extent=extent or 1
   local function at(t,offset)
+    t=t*extent
     local f=1-t
     local xx=f^3*x+3*f*f*t*a+3*f*t*t*h+t^3*u
     local yy=f^3*y+3*f*f*t*b+3*f*t*t*k+t^3*v
@@ -47,46 +49,37 @@ local function sweep(c,curve)
   end
 end
 
-local wind={22,7,44,9,62,32,62,54}
-local light={22,7,50,10,66,34,63,65}
-local heavy={29,5,56,8,70,38,65,64}
-local back={63,41,71,48,72,61,63,72}
+-- Trace the point from the cocked fist through the drive to the hit.
+-- Halfway along each cubic is the drive cel in guard.lua (23, 39, 40).
+local light={47,6,60,17,69,57,63,66}
+local heavy={44,5,59,15,67,54,65,69}
+local back={62,13,65,27,69,57,63,72}
 local function wake(first,tag,track)
   s:tag(tag,first,first+7)
   for age=0,7 do
     local c=pose(first+age,age,1)
-    local early=age<2
-    local band=sweep(c,early and track==light and wind or track)
-    if early and track~=light then
-      -- The second and third strokes load at the raised tip for two ticks.
-      local to=age==0 and .12 or .31
-      band("pipe",0,to,-1,4)
-      band("flow",0,to,0,2)
-      band("glint",0,to*.7,0,1)
-    else
-      local cut=math.max(0,age-2)
-      local start=({0,.12,.29,.45,.65,.82})[cut+1]
-      local span=1-start
-      local size=track==heavy and 15 or track==back and 9 or 8
-      local w=size*({.64,.86,1,.92,.75,.48,.28,.14})[age+1]
-      local rim=age<4 and -2 or 2-age
-      -- Leave a finger of clear air between the bevel and its reflection.
-      band("pool",start,1,rim,w)
-      band("wash",start+.18*span,1,rim,w*.65)
-      band("pipe",start,1,rim,math.min(4,w*.46))
-      band("flow",start+.11*span,1,rim+1,math.min(3,w*.32))
-      band("glass",start+.35*span,.99,rim+1,1)
-      if age<5 then
-        band("glint",start+.59*span,.98,rim+1,1)
-        band("glaze",start+.24*span,.89,rim+w*.79,1)
-      end
-      if track~=light and age<=5 then
-        band("pipe",start+.32*span,.89,rim-4,2)
-        band("sun",start+.49*span,.88,rim-4,1)
-      end
-      if track~=back and age<5 then
-        band("glass",start+.10*span,.55+start*.4,rim-3,1)
-      end
+    local band=sweep(c,track,age<2 and .5 or 1)
+    local start=({0,0,0,.12,.29,.45,.65,.82})[age+1]
+    local span=1-start
+    local size=track==heavy and 15 or track==back and 9 or 8
+    local w=size*({.54,.72,1,.92,.75,.48,.28,.14})[age+1]
+    local rim=age<4 and -2 or 2-age
+    -- Leave a finger of clear air between the bevel and its reflection.
+    band("pool",start,1,rim,w)
+    band("wash",start+.18*span,1,rim,w*.65)
+    band("pipe",start,1,rim,math.min(4,w*.46))
+    band("flow",start+.11*span,1,rim+1,math.min(3,w*.32))
+    band("glass",start+.35*span,.99,rim+1,1)
+    if age<5 then
+      band("glint",start+.59*span,.98,rim+1,1)
+      band("glaze",start+.24*span,.89,rim+w*.79,1)
+    end
+    if track~=light and age<=5 then
+      band("pipe",start+.32*span,.89,rim-4,2)
+      band("sun",start+.49*span,.88,rim-4,1)
+    end
+    if track~=back and age<5 then
+      band("glass",start+.10*span,.55+start*.4,rim-3,1)
     end
   end
 end

@@ -317,7 +317,6 @@ func (g *game) warning(d *ebiten.Image, x, y int, c trial.Claw, tough, guard boo
 	if c.Catchable() {
 		tone = mint
 	}
-	y -= 4
 	rect(d, x-23, y, 46, 9, ink)
 	rect(d, x-21, y+2, 42, 5, rail)
 	notch := x + 21 - sim.CatchWindow
