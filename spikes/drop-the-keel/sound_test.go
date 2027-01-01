@@ -29,7 +29,8 @@ func count(c cue) int {
 	return total
 }
 
-func TestTrialAudio(t *testing.T) {
+func testMixer(t *testing.T) *mixer {
+	t.Helper()
 	m, err := loadMixer(func(data []byte, gain float64, music bool) (trialaudio.Voice, error) {
 		if len(data) < 44 || gain <= 0 || gain > 1 || music && string(data[:4]) != "OggS" || !music && string(data[:4]) != "RIFF" {
 			return nil, errors.New("bad trial sound")
@@ -39,6 +40,11 @@ func TestTrialAudio(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return m
+}
+
+func TestTrialAudio(t *testing.T) {
+	m := testMixer(t)
 	g := testGame(t)
 	g.sound = m
 	silent := func() {
@@ -71,6 +77,14 @@ func TestTrialAudio(t *testing.T) {
 		case 140:
 			if count(m.flex[1]) != 1 || count(m.hurt[0]) != 1 {
 				t.Fatal("missing first impact")
+			}
+		case 144:
+			if count(m.returnAir) != 0 {
+				t.Fatal("return started during the first impact")
+			}
+		case 145:
+			if count(m.returnAir) != 1 || count(m.flex[1]) != 1 {
+				t.Fatal("the return should move air five ticks before contact")
 			}
 		case 150:
 			if count(m.returnAir) != 1 || count(m.flex[1]) != 2 || count(m.defeat[0]) != 1 {
@@ -114,6 +128,56 @@ func TestTrialAudio(t *testing.T) {
 	}
 	g.update(buttons{retry: true})
 	silent()
+}
+
+func TestGuardCutsOffOnlyTheWindup(t *testing.T) {
+	g, m := testGame(t), testMixer(t)
+	g.sound = m
+	attack := buttons{VanguardInput: sim.VanguardInput{Attack: true}}
+	guard := buttons{VanguardInput: sim.VanguardInput{Guard: true}}
+	g.update(attack)
+	for range 3 {
+		g.update(buttons{})
+	}
+	g.update(guard)
+	if count(m.air[0]) != 1 || m.air[0].voices[0].(*testVoice).live || count(m.flex[0]) != 0 {
+		t.Fatal("guard left the cancelled sword in flight")
+	}
+	g.update(buttons{retry: true})
+	g.update(buttons{}) // release the guard before starting again
+	// A swing on tick 12 catches the approaching claw on the last
+	// possible tick. The blade should already be in the air by then.
+	g.update(buttons{start: true})
+	for range 10 {
+		g.update(buttons{})
+	}
+	g.update(attack)
+	for range 10 {
+		g.update(buttons{})
+	}
+	if count(m.air[0]) != 2 || count(m.flex[0]) != 0 {
+		t.Fatal("air or steel out of sync on a late hit")
+	}
+	g.update(buttons{})
+	g.update(guard)
+	if count(m.flex[0]) != 1 || !m.flex[0].voices[0].(*testVoice).live || !m.air[0].voices[1].(*testVoice).live {
+		t.Fatal("guard cut off an actual hit")
+	}
+}
+
+func TestThrustMeetsTwoShells(t *testing.T) {
+	g, m := testGame(t), testMixer(t)
+	g.Reset(trial.Hunt)
+	g.Kit.Action = sim.LiftStep
+	m.play(g.Trial, true)
+	for i := range 2 {
+		g.Kit.Age = sim.LiftStep.Timing().Impact + i
+		g.Kit.Events.Hits = []sim.SwingHit{{Target: i}}
+		m.play(g.Trial, true)
+	}
+	if count(m.thrust[0]) != 1 || count(m.air[0]) != 0 || count(m.flex[0]) != 1 || count(m.hurt[0]) != 2 {
+		t.Fatal("expected one thrust, one flex and two shell reactions")
+	}
 }
 
 func TestCueHeader(t *testing.T) {

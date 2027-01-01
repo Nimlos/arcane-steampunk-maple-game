@@ -7,29 +7,6 @@ import (
 
 const quakeMS = 48 // mono samples per millisecond at 48 kHz
 
-// Fall starts when Deadweight is accepted. Leave a breath before the blade
-// reaches the floor on tick 14, even if the cast hits no creatures.
-func Fall() []float64 {
-	out := make([]float64, 224*quakeMS)
-	rng := rand.New(rand.NewPCG(719, 83))
-
-	// Liquid spits out through the lift pipes. The smaller pockets let go last.
-	quakeRush(out, rng, 0, 45, 122, 760, 2130, 3.2, .095)
-	quakeRush(out, rng, 19, 75, 135, 3200, 1170, 1.3, .11)
-	for i, t := range [...]float64{14, 31, 49, 61, 70, 77, 82} {
-		hz := 712 + float64(i)*161 + rng.Float64()*120
-		quakeMode(out, t, hz, -.29*hz, 8, .14)
-	}
-
-	// The blade tips over, presents its whole face, then squeezes the last
-	// cushion of air out from under it. Save all the flex for contact.
-	quakeRush(out, rng, 72, 152, 204, 1190, 375, 1.4, .21)
-	quakeRush(out, rng, 80, 183, 223, 630, 137, .87, .33)
-	quakeRush(out, rng, 146, 200, 224, 246, 93, 1.75, .26)
-	quakeRush(out, rng, 164, 198, 219, 825, 2140, .85, .12)
-	return quakeFinish(out)
-}
-
 // Quake plays once on floor contact. Rotate takes 0–2 on impact. The stored
 // catch lifts a second row at the same instant, with no second blade strike.
 func Quake(take int, heavy bool) []float64 {

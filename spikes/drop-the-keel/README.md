@@ -121,3 +121,12 @@ Open the saved file in desktop Chrome. It contains the Go runtime, game,
 art, field sounds and Reedbank track. The shared player uses 48 kHz Web
 Audio and the native game's 44.1 kHz clock. The Vanguard effects are
 synthesised once at load. Only confirmed contacts trigger a sword impact.
+
+Press **B** to listen without the score. In **Catch**, tap **J** right
+away to hear the sword pass through empty air, then swing again with
+the claw in reach. Guard during the wind-up to cut the rush short.
+Press **E** to hear the loaded cut. Its shorter return starts five
+ticks before the second contact. Lift Step has a faster pass and one
+steel response even when it crosses two shells. Deadweight leaves a
+short gap before the ground strike. Each stroke cycles through three
+takes.

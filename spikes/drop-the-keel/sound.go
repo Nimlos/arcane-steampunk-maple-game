@@ -56,12 +56,14 @@ func (c *cue) play(scale float64) trialaudio.Voice {
 }
 
 type mixer struct {
-	score                                            trialaudio.Voice
-	music, running                                   bool
-	voices                                           []trialaudio.Voice
-	brace, vent, fall, returnAir, damage, jump, land cue
-	air, flex, block, quake, claw, hurt, defeat      [2]cue
-	attacks                                          map[int]trialaudio.Voice
+	score                                               trialaudio.Voice
+	music, running                                      bool
+	voices                                              []trialaudio.Voice
+	brace, vent, fall, returnAir, damage, jump, land    cue
+	air, thrust, flex, block, quake, claw, hurt, defeat [2]cue
+	windup                                              trialaudio.Voice
+	thrustHit                                           bool
+	attacks                                             map[int]trialaudio.Voice
 }
 
 func newMixer() (*mixer, error) { return loadMixer(trialaudio.NewLoader()) }
@@ -114,23 +116,15 @@ func loadMixer(load trialaudio.Loader) (*mixer, error) {
 	}
 	add(&m.brace, 1, encodePCM(foley.Brace()))
 	add(&m.vent, 1, encodePCM(foley.Vent()))
-	add(&m.fall, .27, encodePCM(foley.Fall()))
 	for take := range 3 {
+		add(&m.fall, .30, encodePCM(foley.Fall(take)))
+		add(&m.returnAir, .25, encodePCM(foley.Return(take)))
 		for i := range 2 {
-			whoosh := foley.Swing(take, i == 1)
-			add(&m.air[i], .25, encodePCM(whoosh))
-			add(&m.flex[i], .30, encodePCM(foley.Flex(take, i == 1)))
+			add(&m.air[i], .25, encodePCM(foley.Swing(take, i == 1)))
+			add(&m.thrust[i], .24, encodePCM(foley.Thrust(take, i == 1)))
+			add(&m.flex[i], .36, encodePCM(foley.Flex(take, i == 1)))
 			add(&m.block[i], 1, encodePCM(foley.Block(take, i == 1)))
 			add(&m.quake[i], .49, encodePCM(foley.Quake(take, i == 1)))
-			if i == 1 {
-				// The second downstroke is shorter. Skip the first 50 ms
-				// and fade in for 5 ms, leaving the edge at impact.
-				short := whoosh[2400:]
-				for j := range 240 {
-					short[j] *= float64(j) / 240
-				}
-				add(&m.returnAir, .25, encodePCM(short))
-			}
 		}
 	}
 	if err != nil {
@@ -147,6 +141,8 @@ func (m *mixer) stopFX() {
 		v.Pause()
 	}
 	clear(m.attacks)
+	m.windup = nil
+	m.thrustHit = false
 	m.running = false
 }
 
@@ -205,14 +201,27 @@ func (m *mixer) play(r *trial.Trial, grounded bool) {
 	if e.Vented {
 		m.vent.play(1)
 	}
+	// Guard or a stored skill can interrupt a free swing before release.
+	// Once the edge has passed, leave its tail and any real contact alone.
+	if m.windup != nil {
+		if !p.Swing.Active {
+			m.windup.Pause()
+			m.windup = nil
+		} else if p.Swing.Tick >= r.World.Attack.Impact {
+			m.windup = nil
+		}
+	}
 	if p.Swing.Active && p.Swing.Tick == 0 {
-		m.air[0].play(.82)
+		m.windup = m.air[0].play(.9)
 	}
 	weight := variant(k.Heavy)
 	if k.Age == 0 {
 		switch k.Action {
-		case sim.KeelCut, sim.LiftStep:
+		case sim.KeelCut:
 			m.air[weight].play(1)
+		case sim.LiftStep:
+			m.thrustHit = false
+			m.thrust[weight].play(1)
 		case sim.Breakwater:
 			m.brace.play(1)
 		case sim.Deadweight:
@@ -245,8 +254,11 @@ func (m *mixer) play(r *trial.Trial, grounded bool) {
 	if e.Blocked > 0 {
 		m.block[variant(e.Caught)].play(1)
 	}
-	if len(e.Hits) > 0 && k.Action != sim.Deadweight {
+	// One steel response per stroke. A thrust can cross two shells on
+	// successive ticks, while each half of a loaded cut is its own stroke.
+	if len(e.Hits) > 0 && k.Action != sim.Deadweight && !(k.Action == sim.LiftStep && m.thrustHit) {
 		m.flex[weight].play(1)
+		m.thrustHit = k.Action == sim.LiftStep
 	}
 	for i, h := range e.Hits {
 		if i >= 2 {
