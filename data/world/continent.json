@@ -65,7 +65,7 @@
       "id": "N03", "label": "Glacial inlets", "anchor": [212, 193], "labelOffset": [2, -7],
       "detail": "The last snow of winter hangs just above the tide line.",
       "sites": [
-        {"id": "city-N03", "kind": "city", "label": "Northern shipyards", "point": [284, 280], "detail": "From the snow line, the ships look as if they have been pulled up the cliff."},
+        {"id": "city-N03", "kind": "city", "label": "Keelward", "point": [284, 280], "detail": "From the snow line, the ships look as if they have been pulled up the cliff."},
         {"id": "town-03", "kind": "town", "label": "Fish curing", "point": [156, 241], "detail": "Under the hanging valley, every chimney leans its smoke the same way."}
       ]
     },

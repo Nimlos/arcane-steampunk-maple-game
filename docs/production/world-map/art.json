@@ -9,5 +9,13 @@
   {"id":"cabin", "region":"N02", "title":"Observation Saloon", "kind":"Koi ferry", "scene":"expedition-cabin"},
   {"id":"landing", "region":"N02", "title":"Glasswater Landing", "kind":"Return pier", "scene":"expedition-landing"},
   {"id":"caelbridge", "region":"N02", "title":"Caelbridge", "kind":"City", "target":"caelbridge-panorama-v1"},
+  {"id":"commission-hall", "region":"N02", "title":"Meridian Commission Hall", "kind":"Caelbridge", "target":"caelbridge-commission-hall-v4"},
+  {"id":"city-n03", "region":"N03", "title":"Keelward", "kind":"City", "target":"keelward-v1", "scene":"city-n03", "playtest":"world-game"},
+  {"id":"city-n06", "region":"N06", "title":"Canyon cisterns", "kind":"City", "target":"ochrewell-v3"},
+  {"id":"city-n07", "region":"N07", "title":"Terrace lifts", "kind":"City", "target":"veyra-v3"},
+  {"id":"city-n10", "region":"N10", "title":"Lake exchange", "kind":"City", "target":"merecross-v3"},
+  {"id":"city-n11", "region":"N11", "title":"Coastal pilots", "kind":"City", "target":"lumaire-v1"},
+  {"id":"city-n12", "region":"N12", "title":"River market", "kind":"City", "target":"sovelle-v2"},
+  {"id":"city-n13", "region":"N13", "title":"Cape sailmakers", "kind":"City", "target":"vesper-cape-v1"},
   {"id":"pumping-station", "region":"N02", "title":"Glasswater pumping station", "kind":"Yard study", "scene":"glasswater-station"}
 ]

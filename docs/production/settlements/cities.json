@@ -1,0 +1,131 @@
+[
+  {
+    "id": "commission-hall",
+    "name": "Caelbridge",
+    "region": "N02 · Reed delta",
+    "room": "caelbridge",
+    "place": "Meridian Commission Hall",
+    "alt": "Beside a suspended star globe, a scout holds out a hand to the Traveller. Two explorers lean over a chart. Sunlight streams past the bridge window and the Commission clerk.",
+    "return": "Once you know where you’re heading, walk straight to the chart table. The bridge through the window points back to the plaza.",
+    "ask": "Would you follow the scout to the chart table?",
+    "sha256": "e54daecc2bdf738437128f580e8b6cb468bd7a571cb8e8f0cccb8827ecf8c526",
+    "review": "city-commission-hall.4",
+    "first": {
+      "alt": "Sunlight falls on a clerk and a red-haired traveller inside a vaulted hall. A turquoise star globe hangs above a paper chart in a brass orrery.",
+      "sha256": "4fe7ff1cc94253b2e110ef7f517c3c7ec4fb4536d12a42c5f8c5107d267962ba",
+      "review": "city-commission-hall.2"
+    },
+    "note": "In the first hall the explorers kept to themselves. Now a scout steps out from the table, one palm open towards you. There’s room for your whole party at the chart."
+  },
+  {
+    "id": "keelward",
+    "name": "Keelward",
+    "region": "N03 · Glacial inlets",
+    "room": "city-n03",
+    "place": "The suspended dry dock",
+    "alt": "A complete blue and copper passenger ship hangs in a brass cradle above a snow-lined quay. A guard waits beside a red lever.",
+    "return": "At 30 a Vanguard braces the practice beam. At 70 the crew could wait for your signal to lower an entire ship.",
+    "ask": "Would you stop underneath the ship to talk to a friend?",
+    "sha256": "4050a0a53b0292a44f9642d6441452d7ecacaa1748a594ce816cb758a17a5e1d",
+    "review": "city-keelward.1",
+    "note": "The guard has folded his arms. People outside the workshop carry on talking. Their calm makes that huge weight overhead feel safe enough to walk under."
+  },
+  {
+    "id": "veyra",
+    "name": "Veyra",
+    "region": "N07 · Suspended uplands",
+    "room": "city-n07",
+    "place": "The lift market",
+    "alt": "The porter’s cart straddles the joint between a brass lift and the stone market street. A Machinist holds a fruit crate aloft in two floating claws. Couriers cross a high bridge below tiers of houses on both sides of the falls.",
+    "return": "At 30, catch a crate. At 70, try balancing a whole convoy while the market keeps trading.",
+    "ask": "Can you feel the rush of crossing without breaking stride?",
+    "sha256": "326e7e91f4f6554e3ad0267f15ab87b51898619ae5bc27fa0da176233f603733",
+    "review": "city-veyra.3",
+    "first": {
+      "alt": "Terraced stalls overlook a cascade. A Machinist holds a fruit crate aloft in two brass claws beside a lift and a cart.",
+      "sha256": "a29a6d63db286f6c317b3dbe0c943379646d73fecad726ca90075287d083d4a4",
+      "review": "city-veyra.1"
+    },
+    "note": "One wheel has cleared the join. The other is still on brass. Beyond the running couriers, whole streets climb the falls. Try to take it all in without missing your ride."
+  },
+  {
+    "id": "vesper-cape",
+    "name": "Vesper Cape",
+    "region": "N13 · Windward cape",
+    "room": "city-n13",
+    "place": "The sailmakers’ yard",
+    "alt": "A scarlet test sail with two stitched repairs stretches between large reels over silver grass and a coastal valley. A courier reaches for a violet knot shadow.",
+    "return": "At 30 a Shadowblade can free a single cord. At 70, try cutting every jammed line in one gust while the crew holds the cloth steady.",
+    "ask": "Where would you stand to see how the courier did it?",
+    "sha256": "07a69fab59a43777c89182c8b02e6d3bdfb8c4eac40e7bff39d6912e66ada8c9",
+    "review": "city-vesper-cape.1",
+    "note": "The billowing sail steals the first glance. Then the courier’s hand leads you to that tiny shadow. Even the people sewing in the shelter seem to have missed the trick."
+  },
+  {
+    "id": "ochrewell",
+    "name": "Ochrewell",
+    "region": "N06 · Ochre canyons",
+    "room": "city-n06",
+    "place": "The public pump test",
+    "alt": "Neighbours cheer from workshops and balconies as a brass heron pumps water into a high cliff basin. A child points from a man’s shoulders and a mechanic raises a cap.",
+    "return": "Look for the wettest bowl on the cliff after the test has ended. Its height tells you how well the repair went.",
+    "ask": "Whose reaction made you look up at the bowl?",
+    "sha256": "9a6a925357cf37147511542dc358944028764f1c2993378a6994b33aeb64c405",
+    "review": "city-ochrewell.3",
+    "first": {
+      "alt": "A brass heron throws an arc of blue water from its beak towards a turquoise basin high in a wall of red sandstone.",
+      "sha256": "d416cc7b49e039c3029bd55e08a183d8ebd73362054bcb11295185a50eb187b0",
+      "review": "city-ochrewell.1"
+    },
+    "note": "The jet already reached the bowl in the first painting. Now the mechanic waves a cap and a child points from someone’s shoulders. You can tell it matters."
+  },
+  {
+    "id": "lumaire",
+    "name": "Lumaire",
+    "region": "N11 · Fog peninsulas",
+    "room": "city-n11",
+    "place": "The last mirror",
+    "alt": "A brass fan of mirrors catches the last light on the wet quay. Three lights recede through blue fog as a child points out a sail.",
+    "return": "From the inland path, see the flash in the wet paving before the mirror comes into view. Watch the waiting families turn towards the water.",
+    "ask": "What did you spot first, the child’s hand or the sail?",
+    "sha256": "604c7d40440200c70264604a24f6f94146597599981539b114ac2f62c39b9a08",
+    "review": "city-lumaire.1",
+    "note": "The child points before I spot the sliver of sail. For a moment I’m waiting with the family. The warm windows behind them make the wet quay feel even colder."
+  },
+  {
+    "id": "sovelle",
+    "name": "Sovelle",
+    "region": "N12 · Southern riverwoods",
+    "room": "city-n12",
+    "place": "The fruit wheel",
+    "alt": "On a grassy bank beside a floating market, a smiling worker offers the Traveller a huge crescent of fresh fruit. A seated worker takes a bite while a basket wheel lifts fruit from the river.",
+    "return": "Follow a basket all the way round. Friends can meet at the last patch of dry grass, just before the boards begin.",
+    "ask": "Would you linger here after you’d finished your errands?",
+    "sha256": "94fe68e6c7dd12488cbd5d310478fdbb0c4fc895f14db8a366dfa60253471549",
+    "review": "city-sovelle.2",
+    "first": {
+      "alt": "Basket scoops on a giant wheel lift orange fruit to an overhead chute. A market floats below tree houses in sunlit foliage.",
+      "sha256": "92cb0fb8600f2643eb4824f8fff0aa90a368fdc1bb6bf6f87c0669dc80701119",
+      "review": "city-sovelle.1"
+    },
+    "note": "The original stall could have been selling anything. Out on the boards, someone offers the Traveller a slice that takes both hands to carry. Another worker is already enjoying theirs."
+  },
+  {
+    "id": "merecross",
+    "name": "Merecross",
+    "region": "N10 · Inland sea",
+    "room": "city-n10",
+    "place": "The lakeside weighhouse",
+    "alt": "A traveller stands to wave by a bench and pack under the blue weighhouse roof. Three awnings float out on the lake, far beyond old moorings among the flowers. Houses climb the left bank.",
+    "return": "Arrive by ferry from Pearlwick, then come back by land. Look for the same scales above the changing line of stalls.",
+    "ask": "Would you know where to find this friend again years later?",
+    "sha256": "276ed9c8ec01445c8d94b4dc5f6fdf7b1657c3157ff665ffbe014f3ba40dea2f",
+    "review": "city-merecross.3",
+    "first": {
+      "alt": "Barrels hang in one pan of a great brass balance opposite a set of weights. A line of old mooring posts runs through grass by the lake.",
+      "sha256": "fb5f41a9bfd6897d4791d6c791d512b87556ca4f07d2cb148444ca5057c1e8a2",
+      "review": "city-merecross.1"
+    },
+    "note": "The stalls float well out on the lake now. A friend stands up to wave, leaving a pack by the bench. The city has changed. The promise has held."
+  }
+]

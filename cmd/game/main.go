@@ -315,14 +315,15 @@ func (g *game) Update() error {
 		from := w.Player.Feet()
 		step, advanced := g.journey.step(g.route, c, g.look)
 		if s := g.sound; s != nil {
-			sound.live, sound.area = !w.Choice.Open && g.route.Map.Site == nil, g.route.Map.ID
+			sound.live, sound.area = !w.Choice.Open && fieldAudio(g.route.Map), g.route.Map.ID
 			if w != g.route.World {
 				s.reset(w.Restarted)
 			}
 			// A lethal contact returns the player to the city on this
 			// tick. Read the old world's confirmed results exactly once.
-			if advanced && area.Site == nil && (w == g.route.World || w.HitBy >= 0) {
+			if advanced && fieldAudio(area) && (w == g.route.World || w.HitBy >= 0) {
 				sound.cues = s.events.observe(w, area, g.journey.herds[w], step, from)
+				sound.cues.hoist(g.route)
 				if area.ID == "station" && !g.journey.boxes {
 					sound.platform = g.journey.areas[area.ID]
 				}
@@ -332,7 +333,7 @@ func (g *game) Update() error {
 			// Restart creates a new run, including a new quest journal.
 			g.gate.Menu.UseLiveJournal(g.route.Quests)
 		}
-		return g.journey.prepareHunts(g.route.Map.ID, "", "")
+		return g.journey.prepareScenery(g.route.Map.ID, "", "")
 	}
 	if g.gate.Menu.TakeHUDRequest() {
 		g.combat.view(g.gate.Menu, g.combat.input(buttons, g.gamepadIDs))

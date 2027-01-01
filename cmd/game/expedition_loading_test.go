@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"testing"
+	"testing/fstest"
 
 	"arcanesteampunk/internal/atlas"
 	"arcanesteampunk/internal/expedition"
@@ -32,7 +33,7 @@ func TestHuntScenery(t *testing.T) {
 		t.Fatal(err)
 	}
 	for id, l := range a.areas {
-		if l.huntPath != "" && id != s.Map.ID && (l.study != nil || l.textures != nil) {
+		if l.scenePath != "" && id != s.Map.ID && (l.study != nil || l.textures != nil) {
 			t.Fatalf("loaded %s at startup", id)
 		}
 	}
@@ -54,7 +55,7 @@ func TestHuntScenery(t *testing.T) {
 	if selected.study == nil || preview.study == nil || live.textures[0][0] != first || live.tick != clock {
 		t.Fatal("local and portal previews must leave the field paused and resident")
 	}
-	if err := a.prepareHunts("landing", "", ""); err != nil {
+	if err := a.prepareScenery("landing", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	for _, l := range []*landscape{live, selected, preview} {
@@ -62,17 +63,33 @@ func TestHuntScenery(t *testing.T) {
 			t.Fatal("unused scenery still resident")
 		}
 	}
-	if err := a.prepareHunts(s.Map.ID, "", ""); err != nil {
+	if err := a.prepareScenery(s.Map.ID, "", ""); err != nil {
 		t.Fatal(err)
 	}
 	if live.tick != clock || clock == 0 || live.textures[0][0] == first || a.areas["landing"].study == nil {
 		t.Fatal("return should re-upload the scenery at its paused time and keep the opening route")
 	}
+	// Town and trail each own a copy of the same shipyard drawings.
+	// Preview both, then release the trail while keeping the city in view.
+	if err := a.prepareScenery("landing", expedition.Keelward, "shipyard-shelves"); err != nil {
+		t.Fatal(err)
+	}
+	city, yard := a.areas[expedition.Keelward], a.areas["shipyard-shelves"]
+	if city.study == nil || city.study.Scene.Title != "Keelward" || yard.study == nil {
+		t.Fatal("missing city or adjoining shipyard preview")
+	}
+	fjord := city.textures[0][0]
+	if err := a.prepareScenery(expedition.Keelward, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if city.textures[0][0] != fjord || yard.study != nil || yard.textures != nil {
+		t.Fatal("the city should remain resident when the yard is released")
+	}
 }
 
 func TestHuntLoadError(t *testing.T) {
-	a := expeditionArt{areas: map[string]*landscape{"missing": {huntPath: "scenes/missing/game.json"}}}
-	if err := a.prepareHunts("missing", "", ""); !errors.Is(err, fs.ErrNotExist) {
+	a := expeditionArt{areas: map[string]*landscape{"missing": {files: fstest.MapFS{}, scenePath: "scenes/missing/game.json"}}}
+	if err := a.prepareScenery("missing", "", ""); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("missing scene returned %v", err)
 	}
 }

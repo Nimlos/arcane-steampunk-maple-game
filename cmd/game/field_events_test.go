@@ -244,3 +244,56 @@ func TestSurfaceMix(t *testing.T) {
 		}
 	}
 }
+
+func TestKeelwardFooting(t *testing.T) {
+	tune, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewWorld(tune, expedition.Keelward)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fieldAudio(s.Map) || fieldAudio(s.Room("shipyard-shelves")) || fieldAudio(s.Room("road-n03-n02")) {
+		t.Fatal("city footsteps should stop at the edge of town")
+	}
+	var events fieldEvents
+	w := s.World
+	at := w.Player.Feet()
+	if f := events.observe(w, s.Map, nil, travellerview.WalkStep, at); f[stride].id != walkSound || f[surface].id != noSound {
+		t.Fatal("expected a firm step on the quay")
+	}
+	span := s.Map.Shelves[0]
+	w.Player.X, w.Player.Y = (span[0]+32)*sim.Unit, span[2]*sim.Unit
+	if f := events.observe(w, s.Map, nil, travellerview.Touchdown, at); f[landing].id != landSound || f[surface].id != pipeSound {
+		t.Fatal("the brass walk needs a different landing")
+	}
+	from := w.Player.Feet()
+	w.Player.Y = at.Y * sim.Unit
+	if f := events.observe(w, s.Map, nil, travellerview.Takeoff, from); f[jump].id != jumpSound || f[surface].id != pipeSound {
+		t.Fatal("takeoff should use the last supporting surface")
+	}
+}
+
+func TestKeelwardCatch(t *testing.T) {
+	tune, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewWorld(tune, expedition.Keelward)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, x, _, _ := s.Speaker()
+	s.World.Player.X = (x - 24) * sim.Unit
+	s.Step(sim.Command{Attack: true})
+	s.Step(sim.Command{Confirm: true})
+	for tick := range 3 * sim.TicksPerSecond {
+		var f soundFrame
+		f.hoist(s)
+		if got := f[answer].id == pipeSound; got != (tick == 48) {
+			t.Fatalf("catch sounded at tick %d = %t", tick, got)
+		}
+		s.Step(sim.Command{})
+	}
+}

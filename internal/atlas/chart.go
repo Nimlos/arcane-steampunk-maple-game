@@ -4,7 +4,9 @@ package atlas
 
 import (
 	"encoding/json/v2"
+	"errors"
 	"fmt"
+	"io/fs"
 	"slices"
 	"strings"
 
@@ -15,10 +17,11 @@ import (
 )
 
 type LandmarkNote struct {
-	Label   string `json:"label"`
-	NPC     bool   `json:"npc"`
-	Heading string `json:"heading"`
-	Detail  string `json:"detail"`
+	Label    string `json:"label"`
+	NPC      bool   `json:"npc"`
+	Panorama bool   `json:"panorama,omitempty"`
+	Heading  string `json:"heading"`
+	Detail   string `json:"detail"`
 }
 
 type Stop struct {
@@ -149,6 +152,29 @@ func Load(route []*expedition.Map) (*Chart, error) {
 	return chart, nil
 }
 
+// A settlement can ship short local notes alongside its room. Without
+// notes, the room's generated labels remain useful during layout work.
+func (s *Stop) loadNotes(files fs.FS) error {
+	path := "world/" + s.ID + ".notes.json"
+	b, err := fs.ReadFile(files, path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var notes struct {
+		Detail    string                  `json:"detail"`
+		Landmarks map[string]LandmarkNote `json:"landmarks"`
+	}
+	if err := json.Unmarshal(b, &notes, json.RejectUnknownMembers(true)); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	// The same checks below validate the names and text for every stop.
+	s.Detail, s.Landmarks = notes.Detail, notes.Landmarks
+	return nil
+}
+
 func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 	var c struct {
 		Version      int                 `json:"version"`
@@ -167,6 +193,12 @@ func compile(b []byte, route []*expedition.Map) (*Chart, error) {
 				X: 240, Y: 160, Glyph: 5, Landmarks: make(map[string]LandmarkNote)}
 			for _, mark := range room.Landmarks {
 				stop.Landmarks[mark.Name] = LandmarkNote{Heading: room.Name, Detail: mark.Name}
+			}
+			if loc.Authored {
+				stop.Camera = max(0, min(room.Width-view.WorldWidth, room.Spawn[0]-view.WorldWidth/2))
+				if err := stop.loadNotes(data.FS); err != nil {
+					return nil, err
+				}
 			}
 			c.Stops = append(c.Stops, stop)
 			continue

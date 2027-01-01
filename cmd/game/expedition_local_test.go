@@ -131,6 +131,60 @@ func TestLocalMapsFit(t *testing.T) {
 	}
 }
 
+func TestKeelwardMap(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewWorld(tu, expedition.Keelward)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := atlas.Load(s.Route())
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := menu.New(menu.Fixture())
+	m.UseCharacterScreen()
+	m.UseLiveJournal(s.Quests)
+	m.UseExpedition(func() *sim.World { return s.World })
+	g := &game{route: s, gate: menu.NewRouter(m), journey: &expeditionArt{chart: c}}
+	m.UseLocalMap(g.localPage)
+	region := c.Browse(s.Discovery, s.Map.ID, "", 0)
+	if stop := c.Stops[region.Selected]; stop.Camera != s.CameraX() || stop.Detail == s.Map.Name {
+		t.Fatalf("expected the ship at the centre of town, got %s at %d", stop.Detail, stop.Camera)
+	}
+	press := func(b menu.Buttons) {
+		g.gate.Route(sim.Command{}, b, true)
+		g.gate.Route(sim.Command{}, menu.Buttons{}, true)
+	}
+	press(menu.Buttons{Toggle: true})
+	for range 4 {
+		press(menu.Buttons{NextTab: true})
+	}
+	press(menu.Buttons{Confirm: true})
+	state, _ := m.Atlas()
+	local, ok := state.Local.(*atlas.Local)
+	if !ok || local.Points[state.Point].Label() != "Dry dock" || !local.Points[state.Point].Note.Panorama {
+		t.Fatal("opening the map should show the meeting place")
+	}
+	for _, p := range local.Points {
+		if p.Kind == atlas.Portal {
+			continue
+		}
+		if !fonts.Fits(engineMetrics{}, p.Label(), 13, 130) || !fonts.Fits(engineMetrics{}, p.Note.Heading, 13, 130) ||
+			len(fonts.Wrap(engineMetrics{}, p.Note.Detail, 12, 124)) > 4 {
+			t.Errorf("local card does not fit: %s", p.Name)
+		}
+	}
+	name, x, _, _ := s.Speaker()
+	s.World.Player.X = x * sim.Unit
+	local = region.Local(s, "")
+	if p := local.Points[local.First()]; p.Kind != atlas.NPC || p.Label() != name {
+		t.Fatalf("expected the captain at x%d, got %+v", x, p)
+	}
+}
+
 func TestLocalFerry(t *testing.T) {
 	tu, err := tuning.Default()
 	if err != nil {

@@ -134,7 +134,7 @@ func (g *game) prepareAtlas(state menu.AtlasState) error {
 			selected = stop.ID
 		}
 	}
-	return a.prepareHunts(s.Map.ID, selected, preview)
+	return a.prepareScenery(s.Map.ID, selected, preview)
 }
 
 func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {

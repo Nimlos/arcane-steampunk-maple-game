@@ -96,6 +96,9 @@ func (m *Menu) stepAtlas(b, prev Buttons) {
 			}
 		case a.World == nil && m.localMap != nil:
 			a.Local = a.ready
+			if a.Local != nil {
+				a.Point = a.Local.First()
+			}
 		case a.World == nil:
 			a.Offset = 0
 		case !a.Inspect:

@@ -52,12 +52,26 @@ func (b blockout) conversation(s *expedition.Session, art *expeditionArt) {
 	case nearby:
 		action = "Talk"
 	}
+	// Fit below the keel. Leave the captain's face and raised hand clear.
+	y := floor - 79
+	if s.Map.ID == expedition.Keelward {
+		x += art.areas[s.Map.ID].captain.shift
+		y = floor - 71
+		if !nearby {
+			b.plaque(x-10, y-6, 20, 13, 3, gold)
+			b.plaque(x-9, y-5, 18, 11, 3, dialogueNavy)
+			for i := range 3 {
+				b.rect(x-6+i*5, y-1, 3, 3, gold)
+			}
+			return
+		}
+	}
 	// Leave a gap beside the gangway even with the longest prompt.
 	minLeft := 0
 	if s.Map.ID == "landing" {
 		minLeft = 156
 	}
-	b.speechMarker(x, floor-79, action, nearby, minLeft)
+	b.speechMarker(x, y, action, nearby, minLeft)
 }
 
 const (

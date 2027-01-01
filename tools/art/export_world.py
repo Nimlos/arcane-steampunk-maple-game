@@ -13,7 +13,7 @@ TARGET = ROOT / "data/world/routes.json"
 
 # Short field labels. The full names and map pins come from the atlas.
 SHORT = {
-    "city-n03": "Shipyards", "town-10": "Nurseries", "town-14": "Orchards",
+    "town-10": "Nurseries", "town-14": "Orchards",
     "n08-d1": "Mist Crossing", "n08-d2": "Cliff Crossing",
     "n08-s1": "Ridge Hollow", "n08-s2": "Spray Recess", "n08-f1": "Fall Basin",
     "fern-pools": "Fern Pools",
@@ -22,6 +22,9 @@ SHORT = {
 
 def compile_routes(root, browser):
     regions, places = world.atlas(root, proposals=False)
+    # Let connect add numbered settlements in continent order. Registering
+    # a painting in the studio atlas must not move a stop in the game chart.
+    places = [p for p in places if not p["id"].startswith(("city-", "town-"))]
     routes = world.connect(root, regions, places, world.study_network(root, browser))
     registered = {p["id"]: p for p in places}
     studies = {h["id"]: h for h in hunts.studies(root, proposals=False)}

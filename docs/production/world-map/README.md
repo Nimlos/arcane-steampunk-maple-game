@@ -4,6 +4,23 @@
 settlement. The game uses these studies to connect grey rooms and
 finished locations.
 
+## Towns, cities and job families
+
+[Browse the settlement study](settlements.html#all) or read the
+[roster and placement brief](../settlements/brief.md). Select a family to
+trace a route from Caelbridge to its approved home for levels 30 and 70.
+The level 120 advancement takes place in the frontier. Select any pin for the local
+landmark, neighbours and sound proposal. [Keelward](../keelward/brief.md#first-playable-street)
+uses its working name at `city-n03` and on its three roads. Other proposed
+names stay in the review. The game keeps its existing room IDs.
+
+From this directory, export and check with the project Python environment.
+
+```sh
+python3 review.py --settlements > /tmp/settlement-jobs.html
+python3 check_settlements.py /tmp/settlement-jobs.html
+```
+
 ## Where to hunt
 
 For a new hunting ground, look up the

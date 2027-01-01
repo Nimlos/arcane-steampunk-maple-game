@@ -41,6 +41,7 @@ func TestSpeakerMirrorsAtAnchor(t *testing.T) {
 		{"NPC conductor", 25, 12},
 		{"NPC clerk", 25, 0},
 		{"NPC steward", 25, 12},
+		{"NPC captain", 25, 12},
 		{"NPC courier", 23, 12},
 	} {
 		look := speakerLook{near: true, right: true}

@@ -340,3 +340,39 @@ func TestNavigationForks(t *testing.T) {
 		check(432, "Up Bellfruit Orchard")
 	}
 }
+
+func TestKeelwardStreetDirections(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewWorld(tu, expedition.Keelward)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		x    int
+		want string
+	}{
+		{144, "← Fish curing"}, {900, "Caelbridge →"}, {1098, "Up Caelbridge"}, {1146, "← Caelbridge"},
+		{2053, "Water clocks →"}, {2240, "← Water clocks"}, {2950, "East exit 2 →"},
+	} {
+		s.World.Player.X = tc.x * sim.Unit
+		if got := checkNavigation(t, s, -1).cue; got != tc.want {
+			t.Errorf("at x%d got %q, want %q", tc.x, got, tc.want)
+		}
+	}
+	s.World.Player.X = 3104 * sim.Unit
+	s.Step(sim.Command{Up: true})
+	s.Step(sim.Command{})
+	for _, e := range s.Map.Exits {
+		if e.To == expedition.Keelward {
+			s.World.Player.X = e.X * sim.Unit
+			s.Step(sim.Command{Up: true})
+			break
+		}
+	}
+	if got := checkNavigation(t, s, -1).cue; got != "Shipyard Shelves →" {
+		t.Fatalf("the travelled shipyard trail should be named, got %q", got)
+	}
+}

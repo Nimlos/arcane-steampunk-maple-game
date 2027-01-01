@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"image"
 	"image/png"
@@ -21,11 +22,14 @@ import (
 )
 
 type landscape struct {
-	huntPath  string
+	files     fs.FS
+	scenePath string
 	study     *scenestudy.Study
 	textures  [][]*ebiten.Image
 	placed    []scenestudy.Placement
 	tick      int
+	hoistRest int // room tick when the captain and regulator returned to idle
+	captain   captainPose
 	conductor conductorPose
 	usher     usherPose
 	steward   stewardPose
@@ -38,7 +42,7 @@ type expeditionArt struct {
 	chart    *atlas.Chart
 	hud      fieldHUD
 	areas    map[string]*landscape
-	hunts    [3]*landscape // live room, local map and portal preview
+	resident [3]*landscape // live room, local map and portal preview
 	player   *travellerview.Anim
 	herds    map[*sim.World]*creatureview.Herd
 	species  map[string]*ebiten.Image
@@ -65,20 +69,28 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 		}
 		id := room.ID
 		path := "scenes/expedition-" + id + "/scene.json"
-		if room.Location != nil && room.Location.Authored {
-			path = "scenes/" + id + "/game.json"
-		} else if id == expedition.FernPools {
+		if id == expedition.FernPools {
 			path = "scenes/fern-pools/game.json"
 		} else if room.Site != nil {
+			var files fs.FS = art.Hunts
 			scene := id
 			if room.Location != nil {
 				scene = room.Location.Scene
+				if room.Location.Authored {
+					files = art.FS
+				}
 			}
 			path = "scenes/" + scene + "/game.json"
-			if _, err := fs.Stat(art.Hunts, path); err != nil {
+			_, err := fs.Stat(files, path)
+			if errors.Is(err, fs.ErrNotExist) && room.Location != nil && room.Location.Authored {
+				// Towns can share the studio layout when the game needs no overrides.
+				path = "scenes/" + scene + "/scene.json"
+				_, err = fs.Stat(files, path)
+			}
+			if err != nil {
 				return nil, err
 			}
-			a.areas[id] = &landscape{huntPath: path}
+			a.areas[id] = &landscape{files: files, scenePath: path}
 			continue
 		}
 		study, err := loader.LoadLayers(path, view.Width, view.Height)
@@ -89,7 +101,7 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 		l.upload(study, uploaded)
 		a.areas[id] = l
 	}
-	if err := a.prepareHunts(s.Map.ID, "", ""); err != nil {
+	if err := a.prepareScenery(s.Map.ID, "", ""); err != nil {
 		return nil, err
 	}
 	for name, file := range map[string]string{"Dormouse": "bellfruit-dormouse/dormouse", "River ram": "sluice-river-ram/ram"} {
@@ -125,12 +137,12 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 }
 
 // Keep each room's clock and poses even when its scenery is out of view.
-// Only the opening route shares a loader across rooms. Each hunt owns its
-// images so evicting it cannot invalidate another room's textures.
-func (a *expeditionArt) prepareHunts(live, selected, preview string) error {
+// The opening route shares a loader. Each on-demand location owns its
+// images, even when a town and a hunting ground use the same drawing.
+func (a *expeditionArt) prepareScenery(live, selected, preview string) error {
 	next := [3]*landscape{a.areas[live], a.areas[selected], a.areas[preview]}
-	for _, old := range a.hunts {
-		if old == nil || old.huntPath == "" || slices.Contains(next[:], old) {
+	for _, old := range a.resident {
+		if old == nil || old.scenePath == "" || slices.Contains(next[:], old) {
 			continue
 		}
 		for _, frames := range old.textures {
@@ -140,14 +152,14 @@ func (a *expeditionArt) prepareHunts(live, selected, preview string) error {
 		}
 		old.study, old.textures, old.placed = nil, nil, nil
 	}
-	a.hunts = next
+	a.resident = next
 	for _, l := range next {
-		if l == nil || l.huntPath == "" || l.study != nil {
+		if l == nil || l.scenePath == "" || l.study != nil {
 			continue
 		}
-		study, err := scenestudy.LoadLayers(art.Hunts, l.huntPath, view.Width, view.Height)
+		study, err := scenestudy.LoadLayers(l.files, l.scenePath, view.Width, view.Height)
 		if err != nil {
-			return fmt.Errorf("expedition: %s: %w", l.huntPath, err)
+			return fmt.Errorf("expedition: %s: %w", l.scenePath, err)
 		}
 		l.upload(study, make(map[*image.NRGBA]*ebiten.Image))
 	}
@@ -207,6 +219,8 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 	source, choosing, area := s.World, s.World.Choice.Open, a.areas[id]
 	talking := s.Dialogue != nil
 	closed := s.GateClosed()
+	signalling := s.HoistTick() >= 0
+	fromX := source.Player.X
 	s.Step(c)
 	// The confirmation sits above the wheel. Let the turn play through
 	// that message and its dismissal while the room and patrol stay still.
@@ -221,6 +235,11 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 			area.conductor.listen()
 		case "landing":
 			area.steward.listen()
+		case expedition.Keelward:
+			_, x, _, _ := s.Speaker()
+			visitor := pixels(source.Player.X)
+			area.captain.listen(x, visitor)
+			area.speaker.observe(visitor-area.captain.watchAt, false)
 		}
 	}
 	if talking || s.Dialogue != nil {
@@ -229,7 +248,8 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 	if source.Restarted {
 		clear(a.herds)
 		for _, l := range a.areas {
-			l.tick = 0
+			l.tick, l.hoistRest = 0, 0
+			l.captain = captainPose{}
 			l.conductor = conductorPose{}
 			l.usher = usherPose{}
 			l.steward = stewardPose{}
@@ -240,9 +260,15 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 		a.herds[source].Observe(source)
 		if area != nil {
 			area.tick = (area.tick + 1) % scenestudy.AmbientTicks
+			if signalling && s.HoistTick() < 0 {
+				area.hoistRest = area.tick
+			}
 		}
 		if source == s.World {
 			step = a.player.Observe(source, c)
+			if id == expedition.Keelward {
+				area.captain.step(source.Player.X != fromX || !source.Player.Grounded, s.HoistTick() >= 0)
+			}
 			if s.Map.ID == "terminal" {
 				for _, exit := range s.Exits() {
 					if exit.To == "cabin" {
@@ -257,11 +283,16 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 					area.conductor.step(-dx, source.Player.Grounded)
 				case "landing":
 					area.steward.step(dx, source.Player.Grounded)
+				case expedition.Keelward:
+					dx -= area.captain.shift
 				}
 				area.speaker.observe(dx, area.conductor.greeted || area.steward.greeted)
 			}
 		} else if id == "landing" {
 			area.steward = stewardPose{}
+			area.speaker = speakerLook{}
+		} else if id == expedition.Keelward {
+			area.captain = captainPose{}
 			area.speaker = speakerLook{}
 		}
 	}
@@ -290,7 +321,7 @@ func (look *speakerLook) observe(dx int, greeted bool) {
 	}
 }
 
-// The three speakers face left in their strips. Mirror about the centre
+// The speakers face left in their strips. Mirror about the centre
 // of the cell so the boots and the clerk's desk anchor stay put.
 func (look speakerLook) pose(layer string, width int, frame *int) ebiten.GeoM {
 	var m ebiten.GeoM
@@ -300,7 +331,7 @@ func (look speakerLook) pose(layer string, width int, frame *int) ebiten.GeoM {
 	switch layer {
 	case "NPC clerk":
 		*frame = 0 // Quill still, eyes up.
-	case "NPC conductor", "NPC steward":
+	case "NPC conductor", "NPC steward", "NPC captain":
 	default:
 		return m
 	}
@@ -311,10 +342,32 @@ func (look speakerLook) pose(layer string, width int, frame *int) ebiten.GeoM {
 	return m
 }
 
-// All three views use room time for ambient animation. Only the panorama
-// and the door follow the voyage clock, which stops at the dock.
+// The field and atlas share the same room time and interactive poses.
 func (a *landscape) place(dst []scenestudy.Placement, id string, cam int, s *expedition.Session) []scenestudy.Placement {
 	ms := a.tick * 1000 / sim.TicksPerSecond
+	if id == expedition.Keelward {
+		ps := a.study.Place(dst, cam, ms)
+		// The last 20 poses of each strip play together on a fresh signal.
+		// Use only the leading loop at rest, including in a remote preview.
+		idle := (a.tick - a.hoistRest + scenestudy.AmbientTicks) % scenestudy.AmbientTicks / poseTicks
+		for i, p := range ps {
+			var loop int
+			switch a.study.Scene.Layers[p.Layer].ID {
+			case "Regulator":
+				loop = 20
+			case "NPC captain":
+				ps[i].X += a.captain.shift
+				loop = 40
+			default:
+				continue
+			}
+			ps[i].Frame = idle % loop
+			if tick := s.HoistTick(); tick >= 0 {
+				ps[i].Frame = loop + tick/poseTicks
+			}
+		}
+		return ps
+	}
 	if id != "cabin" || s.Map.ID != "cabin" {
 		return a.study.Place(dst, cam, ms)
 	}
@@ -402,16 +455,30 @@ func (a *expeditionArt) drawActors(dst *ebiten.Image, s *expedition.Session, t *
 	}
 	feet := image.Pt(pixels(w.Player.X)-cam, pixels(w.Player.Y))
 	// Settle a running stride for conversation without moving the traveller.
-	if s.Dialogue != nil {
-		if _, x, _, ok := s.Speaker(); ok {
-			idle, _ := t.atlas.Tag("Idle")
-			var op ebiten.DrawImageOptions
-			op.GeoM = t.dialogueTransform(feet, x-cam, a.player.Facing())
-			dst.DrawImage(t.sheet.SubImage(t.atlas.Rect(idle.First)).(*ebiten.Image), &op)
-			return
+	if x, ok := a.talkTarget(s); ok {
+		idle, _ := t.atlas.Tag("Idle")
+		frame := idle.First
+		if s.Dialogue == nil && a.player.State() == travellerview.Idle {
+			frame = a.player.Frame()
 		}
+		var op ebiten.DrawImageOptions
+		op.GeoM = t.dialogueTransform(feet, x-cam, a.player.Facing())
+		dst.DrawImage(t.sheet.SubImage(t.atlas.Rect(frame)).(*ebiten.Image), &op)
+		return
 	}
 	t.drawAnim(dst, a.player, feet, image.Pt(cam, 0), travellerview.Spring, s.Map.Site != nil)
+}
+
+func (a *expeditionArt) talkTarget(s *expedition.Session) (int, bool) {
+	if s.Map.ID == expedition.Keelward {
+		x := a.areas[s.Map.ID].captain.watchAt
+		return x, x != 0
+	}
+	if s.Dialogue == nil {
+		return 0, false
+	}
+	_, x, _, ok := s.Speaker()
+	return x, ok
 }
 
 // Face the speaker in screen space, keeping the same foot anchor as drawAnim.

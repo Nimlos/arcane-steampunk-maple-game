@@ -88,6 +88,8 @@ func navigation(s *expedition.Session, chart *atlas.Chart, focused int) fieldNav
 		}
 	case s.Map.ID == "reedbank" && s.Vein:
 		n.cue = "Hidden vein found"
+	case s.Map.Location != nil && s.Map.Location.Authored:
+		n.cue = streetDirection(s, chart)
 	case compactSigns(s.Map) || len(s.Exits()) > 2:
 		n.cue = toward(s, chart)
 	case goal != "":
@@ -96,6 +98,33 @@ func navigation(s *expedition.Session, chart *atlas.Chart, focused int) fieldNav
 		n.cue = "Hunt   " + s.Map.Patrols[0].Name
 	}
 	return n
+}
+
+// On a long street a single full name is more useful than two road codes.
+// The action panel already names the speaker within talking distance.
+func streetDirection(s *expedition.Session, chart *atlas.Chart) string {
+	x := pixels(s.World.Player.X)
+	distance := s.Map.Width + 1
+	var cue string
+	consider := func(at int, name string) {
+		dx := at - x
+		if d := max(dx, -dx); d < distance {
+			distance = d
+			cue = name
+			if dx < 0 {
+				cue = "← " + name
+			} else if dx > 0 {
+				cue = name + " →"
+			}
+		}
+	}
+	for _, e := range s.Exits() {
+		consider(e.X, exitName(s, chart, e, false))
+	}
+	if name, at, _, near := s.Speaker(); name != "" && !near {
+		consider(at, name)
+	}
+	return cue
 }
 
 // A name on a contract identifies the goal, never the path to it. Only

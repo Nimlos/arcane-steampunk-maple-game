@@ -39,18 +39,28 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
  #help footer{margin-top:4px}
 }
 #download{max-width:640px;margin:auto;padding:28px 18px;font:16px/1.5 system-ui}
-#download img{width:100%;image-rendering:pixelated;border-radius:10px}
+#download img{display:block;width:100%;image-rendering:pixelated;border-radius:6px}
+#views{display:flex;flex-wrap:wrap;gap:6px}
+#views:not(:empty){margin:12px 0}
+#views button{flex:auto;min-height:44px;background:#282947;color:#d4eeef;font:600 14px system-ui;border:1px solid #636780;border-radius:6px;padding:7px 10px;cursor:pointer}
+#views button[aria-pressed=true]{color:#1a2039;border-color:#96ebda;background:#96ebda}
+#views button:hover{border-color:#ffcd83}
 #download a{display:inline-block;color:#151c26;background:#ffcd83;padding:12px 20px;border-radius:7px;font-weight:650;text-decoration:none}
-#download h1{font-size:clamp(28px,6vw,42px)}
+#download h1{font-size:clamp(28px,6vw,42px);margin:8px 0 16px}
+#distance{margin:0 0 12px;color:#ffdb95}
+#download small{color:#ffcd83;letter-spacing:1.5px;font:600 11px system-ui}
+#directions{color:#ede2c9}
+#keys{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:#93decf}
 </style>
 <body><main id="load"><img src="data:image/png;base64,GAME_LOGO" alt="Beyond the Aetherline"><h1 id="area"></h1><p>Loading the game…</p>Press H for controls and starting points</main>
 <main id="download" hidden>
 <small>BEYOND THE AETHERLINE · GAME PLAYTEST</small>
-<h1></h1><img alt="Gameplay frame">
+<h1></h1><p id="distance" hidden></p><img alt="Gameplay frame">
+<nav id="views" aria-label="Gameplay frames"></nav>
 <p>Save the game, then open the downloaded HTML file in a desktop browser. It runs offline.</p>
 <a href="" download>Download the game</a>
 <p id="directions"></p>
-<div>← → Walk &nbsp; · &nbsp; Space Jump &nbsp; · &nbsp; ↑ Travel &nbsp; · &nbsp; H Controls</div>
+<div id="keys"><span>← → Walk</span><span>Space Jump</span><span>↑ Travel</span><span>H Controls</span></div>
 </main>
 <aside id="help" hidden aria-label="Paused"><section>
 <header><h1>Beyond the Aetherline</h1><button id="resume">H &nbsp; Resume</button></header>
@@ -71,26 +81,31 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <strong>Start a new run</strong>
 <nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
 <nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#ferns">Fern pools</a><a href="#reedbank">Reedbank</a><a href="#machinist">Machinist</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
+<nav id="towns" aria-label="Connected world" hidden></nav>
 <nav id="grounds" aria-label="Hunting grounds"><span>Hunting grounds</span></nav>
 <footer>In Settings, ← → change music, ↓ ↑ change sound effects and Y toggles station sound.<br>Restart clears progress. &nbsp; V shows the blockout.</footer>
 </section></aside>
 <script>/*GO_RUNTIME*/
 const grounds=HUNT_LABELS
-for(const [slug,label] of Object.entries(grounds)){
- const link=document.createElement('a')
- link.href='#'+slug
- link.textContent=label
- document.getElementById('grounds').append(link)
+const towns=TOWN_LABELS
+const connected='START_ROOM'==='world'||Object.hasOwn(towns,'START_ROOM')
+function addLinks(id,places){
+ const row=document.getElementById(id)
+ for(const [slug,label] of Object.entries(places)){
+  const link=document.createElement('a')
+  link.href='#'+slug
+  link.textContent=label
+  row.append(link)
+ }
+ row.hidden=false
 }
-const rooms={...grounds,world:"Connected world",ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',machinist:'Machinist trial',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
+addLinks('grounds',grounds)
+if(connected)addLinks('towns',{world:'Connected world',...towns})
+const rooms={...towns,...grounds,world:"Connected world",ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',machinist:'Machinist trial',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
 const hash=location.hash.slice(1)
 const start=Object.hasOwn(rooms,hash)?hash:'START_ROOM'
-if ('START_ROOM'==='world') {
- const a=document.createElement('a')
- a.href='#world'
- a.textContent='Connected world'
- document.getElementById('grounds').prepend(a)
-}
+const cover='DESK_COVER'
+const downloadPage=cover && location.protocol!=='file:'
 document.title+=' · '+rooms[start]
 document.getElementById('area').textContent=rooms[start]
 const help=document.getElementById('help')
@@ -106,6 +121,7 @@ function toggleHelp(){
 }
 document.getElementById('resume').onclick=toggleHelp
 addEventListener('keydown',e=>{
+ if(downloadPage)return
  if(/^Digit[123]$/.test(e.code))help.sealKeys.add(e.code)
  if(e.code==='KeyH'||(!help.hidden&&e.code==='Escape')){
   if(!e.repeat)toggleHelp()
@@ -122,8 +138,7 @@ async function run(){
   window.AudioContext=class extends AudioContext {get audioWorklet(){return undefined}}
  }
  const go=new Go()
- const connected='START_ROOM'==='world'
- go.env.ARCANE_EXPEDITION=connected && (Object.hasOwn(grounds,start)||start==='ferns') ?
+ go.env.ARCANE_EXPEDITION=connected && (Object.hasOwn(towns,start)||Object.hasOwn(grounds,start)||start==='ferns') ?
    'world/'+(start==='ferns'?'fern-pools':start) : start==='station'?'caelbridge':start
  const binary=atob(document.getElementById('wasm').textContent)
  const data=new Uint8Array(binary.length)
@@ -135,14 +150,33 @@ async function run(){
  await go.run(w.instance)
 }
 // The review desk serves downloads. Only the saved local copy runs WebAssembly.
-const cover='DESK_COVER'
-if(cover && location.protocol!=='file:'){
+if(downloadPage){
  const page=document.getElementById('download')
  document.getElementById('load').remove()
- page.querySelector('img').src=cover
+ const image=page.querySelector('img')
+ image.src=cover
+ const views=document.getElementById('views')
+ for(const [name,src] of DESK_SHOTS){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.setAttribute('aria-pressed',String(!src))
+  if(!src)image.alt=name
+  button.onclick=()=>{
+   for(const other of views.children)other.setAttribute('aria-pressed',String(other===button))
+   image.src=src||cover
+   image.alt=name
+  }
+  views.append(button)
+ }
  page.querySelector('h1').textContent=rooms[start]
  page.querySelector('a').download=start+'-playtest.html'
- if(start==='world')document.getElementById('directions').textContent='Start at Central Station or press H and choose a hunting ground to start there. Tap Up at an exit to follow the connected routes.'
+ if(start==='city-n03'){
+  const distance=document.getElementById('distance')
+  distance.textContent='Five screens along the quay · 20 seconds between the outer gates'
+  distance.hidden=false
+  document.getElementById('directions').textContent='Start under the ship. Walk right to Captain Iven, press J to talk and Enter to answer. Climb above the bakehouse on the left or visit the shipyard on the right. Hold R to restart on the quay.'
+ }
+ if(start==='world')document.getElementById('directions').textContent='Start at Central Station. Tap ↑ at the plaza fountain to reach the city gates. For a shorter trip, press H and choose Keelward or a hunting ground. In Keelward, walk right from the ship and press J to talk to Captain Iven.'
  if(Object.hasOwn(grounds,start))document.getElementById('directions').textContent='Press H and choose a ground to start a new run. Use Up at the left entrance to reach Glasswater Landing and the middle entrance on the pier to return.'
  if(start==='ferns')document.getElementById('directions').textContent='Head right to the waterfall. Use the blue exit on the left to reach Glasswater Landing. The middle exit on the pier brings you back. This test has no forest monsters.'
  page.hidden=false

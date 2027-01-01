@@ -164,6 +164,14 @@ Set `npc` for a person and use `label` to replace an internal name.
 For example, the Commission anchor marks the Commission clerk. Scene
 extras without route anchors remain in the illustration.
 
+An authored world room can supply `data/world/<id>.notes.json` alongside
+its `.room.json`. Include the stop’s `detail` and the same `landmarks`
+object described above. See [Keelward](world/city-n03.notes.json). The
+regional preview centres on the room’s spawn. While the notes file is
+absent, the map uses location and landmark names from the layout.
+Set `panorama` on a landmark to show the full camera when the close-up
+would miss the subject, such as a ship hanging above the street.
+
 Keep these notes safe to read before discovering neighbouring areas.
 Local shows a visited room’s visible exits and uses the regional chart’s
 known links to decide which destinations to preview. The boarding gate

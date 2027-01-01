@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "city-n03",
+  "name": "Keelward",
+  "width": 3200,
+  "floor": 256,
+  "cameraStops": [0, 640, 1280, 1920, 2560],
+  "spawn": [1600, 256],
+  "shelves": [
+    [208, 336, 192],
+    [352, 480, 160],
+    [512, 640, 128],
+    [672, 800, 160],
+    [816, 944, 192],
+    [2240, 2368, 192],
+    [2384, 2512, 144],
+    [2528, 2656, 192]
+  ],
+  "exits": [],
+  "landmarks": [
+    {"name":"Bakehouse","x":416,"y":256},
+    {"name":"Pie basket","x":576,"y":128},
+    {"name":"Company workshop","x":1216,"y":256},
+    {"name":"Suspended dry dock","x":1600,"y":256},
+    {"name":"Captain Iven","x":1750,"y":256},
+    {"name":"Practice beam","x":2448,"y":256},
+    {"name":"Shipwrights","x":2840,"y":256}
+  ],
+  "patrols": [],
+  "safe": [[16, 3184]]
+}

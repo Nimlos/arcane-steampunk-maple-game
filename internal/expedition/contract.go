@@ -8,6 +8,11 @@ import (
 // ContractID identifies the first Commission contract throughout this trip.
 const ContractID = "a-clean-cut"
 
+// Keelward is the city under the suspended dry dock.
+const Keelward = "city-n03"
+
+const captain = "Captain Iven"
+
 var firstContract = quest.Quest{
 	ID: ContractID, Title: "A Clean Cut", Region: "Caelbridge",
 	Giver: "Commission clerk", Location: "Founders’ Plaza",
@@ -46,7 +51,10 @@ func (s *Session) creditHunt() {
 
 func (s *Session) inReach(l Landmark) bool {
 	p := s.World.Player
-	const reach = 24
+	reach := 24
+	if l.Name == captain {
+		reach = 28
+	}
 	left := l.X - reach
 	if l.Name == lookoutArch {
 		left = GateWheelX - reach
@@ -65,6 +73,11 @@ func (s *Session) Speaker() (name string, worldX, floorY int, nearby bool) {
 		name, anchor = firstContract.Giver, "Commission"
 	case "landing":
 		name, anchor = "Pier steward", "Pier steward"
+	case Keelward:
+		if s.hoistTicks > 0 {
+			return // Hold the captain's facing and clear the prompt during the signal.
+		}
+		name, anchor = captain, captain
 	default:
 		return
 	}
@@ -95,6 +108,7 @@ const (
 	acceptContract dialogueAction = iota + 1
 	giveReport
 	turnGate
+	testCatch
 )
 
 func closeLine(name, text string) *Dialogue {
@@ -115,6 +129,11 @@ func pages(id string, d *Dialogue) *Dialogue {
 
 func (s *Session) greeting(name string) *Dialogue {
 	switch {
+	case s.Map.ID == Keelward:
+		return &Dialogue{
+			Speaker: name, Text: "No need to duck. We Vanguards test the catch every shift. Watch the red handle.",
+			Choices: []string{"Give signal", "Just watch"}, action: testCatch,
+		}
 	case s.Quests.Status(SluiceContractID) == quest.Completed:
 		return pages(SluiceContractID, s.epilogue(name))
 	case s.Map.ID == "landing" && s.Quests.Status(OrchardContractID) == quest.Completed:
@@ -230,6 +249,10 @@ func (s *Session) chooseReply(d *Dialogue) *Dialogue {
 		return nil
 	}
 	switch d.action {
+	case testCatch:
+		if s.Map.ID == Keelward {
+			s.hoistTicks = hoistDuration
+		}
 	case acceptContract:
 		q, ok := s.Quests.Quest(d.Contract)
 		if !ok || q.Giver != name || s.Quests.Accept(d.Contract) != nil {

@@ -26,7 +26,7 @@ return to see the name appear over the same plate.
 | `town-09` | Choose the mist or cliff from Water Clocks. Both reach Moss Nurseries. The cliff crosses Fern Pools. |
 | `town-10` | Return via the other forest trail or take a road up to Terrace Lifts. |
 | `town-02` | Walk back from Loom Reach via either Kite Weir or Lantern Fen to Bobbin Bank and Glasswater Landing. |
-| `city-n03` | Visit Shipyard Shelves before heading for the forest. |
+| `city-n03` | Start beneath [Keelward's suspended ship](../keelward/brief.md#first-playable-street). Walk right to Captain Iven and press J to talk. Continue east through Shipyard Shelves to [The Last Keel](hunts-6.md#play-in-the-game). |
 | `city-n07` | Look for the local trails to Floating Stones and Behind Falls after the six roads at Terrace Lifts. |
 | `town-12` | Take the lake ferry to Lake Exchange and come back overland via Floating Orchards. |
 | `sluice` | Jump past the ram in Hollow Sluice. Use the plate before the wheel for Quiet Sluice. |
@@ -38,8 +38,9 @@ return to see the name appear over the same plate.
 
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
-file locally. Press H for controls. All 60 hunt shortcuts and Fern Pools
-start fresh connected runs in this build. The contract and combat practice
+file locally. Press **H** and choose **Keelward** to start a fresh run
+under the ship. All 60 hunt shortcuts and Fern Pools also start fresh
+connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
 
@@ -55,9 +56,9 @@ two settlement ferries. The local koi ferry remains part of Caelbridge.
 The game currently has 133 rooms. Eight belong to the original expedition.
 The other 125 comprise 24 settlements, 31 roads, three ferries, a dock,
 61 hunting grounds, two danger areas, two hidden places and one field
-boss location. All 61 hunting grounds have scenery. The other 64 rooms
-have a flat grey floor and no scenery assets. No population or sound
-is added to the new locations.
+boss location. All 61 hunting grounds and Keelward have scenery. The
+other 63 rooms have a flat grey floor. Keelward uses the working name
+for the northern shipyards and keeps its three roads and hunting trail.
 
 The world plan fixes the pattern of connections. Individual endpoints,
 lengths and the sites of the two reef stops are provisional. Basalt Dock
@@ -85,9 +86,12 @@ when replacing a room, even if its art folder uses another name.
   practice passage stays out of the connected world.
 - **Towns, roads and other destinations.** Supply
   `data/world/<id>.room.json` in the [room format](../../../data/README.md#caelbridge-route)
-  with an empty `exits` list, and embed `scenes/<id>/game.json` and its
-  layers in [the art filesystem](../../art/embed.go). The loader picks up
-  the new layout under the same ID. It uses the original neighbouring
+  with an empty `exits` list, and embed `scenes/<id>/scene.json` and its
+  layers in [the art filesystem](../../art/embed.go). The game can share
+  [Keelward's layout](../../art/scenes/city-n03/scene.json) with the
+  [studio atlas](../../art/scenes/README.md). Embed a separate
+  `scenes/<id>/game.json` only when overrides are needed. It takes
+  precedence over the studio layout. The loader uses the original neighbouring
   rooms. For a single gate reserve x96. Multiple gates run from x96
   to width minus 96 in connection order. Keep the floor clear at the
   gate and the arrival point 48 px towards the centre. Check both directions.
