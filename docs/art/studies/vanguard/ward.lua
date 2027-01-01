@@ -8,7 +8,7 @@ for _,swatch in ipairs({
   {"indigo","#242051"}, {"iris","#33318f"}, {"blue","#484bd4"},
   {"sky","#7798ff"}, {"frost","#c4e7ff"}, {"pipe","#682098"},
   {"flow","#c153ff"}, {"glass","#f5baff"}, {"lift","#942bff"},
-  {"haze","#c153ff48"}, {"after","#afcaffb0"},
+  {"deep","#451082d8"}, {"bowl","#6d2fbca8"}, {"haze","#c153ff48"}, {"after","#afcaffb0"},
 }) do palette[#palette+1]=swatch end
 local s=px.sprite{w=40,h=64,palette=palette}
 s:tag("Deploy",1,4)
@@ -17,103 +17,110 @@ s:tag("Two",9,12)
 s:tag("Block",13,16)
 
 local key={
-  i="ink", b="boot", g="brass_d", G="brass", a="gold", A="sun", w="milk",
+  b="boot", g="brass_d", G="brass", a="gold", A="sun", w="milk",
   p="indigo", P="iris", u="blue", U="sky", F="frost",
-  v="pipe", V="lift", x="flow", X="glass",
+  t="bowl", v="pipe", V="lift", x="flow", X="glass",
 }
 
--- The two end fittings telescope apart. A little bridge arch holds
--- the violet lift glass at either end of the blue deck.
-local crown={
-  ".Aw............",
-  ".AwaaAG........",
-  ".AUFFUwAa......",
-  ".GUuuuUUUAa....",
-  ".gUuPppPuuUA...",
-  ".gUuGAAagPuUa..",
-  ".gUaXxVVVGPuU..",
-  ".GaXxVVvvvGuUG.",
-  "AAGxVvvvvvGuUA.",
-  "GpgVVvpppvguuUG",
-  "puGAaaGGGGguuUG",
-}
-local foot={
-  "PpGaaGGGGggPuUG",
-  "puGxVvvvvvgPuUG",
-  "GgaXxVVvvvguUG.",
-  "AGGaxxxVVGuUG..",
-  "..PugGaGGuuUG..",
-  "..puuPppuUUG...",
-  "...PuuuUUUG....",
-  "...GgUUFFG.....",
-  "....agUUG......",
-  ".....aGG.......",
-  "......G........",
+-- The shoulder and foot flare behind the glass. Leave the space between
+-- them open so the upright sword shows across the rear of the arch.
+local yoke={
+  ".wAAAa",
+  ".AwwwAAaaaGG",
+  "..aAFFUUAaGGaaG",
+  "..GAUUUUUUUuaAAG",
+  "...aUuUUuuuUuUaaG",
+  "...GauuuuPuuuUUFAG",
+  "....GgPPpppPuuUUFaG",
+  ".....gaaaGGppPuUUUAG",
+  ".......AXxAGGGpPuUUa",
+  "........aXXxVvtgGpUUG",
+  "........aXxVvtttagpUa",
+  "........gXxVvtttttpgUG",
+  ".........gVvttttttguUa",
+  ".........pVvtttttttpuUA",
+  ".........pVvtttttttpuFA",
+  ".........pVvtttttttpuFa",
+  ".........pVvtttttttpuUa",
+  ".........pVvtttttttpuUwa",
+  ".........pVvtttttttpuUAa",
+  ".........pVvtttttttpuUAG",
+  ".........pVvtttttttpUAGg",
+  ".........pVvtttttttUGGg",
+  ".........pVvtttttttuaGg",
+  ".........pVvtttttttPua",
+  ".........pVvtttttttuUa",
+  ".........pVvtttttttUFa",
+  ".........pVvtttttttFA",
+  ".........pVvtttttttUa",
+  ".........pVvtttttttUa",
+  ".........pVvttttttUUG",
+  "........pVvttttttUUG",
+  "........pVvtttttuUUG",
+  "........pVvttttgUUa",
+  ".......pVvttttguUUG",
+  ".......gVvttttgUUG",
+  "......pVvttttguUG",
+  ".....pVvttttguUG",
+  "....pGaaGGgguUG",
+  "...pPUUUuuuuUG",
+  "..pPUUuuuuUUG",
+  ".pUuuuuuUUG",
+  ".UuuUUUUG",
+  "UuFFFAG",
+  "UUaAG",
+  "FAG",
 }
 
--- Raised hex head with a bright cut in its face. Remove the whole bolt
--- when spent, leaving the countersink in shadow.
+-- The amber heads stand proud of their threaded stems.
 local bolt={
-  "..iiiii..",
-  ".iAAaGGi.",
-  "iAwwwwAGi",
-  "iwwwaGAgi",
-  "iwwaGAwgi",
-  "iAaGAwagi",
-  "iGaAAaagi",
-  ".igaggbi.",
-  "..ibbbi..",
+  ".AwAA......",
+  "Awwwag.....",
+  "AwGAawAwAag",
+  "AwGAaaGagaG",
+  "AwaGaGGgGgg",
+  "gaGagbgbgbb",
+  ".aGgb......",
 }
-local socket={
-  "..ppppp..",
-  ".pPuuPpp.",
-  ".Ppppppp.",
-  ".Ppiiipp.",
-  ".Ppiiipp.",
-  ".ppiiipP.",
-  ".pppppPP.",
-  "..pPuPP..",
+-- Heights in the seven clear columns between the brass stems. Leave
+-- two dark pixels beside each loaded bolt even at the crest of the wave.
+local surface={
+  {-1, 0, 0, 0, 0, 0, 0},
+  { 0, 1, 1, 1, 1, 0,-1},
+  { 0, 0, 0, 0,-1,-2,-2},
+  {-1,-1,-1,-1,-1,-1,-2},
 }
+
 local function plate(c,x,y,h,count,beat)
-  local top,bottom=y-h,y+h
-  c:grid(x-7,top,crown,key)
-  c:grid(x-7,bottom-10,foot,key)
-  for row=top+11,bottom-11 do
-    c:grid(x-7,row,{"pUGPpuuuuuPPuUG"},key)
+  local lean=({1,0,-1,0})[beat]
+  local rise=({0,1,0,-1})[beat]
+  -- The open yoke spans 45 rows. Compress it between the two shoes
+  -- during the cast, keeping the surface of the liquid level in the world.
+  for dy=-h,h do
+    local j=math.floor(dy*22/h+.5)+23
+    c:grid(x-8,y+dy,{yoke[j]},key)
+    for column,level in ipairs(surface[beat]) do
+      local dx=column+3
+      if c:get(x+dx,y+dy)=="bowl" then
+        if dy>level then c:px(x+dx,y+dy,"deep") end
+        if dy==level then c:px(x+dx,y+dy,"glass") end
+      end
+    end
+  end
+  -- The glint tracks the top brass bevel. Inside the lower bend a
+  -- reflection catches on the glass as the meniscus tips the other way.
+  local t=y-7+rise
+  c:line(x+12,t,x+13,t+2,"frost")
+  if h>=22 then
+    c:line(x+5,y+10+lean,x+8,y+5+lean,"flow")
+    c:line(x+7,y+7+lean,x+8,y+5+lean,"glass")
   end
 
-  -- Two menisci rock out of phase along the lift pipes.
-  local crest=({1,3,2,0})[beat]
-  c:line(x-4+crest,top+8,x-2+crest,top+7,"glass")
-  c:line(x-crest,bottom-8,x+2-crest,bottom-9,"flow")
-
-  -- A bevel on the leading edge catches the light as the slab rises.
-  local t=math.max(top+9,y-9+({2,0,2,4})[beat])
-  c:line(x+6,t,x+6,t+5,"frost")
-  c:line(x+7,t-1,x+7,t+1,"sun")
-  c:line(x+6,t+7,x+6,t+8,"frost")
-  c:line(x+5,t+3,x+5,t+7,"sky")
-  if h>=17 then
-    c:grid(x-7,y-3,{
-      "FUGp.........UA",
-      "aUUG.........UA",
-      ".AuUG.......PUG",
-      ".gaUUGGGGGGpPuG",
-      ".pUGP.......PuG",
-      "GPup.........UG",
-      "UUGp.........UG",
-    },key)
-    for row=y-1,y+1 do c:px(x-7,row,nil) end
-  end
-
-  -- The second seat becomes visible as the two shoes slide apart.
   local latch=math.min(6,h-13)
-  c:grid(x-4,y-latch-4,count>0 and bolt or socket,key)
-  if latch==6 then c:grid(x-4,y+2,count==2 and bolt or socket,key) end
   for i=1,count do
     local cy=y+(i==1 and -latch or 6)
-    c:grid(x-7,cy-3,{"AUAi","wGAi","AGai","ggGi","pGgi"},key)
-    c:grid(x+4,cy+1,{"iGGa","iAgG","iGbg"},key)
+    c:fill(x-2,cy-2,11,6,"ink")
+    c:grid(x-2,cy-3,bolt,key)
   end
   c:outline("ink")
 end
@@ -128,24 +135,25 @@ end
 local function cast(f,x)
   local c=s:cel("shear",f)
   if f<3 then
-    local rim=x+9
-    local edge={{x-4,7},{x+1,8},{rim,16},{rim,40},{x+2,49},{x-2,51}}
+    local rim=x+17
+    local edge={{x-4,7},{x+2,8},{x+9,11},{x+14,16},{rim,23},
+                {rim,30},{x+14,38},{x+9,44},{x+2,49},{x-4,51}}
     c:path(edge,"flow")
-    c:path({{x+3,9},{rim+1,16},{rim+1,40},{x+3,49}},"glass")
-    c:line(rim+1,15+f,rim+1,36+f*2,"milk")
-    c:line(x-4,7,x-4,15-f*2,"glass")
-    c:line(x-2,43+f*2,x-2,51,"glass")
+    c:path({{x-4,8},{x+2,9},{x+8,12},{x+13,17},
+            {rim-1,23},{rim-1,30},{x+13,38},{x+8,44},{x+1,49}},"glass")
+    c:line(rim,24,rim,28,"milk")
+    c:line(x+4,10,x+8,12,"milk")
+    c:line(x+5,47,x+8,44,"milk")
     s:cel("pane",f):poly(edge,"haze")
   end
-  glint(c,x+6,({25,17,11,10})[f],({1,2,3,1})[f])
+  glint(c,x+({14,13,6,6})[f],({25,17,11,10})[f],({1,2,3,1})[f])
   if f>1 then glint(c,x+2,({0,43,48,49})[f],({0,1,2,0})[f]) end
 end
 
 -- The last head pulls clear of the seat, rolls onto its side and falls.
 local function spent(c,f)
   if f==1 then
-    c:grid(16,18,bolt,key)
-    return
+    c:grid(16,19,bolt,key)
   elseif f==2 then
     c:grid(22,20,{
       ".....AAG.",

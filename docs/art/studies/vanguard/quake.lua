@@ -3,100 +3,59 @@
 -- The host clips this strip to the floor and mirrors it for a saved catch.
 local palette = require("palette")
 for _, entry in ipairs({
-  {"plum", "#3e263f"}, {"clay", "#67425a"}, {"dust", "#a36260"},
-  {"copper", "#f39248"}, {"gold", "#ffb215"}, {"sun", "#ffdd8a"}, {"milk", "#fff1ce"},
-  {"deep", "#4b107e"}, {"aether", "#942bff"}, {"lilac", "#c476ff"}, {"glint", "#ffd2ff"},
+  {"peat", "#322339"}, {"slate", "#4b3951"}, {"shale", "#695367"}, {"dust", "#9d726e"},
+  {"clay", "#b57b51"}, {"honey", "#e7ad61"}, {"sun", "#ffdd8a"}, {"milk", "#fff1ce"},
+  {"tank", "#4b107e"}, {"pipe", "#682098"}, {"flow", "#b73aff"}, {"glass", "#f5baff"},
   {"moss", "#77862b"}, {"blade", "#bac83b"},
 }) do palette[#palette + 1] = entry end
 local s = px.sprite{w=112, h=64, palette=palette, duration=50}
 
--- Six different breaks in the trail. Keep the pieces in their own sockets.
--- The near end lifts first, the far end lingers while the others settle.
+-- Broken plates, with the largest edge lifting out past the sword tip.
+-- Leave the low shelf under the nearest shell almost level.
 local stone = {
-  w="milk", s="sun", g="gold", b="copper", d="dust", c="clay", p="plum",
-  v="aether", l="lilac", m="moss", t="blade",
+  s="sun", g="honey", b="clay", d="dust", c="shale", p="slate",
+  k="peat", m="moss", t="blade", v="pipe", l="flow",
 }
 local slabs = {
-  {x=8, lift={10,13,9,2}, rock={
-    ".......ss.",
-    ".....sggbb",
-    "..wssbbddp",
-    "sgbddddcpp",
-    ".bddcccpp.",
-    ".dcccppp..",
-    "..ccppv...",
-    "..ppv.....",
+  {x=36, lift={4,6,4,1}, rock={
+    "..........sggggb...",
+    ".......ggbbdddddbb.",
+    "....ssbbdddcccccccp",
+    "..gdbddccccccpppppk",
+    "bdccccpppppppppkkk.",
+    "ccppppppppkkkkkk...",
+    "pppppkkkkkkk.......",
   }},
-  {x=20, lift={16,22,18,8}, rock={
-    "...twss.........",
-    ".wsttmtssg......",
-    "sgmmmmmtttgs....",
-    "bbdcmddmmmbbggg.",
-    "dbddccddddbddccb",
-    ".ddccdddddccccpp",
-    ".dcccddcccpppcp.",
-    ".ccpcccccpppppp.",
-    "..ppcccpppcppp..",
-    "..vppppcccpppp..",
-    "....vvppcpppv...",
-    "......lvppvv....",
-    "........vl......",
+  {x=56, lift={17,21,18,10,3}, rock={
+    "...................ssgg...",
+    ".................sgbbbdbb.",
+    "................gdddddcccb",
+    "...........ggg.bddcccpcccp",
+    ".........stbbbgbcccppppcc.",
+    ".......gttmdddcpccppppccp.",
+    ".....gttmmddccpccpppppccp.",
+    "....gbmmmddcppkpppddcccpp.",
+    "..sgbdddcccpppkpcccccpcpk.",
+    ".gbbdddcccppkkcccpppppkv..",
+    "bbddccpppppkkccpppppkkvl..",
+    "dddcccppppkppppppkkkv.....",
+    "cccpppppppppppkkkkv.......",
+    ".pppkkppppkkk.............",
+    ".pkkk..kkkk...............",
   }},
-  {x=39, lift={11,21,24,17,5}, rock={
-    "..........wss.",
-    "........ssgggb",
-    "......sggbbddc",
-    "...wssbbddcccp",
-    ".ssbbdddcppccp",
-    "gbdddddccpcccp",
-    "bddddcccpcccp.",
-    ".dccccpcccppp.",
-    ".cccpppppppv..",
-    ".cppppcppv....",
-    "..ppccpv......",
-    "...vppv.......",
-    "....vl........",
-  }},
-  {x=56, lift={8,16,25,27,19,4}, rock={
-    "............twss...",
-    ".......wssssttttgg.",
-    "...wsssbbbbmmmmmddb",
-    "..sgbbddddddmdddccp",
-    "sgbddddccddddcccppp",
-    "bddddcccddcccccppp.",
-    ".ddccccddccccpppcp.",
-    ".cccccddcccppppccp.",
-    "..cccpcccppppccpp..",
-    "..cpppppppcccpppv..",
-    "...pppccpcccpppv...",
-    "....vvpppcpppvv....",
-    "........vlvvv......",
-  }},
-  {x=78, lift={6,11,17,22,20,10}, rock={
-    "...wss..........",
-    ".wsggggs........",
-    "sbbbddbggs......",
-    "bdddddddbbssg...",
-    "dddcccddcddbbbs.",
-    ".dccpccdcccddccb",
-    ".ccppcccppccccpp",
-    ".pcppcppppcccpp.",
-    "..pppcppccpppp..",
-    "....vppccpppv...",
-    "......vpppvv....",
-    ".......vl.......",
-  }},
-  {x=97, lift={4,9,13,16,17,12,5}, rock={
-    ".........ss.",
-    "......sssbbb",
-    "....sggbdddc",
-    "..sgbddddccp",
-    "wgbdddddccpp",
-    "bddcccccpcp.",
-    ".cccpppppp..",
-    ".pppccppv...",
-    "..ppppvv....",
-    "...vv.......",
+  {x=86, lift={9,13,14,12,8,3}, rock={
+    "..sggs................",
+    ".gbbbbtt.......t......",
+    "bdddmmmtggg..tt.......",
+    "cdddmmmmmdbgtmmt......",
+    "pcdcccmmdddddmmmgggg..",
+    ".ccpppccddccpdddmmmbgb",
+    ".kpppppcccpkkccdddmdcp",
+    "..kkkpppkpppkpcccccpcp",
+    "...lkvkkkpccpppppcccp.",
+    "......vkkpkppppppppp..",
+    ".........kkkkkkkkppp..",
+    "...............kkk....",
   }},
 }
 
@@ -111,136 +70,144 @@ local function paving(c,f)
   c:outline("outline")
 end
 
--- One interrupted, branching seam just below the grass. The light drains
--- out of each socket as its piece falls back into place.
-local cracks = {
-  {{1,52},{11,51},{15,53},{25,51},{29,52}},
-  {{27,52},{35,54},{41,51},{46,52},{54,51}},
-  {{51,52},{58,54},{64,52},{74,51},{79,53}},
-  {{78,53},{86,51},{93,53},{101,51},{110,52}},
-}
-local roots = {
-  {{15,53},{17,55},{16,57}},
-  {{35,54},{33,56},{35,57},{31,60}},
-  {{58,54},{63,56},{65,59}},
-  {{93,53},{90,55},{91,56},{86,58}},
-}
+-- The cylinders in the boots press a shallow socket into the trail. On a
+-- two-sided landing this piece and its reflection meet under the soles.
+local path = {{1,52},{6,52},{10,54},{15,54},{22,51},{32,52},{41,51},
+  {48,53},{54,52},{59,54},{71,53},{79,54},{83,53},{89,54},{101,52},{110,52}}
 local function fault(c,f)
-  local cold = f > 4
-  for i, path in ipairs(cracks) do
-    if f <= 2+i then
-      c:path(path, cold and "deep" or "aether")
-      for j=1,#path-1 do
-        local a,b = path[j],path[j+1]
-        local edge = f==1 and "milk" or f<4 and "glint" or "lilac"
-        c:line(a[1],a[2]+1,b[1],b[2]+1,edge)
-      end
-      if f < 3 or f == 3 and i%2 == 0 then
-        local r = roots[i]
-        c:path(r,"aether")
-        c:line(r[1][1],r[1][2],r[2][1],r[2][2],"glint")
-      end
-    end
+  if f >= 7 then return end
+  local start = ({1,1,2,6,9,12})[f]
+  local edge = ({"glass","flow","flow","pipe","pipe","tank"})[f]
+  for i=start,#path-1 do
+    local a,b = path[i],path[i+1]
+    c:line(a[1],a[2]+1,b[1],b[2]+1,f==1 and "flow" or "tank")
+    c:line(a[1],a[2],b[1],b[2],edge)
   end
-  c:outline("deep")
+  if f <= 3 then
+    c:poly({{7,53},{11,51},{17,51},{22,53},{14,56},{9,55}},"tank")
+    c:path({{6,52},{9,54},{14,54},{21,52}},"flow")
+    c:path({{9,54},{12,56},{16,56},{13,59}},"flow")
+    c:path({{35,53},{42,55},{47,55},{49,57},{46,60}},"pipe")
+    c:path({{48,54},{53,56},{52,57},{57,59}},edge)
+    c:path({{79,54},{77,57},{79,58},{74,60}},"flow")
+    c:line(10,55,14,55,edge)
+    c:line(78,56,80,54,edge)
+  end
+  c:outline("outline")
 end
 
--- Aether vents between the blocks. The blade has already landed when
--- this clip starts, so all four jets are open together on the first cel.
-local function release(c,f)
-  local function fan(t,...)
+-- A single fan opens behind the big break. The shorter gold cores
+-- go dark as the liquid drains back into the crushed earth.
+local function fan(c,f)
+  local function cut(t,...)
     local v, points = {...}, {}
     for i=1,#v,2 do points[#points+1] = {v[i],v[i+1]} end
     c:poly(points,t)
   end
   if f == 1 then
-    fan("aether",2,52,10,48,7,37,18,44,21,29,25,40,33,45,38,27,
-        49,13,44,30,47,28,44,41,62,28,54,46,74,40,89,24,
-        83,39,95,34,90,45,107,38,101,49,110,52,75,51,57,53,33,51,15,53)
-    fan("glint",6,52,14,49,10,42,18,47,21,34,24,44,34,48,40,28,
-        46,20,41,38,45,33,41,46,59,32,49,49,73,43,86,30,
-        81,44,91,38,87,48,105,41,98,50,106,52,72,50,59,53,34,50,17,52)
-    fan("gold",8,52,20,48,21,39,24,48,33,49,44,23,39,48,57,36,
-        45,50,72,46,85,32,79,48,104,42,94,50,72,52,36,51)
-    fan("milk",10,52,34,49,41,34,37,49,50,44,43,51,77,47,81,41,
-        79,49,94,47,89,51,56,52,36,51,23,53)
+    cut("pipe",77,44,65,33,60,24,71,30,82,42)
+    cut("flow",75,40,64,30,61,25,71,31,79,41)
+    cut("sun",75,39,63,27,73,34)
+    cut("milk",74,38,67,31,73,35)
+    cut("pipe",78,44,83,31,96,16,92,27,93,29,85,43)
+    cut("flow",80,44,85,30,95,18,89,31,91,30,84,42)
+    cut("glass",81,40,85,32,93,21,87,34,88,34,84,40)
+    cut("sun",82,38,90,25,85,37)
+    cut("milk",83,37,88,29,85,36)
+    cut("pipe",85,47,93,38,108,32,101,39,89,46)
+    cut("flow",87,45,95,38,106,33,99,39)
+    cut("sun",89,44,96,38,103,35,97,40)
+    c:line(90,43,99,37,"milk")
   elseif f == 2 then
-    fan("aether",10,51,17,48,20,28,26,45,33,47,37,30,43,23,40,36,44,33,40,47,
-        60,32,53,47,70,43,87,29,82,42,94,35,89,49,107,38,102,49,108,52,70,51,58,53,31,50)
-    fan("lilac",15,51,19,46,20,33,23,48,34,49,38,32,41,28,39,41,
-        42,38,38,49,56,36,48,49,71,45,85,33,79,47,90,40,85,50,104,42,100,50,73,51,57,52,32,50)
-    fan("glint",17,51,20,41,22,50,34,49,40,33,37,50,53,39,44,50,
-        74,47,83,36,77,49,88,44,82,51,57,52,34,50)
-    c:line(35,47,40,31,"gold")
-    c:line(77,45,83,36,"gold")
-    fan("aether",43,20,45,15,50,10,47,16)
-    c:line(45,17,48,13,"glint")
-    c:line(89,25,92,21,"lilac")
-  elseif f == 3 then
-    fan("aether",12,51,20,46,19,36,22,40,22,48,29,50,20,52)
-    fan("aether",30,51,37,34,42,29,36,48,60,31,49,47,52,51,40,50,35,52)
-    fan("lilac",32,51,40,33,35,49,57,36,46,48,48,50,36,50)
-    fan("aether",54,53,68,46,72,42,71,46,85,32,80,48,94,40,91,50,72,50)
-    fan("lilac",60,52,75,46,83,37,77,49,91,44,87,50,76,49)
-    c:line(35,47,38,39,"glint")
-    c:line(76,46,80,42,"glint")
-    c:line(100,48,106,41,"aether")
-  elseif f == 4 then
-    fan("aether",37,52,43,47,53,41,47,51)
-    fan("aether",56,52,67,48,76,41,72,49,90,43,86,51)
-    c:line(45,48,50,44,"lilac")
-    c:line(68,48,73,44,"lilac")
-  elseif f == 5 then
-    c:path({{59,53},{71,50},{76,47}},"aether")
-    c:path({{83,51},{90,49},{93,45}},"aether")
+    cut("pipe",74,40,64,31,62,27,70,31)
+    c:line(65,30,72,37,"flow")
+    cut("pipe",80,42,87,30,93,25,89,34,85,43)
+    cut("flow",82,41,88,30,91,28,85,40)
+    c:line(84,38,89,30,"glass")
+    cut("pipe",88,44,98,37,107,34,97,41)
+    c:line(94,41,103,36,"flow")
   end
-  c:outline("deep")
 end
 
--- A few loose chips hang above the heavier ground. Each track starts at
--- impact. Keep chips warm above the fault and dark against the water.
-local chips = {
-  {x=14, dx=-2, y={39,32,30,33,41}},
-  {x=24, dx=-1, y={29,19,15,17,25,39}},
-  {x=31, dx=2,  y={34,26,23,25,32,44}},
-  {x=52, dx=2,  y={30,21,17,18,24,35}, big=true},
-  {x=67, dx=1,  y={37,29,23,19,20,26,37}},
-  {x=73, dx=3,  y={34,21,14,13,18,29,46}, big=true},
-  {x=94, dx=2,  y={37,30,27,28,33,42}},
-}
-local function fragments(c,f)
-  for _, p in ipairs(chips) do
-    local y = p.y[f]
-    if y then
-      local x = p.x + (f-1)*p.dx
-      if p.big then
-        c:grid(x-2,y-2,{".ssb","bddc","dcp.",".p.."},stone)
-      else
-        c:grid(x-1,y-1,{".s","bc","p."},stone)
-      end
-    end
+-- One well of liquid lift surges up through the wide outer split.
+local function release(c,f)
+  if f > 5 then return end
+  if f >= 4 then
+    c:poly({{63,52},{71,51},{79,52},{86,f==4 and 45 or 50},
+            {90,51},{94,52},{85,53}},"tank")
+    c:line(81,52,87,f==4 and 47 or 51,"pipe")
+    c:outline("outline")
+    return
+  end
+  fan(c,f)
+  local y = ({34,35,41})[f]
+  c:poly({{55,52},{66,47},{74,46},{81,y+2},{85,y},{88,y+2},
+          {94,48},{101,52},{84,54},{79,53},{70,54}},"tank")
+  c:poly({{60,52},{72,49},{78,44},{82,y+1},{86,y+1},{87,45},{100,52},
+          {83,53},{78,51},{65,53}},"pipe")
+  c:poly({{62,52},{74,49},{79,46},{81,y+5},{83,y+2},{83,y+8},{81,47},
+          {76,50},{69,52}},"flow")
+  c:path({{84,y+3},{85,42},{87,48},{94,51},{84,50},{70,54}},"flow")
+  c:line(73,51,82,48,"flow")
+  if f<3 then
+    c:path({{69,52},{79,48},{81,44},{81,y+5},{83,y+2}},"glass")
+    c:line(83,y+1,86,y+1,"glass")
+    c:line(84,46,87,49,"glass")
+    c:line(68,49,73,47,"glass")
+  end
+  if f == 1 then
+    c:path({{80,48},{82,42},{83,36},{87,30}},"milk")
+    c:line(84,37,84,44,"sun")
+    c:line(86,45,92,41,"glass")
+  else
+    local x,y = f==2 and 94 or 97, f==2 and 30 or 32
+    c:grid(x,y,{"gf","fp",".p"},{p="tank",f="flow",g="glass"})
   end
   c:outline("outline")
 end
-
--- Short-lived gold streaks lift clear of the plume, then burn out.
-local streaks = {
-  {{11,31,16,39},{9,24,11,28},{8,21,9,22}},
-  {{34,22,34,31},{33,15,34,19},{32,11,32,12}},
-  {{54,20,47,28},{58,15,55,18},{61,13,60,14},{63,14,63,14}},
-  {{71,28,60,39},{76,22,71,27},{79,19,77,21}},
-  {{99,30,89,37},{102,26,98,29},{104,24,103,25}},
-}
-local function sparks(c,f)
-  for _,track in ipairs(streaks) do
-    local k = track[f]
-    if k then
-      local x,y,u,v = table.unpack(k)
-      c:line(x,y,u,v,"gold")
-      c:line(x,y,(x+u)/2,(y+v)/2,f==1 and "milk" or "sun")
+local function fragments(c,f)
+  -- The heavy lip lifts first. Loose chips spring off its broken corners
+  -- in the next two cels. The last, highest fragment falls after the rock.
+  local function chip(x,y,big)
+    if not y then return end
+    if big then
+      c:grid(x-2,y-2,{".ggb","bddc","cccp","ppk.",".k.."},stone)
+    else
+      c:grid(x-1,y-1,{".gb","dcp","pk."},stone)
     end
   end
-  c:outline("plum")
+  chip(64-f*2,({35,29,30,38,50})[f-1])
+  chip(82+f,({29,21,19,23,33,48})[f-1],true)
+  chip(94+f*2,({37,32,34,43})[f-2])
+  c:outline("outline")
+end
+local function sparks(c,f)
+  if f==1 then
+    c:poly({{37,53},{57,51},{63,52},{78,48},{83,47},{96,52},{108,52},
+            {92,54},{80,55},{76,57},{78,54},{68,55},{59,54},{49,55}},"flow")
+    c:poly({{40,53},{56,52},{62,53},{79,49},{84,47},{89,51},{105,52},
+            {88,53},{82,52},{67,54},{59,53},{48,54}},"glass")
+    c:poly({{57,53},{76,51},{83,47},{88,51},{95,52},{83,51},{78,53}},"sun")
+    c:path({{3,52},{6,52},{10,54},{15,54},{21,52}},"sun")
+    c:line(8,53,16,53,"milk")
+    c:line(15,54,24,52,"glass")
+    c:path({{12,55},{16,56},{13,58}},"glass")
+    c:line(50,53,58,52,"sun")
+    c:line(59,52,75,52,"glass")
+    c:line(66,52,78,50,"milk")
+    c:path({{76,53},{82,50},{84,46},{84,42}},"milk")
+    c:line(83,46,87,50,"milk")
+    c:path({{83,51},{78,55},{75,55},{74,56}},"milk")
+    c:line(86,45,91,49,"sun")
+    c:line(85,51,93,52,"glass")
+    c:line(90,52,101,52,"sun")
+    c:line(105,52,110,52,"sun")
+  elseif f==2 then
+    c:line(11,54,15,54,"glass")
+    c:path({{57,53},{70,53},{81,49},{87,52},{94,53}},"flow")
+    c:path({{66,53},{79,50},{82,47},{85,51}},"glass")
+    c:line(77,51,83,49,"sun")
+  end
 end
 for f=1,8 do
   fault(s:cel("fault",f),f)

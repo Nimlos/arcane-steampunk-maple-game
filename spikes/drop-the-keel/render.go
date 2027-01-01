@@ -21,11 +21,12 @@ import (
 )
 
 type images struct {
-	scene                                      *scenestudy.Study
-	layers                                     [][]*ebiten.Image
-	places                                     []scenestudy.Placement
-	body, loaded, ordinary, tough, quake, ward []*ebiten.Image
-	font                                       *text.GoTextFaceSource
+	scene                         *scenestudy.Study
+	layers                        [][]*ebiten.Image
+	places                        []scenestudy.Placement
+	body, loaded, ordinary, tough []*ebiten.Image
+	quake, bankQuake, ward, edge  []*ebiten.Image
+	font                          *text.GoTextFaceSource
 }
 
 // Swap only the four pigment keys in the two glass chambers. A charged
@@ -70,8 +71,10 @@ func (a *images) load() error {
 		w, h, n int
 	}{
 		{&a.body, "vanguard/guard", 144, 96, 38},
-		{&a.quake, "vanguard/quake", 112, 64, 8},
+		{&a.quake, "vanguard/quake", quakeWidth, 64, 8},
+		{&a.bankQuake, "vanguard/quake-bank", bankWidth, 64, 8},
 		{&a.ward, "vanguard/ward", 40, 64, 16},
+		{&a.edge, "vanguard/edge", 96, 96, 70},
 		{&a.ordinary, "dewclaw-ordinary/dewclaw-ordinary", 96, 80, 110},
 		{&a.tough, "dewclaw-tough/dewclaw-tough", 112, 88, 110},
 	} {
@@ -128,7 +131,7 @@ func (g *game) Draw(d *ebiten.Image) {
 	p := &g.World.Player
 	x, y := hud.Pixels(p.X)-cam, hud.Pixels(p.Y)
 	g.earth(d, cam)
-	g.arc(d, x, y)
+	g.wake(d, x, y)
 	g.actor(d, x, y)
 	for i := range g.World.Monsters {
 		g.monster(d, i, cam)

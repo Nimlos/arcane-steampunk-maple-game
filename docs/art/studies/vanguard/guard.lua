@@ -5,10 +5,12 @@
 local palette = require('palette')
 for _,swatch in ipairs({
   {'ink','#21182f'}, {'boot','#43263a'}, {'hide','#874039'},
-  {'russet','#bf623b'}, {'copper','#f39248'}, {'gold','#ffb215'},
-  {'sun','#ffdd8a'}, {'milk','#fff1ce'}, {'cheek','#b76646'}, {'apricot','#ef9c65'},
-  {'curl','#362339'}, {'wave','#59405c'}, {'rim','#95617a'},
-  {'indigo','#242051'}, {'iris','#33318f'}, {'blue','#484bd4'}, {'sky','#7798ff'},
+  {'russet','#c95d33'}, {'copper','#ff9040'}, {'gold','#ffb336'},
+  {'sun','#ffdd8a'}, {'milk','#fff5d5'}, {'cheek','#bf623e'}, {'apricot','#f28c54'},
+  {'umber','#834036'}, {'warm','#ffc17e'}, {'leatherRed','#6b2933'}, {'bronze','#a74923'},
+  {'shell','#ffe1b3'}, {'chalk','#ba8090'}, {'lace','#ffb951'}, {'alloy','#5866a3'},
+  {'curl','#321d34'}, {'wave','#603247'}, {'rim','#a1544b'},
+  {'indigo','#261851'}, {'iris','#29288e'}, {'blue','#2d52d6'}, {'sky','#6397ff'},
   {'frost','#c4e7ff'}, {'pipe','#682098'}, {'flow','#c153ff'}, {'glass','#f5baff'},
   {'tank','#4b107e'}, {'level','#7953b0'}, -- charged: #b73aff, #fff1ff
   {'lift','#942bff'}, {'crest','#ffd2ff'}, -- drained: #4b107e, #7953b0
@@ -17,7 +19,8 @@ for _,swatch in ipairs({
 local s=px.sprite{w=144,h=96,palette=palette}
 local key={
   i='ink', e='outline', c='curl', h='wave', H='rim',
-  j='hair', d='cheek', f='apricot', s='skin_l',
+  j='umber', d='cheek', f='apricot', s='warm', o='leatherRed', q='bronze',
+  R='shell', N='chalk', L='lace',
   b='boot', B='hide', r='russet', C='copper', g='brass_d', G='brass',
   a='gold', A='sun', w='milk', n='linen_d', m='linen', l='linen_l',
   p='indigo', P='iris', u='blue', U='sky',
@@ -35,54 +38,78 @@ local function poly(t,...)
   c:poly(p,t)
 end
 
--- Keep the two tips of the coat in different phases. The dark lining
--- folds forward behind the raised leg, the bound edge turns out in the wind.
+-- Two folds moving along the mantle. The nearer ridge lifts first in
+-- each step. The free corner rolls over as the planted boot takes weight.
+local runFold={{-1,1},{-2,0},{1,-2},{2,0}}
+local folds={
+  [13]={0,1}, [14]={-2,0}, [15]={1,-2},
+  [18]={-1,0}, [19]={0,-1}, [20]={2,0},
+  [22]={1,0}, [23]={-1,1}, [24]={2,-2}, [25]={1,2},
+  [27]={-1,1}, [28]={-2,0}, [29]={2,-2}, [30]={0,2},
+  [32]={2,-2}, [33]={-1,1},
+  [35]={-1,1}, [36]={2,-2}, [37]={1,1}, [38]={-1,2},
+}
 local function tails(x,y,hip,h,tip)
   local a,b,turn=table.unpack(tip)
-  local mid=round((hip+a)/2)
-  local fold=round((h+b)/2)-2
-  poly('indigo',x-4,y+6,mid,fold,a+1,b+3,a-2,b+7+turn,mid+4,b+5,hip+5,h+2)
-  poly('iris',x-4,y+6,mid,fold,a-2,b+turn,a+5,b+1,mid+1,b+4,hip+2,h+1)
-  poly('blue',x-4,y+6,mid,fold,a-2,b+turn,a+4,b,mid+3,fold+2,hip,h)
-  line('sky',mid,fold,a-1,b+turn-1)
-  line('indigo',mid+4,fold+2,a+3,b+1)
-  line('copper',a-2,b+turn,a+4,b+1)
-  line('sun',a-2,b+turn,a,b+turn)
-  -- A bridge arch sewn into the lower corner.
-  local apex=round(b+turn*.5)+3
-  line('iris',a+1,apex+1,a+4,apex-1)
-  line('iris',a+4,apex-1,a+6,apex+1)
-  line('brass',a+2,apex+2,a+4,apex)
-  line('brass',a+4,apex,a+6,apex+2)
-  line('copper',a-2,b+7+turn,mid+4,b+5)
-  line('sun',a-2,b+7+turn,a+2,b+6+turn)
+  local f=c.frame
+  local lag=f>=5 and f<=12 and runFold[(f-5)%4+1] or folds[f] or {0,0}
+  local function at(start,last,t) return round(start+(last-start)*t) end
+  local u,v=at(x-5,a,.36),at(y,b,.36)-2+lag[1]
+  local m,n=at(x-5,a,.68),at(y,b,.68)-2+lag[2]
+  local edge=b+turn
+  local curl=b-3+lag[2]
+  local hem=n+10
+  -- A hanging lining beneath the ridge. It draws up behind the
+  -- trousers as the two corners lift into the slipstream.
+  local lining=math.min(hem+2,h+10)
+  poly('indigo',x-4,y,m-2,n-1,a+2,edge+3,m+3,lining,hip-4,lining-2,hip+3,h)
+  poly('iris',x-4,y,m-2,n-1,a+2,edge+3,m+2,hem,hip-5,h+2,hip+2,h-2)
+  -- Dark return under the free corner. The two gold-trimmed edges curl
+  -- in opposite directions and tuck into the same cobalt lining.
+  poly('indigo',x-4,y,u,v,m,n,a+2,curl,a-2,edge,a+4,edge-1,
+    a,edge+5,a+3,edge+6,m+2,hem,u+2,v+10,hip+3,h+2)
+  poly('iris',x-4,y,u,v,m,n,a+2,curl,a-2,edge,a+4,edge-1,
+    m+2,n+5,u+2,v+8,hip,h)
+  poly('blue',x-4,y,u,v,m,n,a+2,curl,a-2,edge,a+2,edge-1,
+    m+3,n+3,u+1,v+4,hip,h-2)
+  poly('sky',x-5,y,u,v,m,n,a+2,curl,m+1,n+1,u,v+2)
+  line('frost',x-5,y,u,v)
+  line('sky',m,n,a+2,curl)
+  poly('blue',u-1,v+6,m+2,n+5,a,edge+5,a+3,edge+6,m+2,hem-1)
+  line('sky',a+1,edge+4,m+2,n+5)
+  line('copper',a-2,edge,a+3,edge-1)
+  line('sun',a-2,edge,a,edge)
+  line('copper',a,edge+5,a+3,edge+6)
+  line('copper',a+3,edge+6,m+2,hem)
+  line('sun',a,edge+5,a+2,edge+5)
+  line('bronze',m+2,hem,u+2,v+10)
   c:outline('ink')
 end
 
--- Sky-facing ivory epaulette, high collar, split blue skirts and a leather
--- belt. The bottom of the jacket stays on the hips even in a deep lunge.
+-- One folded linen facing and a broad blue chest above the waist.
+-- The gold buckle and satchel flap are the only breaks in the belt.
 local jacket={
-  '..iii......ii...',
-  '..iUui...ilwi...',
-  '..iuuPjddiwli...',
-  '.iUuPPllwwlPi...',
-  'iUuuuuGwlmPuii..',
-  'iuuuuPuaGPuuPi..',
-  'iuuPuPuPPiuuPi..',
-  'iuuPuPPPiBuPPi..',
-  '.iPPPuuBGuGPpi..',
-  '.iPPPPBPPuPPpi..',
-  '..iPPBPPPuPpi...',
-  '..ibBbGGCGbbi...',
-  '..iGrbAbbabGi...',
-  '..ibbbaGGgbbi...',
-  '.iuPPPPPPuPapi..',
-  '.iuPuPuPPuPCupi.',
-  'iuPPPPPPauupiPi.',
-  'iPuPPGaammpiiPi.',
-  'iPGaCpi...i.iii.',
-  'iaGpi...........',
-  'iii.............',
+  '..iii...........',
+  '..iUPi....iii...',
+  '..iuuPijjiwRi...',
+  '.iUuPPwRRwwRi...',
+  'iUuuulwwwRNuPi..',
+  'iuuuuulRNuuuPi..',
+  'iuuuuuunuupPPi..',
+  'iuuuuuuuupPPPi..',
+  '.iuuuuuupPPppi..',
+  '.iPuuuupPPPpi...',
+  '..iPPPPPPPPpi...',
+  '..ibbbAAAAibi...',
+  '..irooAbbAobi...',
+  '..ibbbGLLGbbi...',
+  '.iuuuuuuuPLPi...',
+  '.iuuuuuupuCuPi..',
+  'iuuuuuPPLpuuPi..',
+  'iuuPPPLACpiiii..',
+  'iuuPPLpi........',
+  'iPLLCi..........',
+  'iiii............',
 }
 local function coat(x,y,hip,h)
   for j,row in ipairs(jacket) do
@@ -90,16 +117,17 @@ local function coat(x,y,hip,h)
     grid(x-7+offset,y+j-4,{row})
   end
   grid(hip-8,h-4,{
-    '.iiiii.', 'iBCAABi','iBrBGbi','ibbbBbi','.iiiii.',
+    '.iiiii.', 'irrrrBi','iBBBobi','iooobbi','.iiiii.',
   })
 end
 local function face(x,y,flinch)
-  -- A dark cluster of close curls, one ring at the ear and a lit cheek.
-  grid(x-7,y-10,{
-    '....ii..iii...', '..iiHHiiHhhi..', '.ihhchhhccchi.',
-    'ihchhccicdffi.', 'ihccihcjddesi.', 'icchccjddffdfi',
-    '.iiccjAjddwi..', '.ichiaijjdfi..', '..iiiGajjji...',
-    '......ijdi....',
+  -- A high brow, a single eye on the warm side of the cheek and a
+  -- deliberate separation between the chin and the pale coat facing.
+  grid(x-8,y-10,{
+    '....iii..iii...', '..iiHHhiiHhhi..', '.ihhhhccdddfsi.',
+    'ihhhcchddfjcji.', 'ihcchcdffsfesi.','icchcjjdffddfsi',
+    '.ichciLddfwwi..', '.iiciAjjddfi...', '...iiLijjii....',
+    '......ijdi.....',
   })
   if flinch then line('hair',x+2,y-6,x+4,y-6) end
 end
@@ -132,11 +160,11 @@ local function arm(x,y,points,front)
   grid(hx-math.floor(#hand[1]/2),hy-math.floor(#hand/2),hand)
   if front then
     grid(x-4,y-4,{
-      '..iiiiii.', '.iAwwwlli','iGwwllmmi','iGllmmnGi','iaGmnGGi.',
-      '.iGaGiuPi','..iPuuPpi','...iPpi..',
+      '..iiiiii.', '.iAwwwwRi','iAwwwRRNi','iRwwRRNNi','iLRRNNLCi',
+      '.iLLLCPpi','..iuuuPpi','...iPpi..',
     })
   else
-    grid(x-3,y-4,{'.iiiiii.','iwwlllmi','ilmmnnGi','imnGGGi.','.iiii...'})
+    grid(x-3,y-4,{'.iiiiii.','iwwwwRRi','iRRRRNNi','iNLCCCi.','.iiii...'})
   end
 end
 
@@ -151,10 +179,10 @@ local shoes={
 }
 -- Local rows from the shin cap down. Leave the first catch of light
 -- on the glass even when the liquid returns to the weapon.
-local shadow={A='G',G='g',r='B',a='G'}
+local shadow={A='L',w='A',L='C',C='r',r='q',q='o'}
 local cylinder={
-  '.iiiiiii.', 'iAAaGGGgi','irggGGgBi','iAwxTttgi','iGTttttgi',
-  'iGTttttgi', 'iGTttttgi','igTttttgi','iGTttttGi','iAAaGGGgi',
+  '.iiiiiii.', 'iAwALLCqi','iCLCrqqoi','irwTTtvqi','irTtttvqi',
+  'ioTtttvqi', 'iqTtttvqi','iqTtttvqi','iCLqqqqqi','iALLCCrqi',
   '.iiiiiii.',
 }
 local function atShin(k,u,v)
@@ -202,28 +230,39 @@ local function sword(k)
     local ax,ay=at(u,v)
     line(t,ax,ay,at(q,w))
   end
-  -- Chamfer the striking end. A chamfer cut across the full width keeps
-  -- the blade reading as steel, even when the glass goes dark.
+  -- Deepen the spine away from the contact edge. The first six
+  -- steps stay narrow at the glove and the last eight meet the old tip.
   local bright=dx>=dy
   local x,y=k[1],k[2]
-  for a=x-7,x+47 do
+  rail('alloy',1,-5,45,-5)
+  for a=x-9,x+47 do
     for b=y-47,y+47 do
-      local u,v=round((a-x)*dx+(b-y)*dy),round((b-y)*dx-(a-x)*dy)
-      if u>=1 and u<=45 and v>=-5 and v<=5 and u+v<=40 then
+      local along,across=(a-x)*dx+(b-y)*dy,(b-y)*dx-(a-x)*dy
+      local u,v=round(along),round(across)
+      local spine=-8+math.max(0,math.min(3,(along-24)*.22))
+      if u<7 then spine=math.max(spine,-7) end
+      if u>=1 and u<=45 and across>=spine-.5 and v<=5 and u+v<=40 then
         local tone='indigo'
-        if v<0 then tone=bright and 'iris' or 'indigo' end
-        if v<=-4 then tone=bright and 'sky' or 'blue' end
-        if v==-3 and (u<10 or u%16>6) then tone=bright and 'blue' or 'iris' end
-        if v>=3 then tone=bright and 'iris' or 'blue' end
-        if v>=4 then tone=bright and 'blue' or 'sky' end
-        if u+v>=37 then tone=bright and 'sky' or 'blue' end
+        if across<spine+.5 then
+          tone=bright and 'frost' or 'alloy'
+        elseif v< -4 then
+          local bevel=along+across*2
+          tone=bright and 'alloy' or 'iris'
+          if bevel< -1 or bevel>5 and bevel<15 then tone=bright and 'sky' or 'blue' end
+        elseif v>=3 then
+          tone=bright and 'alloy' or 'sky'
+          if u>21 then tone=bright and 'iris' or 'blue' end
+        elseif v>=-3 and v<=1 and u<=31 then
+          tone=v==-3 and 'pipe' or 'lift'
+        end
+        if u>29 and u+v>=31 then tone='iris' end
+        if u+v>=36 then tone='alloy' end
         if u+v>=39 then tone='frost' end
         dot(tone,a,b)
       end
     end
   end
-  rail(bright and 'sun' or 'brass',1,-5,45,-5)
-  rail(bright and 'milk' or 'sun',6,-5,16,-5)
+  rail(bright and 'milk' or 'sun',8,-8,15,-8)
   rail(bright and 'gold' or 'sun',1,5,35,5)
   rail('sun',35,5,45,-5)
   rail('milk',40,0,45,-5)
@@ -234,16 +273,14 @@ local function sword(k)
   rail('brass',-14,-2,-14,2)
   rail('sun',-15,-2,-15,2)
   rail('brass_d',-13,-2,-13,2)
-  -- A bright, irregular meniscus runs under the three bridge arches.
-  rail('pipe',1,-1,33,-1)
-  rail('lift',1,0,35,0)
-  rail('lift',1,1,32,1)
+  -- The liquid crests under the copper bridge ribs. Outline the
+  -- wave separately so its highlight stays joined at every angle.
   for u=2,22,10 do
-    rail('crest',u,1,u+4,-1)
-    rail('crest',u+4,-1,u+8,1)
-    rail('brass_d',u,-2,u+1,2)
-    rail('brass',u,-2,u+3,-3)
-    rail('sun',u,-1,u+1,2)
+    rail('crest',u,0,u+4,-2)
+    rail('crest',u+4,-2,u+8,0)
+    rail('bronze',u,-4,u+1,2)
+    rail('copper',u,-3,u+4,-4)
+    rail('sun',u,-2,u,1)
   end
   -- Short crescent quillons frame the glass coupling.
   for u=-2,0 do rail('brass_d',u,-7,u,7) end
@@ -253,18 +290,21 @@ local function sword(k)
   rail('milk',-2,-7,-1,-7)
   rail('brass',-2,7,1,7)
   local a,b=at(-3,0)
-  grid(a-2,b-2,{'.AAa.','AGgGa','GvxxG','gVVva','.Gag.'})
+  grid(a-2,b-2,{'.wAA.','ACqCL','CxVvC','qVvvr','.rCq.'})
   c:outline('ink')
 end
 
 -- The feed is pinned to the rotary valve and the rear piston. Draw the
 -- full curve behind the wearer so that it can pass behind the shoulder.
-local function hose(k,far,sway)
+local function hose(k,far,near,sway)
   local at=bladeAxes(k)
   local x,y=at(-3,1)
   local a,b=atShin(far,0,8)
   local bend=math.min(-24+sway,x-12)
-  local q,r,u,v=bend,y+9,bend-5,b-4
+  -- When the linked boot swings forward, lift the trailing bight with
+  -- the knee. Keep the rear loop clear of both feet in flight.
+  local raised=math.max(0,math.min(1,(a+5)/13))
+  local q,r,u,v=bend-4,y+12,bend-13+6*raised,b+19-24*raised
   -- Swing clear of the leading hand, tuck behind the flat when braced.
   -- On a downward cut the coupling loops back up towards the waist.
   if k[1]>10 and y<48 and k[3]<80 then
@@ -274,6 +314,13 @@ local function hose(k,far,sway)
   elseif k[1]>10 then
     q,r,u,v=x-5,math.min(y+13,52),a-6,b-21
   end
+  -- A short, shadowed branch crosses behind the trousers to the other
+  -- piston. It folds out of sight when the two boots pass one another.
+  local endx,endy=atShin(near,0,8)
+  local elbowX,elbowY=round((a+endx)/2),math.min(b,endy)-9
+  line('pipe',a,b,elbowX,elbowY)
+  line('pipe',elbowX,elbowY,endx,endy)
+  line('flow',elbowX+1,elbowY,endx,endy-1)
   local curve={}
   for i=0,48 do
     local t=i/48
@@ -291,6 +338,11 @@ local function hose(k,far,sway)
       if c:get(x,y)=='pipe' then c:px(x,y,'glass') end
     end
   end
+  -- A ring seat clamped around the moving tube at the blade end.
+  if k[1]<=10 then
+    local ix,iy=table.unpack(curve[5])
+    grid(ix-2-56,iy-2,{'.....','.wA..','.LCq.','..rC.','.....'})
+  end
   c:outline('ink')
 end
 
@@ -300,7 +352,7 @@ end
 local function draw(f,chest,tip,lead,rear,near,far,blade,sway,ms,flinch)
   local x,y,hip,h=table.unpack(chest)
   layer('feed',f)
-  hose(blade,far,sway)
+  hose(blade,far,near,sway)
   layer('coat tails',f)
   tails(x,y,hip,h,tip)
   layer('ballast',f)
