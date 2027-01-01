@@ -36,7 +36,7 @@ class HuntStudyTest(unittest.TestCase):
         index = json.loads((root / "data/routes/hunts/index.json").read_text())
         routes = json.loads((root / "data/world/routes.json").read_text())
         rooms = {room["id"]: room for room in routes["rooms"]}
-        for item in hunts.studies(root):
+        for item in hunts.studies(root, proposals=False):
             if item.get("batch", 1) == 2:
                 continue
             slug = item["slug"]

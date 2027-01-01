@@ -61,6 +61,7 @@ def locations(root, *, proposals=True):
                    study=dict(focus=focus, label=item.get("label", item["title"]), batch=item.get("batch", 1), levels=item["levels"],
                               stops=item["stops"], to=item["to"],
                               question=brief(root, item["slug"])["Review"],
+                              artReview=item.get("artReview"),
                               count=item["count"], platforms=len(item["ledges"]), pitch=item["pitch"]))
 
 

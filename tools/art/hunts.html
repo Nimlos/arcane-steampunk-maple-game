@@ -105,7 +105,7 @@ for(const [name,text] of Object.entries(data.sections)){
   const panel=document.createElement('details'),head=document.createElement('summary');
   panel.append(head);
   head.textContent=environmentOnly?'Concept · '+name:name;
-  panel.open=!environmentOnly&&name==='Experience';
+  panel.open=!data.artReview&&!environmentOnly&&name==='Experience';
   for(const para of text.split(/\n\s*\n/)){
     const lines=para.split(/\n(?=- )/);
     const list=para.startsWith('- ')?document.createElement('ul'):null;
@@ -115,6 +115,11 @@ for(const [name,text] of Object.entries(data.sections)){
       el.textContent=line.replace(/^- /,'').replace(/\s+/g,' ');
       (list||panel).append(el);
     }
+  }
+  if(data.artReview&&name==='Experience'){
+    head.textContent='Intended feeling and art review';
+    const review=document.createElement('p');
+    review.textContent=data.artReview;panel.append(review);
   }
   $('notes').append(panel);
 }
