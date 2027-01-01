@@ -37,7 +37,7 @@ class HuntStudyTest(unittest.TestCase):
         routes = json.loads((root / "data/world/routes.json").read_text())
         rooms = {room["id"]: room for room in routes["rooms"]}
         for item in hunts.studies(root):
-            if item.get("batch", 1) == 2:
+            if "scene" not in item or item.get("batch", 1) == 2:
                 continue
             slug = item["slug"]
             with self.subTest(slug=slug):
@@ -46,6 +46,10 @@ class HuntStudyTest(unittest.TestCase):
                 self.assertEqual((root / "docs/art/targets" / (slug + "-v1.png")).read_bytes(),
                                  (root / "docs/production" / slug / "concept-01.png").read_bytes())
                 check_shelves(item, layout["layers"])
+                if item.get("previewOnly"):
+                    self.assertNotIn(slug, index)
+                    self.assertNotIn(item["id"], rooms)
+                    continue
                 room = rooms[item["id"]]
                 self.assertEqual(room["scene"], slug)
                 self.assertEqual(index[slug], {k: room[k] for k in ("title", "code", "label", "region", "point")})
@@ -193,7 +197,7 @@ class HuntStudyTest(unittest.TestCase):
         actor = hunts.traveller(root)
         items = [i for i in hunts.studies(root) if "scene" in i]
         timelines = {}
-        for batch in range(1, 6):
+        for batch in range(1, 7):
             self.assertEqual(sum(i.get("batch", 1) == batch for i in items), 10)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -231,9 +235,9 @@ class HuntStudyTest(unittest.TestCase):
                         }
                         const result=[tour,player.x<=80,landed.size,visited.size,
                                       document.documentElement.scrollWidth<=innerWidth,!!data.walk.candidate];
-                        // The three new sets allow a 6 px margin on either side
+                        // Sets 3 through 6 allow a 6 px margin on either side
                         // of the guided takeoff. Try the high route both ways.
-                        if(data.batch>=3 && data.batch<=5){
+                        if(data.batch>=3 && data.batch<=6){
                             for(const dir of [1,-1])for(const distance of [42,48,54]){
                                 place(dir>0?80:width-80);
                                 pressed.add(dir>0?'right':'left');

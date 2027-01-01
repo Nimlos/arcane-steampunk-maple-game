@@ -483,3 +483,23 @@ Review the pixel assemblies and traversal separately. Keep the routes free of ne
 | [lagoon-eye-v1](lagoon-eye-v1.png) | N15 Q2 · 3 | Keep the deep blue circle visible between the coral cliffs. Let the floats sit against the bright rim so the runner can pass in front. |
 | [split-lagoon-v1](split-lagoon-v1.png) | N15 Q3 · 4 | Use the higher gold shelf and lower violet shelf to distinguish the lanes. Keep the line of rope clear of the two channels as they meet. |
 | [far-breaker-v1](far-breaker-v1.png) | N15 Q4 · 5 | Keep a stretch of quiet water behind the path between the breaking wave and the stone window. Retain the pink lip along the far shelf. |
+
+## Set 6 · Ten hunting grounds
+
+The owner selected these [studio paintings](../../production/world-map/hunts-6.md)
+on 1 January 2027 for Pixelaite environment studies. Preserve the visual
+cues at 640 × 360. The owner approved all ten Walk 01 assemblies
+for [world integration](../../production/world-map/hunts-6.md#play-in-the-game).
+
+| Visual target | Featured view | Read at game scale |
+| --- | --- | --- |
+| [tipping-tide-v1](tipping-tide-v1.png) | N01 K3 · 2 | One full cup visibly tilts over an empty one. |
+| [swallow-run-v1](swallow-run-v1.png) | N13 C3 · 3 | A single rising diagonal carries the eye right, with an open horizon to fly into. |
+| [last-keel-v1](last-keel-v1.png) | N03 I3 · 3 | The near ferry must look retired, with an intact much smaller one leaving in bright distance. |
+| [uphill-rain-v1](uphill-rain-v1.png) | N09 V4 · 3 | Ordinary rain must fall while distinct purple drops swell upwards beneath a leaf. |
+| [low-sky-v1](low-sky-v1.png) | N07 U3 · 3 | The slab needs a visible air gap, a shadow that squeezes the route and a sunlit way out. |
+| [supper-bend-v1](supper-bend-v1.png) | N12 W3 · 3 | Two human-sized bowls in a small dry pool of warm light need to read against rain and a dark river. |
+| [blue-nave-v1](blue-nave-v1.png) | N04 T3 · 4 | Tall natural ribs rise out of frame over nearly empty ice, with a tiny tool for scale and one still beam. |
+| [one-more-drop-v1](one-more-drop-v1.png) | N06 O5 · 3 | The viewer should be able to trace a fine leak to a single patch of living colour. |
+| [button-strand-v1](button-strand-v1.png) | N10 L5 · 3 | Punched circles and one winding thread lead to a single warm pearl. |
+| [red-breath-v1](red-breath-v1.png) | N14 B5 · 4 | A concentrated upward blast must visibly separate dark hot stone from a cooler refuge. |

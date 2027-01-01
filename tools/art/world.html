@@ -173,6 +173,7 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
 #proposal{padding:20px}
 #proposal h2,#proposal p{margin-bottom:13px}
 #proposal li{margin:6px 0}
+#proposal summary,#conceptNotes summary{color:var(--gold);cursor:pointer;margin-bottom:12px}
 #proposal .drawing{display:block;width:100%;height:clamp(140px,16vw,230px);object-fit:contain;background:#243045;border-radius:6px;margin:10px 0}
 #proposal .row{margin-bottom:20px}
 #proposal .button{display:inline-block;background:var(--gold);color:#152034;font-weight:600}
@@ -222,7 +223,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
 <main id="gallery" hidden>
   <div class="heading"><a href="#">← World map</a><h1 tabindex="-1">Hunt concepts</h1>
     <p id="subtitle"></p>
-    <p>Choose a ground to compare its painting and pixel scene. Walk the route or open Game playtest to explore the connected world.</p>
+    <p>Open a painting for the route sketch and review notes. Finished grounds also have a pixel scene and a playable route.</p>
   </div>
   <nav class="toolbar" id="batches" aria-label="Concept sets"></nav>
   <section id="plates"></section>
@@ -576,6 +577,13 @@ function compare(p){
   }
   panel.hidden=!study||!!p.frames;
   $('frame').closest('figure').hidden=!!(p.settlement||study)&&!p.frames;
+  $('conceptNotes')?.remove();
+  const notes=node('details');
+  if(study?.artReview){
+    notes.id='conceptNotes';
+    notes.append(node('summary','Intended feeling and art review'),node('p',study.pitch),node('p',study.artReview));
+    if(p.frames)links.after(notes);
+  }
   if(study&&!p.frames){
     const stops=node('ol');
     for(const name of study.stops)stops.append(node('li',name));
@@ -589,7 +597,8 @@ function compare(p){
         node('h2',art.name),img,links);
     }
     panel.append(node('small','Proposed hunter levels '+study.levels+' · '+study.count+' art pieces estimated'),
-      node('h2',study.stops.length+' screens · '+study.stops.length*640+' px'),node('p',study.pitch),stops);
+      node('h2',study.stops.length+' screens · '+study.stops.length*640+' px'));
+    panel.append(study.artReview?notes:node('p',study.pitch),stops);
     if(study.question)panel.append(node('small','For review'),node('p',study.question));
     if(p.preview){
       const route=openArt(p.preview,'Open study & try route');route.className='button';panel.append(route);
@@ -647,7 +656,7 @@ function gallery(batch){
     const a=link('#'+p.id,'','card'),copy=node('span','','copy');
     if(p.thumbnail)a.append(picture(p.thumbnail,p.title,!!p.frames));
     const stops=p.study.stops;
-    const hint=p.tour?[stops[0],stops[Math.floor(stops.length/2)],stops.at(-1)].join(' → '):p.study.pitch;
+    const hint=(p.tour||p.study.artReview)?[stops[0],stops[Math.floor(stops.length/2)],stops.at(-1)].join(' → '):p.study.pitch;
     copy.append(node('small',region(p.region).label+' · '+p.code+' · Lv '+p.study.levels),
       node('b',p.title),node('p',hint),
       node('span',p.study.stops.length+' screens · '+(p.tour?p.study.platforms+' platforms · Walk the route':p.frames?'View pixel scene':p.landmark?p.landmark.name+' pixel study':p.study.count+' art pieces estimated')+' →','jump'));

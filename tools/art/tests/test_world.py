@@ -115,13 +115,20 @@ class WorldTest(TempRepoCase):
                              {"#landing", "#kite-weir", "#lantern-fen"})
             tab.click("#allStudies")
             tab.wait_for_selector('#batches [aria-current][href="#hunts-1"]')
-            for batch in (3, 4, 5, 1, 2):
+            for batch in (6, 3, 4, 5, 1, 2):
                 tab.click(f'#batches [href="#hunts-{batch}"]')
                 tab.wait_for_selector(f'#batches [aria-current][href="#hunts-{batch}"]')
                 expected = {p["id"] for p in places if p.get("study", {}).get("batch") == batch}
                 self.assertEqual(len(expected), 10)
                 self.assertEqual(set(tab.locator("#plates .card").evaluate_all(
                     "cards=>cards.map(a=>a.hash.slice(1))")), expected)
+                if batch == 6:
+                    tab.click('#plates a[href="#last-keel"]')
+                    tab.wait_for_selector('#proposal summary')
+                    self.assertFalse(tab.locator('#proposal details').evaluate('el=>el.open'))
+                    tab.click('#proposal summary')
+                    self.assertIn(by_id["last-keel"]["study"]["artReview"], tab.inner_text('#proposal'))
+                    tab.click('#allStudies')
                 if batch == 3:
                     tab.click('#plates a[href="#quiet-sluice"]')
                     tab.wait_for_selector('#setNav:visible')
