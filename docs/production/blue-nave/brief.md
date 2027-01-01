@@ -2,7 +2,7 @@
 
 ## Experience
 
-Reverent stillness. Climb to the light and stop to measure the height of the ice. Walk home beside the long blue crack. Try hunter levels 60–84. Set 6, environment proposal 01.
+Reverent stillness. Climb to the light and stop to measure the height of the ice. Walk home beside the long blue crack. Try hunter levels 60–84. Set 6, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,13 +10,12 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Ice cutting. Try 6 screens across 3,840 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 14 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 14 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Snow cut at x0 — 2 ledges. The highest landing is 176 px wide at y208.
 - Blue floor at x640 — 2 ledges. The highest landing is 144 px wide at y208.
 - High flutes at x1,280 — 3 ledges. The highest landing is 144 px wide at y160.
-- Light shaft at x1,920 — 3 ledges. The highest landing is 160 px wide at y128.
+- Light shaft at x1,920 — 3 ledges. The highest landing is 144 px wide at y176.
 - Deep hush at x2,560 — 2 ledges. The highest landing is 176 px wide at y208.
 - White mouth at x3,200 — 2 ledges. The highest landing is 160 px wide at y192.
 
@@ -49,3 +48,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 What tells you how high the ice goes beyond the frame?
+
+## Environment commission
+
+Visual target: blue-nave-v1
+
+The owner approved [concept 01](../../art/targets/blue-nave-v1.png) on 1 January 2027.
+Compare the painting with Light shaft at x1920 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/blue-nave/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

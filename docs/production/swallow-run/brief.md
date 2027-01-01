@@ -2,7 +2,7 @@
 
 ## Experience
 
-The exhilaration of catching a tailwind. Follow the bent grass onto the launch rail, then run with the wing until the land runs out. Try hunter levels 17–28. Set 6, environment proposal 01.
+The exhilaration of catching a tailwind. Follow the bent grass onto the launch rail, then run with the wing until the land runs out. Try hunter levels 17–28. Set 6, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,8 +10,7 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from The silver saddles. Try 5 screens across 3,200 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 13 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 13 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Peg row at x0 — 2 ledges. The highest landing is 128 px wide at y192.
 - Grass surge at x640 — 3 ledges. The highest landing is 192 px wide at y160.
@@ -48,3 +47,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 What sets the pace as you cross the ridge?
+
+## Environment commission
+
+Visual target: swallow-run-v1
+
+The owner approved [concept 01](../../art/targets/swallow-run-v1.png) on 1 January 2027.
+Compare the painting with Launch rail at x1280 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/swallow-run/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

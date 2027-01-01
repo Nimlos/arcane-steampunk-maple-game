@@ -2,7 +2,7 @@
 
 ## Experience
 
-Playful anticipation. Climb beside the cups to see which will spill next. Drop to the wet sand and chase the splash back. Try hunter levels 9–16. Set 6, environment proposal 01.
+Playful anticipation. Climb beside the cups to see which will spill next. Drop to the wet sand and chase the splash back. Try hunter levels 9–16. Set 6, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,11 +10,10 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Kelp beds. Try 4 screens across 2,560 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 9 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 9 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Foam lip at x0 — 2 ledges. The highest landing is 176 px wide at y208.
-- Little cups at x640 — 3 ledges. The highest landing is 144 px wide at y160.
+- Little cups at x640 — 3 ledges. The highest landing is 176 px wide at y128.
 - Last splash at x1,280 — 2 ledges. The highest landing is 176 px wide at y208.
 - Quiet sand at x1,920 — 2 ledges. The highest landing is 160 px wide at y192.
 
@@ -47,3 +46,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 What do you expect the cups to do next?
+
+## Environment commission
+
+Visual target: tipping-tide-v1
+
+The owner approved [concept 01](../../art/targets/tipping-tide-v1.png) on 1 January 2027.
+Compare the painting with Little cups at x640 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/tipping-tide/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

@@ -173,7 +173,7 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
 #proposal{padding:20px}
 #proposal h2,#proposal p{margin-bottom:13px}
 #proposal li{margin:6px 0}
-#proposal summary{color:var(--gold);cursor:pointer;margin-bottom:12px}
+#proposal summary,#conceptNotes summary{color:var(--gold);cursor:pointer;margin-bottom:12px}
 #proposal .drawing{display:block;width:100%;height:clamp(140px,16vw,230px);object-fit:contain;background:#243045;border-radius:6px;margin:10px 0}
 #proposal .row{margin-bottom:20px}
 #proposal .button{display:inline-block;background:var(--gold);color:#152034;font-weight:600}
@@ -577,6 +577,13 @@ function compare(p){
   }
   panel.hidden=!study||!!p.frames;
   $('frame').closest('figure').hidden=!!(p.settlement||study)&&!p.frames;
+  $('conceptNotes')?.remove();
+  const notes=node('details');
+  if(study?.artReview){
+    notes.id='conceptNotes';
+    notes.append(node('summary','Intended feeling and art review'),node('p',study.pitch),node('p',study.artReview));
+    if(p.frames)links.after(notes);
+  }
   if(study&&!p.frames){
     const stops=node('ol');
     for(const name of study.stops)stops.append(node('li',name));
@@ -591,12 +598,7 @@ function compare(p){
     }
     panel.append(node('small','Proposed hunter levels '+study.levels+' · '+study.count+' art pieces estimated'),
       node('h2',study.stops.length+' screens · '+study.stops.length*640+' px'));
-    if(study.artReview){
-      const notes=node('details');
-      notes.append(node('summary','Intended feeling and art review'),node('p',study.pitch),node('p',study.artReview));
-      panel.append(notes);
-    }else panel.append(node('p',study.pitch));
-    panel.append(stops);
+    panel.append(study.artReview?notes:node('p',study.pitch),stops);
     if(study.question)panel.append(node('small','For review'),node('p',study.question));
     if(p.preview){
       const route=openArt(p.preview,'Open study & try route');route.className='button';panel.append(route);

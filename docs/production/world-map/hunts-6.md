@@ -1,6 +1,12 @@
 # Hunting grounds · Set 6
 
-Ten concept proposals for owner review. Each branches from an existing stop. The route drawings are studies. Monsters, recorded audio and game integration wait for separate passes.
+The owner approved all ten paintings on 1 January 2027 for pixel production.
+[Walk 01 and the inventory](../../art/plans/set-6.md) are ready for separate review.
+Open `/#world/hunts-6` on the private desk to compare each painting with its
+featured pixel view. Choose **Walk the route** for the animated assembly.
+**Replay motion** returns to the featured view. **Guided walk** covers the full
+route out and back. Each proposed branch starts from an existing stop.
+Integration, monsters and sound remain separate passes.
 
 ## Direction before painting
 
@@ -36,6 +42,6 @@ I checked the paintings at 640 × 360 with the 48 px Traveller. A second reviewe
 | Button Strand | The thread encouraged exploration all the way to the pearl. The crank also looked usable. | Keep the discovery. Treat the drill as workshop scenery for now. |
 | Red Breath | The plume raised alarm. The immediate response was to climb the cold steps on the right. | Keep the heat concentrated around the open vent. |
 
-## Route sketches
+## Route sketches and Walk 01
 
-The ten studies cover 48 screens and 114 separate ledges. At running speed the Traveller reached each ledge going both ways with jumps started 42, 48 and 54 px from the near edge. The guided walks return along the lower path. Painted ledges still need to be fitted to these jumps during scene assembly. The studies do not simulate moving hazards or offer interactions with props.
+The ten studies cover 48 screens and 114 separate ledges. At running speed the Traveller reached each ledge going both ways with jumps started 42, 48 and 54 px from the near edge. The guided walks return along the lower path. The pixel assemblies retain the platform count and adjust the featured views to keep the landmarks visible. The same timing checks passed after the adjustments. The studies do not simulate moving hazards or offer interactions with props.

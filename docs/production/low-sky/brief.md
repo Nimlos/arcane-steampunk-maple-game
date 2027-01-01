@@ -2,7 +2,7 @@
 
 ## Experience
 
-A held breath followed by relief. Look at the gap from the last sunny step, run beneath the hanging stone and turn around in sunlight. Try hunter levels 36–57. Set 6, environment proposal 01.
+A held breath followed by relief. Look at the gap from the last sunny step, run beneath the hanging stone and turn around in sunlight. Try hunter levels 36–57. Set 6, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,12 +10,11 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Kite school. Try 5 screens across 3,200 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 12 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 12 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Wind peg at x0 — 2 ledges. The highest landing is 128 px wide at y192.
 - First shadow at x640 — 3 ledges. The highest landing is 144 px wide at y144.
-- The clearance at x1,280 — 2 ledges. The highest landing is 176 px wide at y208.
+- The clearance at x1,280 — 2 ledges. The highest landing is 128 px wide at y192.
 - Sun patch at x1,920 — 3 ledges. The highest landing is 160 px wide at y176.
 - Tall grass at x2,560 — 2 ledges. The highest landing is 160 px wide at y192.
 
@@ -48,3 +47,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 Where would you wait, and where would you hurry?
+
+## Environment commission
+
+Visual target: low-sky-v1
+
+The owner approved [concept 01](../../art/targets/low-sky-v1.png) on 1 January 2027.
+Compare the painting with The clearance at x1280 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/low-sky/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

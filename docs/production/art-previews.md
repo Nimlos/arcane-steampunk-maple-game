@@ -27,17 +27,17 @@ or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
 Open **Hunt concepts** at `/#world/hunts` to browse the hunting grounds.
-For the ten new proposals, open [Set 6](world-map/hunts-6.md) at
+For the ten walkable previews, open [Set 6](world-map/hunts-6.md) at
 `/#world/hunts-6`. Look at each painting before expanding **Intended
-feeling and art review**. Choose **Open study & try route** for the
-Traveller scale check and a separate platform sketch.
+feeling and art review**. Choose **Walk the route** for the animated
+scene and **Concept & breakdown** for the original proposal.
 
 The set links are `/#world/hunts-1` for the [first ten](world-map/hunts.md),
 `/#world/hunts-2` for the [next ten](world-map/hunts-2.md) and
 `/#world/hunts-3`, `/#world/hunts-4` and `/#world/hunts-5` for
 [the next thirty](world-map/hunts-3-5.md).
 
-In Sets 1–5, choose a card to compare its painting
+Choose a card to compare its painting
 with the matching pixel view. The arrows step through all the route's
 screens. **Walk the route** opens the playable assembly. Each route
 starts at the featured view. **Ledges** shows the collision
