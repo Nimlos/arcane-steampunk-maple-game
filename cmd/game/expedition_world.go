@@ -128,7 +128,8 @@ func (b blockout) worldRoutes(l worldLens, a menu.AtlasState, s *expedition.Sess
 		}
 		for _, e := range m.Exits {
 			other := s.Room(e.To)
-			if other.ID == "landing" && s.Travelled(m.ID, other.ID) && (!a.Inspect || a.Region == a.World.Home) {
+			// The Glasswater expedition shares the landing pin at this scale.
+			if (other.ID == "landing" || other.ID == "sluice") && s.Travelled(m.ID, other.ID) && (!a.Inspect || a.Region == a.World.Home) {
 				from, to := l.pin(m.Site.Point), l.pin(a.World.Landing)
 				b.line(from.X, from.Y, to.X, to.Y, 1, mint)
 			}

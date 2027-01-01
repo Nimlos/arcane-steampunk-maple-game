@@ -26,24 +26,27 @@ interactive layout with layer controls. Use `/#world/N02` for Reed delta
 or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
-Open **Hunt concepts** at `/#world/hunts` to compare the
-environment proposals. Use `/#world/hunts-1` for the [first ten](world-map/hunts.md)
-or `/#world/hunts-2` for the [next ten](world-map/hunts-2.md).
-Choose a card, then **Open
-study & try route**. Toggle the 48 px Traveller or tap the painting to
-compare scale. **Try route** uses a separate platform sketch with manual
-controls and a guided walk. A sketch keeps its **Concept** status until art production starts.
+Open **Hunt concepts** at `/#world/hunts` to browse the 50 hunting grounds.
+The set links are `/#world/hunts-1` for the [first ten](world-map/hunts.md),
+`/#world/hunts-2` for the [next ten](world-map/hunts-2.md) and
+`/#world/hunts-3`, `/#world/hunts-4` and `/#world/hunts-5` for
+[the latest thirty](world-map/hunts-3-5.md).
 
-For [Set 2](world-map/hunts-2.md) choose a card to compare its painting
+Choose a card to compare its painting
 with the matching pixel view. The arrows step through all the route's
-screens. **Walk the route** opens the playable assembly. All ten platform
-revisions start at the featured view. **Ledges** shows the collision
+screens. **Walk the route** opens the playable assembly. Each route
+starts at the featured view. **Ledges** shows the collision
 tops and the total platform count. **Replay motion** returns to that
 view at time zero. **Pause** holds the action. Choose **Guided
 walk** for a round trip or use the controls to climb each shelf yourself.
 **Scene viewer** opens the layers. **Concept & breakdown** keeps the
 earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
 is a separate roster proposal.
+
+**Game playtest** opens the connected world download for all five sets.
+Open the downloaded file locally and press H to choose a starting ground.
+Publish the [browser build](world-map/playable.md#try-a-shorter-walk) with
+`--desk-cover` under `world-game` before refreshing the atlas.
 
 Choose **Set 2 first landmarks** to see a single
 [landmark](../art/plans/set-2.md) beside the approved painting. Toggle
@@ -77,7 +80,7 @@ furthest stage supported by the current export.
 | In production | A scene or an explicit `"production": true` while art is underway |
 | Walkable | A published route preview |
 | Populated | A walkable preview with an assigned `roster` of monster names, repeated once per placement |
-| Playable | A room in the game route, with its own exits and patrols |
+| Playable | An expedition room or a ground linked to the published connected game |
 
 These labels describe the material available. Keep owner approvals on
 their specific revisions. Settlement artwork such as the Caelbridge
@@ -92,6 +95,12 @@ Hunting ground concepts use [hunts.json](world-map/hunts.json). Each
 entry has a stable location ID and a set number in `batch` which defaults
 to 1. List each proposed trail once under `to` and preserve existing Plan B
 trails in the forest study. Keep the same ID when adding a pixel scene.
+
+For [Sets 3 to 5](world-map/hunts-3-5.md) use `/#world/hunts-3`,
+`/#world/hunts-4` or `/#world/hunts-5`. **Previous** and **Next**
+move within a set. Read the question on each card before trying the
+platform sketch. [Proposed grounds](world-map/hunt-proposals.json)
+appear on the private map and stay out of the game export until reviewed.
 
 Build the standalone Set 2 comparison with
 `.venv/bin/python tools/art/landmarks.py /tmp/landmarks.html`.

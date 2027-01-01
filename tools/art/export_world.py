@@ -14,18 +14,17 @@ TARGET = ROOT / "data/world/routes.json"
 # Short field labels. The full names and map pins come from the atlas.
 SHORT = {
     "city-n03": "Shipyards", "town-10": "Nurseries", "town-14": "Orchards",
-    "n08-h1": "Alder Bank", "n08-h2": "Dry Clearing", "n08-h4": "Braided Stream",
-    "n08-h5": "Spray Meadow", "n08-d1": "Mist Crossing", "n08-d2": "Cliff Crossing",
+    "n08-d1": "Mist Crossing", "n08-d2": "Cliff Crossing",
     "n08-s1": "Ridge Hollow", "n08-s2": "Spray Recess", "n08-f1": "Fall Basin",
-    "fern-pools": "Fern Pools", "violet-grove": "Violet Grove",
+    "fern-pools": "Fern Pools",
 }
 
 
 def compile_routes(root, browser):
-    regions, places = world.atlas(root)
+    regions, places = world.atlas(root, proposals=False)
     routes = world.connect(root, regions, places, world.study_network(root, browser))
     registered = {p["id"]: p for p in places}
-    studies = {h["id"]: h for h in hunts.studies(root)}
+    studies = {h["id"]: h for h in hunts.studies(root, proposals=False)}
     nodes, links = {}, [["plaza", "caelbridge"]]
     for key, place in registered.items():
         if "point" not in place or place.get("room"):
@@ -36,14 +35,18 @@ def compile_routes(root, browser):
                           code=place["code"], label=label, title=place["title"])
         if study:
             nodes[key]["screens"] = len(study["stops"])
-            if "scene" in study:
+            # A walkable review can precede approval for the live game.
+            if "scene" in study and not study.get("previewOnly"):
                 nodes[key]["scene"] = study["scene"]
+                if "gates" in study:
+                    nodes[key]["gates"] = study["gates"]
         elif key == "fern-pools":
             nodes[key]["scene"] = key
 
-    def passage(a, b, kind):
+    def passage(a, b, kind, *, code=None):
         left, right = nodes[a], nodes[b]
-        code = left["code"] + "-" + right["code"]
+        if code is None:
+            code = left["code"] + "-" + right["code"]
         key = kind.lower() + "-" + code.lower()
         point = [(x+y)//2 for x, y in zip(left["point"], right["point"])]
         # Roads are provisional single rooms between the charted endpoints.
@@ -64,16 +67,16 @@ def compile_routes(root, browser):
         else:
             links.append([a, b])
 
-    # The scheduled reef service has no settlement at its far end. Use the
-    # regional anchors until the dock and wild landing have their own pins.
+    # Outer Reef is both a hunting ground and the wild ferry landing.
+    # Preserve the service ID even though the scene has its own local code.
     anchors = {r["id"]: r["anchor"] for r in regions}
     coast, reef = json.loads((root / "data/world/continent.json").read_text())["ferry"]
-    for key, region, label, kind in (("basalt-dock", coast, "Basalt Dock", "Dock"),
-                                     ("outer-reef", reef, "Outer Reef", "Hunting ground")):
-        nodes[key] = dict(id=key, kind=kind, region=region, point=anchors[region],
-                          code=region, label=label, title=label)
+    if nodes["outer-reef"]["region"] != reef:
+        raise ValueError("Outer Reef must be the far shore of the scheduled ferry")
+    nodes["basalt-dock"] = dict(id="basalt-dock", kind="Dock", region=coast,
+                                point=anchors[coast], code=coast, label="Basalt Dock", title="Basalt Dock")
     links.append(["town-16", "basalt-dock"])
-    passage("basalt-dock", "outer-reef", "Ferry")
+    passage("basalt-dock", "outer-reef", "Ferry", code=coast+"-"+reef)
     return dict(version=1, rooms=list(nodes.values()), links=links)
 
 

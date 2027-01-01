@@ -82,10 +82,9 @@ const data=/*DATA*/;
 const $=id=>document.getElementById(id);
 document.querySelector('h1').textContent=document.title=data.title;
 $('location').href='../#world/'+data.id;
-if(data.batch){
-  $('collection').href='../#world/hunts-'+data.batch;
-  $('collection').textContent='← Hunt concepts · Set '+data.batch;
-}
+const batch=data.batch??1;
+$('collection').href='../#world/hunts-'+batch;
+$('collection').textContent='← Hunt concepts · Set '+batch;
 $('meta').textContent=[data.region,data.code,'Lv '+data.levels,data.stops.length+' screens',data.count+' art pieces estimated'].join(' · ');
 $('question').textContent=data.sections.Review.replace(/\s+/g,' ');
 $('scene').alt=data.pitch;
@@ -343,6 +342,7 @@ function view(active){
 }
 $('art').onclick=()=>view(false);$('route').onclick=()=>view(true);
 $('native').onclick=()=>toggle('native',$('view').classList.toggle('native'));
+if(data.paintedFigure)toggle('scale',false);
 $('scale').onclick=()=>{toggle('scale',$('scale').getAttribute('aria-pressed')!=='true');drawActor()};
 $('scene').onclick=e=>{
   position=[Math.round(e.offsetX*640/e.target.clientWidth),Math.round(e.offsetY*360/e.target.clientHeight)];

@@ -70,9 +70,9 @@ def check_shelves(item, layers):
         raise ValueError(f"Extra shelves in {item['slug']}: {list(spans)}")
 
 
-def export(out, item):
+def export(out, item, timelines=None):
     slug = item["slug"]
-    bundle = scene.pack(ROOT, ROOT / "docs/art/scenes" / slug / "scene.json")
+    bundle = scene.pack(ROOT, ROOT / "docs/art/scenes" / slug / "scene.json", timelines=timelines)
     layout = bundle["scene"]
     stops = [640*i for i in range(len(item["stops"]))]
     if (item["scene"] != slug or layout["title"] != item["title"]
@@ -117,9 +117,16 @@ def install(out, items):
     routes = ROOT / "data/routes/hunts"
     art = ROOT / "docs/art"
     routes.mkdir(exist_ok=True)
+    # The forest study owns its map pins. Use the connected atlas for
+    # every practice start, including those whose scene and room IDs differ.
+    world = json.loads((ROOT / "data/world/routes.json").read_text())
+    places = {room["id"]: room for room in world["rooms"]}
     index, assets = {}, set()
     for slug, item in items.items():
-        index[slug] = {key: item[key] for key in ("region", "code", "point", "title", "label")}
+        place = places[item["id"]]
+        if place.get("scene") != slug:
+            raise ValueError(f"Run tools/art/export_world.py before installing {slug}")
+        index[slug] = {key: place[key] for key in ("region", "code", "point", "title", "label")}
         shutil.copyfile(out / slug / f"{slug}.json", routes / f"{slug}.json")
         game = json.loads((out / slug / "game.json").read_text())
         path = f"scenes/{slug}/game.json"
@@ -152,14 +159,18 @@ def main(*, legacy=False):
         parser.error("Choose an empty directory outside the checkout")
 
     items = {h["slug"]: h for h in hunts.studies(ROOT) if "scene" in h}
+    if not legacy and args.install:
+        # Keep the commissioned reviews available for offline loader tests.
+        items = {slug: h for slug, h in items.items() if not h.get("previewOnly")}
     slugs = ["old-waterline"] if legacy else args.slugs or items
     if not slugs or set(slugs) - items.keys() or len(set(slugs)) != len(slugs):
         parser.error(f"Choose distinct commissioned scenes from {', '.join(items)}")
     if not legacy and args.install and args.slugs:
         parser.error("--install requires the full set, omit slugs")
     timings = {}
+    timelines = {}
     for slug in slugs:
-        timings.update(export(out if legacy else out / slug, items[slug]))
+        timings.update(export(out if legacy else out / slug, items[slug], timelines))
 
     # Send the original Lua frame durations to the test without adding game data.
     test, key = ("TestOldWaterline", "OLD_WATERLINE_DIR") if legacy else ("TestHuntExports", "HUNTS_DIR")

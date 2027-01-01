@@ -87,7 +87,7 @@ def check_motion(motion, key):
         previous = ms
 
 
-def pack(root, path):
+def pack(root, path, *, timelines=None):
     scene = json.loads(local(root, path).read_text(encoding="utf-8"))
     check(isinstance(scene, dict) and set(scene) <= {
         "version", "title", "target", "width", "height", "layers", "cameraStops"}, "Unknown scene fields")
@@ -105,7 +105,9 @@ def pack(root, path):
     check(isinstance(layers, list) and 1 <= len(layers) <= 160, "Expected 1..160 layers")
     images, ids = {}, set()
     ctx = ArtContext.from_env(root)
-    clips, cache = {}, {}
+    # A single export can validate dozens of scenes sharing the same Lua strips.
+    clips = {}
+    cache = {} if timelines is None else timelines
     for layer in layers:
         check(isinstance(layer, dict) and set(layer) <= {
             "id", "image", "x", "y", "opacity", "scale", "parallax", "shadows", "animation", "motion"},

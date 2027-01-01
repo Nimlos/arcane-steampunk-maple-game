@@ -1,0 +1,55 @@
+# Meltwater Cove · Glacial inlets · N03/I2
+
+## Experience
+
+Use the ice lip to look through the arch towards the ship cradles. Follow meltwater back below it. Try hunter levels 11–18. Set 3, environment study 01.
+The painting sets the target for one camera view. Leave population for the library pass.
+
+## Route
+
+Approach from Fish curing. Try 4 screens across 2,560 px.
+Keep the lower path continuous at y256. A miss returns the Traveller to
+the path or a lower ledge. Use the same entrance to leave.
+The 9 platforms use the same positions in the walk and the connected game.
+
+- Curing path at x0 — 2 ledges. The highest landing is 128 px wide at y192.
+- Blue lip at x640 — 2 ledges. The highest landing is 240 px wide at y192.
+- Ice arch at x1,280 — 3 ledges. The highest landing is 144 px wide at y160.
+- Tide mark at x1,920 — 2 ledges. The highest landing is 128 px wide at y192.
+
+## Landmarks
+
+Curing path · Blue lip · Ice arch · Tide mark.
+Keep the mast visible through the arch even when the waterfall runs hard. Lower the ice shelves for play.
+Keep the space above both ends of each landing clear for a 48 px Traveller.
+
+## Audio
+
+Deferred. Carry the Glacial inlets theme in from Fish curing and thin the lead
+around water echoing under ice. Restore the previous mix on the way back.
+Try a drop striking the tide pool. Reuse contact sounds where possible.
+Check a jump between rock and hard ice by ear on the second lap.
+Leave the landing and damage cues clear even at the busiest point.
+
+## Art inventory
+
+Allow 18 pieces for the pictured view and its approach. Start with
+four distance layers (sky, horizon, middle distance and haze), five
+terrain pieces (ground, join, low shelf, high shelf and end cap)
+and three accents (near edge, scatter and contact shadow).
+
+Try 6 local pieces under separate control — arch shell, water thread, cradle silhouette, mooring ring, ice fringe, reflected light.
+This first estimate excludes actors, unseen views and repeat placements.
+Check reuse and split moving parts against the painting after approval.
+
+## Review
+
+Does the shipyard still feel close through the gap in the ice?
+
+## Environment commission
+
+On 1 January 2027 the owner selected [concept 01](../../art/targets/meltwater-cove-v1.png)
+for pixel integration. Compare view 3 of 4 at x1280 and floor y256.
+[Walk 01](walk.json) uses the [connected route](../world-map/hunts.json) and
+[scene layers](../../art/scenes/meltwater-cove/scene.json). The pixel assembly awaits review.
+Keep monsters and sound for separate passes.

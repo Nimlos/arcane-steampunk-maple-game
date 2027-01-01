@@ -28,6 +28,33 @@ class HuntStudyTest(unittest.TestCase):
                                     for (ax, ay), (bx, by) in zip(outline, outline[1:]))
                     self.assertEqual(crossings % 2, 1)
 
+    def test_approved_paintings_and_footing(self):
+        import json
+        from export_hunts import check_shelves
+
+        root = review.ROOT
+        index = json.loads((root / "data/routes/hunts/index.json").read_text())
+        routes = json.loads((root / "data/world/routes.json").read_text())
+        rooms = {room["id"]: room for room in routes["rooms"]}
+        for item in hunts.studies(root):
+            if item.get("batch", 1) == 2:
+                continue
+            slug = item["slug"]
+            with self.subTest(slug=slug):
+                layout = json.loads((root / "docs/art/scenes" / slug / "scene.json").read_text())
+                self.assertEqual(layout["target"], slug + "-v1")
+                self.assertEqual((root / "docs/art/targets" / (slug + "-v1.png")).read_bytes(),
+                                 (root / "docs/production" / slug / "concept-01.png").read_bytes())
+                check_shelves(item, layout["layers"])
+                room = rooms[item["id"]]
+                self.assertEqual(room["scene"], slug)
+                self.assertEqual(index[slug], {k: room[k] for k in ("title", "code", "label", "region", "point")})
+                route = json.loads((root / "data/routes/hunts" / (slug + ".json")).read_text())
+                self.assertEqual(route["shelves"], item["ledges"])
+                self.assertEqual(route["floor"], item["floor"])
+                self.assertEqual(route["exits"], [])
+                self.assertEqual(route["patrols"], [])
+
     def test_solid_banks_follow_the_terrain(self):
         import json
 
@@ -67,19 +94,24 @@ class HuntStudyTest(unittest.TestCase):
                     self.assertTrue(tab.evaluate("document.body.scrollWidth <= innerWidth"))
                     result = tab.evaluate("""() => {
                         $('route').click(); $('tour').click();
-                        const seen=new Set(),back=new Set();
+                        const seen=new Set(),back=new Set(),landed=new Set();
                         for(let i=0;i<5000 && tour;i++){
                           tick();
                           if(player.ground)(tour===1?seen:back).add(player.y);
+                          if(player.ground&&tour===1)ledges.forEach(([a,b,y],j)=>{
+                            if(player.y===y&&player.x-half>=a&&player.x+half<=b)landed.add(j);
+                          });
                         }
                         draw();
-                        return [tour,player.x,Math.min(...seen),back.size,document.body.scrollWidth<=innerWidth];
+                        return [tour,player.x,Math.min(...seen),back.size,document.body.scrollWidth<=innerWidth,landed.size];
                     }""")
                     self.assertEqual(result[0], 0)
                     self.assertLessEqual(result[1], 80)
                     self.assertEqual(result[2], min(y for _, _, y in item["ledges"]))
                     self.assertGreater(result[3], 0)
                     self.assertTrue(result[4])
+                    if "scene" not in item:
+                        self.assertEqual(result[5], len(item["ledges"]))
                     tab.close()
             self.assertFalse(errors)
             browser.close()
@@ -154,13 +186,15 @@ class HuntStudyTest(unittest.TestCase):
             browser.close()
 
     @unittest.skipUnless(_chromium(), "needs Chromium")
-    def test_set_two_environment_walks(self):
+    def test_commissioned_environment_walks(self):
         from playwright.sync_api import sync_playwright
 
         root = review.ROOT
         actor = hunts.traveller(root)
-        items = [i for i in hunts.studies(root) if i.get("batch") == 2]
-        self.assertEqual(len(items), 10)
+        items = [i for i in hunts.studies(root) if "scene" in i]
+        timelines = {}
+        for batch in range(1, 6):
+            self.assertEqual(sum(i.get("batch", 1) == batch for i in items), 10)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             errors = []
@@ -170,7 +204,7 @@ class HuntStudyTest(unittest.TestCase):
                     self.assertEqual(item["walkthrough"], item["slug"]+"-walk")
                     tab = browser.new_page(offline=True, viewport=dict(width=360, height=800))
                     tab.on("pageerror", lambda e: errors.append(str(e)))
-                    tab.set_content(hunts.page(root, item, actor, playable=True))
+                    tab.set_content(hunts.page(root, item, actor, playable=True, timelines=timelines))
                     tab.wait_for_selector("#options")
                     has_study = item["slug"] == "old-waterline"
                     self.assertEqual(tab.locator("#roster").is_hidden(), not has_study)
@@ -197,6 +231,29 @@ class HuntStudyTest(unittest.TestCase):
                         }
                         const result=[tour,player.x<=80,landed.size,visited.size,
                                       document.documentElement.scrollWidth<=innerWidth,!!data.walk.candidate];
+                        // The three new sets allow a 6 px margin on either side
+                        // of the guided takeoff. Try the high route both ways.
+                        if(data.batch>=3 && data.batch<=5){
+                            for(const dir of [1,-1])for(const distance of [42,48,54]){
+                                place(dir>0?80:width-80);
+                                pressed.add(dir>0?'right':'left');
+                                const hits=new Set();
+                                for(let t=0;t<5000 && player.x>40 && player.x<width-40;t++){
+                                    if(player.ground){
+                                        for(const [i,[a,b,y]] of ledges.entries()){
+                                            if(player.y===y && player.x-half>=a && player.x+half<=b)hits.add(i);
+                                        }
+                                        jump=climbs.some(([a,b,y])=>{
+                                            const dx=dir>0?a-player.x:player.x-b;
+                                            return y<=player.y && dx>=distance && dx<distance+step;
+                                        });
+                                    }
+                                    tick();
+                                }
+                                if(hits.size!==ledges.length)throw Error(
+                                    'Missed platform at takeoff distance '+distance+' direction '+dir);
+                            }
+                        }
                         // Miss the jump off each platform in both directions. A lower
                         // shelf can catch the player before they reach the bank.
                         for(const [a,b,y] of ledges)for(const dir of [-1,1]){

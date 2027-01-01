@@ -117,6 +117,26 @@ func atlasSheet(path string) *ebiten.Image {
 	return ebiten.NewImageFromImage(im)
 }
 
+// Resolve both atlas views during Update so scene errors reach RunGame.
+func (g *game) prepareAtlas(state menu.AtlasState) error {
+	s, a := g.route, g.journey
+	var selected, preview string
+	if state.Local != nil {
+		local := state.Local.(*atlas.Local)
+		selected = local.Room.ID
+		if dest := local.Points[state.Point].Preview; dest != nil {
+			preview = dest.ID
+		}
+	} else if state.World == nil {
+		browse := a.chart.Browse(s.Discovery, s.Map.ID, expeditionGuide(s).target, state.Offset)
+		stop := a.chart.Stops[browse.Selected]
+		if stop.Knowledge(s.Visited) != atlas.Unknown {
+			selected = stop.ID
+		}
+	}
+	return a.prepareHunts(s.Map.ID, selected, preview)
+}
+
 func (g *game) drawExpeditionMap(screen *ebiten.Image) bool {
 	m, s := g.gate.Menu, g.route
 	if s == nil || !m.MapActive() {

@@ -424,3 +424,62 @@ view only. Platforms, rosters and the assembled pixel scene remain open.
 | [cooled-flows-v1](cooled-flows-v1.png) | N14 B1 · 1 | The teal breaker against black pillars, steam and white roots |
 | [storm-crowns-v1](storm-crowns-v1.png) | N05 G1 · 1 | A horizontal pine silhouetted against the yellow strip of sky |
 | [drying-canopy-v1](drying-canopy-v1.png) | N11 P1 · 3 | A hooked limb around a brass mirror with a distant break in the fog |
+
+## Hunting grounds · Set 1
+
+On 31 December 2026 the owner approved the ten original [Set 1 paintings](../../production/world-map/hunts.md)
+for environment production. Each target is a byte-for-byte copy of concept 01.
+Use the named view for comparison at 640 × 360. Review the playable assemblies
+separately. Keep population and audio for later passes.
+
+| Visual target | View | Preserve |
+| --- | --- | --- |
+| [alder-bank-v1](alder-bank-v1.png) | N08 H1 · 2 | Five striped corks above the crooked alder |
+| [root-clearing-v1](root-clearing-v1.png) | N08 H2 · 2 | Dry root arch with five hanging lights |
+| [braided-stream-v1](braided-stream-v1.png) | N08 H4 · 3 | Double stone wave above the gravel bars |
+| [silver-grass-v1](silver-grass-v1.png) | N08 H5 · 4 | Fallen bole against silver grass and distant falls |
+| [bobbin-bank-v1](bobbin-bank-v1.png) | N02 R1 · 1 | Copper shuttle and spool of bright gold thread |
+| [kite-weir-v1](kite-weir-v1.png) | N02 R2 · 1 | Suspended saffron lift net and violet counterweight |
+| [lantern-fen-v1](lantern-fen-v1.png) | N02 R3 · 1 | Three luminous seed heads reflected in moonlit water |
+| [loom-reach-v1](loom-reach-v1.png) | N02 R4 · 3 | Diamond cloth stretched on a timber loom |
+| [kelp-beds-v1](kelp-beds-v1.png) | N01 K1 · 3 | Three yellow-green blades against the surf |
+| [violet-grove-v1](violet-grove-v1.png) | N09 V1 · 1 | Almost touching purple branches over rising mana |
+
+## Hunting grounds · Sets 3, 4 and 5
+
+On 1 January 2027 the owner approved the [thirty paintings](../../production/world-map/hunts-3-5.md)
+for environment integration. Compare each original to the named camera at 640 × 360.
+Review the pixel assemblies and traversal separately. Keep the routes free of new population and audio.
+
+| Visual target | View | Preserve |
+| --- | --- | --- |
+| [quiet-sluice-v1](quiet-sluice-v1.png) | N02 R5 · 2 | Keep the opening round and the grassy sill unbroken. Bring the valve ledges down within reach of the first jump. |
+| [salt-mirror-v1](salt-mirror-v1.png) | N01 K2 · 2 | Hold the horizon level through the branches. Keep kelp behind the player and give the lowest bough a step up. |
+| [pollen-hollow-v1](pollen-hollow-v1.png) | N09 V2 · 2 | Let pollen fall behind the runner. Separate the right-hand mana beads from the swinging bells. |
+| [sail-pocket-v1](sail-pocket-v1.png) | N13 C2 · 3 | Keep the sail taut above the lowest rail. Expose one timber lip in front of the fabric for takeoff. |
+| [meltwater-cove-v1](meltwater-cove-v1.png) | N03 I2 · 3 | Keep the mast visible through the arch even when the waterfall runs hard. Lower the ice shelves for play. |
+| [fall-curtain-v1](fall-curtain-v1.png) | N07 U2 · 3 | The suspended freight deck is a moving reference in the distance. Leave both near shelves clearly in front of the water. |
+| [root-pool-v1](root-pool-v1.png) | N12 W2 · 3 | Keep the reflected canopy below the roots soft. The bright pod marks the midpoint from either bank. |
+| [thaw-seam-v1](thaw-seam-v1.png) | N04 T2 · 2 | Carry the flower seam beneath the first flag and let it rise beside the second. Retain the blue gap behind the runner. |
+| [dry-wash-v1](dry-wash-v1.png) | N06 O2 · 2 | Use the scoop as a guide to the right bank. Stagger the two lips that currently sit level in the painting. |
+| [shell-meadow-v1](shell-meadow-v1.png) | N10 L2 · 3 | Retain the two lamps in shadow under the spiral. A low step should lead into the grass shelf from the pool. |
+| [dew-vault-v1](dew-vault-v1.png) | N09 V3 · 4 | Keep the round glass edge bright over the darker bark. Add a low moss step under the right ledge. |
+| [spillways-v1](spillways-v1.png) | N06 O3 · 4 | The painted high rim shows the drop beside the cups. In the playable view lower the through path and use the brass rails for the upper circuit. |
+| [dry-aqueduct-v1](dry-aqueduct-v1.png) | N06 O4 · 4 | Leave daylight between the broken arches. Preserve the turquoise jars below the left scaffold. |
+| [old-moorings-v1](old-moorings-v1.png) | N10 L3 · 3 | Keep the leaning ring and untied end visible. Resolve the rope attachment behind the ring before animating its swing. |
+| [drowned-causeway-v1](drowned-causeway-v1.png) | N10 L4 · 4 | Keep the stone path opaque and the submerged blocks pale. Limit the strongest glints to the two lamps. |
+| [fern-bench-v1](fern-bench-v1.png) | N14 B2 · 3 | Let the spout and fiddlehead echo one another. Keep the white root lace below the travelling edge. |
+| [plume-steps-v1](plume-steps-v1.png) | N14 B3 · 4 | Stagger the plumes to keep a blue gap above the running lane. The brass cap should stay visible at full pressure. |
+| [black-fingers-v1](black-fingers-v1.png) | N14 B4 · 7 | Hang the bell above and behind the player. Keep one dark gap in the breaking wave to frame the chain. |
+| [cone-lee-v1](cone-lee-v1.png) | N05 G2 · 3 | Protect the amber line of cones under the pine and keep the wind ribbon clear of the first landing. |
+| [sun-fold-v1](sun-fold-v1.png) | N11 P2 · 3 | Keep the golden fringe against the blue mist. Lower one of the opposing branch shelves so the first hop is clear. |
+| [gale-ridge-v1](gale-ridge-v1.png) | N05 G3 · 2 | Hold the swallow vane against pale sky. Use the angled streamers to guide the eye over the ridge without covering the snowy edge. |
+| [gust-gates-v1](gust-gates-v1.png) | N05 G4 · 3 | Preserve the small central landing between the striped wings. Keep the weight behind the path throughout its swing. |
+| [storm-wall-v1](storm-wall-v1.png) | N05 G5 · 3 | Keep the distant fork of lightning to the left of the coil. Bring the two foreground ledges closer and preserve the open strip of sea behind the runner. |
+| [fog-teeth-v1](fog-teeth-v1.png) | N11 P3 · 4 | Preserve the different outlines of the two trees when the fog thickens. Keep the streamers behind the near branches. |
+| [mirror-flight-v1](mirror-flight-v1.png) | N11 P4 · 3 | Leave open deck between the winged mirrors. Aim the reflected beam above the Traveller and keep ledge edges matte. |
+| [harbour-halo-v1](harbour-halo-v1.png) | N11 P5 · 4 | Keep the beacon suspended above the empty lane. Soften the line of roofs behind the landing so it stays distinct at dawn. |
+| [outer-reef-v1](outer-reef-v1.png) | N15 Q1 · 3 | Hold the buoy dark against the open sky. Keep the departing ferry visible between the buoy and fan. Leave the landing wild. |
+| [lagoon-eye-v1](lagoon-eye-v1.png) | N15 Q2 · 3 | Keep the deep blue circle visible between the coral cliffs. Let the floats sit against the bright rim so the runner can pass in front. |
+| [split-lagoon-v1](split-lagoon-v1.png) | N15 Q3 · 4 | Use the higher gold shelf and lower violet shelf to distinguish the lanes. Keep the line of rope clear of the two channels as they meet. |
+| [far-breaker-v1](far-breaker-v1.png) | N15 Q4 · 5 | Keep a stretch of quiet water behind the path between the breaking wave and the stone window. Retain the pink lip along the far shelf. |

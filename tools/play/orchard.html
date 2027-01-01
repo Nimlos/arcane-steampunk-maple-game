@@ -23,6 +23,8 @@ p{color:#8be3d3}
 #help dt,#help kbd{color:#8be3d3;text-align:right;font:inherit;font-weight:600;white-space:nowrap}
 #help dd{margin:0}
 #help nav{font-size:14px;margin:6px 0}
+#help #grounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:5px 10px}
+#grounds span{grid-column:1/-1;color:#ffdb95;margin-top:3px}
 #help dl,#help .tab,#help nav{line-height:1.28}
 #help strong{font:16px Georgia,serif;color:#ffdb95}
 #help footer{font-size:12px;color:#c5bcdc;margin-top:6px}
@@ -69,7 +71,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <strong>Start a new run</strong>
 <nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
 <nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#ferns">Fern pools</a><a href="#reedbank">Reedbank</a><a href="#machinist">Machinist</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
-<nav id="grounds" aria-label="Set 2 hunting grounds"><span>Hunting grounds</span></nav>
+<nav id="grounds" aria-label="Hunting grounds"><span>Hunting grounds</span></nav>
 <footer>In Settings, ← → change music, ↓ ↑ change sound effects and Y toggles station sound.<br>Restart clears progress. &nbsp; V shows the blockout.</footer>
 </section></aside>
 <script>/*GO_RUNTIME*/
@@ -140,7 +142,8 @@ if(cover && location.protocol!=='file:'){
  page.querySelector('img').src=cover
  page.querySelector('h1').textContent=rooms[start]
  page.querySelector('a').download=start+'-playtest.html'
- if(Object.hasOwn(grounds,start))document.getElementById('directions').textContent='All ten hunting grounds are in this file. Press H and choose a ground to start a new run. Use Up at the left entrance to reach Glasswater Landing and the middle entrance on the pier to return.'
+ if(start==='world')document.getElementById('directions').textContent='Start at Central Station or press H and choose a hunting ground to start there. Tap Up at an exit to follow the connected routes.'
+ if(Object.hasOwn(grounds,start))document.getElementById('directions').textContent='Press H and choose a ground to start a new run. Use Up at the left entrance to reach Glasswater Landing and the middle entrance on the pier to return.'
  if(start==='ferns')document.getElementById('directions').textContent='Head right to the waterfall. Use the blue exit on the left to reach Glasswater Landing. The middle exit on the pier brings you back. This test has no forest monsters.'
  page.hidden=false
 }else addEventListener('load',()=>run().catch(e=>{document.body.innerText=String(e); console.error(e)}))

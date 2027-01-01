@@ -1,0 +1,8 @@
+{
+  "start": 80,
+  "hint": "Run under the empty channel to the wind gate. Climb the scaffold and follow the trough back to the break.",
+  "question": "Do you want to run along the old channel or through its shadows?",
+  "focus": 4,
+  "cue": "Look through the gap between the broken arches.",
+  "revision": "01"
+}

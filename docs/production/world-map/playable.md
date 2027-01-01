@@ -27,13 +27,17 @@ return to see the name appear over the same plate.
 | `town-10` | Return via the other forest trail or take a road up to Terrace Lifts. |
 | `town-02` | Walk back from Loom Reach via either Kite Weir or Lantern Fen to Bobbin Bank and Glasswater Landing. |
 | `city-n03` | Visit Shipyard Shelves before heading for the forest. |
-| `city-n07` | Compare the six road destinations at Terrace Lifts with the local trail to Floating Stones. |
+| `city-n07` | Look for the local trails to Floating Stones and Behind Falls after the six roads at Terrace Lifts. |
 | `town-12` | Take the lake ferry to Lake Exchange and come back overland via Floating Orchards. |
+| `sluice` | Jump past the ram in Hollow Sluice. Use the plate before the wheel for Quiet Sluice. |
+| `storm-crowns` | Climb through Gale Ridge and Gust Gates to Storm Wall. |
+| `drying-canopy` | Cross Fog Teeth and Mirror Flight to reach Harbour Halo. |
 | `basalt-dock` | Board the ferry to Outer Reef. Wait for the countdown, cross to the other door and tap Up to disembark. |
+| `outer-reef` | The middle plate leads to Lagoon Eye. The far right leads to Split Lagoon and on to Far Breaker. Take the left ferry back to Basalt Dock. |
 
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
-file locally. Press H for controls. The ten hunt shortcuts and Fern Pools
+file locally. Press H for controls. All 50 hunt shortcuts and Fern Pools
 start fresh connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
@@ -47,17 +51,17 @@ stand for one stretch of country. The remaining land link between towns
 [Reef ferry](levels.md#reef-ferry) is a third service in addition to those
 two settlement ferries. The local koi ferry remains part of Caelbridge.
 
-The game currently has 94 rooms. Eight belong to the original expedition.
-The other 86 comprise 24 settlements, 31 roads, three ferries, a dock,
-22 hunting grounds, two danger areas, two hidden places and one field
-boss location. Eleven of these rooms use finished scenery. The other
-75 have a flat grey floor and no scenery assets. No population or sound
+The game currently has 123 rooms. Eight belong to the original expedition.
+The other 115 comprise 24 settlements, 31 roads, three ferries, a dock,
+51 hunting grounds, two danger areas, two hidden places and one field
+boss location. All 51 hunting grounds have scenery. The other 64 rooms
+have a flat grey floor and no scenery assets. No population or sound
 is added to the new locations.
 
 The world plan fixes the pattern of connections. Individual endpoints,
-lengths and the sites of the two reef stops are provisional. The dock
-and reef use the regional anchors. Road pins use the midpoint between
-towns. A grey hunt keeps the screen count in its sketch. Junctions grow
+lengths and the sites of the two reef stops are provisional. Basalt Dock
+uses its regional anchor. Outer Reef uses the hunting ground pin.
+Road pins use the midpoint between towns. Junctions grow
 to fit their signs. The three new ferries use a ten-second departure
 interval and a three-second crossing for this playtest. Discover a
 departure station by entering its room. Board there to wait for the next
@@ -71,10 +75,13 @@ The game embeds [the generated routes](../../../data/world/routes.json).
 Edit the source studies to change the plan. Keep the existing location ID
 when replacing a room, even if its art folder uses another name.
 
-- **Hunting grounds.** Export the [native scene and geometry](hunts-2.md#reproduce-the-review)
-  with the hunt pipeline, then regenerate the world routes. The atlas
-  assigns the doors. The standalone playtest passage stays out of the
-  connected world.
+- **Hunting grounds.** Regenerate the world routes first. Then install the
+  [native scene and geometry](hunts-2.md#reproduce-the-review) so practice
+  starts use the same labels and map pins. The atlas assigns the doors.
+  At a junction, set `gates` in [the study](hunts.json) to a map of each
+  neighbour's location ID to the plate's centre in pixels. The two
+  return trails at Loom Reach share the first screen. The standalone
+  practice passage stays out of the connected world.
 - **Towns, roads and other destinations.** Supply
   `data/world/<id>.room.json` in the [room format](../../../data/README.md#caelbridge-route)
   with an empty `exits` list, and embed `scenes/<id>/game.json` and its
@@ -96,7 +103,7 @@ main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
 go test ./internal/expedition ./internal/atlas ./cmd/game
 ```
 
-`TestWalkWorld` walks from the station to all 86 additions and back
-using ordinary movement and Up. `TestWorldTownReplacement` substitutes a
+`TestWalkWorld` walks from the station to all 115 additions and back
+using movement, jumps and Up. `TestWorldTownReplacement` substitutes a
 different town layout and checks the connection to Snow Line. The browser
 atlas test compares the embedded route file with the source studies.

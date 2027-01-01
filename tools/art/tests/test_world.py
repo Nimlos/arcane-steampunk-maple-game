@@ -31,6 +31,8 @@ class WorldTest(TempRepoCase):
                 place[field] = True
             self.assertEqual(world.stage(place), stage)
         self.assertEqual(world.stage({"production": True}), "In production")
+        self.assertEqual(world.stage({"playtest": "world-game", "game": "world.html"}), "Playable")
+        self.assertEqual(world.stage({"playtest": "world-game", "tour": "walk.html"}), "Walkable")
         self.assertEqual(world.stage({"walkthrough": "unpublished"}), "Planned")
         self.assertEqual(world.stage({"roster": ["candidate"]}), "Planned")
 
@@ -105,20 +107,28 @@ class WorldTest(TempRepoCase):
             tab.click("#delta")
             tab.click("#routes")
             tab.wait_for_selector('path.Trail')
-            self.assertEqual(tab.locator('path.Trail').count(), 6)
+            self.assertEqual(tab.locator('path.Trail').count(), 7)
+            self.assertEqual(by_id['quiet-sluice']['study']['to'], ['sluice'])
             tab.click('.pin[href="#bobbin-bank"]')
             tab.wait_for_selector('#proposal')
             self.assertEqual(set(tab.locator(".neighbors a").evaluate_all("aa=>aa.map(a=>a.hash)")),
                              {"#landing", "#kite-weir", "#lantern-fen"})
             tab.click("#allStudies")
             tab.wait_for_selector('#batches [aria-current][href="#hunts-1"]')
-            for batch in (1, 2):
+            for batch in (3, 4, 5, 1, 2):
                 tab.click(f'#batches [href="#hunts-{batch}"]')
                 tab.wait_for_selector(f'#batches [aria-current][href="#hunts-{batch}"]')
                 expected = {p["id"] for p in places if p.get("study", {}).get("batch") == batch}
-                self.assertTrue(expected)
+                self.assertEqual(len(expected), 10)
                 self.assertEqual(set(tab.locator("#plates .card").evaluate_all(
                     "cards=>cards.map(a=>a.hash.slice(1))")), expected)
+                if batch == 3:
+                    tab.click('#plates a[href="#quiet-sluice"]')
+                    tab.wait_for_selector('#setNav:visible')
+                    self.assertIn('For review', tab.inner_text('#proposal'))
+                    tab.click('#setNav a:last-child')
+                    tab.wait_for_selector('#name:text("Salt Mirror")')
+                    tab.click('#allStudies')
             self.assertIn("1 walkable", tab.inner_text("#subtitle"))
             tab.click('#plates a[href="#drying-canopy"]')
             tab.wait_for_selector('#camera a.button')

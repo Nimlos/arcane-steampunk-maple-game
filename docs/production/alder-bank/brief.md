@@ -63,3 +63,14 @@ Study filenames refer to fern-pools unless indicated.
 
 Can a new hunter playing silently find the way back to
 Water clocks before starting a fight?
+
+## Environment commission
+
+On 31 December 2026 the owner selected [concept 01](../../art/targets/alder-bank-v1.png)
+for pixel production. Compare view 2 of 4 at camera x640 and floor y256.
+Keep the 48 px Traveller clear. The visual reference is approved for the environment.
+[Walk 01](walk.json) uses the [current route](../world-map/hunts.json) and
+[scene layers](../../art/scenes/alder-bank/scene.json). The owner approved this assembly for the [connected game](../world-map/hunts.md#play-in-the-game).
+Monsters and audio remain separate.
+
+**Review question**  Can you spot the way back under the alder while the corks bob?
