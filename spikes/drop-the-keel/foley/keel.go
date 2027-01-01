@@ -24,14 +24,3 @@ func (b *keelBand) filter(x, hz, q float64) float64 {
 	b.y2, b.y1 = b.y1, y
 	return y
 }
-
-func keelFinish(out []float64, drive float64) []float64 {
-	var low, dc float64
-	for i, x := range out {
-		low += .51 * (x - low)
-		dc += .008 * (low - dc)
-		fade := min(1, float64(len(out)-1-i)/480)
-		out[i] = .54 * math.Tanh(drive*(low-dc)) * fade
-	}
-	return out
-}

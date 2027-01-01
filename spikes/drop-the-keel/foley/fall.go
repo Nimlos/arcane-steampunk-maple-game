@@ -1,46 +1,49 @@
 package foley
 
-import "math/rand/v2"
+import (
+	"math"
+	"math/rand/v2"
+)
 
-// Fall carries Deadweight from the first lift to just shy of the ground.
-// Rotate takes 0–2 on acceptance. Quake owns the impact at tick 14.
+// Fall lifts Deadweight on commitment. The blade turns flat on tick 9
+// and drives the air down. Leave nine ms for Quake to own floor contact.
 func Fall(take int) []float64 {
 	out := make([]float64, 224*quakeMS)
-	rng := rand.New(rand.NewPCG(719, [...]uint64{15, 135, 147}[take]))
-	turn := [...]float64{0, -2, 2}[take]
-	shape := [...]float64{1, 1.035, .97}[take]
-	var pressure float64
-	var pipe, vent, body, wave, edge, spine, lip, rim keelBand
+	rng := rand.New(rand.NewPCG(719, [...]uint64{1, 2, 3}[take]))
+	turn := [...]float64{0, -3, 3}[take]
+	tune := [...]float64{1, 1.04, .96}[take]
+	var thrust, current, spinePhase, bevelPhase float64
+	var lung, rib, hollow, foam, spine, lip, grit keelBand
 	for i := range out {
 		t := float64(i) / quakeMS
-		draw := keelRamp(t, 3, 118)
-		pass := keelRamp(t, 132+turn, 211+turn)
-		wind := 2*rng.Float64() - 1
-		air := 2*rng.Float64() - 1
+		a, b, c := 2*rng.Float64()-1, 2*rng.Float64()-1, 2*rng.Float64()-1
+		lift := keelRamp(t, 0, 17) - keelRamp(t, 40+turn, 126)
+		heave := keelRamp(t, 64+turn, 176+turn) - keelRamp(t, 194+turn, 224)
+		edge := keelWindow(t, 87, 152+turn, 214)
+		draw := keelRamp(t, 7, 95+turn)
+		plunge := keelRamp(t, 97+turn, 203)
 
-		// Pressure drains from the glass down to the boots as she plants.
-		drain := pipe.filter(wind, 900-612*draw, 5-2*draw)
-		hiss := vent.filter(air, 2130-1280*draw, 1.4)
-		lift := (.121*drain + .059*hiss) * keelWindow(t, 0, 30+turn, 145)
+		// Air displaced by the flat. The narrow throat follows the deeper
+		// resonance down and carries it on a small speaker.
+		low := lung.filter(a, tune*(82+99*draw-96*plunge), 3)
+		mid := rib.filter(b, tune*(194+374*draw-350*plunge), 10)
+		body := (.48*math.Tanh(low) + .48*math.Tanh(mid)) * (.76*lift + 1.51*heave)
+		wake := hollow.filter(a, tune*(376+671*draw-573*plunge), 8)
+		air := foam.filter(c, 1350+820*draw-1560*plunge, 1)
+		flow := (.255*wake + .16*air) * (.8*lift + edge)
+		thrust += .133 * (body + flow - thrust)
+		current += .172 * (thrust - current)
 
-		// Let the upper edge pass first. The broad face follows through
-		// the shoulder on tick 9, pushing a deeper wave ahead of the floor.
-		shear := edge.filter(wind, shape*(680+560*draw-1000*pass), 1.05)
-		bow := body.filter(air, shape*(446-217*pass), 2.6)
-		wake := wave.filter(wind, shape*(223-123*pass), 1.97)
-		rush := .16 * shear * keelWindow(t, 71, 146+turn, 200)
-		rush += .46 * bow * keelWindow(t, 78, 177+turn, 222)
-		rush += .36 * wake * keelWindow(t, 103, 189+turn, 224)
-		pressure += (.134 - .067*pass) * (rush - pressure)
-
-		// Turbulence sings along the same steel that will hit the floor.
-		bend := 1.04 - .09*pass
-		steel := spine.filter(wind, 641*bend, 23)
-		bevel := lip.filter(wind, 1823*bend, 29)
-		glint := rim.filter(air, 3170*bend, 32)
-		ring := (.074*steel + .071*bevel) * keelWindow(t, 22, 136+turn, 203)
-		ring += .052 * glint * keelWindow(t, 78, 147+turn, 192)
-		out[i] = lift + pressure + ring
+		// Strain at the grip excites the same steel modes that Quake hits.
+		bend := 1 + .072*draw - .169*plunge
+		flat := spine.filter(b, 641*bend, 19)
+		bevel := lip.filter(c, 1823*bend, 31)
+		bright := grit.filter(a, 3170*bend, 32)
+		spinePhase += 2 * math.Pi * 641 * bend / keelRate
+		bevelPhase += 2 * math.Pi * 1823 * bend / keelRate
+		drawSteel := (.12*math.Sin(spinePhase+.27*flat) + .069*math.Sin(bevelPhase+.14*air)) * keelWindow(t, 12+turn, 123, 192)
+		ring := (.086*flat+.081*bevel+.041*bright)*(.44*lift+edge) + drawSteel
+		out[i] = (current + ring) * keelRamp(224-t, 0, 8)
 	}
 	return quakeFinish(out)
 }

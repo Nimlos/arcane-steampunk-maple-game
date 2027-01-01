@@ -130,3 +130,10 @@ ticks before the second contact. Lift Step has a faster pass and one
 steel response even when it crosses two shells. Deadweight leaves a
 short gap before the ground strike. Each stroke cycles through three
 takes.
+
+The [Grand Assembly comparison](../snap-shut/sounds/README.md#grand-assembly)
+sets the reference for weight. Listen for air moving past the edge
+after a miss. On a hit, the high scrape gives way to a lower vibration
+that carries through the recoil and dies away before the next cut.
+The [mixer test](sound_test.go) checks those moments at playtest volume.
+All blade sounds come from the [Vanguard generators](foley/).

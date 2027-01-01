@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/binary"
 	"errors"
+	"math"
 	"testing"
 
 	"arcanesteampunk/internal/sim"
@@ -14,6 +15,7 @@ type testVoice struct {
 	live   bool
 	plays  int
 	volume float64
+	data   []byte
 }
 
 func (v *testVoice) Play()               { v.plays++; v.live = true }
@@ -35,12 +37,54 @@ func testMixer(t *testing.T) *mixer {
 		if len(data) < 44 || gain <= 0 || gain > 1 || music && string(data[:4]) != "OggS" || !music && string(data[:4]) != "RIFF" {
 			return nil, errors.New("bad trial sound")
 		}
-		return &testVoice{volume: gain}, nil
+		return &testVoice{volume: gain, data: data}, nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return m
+}
+
+// Check the played level through the recoil, where the previous sword
+// fell away. Measure the generated mono PCM after the mixer's gain.
+func TestSwordFollowThrough(t *testing.T) {
+	g, m := testGame(t), testMixer(t)
+	g.sound = m
+	rms := func(v *testVoice, from, to int) float64 {
+		const tick = 48000 / sim.TicksPerSecond
+		pcm := v.data[44:]
+		var power float64
+		for i := from * tick; i < to*tick && 2*i < len(pcm); i++ {
+			x := float64(int16(binary.LittleEndian.Uint16(pcm[2*i:]))) / 32768
+			power += x * x
+		}
+		return v.volume * math.Sqrt(power/float64((to-from)*tick))
+	}
+	for take := range 3 {
+		// Even a miss should carry through the first four ticks after
+		// extension at about -26 dBFS or above.
+		g.update(buttons{retry: true})
+		g.update(buttons{})
+		g.update(buttons{VanguardInput: sim.VanguardInput{Attack: true}})
+		swing, ok := m.windup.(*testVoice)
+		edge := g.World.Attack.Impact
+		if !ok || rms(swing, edge, edge+4) < .05 {
+			t.Errorf("swing %d lost its wake", take)
+		}
+		// The body should stay within 6 dB of the initial bite, then
+		// fall away before the second stroke of the loaded cut.
+		for i := range m.flex {
+			flex := m.flex[i].play(1).(*testVoice)
+			body := rms(flex, 4, 8)
+			if body < .06 || body < .5*rms(flex, 0, 2) {
+				t.Errorf("steel %d take %d faded during recoil", i, take)
+			}
+			second := sim.KeelReturn - sim.KeelCut.Timing().Impact
+			if rms(flex, second, second+2) > body*.15 {
+				t.Errorf("steel %d take %d masked the return", i, take)
+			}
+		}
+	}
 }
 
 func TestTrialAudio(t *testing.T) {

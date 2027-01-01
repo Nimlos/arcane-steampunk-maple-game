@@ -116,15 +116,17 @@ func loadMixer(load trialaudio.Loader) (*mixer, error) {
 	}
 	add(&m.brace, 1, encodePCM(foley.Brace()))
 	add(&m.vent, 1, encodePCM(foley.Vent()))
+	// Match the weight of Grand Assembly through recoil. Leave space
+	// for the shell and keep one steel response even on a group hit.
 	for take := range 3 {
-		add(&m.fall, .30, encodePCM(foley.Fall(take)))
-		add(&m.returnAir, .25, encodePCM(foley.Return(take)))
+		add(&m.fall, .54, encodePCM(foley.Fall(take)))
+		add(&m.returnAir, .44, encodePCM(foley.Return(take)))
 		for i := range 2 {
-			add(&m.air[i], .25, encodePCM(foley.Swing(take, i == 1)))
-			add(&m.thrust[i], .24, encodePCM(foley.Thrust(take, i == 1)))
-			add(&m.flex[i], .36, encodePCM(foley.Flex(take, i == 1)))
+			add(&m.air[i], .44, encodePCM(foley.Swing(take, i == 1)))
+			add(&m.thrust[i], .41, encodePCM(foley.Thrust(take, i == 1)))
+			add(&m.flex[i], .82, encodePCM(foley.Flex(take, i == 1)))
 			add(&m.block[i], 1, encodePCM(foley.Block(take, i == 1)))
-			add(&m.quake[i], .49, encodePCM(foley.Quake(take, i == 1)))
+			add(&m.quake[i], .84, encodePCM(foley.Quake(take, i == 1)))
 		}
 	}
 	if err != nil {
