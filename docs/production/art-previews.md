@@ -27,7 +27,7 @@ or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
 Open **Hunt concepts** at `/#world/hunts` to browse the hunting grounds.
-For the ten walkable previews, open [Set 6](world-map/hunts-6.md) at
+For the ten newest playable grounds, open [Set 6](world-map/hunts-6.md) at
 `/#world/hunts-6`. Look at each painting before expanding **Intended
 feeling and art review**. Choose **Walk the route** for the animated
 scene and **Concept & breakdown** for the original proposal.
@@ -48,7 +48,7 @@ walk** for a round trip or use the controls to climb each shelf yourself.
 earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
 is a separate roster proposal.
 
-**Game playtest** opens the connected world download for Sets 1–5.
+**Game playtest** opens the connected world download for Sets 1–6.
 Open the downloaded file locally and press H to choose a starting ground.
 Publish the [browser build](world-map/playable.md#try-a-shorter-walk) with
 `--desk-cover` under `world-game` before refreshing the atlas.

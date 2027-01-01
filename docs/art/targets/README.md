@@ -488,7 +488,8 @@ Review the pixel assemblies and traversal separately. Keep the routes free of ne
 
 The owner selected these [studio paintings](../../production/world-map/hunts-6.md)
 on 1 January 2027 for Pixelaite environment studies. Preserve the visual
-cues at 640 × 360. The assembly and integration decisions remain separate.
+cues at 640 × 360. The owner approved all ten Walk 01 assemblies
+for [world integration](../../production/world-map/hunts-6.md#play-in-the-game).
 
 | Visual target | Featured view | Read at game scale |
 | --- | --- | --- |

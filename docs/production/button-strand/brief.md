@@ -55,5 +55,5 @@ Visual target: button-strand-v1
 The owner approved [concept 01](../../art/targets/button-strand-v1.png) on 1 January 2027.
 Compare the painting with Thread pass at x1280 in
 [Walk 01](walk.json). The [pixel scene](../../art/scenes/button-strand/scene.json)
-uses the [proposed route](../world-map/hunt-proposals.json).
-Review the assembled environment before integrating it. Defer monsters and sound.
+uses the [connected route](../world-map/hunts.json).
+The owner approved Walk 01 for integration. Defer monsters and sound.

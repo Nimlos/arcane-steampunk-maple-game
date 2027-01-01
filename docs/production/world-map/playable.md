@@ -32,12 +32,13 @@ return to see the name appear over the same plate.
 | `sluice` | Jump past the ram in Hollow Sluice. Use the plate before the wheel for Quiet Sluice. |
 | `storm-crowns` | Climb through Gale Ridge and Gust Gates to Storm Wall. |
 | `drying-canopy` | Cross Fog Teeth and Mirror Flight to reach Harbour Halo. |
+| `violet-grove` | Take the middle gate to [Uphill Rain](hunts-6.md#play-in-the-game) or continue to the far right for Pollen Hollow. |
 | `basalt-dock` | Board the ferry to Outer Reef. Wait for the countdown, cross to the other door and tap Up to disembark. |
 | `outer-reef` | The middle plate leads to Lagoon Eye. The far right leads to Split Lagoon and on to Far Breaker. Take the left ferry back to Basalt Dock. |
 
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
-file locally. Press H for controls. All 50 hunt shortcuts and Fern Pools
+file locally. Press H for controls. All 60 hunt shortcuts and Fern Pools
 start fresh connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
@@ -51,10 +52,10 @@ stand for one stretch of country. The remaining land link between towns
 [Reef ferry](levels.md#reef-ferry) is a third service in addition to those
 two settlement ferries. The local koi ferry remains part of Caelbridge.
 
-The game currently has 123 rooms. Eight belong to the original expedition.
-The other 115 comprise 24 settlements, 31 roads, three ferries, a dock,
-51 hunting grounds, two danger areas, two hidden places and one field
-boss location. All 51 hunting grounds have scenery. The other 64 rooms
+The game currently has 133 rooms. Eight belong to the original expedition.
+The other 125 comprise 24 settlements, 31 roads, three ferries, a dock,
+61 hunting grounds, two danger areas, two hidden places and one field
+boss location. All 61 hunting grounds have scenery. The other 64 rooms
 have a flat grey floor and no scenery assets. No population or sound
 is added to the new locations.
 
@@ -103,7 +104,7 @@ main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
 go test ./internal/expedition ./internal/atlas ./cmd/game
 ```
 
-`TestWalkWorld` walks from the station to all 115 additions and back
+`TestWalkWorld` walks from the station to all 125 additions and back
 using movement, jumps and Up. `TestWorldTownReplacement` substitutes a
 different town layout and checks the connection to Snow Line. The browser
 atlas test compares the embedded route file with the source studies.

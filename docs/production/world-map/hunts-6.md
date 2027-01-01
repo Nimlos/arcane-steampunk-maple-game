@@ -1,12 +1,32 @@
 # Hunting grounds · Set 6
 
-The owner approved all ten paintings on 1 January 2027 for pixel production.
-[Walk 01 and the inventory](../../art/plans/set-6.md) are ready for separate review.
+The owner approved all ten paintings and their [Walk 01 assemblies](../../art/plans/set-6.md)
+for the connected world on 1 January 2027.
 Open `/#world/hunts-6` on the private desk to compare each painting with its
 featured pixel view. Choose **Walk the route** for the animated assembly.
 **Replay motion** returns to the featured view. **Guided walk** covers the full
-route out and back. Each proposed branch starts from an existing stop.
-Integration, monsters and sound remain separate passes.
+route out and back. Monsters and sound are deferred.
+
+## Play in the game
+
+Use `make world START=uphill-rain` or press H and choose **Uphill Rain**
+in the downloaded game. Walk left to the plate and tap Up to reach Violet
+Grove. Walk right a few steps to the same plate and tap Up to return.
+For isolated practice use `make hunt HUNT=uphill-rain`. Substitute any ID
+below to try another ground.
+
+| Ground | Start ID | Where to enter from the connected world |
+| --- | --- | --- |
+| Tipping Tide | `tipping-tide` | Kelp beds, middle gate before Salt Mirror |
+| Swallow Run | `swallow-run` | Silver Saddles, right end |
+| The Last Keel | `last-keel` | Shipyard Shelves, right end |
+| Uphill Rain | `uphill-rain` | Violet Grove, middle gate before Pollen Hollow |
+| Low Sky | `low-sky` | Kite school, far right |
+| Supper Bend | `supper-bend` | Drifting Orchard, right end |
+| The Blue Nave | `blue-nave` | Ice cutting, far right |
+| One More Drop | `one-more-drop` | Rain jars, far right |
+| Button Strand | `button-strand` | Shell buttons, far right |
+| Red Breath | `red-breath` | Cooled Flows, middle gate before Plume Steps |
 
 ## Direction before painting
 
@@ -27,7 +47,7 @@ Judge the first impression at 640 × 360 before reading the description. Check t
 
 ## Review at game size
 
-I checked the paintings at 640 × 360 with the 48 px Traveller. A second reviewer saw numbered images in a different order with the figure, titles and descriptions hidden. The notes below record that first impression and the decision for each painting. These are studio judgements, pending owner review.
+I checked the paintings at 640 × 360 with the 48 px Traveller. A second reviewer saw numbered images in a different order with the figure, titles and descriptions hidden. The notes below record that first impression and the decision for each painting. These notes record the studio review before owner approval.
 
 | Ground | What came across without the brief | Decision |
 | --- | --- | --- |

@@ -27,12 +27,12 @@ revision links in the owner session. Publish only public evidence on GitHub.
    Record the merge commit and close the studio issue. The owner still
    decides when to release the programming card.
 
-## Set 6 · Owner review
+## Set 6 · Connected routes
 
-The [ten approved environment concepts](world-map/hunts-6.md) have
-[walkable pixel assemblies](../art/plans/set-6.md). Review each **Walk 01**
-from `/#world/hunts-6` on the private desk before integrating the routes.
-These ten individual decisions cover the environments and traversal.
+The owner approved all ten [Walk 01 assemblies](../art/plans/set-6.md)
+for [connected play](world-map/hunts-6.md#play-in-the-game). Compare the
+paintings and walks at `/#world/hunts-6` on the private desk. Choose
+**Game playtest** to try their exits in the game.
 The roster and soundtrack are separate.
 
 ## Copyable delivery issue

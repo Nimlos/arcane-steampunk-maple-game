@@ -1,9 +1,10 @@
 # Hunting grounds · Set 6
 
 The owner selected the [ten studio paintings](../../production/world-map/hunts-6.md)
-on 1 January 2027. Walk 01 is ready for owner review on the private desk at
-`/#world/hunts-6`. The [proposed branches](../../production/world-map/hunt-proposals.json)
-stay out of the connected game until integration. Monsters and audio are deferred.
+on 1 January 2027 and approved all ten Walk 01 assemblies for integration.
+The [connected routes](../../production/world-map/hunts-6.md#play-in-the-game)
+use the same platforms and animation as the walks at `/#world/hunts-6`.
+Monsters and audio are deferred.
 
 ## Environment inventory
 

@@ -498,5 +498,105 @@
     ],
     "title": "Far Breaker",
     "label": "Far Breaker"
+  },
+  "tipping-tide": {
+    "region": "N01",
+    "code": "K3",
+    "point": [
+      263,
+      364
+    ],
+    "title": "Tipping Tide",
+    "label": "Tipping Tide"
+  },
+  "swallow-run": {
+    "region": "N13",
+    "code": "C3",
+    "point": [
+      290,
+      893
+    ],
+    "title": "Swallow Run",
+    "label": "Swallow Run"
+  },
+  "last-keel": {
+    "region": "N03",
+    "code": "I3",
+    "point": [
+      290,
+      189
+    ],
+    "title": "The Last Keel",
+    "label": "The Last Keel"
+  },
+  "uphill-rain": {
+    "region": "N09",
+    "code": "V4",
+    "point": [
+      779,
+      539
+    ],
+    "title": "Uphill Rain",
+    "label": "Uphill Rain"
+  },
+  "low-sky": {
+    "region": "N07",
+    "code": "U3",
+    "point": [
+      866,
+      329
+    ],
+    "title": "Low Sky",
+    "label": "Low Sky"
+  },
+  "supper-bend": {
+    "region": "N12",
+    "code": "W3",
+    "point": [
+      1096,
+      684
+    ],
+    "title": "Supper Bend",
+    "label": "Supper Bend"
+  },
+  "blue-nave": {
+    "region": "N04",
+    "code": "T3",
+    "point": [
+      496,
+      88
+    ],
+    "title": "The Blue Nave",
+    "label": "The Blue Nave"
+  },
+  "one-more-drop": {
+    "region": "N06",
+    "code": "O5",
+    "point": [
+      1379,
+      247
+    ],
+    "title": "One More Drop",
+    "label": "One More Drop"
+  },
+  "button-strand": {
+    "region": "N10",
+    "code": "L5",
+    "point": [
+      958,
+      563
+    ],
+    "title": "Button Strand",
+    "label": "Button Strand"
+  },
+  "red-breath": {
+    "region": "N14",
+    "code": "B5",
+    "point": [
+      1291,
+      836
+    ],
+    "title": "Red Breath",
+    "label": "Red Breath"
   }
 }
