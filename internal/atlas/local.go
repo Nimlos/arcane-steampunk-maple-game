@@ -123,6 +123,18 @@ func (v View) Local(s *expedition.Session, from string) *Local {
 	if len(l.Points) == 0 {
 		return nil
 	}
+	// A long city street can start in the middle. Show where the
+	// traveller is standing before they browse to either end.
+	if from == "" && room == s.Map && room.Location != nil && room.Location.Authored {
+		x := s.World.Player.Feet().X
+		best := room.Width + 1
+		for i, p := range l.Points {
+			if d := max(x-p.X, p.X-x); d < best {
+				best, l.Focus = d, i
+			}
+		}
+		return l
+	}
 	for i, p := range l.Points {
 		if p.Preview != nil && p.Preview.ID == from {
 			l.Focus = i

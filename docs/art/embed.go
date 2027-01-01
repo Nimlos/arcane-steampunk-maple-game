@@ -51,4 +51,7 @@ import "embed"
 //go:embed studies/expedition-catkins/catkins.png studies/expedition-grotto/grotto.png studies/expedition-trail/trail.png
 //go:embed studies/expedition-shallows/shallows.png studies/expedition-shallows/runoff.png
 //go:embed scenes/fern-pools/game.json studies/fern-pools/*.png studies/fern-route/*.png
+//go:embed scenes/city-n03/scene.json studies/keelward-*/*.png
+//go:embed studies/shipyard-shelves-cradle/cradle.png studies/shipyard-shelves-crane/crane.png studies/shipyard-shelves-floe/floe.png
+//go:embed studies/shipyard-shelves-gantry/gantry.png studies/shipyard-shelves-hull/hull.png
 var FS embed.FS

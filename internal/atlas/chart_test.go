@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"arcanesteampunk/data"
 	"arcanesteampunk/internal/expedition"
@@ -163,6 +164,25 @@ func TestHomewardDetour(t *testing.T) {
 		if to != from-1 {
 			t.Fatalf("wrong direction %d to %d", from, to)
 		}
+	}
+}
+
+func TestAuthoredStopNotes(t *testing.T) {
+	const file = "world/town-01.notes.json"
+	files := fstest.MapFS{}
+	stop := Stop{ID: "town-01", Detail: "Town"}
+	if err := stop.loadNotes(files); err != nil || stop.Detail != "Town" {
+		t.Fatal("an unfinished room should retain the map labels")
+	}
+	files[file] = &fstest.MapFile{Data: []byte(`{"details":"misspelled"}`)}
+	if err := stop.loadNotes(files); err == nil || !strings.Contains(err.Error(), file) {
+		t.Fatal("invalid notes must identify their source file")
+	}
+	files[file].Data = []byte(`{"detail":"Meet the crew.","landmarks":{
+		"Crane":{"heading":"Quay","detail":"Watch the lift.","panorama":true}
+	}}`)
+	if err := stop.loadNotes(files); err != nil || stop.Detail != "Meet the crew." || !stop.Landmarks["Crane"].Panorama {
+		t.Fatalf("missing authored guidance: %+v, %v", stop, err)
 	}
 }
 

@@ -32,6 +32,14 @@ Keep design conversations and open questions off the project board. Link
 approved references and use the existing game and art direction workflows
 for changes to system documents or the art lock.
 
+Before commissioning a town or city painting, write down [how the place
+should feel](settlements/city-feel.md). Give the artist a moment from
+daily life, what changes on a return visit and a visible test for that
+feeling. Share it in the area brief. Review each picture at 640 × 360
+without captions. If it misses, name the specific moment to change, keep
+what worked and ask the same artist for another pass. Save the original
+for comparison and bring the recommendation to the owner.
+
 As soon as the player’s purpose and rough route are clear, the Creative
 Director brings in `$audio-director`. Share the brief, neighbouring areas,
 landmarks and likely player actions while the concept can still change.

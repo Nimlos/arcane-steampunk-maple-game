@@ -389,8 +389,10 @@ func (b blockout) status(s *expedition.Session, f hud.Frame, showTracker bool, n
 		b.rect(199, 51, 188, 2, slate)
 		b.rect(199, 51, 188*(s.Elapsed-expedition.CountdownTicks)/(expedition.ArrivalTick-expedition.CountdownTicks), 2, mint)
 	}
-	if s.Dialogue != nil {
-		q, _ := s.Quests.Quest(s.Dialogue.Contract)
+	if d := s.Dialogue; d != nil && d.Contract == "" {
+		primary, secondary = d.Speaker, "Conversation"
+	} else if d != nil {
+		q, _ := s.Quests.Quest(d.Contract)
 		primary = q.Title
 		switch s.Quests.Status(q.ID) {
 		case quest.Available:

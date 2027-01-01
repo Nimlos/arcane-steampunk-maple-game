@@ -14,8 +14,9 @@ The combat design supplies the encounter used to judge that change.
 once on reaching 200. Further XP cannot raise the character to 201 or grant
 another level-up reward. Keep the level 1 playtests independent.
 
-**Decided.** Players can reach 200 and keep playing at the cap without
-returning to earlier regions. Players can follow either of the
+**Decided.** Apart from the [family visits at 30 and 70](#jobs-and-skill-levels),
+players can reach 200 and keep playing at the cap without returning to
+earlier regions. Players can follow either of the
 [two main routes](../production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
 to Storm headlands or Fog peninsulas. Reef shallows is an optional
 third route reached by [scheduled ferry](movement-and-world-navigation.md#reef-ferry)
@@ -27,7 +28,7 @@ values. Include the first ten grants in this budget. The [full game](../studio-d
 starts classless and gives a permanent job choice at 10. How a classless
 character spends or banks those early skill points remains open.
 
-**Open.** Set XP costs, pacing, later advancements and treatment of excess
+**Open.** Set XP costs, pacing, smaller milestones and treatment of excess
 XP separately. Test how death and one-time discovery rewards work at 200.
 Maintain the [endgame goals](../studio-direction.md#combat-and-growth).
 
@@ -36,8 +37,11 @@ Maintain the [endgame goals](../studio-direction.md#combat-and-growth).
 **Decided:** The first playable starts at level 0 with a starting job.
 Defeating monsters earns experience.
 
-**Proposal.** Test full-game advancements at 30, 70 and 120 as described
-in studio direction. The final milestones remain open.
+**Decided (31 December 2026).** Choose the first permanent job in
+Caelbridge at 10. Advance at the [family home](../production/settlements/brief.md#where-a-job-takes-you)
+at 30 and again at 70. Advance in the frontier at 120. Keep this available
+on both mainland routes without another home visit. Exact frontier sites
+and individual trials remain open.
 
 **Decided:** Each character level-up awards 1 skill point and 5 attribute points.
 The player spends skill points to learn or improve job skills and chooses which

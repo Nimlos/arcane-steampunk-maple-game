@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Towns &amp; cities · The five journeys</title>
+<style>
+*{box-sizing:border-box}
+:root{--sea:#0a2831;--ink:#123b40;--gold:#ffda8a;--cream:#fcf5e6;--rust:#8a4224;--line:#cfc4aa;font:15px/1.48 system-ui,sans-serif;background:var(--sea);color:var(--cream)}
+body,h1,h2,h3,p{margin:0}
+body{max-width:1800px;margin:auto}
+header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{padding:16px 2vw;justify-content:space-between}
+header{border-bottom:1px solid #6f8e89}
+h1,h2,h3{font:normal clamp(27px,2.4vw,36px)/1.14 Georgia,serif}
+h2{font-size:32px;margin:6px 0 10px}
+h3{font-size:23px;margin:16px 0 8px}
+small{display:block;color:var(--rust);font-size:11px;font-weight:800;letter-spacing:1.55px;text-transform:uppercase}
+header small{color:var(--gold);margin-bottom:3px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #14abca;outline-offset:2px}
+nav a,button,.chip{font:650 14px/1.2 system-ui,sans-serif;color:inherit;cursor:pointer;background:transparent;border:1px solid #819e9c;border-radius:6px;padding:11px 12px}
+a:hover,button:hover{background:#5b999732}
+nav a[aria-current]{background:var(--gold);color:var(--sea)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,470px)}
+#figure{position:sticky;top:0;align-self:start;min-width:0}
+#frame{overflow:auto}
+#map{position:relative;container-type:inline-size;isolation:isolate}
+#map.large{width:170%;min-width:880px}
+img,svg{display:block;width:100%}
+img{filter:saturate(.88) brightness(.88)}
+svg{position:absolute;inset:0;pointer-events:none}
+path{fill:none;stroke:#0b2430;stroke-width:9;stroke-linecap:round}
+path.line{stroke:#fff1b1;stroke-width:4}
+path.ferry{stroke:#7dfafa;stroke-dasharray:6 11}
+path.focus{stroke-width:15}
+path.line.focus{stroke:#ffb23b;stroke-width:9}
+g.dim{opacity:.42}
+.pin{position:absolute;transform:translate(-50%,-50%);width:3.4cqw;height:3.4cqw;display:grid;place-items:center;z-index:1}
+.pin b,.pin span{background:var(--sea);border:2px solid white;color:white;box-shadow:0 2px 6px #0008;font:bold 1.24cqw/1 system-ui}
+.pin b{border-radius:50%;display:grid;place-items:center;width:2.9cqw;height:2.9cqw}
+.pin.city b{border-radius:5px;width:3.6cqw;height:3.2cqw}
+.pin span{position:absolute;top:100%;padding:.32em .48em;white-space:nowrap;border:none;border-radius:3px}
+.pin.home b,.pin.home span{background:#ffdf92;color:#2c2417}
+.pin:hover,.pin:focus-visible,.pin[aria-current]{z-index:3}
+.pin:hover :is(b,span),.pin:focus-visible :is(b,span),.pin[aria-current] :is(b,span){background:#a03c20;color:white}
+footer{font-size:13px;padding:12px 1.5vw}
+aside{background:var(--cream);color:var(--ink);padding:22px;min-height:75vh}
+p+p,details{margin-top:12px}
+.entry{display:grid;grid-template-columns:38px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.entry strong{font-size:13px;color:var(--rust)}
+.entry em{display:block;font:13px/1.4 system-ui;color:#426262}
+.entry i{color:var(--rust);font:600 13px/1.3 system-ui}
+.inset{background:#efe3c9;padding:14px;border-left:3px solid #b37937;margin:15px 0}
+summary{cursor:pointer;font-weight:bold}
+summary+p{margin-top:6px}
+.back{display:inline-block;margin-bottom:18px;font-weight:bold;color:#27645a}
+.route a{text-decoration:underline;text-underline-offset:3px}
+.route{line-height:1.85}
+.note{font-size:13px;color:#436361}
+@media(min-width:961px){aside{height:calc(100dvh - 100px);overflow:auto}}
+@media(max-width:960px){main{display:block}#figure{position:static}header{gap:14px}nav{gap:6px}nav a{font-size:13px;padding:10px}aside{min-height:0}}
+@media(max-width:650px){.pin b,.pin.city b{font-size:2.3cqw;width:5.7cqw;height:5.7cqw;border-width:1px}.pin{width:6cqw;height:6cqw}.pin span{display:none}#map.large .pin span{display:block}#map.large .pin b,#map.large .pin{width:3.4cqw;height:3.4cqw;font-size:1.2cqw}footer{padding:9px 12px;font-size:12px}aside{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+<div><small>Continent study · Five family homes · Working names</small><h1>Towns &amp; cities</h1></div>
+<nav aria-label="Job destinations"><a href="#all">All 24</a></nav>
+</header>
+<main>
+<section id="figure" aria-label="Settlement map">
+<div id="frame"><div id="map">
+<img src="continent-01.png" alt="The new continent, north at the top. Select a settlement on the map or in the directory.">
+<svg viewBox="0 0 1536 1024" aria-hidden="true"></svg>
+</div></div>
+<footer><span>□ City　○ Town　<span style="color:var(--gold)">Gold · Job training</span>　┄ Ferry</span><button id="zoom">Enlarge map</button></footer>
+</section>
+<aside aria-live="polite"></aside>
+</main>
+<script src="regions.js"></script>
+<script src="caelbridge-sites.js"></script>
+<script src="city-sites.js"></script>
+<script src="town-sites.js"></script>
+<script src="journeys.js"></script>
+<script src="levels.js"></script>
+<script>
+"use strict";
+// Candidate names stay separate from the atlas records that supply the game.
+const names={
+ N02:"Caelbridge",N03:"Keelward",N06:"Ochrewell",N07:"Veyra",N10:"Merecross",
+ N11:"Lumaire",N12:"Sovelle",N13:"Vesper Cape",
+ "01":"Greenveil","02":"Reedwick","03":"Cinder Cove","04":"Bluevault",
+ "05":"Thawbell","06":"Galecrest","07":"Redclay","08":"Kitesend",
+ "09":"Bellwater","10":"Dewbank","11":"Duskmere","12":"Pearlwick",
+ "13":"Foldwing","14":"Grafton Bend","15":"Longtwist","16":"Fernspring"
+};
+// The institutions and branches come from the Adventurer’s Codex.
+// The five destinations are approved. Individual trials remain proposals.
+const schools={
+ N03:["Vanguard","Bridge Company","A ship hangs over the dock. Drain the lift from a practice beam to brace the cradle until everyone is clear of the keel.","The catch sounds once as the hull settles. Cliff echoes give way to low brass under the ship."],
+ N07:["Machinist","Brassworks Mutual","Send the plates of a brass claw around a swinging crate. Set it on the freight deck as a counterweight until the porter can wheel a cart across the seam.","The lock seats when the two floors meet. A sparse pulse leaves the falls audible below."],
+ "08":["Marksman","Route Office","A kite carries a rescue ring across the gap. Shoot through the near sail and form the arrowhead beyond the ring to fasten a pilot line.","The reel clicks under the wind. When the line pulls taut, the reel stops."],
+ "11":["Aethermancer","College of Wild Forms","The lamps go out for the moth count. Guide a rising bead of mana under a shutter. Hatch it into a glass koi on the far side without scattering the moths.","The music falls away behind the shutters. Listen for a glassy tick among the wings."],
+ N13:["Shadowblade","Last Post","A fouled line pins a sail to its frame. Hook the shadow of the knot as it sweeps across the yard. Cut the cord through its shadow and leave the sail untouched.","Wind drops in the lee. A cord snaps and the unbroken sail fills with a low flap."]
+};
+const branches={
+ N03:[
+  ["Bellbreaker","Drop the floating dock bell to stop a loose trolley."],
+  ["Sky Lancer","Suspend the lance above the rigging and catch a passing practice kite."],
+  ["Ruinbinder","Borrow the old slipway stones to shelter a surveyor under an arch."]],
+ N07:[
+  ["Silkwright","Steer a brass dragonfly between rising decks to mend a silk awning over the fruit stalls."],
+  ["Furnace Walker","Flow under the drive wheel and cast iron arms to brace it."],
+  ["Koi Pilot","Hover above the freight deck and spend the lift in the fins to hit a low buoy."]],
+ "08":[
+  ["Prism Archer","Split one sunbeam across three shutters on the reel house."],
+  ["Lodestone Gunner","Separate the barrels to ring two wind plates at different heights."],
+  ["Fuse Archer","Open a rocket above the schoolyard to light two lanterns without scorching a kite."]],
+ "11":[
+  ["Stormcaller","Hatch a squall between two weather vanes beyond the meadow."],
+  ["Chronomancer","A moth remembers a crushed counting board. Turn back one second to catch it."],
+  ["Star Shepherd","Mark three points over the dark grove and wake a swan to ring the bells."]],
+ N13:[
+  ["Houndmaster of Dusk","Send your shadow under a fallen sail to find a missing courier."],
+  ["Horizon Thief","Open a seam in the sunset to reach a pennant on the far side of the canvas."],
+  ["Mask Thief","Hang a stolen mask on a practice sail and let a windup brute charge its own face."]]
+};
+const edges=links("b");
+const map=document.querySelector("#map"),panel=document.querySelector("aside");
+const city=id=>id.startsWith("N");
+const link=id=>`<a href="#${id}">${names[id]}</a>`;
+const job=id=>id==="N02"?"All five at level 10":schools[id]?.[0];
+const sound={
+ N02:"Keep the plaza music and the quieter crossing. The boarding latch carries over quay voices.",
+ N06:"A pump pulse breaks the canyon silence. Listen for the valve before water strikes the cliff.",
+ N10:"A weight lands above the floating stalls. Leave room for a different signal at boarding.",
+ N11:"A reflector clicks shut in a gap between fog signals. Surf rises on the outer point.",
+ N12:"Forest insects carry across the market music. Raft planks creak below the dry bank."
+};
+for(const [id,site] of settlements){
+ const a=document.createElement("a");
+ a.className="pin"+(city(id)?" city":"")+(job(id)?" home":"");
+ a.href="#"+id;
+ a.style.left=site.point[0]/1536*100+"%";
+ a.style.top=site.point[1]/1024*100+"%";
+ a.innerHTML=`<b>${id}</b><span>${names[id]}</span>`;
+ a.setAttribute("aria-label",id+" · "+names[id]+" · "+site.role);
+ map.append(a);
+}
+for(const [id,[family]] of Object.entries(schools))
+ document.querySelector("nav").insertAdjacentHTML("beforeend",`<a href="#${id}">${family}</a>`);
+
+function directory(isCity){
+ return [...settlements].filter(([id])=>city(id)===isCity).map(([id,s])=>
+  `<a class="entry" href="#${id}"><strong>${id}</strong><div><b>${names[id]}</b>
+   ${job(id)?`<i> · ${job(id)}</i>`:""}<em>${s.role} · ${atlas.regions[s.region].label}</em></div></a>`).join("");
+}
+function detail(id,path){
+ const s=settlements.get(id),[family,hall,trial,cue]=schools[id]||[];
+ const audio=cue||s.sound||sound[id];
+ const origin=id==="N02";
+ const lessons=branches[id]?.map(([name,action])=>`<p><b>${name}.</b> ${action}</p>`).join("");
+ const stops=path.map(link).join(" → ");
+ const nearby=neighbours(edges,id).map(other=>{
+   const edge=legs(edges,[id,other])[0];
+   return `<a class="chip" href="#${other}">${names[other]}${edge.boat?" · ferry":edge.key==="09-10"?" · two trails":""}</a>`;
+ }).join("");
+ return `<a class="back" href="#all">← All towns and cities</a>
+ <small>${city(id)?"City":"Town "+id} · ${s.region} · ${atlas.regions[s.region].label}</small>
+ <h2>${names[id]}</h2><p><b>${s.role}.</b> ${s.view}</p>
+ ${origin?'<div class="inset"><small>First job · Level 10</small>All five families teach here. Select one above to see its home for levels 30 and 70. At 120 you advance in the frontier.</div>':""}
+ ${family?`<div class="inset"><small>${family} · Family home</small><h3>${hall}</h3>
+ <p>Advance here at <b>30</b> and again at <b>70</b>. At <b>120</b>, take your next trial in the frontier.</p>
+ <p><b>Proposed lesson.</b> ${trial}</p>
+ <details><summary>Three possible branch trials</summary>${lessons}</details></div>`:""}
+ ${origin?"":`<h3>From Caelbridge</h3><p class="route">${stops}</p>`}
+ ${id==="N13"?"<p>Beyond the cape, Longtwist is a dead end. The only road inland doubles back through Reedwick.</p>":""}
+ <h3>Where to meet</h3><p>${s.work}</p><p>${s.land}</p>
+ <h3>Neighbours</h3><div class="row">${nearby}</div>
+ <details open><summary>Sound on arrival</summary><p>${audio}</p></details>
+ <details><summary>Leave room for exploration</summary><p>${s.space}</p><p>${s.test}</p></details>
+ <div class="inset note">${origin?"Fixed site":"Proposed site and name"} · (${s.point.join(", ")})<br>
+ Nearby ordinary hunts · Levels ${rangeText(hunts[s.region].base)} proposed. Towns stay safe and have no level gate.</div>`;
+}
+function show(){
+ const id=location.hash.slice(1);
+ const selected=settlements.has(id);
+ const path=selected?shortest(edges,"N02",id):[];
+ const active=legs(edges,path);
+ for(const a of document.querySelectorAll("nav a,.pin")){
+   if(a.hash==="#"+(selected?id:"all"))a.setAttribute("aria-current","location");
+   else a.removeAttribute("aria-current");
+ }
+ document.querySelector("svg").innerHTML=edges.map(e=>{
+   const cls=active.includes(e)?"focus":selected?"dim":"";
+   return (edgePaths[e.key]||[curves[e.key]]).map(bend=>{
+     const d="M"+settlements.get(e.a).point+" "+bend+" "+settlements.get(e.b).point;
+     return `<g class="${cls}"><path class="${cls}" d="${d}"/><path class="line ${cls} ${e.boat?"ferry":""}" d="${d}"/></g>`;
+   }).join("");
+ }).join("");
+ panel.innerHTML=selected?detail(id,path):`<small>16 towns · 8 cities</small><h2>Where will you train?</h2>
+ <p>Learn your first job in <b>Caelbridge at 10</b>. Advance in your <b>family home at 30 and 70</b>, then in the <b>frontier at 120</b>. Choose a family above to see its home.</p>
+ <p class="note">The five family homes are approved. Other than Caelbridge, names and exact sites remain open. Frontier trials are still unplaced.</p>
+ <h3>Smaller towns</h3>${directory(false)}<h3>Major cities</h3>${directory(true)}`;
+ panel.scrollTop=0;
+ if(map.classList.contains("large"))centre();
+}
+function centre(){
+ const frame=map.parentElement;
+ const pin=map.querySelector("[aria-current]");
+ frame.scrollTo((pin?.offsetLeft??map.clientWidth/2)-frame.clientWidth/2,(pin?.offsetTop??map.clientHeight/2)-frame.clientHeight/2);
+}
+document.querySelector("#zoom").onclick=e=>{
+ const large=map.classList.toggle("large");
+ map.parentElement.style.maxHeight=large?"70dvh":"";
+ e.target.textContent=large?"Fit map":"Enlarge map";
+ centre();
+};
+window.addEventListener("hashchange",()=>{
+ show();
+ if(innerWidth<=960)window.scrollTo(0,0);
+});
+show();
+</script>
+</body>
+</html>

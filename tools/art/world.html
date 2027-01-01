@@ -287,9 +287,15 @@ const closeUps={
   N09:[[560,519,300,200],[623,518,176,203.5]]
 };
 function entries(id){return data.places.filter(p=>!id||p.region===id)}
+function connection(e){
+  if(e.connected||e.kind==='Exit')return 'In-game exits';
+  if(e.via==='Road')return 'In-game roads';
+  if(e.via==='Ferry')return 'In-game ferries';
+  return e.kind==='Optional'?'Proposed side trail':'Proposed · '+e.kind;
+}
 function neighbours(p){
   return data.routes.filter(e=>e.a===p.id||e.b===p.id).map(e=>({
-    place:atlas.get(e.a===p.id?e.b:e.a),kind:e.connected?'Exit':e.kind
+    place:atlas.get(e.a===p.id?e.b:e.a),kind:connection(e)
   }));
 }
 function label(p){return (p.code?p.code+' · ':'')+p.title}
@@ -488,7 +494,7 @@ function details(p){
   const all=neighbours(p);
   for(const kind of new Set(all.map(q=>q.kind))){
     const box=node('div','','neighbors');
-    links.append(node('small',kind==='Exit'?'In-game exits':kind==='Optional'?'Proposed side trail':'Proposed · '+kind));
+    links.append(node('small',kind));
     for(const {place} of all.filter(q=>q.kind===kind))box.append(link('#'+place.id,label(place)));
     links.append(box);
   }
@@ -504,7 +510,8 @@ function details(p){
     'Playable':'Connected to the current game through room exits.'
   };
   if(p.game&&p.playtest==='world-game'){
-    status.append(node('p','Choose Game playtest and open the downloaded file. Press H and choose '+p.study.label+' to start here in the connected world.'));
+    const label=p.study?.label??p.title;
+    status.append(node('p','Choose Game playtest and open the downloaded file. Press H and choose '+label+' to start here in the connected world.'));
   }else{
     status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
   }
@@ -615,7 +622,7 @@ function compare(p){
   }
   const back=node('button','←'),forward=node('button','→'),number=node('small');
   back.setAttribute('aria-label','Previous view');forward.setAttribute('aria-label','Next view');
-  let i=(p.landmark?.view??p.study?.focus??1)-1;
+  let i=(p.landmark?.view??p.study?.focus??p.arrivalView??1)-1;
   function frame(){
     const shot=p.frames[i];
     display('frame',shot.file,p.title+' pixel scene at X '+shot.x);

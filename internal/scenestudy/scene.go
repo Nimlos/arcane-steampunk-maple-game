@@ -45,6 +45,14 @@ func (c Clip) Duration() int { return c.Frames * c.FrameMs }
 
 // Clips mirrors the selected tags on the embedded Pixelaite strips.
 var Clips = map[string]Clip{
+	"Captain":       {Frames: 60, FrameMs: 100},
+	"Mitten":        {Frames: 80, FrameMs: 100},
+	"Pies":          {Frames: 80, FrameMs: 100},
+	"Quay":          {Frames: 8, FrameMs: 125},
+	"Regulator":     {Frames: 40, FrameMs: 100},
+	"Standard":      {Frames: 32, FrameMs: 100},
+	"Steam":         {Frames: 48, FrameMs: 100},
+	"Loop":          {Frames: 12, FrameMs: 200}, // Shipyard derrick
 	"FreightLift":   {Frames: 120, FrameMs: 20},
 	"FernCycle":     {Frames: 12, FrameMs: 200},
 	"FernCascade":   {Frames: 12, FrameMs: 100},

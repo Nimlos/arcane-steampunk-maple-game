@@ -384,6 +384,28 @@ twin curls at the low pool and the continuous dry path. Translate one
 640 × 360 view. The painted figure gives scale. Keep actors out of the
 scenery. See the [area brief](../../production/fern-pools/brief.md).
 
+## Eight cities
+
+On 1 January 2027 the owner approved the eight selections in
+[`eight-cities.2`](../../production/settlements/cities.md) as visual references.
+The owner asked us to [give each city a feeling](../../production/settlements/city-feel.md)
+before commissioning a painting. We [reviewed them at game size](../../production/settlements/city-review.md)
+and commissioned five revisions. The table links the original ImageGen PNGs
+for the selected versions. Draw each playable view afresh in Pixelaite
+at 640 × 360 with a 48 px Traveller. Keep the paintings out of the game.
+Approval covers the environments. Names, geometry, audio and final art remain open.
+
+| Approved target | Site | Preserve at a glance |
+| --- | --- | --- |
+| [caelbridge-commission-hall-v4](caelbridge-commission-hall-v4.png) | N02 · Caelbridge | The scout stepping away from a busy chart table to let you in |
+| [keelward-v1](keelward-v1.png) | N03 · Keelward | The calm guard and open street under the weight of the hull |
+| [veyra-v3](veyra-v3.png) | N07 · Veyra | Wheels already on the landing while the cart is still on the lift |
+| [vesper-cape-v1](vesper-cape-v1.png) | N13 · Vesper Cape | The sheltered stitchers below the racing canvas |
+| [ochrewell-v3](ochrewell-v3.png) | N06 · Ochrewell | A whole neighbourhood looking up at the water |
+| [lumaire-v1](lumaire-v1.png) | N11 · Lumaire | The pointing hand and sliver of sail across the empty wet paving |
+| [sovelle-v2](sovelle-v2.png) | N12 · Sovelle | One bright slice offered across the overflowing stall |
+| [merecross-v3](merecross-v3.png) | N10 · Merecross | The wave across open water beside the flowered moorings |
+
 ## Approval and handoff
 
 1. Show the concept alongside the existing study. Record the owner's choice

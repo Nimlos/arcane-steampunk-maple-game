@@ -48,8 +48,10 @@ walk** for a round trip or use the controls to climb each shelf yourself.
 earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
 is a separate roster proposal.
 
-**Game playtest** opens the connected world download for Sets 1–6.
-Open the downloaded file locally and press H to choose a starting ground.
+**Game playtest** opens the same connected world download for Keelward
+and Sets 1–6. Open the downloaded file locally and press **H** to choose
+a starting point. For [Keelward](keelward/brief.md#first-playable-street)
+use `/#world/city-n03` to see the quay from the Traveller’s starting point.
 Publish the [browser build](world-map/playable.md#try-a-shorter-walk) with
 `--desk-cover` under `world-game` before refreshing the atlas.
 
@@ -67,7 +69,9 @@ place. The static desk does not commission work. **Walkable** opens the
 studio route at [H3](fern-pools/brief.md) using **Walk the route**.
 
 The continent uses the [regional loops study](world-map/journeys.md).
-Its individual connections and the precise forest trails are provisional.
+The Connections panel distinguishes direct exits from roads and ferries.
+It checks both ends of a road or ferry against the connected game.
+Individual connections and the precise forest trails are provisional.
 The separate Reef ferry connects regions, with docks still open. In
 **Reed delta**, the playable room links and patrols come from the
 [game route](../../data/routes/caelbridge/route.json). The **Connections**

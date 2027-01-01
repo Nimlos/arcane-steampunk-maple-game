@@ -150,6 +150,24 @@ def connect(root, regions, places, study):
     return routes
 
 
+def mark_connections(routes, graph):
+    """Keep the plan's path and colour, and show how the game connects the two places."""
+    adjacent = {}
+    for a, b in graph["links"]:
+        adjacent.setdefault(a, set()).add(b)
+        adjacent.setdefault(b, set()).add(a)
+    # A road occupies a room in the game and a single line on the atlas.
+    # Only mark a crossing if both ends use the same passage.
+    spans = {frozenset(adjacent.get(room["id"], ())): room["kind"]
+             for room in graph["rooms"] if room["kind"] in ("Road", "Ferry")}
+    for route in routes:
+        a, b = route["a"], route["b"]
+        if b in adjacent.get(a, ()):
+            route["connected"] = True
+        elif route["kind"] in ("Land", "Ferry") and (via := spans.get(frozenset((a, b)))):
+            route["via"] = via
+
+
 def stage(place):
     if place.get("room") or (place.get("playtest") == "world-game" and place.get("game")):
         return "Playable"
@@ -226,6 +244,15 @@ def add_scene(root, browser, place, store, timelines=None):
         frames.append(dict(x=x, file=store(base64.b64decode(url.split(",")[1]))))
     tab.close()
     view = place.get("study", {}).get("focus", 1)
+    if place.get("settlement"):
+        # Match the field camera when the player starts here. The city
+        # entrance in a neighbouring road still determines its own arrival.
+        room = root / "data/world" / (place["id"] + ".room.json")
+        if room.is_file():
+            layout = json.loads(room.read_text())
+            centre = layout["spawn"][0] - bundle["scene"]["width"] // 2
+            view = 1 + min(range(len(frames)), key=lambda i: abs(frames[i]["x"] - centre))
+            place["arrivalView"] = view
     place.update(frames=frames, thumbnail=frames[view - 1]["file"])
 
 
@@ -259,14 +286,9 @@ def build(root, site):
         timelines = {}
         if (root / "docs/production/world-map/journeys.js").exists():
             routes = connect(root, regions, places, study_network(root, browser))
-            # The atlas also contains proposals. Mark direct game exits
-            # separately while preserving the map's trail colours and paths.
             graph = root / "data/world/routes.json"
             if graph.exists():
-                links = {frozenset(pair) for pair in json.loads(graph.read_text())["links"]}
-                for route in routes:
-                    if frozenset((route["a"], route["b"])) in links:
-                        route["connected"] = True
+                mark_connections(routes, json.loads(graph.read_text()))
         for place in places:
             if "target" in place:
                 png = scene.png(root, "docs/art/targets/" + place["target"] + ".png")

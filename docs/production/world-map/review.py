@@ -58,6 +58,7 @@ def review():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--settlements", action="store_true", help="explore towns and job family homes")
     mode.add_argument("--levels", action="store_true", help="compare proposed hunting ranges")
     mode.add_argument("--journeys", action="store_true", help="compare routes between all 24 settlements")
     mode.add_argument("--forest", action="store_true", help="compare waterfall forest densities")
@@ -68,7 +69,9 @@ if __name__ == "__main__":
     mode.add_argument("--continent", action="store_true", help="export the terrain drawing")
     args = parser.parse_args()
     network = ("caelbridge-sites.js", "city-sites.js", "town-sites.js", "journeys.js")
-    if args.levels:
+    if args.settlements:
+        sys.stdout.write(illustrated("settlements.html", ("regions.js", *network, "levels.js")))
+    elif args.levels:
         sys.stdout.write(illustrated("levels.html", ("regions.js", *network, "levels.js")))
     elif args.journeys:
         sys.stdout.write(illustrated("journeys.html", network))

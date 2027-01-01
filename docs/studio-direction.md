@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–29 December 2026. Use this reference for the full game when older
+Owner decisions, 12–31 December 2026. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -161,13 +161,19 @@ features. Show weapons, selected accessories and colour choices. Town specialist
 offer changes for in-game currency and can have regional styles.
 
 Begin at level 0, classless, and experiment with melee, ranged and magical weapons. At level
-10 choose a permanent job. Working families are Vanguard (warrior), Aethermancer
+10 choose a permanent job in Caelbridge. Working families are Vanguard (warrior), Aethermancer
 (mage), Marksman (archer), Shadowblade (rogue) and Machinist (engineer). Give each
 a social role, institution, headquarters, mentors and traditions. Training implies
 no political allegiance or party restrictions.
 
-Branch at selected advancements. Others deepen mastery. Test levels 30, 70 and
-120 with smaller milestones between. Prove one path first. Let players try each
+At levels **30 and 70**, advance in the [same family home](production/settlements/brief.md#where-a-job-takes-you)
+(31 December 2026). The Vanguard goes to the northern shipyards, the
+Machinist to the terrace lifts, the Marksman to the kite school, the
+Aethermancer to the moth meadow and the Shadowblade to the cape sailmakers.
+At **120**, advance in the frontier. Exact frontier sites remain open.
+
+Branch at selected advancements. Others deepen mastery. Test smaller milestones
+between them. Prove one path first. Let players try each
 available branch's weapons and signature skills in mentor-led trials, preview
 future paths and scaling, then explicitly confirm permanence. Another character
 can take another path.
@@ -211,9 +217,11 @@ Reward short sessions. Higher levels take more effort. Keep hunting, bosses,
 crafting, rare gear and build refinement worthwhile at 200. Any expansion
 increase needs a separate decision. See the [progression budget](design/progression.md#full-game-level-cap).
 
-Keep the way to 200 and endgame play free of required trips back to
-earlier regions (29 December 2026). Check travel, services, advancement
-and materials as well as hunting. Players can still choose to go back.
+The family visits at 30 and 70 are the exception to the earlier rule on
+required returns (updated 31 December 2026). Keep hunting, services,
+materials and the rest of the journey through 200 and endgame available
+without backtracking. The frontier advancement must work on either mainland
+route. Players can still choose to go back.
 
 Use [Storm headlands and Fog peninsulas](production/world-map/levels.md#two-mainland-routes-and-an-optional-reef)
 as the two main routes to 200 (29 December 2026). Each supports endgame

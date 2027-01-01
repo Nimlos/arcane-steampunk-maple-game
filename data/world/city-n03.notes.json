@@ -1,0 +1,12 @@
+{
+  "detail": "Meet Captain Iven under the ship at the dry dock.",
+  "landmarks": {
+    "Bakehouse": {"heading": "West quay", "detail": "The oven stays hot all winter. Follow the smell of pies."},
+    "Pie basket": {"heading": "High window", "detail": "Even the tallest shipwright waits for the little red mitten."},
+    "Company workshop": {"heading": "Bridge Company", "detail": "Walk east past the forge to see the whole ship."},
+    "Suspended dry dock": {"heading": "Meeting place", "detail": "The crew meets beneath the keel between shifts.", "label": "Dry dock", "panorama": true},
+    "Captain Iven": {"heading": "Vanguard", "detail": "Ask Iven to test the catch. Watch the red handle.", "npc": true},
+    "Practice beam": {"heading": "Training yard", "detail": "Climb the decks above the beam for a view of the yard."},
+    "Shipwrights": {"heading": "East quay", "detail": "The ribs are in place. The new ship still needs a hull."}
+  }
+}

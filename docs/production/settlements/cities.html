@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight cities · Beyond the Aetherline</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#071c24;--line:#3a5557;--ivory:#fff3dc;--gold:#ffda8b;--sage:#b8d3cd;
+font:16px/1.53 system-ui,sans-serif;color:var(--ivory);background:var(--ink)}
+body{margin:0 auto;max-width:1800px;padding:24px clamp(14px,3vw,54px) 36px}
+[hidden]{display:none!important}
+a,button{color:inherit;text-decoration:none}
+button,summary{cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,p{margin:0}
+h1,h2{font:normal clamp(34px,4.2vw,66px)/1.12 Georgia,serif;text-wrap:balance}
+h2{font-size:clamp(25px,2.4vw,36px)}
+p{color:var(--sage);max-width:68ch}
+small{color:var(--gold);font:700 11px/1.45 system-ui;letter-spacing:1.75px;text-transform:uppercase}
+.mast,nav,.heading,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mast{border-bottom:1px solid var(--line);padding-bottom:15px}
+.mast a{display:flex;align-items:center;gap:12px}
+.mast span{color:var(--sage);font-size:13px;margin-right:8px}
+.heading{padding:20px 0}
+.heading p{max-width:41ch;font-size:15px}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}
+.card{display:block}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#031317;outline:1px solid #5b7871;outline-offset:-1px}
+.card:hover img{outline:2px solid var(--gold)}
+.card:hover h2{color:var(--gold)}
+.card .label{display:flex;align-items:center;justify-content:space-between;margin:12px 0 3px;gap:4px;flex-wrap:wrap}
+.card .label span{font-size:12px;color:#99d9d2}
+.card p{font-size:15px;margin-top:3px;text-wrap:balance}
+footer{border-top:1px solid var(--line);margin-top:27px;padding-top:15px;font-size:13px;color:var(--sage)}
+nav{margin:14px 0}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.control{display:inline-flex;justify-content:center;align-items:center;min-height:44px;min-width:44px;font:600 14px/1.2 system-ui;background:#102e36;border:1px solid #547473;border-radius:5px;padding:10px 14px}
+.control:hover{border-color:var(--gold)}
+.control[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,25vw,390px);align-items:start;gap:28px}
+#art{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px}
+figure{margin:0;width:100%;min-width:0}
+figure img{display:block;width:100%;height:auto;max-height:calc(100dvh - 210px);object-fit:contain}
+.compact figure img{height:auto;max-height:none;aspect-ratio:16/9;object-fit:fill}
+.compact #art{max-width:640px;margin:auto}
+figcaption{padding:8px 0;font-size:13px;color:var(--sage);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+figcaption a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.compare{display:block}
+.compare #art{display:grid;grid-template-columns:repeat(2,minmax(0,640px));max-width:1296px;margin:auto;align-items:start}
+.compare aside{max-width:1296px;margin:15px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+aside h1{font-size:clamp(32px,3.1vw,52px);margin:5px 0}
+aside p{font-size:15px;margin:5px 0 16px}
+aside #feeling{color:var(--gold);margin:5px 0 14px;font-weight:600}
+aside .lead{font:italic 22px/1.32 Georgia,serif;color:var(--ivory);text-wrap:pretty;margin-right:8px}
+aside #ask{color:var(--ivory)}
+.quiet .stage{display:block}
+.quiet aside,.quiet .card p,.quiet .label,.quiet .card h2,.quiet figcaption{display:none}
+.quiet #grid{gap:14px}
+.quiet .stage:not(.compact) #art{margin:auto;max-width:calc((100dvh - 218px)*16/9)}
+summary{font-size:14px;color:var(--gold)}
+details{padding:13px 0;border-top:1px solid var(--line);font-size:14px}
+details p{margin:10px 0 0}
+#count{min-width:50px;text-align:center;letter-spacing:1px}
+@media(max-width:1120px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{display:block}aside{margin-top:20px}figure img{max-height:none}.heading p{max-width:58ch}}
+@media(max-width:880px){.mast span{display:none}.compare aside{display:block}.quiet .stage:not(.compact) #art{max-width:100%}}
+@media(max-width:740px){body{padding-top:14px}.compare #art{grid-template-columns:1fr}.control{padding:10px 9px;font-size:13px}.heading{padding:18px 0}.compact #art{max-width:640px}nav{gap:8px}#count{min-width:48px}}
+@media(max-width:560px){#grid{grid-template-columns:1fr}.mast small{font-size:10px;max-width:126px}.mast a{gap:7px}.mast svg{width:24px}.card h2{font-size:31px}.controls{gap:6px}.control{font-size:12px}aside .lead{font-size:20px}}
+@media(max-width:555px){.desk-label{display:none}nav .controls:last-child{width:100%}nav .controls:last-child button{flex:auto}figcaption{padding:3px 0}figcaption a{display:flex;align-items:center;min-height:44px}}
+.paper{display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+ :root{color-scheme:light;print-color-adjust:exact;color:#0c3036;background:#fffaf0}
+ body{padding:0;max-width:none}
+ .mast,.heading,#detail,footer,.card .label,.card p{display:none!important}
+ #index,#grid{display:block!important}
+ .paper{display:flex}
+ .card{display:flex;flex-direction:column;justify-content:space-between;height:209mm;padding:8mm 11mm;break-inside:avoid}
+ .card+.card{break-before:page}
+ .card img{width:275mm;height:auto;outline:none}
+ .plate{justify-content:space-between;align-items:baseline}
+ .plate small{font-size:8pt;letter-spacing:1.55px;color:#7a5223}
+ .plate strong{font:normal 27pt/1.2 Georgia,serif}
+ .plate em{max-width:176mm;text-align:right;font:italic 14pt/1.22 Georgia,serif;text-wrap:balance}
+ .card h2{display:none}
+ .ending{align-items:flex-start;justify-content:space-between;gap:8mm}
+ .ending b{width:73mm;color:#855317;font:normal 14pt/1.17 Georgia,serif;text-wrap:balance}
+ .ending span{width:194mm;font:11pt/1.32 Georgia,serif}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+<a href="#all"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#ffda8b"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="12"/><path d="M20 0L24 16L40 20L24 24L20 40L16 24L0 20L16 16Z" fill="#ffda8b"/><circle cx="20" cy="20" r="3" fill="#071c24"/></svg>
+<small>Beyond the Aetherline &nbsp; / &nbsp; City studies</small></a>
+<div class="controls"><span>Environment concepts &nbsp; · &nbsp; Second review</span>
+<button id="notes" type="button" class="control">Hide notes</button></div>
+</header>
+<main id="index">
+<div class="heading"><h1>Eight cities</h1><p id="intro">Choose a city to read its brief and compare paintings. Hide notes to see what comes through in the art alone.</p></div>
+<div id="grid"></div>
+</main>
+<main id="detail" hidden>
+<nav aria-label="Browse cities"><a class="control" href="#all">All cities</a>
+<div class="controls"><a class="control" id="prev" aria-label="Previous city">←</a><small id="count"></small><a class="control" id="next" aria-label="Next city">→</a></div>
+<div class="controls">
+<button type="button" class="control" id="native" aria-pressed="false">640 × 360</button>
+<button type="button" class="control" id="pair" aria-pressed="false" hidden>Compare original</button>
+<button type="button" class="control" id="compare" aria-pressed="false" aria-label="Compare Founders’ Plaza"><span class="desk-label">Compare&nbsp;</span>Plaza</button>
+</div></nav>
+<section class="stage">
+<div id="art">
+<figure><img id="scene" alt=""><figcaption><span id="caption"></span><a id="save">Save PNG</a></figcaption></figure>
+<figure id="first" hidden><img alt=""><figcaption><span id="firstCaption"></span><a id="saveFirst">Save original PNG</a></figcaption></figure>
+<figure id="plaza" hidden><img alt="Caelbridge’s approved Founders’ Plaza with the fountain beside the lift"><figcaption>Founders’ Plaza · Approved reference</figcaption></figure>
+</div>
+<aside aria-live="polite">
+<div>
+<small id="region"></small><h1 id="name"></h1>
+<p id="feeling"></p>
+<p class="lead" id="voice"></p>
+<p id="life"></p>
+</div>
+<div>
+<small id="decision"></small><p id="note"></p>
+<p id="ask"></p>
+<details><summary>What the artist was asked to show</summary><p id="aim"></p></details>
+<details><summary>Around the corner</summary><p id="corner"></p></details>
+<details><summary>On a return visit</summary><p id="return"></p></details>
+<details><summary>Sound direction</summary><p id="sound"></p></details>
+<details><summary>Studio reference</summary><p id="ref"></p></details>
+</div>
+</aside>
+</section>
+</main>
+<footer><span>Working names · Individual paintings await approval</span>
+<button type="button" class="control" id="print">Print all eight</button>
+<span id="hint">← → Browse &nbsp; · &nbsp; Esc All cities</span></footer>
+<script>
+"use strict";
+const data=/*PAINTINGS*/null;
+const el=id=>document.getElementById(id);
+const set=(id,value)=>{el(id).textContent=value};
+const stage=document.querySelector(".stage");
+const cities=data.cities;
+const hash=i=>"#"+cities[(i+cities.length)%cities.length].id;
+const number=n=>String(n).padStart(2,"0");
+let current=-1,mode="fit";
+const intro=el("intro").textContent;
+el("print").onclick=()=>window.print();
+el("notes").onclick=()=>{
+ const quiet=document.body.classList.toggle("quiet");
+ set("notes",quiet?"Show notes":"Hide notes");
+ set("intro",quiet?"Choose a picture. What would it feel like to stand in that street?":intro);
+};
+cities.forEach((c,i)=>{
+ const link=document.createElement("a");
+ link.href=hash(i);
+ link.className="card";
+ link.setAttribute("aria-label",c.name+" · "+c.place);
+ link.innerHTML='<img alt=""><div class="label"><small></small><span></span></div><h2></h2><p></p>';
+ link.querySelector("img").src=c.image;
+ link.querySelector("small").textContent=c.region;
+ link.querySelector("span").textContent=c.first?"New study":"Original";
+ link.querySelector("h2").textContent=c.name;
+ link.querySelector("p").textContent=c.feeling;
+ const folio=document.createElement("div");
+ folio.className="paper plate";
+ folio.innerHTML="<small></small><small></small>";
+ folio.firstElementChild.textContent="Beyond the Aetherline   /   "+c.region;
+ folio.lastElementChild.textContent=c.place+"    ·    "+number(i+1)+" / 08";
+ const heading=document.createElement("div");
+ heading.className="paper plate";
+ heading.innerHTML="<strong></strong><em></em>";
+ heading.firstElementChild.textContent=c.name;
+ heading.lastElementChild.textContent="“"+c.voice+"”";
+ const ending=document.createElement("div");
+ ending.className="paper ending";
+ ending.innerHTML="<b></b><span></span>";
+ ending.firstElementChild.textContent=c.feeling;
+ ending.lastElementChild.textContent=c.corner;
+ link.prepend(folio,heading);
+ link.append(ending);
+ el("grid").append(link);
+});
+const views=["native","pair","compare"];
+function layout(next){
+ const first=cities[current].first;
+ mode=next==="pair"&&!first?"fit":next;
+ stage.classList.toggle("compare",mode==="compare"||mode==="pair");
+ stage.classList.toggle("compact",mode!=="fit");
+ el("pair").hidden=!first;
+ el("first").hidden=mode!=="pair";
+ if(mode==="pair"){
+  el("first").querySelector("img").src=first.image;
+  el("first").querySelector("img").alt=first.alt;
+  set("firstCaption","Original · "+first.review);
+  el("saveFirst").href=first.image;
+  el("saveFirst").download=first.review+".png";
+ }
+ el("plaza").hidden=mode!=="compare";
+ if(mode==="compare")el("plaza").querySelector("img").src=data.plaza;
+ for(const id of views)el(id).setAttribute("aria-pressed",String(mode===id));
+}
+function show(){
+ const previous=current;
+ current=cities.findIndex(c=>"#"+c.id===location.hash);
+ el("index").hidden=current!==-1;
+ el("detail").hidden=current===-1;
+ if(current<0){
+  document.title="Eight cities · Beyond the Aetherline";
+  if(previous>=0)el("grid").children[previous].focus();
+  return;
+ }
+ const c=cities[current];
+ document.title=c.name+" · Beyond the Aetherline";
+ el("prev").href=hash(current-1);
+ el("next").href=hash(current+1);
+ set("count",number(current+1)+" / "+number(cities.length));
+ el("scene").src=c.image;
+ el("scene").alt=c.alt;
+ el("save").href=c.image;
+ el("save").download=c.review+".png";
+ set("caption",(c.first?"New study":"Original")+" · "+c.place);
+ for(const id of ["name","region","feeling","life","return","ask","sound","aim","note","corner"])set(id,c[id]);
+ set("voice","“"+c.voice+"”");
+ set("decision",c.first?"Why I’d use the new study":"Why I’d keep the original");
+ set("ref",c.review+" · "+c.room+" · Built-in ImageGen study. The figures indicate scale. Check against the 48 px Traveller before production.");
+ layout(mode);
+ window.scrollTo(0,0);
+}
+for(const id of views)el(id).onclick=()=>layout(mode===id?"fit":id);
+window.addEventListener("hashchange",show);
+window.addEventListener("keydown",event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ if(event.key==="Escape")location.hash="all";
+ if(event.key==="ArrowRight")location.hash=hash(current+1);
+ if(event.key==="ArrowLeft")location.hash=hash(current===-1?-1:current-1);
+});
+show();
+</script>
+</body>
+</html>

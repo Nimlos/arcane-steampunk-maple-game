@@ -21,7 +21,9 @@ to move on, though a missed boat can leave them training in the delta.
 
 **Decided.** The [full-game level cap is 200](../../design/progression.md#full-game-level-cap).
 **Decided on 29 December 2026.** Players can advance to 200 and keep
-playing there without going back to earlier regions. They can still
+playing there without going back to earlier regions, with one exception
+added on 31 December 2026. Job advancement at 30 and 70 takes place in
+the [same family home](../settlements/brief.md#where-a-job-takes-you). Players can still
 revisit a favourite hunt, help friends or take another path through the
 forest. The owner expects roughly 10–20% of players to reach the cap.
 We have no measured completion rate or target XP curve yet.
@@ -100,11 +102,12 @@ the timetable and fare.
 ### Pacing and the last level
 
 Use [full-game growth](../../studio-direction.md#characters-and-jobs).
-Start classless at 0. Choose a permanent job at 10. Test advancements at
-30, 70 and 120. They remain provisional. Keep the level 1 cap and tuning
+Start classless at 0. Choose a permanent job in Caelbridge at 10.
+Advance in the family home at 30 and 70, then in the frontier at 120.
+Keep the level 1 cap and tuning
 of the [Caelbridge trial](../caelbridge-expedition/playtest.md) intact.
 
-1. Test at 10, 70, 120, 150, 180 and 199. Measure XP per minute on two
+1. Test at 10, 30, 70, 120, 150, 180 and 199. Measure XP per minute on two
    suitable hunts, including travel, recovery and an occupied bank. Pick a
    target number of sessions for each stretch before setting the XP table.
    Check progress after a short outing as well as a sustained hunt.
@@ -116,7 +119,7 @@ of the [Caelbridge trial](../caelbridge-expedition/playtest.md) intact.
    collection. At 200, finish a hunt and choose the next outing without
    another level as the incentive. Try rare gear above the mirrors,
    materials on the storm ridge or a boss with friends. Keep exact drops,
-   excess XP, death at cap and advancement timing open.
+   excess XP, death at cap and smaller milestones open.
 
 ## Ordinary hunts and risky crossings
 

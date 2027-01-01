@@ -89,6 +89,15 @@ open from their planned neighbours. Use `make world START=town-05` and
 the rightmost exit for a short trip to Snow Line. See the [walkthrough
 and room replacement guide](docs/production/world-map/playable.md).
 
+## Walk to Keelward
+
+At the Caelbridge gates, take the second exit from the left. Follow
+the road west to the forge, then walk right beneath the suspended ship.
+Press **J** beside Captain Iven and choose **Give signal** with **Enter**.
+Continue east to Shipyard Shelves or take the gate by the forge back
+to Caelbridge. To start [under the ship](docs/production/keelward/brief.md#first-playable-street),
+run `make world START=city-n03`.
+
 ## Practise a hunting ground
 
 Run `make hunt` for Old Waterline or `make hunt HUNT=storm-crowns` for

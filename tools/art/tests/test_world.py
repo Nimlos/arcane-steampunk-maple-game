@@ -32,9 +32,21 @@ class WorldTest(TempRepoCase):
             self.assertEqual(world.stage(place), stage)
         self.assertEqual(world.stage({"production": True}), "In production")
         self.assertEqual(world.stage({"playtest": "world-game", "game": "world.html"}), "Playable")
+        self.assertEqual(world.stage({"arrivalView": 3, "frames": True}), "In production")
         self.assertEqual(world.stage({"playtest": "world-game", "tour": "walk.html"}), "Walkable")
         self.assertEqual(world.stage({"walkthrough": "unpublished"}), "Planned")
         self.assertEqual(world.stage({"roster": ["candidate"]}), "Planned")
+
+    def test_incomplete_road_stays_a_proposal(self):
+        routes = [dict(a="town", b="city", kind="Land")]
+        graph = dict(rooms=[dict(id="east", kind="Road"), dict(id="west", kind="Road")],
+                     links=[["town", "east"], ["west", "city"]])
+        world.mark_connections(routes, graph)
+        self.assertNotIn("via", routes[0])
+        self.assertNotIn("connected", routes[0])
+        graph["links"].append(["city", "east"])
+        world.mark_connections(routes, graph)
+        self.assertEqual(routes[0]["via"], "Road")
 
     @unittest.skipUnless(_chromium(), "needs Chromium")
     def test_planned_crossings_and_playable_exits(self):
@@ -45,12 +57,15 @@ class WorldTest(TempRepoCase):
             browser = pw.chromium.launch()
             import export_world
             routes_file = review.ROOT / "data/world/routes.json"
-            self.assertEqual(export_world.compile_routes(review.ROOT, browser),
-                             json.loads(routes_file.read_text()), "Run tools/art/export_world.py")
+            graph = json.loads(routes_file.read_text())
+            self.assertEqual(export_world.compile_routes(review.ROOT, browser), graph, "Run tools/art/export_world.py")
             study = world.study_network(review.ROOT, browser)
             routes = world.connect(review.ROOT, regions, places, study)
+            world.mark_connections(routes, graph)
             self.assertEqual(sum(r["kind"] == "Land" for r in routes), 32)
             self.assertEqual(sum(r["kind"] == "Ferry" for r in routes), 2)
+            self.assertEqual(sum(r.get("via") == "Road" for r in routes), 31)
+            self.assertEqual(sum(r.get("via") == "Ferry" for r in routes), 2)
             self.assertEqual(sum(p.get("room", False) for p in places), 8)
             self.assertEqual(sum(p.get("settlement", False) for p in places), 24)
             by_id = {p["id"]: p for p in places}
@@ -63,6 +78,10 @@ class WorldTest(TempRepoCase):
                     self.assertEqual(links - {p["id"]}, dest)
                 if p["id"] == "fern-pools":
                     p["tour"] = "walk.html"
+                if p["id"] == "city-n03":
+                    self.assertEqual(p["playtest"], "world-game")
+                    p.update(game="world.html", viewer="layers.html", arrivalView=3,
+                             frames=[dict(x=i*640, file="data:,") for i in range(5)])
                 if p["id"] == "drying-canopy":
                     p.update(tour="canopy.html", viewer="layers.html", landmark={"view": 3},
                              frames=[dict(x=i*640, file="data:,") for i in range(len(p["study"]["stops"]))])
@@ -152,6 +171,18 @@ class WorldTest(TempRepoCase):
             tab.click('.card[href="#reedbank"]')
             tab.wait_for_selector("#stage:text('Playable')")
             self.assertIn("3 × Dewclaw", tab.inner_text("#info"))
+            # Settlements share the hunt download but have no hunt study.
+            tab.evaluate("location.hash = 'city-n03'")
+            tab.wait_for_selector("#name:text('Keelward')")
+            self.assertEqual(tab.inner_text("#stage"), "Playable")
+            self.assertIn("choose Keelward", tab.inner_text("#info"))
+            self.assertIn("In-game roads", tab.text_content("#info"))
+            self.assertIn("In-game exits", tab.text_content("#info"))
+            self.assertNotIn("Proposed · Land", tab.text_content("#info"))
+            self.assertEqual(set(tab.locator(".neighbors a").evaluate_all("aa=>aa.map(a=>a.hash)")),
+                             {"#town-03", "#caelbridge", "#town-09", "#shipyard-shelves"})
+            self.assertIn("View 3 / 5", tab.inner_text("#camera"))
+            self.assertTrue(tab.get_attribute("#camera a.button", "href").endswith("world.html"))
             self.assertFalse(errors, errors)
             browser.close()
 
@@ -237,4 +268,11 @@ class WorldTest(TempRepoCase):
             tab.click('[aria-label="Next view"]')
             self.assertNotEqual(before, tab.get_attribute("#frame img", "src"))
             self.assertTrue(tab.evaluate("document.body.scrollWidth <= innerWidth"))
+            # A town with an authored room should open on the view nearest
+            # the Traveller's spawn, even if a street extends to its left.
+            write("data/world/hut.room.json", dict(spawn=[4, 3]))
+            town = dict(id="hut", settlement=True, scene="test")
+            world.add_scene(self.tmp, browser, town, lambda data, *args: review.digest(data))
+            self.assertEqual(town["arrivalView"], 2)
+            self.assertEqual(town["thumbnail"], town["frames"][1]["file"])
             browser.close()

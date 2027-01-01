@@ -16,6 +16,21 @@ type fieldEvents struct {
 	wait, pattern int
 }
 
+// Keep the surrounding route studies silent. Keelward reuses the
+// Traveller's firm-ground sounds on the quay and brass on the walkways.
+func fieldAudio(area *expedition.Map) bool {
+	return area.Site == nil || area.ID == expedition.Keelward
+}
+
+// On advancing ticks only, let the brass fitting answer the lever as
+// the needle reaches green. A landing can sound on the same tick.
+func (f *soundFrame) hoist(s *expedition.Session) {
+	const socketX = 1812
+	if s.HoistTick() == 48 {
+		f[answer] = gesture{id: pipeSound, dx: socketX - pixels(s.World.Player.X), gain: .74}
+	}
+}
+
 // The pump and its practice rooms draw both kinds as Dewclaws. Elsewhere
 // a monster's combat stats alone don't identify its species.
 func dewclaw(area *expedition.Map, i int) bool {
@@ -135,6 +150,15 @@ func (e *fieldEvents) observe(w *sim.World, area *expedition.Map, herd *creature
 		ground := contactSurface(w, step, from)
 		if area != nil && (area.ID == "reedbank" || area.ID == "orchard") {
 			ground = grass
+		}
+		if area != nil && area.ID == expedition.Keelward {
+			feet := w.Player.Feet()
+			if step == travellerview.Takeoff {
+				feet = from
+			}
+			if feet.Y < area.Floor {
+				ground = brassPipe
+			}
 		}
 		f.footfall(step, ground)
 	}

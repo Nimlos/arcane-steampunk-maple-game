@@ -104,7 +104,8 @@ Ordinary hunting ranges [overlap across regions](production/world-map/levels.md#
 so adventurers can choose where to train. The first playable keeps its own scope.
 
 **Decided.** Players can keep moving into new territory through level 200
-and play there at the cap. Returning to earlier regions is optional.
+and play there at the cap. The [family visits](#jobs) at 30 and 70 are
+the exception to the general rule that returning to earlier regions is optional.
 
 ## Jobs
 
@@ -113,10 +114,11 @@ playable has one starting job with a melee basic attack. Future jobs include ran
 
 **Decided.** The first playable gives the character a job at level 0.
 In the [full game](studio-direction.md#characters-and-jobs), characters
-start classless and choose a permanent job at 10. Each job has roughly
-five to seven skills.
+start classless and choose a permanent job in Caelbridge at 10. They
+advance in the same family home at 30 and 70, then in the frontier
+at 120. Each job has roughly five to seven skills.
 Players choose which skills to unlock and which to raise first. They can reach
-the maximum level of every skill in a job during that job. Later job milestones are open.
+the maximum level of every skill in a job during that job.
 
 **Decided:** Each character level-up grants 1 skill point for job skills and
 5 attribute points to distribute among Strength, Dexterity, Intelligence,

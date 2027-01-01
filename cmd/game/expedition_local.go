@@ -56,7 +56,7 @@ func (g *game) drawLocal(b blockout, state menu.AtlasState) {
 	switch {
 	case p.Kind != atlas.Portal:
 		left := max(0, min(view.Width-128, x-64))
-		if room.ID == "sluice" && p.Name == "Broken iris" {
+		if p.Note.Panorama || (room.ID == "sluice" && p.Name == "Broken iris") {
 			g.atlasPreview(b.dst, stop)
 			break
 		}

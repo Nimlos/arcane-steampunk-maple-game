@@ -13,6 +13,7 @@ import (
 const (
 	CountdownTicks = 3 * sim.TicksPerSecond
 	ArrivalTick    = CountdownTicks + 10*sim.TicksPerSecond
+	hoistDuration  = 2 * sim.TicksPerSecond
 )
 
 // Session advances one room at a time. Inactive hunts retain all their
@@ -37,6 +38,7 @@ type Session struct {
 	practice     string
 	skill        sim.Skill
 	gateClosed   bool
+	hoistTicks   int // remaining in the captain's practice signal
 }
 
 func New(t tuning.Tuning) (*Session, error) {
@@ -113,6 +115,7 @@ func (s *Session) reset(t tuning.Tuning) {
 	s.Discovery = Discovery{Visited: map[string]bool{room: true}, crossings: make(map[[2]string]bool)}
 	s.Quests = quest.New([]quest.Quest{firstContract, orchardContract, sluiceContract})
 	s.gateClosed = false
+	s.hoistTicks = 0
 	s.Dialogue, s.hidden = nil, sim.Command{}
 	s.discoverRegion()
 	if s.practice == "landing" || s.practice == "current" {
@@ -142,6 +145,15 @@ func (s *Session) Route() []*Map { return s.route }
 func (s *Session) Room(id string) *Map { return s.maps[id] }
 
 func (s *Session) Name(id string) string { return s.Room(id).Name }
+
+// HoistTick starts at zero on confirmation and returns -1 while idle.
+// The captain, regulator and catch sound all follow this simulation clock.
+func (s *Session) HoistTick() int {
+	if s.hoistTicks == 0 {
+		return -1
+	}
+	return hoistDuration - s.hoistTicks
+}
 
 // CameraX rounds once before projecting everything into the same view.
 func (s *Session) CameraX() int {
@@ -226,6 +238,7 @@ func (s *Session) atExit(exits []Exit) (Exit, bool) {
 
 func (s *Session) enter(id string, x int, held sim.Command) {
 	s.Origin, s.Elapsed = "", 0
+	s.hoistTicks = 0
 	if s.maps[id].Crossing() {
 		s.Origin = s.Map.ID
 		s.departure = s.DepartureTicks()
@@ -275,6 +288,9 @@ func (s *Session) Step(c sim.Command) {
 		return
 	}
 	s.sailingClock = (s.sailingClock + 1) % SailingInterval
+	if s.hoistTicks > 0 {
+		s.hoistTicks--
+	}
 	if s.Map.Crossing() && s.DockingTicks() > 0 || s.Map.ID == "cabin" && s.Elapsed < ArrivalTick {
 		s.Elapsed++
 	}
