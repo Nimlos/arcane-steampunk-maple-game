@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <g id="legs" fill="#292540" stroke="#21182f" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- The far leg takes a short step back. The knee stays under the rear hip. -->
+    <path d="M296 279 L344 279 339 316 325 360 Q320 383 321 394
+             L318 402 320 410 312 439 275 434 Q278 413 288 401
+             L285 394 289 388 Q282 347 290 312Z"/>
+    <path fill="#454369" stroke="none" d="M292 319 Q297 346 289 376 L296 389
+             292 394 303 399 295 402 Q286 410 281 421 L295 425 312 401
+             Q309 390 315 370 L314 333Z"/>
+    <path fill="#737ca3" stroke="none" d="M290 392 L303 397 298 390Z
+             M285 416 L296 405 289 418Z"/>
+    <path fill="#21182f" stroke="none" d="M290 316 L315 346 312 362 321 376 331 318Z
+             M320 385 L303 390 318 390Z"/>
+    <!-- Heel sits flatter in shadow. The ankle strap cinches above the instep. -->
+    <path fill="#45233a" d="M279 432 L310 437 Q309 458 296 484 L290 509
+             292 516 288 523 Q298 534 308 536 Q316 538 316 548 L308 552
+             259 548 258 537 264 518 262 512 267 497 Q267 465 279 432Z"/>
+    <path fill="#883745" stroke="none" d="M277 451 L295 455 Q282 472 271 501Z
+             M265 538 L270 520 285 527 273 528Z M284 534 L303 538 307 543 290 541Z"/>
+    <path fill="#883745" stroke-width="4.5" d="M274 422 Q291 427 318 425
+             L313 451 284 445 269 448Z"/>
+    <path fill="#c35639" stroke="none" d="M276 425 Q294 430 309 428 L284 433
+             273 443Z"/>
+    <path fill="#45233a" stroke="none" d="M302 433 L314 428 311 448 284 443 301 440Z"/>
+    <path fill="#883745" stroke-width="3" d="M265 502 L293 507 291 517 263 512Z"/>
+    <path fill="#b66937" stroke-width="2.5" d="M267 502 L277 504 275 515 265 513Z"/>
+    <path fill="none" stroke="#ffb84e" stroke-width="2.6" d="M268 509 L269 505 273 506"/>
+    <path fill="#21182f" stroke-width="6" d="M258 545 Q287 549 316 547 L316 557
+             285 557 275 552 274 557 258 557Z"/>
+    <path fill="#883745" stroke="none" d="M280 549 L313 549 313 552 289 552Z"/>
+
+    <!-- Front thigh, tension at the knee, and trouser folds tucked inside the cuff. -->
+    <path d="M299 278 L348 279 Q357 314 358 337 C359 361 362 376 368 396
+             L367 403 371 411 367 417 370 425 368 445 332 445 330 420
+             334 414 329 404 331 397 Q325 387 317 359 Q303 336 299 309Z"/>
+    <path fill="#454369" stroke="none" d="M306 318 Q320 329 352 319
+             C356 347 350 367 360 391 L349 386 353 397 333 386 328 373
+             333 379 C318 347 312 344 306 318Z
+             M334 400 L358 395 364 399 356 405 365 411 351 414
+             362 416 352 428 338 430 339 420 349 416 335 407Z"/>
+    <path fill="#737ca3" stroke="none" d="M307 320 L322 327 C321 342 342 376 342 386
+             L333 376 Q325 351 314 342Z M333 396 L344 396 337 401 348 409 333 404Z
+             M334 423 L344 419 339 432 335 431Z"/>
+    <path fill="#21182f" stroke="none" d="M304 309 Q325 313 352 304 L354 330
+             349 323 341 326 346 319 328 321Z M330 392 L350 391 333 397Z
+             M367 405 L354 405 366 409Z M333 411 L347 416 332 418Z"/>
+    <!-- Leather calf guard, fitted heel and flexible vamp. -->
+    <path fill="#45233a" d="M330 442 L369 440 C370 460 365 479 365 493
+             L368 507 365 517 369 524 Q377 533 392 536 Q401 538 401 549
+             L368 553 335 548 334 537 339 521 335 515 338 505
+             C337 483 325 468 330 442Z"/>
+    <path fill="#883745" stroke="none" d="M332 456 L357 458 Q350 479 357 501
+             L341 503 Q340 486 333 471Z M341 514 L359 516 349 521 366 528
+             352 529 339 539 344 521Z M356 543 Q364 537 368 530 Q384 537 392 539
+             L397 546 373 546Z"/>
+    <path fill="#c35639" stroke="none" d="M332 459 L344 462 Q336 471 343 492
+             L334 472Z M345 529 L349 520 357 525Z M362 541 L369 533 386 539 371 538Z"/>
+    <path fill="none" stroke-width="2.8" d="M357 464 Q351 480 358 501 M375 533 Q367 537 366 546"/>
+    <path fill="#883745" stroke-width="4.6" d="M324 431 Q342 436 374 432
+             L371 457 354 452 329 459Z"/>
+    <path fill="#c35639" stroke="none" d="M327 434 Q341 438 371 435 L366 441
+             340 444 331 455Z"/>
+    <path fill="#ffb84e" stroke="none" d="M328 435 L350 438 332 440 329 444Z"/>
+    <path fill="#45233a" stroke="none" d="M368 443 L369 453 355 450 344 452Z"/>
+    <path fill="#883745" stroke-width="3.6" d="M337 500 Q350 504 367 500 L368 512
+             Q354 515 336 512Z"/>
+    <path fill="#ffb84e" stroke-width="2.6" d="M341 500 L353 501 355 504 355 512
+             352 515 341 514 339 511 339 503Z"/>
+    <path fill="#45233a" stroke="none" d="M344 504 H351 V511 H344Z"/>
+    <path fill="none" stroke="#ffdd83" stroke-width="2.5" d="M341 509 V503 H349 M342 507 H347"/>
+    <path fill="#21182f" stroke-width="6" d="M333 545 Q372 549 401 546 L401 554
+             395 557 366 557 Q359 552 351 552 L351 557 333 557Z"/>
+    <path fill="#c35639" stroke="none" d="M351 549 L396 549 390 553 368 553Z"/>
+    <path fill="#ffb84e" stroke="none" d="M371 535 Q384 534 393 540 L383 539Z"/>
+  </g>
+</svg>

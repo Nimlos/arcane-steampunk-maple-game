@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <g id="mantle" fill="#5433aa" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The far corner rolls under just before the cleft. -->
+    <path fill="#30205c" d="M302 177C278 199 233 187 204 222C176 256 174 288 111 302C131 315 159 318 186 303C176 333 176 343 154 364C229 352 236 293 305 264L328 201Z"/>
+    <path fill="#5433aa" d="M302 177C278 199 233 187 204 222C176 256 174 288 111 302C143 303 178 297 210 280C196 306 182 340 154 364C190 354 227 307 265 271L313 204Z"/>
+    <!-- The lit upper ridge and the darker pinch where it meets the clasp. -->
+    <path fill="#7757ef" d="M302 177C278 199 233 187 204 222C176 256 174 288 111 302C176 295 192 267 219 251C235 241 250 231 256 216C260 221 261 228 258 235C277 220 288 199 302 177Z"/>
+    <path fill="#b6a0ff" d="M302 177C278 199 233 187 204 222C176 256 174 288 111 302C168 295 184 266 199 239C217 208 239 214 252 204L234 207Q285 199 302 177Z"/>
+    <path fill="#fff5d5" d="M196 238Q216 205 247 202Q215 212 196 238Z"/>
+    <path fill="#30205c" d="M294 186Q278 200 241 209Q262 207 265 213L264 224Q285 203 294 186Z"/>
+    <path fill="#30205c" d="M206 282Q223 257 258 237C240 254 234 269 206 282Z"/>
+    <!-- A fold separates the two tails. Its crest turns toward the light. -->
+    <path fill="#7757ef" d="M156 361C185 338 185 299 218 283C242 271 262 267 290 222C273 265 244 284 219 300C196 315 199 335 156 361Z"/>
+    <path fill="#b6a0ff" d="M174 342C193 310 188 295 224 280C250 269 260 261 267 254C255 277 218 286 206 296Q191 308 174 342Z"/>
+    <path fill="#30205c" d="M223 319Q245 298 258 271Q253 291 273 281Z"/>
+    <!-- Bound edges. Copper in the turned part, gold at both exposed corners. -->
+    <path fill="#b66937" d="M111 302Q150 301 196 287Q188 300 186 303Q151 324 111 302Z"/>
+    <path fill="#ffb84e" d="M111 302Q150 301 178 292L175 305Q142 318 111 302Z"/>
+    <path fill="#ffdd83" d="M111 302Q132 299 158 297L153 308Q130 311 111 302Z"/>
+    <path fill="#fff5d5" d="M118 302L148 299L143 303Z"/>
+    <path fill="#b66937" d="M154 364C220 338 225 281 304 254L305 264C236 293 229 352 154 364Z"/>
+    <path fill="#ffb84e" d="M154 364C198 346 212 312 247 284L237 303Q194 358 154 364Z"/>
+    <path fill="#ffdd83" d="M154 364Q178 341 187 321L189 337L196 334Q179 359 154 364Z"/>
+    <path fill="#fff5d5" d="M158 361L186 331L185 338Z"/>
+    <path fill="#ffdd83" d="M198 317L210 301L209 310Z"/>
+    <path d="M302 177C278 199 233 187 204 222C176 256 174 288 111 302C131 315 159 318 186 303C176 333 176 343 154 364C229 352 236 293 305 264L328 201Z" stroke="#21182f" stroke-width="5.6" fill="none"/>
+  </g>
+</svg>

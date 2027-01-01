@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <g id="kit" fill="#45233a" stroke="#21182f" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The shoulder sling bends round the ribcage into the top of the bag. -->
+    <path d="M338 189 Q323 214 270 263 L280 277 Q324 238 351 196Z"/>
+    <path fill="#883745" stroke="none" d="M339 194 Q324 217 274 264 L279 270 Q320 230 345 196Z"/>
+    <path fill="none" stroke="#c35639" stroke-width="2.7" d="M338 197 Q320 222 276 263"/>
+    <path fill="#b66937" stroke-width="2.8" d="M277 254 L282 250 295 264 290 268Z"/>
+    <path fill="#ffdd83" stroke="none" d="M279 254 L282 252 288 259 284 257Z"/>
+    <!-- A stoppered flask held in the outer gusset. -->
+    <path d="M293 278 Q301 282 315 278 L312 302 291 304Z"/>
+    <path fill="#30205c" d="M306 289 L316 288 316 297 Q320 300 319 305 L317 320
+             Q316 327 309 326 Q302 325 302 318 L303 303 Q303 299 306 296Z"/>
+    <path fill="#b6a0ff" stroke="none" d="M308 292 L314 291 313 298 317 302 315 317
+             Q314 325 308 323 L305 318 306 302 309 298Z"/>
+    <path fill="#5433aa" stroke="none" d="M305 306 Q308 309 317 306 L315 319 Q314 325 308 323
+             Q304 322 305 314Z"/>
+    <path fill="#ad56eb" stroke="none" d="M305 307 Q308 311 314 309 L313 316 311 314
+             Q308 317 310 321 Q304 319 305 307Z"/>
+    <path fill="#fff5d5" stroke="none" d="M306 302 L309 300 307 312 305 310Z"/>
+    <path fill="#b66937" stroke-width="3.6" d="M304 281 L319 282 318 293 303 292Z"/>
+    <path fill="#ffb84e" stroke="none" d="M306 283 L315 284 314 290 305 289Z"/>
+    <path fill="#ffdd83" stroke="none" d="M306 283 L314 284 309 286 308 290 305 289Z"/>
+    <!-- A curved flap and expanding side seam give the pouch depth. -->
+    <path d="M249 273 Q248 268 254 267 L289 264 Q298 263 299 271
+             L298 284 Q302 297 299 313 L293 319 Q276 324 254 321
+             Q247 319 247 310 L250 286Z"/>
+    <path fill="#883745" stroke="none" d="M253 286 L287 283 Q292 299 289 314
+             Q275 319 256 316 Q249 315 250 307Z"/>
+    <path fill="#c35639" stroke="none" d="M252 295 Q254 302 254 310 L261 314 254 313
+             Q249 312 252 295Z"/>
+    <path stroke-width="2.6" d="M291 278 Q290 291 294 297 L293 313 Q297 303 296 297Z"/>
+    <path fill="#c35639" stroke-width="4" d="M247 274 Q247 267 254 267 L289 264
+             Q295 263 297 269 Q291 269 291 277 L289 287
+             Q285 292 271 296 L252 292 Q247 291 247 286Z"/>
+    <path fill="#883745" stroke="none" d="M290 268 Q284 274 286 283 L271 295 287 286Z"/>
+    <path fill="#ff9345" stroke="none" d="M249 276 Q249 269 256 269 L286 266
+             Q279 270 259 272 L254 276 255 273Z"/>
+    <path fill="#45233a" stroke-width="2.5" d="M262 284 L274 283 276 303 271 309 265 305Z"/>
+    <path fill="#b66937" stroke-width="2.7" d="M261 295 L269 286 279 294 271 304Z"/>
+    <path fill="#ffb84e" stroke="none" d="M263 295 L269 288 277 294 271 300Z"/>
+    <path fill="#ffdd83" stroke="none" d="M263 295 L269 288 272 291 268 296Z"/>
+    <circle cx="270" cy="295" r="2" fill="#883745" stroke="none"/>
+  </g>
+</svg>

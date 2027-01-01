@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <g id="far-arm" fill="#883745" stroke="#21182f" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Palm side. The thumb folds across the bent index finger. -->
+    <path fill="#c97156" d="M377 289 L395 282 C396 293 405 294 410 302
+             C415 309 413 314 408 314 Q406 321 400 324
+             Q396 326 393 323 Q387 321 386 314 Q383 308 384 302Z"/>
+    <path fill="#ffb47d" stroke="none" d="M386 299 Q393 295 394 292
+             Q410 302 410 309 Q409 314 404 310 L400 305
+             Q395 301 388 307Z"/>
+    <path fill="#ffb47d" stroke="none" d="M389 312 Q394 306 399 310 L405 316
+             Q403 321 399 320 Q396 320 395 317Z"/>
+    <path fill="#883745" stroke="none" d="M388 312 Q395 300 401 306
+             Q407 314 410 311 Q408 315 404 313 L399 309 Q395 306 388 312Z
+             M397 313 Q402 317 401 320 Q400 322 399 321 Q399 317 397 313Z
+             M391 315 Q396 318 396 321 Q394 321 394 320Z"/>
+    <!-- Elbow and gauntlet stay cooler than the near arm. -->
+    <path fill="#c97156" d="M354 235 L378 231 Q377 242 383 254 Q387 261 390 270
+             L374 279 Q365 272 360 262 L356 251Z"/>
+    <path fill="#ffb47d" stroke="none" d="M367 246 L376 243 380 256 384 266 377 268Z"/>
+    <path fill="#45233a" d="M363 266 Q373 266 385 256 L391 262 L390 267
+             L400 287 Q393 295 380 297 L368 277 L364 276Z"/>
+    <path fill="#883745" stroke="none" d="M369 270 Q381 267 385 263 L395 285 386 288Z"/>
+    <path stroke-width="3" fill="#b66937" d="M377 291 Q391 289 397 281 L400 287
+             Q395 294 380 296Z"/>
+    <path fill="#ffb84e" stroke="none" d="M381 292 L388 290 389 293 382 295Z"/>
+    <path fill="#c4897e" d="M347 212 L370 211 Q377 217 376 228 L380 234 L377 237
+             L381 245 Q371 251 356 247 L350 238Z"/>
+    <path fill="#ffdfac" stroke="none" d="M364 220 L371 220 374 230 371 233 366 226 368 236 361 236Z"/>
+    <path stroke-width="2.8" fill="none" d="M355 238 Q366 241 377 236"/>
+    <path fill="#45233a" d="M340 194 C357 184 368 193 371 205 L375 219
+             Q366 226 344 223Z"/>
+    <path stroke="none" d="M352 193 Q367 193 368 210 L359 207Z"/>
+    <path stroke="#c35639" stroke-width="3" fill="none" d="M355 219 Q365 219 371 216"/>
+  </g>
+  <g id="near-arm" fill="#c35639" stroke="#21182f" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- The near hand turns away, with one continuous knuckle plane. -->
+    <path fill="#ffb47d" d="M315 292 L333 284 Q335 295 345 299
+             C351 302 355 308 356 313 Q357 318 352 319
+             C352 326 346 333 340 333 Q335 334 332 330
+             Q325 329 324 320 Q321 313 323 304Z"/>
+    <path fill="#c97156" stroke="none" d="M319 294 L329 291 341 299
+             L331 304 Q325 310 330 316 Q338 321 348 318
+             Q347 325 342 330 Q332 331 327 321 L325 310 325 303Z"/>
+    <path fill="#ffdfac" stroke="none" d="M331 304 L338 299 Q350 304 352 312
+             Q347 308 343 309 L345 314 Q339 316 331 313Z"/>
+    <path fill="#883745" stroke="none" d="M344 309 Q350 312 353 316 L350 318
+             Q350 316 344 309Z M344 319 Q345 327 339 330 Q337 330 338 329 Q342 325 344 319Z
+             M337 319 Q337 326 333 328 Q331 328 332 327 Q335 324 337 319Z"/>
+    <!-- Brachioradialis catches the light at the bend. -->
+    <path fill="#ffb47d" d="M288 237 L310 232 L313 245 Q323 252 327 267
+             L307 280 Q289 267 286 254Z"/>
+    <path fill="#c97156" stroke="none" d="M289 240 L309 237 L312 247 303 249 297 256
+             L294 254 299 265 291 259 288 254Z"/>
+    <path fill="#ffdfac" stroke="none" d="M298 251 L307 247 Q317 254 319 262
+             L311 266 306 256 305 261Z"/>
+    <!-- Tapered russet vambrace and the buckled brass wrist fastening. -->
+    <path fill="#45233a" d="M294 269 Q310 266 320 253 L327 260 327 265
+             L338 291 Q334 300 321 304 L301 280 297 279Z"/>
+    <path fill="#883745" stroke="none" d="M301 271 Q315 266 321 259 L325 276
+             L332 290 324 297 311 278Z"/>
+    <path stroke="none" d="M303 271 L311 267 323 288 317 289 311 279Z"/>
+    <path stroke-width="2.6" fill="none" d="M299 277 Q311 275 326 263 M318 271 L326 283"/>
+    <path stroke="none" fill="#ffb84e" d="M299 271 Q310 268 317 261 L316 265 303 273Z"/>
+    <path stroke-width="3.5" fill="#b66937" d="M314 293 Q326 291 335 281 L339 289
+             Q329 299 320 300Z"/>
+    <path stroke="none" fill="#ffb84e" d="M317 294 L330 288 325 295 321 298Z"/>
+    <path stroke-width="2.5" fill="#ffdd83" d="M320 292 L326 288 331 294 325 298Z"/>
+    <!-- Soft linen rolled over the elbow, under the short leather sleeve. -->
+    <path fill="#c4897e" d="M290 211 L320 214 Q323 222 318 232 L316 236
+             L317 244 Q301 250 283 243 L285 236 281 230 Q280 220 290 211Z"/>
+    <path fill="#ffdfac" stroke="none" d="M288 218 L316 222 310 227 316 228
+             L311 234 293 232 301 236 287 234 284 229Z"/>
+    <path fill="#fff5d5" stroke="none" d="M287 221 L305 224 296 226 304 231 287 229Z"/>
+    <path fill="none" stroke-width="3" d="M285 235 Q304 240 316 236"/>
+    <path fill="#fff5d5" stroke="none" d="M287 237 Q297 240 309 239 L302 243 286 241Z"/>
+    <path fill="#883745" d="M282 216 Q283 195 296 190 C312 182 325 199 321 211
+             L322 220 Q307 227 282 220Z"/>
+    <path stroke="none" d="M285 214 Q285 196 298 192 L310 194 316 202 303 199
+             Q297 200 294 208 L304 210 291 212Z"/>
+    <path fill="#45233a" stroke="none" d="M314 202 Q322 206 318 218
+             L296 219 309 214 305 212 316 211Z"/>
+    <path fill="#ffb84e" stroke="none" d="M286 209 Q288 199 297 197 L293 202Z"/>
+    <path fill="#45233a" stroke-width="3.2" d="M282 212 Q300 219 321 215 L322 222
+             Q303 228 281 220Z"/>
+    <path fill="#c35639" stroke="none" d="M284 215 Q296 219 307 219 L303 222 283 219Z"/>
+    <circle cx="309" cy="220" r="2.3" fill="#ffdd83" stroke="none"/>
+  </g>
+</svg>

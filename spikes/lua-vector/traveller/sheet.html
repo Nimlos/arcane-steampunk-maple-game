@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Traveller · Vector study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#191a2b;--panel:#24283d;--rule:#41445b;--gold:#ffda8b}
+body{margin:0;background:#131623;color:#fff4db;font:15px/1.45 system-ui,sans-serif}
+main{width:min(1120px,100% - 36px);margin:26px auto 54px}
+header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p,figure{margin:0}h1,h2{font:normal 40px/1.12 Georgia,serif}h2{font-size:26px}
+small,.eyebrow{font:bold 11px/1.45 system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+h1{margin-top:5px}p{color:#bac1db}
+button,select{cursor:pointer;background:var(--panel);color:#e5e9fb;border:1px solid var(--rule);padding:9px 13px;border-radius:6px;font:600 14px/1.45 system-ui}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true],#save{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+:focus-visible{outline:3px solid #65dbc6;outline-offset:3px}
+#desk{display:grid;grid-template-columns:1.04fr 1fr;gap:22px;margin:20px 0 30px}
+#stage{min-height:510px;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 42% 32%,#fff5da,#f2d5a4 90%);color:#64402d;display:grid;place-items:center}
+#stage.night{background:radial-gradient(ellipse at 42% 32%,#475978,#20253d);color:#f3d9a8}
+#stage:before{content:'';position:absolute;inset:14px;border:1px solid currentColor;opacity:.24;border-radius:6px}
+#stage:after{content:'';position:absolute;width:76%;aspect-ratio:1;border:1px solid currentColor;opacity:.13;border-radius:100%;pointer-events:none}
+#drawing{position:absolute;width:90%;height:88%;z-index:1}
+#caption{position:absolute;top:24px;left:28px;font-size:12px;font-weight:650;letter-spacing:1px;text-transform:uppercase}
+#tone{position:absolute;bottom:22px;right:26px;border-color:currentColor;color:inherit;padding:5px 12px;font-size:12px;background:none;z-index:2}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+#detail{height:216px;background:linear-gradient(150deg,#2c4260,#1f2842);border-radius:12px;display:grid;place-items:center;overflow:hidden}
+#detail svg{height:216px;width:100%}
+nav{justify-content:flex-start;gap:6px}
+#parts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#parts button{padding:10px 4px 8px;display:flex;align-items:center;flex-direction:column;gap:6px;font-size:12px}
+#parts svg{width:100%;height:52px}
+#parts button[aria-pressed=true]{background:#494055;color:var(--gold)}
+#all{padding:5px 12px;font-size:13px}
+#scale{padding-top:22px;border-top:1px solid var(--rule)}
+.compare{display:grid;grid-template-columns:minmax(0,640px) 1fr;gap:22px;margin:16px 0}
+#location{align-self:center;width:100%;aspect-ratio:16/9;display:block;position:relative;border-radius:8px;overflow:hidden}
+#scene{width:100%;display:block;image-rendering:pixelated}
+#field{position:absolute;top:55.555556%;width:10%;height:auto}
+#field.original{image-rendering:pixelated}
+#sizes{background:var(--panel);border-radius:8px;display:grid;align-content:center;justify-content:center;gap:6px;padding:12px}
+#sizes>div{display:grid;grid-template-columns:56px 112px 112px;align-items:center;justify-items:center;gap:8px}
+#sizes strong{font-size:13px;color:var(--gold)}
+#sizes canvas{max-width:100%;display:block}
+
+footer{padding-top:5px}footer p{font-size:13px}
+@media(max-width:980px){.compare{grid-template-columns:1fr}#location{max-width:640px;margin:auto}#sizes{grid-template-columns:1fr;justify-items:center}}
+@media(max-width:760px){main{width:calc(100% - 24px);margin-top:16px}#desk{grid-template-columns:1fr;gap:14px}#stage{height:min(68vh,530px);min-height:400px}h1{font-size:32px}#detail{display:none}button,select{font-size:13px}#caption{font-size:10px}#drawing{height:82%}#parts button{font-size:11px}}
+</style>
+<main>
+<header>
+<div><div class="eyebrow">Beyond the Aetherline &nbsp; / &nbsp; Character study</div><h1>The Traveller</h1></div>
+<button id="save">Download full SVG ↓</button>
+</header>
+<section id="desk">
+<figure id="stage">
+<span id="caption">Idle pose</span>
+<svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Right-facing Traveller"></svg>
+<button id="tone" aria-pressed="false">Dark backdrop</button>
+</figure>
+<aside>
+<figure id="detail" aria-label="Profile and collar, enlarged"></figure>
+<div>
+<div class="row"><h2>Six vector assets</h2><button id="all" aria-pressed="true">Full figure</button></div>
+<div id="parts"></div>
+<p id="info" aria-live="polite">Select a part to inspect its shapes and download the individual SVG.</p>
+</div>
+</aside>
+</section>
+<section id="scale">
+<div class="row"><h2>At game scale</h2>
+<nav aria-label="In the scene">
+<select id="ground" aria-label="Hunting ground"><option value="orchard">Bellfruit Orchard</option><option value="sluice">Hollow Sluice</option></select>
+<button id="old" aria-pressed="false">Original</button><button id="new" aria-pressed="true">Vector</button>
+</nav>
+</div>
+<div class="compare">
+<div id="location"><img id="scene" alt=""><img id="field" alt="Traveller on the path"></div>
+<div id="sizes">
+<div><span></span><strong>Original</strong><strong>Vector</strong></div>
+</div>
+</div>
+<footer><p>One standing pose, 48 pixels tall at 1×. Both scenes use the original pixel scenery.</p><small>Glasswater &nbsp; · &nbsp; Idle 01</small></footer>
+</section>
+</main>
+<script>
+const data=/*DATA*/;
+const parts={
+  head:['Head & hair','164 66 247 145','The brass tie holds the ponytail behind the ear. The jaw clears the raised collar.'],
+  mantle:['Mantle','96 163 245 215','The fold between the two gold edges separates the tails as the cloth lifts.'],
+  torso:['Tunic & collar','247 140 138 185','The collar and clasp sit in front of the shoulder. The tunic sits behind the near arm.'],
+  arms:['Arms & hands','265 170 168 175','The arms are separate groups, so one sleeve passes behind the body.'],
+  legs:['Legs & boots','237 254 183 321','Both boots meet the same floor as the original idle pose.'],
+  kit:['Field kit','226 173 140 172','The shoulder strap, leather satchel and brass-capped mana vial share one attachment.']
+};
+const el=id=>document.getElementById(id);
+const urls={};
+function source(key){
+  return urls[key]??='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data[key]);
+}
+function artwork(key,box){
+  const node=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  node.setAttribute('viewBox',box);
+  const image=document.createElementNS(node.namespaceURI,'image');
+  image.setAttribute('width',640);
+  image.setAttribute('height',640);
+  image.setAttribute('href',source(key));
+  node.append(image);
+  return node;
+}
+const hint=el('info').textContent;
+let selected='all',original=false;
+function show(key){
+  selected=key;
+  const [label,box,info]=parts[key]||['Idle pose','62 46 398 550',hint];
+  el('drawing').setAttribute('viewBox',box);
+  el('drawing').replaceChildren(artwork(key,box).firstElementChild);
+  el('drawing').setAttribute('aria-label',key==='all'?'Assembled Traveller':label);
+  el('caption').textContent=label;
+  el('info').textContent=info;
+  el('save').textContent=key==='all'?'Download full SVG ↓':'Download part SVG ↓';
+  for(const id of ['all',...Object.keys(parts)])el(id).setAttribute('aria-pressed',id===key);
+}
+for(const [id,[title,box]] of Object.entries(parts)){
+  const b=document.createElement('button');b.id=id;
+  b.append(artwork(id,box),title);
+  b.onclick=()=>show(selected===id?'all':id);
+  el('parts').append(b);
+}
+el('detail').append(artwork('all','152 58 269 164'));
+el('tone').onclick=()=>{
+  const night=el('stage').classList.toggle('night');
+  el('tone').textContent=night?'Light backdrop':'Dark backdrop';
+  el('tone').setAttribute('aria-pressed',night);
+};
+el('all').onclick=()=>show('all');
+el('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=source(selected);
+  a.download=selected==='all'?'traveller.svg':'traveller-'+selected+'.svg';a.click();
+};
+function setScene(){
+  const place=el('ground').value;
+  el('scene').src=data[place];
+  el('field').style.left=((place==='orchard'?264:287)-32)/6.4+'%';
+  el('field').src=original?urls.pixel:source('all');
+  el('field').classList.toggle('original',original);
+  el('old').setAttribute('aria-pressed',original);
+  el('new').setAttribute('aria-pressed',!original);
+}
+async function init(){
+  show('all');
+  const pixel=new Image(),vector=new Image();
+  pixel.src=data.pixel;vector.src=source('all');
+  await Promise.all([pixel.decode(),vector.decode()]);
+  const first=document.createElement('canvas');
+  first.width=first.height=64;
+  first.getContext('2d').drawImage(pixel,0,0);
+  urls.pixel=first.toDataURL();
+  for(const k of [1,2,3]){
+    const row=document.createElement('div'), label=document.createElement('strong');
+    label.textContent=k+'×';row.append(label);
+    for(const im of [first,vector]){
+      const cell=document.createElement('canvas');
+      cell.width=36*k;cell.height=52*k;
+      const ctx=cell.getContext('2d');
+      ctx.imageSmoothingEnabled=im===vector;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(im,-8*k,-6*k,64*k,64*k);
+      row.append(cell);
+    }
+    el('sizes').append(row);
+  }
+  el('ground').onchange=setScene;
+  el('old').onclick=()=>{original=true;setScene()};
+  el('new').onclick=()=>{original=false;setScene()};
+  setScene();
+  await Promise.all([el('field').decode(),el('scene').decode()]);
+  document.body.dataset.ready='true';
+}
+init();
+</script>
+</html>

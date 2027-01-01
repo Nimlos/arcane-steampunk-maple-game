@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <g id="torso" fill="#30205c" stroke="#21182f" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- The cutaway coat opens on the front leg. -->
+    <path d="M296 188 Q318 177 351 182 C363 190 368 208 363 225
+             Q353 244 350 261 L352 279 Q360 291 362 301 L346 306
+             L338 293 Q335 304 328 310 Q299 308 278 301
+             Q294 281 294 267 C297 242 279 209 296 188Z"/>
+    <path fill="#5433aa" stroke="none" d="M292 196 Q312 177 344 189
+             L320 224 Q329 237 333 250 L315 244 337 264 299 261
+             C297 238 285 219 292 196ZM297 279 L336 279 326 296 321 288 307 304 286 300Z"/>
+    <path fill="#7757ef" stroke="none" d="M308 229 Q302 212 314 200 L320 202 315 216 330 239Z
+             M315 253 Q304 247 301 240 L303 253 324 263Z"/>
+    <path fill="#c4897e" stroke-width="3" d="M336 193 L358 191 C365 214 353 241 346 257
+             Q337 235 337 217Z"/>
+    <path fill="#ffdfac" stroke="none" d="M339 214 L357 199 Q357 222 349 239 L347 232 344 237Z"/>
+    <path fill="#fff5d5" stroke="none" d="M349 217 L357 205 351 228 351 221 345 224Z"/>
+    <!-- Overlapping lapel and a thin ochre braid. -->
+    <path fill="#5433aa" stroke-width="3" d="M312 196 L332 194 Q335 224 347 261
+             Q333 242 320 219 L329 219Z"/>
+    <path fill="none" stroke="#ffb84e" stroke-width="2.6" d="M331 205 Q335 230 345 255 M311 302 L325 304 Q332 298 335 289"/>
+    <path fill="#21182f" stroke="none" d="M353 240 Q351 252 337 266 L349 268Z M302 281 L334 284 328 289Z"/>
+    <!-- Waist belt buckled just forward of the hip. -->
+    <path fill="#45233a" stroke-width="5" d="M293 262 Q315 267 351 263 L352 280
+             Q327 287 291 280Z"/>
+    <path fill="#883745" stroke="none" d="M295 265 Q315 270 349 266 L349 273 Q321 278 294 271Z"/>
+    <path fill="none" stroke="#c35639" stroke-width="2.7" d="M297 266 Q314 269 330 268"/>
+    <path fill="#b66937" stroke-width="3" d="M331 264 L350 262 353 265 353 278 350 282 332 283 329 280 329 268Z"/>
+    <path fill="#ffb84e" stroke="none" d="M331 268 L334 265 349 264 351 267 348 278 331 281Z"/>
+    <path fill="#45233a" stroke="none" d="M335 269 L348 268 348 276 335 277Z"/>
+    <path fill="none" stroke="#ffdd83" stroke-width="2.8" d="M332 272 L332 268 335 266 345 265 M333 273 L342 272"/>
+  </g>
+  <g id="cowl" fill="#c4897e" stroke="#21182f" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- A wind-lifted back fold tucked behind the nearer roll. -->
+    <path d="M302 188 Q294 180 287 179 L293 175 Q282 172 273 159
+             C294 165 304 151 324 162 Q340 171 358 172
+             L368 169 Q370 180 363 187 Q364 196 356 201 L335 191Z"/>
+    <path fill="#fff5d5" stroke="none" d="M282 164 C298 165 304 156 322 164
+             Q332 170 342 172 C328 171 315 174 306 170 L314 176 Q296 176 282 164Z"/>
+    <path fill="#ffdfac" stroke="none" d="M342 179 Q355 177 365 173 Q364 183 354 187Z"/>
+    <path d="M265 207 C271 191 276 184 285 181
+             Q298 165 322 175 Q343 182 352 181
+             L345 198 Q336 203 329 209
+             C316 203 311 193 294 195 Q279 196 265 207Z"/>
+    <path fill="#ffdfac" stroke="none" d="M271 200 Q281 183 295 182
+             Q307 173 322 179 L343 185 Q337 196 328 202
+             Q311 191 301 192 Q285 191 271 200Z"/>
+    <path fill="#fff5d5" stroke="none" d="M272 198 Q281 183 294 183
+             Q303 174 318 177 C328 180 331 184 341 184
+             L335 190 Q318 182 303 184 Q317 185 327 196
+             C299 184 284 189 272 198Z"/>
+    <path fill="#975565" stroke="none" d="M332 192 Q337 184 347 187
+             L345 196 330 205 Q317 195 307 194 Q321 194 329 198Z"/>
+    <!-- Brass compass clasp with an inset violet stone. -->
+    <path fill="#b66937" stroke-width="3.8" d="M344 176 L350 180 356 182 358 190 355 198
+             349 201 345 205 338 201 332 198 330 191 332 183 339 181Z"/>
+    <circle cx="344" cy="190.5" r="10.6" fill="#ffb84e" stroke="none"/>
+    <path fill="#ffdd83" stroke="none" d="M333 193 Q330 183 344 179 L351 183 343 189Z"/>
+    <path fill="#5433aa" stroke-width="2.6" d="M344 183 L350 190 344 198 338 190Z"/>
+    <path fill="#b6a0ff" stroke="none" d="M340 190 L344 185 344 191Z"/>
+    <path fill="#fff5d5" stroke="none" d="M333 187 L341 181 338 186Z"/>
+  </g>
+</svg>
