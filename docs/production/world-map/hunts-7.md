@@ -1,6 +1,16 @@
 # Hunting grounds · Set 7
 
-Ten concept proposals for owner review. Each branches from an existing stop. The route drawings are studies. Monsters, recorded audio and game integration wait for separate passes.
+The owner approved all ten paintings on 1 January 2027. The
+[animated Walk 01 assemblies and inventory](../../art/plans/set-7.md)
+are ready for review at `/#world/hunts-7` on the private desk.
+Each route branches from an existing stop in the atlas. Integration,
+monsters and sound remain separate passes.
+
+Choose **Walk the route** for the 48 px Traveller in the featured view.
+**Replay motion** returns to the start of the animation. **Ledges**
+highlights the collision tops. **Guided walk** covers the entire route
+and returns along the floor. Use **Concept & breakdown** to compare
+the original painting and first platform sketch.
 
 ## Direction before painting
 
@@ -21,9 +31,7 @@ Judge the first impression at 640 × 360 before reading the description. Check t
 
 ## Review at game size
 
-Open `/#world/hunts-7` on the private desk. Look at the painting before
-expanding **Intended feeling and art review**. Use **Open study & try route**
-for the Traveller at game scale and a separate platform sketch.
+Look at the painting before expanding **Intended feeling and art review**.
 
 A second reviewer saw the ten first versions in a different order with
 titles, prompts and the Traveller hidden. These are first impressions,
@@ -49,8 +57,9 @@ The ten studies cover 49 screens and 108 optional landings. At running
 speed the Traveller reached every ledge with both feet supported in both
 directions at 42, 48 and 54 px of lead. Walking off each end without
 jumping returned the Traveller to the floor in all 216 trials.
-Each sketch keeps the floor open
-for the return to its entrance. Painted platform heights remain provisional.
+The pixel scenes retain all 108 landings. The featured views move the
+ledges to frame the landmarks. The same timing and recovery checks passed
+after those adjustments. The lower path stays open for a quick return.
 
 Seedfall branches from Behind the Falls in the Suspended Uplands.
 This leaves the two Waterfall Forest crossings and their spurs intact.

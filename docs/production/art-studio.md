@@ -27,6 +27,14 @@ revision links in the owner session. Publish only public evidence on GitHub.
    Record the merge commit and close the studio issue. The owner still
    decides when to release the programming card.
 
+## Set 7 · Walk 01 review
+
+Open `/#world/hunts-7` on the private desk to compare each of the
+[ten approved paintings](world-map/hunts-7.md) with its
+[animated assembly](../art/plans/set-7.md). Review the featured camera
+and the guided return trip before integrating each ground. The roster
+and regional audio are deferred.
+
 ## Set 6 · Connected routes
 
 The owner approved all ten [Walk 01 assemblies](../art/plans/set-6.md)

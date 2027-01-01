@@ -2,7 +2,7 @@
 
 ## Experience
 
-Feel small beside the remains of an ancient giant. Count the ribs as you climb and walk beneath their full span on the way back. Try hunter levels 18–30. Set 7, environment proposal 01.
+Feel small beside the remains of an ancient giant. Count the ribs as you climb and walk beneath their full span on the way back. Try hunter levels 18–30. Set 7, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,12 +10,11 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Meltwater Cove. Try 6 screens across 3,840 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 13 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 13 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Shale beach at x0 — 2 ledges. The highest landing is 176 px wide at y208.
 - First bone at x640 — 3 ledges. The highest landing is 192 px wide at y160.
-- Rib stair at x1,280 — 3 ledges. The highest landing is 160 px wide at y128.
+- Rib stair at x1,280 — 3 ledges. The highest landing is 160 px wide at y160.
 - Survey shelf at x1,920 — 1 ledge. The highest landing is 352 px wide at y208.
 - Last arch at x2,560 — 2 ledges. The highest landing is 176 px wide at y208.
 - Ice view at x3,200 — 2 ledges. The highest landing is 160 px wide at y192.
@@ -49,3 +48,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 What gave you a sense of the size of the bones?
+
+## Environment commission
+
+Visual target: whale-stair-v1
+
+The owner approved [concept 01](../../art/targets/whale-stair-v1.png) on 1 January 2027.
+Compare the painting with Rib stair at x1280 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/whale-stair/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.
