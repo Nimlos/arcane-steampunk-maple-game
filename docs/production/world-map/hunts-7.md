@@ -1,12 +1,11 @@
 # Hunting grounds · Set 7
 
-The owner approved all ten paintings on 1 January 2027. The
-[animated Walk 01 assemblies and inventory](../../art/plans/set-7.md)
-are ready for review at `/#world/hunts-7` on the private desk.
-Each route branches from an existing stop in the atlas. Integration,
-monsters and sound remain separate passes.
+The owner approved all ten paintings on 1 January 2027 and the
+[animated Walk 01 assemblies](../../art/plans/set-7.md) on 2 January.
+Each route branches from an existing stop. Monsters and sound are deferred.
 
-Choose **Walk the route** for the 48 px Traveller in the featured view.
+Open `/#world/hunts-7` on the private desk. Choose **Walk the route**
+for the 48 px Traveller in the featured view.
 **Replay motion** returns to the start of the animation. **Ledges**
 highlights the collision tops. **Guided walk** covers the entire route
 and returns along the floor. Use **Concept & breakdown** to compare
@@ -63,5 +62,26 @@ after those adjustments. The lower path stays open for a quick return.
 
 Seedfall branches from Behind the Falls in the Suspended Uplands.
 This leaves the two Waterfall Forest crossings and their spurs intact.
-The new links appear only in the review atlas. Each brief lists its
-approach and an initial inventory for the pictured view.
+Each brief lists the approach and an initial inventory for the pictured view.
+
+## Play in the game
+
+Use `make world START=fog-window` or press **H** in the downloaded game
+and choose **Fog Window**. Walk left to the plate and tap Up to reach
+Sunfold. Walk right to the same plate and tap Up to return. For isolated
+practice use `make hunt HUNT=fog-window`.
+
+Each new entrance is the rightmost exit in the place listed below.
+
+| Ground | Start ID | Enter from |
+| --- | --- | --- |
+| Paper Fleet | `paper-fleet` | Reed weaving |
+| Bell Shadow | `bell-shadow` | Cone Hollow |
+| Ember Fold | `ember-fold` | Thaw pastures |
+| Sunken Noon | `sunken-noon` | Root Pool |
+| Needle Eye | `needle-eye` | Sail Pocket |
+| Fog Window | `fog-window` | Sunfold |
+| Tide Glass | `tide-glass` | Lagoon Eye |
+| Seedfall | `seedfall` | Behind Falls |
+| Kiln Mouth | `kiln-mouth` | Fern Bench |
+| Whale Stair | `whale-stair` | Meltwater Cove |

@@ -5,6 +5,7 @@ package art
 import "embed"
 
 //go:embed scenes/alder-bank/game.json
+//go:embed scenes/bell-shadow/game.json
 //go:embed scenes/black-fingers/game.json
 //go:embed scenes/blue-nave/game.json
 //go:embed scenes/bobbin-bank/game.json
@@ -17,6 +18,7 @@ import "embed"
 //go:embed scenes/dry-aqueduct/game.json
 //go:embed scenes/dry-wash/game.json
 //go:embed scenes/drying-canopy/game.json
+//go:embed scenes/ember-fold/game.json
 //go:embed scenes/fall-curtain/game.json
 //go:embed scenes/far-breaker/game.json
 //go:embed scenes/fern-bench/game.json
@@ -24,10 +26,12 @@ import "embed"
 //go:embed scenes/floating-stones/game.json
 //go:embed scenes/flood-line/game.json
 //go:embed scenes/fog-teeth/game.json
+//go:embed scenes/fog-window/game.json
 //go:embed scenes/gale-ridge/game.json
 //go:embed scenes/gust-gates/game.json
 //go:embed scenes/harbour-halo/game.json
 //go:embed scenes/kelp-beds/game.json
+//go:embed scenes/kiln-mouth/game.json
 //go:embed scenes/kite-weir/game.json
 //go:embed scenes/lagoon-eye/game.json
 //go:embed scenes/lantern-fen/game.json
@@ -36,10 +40,12 @@ import "embed"
 //go:embed scenes/low-sky/game.json
 //go:embed scenes/meltwater-cove/game.json
 //go:embed scenes/mirror-flight/game.json
+//go:embed scenes/needle-eye/game.json
 //go:embed scenes/old-moorings/game.json
 //go:embed scenes/old-waterline/game.json
 //go:embed scenes/one-more-drop/game.json
 //go:embed scenes/outer-reef/game.json
+//go:embed scenes/paper-fleet/game.json
 //go:embed scenes/plume-steps/game.json
 //go:embed scenes/pollen-hollow/game.json
 //go:embed scenes/quiet-sluice/game.json
@@ -48,6 +54,7 @@ import "embed"
 //go:embed scenes/root-pool/game.json
 //go:embed scenes/sail-pocket/game.json
 //go:embed scenes/salt-mirror/game.json
+//go:embed scenes/seedfall/game.json
 //go:embed scenes/shell-meadow/game.json
 //go:embed scenes/shipyard-shelves/game.json
 //go:embed scenes/silver-grass/game.json
@@ -58,15 +65,20 @@ import "embed"
 //go:embed scenes/storm-crowns/game.json
 //go:embed scenes/storm-wall/game.json
 //go:embed scenes/sun-fold/game.json
+//go:embed scenes/sunken-noon/game.json
 //go:embed scenes/supper-bend/game.json
 //go:embed scenes/swallow-run/game.json
 //go:embed scenes/thaw-seam/game.json
+//go:embed scenes/tide-glass/game.json
 //go:embed scenes/tipping-tide/game.json
 //go:embed scenes/uphill-rain/game.json
 //go:embed scenes/violet-grove/game.json
+//go:embed scenes/whale-stair/game.json
 //go:embed studies/alder-bank-cork/cork.png
 //go:embed studies/alder-bank-river/river.png
 //go:embed studies/alder-bank-tree/tree.png
+//go:embed studies/bell-shadow-mark/mark.png
+//go:embed studies/bell-tongue-mark/mark.png
 //go:embed studies/black-fingers-mark/mark.png
 //go:embed studies/blue-nave-mark/mark.png
 //go:embed studies/bobbin-bank-shuttle/shuttle.png
@@ -75,6 +87,7 @@ import "embed"
 //go:embed studies/braided-stream-gravel/gravel.png
 //go:embed studies/button-strand-mark/mark.png
 //go:embed studies/caelbridge-waypost/waypost.png
+//go:embed studies/catch-basket-mark/mark.png
 //go:embed studies/cone-lee-mark/mark.png
 //go:embed studies/cooled-flows-columns/columns.png
 //go:embed studies/cooled-flows-ember/ember.png
@@ -90,6 +103,7 @@ import "embed"
 //go:embed studies/drying-canopy-crook/crook.png
 //go:embed studies/drying-canopy-headland/headland.png
 //go:embed studies/drying-canopy-mirror/mirror.png
+//go:embed studies/ember-fold-mark/mark.png
 //go:embed studies/expedition-evening/evening.png
 //go:embed studies/expedition-orchard-air/sun.png
 //go:embed studies/fall-curtain-mark/mark.png
@@ -139,6 +153,7 @@ import "embed"
 //go:embed studies/fern-route/ledge.png
 //go:embed studies/fern-route/pendant.png
 //go:embed studies/fern-route/trunk.png
+//go:embed studies/finish-cord-mark/mark.png
 //go:embed studies/floating-orchards-crown/crown.png
 //go:embed studies/floating-orchards-lagoon/lagoon.png
 //go:embed studies/floating-orchards-orange/orange.png
@@ -160,11 +175,15 @@ import "embed"
 //go:embed studies/flood-line-shelf/shelf.png
 //go:embed studies/flood-line-wall/wall.png
 //go:embed studies/fog-teeth-mark/mark.png
+//go:embed studies/fog-veil-mark/mark.png
+//go:embed studies/fog-window-mark/mark.png
 //go:embed studies/gale-ridge-mark/mark.png
 //go:embed studies/glasswater-morning-sky/morning-sky.png
 //go:embed studies/gust-gates-mark/mark.png
 //go:embed studies/harbour-halo-mark/mark.png
+//go:embed studies/hearth-spill-mark/mark.png
 //go:embed studies/kelp-beds-fronds/fronds.png
+//go:embed studies/kiln-mouth-mark/mark.png
 //go:embed studies/kite-weir-net/net.png
 //go:embed studies/lagoon-eye-mark/mark.png
 //go:embed studies/lantern-fen-pod/pod.png
@@ -177,6 +196,7 @@ import "embed"
 //go:embed studies/meridian-canopy/canopy.png
 //go:embed studies/mirror-flight-mark/mark.png
 //go:embed studies/nave-light-mark/mark.png
+//go:embed studies/needle-eye-mark/mark.png
 //go:embed studies/old-moorings-mark/mark.png
 //go:embed studies/old-waterline-bank/bank.png
 //go:embed studies/old-waterline-beacon/beacon.png
@@ -203,6 +223,7 @@ import "embed"
 //go:embed studies/old-waterline-willow/willow.png
 //go:embed studies/one-more-drop-mark/mark.png
 //go:embed studies/outer-reef-mark/mark.png
+//go:embed studies/paper-fleet-mark/mark.png
 //go:embed studies/plume-steps-mark/mark.png
 //go:embed studies/pollen-hollow-mark/mark.png
 //go:embed studies/quiet-sluice-mark/mark.png
@@ -210,12 +231,14 @@ import "embed"
 //go:embed studies/reef-buoy-mark/mark.png
 //go:embed studies/reef-ledge-mark/mark.png
 //go:embed studies/reef-strand-mark/mark.png
+//go:embed studies/river-span-mark/mark.png
 //go:embed studies/root-clearing-lights/lights.png
 //go:embed studies/root-clearing-root/root.png
 //go:embed studies/root-clearing-runoff/runoff.png
 //go:embed studies/root-pool-mark/mark.png
 //go:embed studies/sail-pocket-mark/mark.png
 //go:embed studies/salt-mirror-mark/mark.png
+//go:embed studies/seedfall-mark/mark.png
 //go:embed studies/shell-meadow-mark/mark.png
 //go:embed studies/shipyard-shelves-cradle/cradle.png
 //go:embed studies/shipyard-shelves-crane/crane.png
@@ -250,13 +273,16 @@ import "embed"
 //go:embed studies/storm-crowns-squall/squall.png
 //go:embed studies/storm-wall-mark/mark.png
 //go:embed studies/sun-fold-mark/mark.png
+//go:embed studies/sunken-noon-mark/mark.png
 //go:embed studies/supper-bend-mark/mark.png
 //go:embed studies/survey-sled-mark/mark.png
 //go:embed studies/swallow-run-mark/mark.png
 //go:embed studies/thaw-seam-mark/mark.png
+//go:embed studies/tide-glass-mark/mark.png
 //go:embed studies/tipping-tide-mark/mark.png
 //go:embed studies/uphill-rain-mark/mark.png
 //go:embed studies/violet-grove-bead/bead.png
 //go:embed studies/violet-grove-gate/gate.png
+//go:embed studies/whale-stair-mark/mark.png
 //go:embed studies/willow-shower-mark/mark.png
 var Hunts embed.FS

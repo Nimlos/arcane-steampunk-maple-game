@@ -18,8 +18,8 @@ region. Hold R to start over with fresh discoveries.
 
 `make world` starts at the city gates. Give it a location ID to begin a
 fresh connected run elsewhere. For example, `make world START=town-05`
-starts in Thaw Pastures. Take the rightmost exit to Snow Line, then
-return to see the name appear over the same plate.
+starts in Thaw Pastures. Take the rightmost exit to [Ember Fold](hunts-7.md#play-in-the-game).
+Return and take the next exit to the left for Snow Line.
 
 | Start ID | Trip to try |
 | --- | --- |
@@ -39,7 +39,7 @@ return to see the name appear over the same plate.
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
 file locally. Press **H** and choose **Keelward** to start a fresh run
-under the ship. All 60 hunt shortcuts and Fern Pools also start fresh
+under the ship. All 70 hunt shortcuts and Fern Pools also start fresh
 connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
@@ -53,10 +53,10 @@ stand for one stretch of country. The remaining land link between towns
 [Reef ferry](levels.md#reef-ferry) is a third service in addition to those
 two settlement ferries. The local koi ferry remains part of Caelbridge.
 
-The game currently has 133 rooms. Eight belong to the original expedition.
-The other 125 comprise 24 settlements, 31 roads, three ferries, a dock,
-61 hunting grounds, two danger areas, two hidden places and one field
-boss location. All 61 hunting grounds and Keelward have scenery. The
+The game currently has 143 rooms. Eight belong to the original expedition.
+The other 135 comprise 24 settlements, 31 roads, three ferries, a dock,
+71 hunting grounds, two danger areas, two hidden places and one field
+boss location. All 71 hunting grounds and Keelward have scenery. The
 other 63 rooms have a flat grey floor. Keelward uses the working name
 for the northern shipyards and keeps its three roads and hunting trail.
 
@@ -108,7 +108,7 @@ main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
 go test ./internal/expedition ./internal/atlas ./cmd/game
 ```
 
-`TestWalkWorld` walks from the station to all 125 additions and back
+`TestWalkWorld` walks from the station to all 135 additions and back
 using movement, jumps and Up. `TestWorldTownReplacement` substitutes a
-different town layout and checks the connection to Snow Line. The browser
+different town layout and checks both the Snow Line and Ember Fold exits. The browser
 atlas test compares the embedded route file with the source studies.
