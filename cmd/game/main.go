@@ -302,6 +302,10 @@ func (g *game) Update() error {
 			return nil
 		}
 		if !play {
+			if g.gate.Menu.MapActive() {
+				state, _ := g.gate.Menu.Atlas()
+				return g.prepareAtlas(state)
+			}
 			return nil
 		}
 		if inpututil.IsKeyJustPressed(viewKey) {
@@ -328,7 +332,7 @@ func (g *game) Update() error {
 			// Restart creates a new run, including a new quest journal.
 			g.gate.Menu.UseLiveJournal(g.route.Quests)
 		}
-		return nil
+		return g.journey.prepareHunts(g.route.Map.ID, "", "")
 	}
 	if g.gate.Menu.TakeHUDRequest() {
 		g.combat.view(g.gate.Menu, g.combat.input(buttons, g.gamepadIDs))

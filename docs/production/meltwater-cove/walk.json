@@ -1,0 +1,8 @@
+{
+  "start": 80,
+  "hint": "Use the ice lip to look through the arch towards the ship cradles. Follow meltwater back below it.",
+  "question": "Does the shipyard still feel close through the gap in the ice?",
+  "focus": 3,
+  "cue": "Find the ship cradle framed by the ice.",
+  "revision": "01"
+}

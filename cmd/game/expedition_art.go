@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"io/fs"
+	"slices"
 
 	"arcanesteampunk/docs/art"
 	"arcanesteampunk/internal/atlas"
@@ -19,6 +21,7 @@ import (
 )
 
 type landscape struct {
+	huntPath  string
 	study     *scenestudy.Study
 	textures  [][]*ebiten.Image
 	placed    []scenestudy.Placement
@@ -35,6 +38,7 @@ type expeditionArt struct {
 	chart    *atlas.Chart
 	hud      fieldHUD
 	areas    map[string]*landscape
+	hunts    [3]*landscape // live room, local map and portal preview
 	player   *travellerview.Anim
 	herds    map[*sim.World]*creatureview.Herd
 	species  map[string]*ebiten.Image
@@ -54,7 +58,6 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 	}
 	a := &expeditionArt{chart: chart, areas: make(map[string]*landscape), herds: make(map[*sim.World]*creatureview.Herd), species: make(map[string]*ebiten.Image)}
 	loader := scenestudy.NewLoader(art.FS)
-	hunts := scenestudy.NewLoader(art.Hunts)
 	uploaded := make(map[*image.NRGBA]*ebiten.Image)
 	for _, room := range s.Route() {
 		if room.Grey() {
@@ -62,37 +65,32 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 		}
 		id := room.ID
 		path := "scenes/expedition-" + id + "/scene.json"
-		roomLoader := loader
 		if room.Location != nil && room.Location.Authored {
 			path = "scenes/" + id + "/game.json"
 		} else if id == expedition.FernPools {
 			path = "scenes/fern-pools/game.json"
 		} else if room.Site != nil {
-			roomLoader = hunts
 			scene := id
 			if room.Location != nil {
 				scene = room.Location.Scene
 			}
 			path = "scenes/" + scene + "/game.json"
+			if _, err := fs.Stat(art.Hunts, path); err != nil {
+				return nil, err
+			}
+			a.areas[id] = &landscape{huntPath: path}
+			continue
 		}
-		study, err := roomLoader.LoadLayers(path, view.Width, view.Height)
+		study, err := loader.LoadLayers(path, view.Width, view.Height)
 		if err != nil {
 			return nil, err
 		}
-		l := &landscape{study: study}
-		for i, sp := range study.Sprites {
-			frames := make([]*ebiten.Image, len(sp.Frames))
-			for j, f := range sp.Frames {
-				if uploaded[f] == nil {
-					uploaded[f] = ebiten.NewImageFromImage(f)
-				}
-				frames[j] = uploaded[f]
-			}
-			l.textures = append(l.textures, frames)
-			// Placement only needs the sizes and clip after upload.
-			study.Sprites[i].Frames = nil
-		}
+		l := &landscape{}
+		l.upload(study, uploaded)
 		a.areas[id] = l
+	}
+	if err := a.prepareHunts(s.Map.ID, "", ""); err != nil {
+		return nil, err
 	}
 	for name, file := range map[string]string{"Dormouse": "bellfruit-dormouse/dormouse", "River ram": "sluice-river-ram/ram"} {
 		sheet, err := loadStudySheet(file, creatureview.Frames*creatureview.CellW, creatureview.CellH)
@@ -124,6 +122,52 @@ func newExpeditionArt(s *expedition.Session, t *traveller) (*expeditionArt, erro
 	}
 	a.arrive(s.World, t)
 	return a, nil
+}
+
+// Keep each room's clock and poses even when its scenery is out of view.
+// Only the opening route shares a loader across rooms. Each hunt owns its
+// images so evicting it cannot invalidate another room's textures.
+func (a *expeditionArt) prepareHunts(live, selected, preview string) error {
+	next := [3]*landscape{a.areas[live], a.areas[selected], a.areas[preview]}
+	for _, old := range a.hunts {
+		if old == nil || old.huntPath == "" || slices.Contains(next[:], old) {
+			continue
+		}
+		for _, frames := range old.textures {
+			for _, img := range frames {
+				img.Deallocate()
+			}
+		}
+		old.study, old.textures, old.placed = nil, nil, nil
+	}
+	a.hunts = next
+	for _, l := range next {
+		if l == nil || l.huntPath == "" || l.study != nil {
+			continue
+		}
+		study, err := scenestudy.LoadLayers(art.Hunts, l.huntPath, view.Width, view.Height)
+		if err != nil {
+			return fmt.Errorf("expedition: %s: %w", l.huntPath, err)
+		}
+		l.upload(study, make(map[*image.NRGBA]*ebiten.Image))
+	}
+	return nil
+}
+
+func (l *landscape) upload(study *scenestudy.Study, uploaded map[*image.NRGBA]*ebiten.Image) {
+	l.study = study
+	for i, sp := range study.Sprites {
+		frames := make([]*ebiten.Image, len(sp.Frames))
+		for j, f := range sp.Frames {
+			if uploaded[f] == nil {
+				uploaded[f] = ebiten.NewImageFromImage(f)
+			}
+			frames[j] = uploaded[f]
+		}
+		l.textures = append(l.textures, frames)
+		// Placement only needs the sizes and clip after upload.
+		study.Sprites[i].Frames = nil
+	}
 }
 
 func loadStudySheet(file string, w, h int) (*ebiten.Image, error) {

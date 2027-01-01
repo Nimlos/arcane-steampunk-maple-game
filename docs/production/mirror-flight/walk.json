@@ -1,0 +1,8 @@
+{
+  "start": 80,
+  "hint": "Climb the service decks above the pilots’ mirrors. Descend below the light beams for the direct return.",
+  "question": "Can you distinguish a real landing from reflected light?",
+  "focus": 3,
+  "cue": "Look for the gap between the two winged mirrors.",
+  "revision": "01"
+}

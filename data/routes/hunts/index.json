@@ -1,4 +1,104 @@
 {
+  "alder-bank": {
+    "region": "N08",
+    "code": "H1",
+    "point": [
+      475,
+      271
+    ],
+    "title": "An easy riverbank",
+    "label": "Alder Bank"
+  },
+  "root-clearing": {
+    "region": "N08",
+    "code": "H2",
+    "point": [
+      503,
+      428
+    ],
+    "title": "A sheltered clearing",
+    "label": "Dry Clearing"
+  },
+  "braided-stream": {
+    "region": "N08",
+    "code": "H4",
+    "point": [
+      586,
+      308
+    ],
+    "title": "A braided stream",
+    "label": "Braided Stream"
+  },
+  "silver-grass": {
+    "region": "N08",
+    "code": "H5",
+    "point": [
+      571,
+      549
+    ],
+    "title": "Grass above the spray",
+    "label": "Spray Meadow"
+  },
+  "bobbin-bank": {
+    "region": "N02",
+    "code": "R1",
+    "point": [
+      457,
+      503
+    ],
+    "title": "Bobbin Bank",
+    "label": "Bobbin Bank"
+  },
+  "kite-weir": {
+    "region": "N02",
+    "code": "R2",
+    "point": [
+      492,
+      547
+    ],
+    "title": "Kite Weir",
+    "label": "Kite Weir"
+  },
+  "lantern-fen": {
+    "region": "N02",
+    "code": "R3",
+    "point": [
+      398,
+      543
+    ],
+    "title": "Lantern Fen",
+    "label": "Lantern Fen"
+  },
+  "loom-reach": {
+    "region": "N02",
+    "code": "R4",
+    "point": [
+      462,
+      584
+    ],
+    "title": "Loom Reach",
+    "label": "Loom Reach"
+  },
+  "kelp-beds": {
+    "region": "N01",
+    "code": "K1",
+    "point": [
+      223,
+      414
+    ],
+    "title": "Kelp beds",
+    "label": "Kelp beds"
+  },
+  "violet-grove": {
+    "region": "N09",
+    "code": "V1",
+    "point": [
+      733,
+      607
+    ],
+    "title": "The violet grove",
+    "label": "Violet Grove"
+  },
   "silver-saddles": {
     "region": "N13",
     "code": "C1",
@@ -98,5 +198,305 @@
     ],
     "title": "The drying canopy",
     "label": "Drying Canopy"
+  },
+  "quiet-sluice": {
+    "region": "N02",
+    "code": "R5",
+    "point": [
+      356,
+      583
+    ],
+    "title": "Quiet Sluice",
+    "label": "Quiet Sluice"
+  },
+  "salt-mirror": {
+    "region": "N01",
+    "code": "K2",
+    "point": [
+      165,
+      388
+    ],
+    "title": "Salt Mirror",
+    "label": "Salt Mirror"
+  },
+  "pollen-hollow": {
+    "region": "N09",
+    "code": "V2",
+    "point": [
+      651,
+      612
+    ],
+    "title": "Pollen Hollow",
+    "label": "Pollen Hollow"
+  },
+  "sail-pocket": {
+    "region": "N13",
+    "code": "C2",
+    "point": [
+      284,
+      729
+    ],
+    "title": "Sailcloth Pocket",
+    "label": "Sail Pocket"
+  },
+  "meltwater-cove": {
+    "region": "N03",
+    "code": "I2",
+    "point": [
+      184,
+      184
+    ],
+    "title": "Meltwater Cove",
+    "label": "Meltwater Cove"
+  },
+  "fall-curtain": {
+    "region": "N07",
+    "code": "U2",
+    "point": [
+      853,
+      414
+    ],
+    "title": "Behind the Falls",
+    "label": "Behind Falls"
+  },
+  "root-pool": {
+    "region": "N12",
+    "code": "W2",
+    "point": [
+      927,
+      742
+    ],
+    "title": "Root Pool",
+    "label": "Root Pool"
+  },
+  "thaw-seam": {
+    "region": "N04",
+    "code": "T2",
+    "point": [
+      603,
+      180
+    ],
+    "title": "The Thaw Seam",
+    "label": "Thaw Seam"
+  },
+  "dry-wash": {
+    "region": "N06",
+    "code": "O2",
+    "point": [
+      1149,
+      255
+    ],
+    "title": "Dry Wash",
+    "label": "Dry Wash"
+  },
+  "shell-meadow": {
+    "region": "N10",
+    "code": "L2",
+    "point": [
+      1049,
+      472
+    ],
+    "title": "Shell Meadow",
+    "label": "Shell Meadow"
+  },
+  "dew-vault": {
+    "region": "N09",
+    "code": "V3",
+    "point": [
+      751,
+      670
+    ],
+    "title": "The Dew Vault",
+    "label": "Dew Vault"
+  },
+  "spillways": {
+    "region": "N06",
+    "code": "O3",
+    "point": [
+      1129,
+      351
+    ],
+    "title": "The Spillways",
+    "label": "Spillways"
+  },
+  "dry-aqueduct": {
+    "region": "N06",
+    "code": "O4",
+    "point": [
+      1246,
+      325
+    ],
+    "title": "Dry Aqueduct",
+    "label": "Dry Aqueduct"
+  },
+  "old-moorings": {
+    "region": "N10",
+    "code": "L3",
+    "point": [
+      1102,
+      507
+    ],
+    "title": "The Old Moorings",
+    "label": "Old Moorings"
+  },
+  "drowned-causeway": {
+    "region": "N10",
+    "code": "L4",
+    "point": [
+      1168,
+      459
+    ],
+    "title": "Drowned Causeway",
+    "label": "Causeway"
+  },
+  "fern-bench": {
+    "region": "N14",
+    "code": "B2",
+    "point": [
+      1056,
+      862
+    ],
+    "title": "Old Fern Bench",
+    "label": "Fern Bench"
+  },
+  "plume-steps": {
+    "region": "N14",
+    "code": "B3",
+    "point": [
+      1144,
+      777
+    ],
+    "title": "Plume Steps",
+    "label": "Plume Steps"
+  },
+  "black-fingers": {
+    "region": "N14",
+    "code": "B4",
+    "point": [
+      1216,
+      786
+    ],
+    "title": "Black Fingers",
+    "label": "Black Fingers"
+  },
+  "cone-lee": {
+    "region": "N05",
+    "code": "G2",
+    "point": [
+      1083,
+      132
+    ],
+    "title": "Cone Hollow",
+    "label": "Cone Hollow"
+  },
+  "sun-fold": {
+    "region": "N11",
+    "code": "P2",
+    "point": [
+      1349,
+      434
+    ],
+    "title": "Sunfold",
+    "label": "Sunfold"
+  },
+  "gale-ridge": {
+    "region": "N05",
+    "code": "G3",
+    "point": [
+      1185,
+      56
+    ],
+    "title": "Gale Ridge",
+    "label": "Gale Ridge"
+  },
+  "gust-gates": {
+    "region": "N05",
+    "code": "G4",
+    "point": [
+      1327,
+      79
+    ],
+    "title": "The Gust Gates",
+    "label": "Gust Gates"
+  },
+  "storm-wall": {
+    "region": "N05",
+    "code": "G5",
+    "point": [
+      1411,
+      102
+    ],
+    "title": "The Storm Wall",
+    "label": "Storm Wall"
+  },
+  "fog-teeth": {
+    "region": "N11",
+    "code": "P3",
+    "point": [
+      1440,
+      502
+    ],
+    "title": "Fog Teeth",
+    "label": "Fog Teeth"
+  },
+  "mirror-flight": {
+    "region": "N11",
+    "code": "P4",
+    "point": [
+      1384,
+      548
+    ],
+    "title": "Above the Mirrors",
+    "label": "Mirror Flight"
+  },
+  "harbour-halo": {
+    "region": "N11",
+    "code": "P5",
+    "point": [
+      1291,
+      553
+    ],
+    "title": "Harbour Halo",
+    "label": "Harbour Halo"
+  },
+  "outer-reef": {
+    "region": "N15",
+    "code": "Q1",
+    "point": [
+      1327,
+      923
+    ],
+    "title": "Outer Reef",
+    "label": "Outer Reef"
+  },
+  "lagoon-eye": {
+    "region": "N15",
+    "code": "Q2",
+    "point": [
+      1411,
+      876
+    ],
+    "title": "Lagoon Eye",
+    "label": "Lagoon Eye"
+  },
+  "split-lagoon": {
+    "region": "N15",
+    "code": "Q3",
+    "point": [
+      1418,
+      781
+    ],
+    "title": "Split Lagoon",
+    "label": "Split Lagoon"
+  },
+  "far-breaker": {
+    "region": "N15",
+    "code": "Q4",
+    "point": [
+      1372,
+      704
+    ],
+    "title": "Far Breaker",
+    "label": "Far Breaker"
   }
 }

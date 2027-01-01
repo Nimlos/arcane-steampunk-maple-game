@@ -1,0 +1,8 @@
+{
+  "start": 80,
+  "hint": "Step onto the drying frame to look over the cloth. Run home where the short grass stands still.",
+  "question": "Does the cloth show where the wind stops without hiding the path?",
+  "focus": 3,
+  "cue": "Follow the cloth from the wheel to the drying posts.",
+  "revision": "01"
+}

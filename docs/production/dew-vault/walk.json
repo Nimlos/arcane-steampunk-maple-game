@@ -1,0 +1,8 @@
+{
+  "start": 80,
+  "hint": "Follow climbing drops from the spring to the fork. Return beneath the glass to see where the drops began.",
+  "question": "Can you tell which way the droplets travel from a still image?",
+  "focus": 4,
+  "cue": "Watch the drops climb the intake on the right.",
+  "revision": "01"
+}

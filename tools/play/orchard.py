@@ -33,7 +33,13 @@ def main():
     for token, name in (("GAME_ICON", "compass.png"), ("GAME_LOGO", "leap.png")):
         template = template.replace(token, base64.b64encode((brand / name).read_bytes()).decode("ascii"))
     template = template.replace("START_ROOM", args.start)
-    labels = {slug: site["label"] for slug, site in sites.items()}
+    if args.start == "world":
+        # The forest uses stable atlas IDs for travel and art slugs for practice.
+        rooms = json.loads((root / "data/world/routes.json").read_text())["rooms"]
+        labels = {room["id"]: room["label"] for room in rooms if room.get("scene") in sites}
+    else:
+        labels = {slug: site["label"] for slug, site in sites.items()}
+    labels = dict(sorted(labels.items(), key=lambda item: item[1].casefold()))
     template = template.replace("HUNT_LABELS", json.dumps(labels).replace("<", r"\u003c"))
     cover = ""
     if args.desk_cover:

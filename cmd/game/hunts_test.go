@@ -93,7 +93,7 @@ func TestHuntingGrounds(t *testing.T) {
 			}
 		})
 	}
-	if len(sites) != 10 || screens != 53 || platforms != 142 {
+	if len(sites) != 50 || screens != 250 || platforms != 607 {
 		t.Fatalf("got %d grounds, %d screens, %d platforms", len(sites), screens, platforms)
 	}
 }

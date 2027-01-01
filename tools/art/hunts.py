@@ -8,15 +8,21 @@ import scene
 from artkit.context import ArtContext
 
 
-def studies(root):
+def studies(root, *, proposals=True):
     path = root / "docs/production/world-map/hunts.json"
     if not path.exists():
         return []
     records = json.loads(path.read_text())
+    # New pins and links stay on the desk until the owner settles the route.
+    pending = path.with_name("hunt-proposals.json")
+    if proposals and pending.exists():
+        records.extend(json.loads(pending.read_text()))
     for item in records:
         slug = item["slug"]
         if not re.fullmatch("[a-z0-9-]+", slug):
             raise ValueError(f"Invalid study slug {slug}")
+        if not isinstance(item.get("previewOnly", False), bool) or (item.get("previewOnly") and "scene" not in item):
+            raise ValueError(f"Check previewOnly for {slug}")
         if "scene" in item or "walkthrough" in item:
             if not all(re.fullmatch("[a-z0-9-]+", item.get(k, "")) for k in ("scene", "walkthrough")):
                 raise ValueError(f"Check scene and walkthrough slugs for {slug}")
@@ -41,14 +47,20 @@ def studies(root):
     return records
 
 
-def locations(root):
-    for item in studies(root):
+def locations(root, *, proposals=True):
+    for item in studies(root, proposals=proposals):
         fields = {k: item[k] for k in ("id", "code", "region", "title", "point", "scene", "walkthrough") if k in item}
-        if item.get("batch") == 2 and "scene" in item:
-            fields["playtest"] = "set-2-game"
+        focus = 1
+        if "scene" in item:
+            plan = json.loads((root / "docs/production" / item["slug"] / "walk.json").read_text())
+            focus = plan.get("focus", 1)
+            scene.number(focus, 1, len(item["stops"]), "motion focus")
+        if "scene" in item and not item.get("previewOnly"):
+            fields["playtest"] = "world-game"
         yield dict(**fields, kind="Hunting ground", review=item["slug"]+"-concept",
-                   study=dict(label=item.get("label", item["title"]), batch=item.get("batch", 1), levels=item["levels"],
+                   study=dict(focus=focus, label=item.get("label", item["title"]), batch=item.get("batch", 1), levels=item["levels"],
                               stops=item["stops"], to=item["to"],
+                              question=brief(root, item["slug"])["Review"],
                               count=item["count"], platforms=len(item["ledges"]), pitch=item["pitch"]))
 
 
@@ -75,9 +87,9 @@ def traveller(root):
                 body=json.loads((root / "data/tuning.json").read_text())["player"])
 
 
-def walk(root, item):
+def walk(root, item, timelines=None):
     """Use the exact compositor layers and current route geometry for a playable review."""
-    bundle = scene.pack(root, root / "docs/art/scenes" / item["scene"] / "scene.json")
+    bundle = scene.pack(root, root / "docs/art/scenes" / item["scene"] / "scene.json", timelines=timelines)
     layout = bundle["scene"]
     stops = [640*i for i in range(len(item["stops"]))]
     if (layout["width"], layout["height"], layout["cameraStops"]) != (640, 360, stops):
@@ -103,11 +115,11 @@ def walk(root, item):
     return dict(plan, layers=layout["layers"], images=bundle["images"], clips=bundle["clips"])
 
 
-def page(root, item, actor, *, playable=False):
+def page(root, item, actor, *, playable=False, timelines=None):
     content = brief(root, item["slug"])
     payload = dict(**item, **actor, sections=content)
     if playable:
-        payload["walk"] = walk(root, item)
+        payload["walk"] = walk(root, item, timelines)
     data = json.dumps(payload, ensure_ascii=False,
                       separators=(",", ":")).replace("<", "\\u003c")
     image = scene.data_url(scene.png(root, f"docs/production/{item['slug']}/concept-01.png"))
@@ -125,13 +137,14 @@ def main():
     items = {item["slug"]: item for item in studies(root)}
     actor = traveller(root)
     args.out.mkdir(parents=True, exist_ok=True)
+    timelines = {}
     for slug in args.slugs or items:
         if args.walk and "scene" not in items[slug]:
             if args.slugs:
                 parser.error(f"No commissioned scene for {slug}")
             continue
         name = items[slug]["walkthrough"] if args.walk else slug
-        (args.out / (name+".html")).write_text(page(root, items[slug], actor, playable=args.walk))
+        (args.out / (name+".html")).write_text(page(root, items[slug], actor, playable=args.walk, timelines=timelines))
 
 
 if __name__ == "__main__":

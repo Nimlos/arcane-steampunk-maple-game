@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "bobbin-bank",
+  "name": "Bobbin Bank",
+  "width": 2560,
+  "floor": 240,
+  "cameraStops": [
+    0,
+    640,
+    1280,
+    1920
+  ],
+  "spawn": [
+    181,
+    240
+  ],
+  "shelves": [
+    [
+      448,
+      608,
+      192
+    ],
+    [
+      848,
+      1040,
+      192
+    ],
+    [
+      1344,
+      1488,
+      192
+    ],
+    [
+      1520,
+      1664,
+      160
+    ],
+    [
+      1696,
+      1840,
+      192
+    ],
+    [
+      2144,
+      2288,
+      192
+    ]
+  ],
+  "exits": [],
+  "landmarks": [
+    {
+      "name": "Shuttle cradle",
+      "x": 320,
+      "y": 240
+    },
+    {
+      "name": "White plumes",
+      "x": 960,
+      "y": 240
+    },
+    {
+      "name": "Drying frames",
+      "x": 1600,
+      "y": 240
+    },
+    {
+      "name": "Fork in the reeds",
+      "x": 2240,
+      "y": 240
+    }
+  ],
+  "patrols": [],
+  "safe": [
+    [
+      16,
+      2544
+    ]
+  ]
+}

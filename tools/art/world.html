@@ -222,7 +222,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
 <main id="gallery" hidden>
   <div class="heading"><a href="#">← World map</a><h1 tabindex="-1">Hunt concepts</h1>
     <p id="subtitle"></p>
-    <p>Choose a study to try the route and review the art and audio proposals. Estimates include potential reuse. Levels and locations are provisional.</p>
+    <p>Choose a ground to compare its painting and pixel scene. Walk the route or open Game playtest to explore the connected world.</p>
   </div>
   <nav class="toolbar" id="batches" aria-label="Concept sets"></nav>
   <section id="plates"></section>
@@ -248,6 +248,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
       <div class="row actions" id="camera"></div>
     </figure>
   </div>
+  <nav class="row" id="setNav" aria-label="Browse this concept set" hidden></nav>
   <div id="info"></div>
   <footer><a id="prev"></a><small>Browse this region</small><a id="next"></a></footer>
 </main>
@@ -287,7 +288,7 @@ const closeUps={
 function entries(id){return data.places.filter(p=>!id||p.region===id)}
 function neighbours(p){
   return data.routes.filter(e=>e.a===p.id||e.b===p.id).map(e=>({
-    place:atlas.get(e.a===p.id?e.b:e.a),kind:e.kind
+    place:atlas.get(e.a===p.id?e.b:e.a),kind:e.connected?'Exit':e.kind
   }));
 }
 function label(p){return (p.code?p.code+' · ':'')+p.title}
@@ -314,7 +315,7 @@ function pin(p,box,cls){
   if(left>.78)a.classList.add('east');
   if(left<.22&&!cls.includes('local'))a.classList.add('west');
   if(cls.includes('local')){
-    const positions={I1:'top',W1:'down',GL:'left',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
+    const positions={HS:'left',R5:'left',K2:'top',V2:'left',V3:'right',I1:'top',W1:'down',GL:'left',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
     a.classList.add('label-'+(positions[p.code]||(top<.5?'top':'down')));
   }
   a.setAttribute('aria-label',label(p)+(p.stage?' · '+p.stage:''));
@@ -501,8 +502,11 @@ function details(p){
     'Populated':'A roster is assigned to the walkable study. Game integration is pending.',
     'Playable':'Connected to the current game through room exits.'
   };
-  status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
-  if(p.game&&p.playtest==='set-2-game')status.append(node('p','The download starts at Old Waterline. Press H and choose '+p.study.label+' from the hunting grounds to start a new run.'));
+  if(p.game&&p.playtest==='world-game'){
+    status.append(node('p','Choose Game playtest and open the downloaded file. Press H and choose '+p.study.label+' to start here in the connected world.'));
+  }else{
+    status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
+  }
   if(p.play)status.append(node('p',p.play));
   if(p.test)status.append(node('small','Review question'),node('p',p.test));
   if(!p.settlement&&(p.kind==='Hunting ground'||p.play||p.roster?.length)){
@@ -521,7 +525,7 @@ function details(p){
     field.value=[
       '$creative-director review '+p.region+'/B/'+p.code+' · '+p.title+' in '+region(p.region).label+'.',
       'Current stage · '+p.stage+'. Check the existing scene and decisions before proposing artwork.',
-      p.view,p.play,'Proposed neighbours · '+all.map(q=>label(q.place)+' ('+q.kind+')').join(', ')+'.',
+      p.view,p.play,'Neighbours · '+all.map(q=>label(q.place)+' ('+q.kind+')').join(', ')+'.',
       'Audio proposal · '+p.sound,p.test,
       'Preserve both independent crossings. Keep the roster separate. Use the existing world map and area brief. No production is commissioned.'
     ].join('\n');
@@ -557,8 +561,16 @@ function compare(p){
   if(p.frames&&p.landmark?.review)links.append(openArt(p.landmark.review,'First landmark'));
   if((!p.study||p.frames)&&p.preview&&p.preview!==p.concept)links.append(openArt(p.preview,'Concept & breakdown'));
   const panel=$('proposal'),study=p.study;
+  const nav=$('setNav');
+  nav.replaceChildren();
+  nav.hidden=!study;
   $('allStudies').hidden=!study;
   if(study){
+    const set=data.places.filter(q=>q.study?.batch===study.batch);
+    const index=set.indexOf(p);
+    nav.append(link('#'+set[(index+set.length-1)%set.length].id,'← Previous'),
+      node('small','Set '+study.batch+' · '+(index+1)+' / '+set.length),
+      link('#'+set[(index+1)%set.length].id,'Next →'));
     $('allStudies').href='#hunts-'+study.batch;
     $('allStudies').textContent='Hunt concepts · Set '+study.batch;
   }
@@ -578,6 +590,7 @@ function compare(p){
     }
     panel.append(node('small','Proposed hunter levels '+study.levels+' · '+study.count+' art pieces estimated'),
       node('h2',study.stops.length+' screens · '+study.stops.length*640+' px'),node('p',study.pitch),stops);
+    if(study.question)panel.append(node('small','For review'),node('p',study.question));
     if(p.preview){
       const route=openArt(p.preview,'Open study & try route');route.className='button';panel.append(route);
     }
@@ -593,7 +606,7 @@ function compare(p){
   }
   const back=node('button','←'),forward=node('button','→'),number=node('small');
   back.setAttribute('aria-label','Previous view');forward.setAttribute('aria-label','Next view');
-  let i=(p.landmark?.view??1)-1;
+  let i=(p.landmark?.view??p.study?.focus??1)-1;
   function frame(){
     const shot=p.frames[i];
     display('frame',shot.file,p.title+' pixel scene at X '+shot.x);

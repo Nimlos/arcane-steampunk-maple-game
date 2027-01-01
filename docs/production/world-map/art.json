@@ -2,7 +2,7 @@
   {"id":"fern-pools", "region":"N08", "title":"Pools in the ferns", "kind":"Hunting ground", "code":"H3", "point":[592,481], "review":"n08-h3-fern-pools", "scene":"fern-pools", "walkthrough":"n08-h3-fern-pools-route", "playtest":"n08-h3-fern-pools-game"},
   {"id":"reedbank", "region":"N02", "title":"Reedbank Trail", "kind":"Hunting ground", "scene":"expedition-reedbank"},
   {"id":"orchard", "region":"N02", "title":"Bellfruit Orchard", "kind":"Hunting ground", "scene":"expedition-orchard"},
-  {"id":"sluice", "region":"N02", "title":"Hollow Sluice", "kind":"Hunting ground", "scene":"expedition-sluice"},
+  {"id":"sluice", "region":"N02", "title":"Hollow Sluice", "point":[354,519], "code":"HS", "kind":"Hunting ground", "scene":"expedition-sluice"},
   {"id":"station", "region":"N02", "title":"Central Station", "kind":"Caelbridge", "scene":"expedition-station"},
   {"id":"plaza", "region":"N02", "title":"Founders’ Plaza", "kind":"Caelbridge", "scene":"expedition-plaza"},
   {"id":"terminal", "region":"N02", "title":"Koi Ferry Terminal", "kind":"Caelbridge", "scene":"expedition-terminal"},

@@ -28,13 +28,13 @@ def outline(region, edges):
     return points
 
 
-def atlas(root):
+def atlas(root, *, proposals=True):
     data = json.loads((root / "data/world/continent.json").read_text())
     regions = data["regions"]
     for r in regions:
         r["outline"] = outline(r["id"], data["edges"])
     places = json.loads((root / "docs/production/world-map/art.json").read_text())
-    places.extend(hunts.locations(root))
+    places.extend(hunts.locations(root, proposals=proposals))
     for place in places:
         if place["id"] == "landing" and "landing" in data:
             place.update(point=data["landing"], code="GL")
@@ -151,7 +151,7 @@ def connect(root, regions, places, study):
 
 
 def stage(place):
-    if place.get("room"):
+    if place.get("room") or (place.get("playtest") == "world-game" and place.get("game")):
         return "Playable"
     if place.get("roster") and place.get("tour"):
         return "Populated"
@@ -202,11 +202,11 @@ def add_walkthrough(place, reviews, site, field="walkthrough"):
         place["game" if field == "playtest" else "tour"] = scene.local(site, site / "files" / row["file"]).name
 
 
-def add_scene(root, browser, place, store):
+def add_scene(root, browser, place, store, timelines=None):
     key = place["scene"]
     if not re.fullmatch("[a-z0-9-]+", key):
         raise ValueError(f"Invalid scene {key}")
-    bundle = scene.pack(root, root / "docs/art/scenes" / key / "scene.json")
+    bundle = scene.pack(root, root / "docs/art/scenes" / key / "scene.json", timelines=timelines)
     html = scene.page(bundle)
     place["viewer"] = store(html.encode(), ".html")
     if bundle["reference"]:
@@ -225,7 +225,8 @@ def add_scene(root, browser, place, store):
         url = tab.locator("#png").get_attribute("href")
         frames.append(dict(x=x, file=store(base64.b64decode(url.split(",")[1]))))
     tab.close()
-    place.update(frames=frames, thumbnail=frames[0]["file"])
+    view = place.get("study", {}).get("focus", 1)
+    place.update(frames=frames, thumbnail=frames[view - 1]["file"])
 
 
 def page(data):
@@ -255,8 +256,17 @@ def build(root, site):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         routes = []
+        timelines = {}
         if (root / "docs/production/world-map/journeys.js").exists():
             routes = connect(root, regions, places, study_network(root, browser))
+            # The atlas also contains proposals. Mark direct game exits
+            # separately while preserving the map's trail colours and paths.
+            graph = root / "data/world/routes.json"
+            if graph.exists():
+                links = {frozenset(pair) for pair in json.loads(graph.read_text())["links"]}
+                for route in routes:
+                    if frozenset((route["a"], route["b"])) in links:
+                        route["connected"] = True
         for place in places:
             if "target" in place:
                 png = scene.png(root, "docs/art/targets/" + place["target"] + ".png")
@@ -268,7 +278,7 @@ def build(root, site):
             if "playtest" in place:
                 add_walkthrough(place, reviews, site.resolve(), "playtest")
             if "scene" in place:
-                add_scene(root, browser, place, store)
+                add_scene(root, browser, place, store, timelines)
             if study := drawings.get(place["id"]):
                 place["target"] = study["target"]
                 place["production"] = True
