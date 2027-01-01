@@ -11,6 +11,7 @@ import (
 	"arcanesteampunk/internal/machinist/trial"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/travellerview"
+	"arcanesteampunk/internal/trialaudio"
 	"arcanesteampunk/internal/view"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -65,7 +66,7 @@ func New(options Options) (*Game, error) {
 		return nil, err
 	}
 	if options.Audio != nil {
-		g.sound, err = loadSound(options, newVoiceLoader())
+		g.sound, err = loadSound(options, trialaudio.NewLoader())
 		if err != nil {
 			return nil, err
 		}

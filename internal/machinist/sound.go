@@ -5,6 +5,7 @@ import (
 
 	"arcanesteampunk/internal/machinist/trial"
 	"arcanesteampunk/internal/sim"
+	"arcanesteampunk/internal/trialaudio"
 )
 
 // Both edits use the same playback path and gains. Shared cues have
@@ -23,12 +24,7 @@ var revisedCues = []string{
 
 // One player per cut keeps simultaneous voices bounded. A fresh event always
 // rewinds its own player, so an interruption cannot resume an old attack.
-type trialVoice interface {
-	Play()
-	Pause()
-	Rewind() error
-	SetVolume(float64)
-}
+type trialVoice = trialaudio.Voice
 
 type trialSound struct {
 	score                  trialVoice
@@ -42,7 +38,7 @@ type trialSound struct {
 
 // The stand-alone comparison also loads the previous takes. The game
 // reads just the final edit of each cue and shares its existing field audio.
-func loadSound(options Options, load voiceLoader) (*trialSound, error) {
+func loadSound(options Options, load trialaudio.Loader) (*trialSound, error) {
 	if options.Audio == nil {
 		return nil, nil
 	}
@@ -103,8 +99,6 @@ func (s *trialSound) start(music, effects float64) {
 		v.SetVolume(cueGain(name) * effects / .72)
 	}
 }
-
-type voiceLoader func(data []byte, gain float64, music bool) (trialVoice, error)
 
 func (s *trialSound) mixName() string {
 	if s == nil {

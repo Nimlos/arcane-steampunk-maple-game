@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanguard · Drop the Keel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111328;color:#fff4db;font:16px/1.5 system-ui,sans-serif}
+#intro{position:fixed;inset:0;z-index:10;overflow:auto;display:grid;align-items:center;
+  background:radial-gradient(ellipse at 70% 22%,#332451 0,transparent 58%),#111328}
+main{width:min(92vw,1100px);margin:32px auto;display:flex;align-items:center;justify-content:center;gap:clamp(34px,6vw,86px)}
+img{display:block;width:min(42vw,54vh,454px);height:auto;outline:1px solid #bf8d5b;outline-offset:7px;box-shadow:0 12px 64px #080718}
+article{width:min(490px,100%)}
+header{display:flex;align-items:center;gap:14px;color:#ffcf78;font-weight:650;font-size:12px;letter-spacing:2.4px;text-transform:uppercase}
+header::after{content:"";height:1px;background:linear-gradient(90deg,#d9ac71,transparent);flex:1}
+h1{font:normal clamp(48px,7vw,88px)/1 Georgia,serif;letter-spacing:-.05em;margin:12px 0}
+.lede{margin:14px 0 24px;font:italic 22px/1.4 Georgia,serif;color:#e7beff}
+a{display:inline-flex;gap:22px;align-items:center;border:1px solid #fff4bc;border-radius:4px;padding:13px 22px;background:#ffcf78;color:#16152b;text-decoration:none;font-weight:750}
+a:hover{background:#ffe5a0}
+a:focus-visible{outline:3px solid #7ff5d4;outline-offset:4px}
+a[hidden]{display:none}
+#status{font-size:15px;margin:12px 0 20px;color:#d4d8ec}
+section{padding:14px 0 0;border-top:1px solid #645176}
+section p{margin:8px 0 13px}
+b{font-weight:680;color:#91efdf}
+kbd{font:600 .94em system-ui;color:#ffdc95;white-space:nowrap}
+footer{color:#c0bed2;font-size:13px;margin-top:22px}
+canvas{image-rendering:pixelated}
+@media(max-width:800px){
+ main{width:min(88vw,520px);margin:32px auto;gap:24px;flex-direction:column}
+ img{width:100%;height:clamp(145px,26vh,250px);object-fit:cover;object-position:center 21%}
+ .lede{font-size:19px;margin:10px 0 17px}
+}
+</style>
+</head>
+<body>
+<div id="intro"><main>
+<!--PORTRAIT-->
+<article>
+<header>Reedbank Trail &nbsp; / &nbsp; Field trial</header>
+<h1>Vanguard</h1>
+<p class="lede">Catch a blow. Feel the weight settle in your boots. Choose where it lands.</p>
+<a id="download" href="#" download="Vanguard-Reedbank.html" hidden>Download playtest
+<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+<p role="status" id="status">Preparing the trail…</p>
+<section>
+<p><b>Catch the claw.</b> Press <kbd>Enter</kbd> to begin or <kbd>E</kbd> to watch. Tap <kbd>G</kbd> when the bar reaches the white notch. Hold <kbd>↓</kbd> and tap <kbd>L</kbd> for a double cut.</p>
+<p><b>Try the flank.</b> Press <kbd>2</kbd> for two claws. Spend the catch on <kbd>↓ + L</kbd> or slam both sides with <kbd>↓ + U</kbd>. Press <kbd>C</kbd> to change when the second claw arrives.</p>
+<p><b>Roam the bank.</b> Press <kbd>5</kbd> to hunt. Move with <kbd>A</kbd> and <kbd>D</kbd>, jump with <kbd>Space</kbd> and hold <kbd>J</kbd> for free swings. <kbd>Tab</kbd> opens the guide.</p>
+</section>
+<footer>Beyond the Aetherline &nbsp; · &nbsp; Drop the Keel &nbsp; · &nbsp; No progress is saved</footer>
+</article>
+</main></div>
+<script>/*GO_RUNTIME*/</script>
+<script id="data" type="application/octet-stream">WASM_GZIP</script>
+<script>
+const statusLine = document.querySelector('#status')
+async function play() {
+  // The desk serves the file. Only the local copy should execute the game.
+  if (location.protocol !== 'file:') {
+    const link = document.querySelector('#download')
+    link.href = location.href
+    link.hidden = false
+    statusLine.textContent = 'Open the downloaded HTML file in Chrome on your computer. The game runs offline with a keyboard or controller.'
+    return
+  }
+  addEventListener('keydown', e => {
+    if (['Tab','Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code)) e.preventDefault()
+  })
+  const go = new Go()
+  const data = document.querySelector('#data')
+  const raw = atob(data.textContent)
+  data.remove()
+  const bytes = new Uint8Array(raw.length)
+  for (let i=0; i<raw.length; i++) bytes[i] = raw.charCodeAt(i)
+  const src = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const wasm = await WebAssembly.instantiate(await new Response(src).arrayBuffer(), go.importObject)
+  statusLine.textContent = 'Loading the bank and tuning the brass…'
+  const ready = new MutationObserver(() => {
+    const canvas = document.querySelector('canvas')
+    if (!canvas) return
+    canvas.setAttribute('aria-label','Vanguard on Reedbank Trail. Enter to begin, E to watch, Tab for controls.')
+    ready.disconnect()
+    document.querySelector('#intro').remove()
+  })
+  ready.observe(document.body, { childList: true, subtree: true })
+  await go.run(wasm.instance)
+}
+play().catch(error => {
+  statusLine.textContent = 'The trial could not start. Open the saved file in a current desktop browser. ' + error
+  console.error(error)
+})
+</script>
+</body>
+</html>
