@@ -45,6 +45,9 @@ The decisions so far live in [`vision.md`](vision.md).
       players see a reason to turn back and train or risk the crossing.
 - [x] **Exploration anti-goal.** Players should sometimes discover an area before they
       are strong enough to clear it. See the [vision](vision.md#exploration-anti-goal).
+- [x] **Route variety.** Vary the number and mix of hunting grounds
+      [between settlements](production/world-map/journeys.md#wilderness-between-settlements).
+      Leave some routes entirely free of hidden paths.
 
 Keep the game original. Draw on genres and mechanics freely, but use your own world,
 names, characters, and art rather than copying a specific existing game.

@@ -30,6 +30,33 @@ Its SHA-256 is `4b741e089383a8a8f579e22e7c64d65b09715c76d193157f3991cfc09369842e
   works on the return trip. Count this as one pair of neighbours. Keep
   density, individual hunts, shortcuts and boss grounds open.
 
+## Wilderness between settlements
+
+**Decided on 2 January 2027.** A land link on the atlas covers the whole
+journey between two neighbouring settlements, including side trips. It
+can contain several hunting grounds. Vary the number, order and mix of
+places along each route. Some have no hidden paths. Others might hide
+several close together. A fork in plain sight can give hunters a choice
+even on a route with no secrets.
+
+**Planning example.** The [Waterfall Forest study B](../waterfall-forest/brief.md)
+shows ten places between towns 09 and 10. Five are ordinary hunts, two
+are dangerous areas, two are hidden places and one is a field boss ground.
+Both crossings belong to the same link. A traveller can reach the next
+town without visiting all ten places.
+
+If the 32 proposed land links averaged ten distinct places each, that
+would give **about 320 wilderness locations**. Count each place once,
+even when it spans several screens or two paths reach it. Exclude the
+settlements themselves. The total and the mix remain open. No route
+needs to repeat the forest’s numbers or include a boss.
+
+**Playtest.** After a few journeys, ask players where they would look
+for a hidden trail and why. If they double back because every previous
+route had a secret just before town, vary the routes. If they noticed
+wet footprints leading away from a dry road, the landscape gave them
+a reason to explore.
+
 ## One change of plans
 
 Friends in Caelbridge intend to meet under the water jet at the canyon
