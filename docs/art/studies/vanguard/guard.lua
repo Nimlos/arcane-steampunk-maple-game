@@ -373,8 +373,26 @@ local function draw(f,chest,tip,lead,rear,near,far,blade,sway,ms,flinch)
   layer('coat',f)
   arm(x+4,y+3,lead,false)
   coat(x,y,hip,h)
+  if FITTING then
+    layer('broad',f)
+    grid(x-8,y-2,{
+      '..iiiiii.....iiii.', '.iUuuuPijji.iiRRi.',
+      'iUuuuuPwwwwwwRNPi.', 'iuuuuulwwwwRRNPpi.',
+      'iuuuuuulRRRNuuPpi.', 'ipuuuUUunuuuuPPpi.',
+      '.iPuuuuuuuuuPPPpi.', '..iPuuuuuuuPPppi..',
+      '..ipPuuuuuPPPpi...', '...ipPPPPPPPpi....',
+    })
+    layer('pauldron',f)
+  end
   arm(x-4,y+3,rear,true)
-  face(x+1,y,flinch)
+  if FITTING then
+    local n = f>wardOffset and f-wardOffset or f
+    local fold = n>=5 and n<=12 and runFold[(n-5)%4+1] or folds[n]
+    layer('head',f)
+    FITTING(c,56+x+4,y-6,fold and fold[1] or 0,flinch)
+  else
+    face(x+1,y,flinch)
+  end
   layer('slab',f)
   sword(blade)
   s:duration(f,ms)

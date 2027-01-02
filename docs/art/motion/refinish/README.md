@@ -26,3 +26,37 @@ The grid offsets match `internal/travellerview/smooth.go`. Slots reserved
 for earlier experiments are transparent on the field sheets. The original
 atlas supplies the impact flashes and unused archival tags. The effects,
 simulation and historical sheets are unchanged.
+
+## Fit a player's appearance
+
+Run the following from the root of a configured checkout. In a worktree
+use `../../.venv/bin/python`. Omit `--check` to rebuild.
+
+```sh
+.venv/bin/python docs/art/motion/refinish/fitting.py --check
+.venv/bin/python internal/portrait/pack.py --check
+go test ./internal/appearance ./internal/avatar ./internal/portrait
+```
+
+The [shared head strip](../../studies/player-profile/) uses a fixed eye
+and five hair positions. The field painter and the two loan outfits
+expose their eye, flinch and hair motion through `FITTING`. During this
+export the `broad` layer changes the torso around the same belt and
+shoulder pivots. A normal study render keeps its original head and coat.
+The [Attributes illustration](../../../../internal/portrait/) has its own
+larger layers for the same choices.
+
+`fitting.py` runs the same packing order as `field.py`. Its PNGs under
+`internal/avatar/data` are data for the player renderer. Each cel's first
+three pixels encode the eye and phase, the left, top and right edges,
+then the bottom edge of the area that can change. Red and green hold the
+two cuts' ink indices. Blue marks where a head can show through. Foreground
+hands, goggles, weapons and effects retain their layer order. Indices
+240–243 use the player's skin ramp and 244–248 use the garment dyes.
+
+For another outfit, register the eye in the moving head layer, place any
+headgear above it, and keep the weapon and effects out of the cloth ramp.
+Test a short cut after the longest style, in both directions. Compare the
+grip, contact frame, feet and effect markers to the original. Only the
+changed rectangles are uploaded on Apply. The combat clocks, historical
+studies and standalone sound comparisons are independent of this choice.
