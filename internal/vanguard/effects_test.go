@@ -1,4 +1,4 @@
-package main
+package vanguard
 
 import (
 	"bytes"
@@ -8,7 +8,7 @@ import (
 
 	"arcanesteampunk/docs/art"
 	"arcanesteampunk/internal/sim"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
+	"arcanesteampunk/internal/vanguard/trial"
 )
 
 func readStudy(t *testing.T, path string) image.Image {

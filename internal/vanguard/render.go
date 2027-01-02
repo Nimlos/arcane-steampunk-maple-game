@@ -1,4 +1,4 @@
-package main
+package vanguard
 
 import (
 	"bytes"
@@ -13,8 +13,8 @@ import (
 	"arcanesteampunk/internal/scenestudy"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/uiparts/fonts"
+	"arcanesteampunk/internal/vanguard/trial"
 	"arcanesteampunk/internal/view"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -122,7 +122,7 @@ func sprite(d, im *ebiten.Image, x, y, ax, ay, dir int, alpha float32) {
 	d.DrawImage(im, &op)
 }
 
-func (g *game) Draw(d *ebiten.Image) {
+func (g *Game) Draw(d *ebiten.Image) {
 	cam := g.CameraX()
 	g.places = g.scene.Place(g.places, cam, (g.clock%scenestudy.AmbientTicks)*1000/sim.TicksPerSecond)
 	for _, p := range g.places {
@@ -160,7 +160,7 @@ const (
 	carryFrames = 4 + 8 + 3 // Idle, Run, Air
 )
 
-func (g *game) actorPose() (int, int) {
+func (g *Game) actorPose() (int, int) {
 	p, k := &g.World.Player, &g.Kit
 	pose, dir := (g.clock/10)%4, p.Facing
 	switch {
@@ -230,7 +230,7 @@ func (g *game) actorPose() (int, int) {
 	return pose, dir
 }
 
-func (g *game) actor(d *ebiten.Image, x, y int) {
+func (g *Game) actor(d *ebiten.Image, x, y int) {
 	pose, dir := g.actorPose()
 	frames := g.body
 	if g.Kit.Weight > 0 || g.Kit.Heavy {
@@ -284,7 +284,7 @@ func cutPose(t int, heavy bool) int {
 }
 
 // Both Dewclaw studies use the same seven clips, right then left.
-func (g *game) monster(d *ebiten.Image, i, cam int) {
+func (g *Game) monster(d *ebiten.Image, i, cam int) {
 	m, c := &g.World.Monsters[i], g.Claws[i]
 	x, y := hud.Pixels(m.X)-cam, hud.Pixels(m.Y)
 	if x < -60 || x > 700 {

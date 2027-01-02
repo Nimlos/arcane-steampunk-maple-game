@@ -1,20 +1,20 @@
-package main
+package vanguard
 
 import (
 	"testing"
 
 	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/sim"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
+	"arcanesteampunk/internal/vanguard/trial"
 )
 
-func testGame(t *testing.T) *game {
+func testGame(t *testing.T) *Game {
 	t.Helper()
 	r, err := trial.New()
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &game{Trial: r, ready: true}
+	return &Game{Trial: r, ready: true}
 }
 
 func TestControllerPressAndRelease(t *testing.T) {
@@ -68,7 +68,7 @@ func TestPauseRetryAndKit(t *testing.T) {
 	if g.Kit.Weight != sim.BallastTicks || g.Stats.Catches != 1 {
 		t.Fatal("no catch")
 	}
-	g.suspend()
+	g.Suspend()
 	before := g.Stats
 	for range 220 {
 		g.update(buttons{VanguardInput: sim.VanguardInput{Jump: true}})

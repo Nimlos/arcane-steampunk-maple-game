@@ -1,4 +1,4 @@
-package main
+package vanguard
 
 import (
 	"encoding/binary"
@@ -8,7 +8,7 @@ import (
 
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/trialaudio"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
+	"arcanesteampunk/internal/vanguard/trial"
 )
 
 type testVoice struct {
@@ -172,6 +172,26 @@ func TestTrialAudio(t *testing.T) {
 	}
 	g.update(buttons{retry: true})
 	silent()
+}
+
+func TestVisitMix(t *testing.T) {
+	g, m := testGame(t), testMixer(t)
+	g.sound = m
+	for _, scale := range []float64{1, 0, .5, 1} {
+		g.Start(Preferences{Music: .63 * scale, Effects: .72 * scale})
+		g.update(buttons{})
+		g.update(buttons{VanguardInput: sim.VanguardInput{Attack: true}})
+		swing := m.air[0].voices[0].(*testVoice)
+		score := m.score.(*testVoice)
+		if !swing.live || !score.live || math.Abs(swing.volume-.44*.72*.9*scale) > 1e-9 || math.Abs(score.volume-.28*scale) > 1e-9 {
+			t.Fatalf("scale %v yielded swing %v and music %v", scale, swing.volume, score.volume)
+		}
+		g.Suspend()
+		g.update(buttons{exit: true})
+		if g.Active() || swing.live || score.live {
+			t.Fatal("sound continued past the loan")
+		}
+	}
 }
 
 func TestGuardCutsOffOnlyTheWindup(t *testing.T) {

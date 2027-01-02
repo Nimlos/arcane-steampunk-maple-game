@@ -33,6 +33,9 @@ const (
 	ButtonBottom   = 1 << 2 // bottom face button
 	ButtonRight    = 1 << 3 // right face button
 	ButtonMinus    = 1 << 8 // minus
+
+	ButtonRightStick = 1 << 10
+	ButtonLeftStick  = 1 << 11
 )
 
 // Matches reports whether a HID device is the Lic Pro Controller: exact

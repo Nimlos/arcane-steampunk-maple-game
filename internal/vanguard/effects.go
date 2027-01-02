@@ -1,4 +1,4 @@
-package main
+package vanguard
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/sim"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
+	"arcanesteampunk/internal/vanguard/trial"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -27,7 +27,7 @@ type effects struct {
 
 func (f *effects) say(text string, ticks int) { f.notice, f.noticeTicks = text, ticks }
 
-func (g *game) animate(before int) {
+func (g *Game) animate(before int) {
 	f, p, k := &g.fx, &g.World.Player, &g.Kit
 	e := k.Events
 	f.flash = max(0, f.flash-1)
@@ -149,7 +149,7 @@ func quakeWindow(reach int) (offset int, bank bool) {
 	}
 }
 
-func (g *game) earth(d *ebiten.Image, cam int) {
+func (g *Game) earth(d *ebiten.Image, cam int) {
 	f := &g.fx
 	if f.life == 0 {
 		return
@@ -211,18 +211,23 @@ func wakeFrame(age int, heavy bool) (int, bool) {
 	return first + elapsed, elapsed >= 0 && elapsed < 8
 }
 
-func (g *game) flourish(d *ebiten.Image, pose, x, y, ax, ay, dir int) {
+// The standalone study uses a dimmer middle step than the trip's 50%.
+func (g *Game) effectLevel() int {
+	if g.standalone && g.detail == 1 {
+		return 35
+	}
+	return 100 - 50*g.detail
+}
+
+func (g *Game) flourish(d *ebiten.Image, pose, x, y, ax, ay, dir int) {
 	if g.detail == 2 {
 		return
 	}
-	alpha := float32(1)
-	if g.detail == 1 {
-		alpha = .35
-	}
+	alpha := float32(g.effectLevel()) / 100
 	sprite(d, g.edge[pose], x, y, ax, ay, dir, alpha)
 }
 
-func (g *game) wake(d *ebiten.Image, x, y int) {
+func (g *Game) wake(d *ebiten.Image, x, y int) {
 	k, s := &g.Kit, g.World.Player.Swing
 	if k.Action == sim.LiftStep {
 		start := sim.LiftStep.Timing().Impact
@@ -242,7 +247,7 @@ func (g *game) wake(d *ebiten.Image, x, y int) {
 	}
 }
 
-func (g *game) shield(d *ebiten.Image, x, y int) {
+func (g *Game) shield(d *ebiten.Image, x, y int) {
 	k, f := &g.Kit, &g.fx
 	if k.Slab == 0 && f.ward == 0 {
 		return
@@ -260,7 +265,7 @@ func (g *game) shield(d *ebiten.Image, x, y int) {
 	sprite(d, g.ward[pose], x+dir*35, y, 20, 56, dir, 1)
 }
 
-func (g *game) sparks(d *ebiten.Image, cam, x, y int) {
+func (g *Game) sparks(d *ebiten.Image, cam, x, y int) {
 	f := &g.fx
 	if f.flash > 0 {
 		rect(d, x-12, y-56, 24, 2, coral)
@@ -302,7 +307,7 @@ func (g *game) sparks(d *ebiten.Image, cam, x, y int) {
 	}
 }
 
-func (g *game) burst(d *ebiten.Image, x, y, dir, age, first int) {
+func (g *Game) burst(d *ebiten.Image, x, y, dir, age, first int) {
 	// Each contact in edge.lua has six two-tick sprays, followed by
 	// four one-tick cores. Keep the core visible at every effects level.
 	g.flourish(d, first+age/2, x, y, 48, 48, dir)
@@ -311,7 +316,7 @@ func (g *game) burst(d *ebiten.Image, x, y, dir, age, first int) {
 	}
 }
 
-func (g *game) warning(d *ebiten.Image, x, y int, c trial.Claw, tough, guard bool) {
+func (g *Game) warning(d *ebiten.Image, x, y int, c trial.Claw, tough, guard bool) {
 	// Mark the final catch window in both position and colour.
 	tone := coral
 	if c.Catchable() {

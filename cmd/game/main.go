@@ -6,7 +6,7 @@
 // eight-map trip. Set it to terminal for the ferry, landing for the orchard job,
 // current for the last contract, or reedbank, orchard or sluice for practice.
 //
-// ARCANE_EXPEDITION=machinist opens the Reedbank job trial directly.
+// ARCANE_EXPEDITION=machinist or vanguard opens that Reedbank job trial directly.
 // ARCANE_EXPEDITION=ferns opens the H3 traversal playtest.
 // J or the left face button talks in town and attacks in a hunt. At level 1,
 // choose Heavy Strike or Palm Wave in Skills or with Enter or Start in the
@@ -44,6 +44,7 @@ import (
 	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
+	"arcanesteampunk/internal/vanguard"
 	"arcanesteampunk/internal/view"
 )
 
@@ -151,6 +152,7 @@ type game struct {
 	helpHeld   bool
 	journey    *expeditionArt
 	machinist  *machinist.Game
+	vanguard   *vanguard.Game
 	sound      *gameSound
 	gate       *menu.Router
 	pads       menu.PadWatch
@@ -239,12 +241,18 @@ func (g *game) Update() error {
 		if g.machinist.Active() {
 			g.machinist.Suspend()
 		}
+		if g.vanguard.Active() {
+			g.vanguard.Suspend()
+		}
 		g.helpHeld = true
 		return nil
 	}
 	g.gamepadIDs = ebiten.AppendGamepadIDs(g.gamepadIDs[:0])
 	if g.machinist.Active() {
 		return g.updateMachinist()
+	}
+	if g.vanguard.Active() {
+		return g.updateVanguard()
 	}
 	if g.route != nil {
 		if g.gate.Menu.Quests != g.route.Quests {
@@ -459,6 +467,10 @@ func readCommand(gamepads []ebiten.GamepadID) (sim.Command, chord.Raw) {
 func (g *game) Draw(screen *ebiten.Image) {
 	if g.machinist.Active() {
 		g.machinist.Draw(screen)
+		return
+	}
+	if g.vanguard.Active() {
+		g.vanguard.Draw(screen)
 		return
 	}
 	if g.title != nil {
@@ -937,8 +949,14 @@ func runGame() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if !release && os.Getenv("ARCANE_EXPEDITION") == "machinist" {
-		if err := g.startMachinist(); err != nil {
+	if !release {
+		switch os.Getenv("ARCANE_EXPEDITION") {
+		case "machinist":
+			err = g.startMachinist()
+		case "vanguard":
+			err = g.startVanguard()
+		}
+		if err != nil {
 			log.Fatal(err)
 		}
 	}
@@ -968,7 +986,7 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 	switch {
 	case release:
 		route, path, motion = "pump", "", false
-	case route == "machinist":
+	case route == "machinist" || route == "vanguard":
 		route = "world"
 	case route == "":
 		route = "world"

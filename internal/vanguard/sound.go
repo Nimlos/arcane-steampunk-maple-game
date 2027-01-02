@@ -1,4 +1,4 @@
-package main
+package vanguard
 
 import (
 	"encoding/binary"
@@ -11,8 +11,8 @@ import (
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/trialaudio"
-	"arcanesteampunk/spikes/drop-the-keel/foley"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
+	"arcanesteampunk/internal/vanguard/foley"
+	"arcanesteampunk/internal/vanguard/trial"
 )
 
 // Render each procedural layer once. Keep the 48 kHz samples for Web Audio
@@ -40,9 +40,9 @@ func encodePCM(samples []float64) []byte {
 }
 
 type cue struct {
-	voices []trialaudio.Voice
-	next   int
-	gain   float64
+	voices     []trialaudio.Voice
+	next       int
+	base, gain float64
 }
 
 func (c *cue) play(scale float64) trialaudio.Voice {
@@ -59,6 +59,7 @@ type mixer struct {
 	score                                               trialaudio.Voice
 	music, running                                      bool
 	voices                                              []trialaudio.Voice
+	cues                                                []*cue
 	brace, vent, fall, returnAir, damage, jump, land    cue
 	air, thrust, flex, block, quake, claw, hurt, defeat [2]cue
 	windup                                              trialaudio.Voice
@@ -82,7 +83,10 @@ func loadMixer(load trialaudio.Loader) (*mixer, error) {
 		if err != nil {
 			return
 		}
-		c.gain = gain * .72
+		if len(c.voices) == 0 {
+			c.base, c.gain = gain, gain*.72
+			m.cues = append(m.cues, c)
+		}
 		var v trialaudio.Voice
 		v, err = load(data, c.gain, false)
 		if err == nil {
@@ -133,6 +137,15 @@ func loadMixer(load trialaudio.Loader) (*mixer, error) {
 		return nil, err
 	}
 	return m, nil
+}
+
+// Keep the reviewed balance at the expedition defaults. Scale the original
+// gains every visit, even after a previous visit with a muted channel.
+func (m *mixer) start(music, effects float64) {
+	m.score.SetVolume(.28 * music / .63)
+	for _, c := range m.cues {
+		c.gain, c.next = c.base*effects, 0
+	}
 }
 
 func (m *mixer) stopFX() {

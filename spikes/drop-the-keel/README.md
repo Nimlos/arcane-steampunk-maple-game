@@ -11,6 +11,11 @@ It starts with all six skills. There are no saves, equipment changes, party
 members, boss fights or job unlocks. The encounters, prices, timings and
 controls are playtest proposals.
 
+For the [same trial in the game](../../internal/vanguard), run
+`ARCANE_EXPEDITION=vanguard go run ./cmd/game`. **Tab** or **Back** pauses.
+Press **Esc** or the right face button while paused to return to the
+Character page. The loan and its tally stay in the trial.
+
 ## First minute
 
 1. **Catch.** Press **Enter** or watch once with **E**. Tap **G** when
@@ -75,11 +80,11 @@ with each kit. The return cut starts on tick 227 with Feather Edge and
 
 ## What the scripts found
 
-Run `go test -count=1 -v -run 'TestFlankDecision|TestHuntPacing' ./spikes/drop-the-keel/trial`.
+Run `go test -count=1 -v -run 'TestFlankDecision|TestHuntPacing' ./internal/vanguard/trial`.
 For the rendering and audio tests on a headless Linux machine use
-`xvfb-run -a go test -count=1 ./internal/sim ./spikes/drop-the-keel/...`.
+`xvfb-run -a go test -count=1 ./internal/sim ./internal/vanguard/... ./spikes/drop-the-keel/...`.
 
-[Flank](trial/trial_test.go) uses the same guard at tick 80 and spends on
+[Flank](../../internal/vanguard/trial/trial_test.go) uses the same guard at tick 80 and spends on
 tick 102. At tick 140, the double cut leaves the front Tough at 50 HP and
 the hunter at 52 MP. The slam leaves the Tough at 54 HP and the hunter at
 42 MP. Against the close rear claw the cut costs 10 HP. The slam leaves
@@ -87,7 +92,7 @@ the hunter untouched and the rear claw at 4 HP. Against the late arrival
 both avoid damage and neither reaches the rear claw. The cheaper cut now
 has the advantage.
 
-[The hunt script](trial/hunt_test.go) follows the nearest living shell
+[The hunt script](../../internal/vanguard/trial/hunt_test.go) follows the nearest living shell
 on one stretch for ten minutes per run. Each row totals three runs with
 skill inputs every 24, 30 or 36 ticks. The held swing repeats on its own
 clock. Each restart puts the script back on the measured stretch. No
@@ -135,5 +140,5 @@ The [Grand Assembly comparison](../snap-shut/sounds/README.md#grand-assembly)
 sets the reference for weight. Listen for air moving past the edge
 after a miss. On a hit, the high scrape gives way to a lower vibration
 that carries through the recoil and dies away before the next cut.
-The [mixer test](sound_test.go) checks those moments at playtest volume.
-All blade sounds come from the [Vanguard generators](foley/).
+The [mixer test](../../internal/vanguard/sound_test.go) checks those moments at playtest volume.
+All blade sounds come from the [Vanguard generators](../../internal/vanguard/foley/).

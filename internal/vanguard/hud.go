@@ -1,4 +1,4 @@
-package main
+package vanguard
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/sim"
-	"arcanesteampunk/spikes/drop-the-keel/trial"
+	"arcanesteampunk/internal/vanguard/trial"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -72,14 +72,14 @@ func plate(d *ebiten.Image, x, y, w, h int) {
 	}
 }
 
-func (g *game) key(k, pad string) string {
+func (g *Game) key(k, pad string) string {
 	if g.pad {
 		return pad
 	}
 	return k
 }
 
-func (g *game) binding(a sim.VanguardMove) string {
+func (g *Game) binding(a sim.VanguardMove) string {
 	switch a {
 	case sim.KeelCut:
 		return g.key("L", "Top")
@@ -92,14 +92,14 @@ func (g *game) binding(a sim.VanguardMove) string {
 	}
 }
 
-func (g *game) kitName() string {
+func (g *Game) kitName() string {
 	if g.Kit.Opening {
 		return "Opening kit"
 	}
 	return "Full kit"
 }
 
-func (g *game) lesson() (string, string) {
+func (g *Game) lesson() (string, string) {
 	switch g.Mode {
 	case trial.Catch:
 		return "Catch the claw", "Tap " + g.key("G", "R") + " at the white notch. Then press Down + " + g.binding(sim.KeelCut) + "."
@@ -117,7 +117,7 @@ func (g *game) lesson() (string, string) {
 	}
 }
 
-func (g *game) panel(d *ebiten.Image) {
+func (g *Game) panel(d *ebiten.Image) {
 	rect(d, 0, 0, 640, 32, ink)
 	rect(d, 0, 31, 640, 1, gold)
 	g.label(d, 12, 3, 20, gold, "Vanguard")
@@ -151,7 +151,7 @@ func (g *game) panel(d *ebiten.Image) {
 	}
 }
 
-func (g *game) watchCue(d *ebiten.Image) {
+func (g *Game) watchCue(d *ebiten.Image) {
 	b := g.buttons
 	msg := ""
 	switch {
@@ -177,7 +177,7 @@ func (g *game) watchCue(d *ebiten.Image) {
 	}
 }
 
-func (g *game) hint(d *ebiten.Image) {
+func (g *Game) hint(d *ebiten.Image) {
 	k, f := &g.Kit, &g.fx
 	msg, tone := "", cream
 	switch {
@@ -233,7 +233,7 @@ func (g *game) hint(d *ebiten.Image) {
 
 var moveName = [...]string{"", "Keel Cut", "Lift Step", "Breakwater", "Deadweight"}
 
-func (g *game) hud(d *ebiten.Image) {
+func (g *Game) hud(d *ebiten.Image) {
 	rect(d, 0, 306, 640, 54, ink)
 	rect(d, 0, 306, 640, 1, gold)
 	p, k := &g.World.Player, &g.Kit
@@ -313,10 +313,14 @@ func (g *game) hud(d *ebiten.Image) {
 	}
 }
 
-func (g *game) guide(d *ebiten.Image) {
+func (g *Game) guide(d *ebiten.Image) {
 	plate(d, 35, 39, 570, 260)
 	g.label(d, 54, 47, 21, gold, "Vanguard    ·    "+g.kitName())
-	g.label(d, 448, 51, 14, mint, g.key("Tab    Resume", "Back    Resume"))
+	if g.standalone {
+		g.label(d, 448, 51, 14, mint, g.key("Tab    Resume", "Back    Resume"))
+	} else {
+		g.label(d, 340, 51, 14, mint, g.key("Tab   Resume     Esc   Return to profile", "Back   Resume     Right   To profile"))
+	}
 	lines := []string{
 		"Move, jump and hold for free swings.",
 		"Guard one frontal hit. Time it to store weight for 3 seconds.",
@@ -346,5 +350,5 @@ func (g *game) guide(d *ebiten.Image) {
 	if g.quiet {
 		fx = "Off"
 	}
-	g.center(d, 320, 266, 14, quietText, fmt.Sprintf("M   Sound %s       B   Music %s       V   Effects %d%%", fx, music, []int{100, 35, 0}[g.detail]))
+	g.center(d, 320, 266, 14, quietText, fmt.Sprintf("M   Sound %s       B   Music %s       V   Effects %d%%", fx, music, g.effectLevel()))
 }
