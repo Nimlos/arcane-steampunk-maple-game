@@ -132,11 +132,20 @@ func TestLocalMapsFit(t *testing.T) {
 }
 
 func TestKeelwardMap(t *testing.T) {
+	checkCityMap(t, expedition.Keelward, "Dry dock")
+}
+
+func TestVeyraMap(t *testing.T) {
+	checkCityMap(t, expedition.Veyra, "Lift market")
+}
+
+func checkCityMap(t *testing.T, city, meeting string) {
+	t.Helper()
 	tu, err := tuning.Default()
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := expedition.NewWorld(tu, expedition.Keelward)
+	s, err := expedition.NewWorld(tu, city)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +161,7 @@ func TestKeelwardMap(t *testing.T) {
 	m.UseLocalMap(g.localPage)
 	region := c.Browse(s.Discovery, s.Map.ID, "", 0)
 	if stop := c.Stops[region.Selected]; stop.Camera != s.CameraX() || stop.Detail == s.Map.Name {
-		t.Fatalf("expected the ship at the centre of town, got %s at %d", stop.Detail, stop.Camera)
+		t.Fatalf("expected the meeting place at the centre of town, got %s at %d", stop.Detail, stop.Camera)
 	}
 	press := func(b menu.Buttons) {
 		g.gate.Route(sim.Command{}, b, true)
@@ -165,7 +174,7 @@ func TestKeelwardMap(t *testing.T) {
 	press(menu.Buttons{Confirm: true})
 	state, _ := m.Atlas()
 	local, ok := state.Local.(*atlas.Local)
-	if !ok || local.Points[state.Point].Label() != "Dry dock" || !local.Points[state.Point].Note.Panorama {
+	if !ok || local.Points[state.Point].Label() != meeting || !local.Points[state.Point].Note.Panorama {
 		t.Fatal("opening the map should show the meeting place")
 	}
 	for _, p := range local.Points {
@@ -181,7 +190,7 @@ func TestKeelwardMap(t *testing.T) {
 	s.World.Player.X = x * sim.Unit
 	local = region.Local(s, "")
 	if p := local.Points[local.First()]; p.Kind != atlas.NPC || p.Label() != name {
-		t.Fatalf("expected the captain at x%d, got %+v", x, p)
+		t.Fatalf("expected %s at x%d, got %+v", name, x, p)
 	}
 }
 

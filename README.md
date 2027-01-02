@@ -98,6 +98,16 @@ Continue east to Shipyard Shelves or take the gate by the forge back
 to Caelbridge. To start [under the ship](docs/production/keelward/brief.md#first-playable-street),
 run `make world START=city-n03`.
 
+## Cross the market in Veyra
+
+Take the Nurseries road at the Caelbridge gates. In Moss Nurseries,
+follow the sign for Veyra. Walk right from the arch to meet Edda Wren.
+Press **J** and choose **Load the cart** with **Enter**. Keep walking as
+the wheels cross onto stone. For a ride, go left past the arch and press
+**Up** beside the teacup. To start at the
+[lift market](docs/production/veyra/brief.md#first-playable-street),
+run `make world START=city-n07`.
+
 ## Practise a hunting ground
 
 Run `make hunt` for Old Waterline or `make hunt HUNT=storm-crowns` for

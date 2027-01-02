@@ -19,6 +19,7 @@ import (
 	"arcanesteampunk/internal/view"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 type landscape struct {
@@ -28,8 +29,8 @@ type landscape struct {
 	textures  [][]*ebiten.Image
 	placed    []scenestudy.Placement
 	tick      int
-	hoistRest int // room tick when the captain and regulator returned to idle
-	captain   captainPose
+	hoistRest int // room tick when the last signal ended
+	guide     guidePose
 	conductor conductorPose
 	usher     usherPose
 	steward   stewardPose
@@ -235,21 +236,29 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 			area.conductor.listen()
 		case "landing":
 			area.steward.listen()
-		case expedition.Keelward:
+		case expedition.Keelward, expedition.Veyra:
 			_, x, _, _ := s.Speaker()
 			visitor := pixels(source.Player.X)
-			area.captain.listen(x, visitor)
-			area.speaker.observe(visitor-area.captain.watchAt, false)
+			space := 17
+			if id == expedition.Veyra {
+				space = 54
+			}
+			area.guide.listen(x, visitor, space)
+			area.speaker.observe(visitor-area.guide.watchAt, false)
 		}
 	}
 	if talking || s.Dialogue != nil {
+		if id == expedition.Veyra && s.HoistTick() == 0 {
+			// Turn from the listener to the cart before raising the claw.
+			area.speaker = speakerLook{}
+		}
 		return
 	}
 	if source.Restarted {
 		clear(a.herds)
 		for _, l := range a.areas {
 			l.tick, l.hoistRest = 0, 0
-			l.captain = captainPose{}
+			l.guide = guidePose{}
 			l.conductor = conductorPose{}
 			l.usher = usherPose{}
 			l.steward = stewardPose{}
@@ -266,8 +275,8 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 		}
 		if source == s.World {
 			step = a.player.Observe(source, c)
-			if id == expedition.Keelward {
-				area.captain.step(source.Player.X != fromX || !source.Player.Grounded, s.HoistTick() >= 0)
+			if id == expedition.Keelward || id == expedition.Veyra {
+				area.guide.step(source.Player.X != fromX || !source.Player.Grounded, s.HoistTick() >= 0)
 			}
 			if s.Map.ID == "terminal" {
 				for _, exit := range s.Exits() {
@@ -283,16 +292,16 @@ func (a *expeditionArt) step(s *expedition.Session, c sim.Command, t *traveller)
 					area.conductor.step(-dx, source.Player.Grounded)
 				case "landing":
 					area.steward.step(dx, source.Player.Grounded)
-				case expedition.Keelward:
-					dx -= area.captain.shift
+				case expedition.Keelward, expedition.Veyra:
+					dx -= area.guide.shift
 				}
 				area.speaker.observe(dx, area.conductor.greeted || area.steward.greeted)
 			}
 		} else if id == "landing" {
 			area.steward = stewardPose{}
 			area.speaker = speakerLook{}
-		} else if id == expedition.Keelward {
-			area.captain = captainPose{}
+		} else if id == expedition.Keelward || id == expedition.Veyra {
+			area.guide = guidePose{}
 			area.speaker = speakerLook{}
 		}
 	}
@@ -321,21 +330,23 @@ func (look *speakerLook) observe(dx int, greeted bool) {
 	}
 }
 
-// The speakers face left in their strips. Mirror about the centre
-// of the cell so the boots and the clerk's desk anchor stay put.
+// Mirror about the centre of the cell so the boots and desk stay put.
 func (look speakerLook) pose(layer string, width int, frame *int) ebiten.GeoM {
 	var m ebiten.GeoM
 	if !look.near {
 		return m
 	}
+	facingRight := false
 	switch layer {
 	case "NPC clerk":
 		*frame = 0 // Quill still, eyes up.
 	case "NPC conductor", "NPC steward", "NPC captain":
+	case "NPC Edda":
+		facingRight = true
 	default:
 		return m
 	}
-	if look.right {
+	if look.right != facingRight {
 		m.Scale(-1, 1)
 		m.Translate(float64(width), 0)
 	}
@@ -345,8 +356,17 @@ func (look speakerLook) pose(layer string, width int, frame *int) ebiten.GeoM {
 // The field and atlas share the same room time and interactive poses.
 func (a *landscape) place(dst []scenestudy.Placement, id string, cam int, s *expedition.Session) []scenestudy.Placement {
 	ms := a.tick * 1000 / sim.TicksPerSecond
-	if id == expedition.Keelward {
+	if id == expedition.Keelward || id == expedition.Veyra {
 		ps := a.study.Place(dst, cam, ms)
+		// Looking at the other city on the atlas must never trigger its hoist.
+		tick := -1
+		if id == s.Map.ID {
+			tick = s.HoistTick()
+		}
+		if id == expedition.Veyra {
+			a.market(ps, cam, tick, s)
+			return ps
+		}
 		// The last 20 poses of each strip play together on a fresh signal.
 		// Use only the leading loop at rest, including in a remote preview.
 		idle := (a.tick - a.hoistRest + scenestudy.AmbientTicks) % scenestudy.AmbientTicks / poseTicks
@@ -356,13 +376,13 @@ func (a *landscape) place(dst []scenestudy.Placement, id string, cam int, s *exp
 			case "Regulator":
 				loop = 20
 			case "NPC captain":
-				ps[i].X += a.captain.shift
+				ps[i].X += a.guide.shift
 				loop = 40
 			default:
 				continue
 			}
 			ps[i].Frame = idle % loop
-			if tick := s.HoistTick(); tick >= 0 {
+			if tick >= 0 {
 				ps[i].Frame = loop + tick/poseTicks
 			}
 		}
@@ -388,11 +408,24 @@ func (a *landscape) place(dst []scenestudy.Placement, id string, cam int, s *exp
 func (a *landscape) draw(dst *ebiten.Image, cam int, s *expedition.Session) {
 	a.placed = a.place(a.placed, s.Map.ID, cam, s)
 	for _, p := range a.placed {
+		if p.Opacity == 0 {
+			continue
+		}
 		var op ebiten.DrawImageOptions
-		op.GeoM = a.speaker.pose(a.study.Scene.Layers[p.Layer].ID, a.study.Sprites[p.Layer].W, &p.Frame)
+		l := &a.study.Scene.Layers[p.Layer]
+		op.GeoM = a.speaker.pose(l.ID, a.study.Sprites[p.Layer].W, &p.Frame)
 		img, x := a.layer(s.Map.ID, s.GateClosed(), p)
 		if img == nil {
 			continue
+		}
+		// Wheel and boot shadows move with the load, including the last
+		// few pixels as the platform comes level with the street.
+		for _, sh := range l.Shadows {
+			k := l.ScalePct()
+			c := sh.Color
+			c.A = uint8(int(c.A) * p.Opacity / 100)
+			vector.FillRect(dst, float32(x+(sh.X*k+50)/100), float32(p.Y+(sh.Y*k+50)/100),
+				float32(max(1, (sh.W*k+50)/100)), float32(max(1, (sh.H*k+50)/100)), c, false)
 		}
 		op.GeoM.Translate(float64(x), float64(p.Y))
 		op.ColorScale.ScaleAlpha(float32(p.Opacity) / 100)
@@ -470,8 +503,8 @@ func (a *expeditionArt) drawActors(dst *ebiten.Image, s *expedition.Session, t *
 }
 
 func (a *expeditionArt) talkTarget(s *expedition.Session) (int, bool) {
-	if s.Map.ID == expedition.Keelward {
-		x := a.areas[s.Map.ID].captain.watchAt
+	if s.Map.ID == expedition.Keelward || s.Map.ID == expedition.Veyra {
+		x := a.areas[s.Map.ID].guide.watchAt
 		return x, x != 0
 	}
 	if s.Dialogue == nil {

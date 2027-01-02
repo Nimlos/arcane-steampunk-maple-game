@@ -29,6 +29,7 @@ p{color:#8be3d3}
 #help strong{font:16px Georgia,serif;color:#ffdb95}
 #help footer{font-size:12px;color:#c5bcdc;margin-top:6px}
 a{color:#9beddb;text-underline-offset:3px}
+#help a,#help button{scroll-margin-block:8px}
 a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3px}
 @media(max-width:540px){#help dl{grid-template-columns:3.25em 1fr}#help section{width:80vw}#help nav{justify-content:start}}
 @media(max-height:400px){
@@ -176,7 +177,13 @@ if(downloadPage){
   distance.hidden=false
   document.getElementById('directions').textContent='Start under the ship. Walk right to Captain Iven, press J to talk and Enter to answer. Climb above the bakehouse on the left or visit the shipyard on the right. Hold R to restart on the quay.'
  }
- if(start==='world')document.getElementById('directions').textContent='Start at Central Station. Tap ↑ at the plaza fountain to reach the city gates. For a shorter trip, press H and choose Keelward or a hunting ground. In Keelward, walk right from the ship and press J to talk to Captain Iven.'
+ if(start==='city-n07'){
+  const distance=document.getElementById('distance')
+  distance.textContent='Five screens above the falls · six trade roads and two trails'
+  distance.hidden=false
+  document.getElementById('directions').textContent='Walk left to Edda Wren. Press J to talk and Enter to load the cart. You can keep walking as the wheels cross the join. Farther left, press ↑ under the tea hatch to ride up. Climb to the kite post on the right. Hold R to start again in the market.'
+ }
+ if(start==='world')document.getElementById('directions').textContent='Start at Central Station. Tap ↑ at the plaza fountain to reach the city gates. For a shorter trip, press H and choose Keelward, Veyra or a hunting ground. Press J to talk to Captain Iven under the ship or Edda Wren at the lift market.'
  if(Object.hasOwn(grounds,start))document.getElementById('directions').textContent='Press H and choose a ground to start a new run. Use Up at the left entrance to reach Glasswater Landing and the middle entrance on the pier to return.'
  if(start==='ferns')document.getElementById('directions').textContent='Head right to the waterfall. Use the blue exit on the left to reach Glasswater Landing. The middle exit on the pier brings you back. This test has no forest monsters.'
  page.hidden=false

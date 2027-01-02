@@ -24,10 +24,10 @@ Return and take the next exit to the left for Snow Line.
 | Start ID | Trip to try |
 | --- | --- |
 | `town-09` | Choose the mist or cliff from Water Clocks. Both reach Moss Nurseries. The cliff crosses Fern Pools. |
-| `town-10` | Return via the other forest trail or take a road up to Terrace Lifts. |
+| `town-10` | Return via the other forest trail or take the road up to Veyra. |
 | `town-02` | Walk back from Loom Reach via either Kite Weir or Lantern Fen to Bobbin Bank and Glasswater Landing. |
 | `city-n03` | Start beneath [Keelward's suspended ship](../keelward/brief.md#first-playable-street). Walk right to Captain Iven and press J to talk. Continue east through Shipyard Shelves to [The Last Keel](hunts-6.md#play-in-the-game). |
-| `city-n07` | Look for the local trails to Floating Stones and Behind Falls after the six roads at Terrace Lifts. |
+| `city-n07` | Start at [Veyra’s lift market](../veyra/brief.md#first-playable-street). Walk left to help Edda or ride the tea lift. The two outer arches lead to Floating Stones and Behind Falls. |
 | `town-12` | Take the lake ferry to Lake Exchange and come back overland via Floating Orchards. |
 | `sluice` | Jump past the ram in Hollow Sluice. Use the plate before the wheel for Quiet Sluice. |
 | `storm-crowns` | Climb through Gale Ridge and Gust Gates to Storm Wall. |
@@ -38,9 +38,9 @@ Return and take the next exit to the left for Snow Line.
 
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
-file locally. Press **H** and choose **Keelward** to start a fresh run
-under the ship. All 70 hunt shortcuts and Fern Pools also start fresh
-connected runs in this build. The contract and combat practice
+file locally. Press **H** and choose **Keelward** to begin under the
+ship or **Veyra** to begin at the market. All 70 hunt shortcuts and
+Fern Pools also start fresh connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
 
@@ -56,9 +56,9 @@ two settlement ferries. The local koi ferry remains part of Caelbridge.
 The game currently has 143 rooms. Eight belong to the original expedition.
 The other 135 comprise 24 settlements, 31 roads, three ferries, a dock,
 71 hunting grounds, two danger areas, two hidden places and one field
-boss location. All 71 hunting grounds and Keelward have scenery. The
-other 63 rooms have a flat grey floor. Keelward uses the working name
-for the northern shipyards and keeps its three roads and hunting trail.
+boss location. All 71 hunting grounds, Keelward and Veyra have scenery.
+The other 62 rooms have a flat grey floor. Keelward keeps its three
+roads and hunting trail. Veyra keeps its six roads and two trails.
 
 The world plan fixes the pattern of connections. Individual endpoints,
 lengths and the sites of the two reef stops are provisional. Basalt Dock
@@ -92,8 +92,11 @@ when replacing a room, even if its art folder uses another name.
   [studio atlas](../../art/scenes/README.md). Embed a separate
   `scenes/<id>/game.json` only when overrides are needed. It takes
   precedence over the studio layout. The loader uses the original neighbouring
-  rooms. For a single gate reserve x96. Multiple gates run from x96
-  to width minus 96 in connection order. Keep the floor clear at the
+  rooms. For a single gate reserve x96. By default, multiple gates run
+  from x96 to width minus 96 in connection order. For a street with its
+  own spacing, set `gates` in [the art registry](art.json) as in Veyra.
+  Include the centre x of every arch keyed by the adjacent room ID.
+  A road gets its own ID between settlements. Keep the floor clear at the
   gate and the arrival point 48 px towards the centre. Check both directions.
 - **Longer routes.** Insert intermediate locations in the source plan and
   regenerate. Do not copy a second list of connections into a scene.

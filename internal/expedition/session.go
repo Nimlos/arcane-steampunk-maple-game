@@ -13,7 +13,6 @@ import (
 const (
 	CountdownTicks = 3 * sim.TicksPerSecond
 	ArrivalTick    = CountdownTicks + 10*sim.TicksPerSecond
-	hoistDuration  = 2 * sim.TicksPerSecond
 )
 
 // Session advances one room at a time. Inactive hunts retain all their
@@ -38,7 +37,8 @@ type Session struct {
 	practice     string
 	skill        sim.Skill
 	gateClosed   bool
-	hoistTicks   int // remaining in the captain's practice signal
+	hoistTicks   int // remaining in the local practice signal
+	tea          teaLift
 }
 
 func New(t tuning.Tuning) (*Session, error) {
@@ -116,6 +116,7 @@ func (s *Session) reset(t tuning.Tuning) {
 	s.Quests = quest.New([]quest.Quest{firstContract, orchardContract, sluiceContract})
 	s.gateClosed = false
 	s.hoistTicks = 0
+	s.tea = teaLift{}
 	s.Dialogue, s.hidden = nil, sim.Command{}
 	s.discoverRegion()
 	if s.practice == "landing" || s.practice == "current" {
@@ -146,13 +147,23 @@ func (s *Session) Room(id string) *Map { return s.maps[id] }
 
 func (s *Session) Name(id string) string { return s.Room(id).Name }
 
+func (s *Session) hoistDuration() int {
+	switch s.Map.ID {
+	case Keelward:
+		return 2 * sim.TicksPerSecond
+	case Veyra:
+		return 384 // 6.4 seconds until the next cart is in position
+	}
+	return 0
+}
+
 // HoistTick starts at zero on confirmation and returns -1 while idle.
-// The captain, regulator and catch sound all follow this simulation clock.
+// The crew, machinery and sound follow the same clock in the current room.
 func (s *Session) HoistTick() int {
 	if s.hoistTicks == 0 {
 		return -1
 	}
-	return hoistDuration - s.hoistTicks
+	return s.hoistDuration() - s.hoistTicks
 }
 
 // CameraX rounds once before projecting everything into the same view.
@@ -239,6 +250,7 @@ func (s *Session) atExit(exits []Exit) (Exit, bool) {
 func (s *Session) enter(id string, x int, held sim.Command) {
 	s.Origin, s.Elapsed = "", 0
 	s.hoistTicks = 0
+	s.tea = teaLift{}
 	if s.maps[id].Crossing() {
 		s.Origin = s.Map.ID
 		s.departure = s.DepartureTicks()
@@ -264,11 +276,18 @@ func (s *Session) Step(c sim.Command) {
 		return
 	}
 	up := c.Up && !prev.Up
+	board := up && !c.Jump && !c.Restart && s.AtTeaLift()
 	before, eligible := s.atExit(s.openExits())
 	choosing, defeats, falls := w.Choice.Open, w.Defeats, w.Respawns
 	held := c
 	if len(s.Map.Patrols) == 0 {
 		c.Attack, c.Skill, c.Face = false, false, sim.FaceNone
+	}
+	// Between floors the lift has no tile underfoot. Give the usual jump
+	// impulse before Step so normal movement handles the entire arc.
+	jumpOff := s.tea.rider && c.Jump && !prev.Jump
+	if jumpOff {
+		w.Player.VY = -w.Body.JumpSpeed
 	}
 	w.Step(c)
 	s.creditHunt()
@@ -282,6 +301,9 @@ func (s *Session) Step(c sim.Command) {
 		s.World.Progress = start
 		return
 	case choosing || w.Choice.Open:
+		if jumpOff {
+			w.Player.VY = 0
+		}
 		return
 	case w.Defeats != defeats:
 		s.enter("plaza", 320, held)
@@ -297,6 +319,7 @@ func (s *Session) Step(c sim.Command) {
 	if w.Respawns != falls {
 		return
 	}
+	s.stepTea(board, jumpOff)
 	p := w.Player
 	if s.Map.ID == "reedbank" && p.Grounded && p.Y == 128*sim.Unit && p.X >= 1184*sim.Unit && p.X < 1248*sim.Unit {
 		s.Vein = true

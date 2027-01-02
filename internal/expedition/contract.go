@@ -11,7 +11,14 @@ const ContractID = "a-clean-cut"
 // Keelward is the city under the suspended dry dock.
 const Keelward = "city-n03"
 
-const captain = "Captain Iven"
+const (
+	captain = "Captain Iven"
+	edda    = "Edda Wren"
+	// Veyra's level freight deck is also part of the public street.
+	Veyra      = "city-n07"
+	DeckStartX = 1664
+	DeckEndX   = 2304
+)
 
 var firstContract = quest.Quest{
 	ID: ContractID, Title: "A Clean Cut", Region: "Caelbridge",
@@ -52,7 +59,7 @@ func (s *Session) creditHunt() {
 func (s *Session) inReach(l Landmark) bool {
 	p := s.World.Player
 	reach := 24
-	if l.Name == captain {
+	if l.Name == captain || l.Name == edda {
 		reach = 28
 	}
 	left := l.X - reach
@@ -73,11 +80,14 @@ func (s *Session) Speaker() (name string, worldX, floorY int, nearby bool) {
 		name, anchor = firstContract.Giver, "Commission"
 	case "landing":
 		name, anchor = "Pier steward", "Pier steward"
-	case Keelward:
+	case Keelward, Veyra:
 		if s.hoistTicks > 0 {
-			return // Hold the captain's facing and clear the prompt during the signal.
+			return // Keep the crossing clear until the next signal.
 		}
 		name, anchor = captain, captain
+		if s.Map.ID == Veyra {
+			name, anchor = edda, edda
+		}
 	default:
 		return
 	}
@@ -108,7 +118,7 @@ const (
 	acceptContract dialogueAction = iota + 1
 	giveReport
 	turnGate
-	testCatch
+	signalHoist
 )
 
 func closeLine(name, text string) *Dialogue {
@@ -132,7 +142,12 @@ func (s *Session) greeting(name string) *Dialogue {
 	case s.Map.ID == Keelward:
 		return &Dialogue{
 			Speaker: name, Text: "No need to duck. We Vanguards test the catch every shift. Watch the red handle.",
-			Choices: []string{"Give signal", "Just watch"}, action: testCatch,
+			Choices: []string{"Give signal", "Just watch"}, action: signalHoist,
+		}
+	case s.Map.ID == Veyra:
+		return &Dialogue{
+			Speaker: name, Text: "Machinists load on the run. Give me a nod and watch the apples.",
+			Choices: []string{"Load the cart", "Just watch"}, action: signalHoist,
 		}
 	case s.Quests.Status(SluiceContractID) == quest.Completed:
 		return pages(SluiceContractID, s.epilogue(name))
@@ -249,10 +264,8 @@ func (s *Session) chooseReply(d *Dialogue) *Dialogue {
 		return nil
 	}
 	switch d.action {
-	case testCatch:
-		if s.Map.ID == Keelward {
-			s.hoistTicks = hoistDuration
-		}
+	case signalHoist:
+		s.hoistTicks = s.hoistDuration()
 	case acceptContract:
 		q, ok := s.Quests.Quest(d.Contract)
 		if !ok || q.Giver != name || s.Quests.Accept(d.Contract) != nil {
