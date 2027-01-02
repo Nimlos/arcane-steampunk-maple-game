@@ -88,6 +88,7 @@ def check(page, source):
         assert page.evaluate('Array.from(document.querySelectorAll("path")).every(p=>p.getTotalLength()>0)')
         label = page.locator("#content .kicker").first.text_content()
         assert ("Approved pattern" in label) == (plan == "b")
+        assert ("Wilderness plan · 320 places" in page.locator("#content").text_content()) == (plan == "b")
         check_network(page, plan, ids)
         assert page.locator("tbody tr").all_text_contents() == [
             "A4 of 15Cut off", "B13 of 157 links", "C4 of 154 links"
@@ -109,6 +110,7 @@ def check(page, source):
         }"""), w
         page.locator("#first").click()
         page.wait_for_function('state.view==="first"')
+        assert "Wilderness plan" not in page.locator("#content").text_content()
         assert page.locator("path.line").count() == page.locator("path.ferry").count() == 2
         assert not page.locator("#forest").is_visible()
         page.locator("#all").click()
@@ -122,6 +124,13 @@ def check(page, source):
         page.locator("#all").click()
         page.wait_for_function('state.view==="overview"')
     page.set_viewport_size({"width": 1440, "height": 930})
+    page.locator('[data-plan="b"]').click()
+    page.locator("#forest").click()
+    page.get_by_text("Wilderness plan · 10 places", exact=True).wait_for()
+    page.locator('[data-act="swap"]').click()
+    page.wait_for_function('state.from==="10" && state.to==="09"')
+    page.get_by_text("Wilderness plan · 10 places", exact=True).wait_for()
+    page.locator("#all").click()
     page.locator('[data-act="bypass"]').click()
     for plan, length in zip("abc", [0, 7, 4]):
         page.locator(f'[data-plan="{plan}"]').click()

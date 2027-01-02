@@ -76,6 +76,12 @@ class WorldTest(TempRepoCase):
             routes = world.connect(review.ROOT, regions, places, study)
             world.mark_connections(routes, graph)
             self.assertEqual(sum(r["kind"] == "Land" for r in routes), 32)
+            roads = [r for r in routes if "wilderness" in r]
+            self.assertEqual(roads, [r for r in routes if r["kind"] == "Land"])
+            self.assertEqual(len({r["key"] for r in roads}), 32)
+            self.assertEqual([sum(column) for column in zip(*(r["wilderness"] for r in roads))],
+                             [215, 53, 38, 14])
+            self.assertEqual(sum(r["wilderness"][2] == 0 for r in roads), 13)
             self.assertEqual(sum(r["kind"] == "Ferry" for r in routes), 2)
             self.assertEqual(sum(r.get("via") == "Road" for r in routes), 31)
             self.assertEqual(sum(r.get("via") == "Ferry" for r in routes), 2)
@@ -108,6 +114,28 @@ class WorldTest(TempRepoCase):
             tab.on("pageerror", lambda e: errors.append(str(e)))
             tab.set_content(world.page(dict(regions=regions, places=places, routes=routes,
                                              painted="data:,", pixel="data:,")))
+            tab.click("#wilderness")
+            tab.wait_for_selector("#roads a")
+            self.assertEqual(tab.locator("#roads a").count(), 32)
+            self.assertIn("320 planned places", tab.inner_text("#count"))
+            for width in (320, 390, 1280):
+                tab.set_viewport_size(dict(width=width, height=1200))
+                self.assertTrue(tab.evaluate("""() => [...document.querySelectorAll('path.pick')].every(p=>{
+                    const mid=p.getPointAtLength(p.getTotalLength()/2).matrixTransform(p.getScreenCTM());
+                    return document.elementFromPoint(mid.x,mid.y)===p;
+                })"""), width)
+            tab.select_option("#roadFilter", "plain")
+            self.assertEqual(tab.locator("#roads a").count(), 13)
+            tab.click('#roads a[href="#wilderness-03-n03"]')
+            tab.wait_for_selector("path.selected")
+            self.assertIn("6 places", tab.text_content("#allocation"))
+            tab.select_option("#roadFilter", "all")
+            tab.click('#roads a[href="#wilderness-09-10"]')
+            tab.wait_for_selector('#allocation a[href="#N08"]')
+            self.assertEqual(tab.locator("path.selected").count(), 2)
+            self.assertEqual(tab.locator("#allocation .mix b").all_text_contents(), ["5", "2", "2", "1"])
+            self.assertEqual(tab.locator(".endpoint").count(), 2)
+            self.assertEqual(tab.locator("path.Ferry").count(), 0)
             tab.click("#woods")
             tab.wait_for_selector(".pin.local")
             self.assertEqual(tab.locator(".pin.local").count(), 12)

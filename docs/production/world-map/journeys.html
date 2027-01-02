@@ -250,6 +250,15 @@ function comparison(){
 function patternLabel(){
  return state.plan==="b"?"B · Approved pattern":"Alternative "+state.plan.toUpperCase();
 }
+function wildernessSummary(edges){
+ if(state.plan!=="b")return "";
+ const rows=edges.filter(e=>!e.boat).map(e=>wildernessByLink[e.key]);
+ if(!rows.length)return "";
+ const sums=rows[0].map((_,i)=>rows.reduce((n,r)=>n+r[i],0));
+ return callout("Wilderness plan · "+sums.reduce((a,b)=>a+b)+" places",
+   sums[0]+" ordinary hunts · "+sums[1]+" danger areas · "+sums[2]+" hidden places · "+sums[3]+" field boss grounds"+
+   "</p><p>Includes side trips and alternative paths. Some routes have no hidden paths. Counts are for planning.");
+}
 function overview(edges){
  const p=plans[state.plan];
  draw(edges);
@@ -262,7 +271,7 @@ function overview(edges){
  '<div class="choices">'+action("bypass","Avoid the lifts")+action("plan","Plan a trip",true)+'</div>'+
  '<h3>Try the same trip</h3><p class="note">Pick a journey, then switch A, B and C. Select any pin for its neighbours.</p>'+
  '<div class="choices">'+action("lake","Lake to gateway")+action("north","Shipyards to coast")+'</div>'+
- comparison()+'<div class="rule">'+kicker("Reading the chart")+'<p class="note">Every line connects two settlements. The mist and cliff are two ways across one link. The land links and two ferry services are examples. Their counts and locations remain open.</p>'+
+ wildernessSummary(edges)+comparison()+'<div class="rule">'+kicker("Reading the chart")+'<p class="note">Every line connects two settlements. The mist and cliff are two ways across one link. The land links and two ferry services are examples. Their counts and locations remain open.</p>'+
  '<p class="note">Only Caelbridge has a fixed site. City labels describe possible livelihoods. The opening Glasswater trip stays local.</p></div>';
 }
 function fresh(edges){
@@ -325,6 +334,7 @@ function planner(edges){
    const mode=e&&(e.boat?"Ferry":e.key==="09-10"?(cliff?"Cliff shelter":"Mist patrol"):"Walk");
    return stop(id,"visit")+(e?'<li><small class="'+(e.boat?"boat":"")+'">'+mode+'</small></li>':"");
  }).join("")+'</ol>';
+ html+=wildernessSummary(steps);
  if(forest)html+=callout("Two approved crossings",cliff?"Watch for a shadow. Step beneath the cliff lip until it passes.":"Wait for the branch to bow. Slip past the patrol when the weight lifts.");
  if(steps.some(e=>e.boat))html+='<p class="note">Assumes access to the departure dock. Station discovery and fares still apply.</p>';
  return html+'<p class="note">Each leg counts once regardless of travel time. An alternative may share stops. Select a stop for its neighbours.</p><div class="choices">'+action("all","All routes")+'</div>';

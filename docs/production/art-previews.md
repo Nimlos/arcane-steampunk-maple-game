@@ -26,6 +26,12 @@ interactive layout with layer controls. Use `/#world/N02` for Reed delta
 or `/#world/reedbank` for Reedbank Trail. These links follow the latest
 published atlas. A link from History keeps its original artwork.
 
+Choose **Wilderness plan** at `/#world/wilderness` for the
+[full-game route counts](world-map/journeys.md#world-map-allocation).
+Pick a line or filter the list for routes without hidden paths. Open
+`/#world/wilderness-09-10` to see both forest crossings counted together.
+The location catalogue tracks actual work separately.
+
 Open **Hunt concepts** at `/#world/hunts` to browse the hunting grounds.
 For the ten newest playable grounds, open [Set 7](world-map/hunts-7.md) at
 `/#world/hunts-7`. Check the first impression before expanding **Intended

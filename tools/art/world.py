@@ -81,6 +81,7 @@ def study_network(root, browser):
     try:
         return tab.evaluate("() => {\n" + source + """
             return {
+              wilderness: wildernessByLink,
               world: links('b').map(e => ({...e, paths:edgePaths[e.key] || [curves[e.key]]})),
               forest: Object.fromEntries(Object.entries(forestSites).filter(([,p])=>p.plan<='b')),
               trails: [...approaches.fork, ...forestSpurs], bends
@@ -111,9 +112,19 @@ def connect(root, regions, places, study):
             settlements[key] = slug
             if region["id"] == "N08":
                 forest["T"+key] = slug
+    plan = study["wilderness"]
+    if set(plan) != {e["key"] for e in study["world"] if not e["boat"]}:
+        raise ValueError("Provide one wilderness allocation per land link, excluding ferries")
     for e in study["world"]:
-        routes.append(dict(a=settlements[e["a"]], b=settlements[e["b"]], paths=e["paths"],
-                           kind="Ferry" if e["boat"] else "Land"))
+        route = dict(a=settlements[e["a"]], b=settlements[e["b"]], paths=e["paths"],
+                     kind="Ferry" if e["boat"] else "Land")
+        if not e["boat"]:
+            counts = plan[e["key"]]
+            if (not isinstance(counts, list) or len(counts) != 4
+                    or any(type(n) is not int or n < 0 for n in counts) or not sum(counts)):
+                raise ValueError(f"Invalid wilderness allocation for {e['key']}")
+            route.update(key=e["key"], wilderness=counts)
+        routes.append(route)
 
     kinds = {"H": "Hunting ground", "D": "Danger", "F": "Field boss", "S": "Hidden place"}
     by_code = {p["code"]: p for p in places if p["region"] == "N08" and "code" in p}
