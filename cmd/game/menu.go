@@ -10,6 +10,7 @@ import (
 
 	"arcanesteampunk/internal/menu"
 	"arcanesteampunk/internal/menu/settings"
+	"arcanesteampunk/internal/skillscreen"
 	"arcanesteampunk/internal/uiparts"
 )
 
@@ -146,10 +147,10 @@ func drawPieces(dst *ebiten.Image, ps []uiparts.Piece) {
 }
 
 // drawMenu draws the open menu over the whole picture.
-func drawMenu(dst *ebiten.Image, router *menu.Router) {
+func (g *game) drawMenu(dst *ebiten.Image, router *menu.Router) {
 	m := router.Menu
 	if m.CharacterActive() {
-		drawCharacter(dst, m)
+		drawPlayerOps(dst, m.CharacterOps(), g.fitting.figures)
 		return
 	}
 	if m.InventoryActive() {
@@ -165,7 +166,11 @@ func drawMenu(dst *ebiten.Image, router *menu.Router) {
 		if err != nil {
 			log.Fatalf("skills screen: %v", err)
 		}
-		drawOps(dst, ops)
+		if g.route != nil && g.look != nil {
+			drawPlayerOps(dst, ops, map[string]*ebiten.Image{skillscreen.Traveller: g.look.sheet})
+		} else {
+			drawOps(dst, ops)
+		}
 		return
 	}
 	for _, op := range menu.Layout(m).Ops {

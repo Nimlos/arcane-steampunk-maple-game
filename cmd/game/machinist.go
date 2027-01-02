@@ -18,7 +18,7 @@ import (
 func (g *game) openMachinist() error {
 	m := g.gate.Menu
 	if g.machinist == nil {
-		var options machinist.Options
+		options := machinist.Options{Look: &m.Wardrobe.Look}
 		if g.sound != nil {
 			options.Audio = machinistAudio()
 		}
@@ -27,6 +27,9 @@ func (g *game) openMachinist() error {
 			return err
 		}
 		g.machinist = trial
+	}
+	if err := g.machinist.Dress(m.Wardrobe.Look); err != nil {
+		return err
 	}
 	_, profile := m.Atlas()
 	g.machinist.Start(machinist.Preferences{

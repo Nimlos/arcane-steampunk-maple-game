@@ -1,6 +1,6 @@
 # `make factory up` runs two targets: `factory` does nothing on its own, and
 # `up` starts the PM session. `factory` is phony because a folder has that name.
-.PHONY: factory up game world caelbridge loop pump ferry landing current ferns hunt reedbank machinist vanguard orchard sluice motion check gamelint macos
+.PHONY: factory up game world caelbridge loop pump ferry landing current ferns hunt reedbank appearance machinist vanguard orchard sluice motion check gamelint macos
 
 factory:
 ifeq ($(filter up,$(MAKECMDGOALS)),)
@@ -16,6 +16,7 @@ ifeq ($(filter up,$(MAKECMDGOALS)),)
 	@echo "       make hunt          practise a hunt (HUNT=old-waterline by default)"
 	@echo "       make ferns         play Pools in the ferns with a temporary exit to Glasswater"
 	@echo "       make reedbank      start at Reedbank Trail with the initial equipment"
+	@echo "       make appearance    customise the traveller and preview both job outfits"
 	@echo "       make machinist     try the full Machinist kit on Reedbank Trail"
 	@echo "       make vanguard      try the Vanguard guard and counter on Reedbank Trail"
 	@echo "       make orchard       start at Bellfruit Orchard with Sweep"
@@ -79,11 +80,14 @@ reedbank:
 sluice:
 	@ARCANE_EXPEDITION=sluice go run ./cmd/game
 
+appearance:
+	@ARCANE_EXPEDITION=appearance go run ./cmd/game
+
 machinist:
 	@ARCANE_EXPEDITION=machinist go run ./cmd/game
 
 vanguard:
-	@go run ./spikes/drop-the-keel
+	@ARCANE_EXPEDITION=vanguard go run ./cmd/game
 
 orchard:
 	@ARCANE_EXPEDITION=orchard go run ./cmd/game

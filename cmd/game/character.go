@@ -86,18 +86,24 @@ func blendRect(dst *ebiten.Image, op charscreen.Op) {
 	dst.DrawImage(whitePixel, o)
 }
 
-// drawCharacter draws the Character screen's display list.
-func drawCharacter(dst *ebiten.Image, m *menu.Menu) { drawOps(dst, m.CharacterOps()) }
-
 // drawOps draws a screen's display list.
 func drawOps(dst *ebiten.Image, ops []charscreen.Op) {
+	drawPlayerOps(dst, ops, nil)
+}
+
+// Keep each player's own art out of the global cache of study sheets.
+func drawPlayerOps(dst *ebiten.Image, ops []charscreen.Op, player map[string]*ebiten.Image) {
 	for _, op := range ops {
 		x, y := float64(op.At.Min.X), float64(op.At.Min.Y)
 		switch op.Kind {
 		case charscreen.Fill:
 			blendRect(dst, op)
 		case charscreen.Sprite:
-			img := characterSheet(op.Sheet).SubImage(op.Src.Add(characterSheet(op.Sheet).Bounds().Min)).(*ebiten.Image)
+			sheet := player[op.Sheet]
+			if sheet == nil {
+				sheet = characterSheet(op.Sheet)
+			}
+			img := sheet.SubImage(op.Src.Add(sheet.Bounds().Min)).(*ebiten.Image)
 			if op.Color.A == 0 {
 				o := &ebiten.DrawImageOptions{}
 				if op.Scale > 1 {

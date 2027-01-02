@@ -5,14 +5,16 @@ twice. Use **C** to move only the rear starting position. A double cut
 concentrates the stored weight on one creature. A heavy slam sends it along
 the ground in both directions.
 
-Run `make vanguard` or `go run ./spikes/drop-the-keel` from the repository
-root. This standalone trial lends the rank I kit on a copy of Reedbank Trail.
+Run `go run ./spikes/drop-the-keel` from the repository root for the original
+standalone trial. It lends the rank I kit on a copy of Reedbank Trail.
 It starts with all six skills. There are no saves, equipment changes, party
 members, boss fights or job unlocks. The encounters, prices, timings and
 controls are playtest proposals.
 
 For the [same trial in the game](../../internal/vanguard), run
-`ARCANE_EXPEDITION=vanguard go run ./cmd/game`. **Tab** or **Back** pauses.
+`make vanguard` or press **Space** or **ZR** on the Character page.
+The trial uses your [chosen appearance](../../README.md#customise-your-traveller).
+**Tab** or **Back** pauses.
 Press **Esc** or the right face button while paused to return to the
 Character page. The loan and its tally stay in the trial.
 
@@ -73,7 +75,8 @@ three seconds. A refused cast keeps the weight and costs no MP.
 
 The opening kit has the first three moves. Full adds Deadweight and two
 passives. **Equal Pressure** returns up to 2 MP on a catch once per four
-seconds. **Feather Edge** takes up to five ticks off a free swing when
+seconds. A catch at full MP banks the weight and leaves the refund ready.
+**Feather Edge** takes up to five ticks off a free swing when
 you reverse after hitting on the move. Watch the third enemy in **Hunt**
 with each kit. The return cut starts on tick 227 with Feather Edge and
 232 without it.

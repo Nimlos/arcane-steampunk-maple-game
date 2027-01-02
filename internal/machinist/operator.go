@@ -1,12 +1,11 @@
 package machinist
 
 import (
-	"bytes"
 	"fmt"
 	"image"
-	"image/png"
 
-	"arcanesteampunk/docs/art"
+	"arcanesteampunk/internal/appearance"
+	"arcanesteampunk/internal/avatar"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/travellerview"
@@ -21,17 +20,14 @@ const (
 )
 
 type operatorArt struct {
+	look  *appearance.Look
 	poses [legStart + operatorFrames]*ebiten.Image
 	hip   [operatorFrames]int
 	palm  [legStart]image.Point
 }
 
 func (a *operatorArt) load() error {
-	data, err := art.Machinist.ReadFile("studies/machinist/operator.png")
-	if err != nil {
-		return err
-	}
-	img, err := png.Decode(bytes.NewReader(data))
+	img, err := avatar.Uniform(avatar.Machinist, a.look)
 	if err != nil {
 		return err
 	}
@@ -77,6 +73,19 @@ func (a *operatorArt) load() error {
 			}
 		}
 	}
+	return nil
+}
+
+// Dress updates just the player, keeping the scene and voices between visits.
+func (g *Game) Dress(look appearance.Look) error {
+	if g.operator.look != nil && *g.operator.look == look {
+		return nil
+	}
+	next := operatorArt{look: &look}
+	if err := next.load(); err != nil {
+		return err
+	}
+	g.operator = next
 	return nil
 }
 

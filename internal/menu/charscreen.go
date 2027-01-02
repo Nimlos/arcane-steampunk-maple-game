@@ -36,6 +36,13 @@ func (m *Menu) TakeMachinistRequest() bool {
 	return request
 }
 
+// TakeVanguardRequest consumes one request to borrow the Vanguard kit.
+func (m *Menu) TakeVanguardRequest() bool {
+	request := m.vanguardRequest
+	m.vanguardRequest = false
+	return request
+}
+
 // stepCharacter passes the tick's fresh presses to the Character screen and
 // leaves it as the screen says.
 func (m *Menu) stepCharacter(b, prev Buttons) {
@@ -44,6 +51,14 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 		return b.SettingsInput.Held&x != 0 && prev.SettingsInput.Held&x == 0
 	}
 	if m.liveJournal && !m.charDeep {
+		if m.Wardrobe.Editing {
+			m.Wardrobe.step(b, prev)
+			return
+		}
+		click := image.Pt(-1, -1)
+		if b.Click && !prev.Click {
+			click = image.Pt(b.ClickX, b.ClickY)
+		}
 		// The expedition opens on its profile page. Y goes on to the
 		// Character screen, where attributes are spent.
 		switch {
@@ -60,8 +75,12 @@ func (m *Menu) stepCharacter(b, prev Buttons) {
 			m.profileJournal()
 		case held(settings.X):
 			m.switchTab(4)
-		case now(b.ZL, prev.ZL):
+		case now(b.ZL, prev.ZL), click.In(image.Rect(285, 320, 399, 360)):
 			m.machinistRequest = true
+		case held(settings.ZR), click.In(image.Rect(399, 320, 542, 360)):
+			m.vanguardRequest = true
+		case now(b.Down, prev.Down), now(b.Up, prev.Up), click.In(image.Rect(14, 70, 217, 254)):
+			m.Wardrobe.Edit()
 		}
 		return
 	}

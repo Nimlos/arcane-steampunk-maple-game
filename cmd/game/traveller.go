@@ -7,6 +7,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/colorm"
 
 	"arcanesteampunk/docs/art"
+	"arcanesteampunk/internal/appearance"
+	"arcanesteampunk/internal/avatar"
 	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
@@ -37,6 +39,7 @@ const (
 // traveller holds what drawing the traveller needs: the atlas texture, built
 // once, and one animation per room so a room resumes where it paused.
 type traveller struct {
+	appearance appearance.Look
 	revisions  map[string]*ebiten.Image
 	history    map[string]*ebiten.Image // A–F, uploaded only for the comparison room
 	comparing  bool
@@ -66,7 +69,7 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 		return nil, err
 	}
 	if s.Current == playtest.Platform {
-		if t.history, err = loadMotion(true); err != nil {
+		if t.history, err = loadMotion(true, nil); err != nil {
 			return nil, err
 		}
 	}
@@ -84,7 +87,7 @@ func newTraveller(s *playtest.Session) (*traveller, error) {
 }
 
 // loadMotion keeps the original character in all historical comparisons.
-func loadMotion(historical bool) (map[string]*ebiten.Image, error) {
+func loadMotion(historical bool, look *appearance.Look) (map[string]*ebiten.Image, error) {
 	gridSheet, study := art.TravellerSheet, travellerview.FieldSheet
 	if historical {
 		gridSheet, study = art.MotionSheet, travellerview.StudySheet
@@ -92,6 +95,12 @@ func loadMotion(historical bool) (map[string]*ebiten.Image, error) {
 	motion, err := study()
 	if err != nil {
 		return nil, err
+	}
+	if look != nil && !historical {
+		motion, err = avatar.Dress("study", motion, *look)
+		if err != nil {
+			return nil, err
+		}
 	}
 	sheets := map[string]*ebiten.Image{"study": ebiten.NewImageFromImage(motion)}
 	if historical {
@@ -112,19 +121,34 @@ func loadMotion(historical bool) (map[string]*ebiten.Image, error) {
 		if err != nil {
 			return nil, err
 		}
+		if look != nil && !historical {
+			img, err = avatar.Dress(grid.name, img, *look)
+			if err != nil {
+				return nil, err
+			}
+		}
 		sheets[grid.name] = ebiten.NewImageFromImage(img)
 	}
 	return sheets, nil
 }
 
-// loadTraveller uploads actor textures shared by the playtest and Caelbridge.
-// Each route loads its own scenery and starts its own animation clocks.
+// The historical playtests keep the original studies for comparison.
 func loadTraveller() (*traveller, error) {
+	return loadPlayer(nil)
+}
+
+func loadPlayer(look *appearance.Look) (*traveller, error) {
 	atlas, img, err := travellerframes.FieldAtlas()
 	if err != nil {
 		return nil, err
 	}
-	motion, err := loadMotion(false)
+	if look != nil {
+		img, err = avatar.Dress(avatar.Field, img, *look)
+		if err != nil {
+			return nil, err
+		}
+	}
+	motion, err := loadMotion(false, look)
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +187,35 @@ func loadTraveller() (*traveller, error) {
 		}
 		t.sheets[kind] = ebiten.NewImageFromImage(sh)
 	}
+	if look != nil {
+		t.appearance = *look
+	}
 	return t, nil
+}
+
+// Keep combat, movement and the menu on the same live textures. Write only
+// the affected regions of each cel, leaving the renderer and clocks in place.
+func (t *traveller) dress(look appearance.Look) error {
+	if t.appearance == look {
+		return nil
+	}
+	upload := newOutfitUpload()
+	defer upload.src.Deallocate()
+	for _, name := range []string{avatar.Field, "study", "walk", "air", "stride", "combat", "combat-layers"} {
+		dst := t.revisions[name]
+		if name == avatar.Field {
+			dst = t.sheet
+		}
+		profile, err := avatar.Load(name)
+		if err != nil {
+			return err
+		}
+		if err := upload.apply(dst, profile, look); err != nil {
+			return err
+		}
+	}
+	t.appearance = look
+	return nil
 }
 
 // observe advances the room's animation after its world stepped.

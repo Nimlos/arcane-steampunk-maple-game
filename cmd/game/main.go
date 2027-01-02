@@ -41,6 +41,7 @@ import (
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/machinist"
 	"arcanesteampunk/internal/menu"
+	"arcanesteampunk/internal/menu/settings"
 	"arcanesteampunk/internal/playtest"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/tuning"
@@ -151,6 +152,7 @@ type game struct {
 	route      *expedition.Session
 	helpHeld   bool
 	journey    *expeditionArt
+	fitting    fittingRoom
 	machinist  *machinist.Game
 	vanguard   *vanguard.Game
 	sound      *gameSound
@@ -287,6 +289,14 @@ func (g *game) Update() error {
 	g.pad.routed(c, g.gate.Menu.Open)
 	if g.route != nil && g.gate.Menu.TakeMachinistRequest() {
 		return g.openMachinist()
+	}
+	if g.route != nil && g.gate.Menu.TakeVanguardRequest() {
+		return g.openVanguard()
+	}
+	if g.route != nil && g.gate.Menu.CharacterActive() {
+		if err := g.updateFitting(); err != nil {
+			return err
+		}
 	}
 	if g.route != nil && g.gate.Menu.Open {
 		// A quest can be abandoned in the Journal. Re-evaluate the speaker
@@ -491,7 +501,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 		if g.drawExpeditionProfile(screen) || g.drawExpeditionMap(screen) || g.drawExpeditionReference(screen) {
 			return
 		}
-		drawMenu(screen, g.gate)
+		g.drawMenu(screen, g.gate)
 		return
 	}
 	if g.route != nil {
@@ -918,7 +928,8 @@ func runGame() {
 		mm.UseWorldRegion(func() int { return travellerRegion(worldMap, g.route) })
 		// Travel and restart replace the active world.
 		mm.UseExpedition(func() *sim.World { return g.route.World })
-		g.look, err = loadTraveller()
+		mm.Wardrobe.Look = loadAppearance()
+		g.look, err = loadPlayer(&mm.Wardrobe.Look)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -955,6 +966,10 @@ func runGame() {
 			err = g.startMachinist()
 		case "vanguard":
 			err = g.startVanguard()
+		case "appearance":
+			g.gate.Route(sim.Command{}, menu.Buttons{Toggle: true, Device: settings.Keyboard}, true)
+			mm.Wardrobe.Edit()
+			err = g.updateFitting()
 		}
 		if err != nil {
 			log.Fatal(err)
@@ -986,7 +1001,7 @@ func (g *game) startSession(t tuning.Tuning, release bool) error {
 	switch {
 	case release:
 		route, path, motion = "pump", "", false
-	case route == "machinist" || route == "vanguard":
+	case route == "machinist" || route == "vanguard" || route == "appearance":
 		route = "world"
 	case route == "":
 		route = "world"

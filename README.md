@@ -33,13 +33,41 @@ For a separate [combat study](spikes/02-combat/README.md), run
 original effects, then steer a returning Brass Disc. Press **T** for a
 demonstration or **Tab** for controls.
 
-## Try the Machinist
+## Customise your traveller
 
-Open **Character** with **Tab** and press **C** for the [Machinist trial](spikes/snap-shut/README.md).
-On a controller use **Back**, then the left trigger. Or run `make machinist`
-to start there. The full rank I kit is on loan for this hunt. Pause with
-**Tab** and press **Esc** to return to the same traveller. On a controller
-use **Back**, then the right face button.
+Open **Character** with **Tab** or **Back**, then press **Down** or click
+the portrait. Use Up and Down to pick a feature and Left and Right to
+change it. Both body types can wear any hairstyle, face and colours.
+Preview the outfits and portrait with **Q / E** or the shoulder buttons.
+**Enter / A** applies the draft. **Esc / B** cancels, including after a
+reset with **X**. Use `make appearance` to open the editor directly.
+
+The playtest remembers one look locally. Desktop builds use
+`beyond-the-aetherline/appearance-v1.json` in the user configuration
+folder. The browser build uses local storage for the opened file and
+keeps the selection for the session if storage is unavailable. The
+appearance preference contains no progression or equipment.
+
+## Try a job
+
+Both trials lend a full rank I kit for a separate hunt on Reedbank Trail.
+Your traveller keeps their appearance. The expedition stays paused and
+you can try either job as often as you like.
+
+| From Character | Keyboard | Controller | Direct launch |
+| --- | --- | --- | --- |
+| [Machinist](spikes/snap-shut/README.md) | C | ZL | `make machinist` |
+| [Vanguard](spikes/drop-the-keel/README.md) | Space | ZR | `make vanguard` |
+| Return from either trial | Tab, then Esc | Back, then right face button | |
+
+### Try the Vanguard
+
+Tap **G** when the warning reaches the white notch. Hold **Down** and
+tap **L** on the ground to spend the catch on a double cut. In the
+second drill, try **Down + U** with a creature at your back. **E** plays
+the demonstration. **K** launches Lift Step and **I** raises Breakwater.
+
+### Try the Machinist
 
 Throw the wheel with **K**. Once it lands, tap **K** again to swap places
 or hold **U** to spend it on Grand Assembly. Try both while a pack closes

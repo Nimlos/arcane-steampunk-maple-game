@@ -29,6 +29,7 @@ func TestGameStart(t *testing.T) {
 		{"caelbridge", "station", 0, sim.NoSkill},
 		{"machinist", "station", 0, sim.NoSkill},
 		{"vanguard", "station", 0, sim.NoSkill},
+		{"appearance", "station", 0, sim.NoSkill},
 		{"terminal", "terminal", 0, sim.NoSkill},
 		{"landing", "landing", 1, sim.NoSkill},
 		{"current", "landing", 2, sim.NoSkill},

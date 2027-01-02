@@ -10,14 +10,17 @@ import (
 // Keep the profile open under the loan. The drill owns its own Reedbank
 // session and only borrows the expedition's controls and presentation settings.
 func (g *game) openVanguard() error {
+	m := g.gate.Menu
 	if g.vanguard == nil {
-		trial, err := vanguard.New(vanguard.Options{Audio: g.sound != nil})
+		trial, err := vanguard.New(vanguard.Options{Audio: g.sound != nil, Look: &m.Wardrobe.Look})
 		if err != nil {
 			return err
 		}
 		g.vanguard = trial
 	}
-	m := g.gate.Menu
+	if err := g.vanguard.Dress(m.Wardrobe.Look); err != nil {
+		return err
+	}
 	_, profile := m.Atlas()
 	g.vanguard.Start(vanguard.Preferences{
 		Pad: profile == settings.Controller, SelfEffects: m.SelfEffects(),

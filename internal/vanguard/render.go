@@ -8,6 +8,8 @@ import (
 	"image/png"
 
 	"arcanesteampunk/docs/art"
+	"arcanesteampunk/internal/appearance"
+	"arcanesteampunk/internal/avatar"
 	"arcanesteampunk/internal/hud"
 	"arcanesteampunk/internal/level"
 	"arcanesteampunk/internal/scenestudy"
@@ -21,6 +23,7 @@ import (
 )
 
 type images struct {
+	look                          *appearance.Look
 	scene                         *scenestudy.Study
 	layers                        [][]*ebiten.Image
 	places                        []scenestudy.Placement
@@ -70,7 +73,6 @@ func (a *images) load() error {
 		path    string
 		w, h, n int
 	}{
-		{&a.body, "vanguard/guard", 144, 96, wardCarry + carryFrames},
 		{&a.quake, "vanguard/quake", quakeWidth, 64, 8},
 		{&a.bankQuake, "vanguard/quake-bank", bankWidth, 64, 8},
 		{&a.ward, "vanguard/ward", 40, 64, 16},
@@ -95,19 +97,48 @@ func (a *images) load() error {
 		for i := range s.n {
 			cell := strip.SubImage(image.Rect(i*s.w, 0, (i+1)*s.w, s.h))
 			*s.dst = append(*s.dst, ebiten.NewImageFromImage(cell))
-			if s.dst == &a.body {
-				im := image.NewNRGBA(image.Rect(0, 0, s.w, s.h))
-				for y := range s.h {
-					for x := range s.w {
-						c := color.NRGBAModel.Convert(cell.At(i*s.w+x, y)).(color.NRGBA)
-						im.SetNRGBA(x, y, ballast(c))
-					}
-				}
-				a.loaded = append(a.loaded, ebiten.NewImageFromImage(im))
-			}
 		}
 	}
+	return a.loadBody(a.look)
+}
+
+// Create the charged variant from the fitted player so a catch never
+// replaces their face, hair or clothes.
+func (a *images) loadBody(look *appearance.Look) error {
+	const w, h, count = 144, 96, wardCarry + carryFrames
+	img, err := avatar.Uniform(avatar.Vanguard, look)
+	if err != nil {
+		return err
+	}
+	if img.Bounds() != image.Rect(0, 0, count*w, h) {
+		return fmt.Errorf("unexpected Vanguard strip %v", img.Bounds())
+	}
+	strip := img.(interface {
+		SubImage(image.Rectangle) image.Image
+	})
+	a.look = look
+	a.body, a.loaded = make([]*ebiten.Image, count), make([]*ebiten.Image, count)
+	for i := range count {
+		cell := strip.SubImage(image.Rect(i*w, 0, (i+1)*w, h))
+		a.body[i] = ebiten.NewImageFromImage(cell)
+		im := image.NewNRGBA(image.Rect(0, 0, w, h))
+		for y := range h {
+			for x := range w {
+				c := color.NRGBAModel.Convert(cell.At(i*w+x, y)).(color.NRGBA)
+				im.SetNRGBA(x, y, ballast(c))
+			}
+		}
+		a.loaded[i] = ebiten.NewImageFromImage(im)
+	}
 	return nil
+}
+
+// Dress refreshes both sets of poses only when the player changed a feature.
+func (g *Game) Dress(look appearance.Look) error {
+	if g.look != nil && *g.look == look {
+		return nil
+	}
+	return g.loadBody(&look)
 }
 
 // Draw around the same foot or heel anchor in both directions.

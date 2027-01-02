@@ -74,6 +74,10 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 		return false
 	}
 	_, device := m.Atlas()
+	if m.Wardrobe.Editing {
+		g.drawFitting(screen, device)
+		return true
+	}
 	keys := device.Glyph
 	pad := device == settings.Controller
 	drawOps(screen, invscreen.Bar(menu.TabNames, m.Tab, keys[settings.L], keys[settings.R]))
@@ -91,7 +95,16 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 	b.label(180, 54, 14, ivory, fmt.Sprintf("Lv  %d", w.Progress.Level))
 	b.rect(14, 70, 203, 156, copper)
 	g.profilePortrait(screen, image.Rect(15, 71, 216, 225))
-	b.label(115, 240, 15, gold, s.Map.Name)
+	b.plaque(21, 230, 188, 22, 4, dialogueEnamel)
+	hintStyle := "Down    Appearance"
+	if pad {
+		hintStyle = "D-pad down    Appearance"
+	}
+	b.label(115, 241, 14, mint, hintStyle)
+	if g.fitting.sessionOnly {
+		b.plaque(22, 194, 187, 20, 4, dialogueShade)
+		b.label(115, 204, 13, gold, "Look kept for this session")
+	}
 	hp, maxHP := w.HP()
 	b.profileMeter(264, "HP", hp, maxHP, 0xff8167)
 	b.profileMeter(289, "XP", w.Progress.XP, w.Progression.Level1XP, mint)
@@ -123,14 +136,15 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 			}
 		}
 	}
-	note := "Glasswater expedition"
-	if s.Map.Location != nil {
-		note = s.Map.Name
-	}
+	note := s.Map.Name
 	if s.Vein && s.Map.Location == nil {
 		note = "Reedbank vein found"
 	}
-	b.label(536, 98, 13, ivory, note)
+	size := 13
+	for size > 10 && !fonts.Fits(engineMetrics{}, note, float64(size), 180) {
+		size--
+	}
+	b.label(536, 98, size, ivory, note)
 
 	jobs, filed := profileJobs(s.Quests)
 	b.label(343, 145, 17, gold, "Commission reports")
@@ -177,8 +191,8 @@ func (g *game) drawExpeditionProfile(screen *ebiten.Image) bool {
 	b.label(61, 340, 14, ivory, keys[settings.A]+"   Journal")
 	b.label(146, 340, 14, ivory, keys[settings.X]+"   Map")
 	b.label(229, 340, 14, ivory, keys[settings.Y]+"   Attributes")
-	b.label(347, 340, 14, mint, trial+"   Machinist trial")
-	b.label(475, 340, 14, ivory, keys[settings.L]+" / "+keys[settings.R]+"   Tabs")
+	b.label(342, 340, 14, mint, trial+"   Machinist trial")
+	b.label(477, 340, 14, mint, keys[settings.ZR]+"   Vanguard trial")
 	b.label(584, 340, 14, ivory, toggle+"   Close")
 	return true
 }

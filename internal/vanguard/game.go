@@ -5,6 +5,7 @@ package vanguard
 import (
 	"slices"
 
+	"arcanesteampunk/internal/appearance"
 	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/sim"
@@ -18,6 +19,7 @@ import (
 // Options controls device access and whether the pause guide has a way back
 // to the expedition. All sounds come from the game or the Vanguard generators.
 type Options struct {
+	Look              *appearance.Look
 	Audio, Standalone bool
 }
 
@@ -319,6 +321,10 @@ func New(options Options) (*Game, error) {
 		return nil, err
 	}
 	g := &Game{Trial: r, standalone: options.Standalone}
+	if options.Look != nil {
+		look := *options.Look
+		g.look = &look
+	}
 	if err := g.load(); err != nil {
 		return nil, err
 	}

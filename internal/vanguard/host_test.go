@@ -3,6 +3,7 @@ package vanguard
 import (
 	"testing"
 
+	"arcanesteampunk/internal/appearance"
 	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/sim"
@@ -40,6 +41,25 @@ func TestTrialVisits(t *testing.T) {
 	if !g.Active() || g.pad || g.detail != 2 || g.paused || !g.ready || g.quiet || g.noScore || g.clock != 0 ||
 		g.Mode != trial.Catch || g.Kit.Opening || g.Late || g.watch || g.Tick != 0 || g.Stats != (trial.Tally{}) {
 		t.Fatal("a previous loan leaked into a new one")
+	}
+}
+
+func TestChangePlayerAcrossLoans(t *testing.T) {
+	look := appearance.Look{1, 1, 1, 1, 2, 2}
+	g, err := New(Options{Look: &look})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, loaded, scene := g.body[0], g.loaded[0], g.scene
+	if err := g.Dress(look); err != nil || g.body[0] != body || g.loaded[0] != loaded {
+		t.Fatal("unchanged appearance was reloaded")
+	}
+	look[appearance.Body] = 0
+	if err := g.Dress(look); err != nil {
+		t.Fatal(err)
+	}
+	if g.body[0] == body || g.loaded[0] == loaded || g.scene != scene || g.look == nil || *g.look != look {
+		t.Fatal("changing the body must update the charged and uncharged sprites and keep the hunt")
 	}
 }
 
