@@ -45,3 +45,15 @@ Each Strength point adds one point of physical damage. Each Vitality point adds 
 Some gameplay elements still use placeholder geometry. The Windows build has no publisher signature and the Mac builds are not notarized. OS security settings may block launch. Please check movement, room changes, skill selection and restart with a physical controller if you have one.
 
 Please report the version, room, platform, input device and steps for any unexpected behavior.
+
+## If the game closes unexpectedly
+
+Find the newest `crash-*.txt` from the failed run.
+
+- **Windows** — Press **Windows + R**, paste `%LOCALAPPDATA%\beyond-the-aetherline\crashes` and press **Enter**.
+- **macOS** — In Finder, press **Shift + Command + G** and enter `~/Library/Caches/beyond-the-aetherline/crashes`.
+- **Linux** — Open `~/.cache/beyond-the-aetherline/crashes` or look under `$XDG_CACHE_HOME` if set.
+
+If the game couldn't write there, look for `beyond-the-aetherline/crashes` in your temporary folder (`%TEMP%` on Windows). Review the file for personal information such as names in file paths. Send it privately to the playtest organizer with what you were doing just before the crash.
+
+Nothing is uploaded automatically. A normal exit removes that run's file. A crash before logging starts, a system freeze or a restart can leave an incomplete report or no file. Please mention that in your report.

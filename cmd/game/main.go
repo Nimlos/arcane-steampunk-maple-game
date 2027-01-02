@@ -147,6 +147,7 @@ const (
 const debugRemoveKey = ebiten.KeyK
 
 type game struct {
+	crash      *crashLog
 	title      *splash
 	session    *playtest.Session
 	route      *expedition.Session
@@ -234,6 +235,7 @@ func chordInto(c *sim.Command, o chord.Out) {
 var expeditionHelpOpen func() bool
 
 func (g *game) Update() error {
+	g.recordArea()
 	var sound soundTick
 	if g.sound != nil {
 		defer g.sound.update(g.gate.Menu, &sound)
@@ -332,6 +334,9 @@ func (g *game) Update() error {
 		w, area := g.route.World, g.route.Map
 		from := w.Player.Feet()
 		step, advanced := g.journey.step(g.route, c, g.look)
+		if area != g.route.Map {
+			g.recordArea()
+		}
 		if s := g.sound; s != nil {
 			sound.live, sound.area = !w.Choice.Open && fieldAudio(g.route.Map), g.route.Map.ID
 			if w != g.route.World {
@@ -896,11 +901,15 @@ func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Imag
 }
 
 func runGame() {
+	crash := desktopCrashLog()
+	crash.note("Loading tuning")
+
 	t, err := loadTuning(os.Getenv(tuningEnv))
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	crash.note("Setting up window and session")
 	ebiten.SetTPS(sim.TicksPerSecond)
 	if err := setGameWindow(""); err != nil {
 		log.Fatal(err)
@@ -913,12 +922,13 @@ func runGame() {
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
 	mm.UseJournalScreen()
-	g := &game{gate: menu.NewRouter(mm), pad: newPadInput()}
+	g := &game{gate: menu.NewRouter(mm), pad: newPadInput(), crash: crash}
 	release := len(os.Args) == 3 && os.Args[1] == "--release-screenshots"
 	if err := g.startSession(t, release); err != nil {
 		log.Fatal(err)
 	}
 	if g.route != nil {
+		crash.note("Loading art for %s", g.route.Map.ID)
 		mm.UseLiveJournal(g.route.Quests)
 		worldMap, err := continent.Load()
 		if err != nil {
@@ -943,6 +953,7 @@ func runGame() {
 			log.Fatal(err)
 		}
 	} else {
+		crash.note("Loading pumping station art")
 		mm.BeginExpedition()
 		mm.UseExpedition(g.session.Live)
 		if g.look, err = newTraveller(g.session); err != nil {
@@ -956,6 +967,7 @@ func runGame() {
 			g.look.mode = lookTraveller
 		}
 	}
+	crash.note("Setting up audio")
 	g.sound, err = newGameSound(g.route != nil, release || os.Getenv("ARCANE_NO_AUDIO") == "1")
 	if err != nil {
 		log.Fatal(err)
@@ -980,7 +992,9 @@ func runGame() {
 		ebiten.SetRunnableOnUnfocused(true)
 		app = &captureGame{game: g, dir: os.Args[2]}
 	}
+	crash.note("Starting game loop")
 	err = ebiten.RunGame(app)
+	crash.note("Game loop returned")
 	if g.sound != nil {
 		if closeErr := g.sound.close(); closeErr != nil {
 			log.Printf("closing audio: %v", closeErr)
@@ -989,6 +1003,7 @@ func runGame() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	crash.cleanExit()
 }
 
 // startSession selects one simulation before we load its art. The legacy
