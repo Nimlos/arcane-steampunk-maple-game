@@ -45,3 +45,11 @@ Each Strength point adds one point of physical damage. Each Vitality point adds 
 Some gameplay elements still use placeholder geometry. The Windows build has no publisher signature and the Mac builds are not notarized. OS security settings may block launch. Please check movement, room changes, skill selection and restart with a physical controller if you have one.
 
 Please report the version, room, platform, input device and steps for any unexpected behavior.
+
+## If Arcane.exe closes unexpectedly
+
+1. Press **Windows + R**, paste `%LOCALAPPDATA%\beyond-the-aetherline\crashes` and press **Enter**.
+2. Find the newest `crash-*.txt` from the failed run. If the folder is missing, try `%TEMP%\beyond-the-aetherline\crashes`.
+3. Review the file for personal information such as names in file paths. Send it privately to the playtest organizer with what you were doing just before the crash.
+
+Nothing is uploaded automatically. A normal exit removes that run's file. If the whole PC froze or restarted, the log may be incomplete or missing. Please mention that in your report.

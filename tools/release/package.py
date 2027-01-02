@@ -61,7 +61,9 @@ def package(version, revision, dest):
         for target in TARGETS:
             system, arch = target.split("-")
             binary = root / ("Arcane.exe" if system == "windows" else "Arcane")
-            flags = ["-ldflags=-H=windowsgui"] if system == "windows" else []
+            flags = []
+            if system == "windows":
+                flags = [f"-ldflags=-H=windowsgui -X 'main.playtestBuild={version} {revision}'"]
             subprocess.run(["go", "build", "-trimpath", "-buildvcs=false", *flags,
                             "-o", binary, "./cmd/game"], cwd=root, check=True,
                            env=dict(os.environ, GOOS=system, GOARCH=arch, CGO_ENABLED="0", GOWORK="off"))

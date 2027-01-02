@@ -27,6 +27,7 @@ import (
 	"image/color"
 	"log"
 	"os"
+	"runtime"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -147,6 +148,7 @@ const (
 const debugRemoveKey = ebiten.KeyK
 
 type game struct {
+	crash      *crashLog
 	title      *splash
 	session    *playtest.Session
 	route      *expedition.Session
@@ -234,6 +236,7 @@ func chordInto(c *sim.Command, o chord.Out) {
 var expeditionHelpOpen func() bool
 
 func (g *game) Update() error {
+	g.recordArea()
 	var sound soundTick
 	if g.sound != nil {
 		defer g.sound.update(g.gate.Menu, &sound)
@@ -332,6 +335,9 @@ func (g *game) Update() error {
 		w, area := g.route.World, g.route.Map
 		from := w.Player.Feet()
 		step, advanced := g.journey.step(g.route, c, g.look)
+		if area != g.route.Map {
+			g.recordArea()
+		}
 		if s := g.sound; s != nil {
 			sound.live, sound.area = !w.Choice.Open && fieldAudio(g.route.Map), g.route.Map.ID
 			if w != g.route.World {
@@ -896,6 +902,12 @@ func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Imag
 }
 
 func runGame() {
+	var crash *crashLog
+	if runtime.GOOS == "windows" {
+		cache, _ := os.UserCacheDir()
+		crash = startCrashLog(cache, os.TempDir())
+	}
+
 	t, err := loadTuning(os.Getenv(tuningEnv))
 	if err != nil {
 		log.Fatal(err)
@@ -913,7 +925,7 @@ func runGame() {
 	mm.UseInventoryGrid()
 	mm.UseSkillsScreen()
 	mm.UseJournalScreen()
-	g := &game{gate: menu.NewRouter(mm), pad: newPadInput()}
+	g := &game{gate: menu.NewRouter(mm), pad: newPadInput(), crash: crash}
 	release := len(os.Args) == 3 && os.Args[1] == "--release-screenshots"
 	if err := g.startSession(t, release); err != nil {
 		log.Fatal(err)
@@ -980,6 +992,9 @@ func runGame() {
 		ebiten.SetRunnableOnUnfocused(true)
 		app = &captureGame{game: g, dir: os.Args[2]}
 	}
+	if crash != nil {
+		log.Print("Starting game loop")
+	}
 	err = ebiten.RunGame(app)
 	if g.sound != nil {
 		if closeErr := g.sound.close(); closeErr != nil {
@@ -989,6 +1004,7 @@ func runGame() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	crash.cleanExit()
 }
 
 // startSession selects one simulation before we load its art. The legacy
