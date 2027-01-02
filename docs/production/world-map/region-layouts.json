@@ -1,0 +1,87 @@
+{
+  "N01": [
+    ". . salt-mirror . .",
+    ">N02-01 town-01 kelp-beds tipping-tide foam-crown"
+  ],
+  "N02": [
+    ". . . orchard sluice quiet-sluice D1 . .",
+    ". . . reedbank bobbin-bank kite-weir . . .",
+    "station plaza terminal cabin landing lantern-fen loom-reach . paper-fleet",
+    ">N03-N02 caelbridge . . . . . town-02 >02-10",
+    ">N02-01 >N02-10 . . . . . >02-N13 >02-11"
+  ],
+  "N03": [
+    ". whale-stair D1 blue-post last-keel .",
+    ". meltwater-cove . . shipyard-shelves >N03-09",
+    ". town-03 . . city-n03 >N03-N02"
+  ],
+  "N04": [
+    ". . . D1 H3 . .",
+    ". blue-nave night-skate H1 H2 snow-line .",
+    ">09-04 town-04 . . . town-05 >N07-05",
+    ". thaw-seam . . . ember-fold ."
+  ],
+  "N05": [
+    "storm-wall gust-gates gale-ridge storm-crowns .",
+    ". . >07-06 town-06 >06-N06",
+    ". . bell-shadow cone-lee ."
+  ],
+  "N06": [
+    ". . F1 H4 S2 S3 . .",
+    ". S1 . D1 . . S4 .",
+    ". dry-wash last-grain H1 H2 H3 one-more-drop .",
+    ">08-N06 city-n06 . . . . town-07 >07-06",
+    ">06-N06 flood-line spillways dry-aqueduct . . >07-13 ."
+  ],
+  "N07": [
+    ". . H2 H3 H4 . . .",
+    ". H1 D1 H5 D2 sky-anchor low-sky .",
+    ">N07-05 floating-stones fall-curtain seedfall . . . >08-N06",
+    ">09-N07 city-n07 . . . . . town-08",
+    ">10-N07 >N07-11 >N07-12 . . . . >08-12"
+  ],
+  "N08": [
+    ">N03-09 >09-04 n08-s1 . . >N02-10 >02-10",
+    ">09-N07 town-09 n08-h1 n08-d1 n08-h2 town-10 >10-N07",
+    ". . n08-h4 n08-d2 fern-pools n08-h5 n08-s2",
+    ". . . . n08-f1 . ."
+  ],
+  "N09": [
+    ". uphill-rain . satin-sleep .",
+    "pollen-hollow violet-grove town-11 dew-vault .",
+    ". >02-11 >11-N12 >N07-11 ."
+  ],
+  "N10": [
+    ">08-12 shell-meadow still-launch drowned-causeway old-moorings old-waterline .",
+    ">N07-12 town-12 . . . city-n10 >N11-N10",
+    "button-strand >12-14 . . . >N10-14"
+  ],
+  "N11": [
+    ". drying-canopy fog-teeth mirror-flight harbour-halo .",
+    ">07-13 town-13 . D1 H1 H2",
+    "fog-window sun-fold . . . city-n11",
+    ". . . . . >N11-N10"
+  ],
+  "N12": [
+    ". . . . D2 F1 S2 .",
+    ". floating-orchards supper-bend honey-lock H1 H2 H3 .",
+    ">N10-14 . D1 H4 S1 . . >N12-16",
+    ">12-14 town-14 . . . . city-n12 >11-N12",
+    ">14-16 root-pool sunken-noon . . . . ."
+  ],
+  "N13": [
+    ". . wind-score swallow-run silver-saddles",
+    ">02-N13 city-n13 . . town-15",
+    ". . F1 needle-eye sail-pocket"
+  ],
+  "N14": [
+    ">N12-16 >14-16 . black-fingers plume-steps . .",
+    ". town-16 . . cooled-flows red-breath .",
+    "kiln-mouth fern-bench basalt-dock >N14-N15 . . ."
+  ],
+  "N15": [
+    ". . lagoon-eye tide-glass .",
+    ">N14-N15 outer-reef . . .",
+    ". . split-lagoon far-breaker pearl-gate"
+  ]
+}

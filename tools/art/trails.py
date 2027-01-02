@@ -10,12 +10,19 @@ RESERVED = {"blue-post", "night-skate", "sky-anchor", "last-grain", "still-launc
 
 
 def attach(root, places, routes, graph):
-    plans = json.loads((root / "docs/production/world-map/trails.json").read_text())
+    folder = root / "docs/production/world-map"
+    plans = json.loads((folder / "trails.json").read_text())
+    layouts = json.loads((folder / "trail-layouts.json").read_text())
+    if set(layouts) != set(plans):
+        raise ValueError(f"Check route diagrams {set(layouts) ^ set(plans)}")
     dock = next(r for r in graph["rooms"] if r["id"] == "basalt-dock")
     links = {frozenset(pair) for pair in graph["links"]}
     approach = ["town-16", dock["id"], "ferry-n14-n15", "outer-reef"]
     if not all(frozenset(pair) in links for pair in zip(approach, approach[1:])):
         raise ValueError("Check the Basalt Dock approach and ferry before listing them as connected")
+    if frozenset(("plaza", "caelbridge")) not in links:
+        raise ValueError("Check the city gate from Founders’ Plaza")
+    routes.append(dict(a="plaza", b="caelbridge", kind="Exit", connected=True))
     places.append(dict(dock, stage="Playable"))
     routes.append(dict(a="town-16", b=dock["id"], kind="Exit", connected=True))
     routes.append(dict(a=dock["id"], b="outer-reef", key="N14-N15", kind="Ferry",
@@ -74,6 +81,14 @@ def attach(root, places, routes, graph):
         if "wilderness" in route and [counts[k] for k in KINDS] != route["wilderness"]:
             raise ValueError(f"Check allocation on {key}: {counts}")
         edges.update(route_edges)
+        # Schematic cells stay separate from the geographical map pins.
+        cells = {ends.get(stop, stop): xy for stop, xy in layouts[key].items()}
+        if set(cells) != seen or any(len(xy) != 2 or any(type(n) is not int or n < 0 for n in xy)
+                                      for xy in cells.values()):
+            raise ValueError(f"Check stops on route diagram {key}")
+        if len(set(map(tuple, cells.values()))) != len(cells):
+            raise ValueError(f"Overlapping stops on route diagram {key}")
+        route["grid"] = cells
         route["trails"] = paths
     # Only the assembled atlas is annotated. Uncommissioned concept pins
     # may still be under review without a permanent place on a route.
@@ -88,3 +103,66 @@ def attach(root, places, routes, graph):
         if (route.get("connected") or route["kind"] == "Exit" or route.get("via") == "Ferry"):
             if pair & required and pair not in edges:
                 raise ValueError(f"Missing game link in route plan: {sorted(pair)}")
+
+
+def regional_maps(root, regions, places, routes):
+    """Reuse the itinerary edges, plus roads and services that are open today."""
+    layouts = json.loads((root / "docs/production/world-map/region-layouts.json").read_text())
+    if set(layouts) != {r["id"] for r in regions}:
+        raise ValueError("Provide one network per region")
+    by_id = {p["id"]: p for p in places}
+    for region in regions:
+        code = region["id"]
+        grid = {}
+        for y, row in enumerate(layouts[code]):
+            for x, stop in enumerate(row.split()):
+                if stop == ".":
+                    continue
+                if stop in grid:
+                    raise ValueError(f"Duplicate regional pin {code} {stop}")
+                grid[stop] = [x, y]
+
+        required = {p["id"] for p in places if p["region"] == code and (p.get("point") or p.get("room"))}
+        links, exits = {}, {}
+
+        def add(a, b, key=None):
+            pair = frozenset((a, b))
+            if pair not in links or key:
+                links[pair] = dict(a=a, b=b, key=key)
+
+        for trip in routes:
+            a, b = trip["a"], trip["b"]
+            if "trails" not in trip:
+                if a in required and b in required:
+                    # Include the pier approach in the associated journey.
+                    approach = {"N02": "N02-02", "N14": "N14-N15"}.get(code)
+                    add(a, b, approach if trip["kind"] == "Exit" else None)
+                continue
+            if a not in required and b not in required:
+                continue
+            key = trip["key"]
+            internal = a in required and b in required
+            if internal:
+                # The forest crossings already replace their road. Elsewhere
+                # show the direct road separately from the proposed walk.
+                if trip.get("via"):
+                    add(a, b, key)
+                required.update(trip["grid"])
+            else:
+                here, there = (a, b) if a in required else (b, a)
+                marker = ">" + key
+                exits[marker] = there
+                required.add(marker)
+                add(here, marker, key)
+            for path in trip["trails"]:
+                for left, right in zip(path, path[1:]):
+                    if (left, right) == ("caelbridge", "landing"):
+                        continue  # The regional view shows the actual rooms and koi crossing.
+                    # H1 etc. are scoped to a single trip. Unplaced stops on
+                    # border routes belong on the trip diagram only.
+                    if internal or all(s in grid and (s in by_id or s in RESERVED) for s in (left, right)):
+                        add(left, right, key)
+                        required.update((left, right))
+        if set(grid) != required:
+            raise ValueError(f"Check regional pins for {code}: {set(grid) ^ required}")
+        region["network"] = dict(grid=grid, links=list(links.values()), exits=exits)
