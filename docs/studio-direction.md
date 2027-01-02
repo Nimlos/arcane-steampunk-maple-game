@@ -1,6 +1,6 @@
 # Studio direction
 
-Owner decisions, 12–31 December 2026. Use this reference for the full game when older
+Owner decisions, 12 December 2026 to 2 January 2027. Use this reference for the full game when older
 drafts differ. The [first playable](vision.md#first-playable) still tests one short
 expedition. The [system drafts](design/README.md) and [art lock](art/style-guide.md)
 keep their existing scope. Examples, working names and provisional levels remain open.
@@ -45,6 +45,12 @@ Use [regional loops](production/world-map/journeys.md#review-record)
 to connect settlements (29 December 2026). Give travellers ways to skirt
 a crowded hunt, meet up farther along and take a different trail home.
 The 32 land links and two ferries in the sketch remain proposals.
+
+Each land link represents the [whole journey between neighbouring settlements](production/world-map/journeys.md#wilderness-between-settlements)
+(2 January 2027). Vary how many hunting grounds travellers cross, where
+the trail branches and what lies off the main path. Give some routes no
+hidden paths at all. Players should look for clues in the landscape
+instead of counting how many secrets they have left to find.
 
 In the [Waterfall Forest](production/waterfall-forest/brief.md#two-independent-crossings)
 (N08), give travellers between towns 09 and 10 two independent crossings

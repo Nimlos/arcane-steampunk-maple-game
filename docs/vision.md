@@ -32,6 +32,11 @@ forward. They explore dangerous territory and open routes that others can follow
 Players can advance through the game and the Commission without completing
 collections.
 
+**Decided.** You can cross several hunting grounds between towns. Some
+[routes](production/world-map/journeys.md#wilderness-between-settlements)
+have no hidden paths at all. Finding one should still surprise you after
+you’ve explored several regions.
+
 **Open:** Could some adventurers later become villains?
 
 ## Exploration anti-goal
