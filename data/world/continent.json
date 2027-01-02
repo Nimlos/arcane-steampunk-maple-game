@@ -96,7 +96,7 @@
       "id": "N07", "label": "Suspended uplands", "anchor": [785, 375], "labelOffset": [19, -18],
       "detail": "The only moving shade on the grass belongs to pieces of the hillside.",
       "sites": [
-        {"id": "city-N07", "kind": "city", "label": "Terrace lifts", "point": [740, 450], "detail": "A whole freight platform rises until its deck is level with the market floor."},
+        {"id": "city-N07", "kind": "city", "label": "Veyra", "point": [740, 450], "detail": "A whole freight platform rises until its deck is level with the market floor."},
         {"id": "town-08", "kind": "town", "label": "Kite school", "point": [928, 385], "detail": "The shadow of a giant fin crosses the schoolyard before the wind arrives."}
       ]
     },

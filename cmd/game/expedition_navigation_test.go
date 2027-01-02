@@ -376,3 +376,28 @@ func TestKeelwardStreetDirections(t *testing.T) {
 		t.Fatalf("the travelled shipyard trail should be named, got %q", got)
 	}
 }
+
+func TestVeyraStreetDirections(t *testing.T) {
+	tu, err := tuning.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := expedition.NewWorld(tu, expedition.Veyra)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		x    int
+		want string
+	}{
+		{144, "← West exit 1"}, {448, "Up Water clocks"}, {784, "Up Thaw pastures"},
+		{900, "Tea lift →"}, {960, "Up   Ride lift"}, {1010, "← Tea lift"},
+		{1184, "← Nurseries"}, {1600, "← Edda Wren"}, {2016, "Kite school →"},
+		{2416, "Up Shell buttons"}, {2752, "Up Moth watching"}, {3056, "East exit 4 →"},
+	} {
+		s.World.Player.X = tc.x * sim.Unit
+		if got := checkNavigation(t, s, -1).cue; got != tc.want {
+			t.Errorf("at x%d got %q, want %q", tc.x, got, tc.want)
+		}
+	}
+}

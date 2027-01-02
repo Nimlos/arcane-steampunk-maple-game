@@ -61,6 +61,9 @@ func navigation(s *expedition.Session, chart *atlas.Chart, focused int) fieldNav
 	if exit, ok := s.AtExit(); ok {
 		return fieldNavigation{n.title, "Up " + exitName(s, chart, exit, false), gold}
 	}
+	if s.AtTeaLift() {
+		return fieldNavigation{s.Map.Name, "Up   Ride lift", gold}
+	}
 
 	if _, _, _, near := s.Core(); near {
 		return fieldNavigation{s.Map.Name, "Up   Inspect fruit", gold}
@@ -120,6 +123,9 @@ func streetDirection(s *expedition.Session, chart *atlas.Chart) string {
 	}
 	for _, e := range s.Exits() {
 		consider(e.X, exitName(s, chart, e, false))
+	}
+	if s.Map.ID == expedition.Veyra && s.TeaTick() < 0 && s.World.Player.Y == s.Map.Floor*sim.Unit {
+		consider(expedition.TeaX, "Tea lift")
 	}
 	if name, at, _, near := s.Speaker(); name != "" && !near {
 		consider(at, name)

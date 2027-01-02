@@ -53,10 +53,12 @@ walk** for a round trip or use the controls to climb each shelf yourself.
 earlier sketch. The optional crab preview at [The old waterline](../art/scenes/old-waterline/README.md)
 is a separate roster proposal.
 
-**Game playtest** opens the same connected world download for Keelward
-and Sets 1–7. Open the downloaded file locally and press **H** to choose
-a starting point. For [Keelward](keelward/brief.md#first-playable-street)
-use `/#world/city-n03` to see the quay from the Traveller’s starting point.
+**Game playtest** opens the same connected world download for Keelward,
+Veyra and Sets 1–7. Open the downloaded file locally and press **H** to
+choose a starting point. The map opens at the Traveller’s starting view
+on [Keelward’s quay](keelward/brief.md#first-playable-street) at
+`/#world/city-n03` and in [Veyra’s lift market](veyra/brief.md#first-playable-street)
+at `/#world/city-n07`.
 Publish the [browser build](world-map/playable.md#try-a-shorter-walk) with
 `--desk-cover` under `world-game` before refreshing the atlas.
 

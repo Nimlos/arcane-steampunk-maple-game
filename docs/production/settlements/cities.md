@@ -46,7 +46,10 @@ smaller job towns, Duskmere and Kitesend, for separate town studies.
 Approval covers the pictured environments. The separate
 [Keelward playtest](../keelward/brief.md#first-playable-street) established
 a five-screen street with a short return walk as a reference for major
-cities. Other layouts, final names, sound and production art remain open.
+cities. On 2 January 2027 the owner approved
+[Veyra’s lift market](../veyra/brief.md#first-playable-street) for the
+connected game. Its five screens include eight gates, two upper walks
+and a tea lift that runs alongside the freight service.
 
 ## Private records
 

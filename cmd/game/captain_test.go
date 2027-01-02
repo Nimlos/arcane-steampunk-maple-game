@@ -16,11 +16,16 @@ import (
 
 func atDryDock(t *testing.T) (*expedition.Session, *expeditionArt, *traveller) {
 	t.Helper()
+	return inCity(t, expedition.Keelward)
+}
+
+func inCity(t *testing.T, id string) (*expedition.Session, *expeditionArt, *traveller) {
+	t.Helper()
 	tu, err := tuning.Default()
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := expedition.NewWorld(tu, expedition.Keelward)
+	s, err := expedition.NewWorld(tu, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,15 +132,15 @@ func TestCaptainAndRegulator(t *testing.T) {
 	step(sim.Command{Attack: true})
 	step(sim.Command{Confirm: true})
 	check(40, 20)
-	shift := area.captain.shift
+	shift := area.guide.shift
 	step(sim.Command{Move: 1})
-	if shift == 0 || area.captain.shift != shift || area.captain.watchAt != 0 || s.World.Player.X <= x*sim.Unit {
+	if shift == 0 || area.guide.shift != shift || area.guide.watchAt != 0 || s.World.Player.X <= x*sim.Unit {
 		t.Fatal("leaving mid-signal should free the traveller and hold the captain's position")
 	}
 	s.World.Player.X = s.Map.Exits[0].X * sim.Unit
 	step(sim.Command{Up: true})
 	check(0, 0)
-	if area.captain != (captainPose{}) {
+	if area.guide != (guidePose{}) {
 		t.Fatal("returning to town would retain the previous conversation position")
 	}
 }
@@ -147,7 +152,7 @@ func TestCaptainMakesRoomOnlyForTalk(t *testing.T) {
 	step := func(c sim.Command) { a.step(s, c, tr) }
 	for range 80 {
 		step(sim.Command{Move: 1})
-		if area.captain != (captainPose{}) {
+		if area.guide != (guidePose{}) {
 			t.Fatal("the captain moved aside for a passer-by")
 		}
 	}
@@ -188,16 +193,16 @@ func TestCaptainMakesRoomOnlyForTalk(t *testing.T) {
 		check()
 		// Moving should release the traveller on the very next tick.
 		for i := range 20 {
-			before := area.captain.shift
+			before := area.guide.shift
 			step(sim.Command{Move: -dir})
 			if _, ok := a.talkTarget(s); ok || s.World.Player.X != feet-dir*(i+1)*s.World.Body.WalkSpeed {
 				t.Fatal("movement remained locked after the signal")
 			}
-			if change := area.captain.shift - before; change > 2 || change < -2 {
+			if change := area.guide.shift - before; change > 2 || change < -2 {
 				t.Fatal("captain snapped back to his post")
 			}
 		}
-		if area.captain != (captainPose{}) {
+		if area.guide != (guidePose{}) {
 			t.Fatal("captain never returned to his post")
 		}
 	}

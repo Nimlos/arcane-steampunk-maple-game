@@ -1,0 +1,12 @@
+{
+  "detail": "Meet Edda Wren where the market turns to brass.",
+  "landmarks": {
+    "Hanging garden": {"heading": "West rim", "detail": "The florist hangs her best blooms where the spray can reach them."},
+    "High tea": {"heading": "Upper hatch", "detail": "Press Up at the lower hatch to ride with the cups. Tea is upstairs."},
+    "Edda Wren": {"heading": "Machinist", "detail": "Help Edda load the cart. Watch the wheels cross the join.", "npc": true},
+    "Lift market": {"heading": "Meeting place", "detail": "Look up. The couriers can cross the falls in a single run.", "panorama": true},
+    "Freight lift": {"heading": "Brass deck", "detail": "Listen for the lock between the wheels. Keep walking as it turns."},
+    "Kite post": {"heading": "High walk", "detail": "A silk fish carries today's post. Climb up to see the seal."},
+    "Water mill": {"heading": "East rim", "detail": "Take the path by the mill to walk behind the falls."}
+  }
+}

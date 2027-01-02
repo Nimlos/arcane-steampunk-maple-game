@@ -46,22 +46,28 @@ type Placement struct {
 func (st *Study) Place(dst []Placement, camX, ms int) []Placement {
 	dst = dst[:0]
 	for i := range st.Scene.Layers {
-		l := &st.Scene.Layers[i]
-		sp := &st.Sprites[i]
-		p := Placement{Layer: i, X: l.X - parallaxShift(camX, l.ParallaxPct()), Y: l.Y, Opacity: l.OpacityPct()}
-		if a := l.Animation; a != nil {
-			p.Frame = frameAt(sp.Clip, a, ms)
-			p.X = crossing(p.X, st.Scene.Width, sp.W, a.TravelMs, ms)
-		}
-		if m := l.Motion; m != nil {
-			dx, dy, alpha := m.at(ms)
-			p.X += dx
-			p.Y += dy
-			p.Opacity = (p.Opacity*alpha + 50) / 100
-		}
-		dst = append(dst, p)
+		dst = append(dst, st.PlaceLayer(i, camX, ms))
 	}
 	return dst
+}
+
+// PlaceLayer lets a signal replay one layer's authored motion on its own
+// clock while the rest of the scene continues at ambient time.
+func (st *Study) PlaceLayer(i, camX, ms int) Placement {
+	l := &st.Scene.Layers[i]
+	sp := &st.Sprites[i]
+	p := Placement{Layer: i, X: l.X - parallaxShift(camX, l.ParallaxPct()), Y: l.Y, Opacity: l.OpacityPct()}
+	if a := l.Animation; a != nil {
+		p.Frame = frameAt(sp.Clip, a, ms)
+		p.X = crossing(p.X, st.Scene.Width, sp.W, a.TravelMs, ms)
+	}
+	if m := l.Motion; m != nil {
+		dx, dy, alpha := m.at(ms)
+		p.X += dx
+		p.Y += dy
+		p.Opacity = (p.Opacity*alpha + 50) / 100
+	}
+	return p
 }
 
 // parallaxShift is the rounded product of camera X and the layer's fraction,

@@ -10,9 +10,11 @@ finished locations.
 [roster and placement brief](../settlements/brief.md). Select a family to
 trace a route from Caelbridge to its approved home for levels 30 and 70.
 The level 120 advancement takes place in the frontier. Select any pin for the local
-landmark, neighbours and sound proposal. [Keelward](../keelward/brief.md#first-playable-street)
-uses its working name at `city-n03` and on its three roads. Other proposed
-names stay in the review. The game keeps its existing room IDs.
+landmark, neighbours and sound proposal. The game uses the working names
+[Keelward](../keelward/brief.md#first-playable-street) at `city-n03` and
+[Veyra](../veyra/brief.md#first-playable-street) at `city-n07`, including
+on their trade roads. Other proposed names stay in the review. The game
+keeps its existing room IDs.
 
 From this directory, export and check with the project Python environment.
 

@@ -14,22 +14,24 @@ import (
 
 // The atlas assigns doors after reading the map. Moving a road must move
 // the gatehouse, and every upper landing must match the player's collision.
-func TestKeelwardStreetArt(t *testing.T) {
+// Named arches use atlas order. Other cities name each gate after its exit.
+func checkCityStreetArt(t *testing.T, id, target string, arches ...string) (*expedition.Map, *Study) {
+	t.Helper()
 	tune, err := tuning.Default()
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := expedition.NewWorld(tune, expedition.Keelward)
+	s, err := expedition.NewWorld(tune, id)
 	if err != nil {
 		t.Fatal(err)
 	}
 	m := s.Map
-	const scene = "scenes/city-n03/scene.json"
+	scene := "scenes/" + id + "/scene.json"
 	st, err := LoadLayers(art.FS, scene, view.Width, view.Height)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st.Scene.Title != m.Name || st.Scene.Target != "keelward-v1" {
+	if st.Scene.Title != m.Name || st.Scene.Target != target {
 		t.Fatal("the game and city study disagree")
 	}
 	// The compositor's camera stops live outside the runtime Scene type.
@@ -51,18 +53,26 @@ func TestKeelwardStreetArt(t *testing.T) {
 			t.Errorf("%s differs from %v", l.ID, top)
 		}
 	}
-	arches := []string{"Fish road", "Caelbridge road", "Water clocks road", "Shipyard road"}
-	if len(m.Exits) != len(arches) {
+	if len(arches) != 0 && len(m.Exits) != len(arches) {
 		t.Fatalf("%d exits for %d arches", len(m.Exits), len(arches))
 	}
 	for i, door := range m.Exits {
-		name := arches[i]
+		name := "Gate " + door.To
+		if len(arches) != 0 {
+			name = arches[i]
+		}
 		j := layerIndex(t, st, name)
 		l, sp := st.Scene.Layers[j], st.Sprites[j]
 		if l.X+sp.W/2 != door.X || l.Y+sp.H != m.Floor || l.ParallaxPct() != 100 {
 			t.Errorf("%s misses the door at x%d", name, door.X)
 		}
 	}
+	return m, st
+}
+
+func TestKeelwardStreetArt(t *testing.T) {
+	m, st := checkCityStreetArt(t, expedition.Keelward, "keelward-v1",
+		"Fish road", "Caelbridge road", "Water clocks road", "Shipyard road")
 	// The child signals only while the basket has stopped at street level.
 	basket, child := layerIndex(t, st, "Pie lift"), layerIndex(t, st, "NPC child")
 	var ps []Placement

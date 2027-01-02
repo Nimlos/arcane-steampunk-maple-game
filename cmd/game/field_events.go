@@ -16,19 +16,30 @@ type fieldEvents struct {
 	wait, pattern int
 }
 
-// Keep the surrounding route studies silent. Keelward reuses the
-// Traveller's firm-ground sounds on the quay and brass on the walkways.
+// Keep the surrounding route studies silent.
 func fieldAudio(area *expedition.Map) bool {
-	return area.Site == nil || area.ID == expedition.Keelward
+	return area.Site == nil || area.ID == expedition.Keelward || area.ID == expedition.Veyra
 }
 
-// On advancing ticks only, let the brass fitting answer the lever as
-// the needle reaches green. A landing can sound on the same tick.
+// On advancing ticks only. A landing can sound on the same tick.
 func (f *soundFrame) hoist(s *expedition.Session) {
-	const socketX = 1812
-	if s.HoistTick() == 48 {
-		f[answer] = gesture{id: pipeSound, dx: socketX - pixels(s.World.Player.X), gain: .74}
+	x, gain := 1812, float32(.74) // Keelward's regulator socket
+	tick := s.HoistTick()
+	if s.Map.ID == expedition.Veyra {
+		x = expedition.DeckStartX
+		switch tick {
+		case 48: // leading wheel
+			gain = .32
+		case 72: // deck lock
+		case 96: // trailing wheel
+			gain = .26
+		default:
+			return
+		}
+	} else if tick != 48 {
+		return
 	}
+	f[answer] = gesture{id: pipeSound, dx: x - pixels(s.World.Player.X), gain: gain}
 }
 
 // The pump and its practice rooms draw both kinds as Dewclaws. Elsewhere
@@ -151,12 +162,12 @@ func (e *fieldEvents) observe(w *sim.World, area *expedition.Map, herd *creature
 		if area != nil && (area.ID == "reedbank" || area.ID == "orchard") {
 			ground = grass
 		}
-		if area != nil && area.ID == expedition.Keelward {
+		if area != nil && (area.ID == expedition.Keelward || area.ID == expedition.Veyra) {
 			feet := w.Player.Feet()
 			if step == travellerview.Takeoff {
 				feet = from
 			}
-			if feet.Y < area.Floor {
+			if feet.Y < area.Floor || area.ID == expedition.Veyra && feet.X >= expedition.DeckStartX && feet.X < expedition.DeckEndX {
 				ground = brassPipe
 			}
 		}

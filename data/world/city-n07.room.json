@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "city-n07",
+  "name": "Veyra",
+  "width": 3200,
+  "floor": 256,
+  "cameraStops": [0, 640, 1280, 1920, 2560],
+  "spawn": [1600, 256],
+  "shelves": [
+    [592, 720, 192],
+    [736, 864, 160],
+    [896, 1024, 128],
+    [1056, 1184, 160],
+    [1200, 1328, 192],
+    [2160, 2288, 192],
+    [2320, 2448, 144],
+    [2480, 2608, 192]
+  ],
+  "exits": [],
+  "landmarks": [
+    {"name":"Hanging garden","x":272,"y":256},
+    {"name":"High tea","x":911,"y":128},
+    {"name":"Edda Wren","x":1540,"y":256},
+    {"name":"Lift market","x":1600,"y":256},
+    {"name":"Freight lift","x":1816,"y":130},
+    {"name":"Kite post","x":2250,"y":123},
+    {"name":"Water mill","x":2928,"y":184}
+  ],
+  "patrols": [],
+  "safe": [[16, 3184]]
+}

@@ -41,7 +41,7 @@ def atlas(root, *, proposals=True):
     ids = {r["id"] for r in regions}
     seen = set()
     fields = {"id", "region", "title", "kind", "code", "point", "scene", "review", "final", "walkthrough",
-              "production", "roster", "target", "playtest", "study"}
+              "production", "roster", "target", "playtest", "study", "gates"}
     for p in places:
         if set(p) - fields or not {"id", "region", "title", "kind"} <= set(p):
             raise ValueError(f"Invalid location fields: {p}")
@@ -62,6 +62,13 @@ def atlas(root, *, proposals=True):
             raise ValueError(f"Invalid visual target for {p['id']}")
         if "point" in p and not p.get("code"):
             raise ValueError(f"Map pin needs a code for {p['id']}")
+        if "gates" in p:
+            gates = p["gates"]
+            if (not p["id"].startswith(("city-", "town-")) or p.get("scene") != p["id"]
+                    or not isinstance(gates, dict) or not gates
+                    or any(type(x) is not int or x <= 0 for x in gates.values())
+                    or len(set(gates.values())) != len(gates)):
+                raise ValueError(f"Invalid settlement gates for {p['id']}")
     return regions, places
 
 

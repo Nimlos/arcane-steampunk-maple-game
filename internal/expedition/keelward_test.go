@@ -11,15 +11,20 @@ import (
 // Walk in from all four neighbours. The quay itself is the shortcut.
 // Players can cross the whole city without a jump or a conversation.
 func TestKeelwardStreet(t *testing.T) {
-	s, err := NewWorld(mapTuning(t), Keelward)
+	checkCityStreet(t, Keelward, []string{"road-03-n03", "road-n03-n02", "road-n03-09", "shipyard-shelves"})
+}
+
+func checkCityStreet(t *testing.T, id string, neighbours []string) {
+	t.Helper()
+	s, err := NewWorld(mapTuning(t), id)
 	if err != nil {
 		t.Fatal(err)
 	}
 	m := s.Map
 	if m.Grey() || !m.Location.Authored || m.Width != 3200 || m.Spawn != [2]int{1600, 256} || len(m.Patrols) != 0 {
-		t.Fatal("expected a safe five-screen quay with a central start")
+		t.Fatal("expected a safe five-screen street with a central start")
 	}
-	if len(m.Exits) != 4 {
+	if len(m.Exits) != len(neighbours) {
 		t.Fatalf("unexpected roads or trails %v", m.Exits)
 	}
 	// Count movement ticks only, starting after arrival.
@@ -39,7 +44,7 @@ func TestKeelwardStreet(t *testing.T) {
 		t.Fatalf("could not walk to %d in %s", x, s.Map.ID)
 		return 0
 	}
-	for i, want := range []string{"road-03-n03", "road-n03-n02", "road-n03-09", "shipyard-shelves"} {
+	for i, want := range neighbours {
 		gate := m.Exits[i]
 		if gate.To != want {
 			t.Fatalf("gate %d goes to %s, expected %s", i, gate.To, want)
@@ -63,7 +68,11 @@ func TestKeelwardStreet(t *testing.T) {
 		s.Step(sim.Command{})
 		n := walk(m.Spawn[0])
 		t.Logf("%s via x%d to meeting place in %d ticks (%.2fs)", want, back.At, n, float64(n)/sim.TicksPerSecond)
-		if (i == 1 || i == 2) && n > 190 {
+		switch want {
+		case "road-n03-n02", "road-n03-09", "road-10-n07", "road-n07-08":
+			if n <= 190 {
+				continue
+			}
 			t.Fatalf("slow return from %s", want)
 		}
 	}
@@ -72,8 +81,13 @@ func TestKeelwardStreet(t *testing.T) {
 // Use a moving takeoff 24 px before each edge and keep the direction
 // held through landing. Even the shortest rise must leave both feet on.
 func TestKeelwardWalkways(t *testing.T) {
-	for _, order := range [][]int{{0, 1, 2, 3, 4}, {4, 3, 2, 1, 0}, {5, 6, 7}, {7, 6, 5}} {
-		s, err := NewWorld(mapTuning(t), Keelward)
+	checkWalkways(t, Keelward, [][]int{{0, 1, 2, 3, 4}, {4, 3, 2, 1, 0}, {5, 6, 7}, {7, 6, 5}})
+}
+
+func checkWalkways(t *testing.T, id string, routes [][]int) {
+	t.Helper()
+	for _, order := range routes {
+		s, err := NewWorld(mapTuning(t), id)
 		if err != nil {
 			t.Fatal(err)
 		}

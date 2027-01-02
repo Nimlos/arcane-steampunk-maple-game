@@ -9,9 +9,10 @@ the five family destinations. Exact frontier sites, trials and travel
 arrangements remain open. Keep the [mentor trials and permanent choices](../../studio-direction.md#characters-and-jobs).
 
 **Placement proposal.** Keep all 24 pins from the [connected build](../world-map/playable.md).
-Only Caelbridge has a fixed name and location. Try the working name
-[Keelward](../keelward/brief.md) in the connected game at `city-n03`.
-The other six cities and sixteen towns still have grey rooms. The names
+Only Caelbridge has a fixed name and location. The game uses the working
+names [Keelward](../keelward/brief.md) at `city-n03` and
+[Veyra](../veyra/brief.md) at `city-n07`.
+The other five cities and sixteen towns still have grey rooms. The names
 below are candidates for discussion. Use the existing room IDs in production.
 The map draws the [regional loops](../world-map/journeys.md) between settlements.
 It omits local trails, the opening koi crossing and the separate Reef ferry.
@@ -50,6 +51,12 @@ felt good in play. Use it as a reference for major cities. It takes about
 20 seconds to walk between the outer gates and just three seconds to
 reach the gathering place from either trade road. The other sizes remain
 proposals. The existing rooms in Caelbridge keep their individual sizes.
+
+**Owner approval · 2 January 2027.** [Veyra’s lift market](../veyra/brief.md#first-playable-street)
+fits six trade roads and two hunting trails on a five-screen street.
+From the Nurseries or Kite School road, a returning Traveller reaches
+the centre in under three seconds. The outer trails start beyond the
+hanging garden and the mill.
 
 ## Sixteen towns
 

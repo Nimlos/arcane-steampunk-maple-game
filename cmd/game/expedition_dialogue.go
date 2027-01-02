@@ -26,6 +26,10 @@ func (b blockout) conversation(s *expedition.Session, art *expeditionArt) {
 		panel.exchange(d, art, s.Map.ID)
 		return
 	}
+	if s.AtTeaLift() {
+		b.fieldMarker(expedition.TeaX, s.Map.Floor-8, "", "Ride lift", true)
+		return
+	}
 	name, x, floor, nearby := s.Speaker()
 	if name == "" || x+b.x < 0 || x+b.x >= view.Width {
 		return
@@ -52,10 +56,10 @@ func (b blockout) conversation(s *expedition.Session, art *expeditionArt) {
 	case nearby:
 		action = "Talk"
 	}
-	// Fit below the keel. Leave the captain's face and raised hand clear.
+	// Fit below the keel or the courier bridge. Leave the guide's face clear.
 	y := floor - 79
-	if s.Map.ID == expedition.Keelward {
-		x += art.areas[s.Map.ID].captain.shift
+	if s.Map.ID == expedition.Keelward || s.Map.ID == expedition.Veyra {
+		x += art.areas[s.Map.ID].guide.shift
 		y = floor - 71
 		if !nearby {
 			b.plaque(x-10, y-6, 20, 13, 3, gold)

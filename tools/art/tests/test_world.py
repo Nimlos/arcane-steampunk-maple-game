@@ -22,6 +22,19 @@ class WorldTest(TempRepoCase):
         with self.assertRaisesRegex(ValueError, "Open boundary"):
             world.outline("a", [{"regions": ["a"], "points": [[0, 0], [1, 1]]}])
 
+    def test_settlement_gates(self):
+        continent = self.tmp / "data/world/continent.json"
+        continent.parent.mkdir(parents=True, exist_ok=True)
+        continent.write_bytes((review.ROOT / "data/world/continent.json").read_bytes())
+        registry = self.tmp / "docs/production/world-map/art.json"
+        registry.parent.mkdir(parents=True, exist_ok=True)
+        city = dict(id="city-n07", region="N07", title="Veyra", kind="City", scene="city-n07")
+        for bad in [{}, [96, 448], {"east": True}, {"west": -1}, {"east": 96, "west": 96}]:
+            with self.subTest(gates=bad):
+                registry.write_text(json.dumps([dict(city, gates=bad)]))
+                with self.assertRaisesRegex(ValueError, "Invalid settlement gates"):
+                    world.atlas(self.tmp)
+
     def test_production_stages(self):
         place = {}
         for field, stage in [(None, "Planned"), ("concept", "Concept"),
@@ -78,7 +91,7 @@ class WorldTest(TempRepoCase):
                     self.assertEqual(links - {p["id"]}, dest)
                 if p["id"] == "fern-pools":
                     p["tour"] = "walk.html"
-                if p["id"] == "city-n03":
+                if p["id"] in {"city-n03", "city-n07"}:
                     self.assertEqual(p["playtest"], "world-game")
                     p.update(game="world.html", viewer="layers.html", arrivalView=3,
                              frames=[dict(x=i*640, file="data:,") for i in range(5)])
@@ -184,6 +197,16 @@ class WorldTest(TempRepoCase):
                              {"#town-03", "#caelbridge", "#town-09", "#shipyard-shelves"})
             self.assertIn("View 3 / 5", tab.inner_text("#camera"))
             self.assertTrue(tab.get_attribute("#camera a.button", "href").endswith("world.html"))
+            tab.evaluate("location.hash = 'city-n07'")
+            tab.wait_for_selector("#name:text('Veyra')")
+            self.assertEqual(tab.inner_text("#stage"), "Playable")
+            self.assertIn("choose Veyra", tab.inner_text("#info"))
+            self.assertEqual(set(tab.locator(".neighbors a").evaluate_all("aa=>aa.map(a=>a.hash)")),
+                             {"#town-05", "#town-08", "#town-09", "#town-10", "#town-11", "#town-12",
+                              "#floating-stones", "#fall-curtain"})
+            self.assertIn("View 3 / 5", tab.inner_text("#camera"))
+            room = next(r for r in graph["rooms"] if r["id"] == "city-n07")
+            self.assertEqual(room["gates"], by_id["city-n07"]["gates"])
             self.assertFalse(errors, errors)
             browser.close()
 

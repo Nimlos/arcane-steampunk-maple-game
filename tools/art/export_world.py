@@ -22,6 +22,7 @@ SHORT = {
 
 def compile_routes(root, browser):
     regions, places = world.atlas(root, proposals=False)
+    gates = {p["id"]: p["gates"] for p in places if "gates" in p}
     # Let connect add numbered settlements in continent order. Registering
     # a painting in the studio atlas must not move a stop in the game chart.
     places = [p for p in places if not p["id"].startswith(("city-", "town-"))]
@@ -80,6 +81,13 @@ def compile_routes(root, browser):
                                 point=anchors[coast], code=coast, label="Basalt Dock", title="Basalt Dock")
     links.append(["town-16", "basalt-dock"])
     passage("basalt-dock", "outer-reef", "Ferry", code=coast+"-"+reef)
+    # Keep authored doors on the same street corner when a study moves
+    # in the registry. The network still owns the set of connections.
+    for key, doors in gates.items():
+        neighbours = {b if a == key else a for a, b in links if key in (a, b)}
+        if set(doors) != neighbours:
+            raise ValueError(f"{key} needs one gate per neighbour: {sorted(neighbours)}")
+        nodes[key]["gates"] = doors
     return dict(version=1, rooms=list(nodes.values()), links=links)
 
 
