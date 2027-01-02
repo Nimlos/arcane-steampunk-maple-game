@@ -45,11 +45,37 @@ are dangerous areas, two are hidden places and one is a field boss ground.
 Both crossings belong to the same link. A traveller can reach the next
 town without visiting all ten places.
 
-If the 32 proposed land links averaged ten distinct places each, that
-would give **about 320 wilderness locations**. Count each place once,
-even when it spans several screens or two paths reach it. Exclude the
-settlements themselves. The total and the mix remain open. No route
-needs to repeat the forest’s numbers or include a boss.
+### World map allocation
+
+The [regional loops map](journeys.html#b-overview) now carries a stable
+working plan for **320 wilderness locations across 32 land links**.
+The [route counts](journeys.js) are a proposal for the full game. They
+stay the same on repeat visits and in either direction. The owner has
+approved variety between routes. Individual allocations await review.
+
+| Kind | Places | Routes with none |
+| --- | ---: | ---: |
+| Ordinary hunting ground | 215 | 0 |
+| Danger area | 53 | 3 |
+| Hidden place | 38 | 13 |
+| Field boss ground | 14 | 18 |
+
+The average is ten places. The [road to Keelward](journeys.html#b-trip-03-N03)
+has six, all in plain sight. The [road from the coastal pilots to the lake](journeys.html#b-trip-N11-N10)
+has fifteen, including two hidden places. Leave the thirteen routes
+with zero hidden places free of secret paths. Visible forks can still
+offer a choice of hunts.
+
+Count a place once, even if it spans several screens or two paths reach it.
+Include existing grounds when assigning them to a land link. Exclude
+settlements, ferries and separate offshore hunts. The allocation counts
+places across the whole route, including optional branches. It leaves
+the placement, order, encounters and exact exits for individual briefs.
+
+Open **World map → Wilderness plan** on the private desk. Select a line
+or a route in the list to see its mix. For a longer journey, use **Plan
+a trip** in the [travel study](journeys.html#b-overview). The totals cover
+the selected land links. The first chart keeps discoveries hidden.
 
 **Playtest.** After a few journeys, ask players where they would look
 for a hidden trail and why. If they double back because every previous

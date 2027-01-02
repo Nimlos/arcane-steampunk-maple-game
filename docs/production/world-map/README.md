@@ -67,6 +67,11 @@ settlements. The owner approved this pattern on 29 December 2026.
 Read the [decision and route tests](journeys.md#review-record) before
 choosing individual links. The forest density study remains open.
 
+See the [working allocation](journeys.md#world-map-allocation) for all
+32 land routes. Edit `wildernessByLink` in [journeys.js](journeys.js)
+to update both the private atlas and trip planner. Review changes to
+the totals and the corresponding atlas tests together.
+
 Pick **Avoid the lifts** and switch networks. **Plan a trip** accepts any
 two settlements. Reverse a trip, try **On foot only**, then compare the
 [forest crossings](journeys.html#b-trip-09-10). **First chart** shows
