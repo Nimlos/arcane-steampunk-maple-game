@@ -76,7 +76,12 @@ the totals and the corresponding atlas tests together.
 
 In the private atlas, click a land line or choose **Wilderness plan**.
 Open `/#world/wilderness-n02-02` for the fork at Bobbin Bank.
-Read each path from top to bottom. A repeated stop is a junction.
+The map shows each stop once. Hover over a pin or focus it with the
+keyboard to highlight its neighbours. Dashed pins reserve locations.
+On wide screens, use **Expand map** for a larger view. On a phone, the
+map runs down the page. The painting shows the surrounding landscape.
+The pins show connections and do not give exact distances or directions.
+Below the map, read each path from top to bottom. A repeated stop is a junction.
 Select a named stop for the location, artwork and current exits. The link
 at the top of a hunting ground returns to its route. Solid green lines
 connect places in the game. Dashed gold lines propose a connection.
@@ -89,6 +94,11 @@ Use the atlas ID for an existing place. An uppercase letter and number
 reserve a place on that route. Use H for a hunt, D for danger, S for a
 hidden place and F for a field boss. Reuse the same ID at a junction.
 Replace every reference to a reserved place on that route when naming it.
+
+When editing [the diagram grids](trail-layouts.json), give each unique
+stop in the trail plan a column and row starting at zero. Keep junctions
+clear of other lines and leave room for labels. The diagram and the
+path cards share the same connections and playability checks.
 
 The land plan counts each location once. Barrier islands and Reef
 shallows have separate ferry trips. The published review includes Set 8.

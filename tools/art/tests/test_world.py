@@ -144,6 +144,13 @@ class WorldTest(TempRepoCase):
             }""")
             tab.mouse.click(x, y)
             tab.wait_for_selector('#itinerary [data-stop="shipyard-shelves"]')
+            self.assertEqual(tab.locator(".journey .waypoint").count(), 8)
+            tab.click('.journey [data-place="D1"]')
+            self.assertIn("Whale Stair", tab.inner_text(".journeyHint"))
+            self.assertEqual(tab.locator(".tracksMap .lit").count(), 2)
+            tab.click('button:text("Expand map")')
+            self.assertFalse(tab.is_visible("#landPlan"))
+            tab.click('button:text("Restore map")')
             tab.click('#itinerary a[href="#wilderness"]')
             tab.wait_for_selector("#itinerary", state="hidden")
             tab.select_option("#roadFilter", "plain")
@@ -164,7 +171,21 @@ class WorldTest(TempRepoCase):
             tab.click('#roads a[href="#wilderness-n02-02"]')
             tab.wait_for_selector('#itinerary [data-stop="reedbank"]')
             self.assertEqual(tab.locator("#itinerary .step.next").count(), 2)
-            tab.click('#itinerary a[href="#orchard"]')
+            self.assertEqual(tab.locator(".journey .proposal").count(), 2)
+            self.assertEqual(tab.locator('.journey [data-place="loom-reach"]').count(), 1)
+            tab.focus('.journey [data-place="bobbin-bank"]')
+            self.assertEqual(tab.locator(".tracksMap .lit").count(), 3)
+            for width in (320, 740, 1280):
+                tab.set_viewport_size(dict(width=width, height=1200))
+                self.assertTrue(tab.evaluate("""()=>{
+                  const pins=[...document.querySelectorAll('.waypoint')].map(p=>p.getBoundingClientRect());
+                  return [...document.querySelectorAll('.tracksMap path:last-child')].every(line=>
+                    [0,line.getTotalLength()].every(d=>{
+                      const end=line.getPointAtLength(d).matrixTransform(line.getScreenCTM());
+                      return pins.some(p=>Math.hypot(end.x-p.x-p.width/2,end.y-p.y-p.height/2)<1);
+                    }));
+                }"""), width)
+            tab.click('.journey a[href="#orchard"]')
             tab.click('#info a[href="#wilderness-n02-02"]')
             tab.click('#sea a[href="#wilderness-n14-n15"]')
             tab.click('#itinerary a[href="#outer-reef"]')

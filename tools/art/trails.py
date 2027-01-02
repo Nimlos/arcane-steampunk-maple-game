@@ -10,7 +10,11 @@ RESERVED = {"blue-post", "night-skate", "sky-anchor", "last-grain", "still-launc
 
 
 def attach(root, places, routes, graph):
-    plans = json.loads((root / "docs/production/world-map/trails.json").read_text())
+    folder = root / "docs/production/world-map"
+    plans = json.loads((folder / "trails.json").read_text())
+    layouts = json.loads((folder / "trail-layouts.json").read_text())
+    if set(layouts) != set(plans):
+        raise ValueError(f"Check route diagrams {set(layouts) ^ set(plans)}")
     dock = next(r for r in graph["rooms"] if r["id"] == "basalt-dock")
     links = {frozenset(pair) for pair in graph["links"]}
     approach = ["town-16", dock["id"], "ferry-n14-n15", "outer-reef"]
@@ -74,6 +78,14 @@ def attach(root, places, routes, graph):
         if "wilderness" in route and [counts[k] for k in KINDS] != route["wilderness"]:
             raise ValueError(f"Check allocation on {key}: {counts}")
         edges.update(route_edges)
+        # Schematic cells stay separate from the geographical map pins.
+        cells = {ends.get(stop, stop): xy for stop, xy in layouts[key].items()}
+        if set(cells) != seen or any(len(xy) != 2 or any(type(n) is not int or n < 0 for n in xy)
+                                      for xy in cells.values()):
+            raise ValueError(f"Check stops on route diagram {key}")
+        if len(set(map(tuple, cells.values()))) != len(cells):
+            raise ValueError(f"Overlapping stops on route diagram {key}")
+        route["grid"] = cells
         route["trails"] = paths
     # Only the assembled atlas is annotated. Uncommissioned concept pins
     # may still be under review without a permanent place on a route.

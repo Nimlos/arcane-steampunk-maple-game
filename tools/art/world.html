@@ -234,6 +234,55 @@ a.stop:hover{background:#293951;border-color:var(--mint)}
   #itinerary{padding:12px}
   #map.forest .local:is([href="#reedbank"],[href="#orchard"],[href="#sluice"]){width:29px;height:29px}
 }
+/* Each pin is one stop. Narrow layouts transpose the same grid and tracks. */
+.journey{position:relative;isolation:isolate;overflow:hidden;border:1px solid #736247;border-radius:12px;
+  height:max(260px,calc(var(--rows) * clamp(126px,16cqw,158px)));background:#172a38}
+.journey>.terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.journey:before,.journey:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-2}
+.journey:before{background:radial-gradient(ellipse,#0c1a2966,#091623aa),#08101d33}
+.journey:after{inset:6px;border:1px solid #ffdc9140;border-radius:7px;box-shadow:0 0 0 6px #0e192c55}
+.journey .tracksMap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.tracksMap path{stroke:#081523;stroke-width:7;opacity:.9}
+.tracksMap .running{stroke:#95ffdf;stroke-width:3.5;opacity:1}
+.tracksMap .proposal{stroke:#ffcf80;stroke-dasharray:6 7;stroke-width:3;opacity:1}
+.tracksMap .lit path:last-child{stroke:#fff8ce;stroke-width:4}
+.journey .waypoint{--tint:#a0f4dc;--size:clamp(38px,6cqw,64px);position:absolute;
+  top:var(--y);left:var(--x);transform:translate(-50%,-50%);width:var(--size);height:var(--size);
+  border-radius:50%;border:2px solid var(--tint);padding:2px;background:#102234;
+  box-shadow:0 0 0 3px #081626,0 5px 12px #020b18bb;display:grid;place-items:center;
+  text-align:center;font-size:clamp(11px,1.48cqw,15px);line-height:1.2;color:var(--tint)}
+.waypoint img{width:100%;height:100%;border-radius:inherit;object-fit:cover;min-width:0;min-height:0}
+.waypoint .glyph{display:grid;place-items:center;font-size:1.2em;font-weight:700}
+.waypoint .placeName{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);
+  color:var(--ink);font-weight:600;background:#08121ff2;border-radius:5px;width:max-content;
+  max-width:min(16ch,calc(98cqw / var(--cols)));padding:3px 5px;overflow-wrap:anywhere;text-wrap:balance}
+.journey .port{--tint:var(--gold);border-radius:22%;background:#3a2a19}
+.port .placeName{color:var(--gold)}
+.journey .danger{--tint:#ff977d;background:#46252a}
+.journey .secret{--tint:#dbc3ff;background:#352655}
+.journey .boss{--tint:#ffd388;background:#502333}
+.journey .empty{border-style:dashed}
+.journey .waypoint:is(:hover,:focus-visible,.lit){z-index:2;outline:3px solid white;outline-offset:3px}
+.waypoint.lit .placeName{background:#ffdfaa;color:#152034}
+.journey .faded{opacity:.42}
+.journeyHint{min-height:40px;padding:9px 0 14px;font-size:14px;color:var(--soft)}
+.journeyHint b{color:var(--mint)}
+#itinerary .routekey button{margin-left:auto;font-size:13px;padding:5px 10px}
+@media(min-width:881px){
+  #atlas.expanded .layout{grid-template-columns:1fr}
+  #atlas.expanded #landPlan{display:none}
+}
+@container (max-width:680px){
+  .journey{height:calc(var(--cols) * clamp(118px,30cqw,150px))}
+  .journey .waypoint{left:var(--y);top:var(--x);--size:clamp(36px,11cqw,52px);font-size:clamp(11px,3cqw,14px)}
+  .waypoint .placeName{max-width:min(15ch,calc(98cqw / var(--rows)));padding:2px 3px}
+  .tracksMap>g{transform:matrix(0,1,1,0,0,0)}
+}
+@media(max-width:880px){
+  #itinerary .routekey button{display:none}
+}
+#itinerary{scroll-margin-top:12px}
+
 </style>
 <header><a href="../">← Review desk</a><span>Arcane Art Studio</span></header>
 <main id="atlas">
@@ -338,6 +387,7 @@ function region(id){return data.regions.find(r=>r.id===id)}
 function styleMap(key){
   $('plate').src=$('original').href=data[key];
   $('plate').classList.toggle('pixel',key==='pixel');
+  document.querySelector('.terrain image')?.setAttribute('href',data[key]);
   for(const k of ['painted','pixel'])$(k).setAttribute('aria-pressed',k===key);
 }
 const stages={'Planned':'#dedee6','Concept':'#f9d565','In production':'#ffab69','Walkable':'#72cbff','Populated':'#cca5ff','Playable':'#8ce2aa'};
@@ -364,9 +414,12 @@ const kinds={H:'Hunt',D:'Danger area',S:'Hidden place',F:'Field boss'};
 function stopName(p){
   return p.id==='fern-pools'?'Fern Pools':p.study?.label||p.title;
 }
-function stopCard(id){
+function placeTitle(id){
   const p=atlas.get(id),slot=/^[HDSF]\d+$/.test(id);
-  const title=p?stopName(p):slot?kinds[id[0]]+' '+id.slice(1):id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+  return p?stopName(p):slot?kinds[id[0]]+' '+id.slice(1):id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+}
+function stopCard(id){
+  const p=atlas.get(id),slot=/^[HDSF]\d+$/.test(id),title=placeTitle(id);
   const card=p?link('#'+id,'','stop'):node('div','','stop vacant');
   card.dataset.stop=id;
   const code=p?.code||(slot?id:'8');
@@ -380,6 +433,91 @@ function stopCard(id){
   card.append(icon,copy);
   if(p)card.append(node('span','›','chevron'));
   return card;
+}
+function routeStep(a,b){
+  const edge=data.routes.find(r=>r.a===a&&r.b===b||r.b===a&&r.a===b);
+  const koi=a==='caelbridge'&&b==='landing';
+  const live=koi||edge?.connected||edge?.kind==='Exit'||edge?.via==='Ferry';
+  return {live,text:koi?'Via Plaza & koi ferry':edge?.via==='Ferry'?'Ferry':live?'Connected':'Proposed'};
+}
+function routeDiagram(e,panel,legend){
+  const map=node('div','','journey'),hint=node('div','','journeyHint');
+  map.setAttribute('role','group');
+  hint.setAttribute('aria-live','polite');
+  map.setAttribute('aria-label',roadName(e)+' route map');
+  const expand=node('button','Expand map');
+  expand.setAttribute('aria-pressed','false');
+  expand.onclick=()=>{
+    const full=$('atlas').classList.toggle('expanded');
+    expand.setAttribute('aria-pressed',full);
+    expand.textContent=full?'Restore map':'Expand map';
+  };
+  legend.append(expand);
+  // Crop the world painting to the places on this trip. Stops use schematic
+  // spacing so that short detours and shared junctions are still legible.
+  const ids=Object.keys(e.grid),points=ids.map(id=>atlas.get(id)?.point).filter(Boolean);
+  function bounds(axis,size){
+    const values=points.map(p=>p[axis]),lo=Math.min(...values),hi=Math.max(...values);
+    const span=Math.min(size,Math.max(260,(hi-lo)*1.6));
+    return [Math.max(0,Math.min(size-span,(lo+hi-span)/2)),span];
+  }
+  const [x,w]=bounds(0,1536),[y,h]=bounds(1,1024);
+  const terrain=svg('svg',{class:'terrain',viewBox:[x,y,w,h].join(' '),'aria-hidden':true,preserveAspectRatio:'xMidYMid slice'});
+  terrain.append(svg('image',{href:$('plate').getAttribute('src'),width:1536,height:1024}));
+  const tracks=svg('svg',{class:'tracksMap',viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':true});
+  const group=svg('g',{});
+  tracks.append(group);map.append(terrain,tracks);
+  const cols=1+Math.max(...ids.map(id=>e.grid[id][0])),rows=1+Math.max(...ids.map(id=>e.grid[id][1]));
+  map.style.setProperty('--cols',cols);
+  map.style.setProperty('--rows',rows);
+  const pins=new Map(),edges=[];
+  const point=id=>e.grid[id].map((v,i)=>100*(v+.5)/(i?rows:cols));
+  for(const path of e.trails){
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],step=routeStep(a,b);
+      const line=svg('g',{}),d='M'+point(a)+' L'+point(b);
+      line.append(svg('path',{d}),svg('path',{d,class:step.live?'running':'proposal'}));
+      group.append(line);edges.push({a,b,line,step});
+    }
+  }
+  function highlight(id){
+    const near=new Set([id]),labels=[];
+    for(const {a,b,line,step} of edges){
+      const on=a===id||b===id;
+      line.classList.toggle('faded',!!id&&!on);
+      line.classList.toggle('lit',on);
+      if(!on)continue;
+      const other=id===a?b:a;
+      near.add(other);labels.push(placeTitle(other)+' ('+step.text.toLowerCase()+')');
+    }
+    for(const [key,pin] of pins){
+      pin.classList.toggle('faded',!!id&&!near.has(key));
+      pin.classList.toggle('lit',id===key);
+    }
+    if(id)hint.replaceChildren(node('b',placeTitle(id)), ' ↔ '+labels.join(' · '));
+    else hint.textContent='Route map · Select a place to see its artwork. Dashed pins mark reserved stops. Distances are schematic.';
+  }
+  for(const id of ids){
+    const p=atlas.get(id),title=placeTitle(id);
+    const pin=p?link('#'+id,'','waypoint'):node('button','','waypoint empty');
+    const type=p?.kind||kinds[id[0]];
+    const tone=({'Danger':'danger','Danger area':'danger','Hidden place':'secret','Field boss':'boss',
+      'City':'port','Town':'port','Dock':'port','Return pier':'port'})[type];
+    if(tone)pin.classList.add(tone);
+    const [left,top]=point(id);
+    pin.style.setProperty('--x',left+'%');pin.style.setProperty('--y',top+'%');
+    const pic=p?.thumbnail?picture(p.thumbnail,'',!!p.frames):node('span',p?.code||(type?id:'8'),'glyph');
+    pin.append(pic,node('span',title,'placeName'));
+    pin.setAttribute('aria-label',title+' · '+(p?.kind||'Reserved stop'));
+    pin.dataset.place=id;
+    pin.onpointerenter=pin.onfocus=()=>highlight(id);
+    pin.onpointerleave=()=>highlight(document.activeElement?.dataset.place);
+    pin.onblur=()=>highlight(null);
+    if(!p)pin.onclick=()=>highlight(id);
+    pins.set(id,pin);map.append(pin);
+  }
+  highlight(null);
+  panel.append(map,hint);
 }
 function itinerary(e){
   const panel=$('itinerary');
@@ -403,6 +541,7 @@ function itinerary(e){
     const item=node('span',text,cls);item.style.setProperty('--stroke',color);legend.append(item);
   }
   panel.append(legend);
+  routeDiagram(e,panel,legend);
   const tracks=node('div','','tracks'),seen=new Set();
   for(const [i,path] of paths.entries()){
     const branch=node('section','','branch');
@@ -414,11 +553,7 @@ function itinerary(e){
       seen.add(id);
       const li=node('li');
       if(j){
-        const prev=path[j-1];
-        const edge=data.routes.find(r=>r.a===prev&&r.b===id||r.b===prev&&r.a===id);
-        const koi=prev==='caelbridge'&&id==='landing';
-        const live=koi||edge?.connected||edge?.kind==='Exit'||edge?.via==='Ferry';
-        const text=koi?'Via Plaza & koi ferry':edge?.via==='Ferry'?'Ferry':live?'Connected':'Proposed';
+        const {live,text}=routeStep(path[j-1],id);
         const step=node('div',text,'step '+(live?'live':'next'));
         li.append(step);
       }
@@ -633,7 +768,7 @@ function init(){
     $('routes').setAttribute('aria-pressed',routesOn);
     $('lines').style.display=routesOn?'':'none';$('routekey').hidden=!routesOn;
   };
-  narrow.addEventListener('change',mapView);
+  narrow.addEventListener('change',()=>{if(!planning)mapView()});
 }
 function stageFilters(places){
   $('stages').replaceChildren();
@@ -914,6 +1049,7 @@ function show(){
   const id=location.hash.slice(1);
   selectedRoad=trips.find(e=>roadHash(e)===location.hash.toLowerCase());
   planning=!!roads.length&&(id==='wilderness'||!!selectedRoad);
+  $('atlas').classList.remove('expanded');
   $('atlas').classList.toggle('planning',planning);
   $('locations').hidden=planning;
   $('landPlan').hidden=!planning;
@@ -925,7 +1061,8 @@ function show(){
   document.title=(isGallery?'Hunt concepts':p?.title||'World map')+' · Arcane Art Studio';
   if(isGallery)gallery(Number(id.split('-')[1]));else if(p)compare(p);else browse(region(id.toUpperCase()));
   if(p||wasDetail||isGallery)document.querySelector('main:not([hidden]) h1').focus({preventScroll:true});
-  window.scrollTo(0,0);
+  if(selectedRoad)$('itinerary').scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
 }
 init();show();window.addEventListener('hashchange',show);
 </script>
