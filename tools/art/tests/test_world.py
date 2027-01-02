@@ -108,6 +108,19 @@ class WorldTest(TempRepoCase):
             self.assertEqual(by_id["reedbank"]["roster"], ["Dewclaw"] * 3)
             self.assertEqual(by_id["fern-pools"]["stage"], "Walkable")
             self.assertEqual(by_id["n08-h1"]["stage"], "Planned")
+            world.trails.attach(review.ROOT, places, routes, graph)
+            outlines = {r["id"]: r["outline"] for r in regions}
+            hunts = {p["id"] for p in places if p["kind"] == "Hunting ground"}
+            for key in hunts:
+                p = by_id[key]
+                self.assertTrue(export_world.inside(p["point"], outlines[p["region"]]), key)
+            trips = [r for r in routes if "trails" in r]
+            self.assertEqual(len(trips), 35)
+            mapped = [stop for r in trips for stop in
+                      {stop for path in r["trails"] for stop in path} if stop in hunts]
+            self.assertCountEqual(mapped, hunts)
+            self.assertEqual(sum(r.get("via") == "Ferry" for r in trips), 3)
+            self.assertEqual(by_id["fern-pools"]["playtest"], "world-game")
             tab = browser.new_page(offline=True)
             tab.set_default_timeout(3000)
             errors = []
@@ -124,6 +137,15 @@ class WorldTest(TempRepoCase):
                     const mid=p.getPointAtLength(p.getTotalLength()/2).matrixTransform(p.getScreenCTM());
                     return document.elementFromPoint(mid.x,mid.y)===p;
                 })"""), width)
+            # Click the visible line at its midpoint, away from the endpoint pins.
+            x, y = tab.locator('path.pick[data-trip="03-N03"]').evaluate("""p=>{
+                const mid=p.getPointAtLength(p.getTotalLength()/2).matrixTransform(p.getScreenCTM());
+                return [mid.x,mid.y];
+            }""")
+            tab.mouse.click(x, y)
+            tab.wait_for_selector('#itinerary [data-stop="shipyard-shelves"]')
+            tab.click('#itinerary a[href="#wilderness"]')
+            tab.wait_for_selector("#itinerary", state="hidden")
             tab.select_option("#roadFilter", "plain")
             self.assertEqual(tab.locator("#roads a").count(), 13)
             tab.click('#roads a[href="#wilderness-03-n03"]')
@@ -136,6 +158,18 @@ class WorldTest(TempRepoCase):
             self.assertEqual(tab.locator("#allocation .mix b").all_text_contents(), ["5", "2", "2", "1"])
             self.assertEqual(tab.locator(".endpoint").count(), 2)
             self.assertEqual(tab.locator("path.Ferry").count(), 0)
+            self.assertEqual(tab.locator("#itinerary .branch").count(), 5)
+            self.assertEqual(tab.locator("#itinerary .step.next").count(), 0)
+            self.assertEqual(tab.locator("#itinerary .step.live").count(), 12)
+            tab.click('#roads a[href="#wilderness-n02-02"]')
+            tab.wait_for_selector('#itinerary [data-stop="reedbank"]')
+            self.assertEqual(tab.locator("#itinerary .step.next").count(), 2)
+            tab.click('#itinerary a[href="#orchard"]')
+            tab.click('#info a[href="#wilderness-n02-02"]')
+            tab.click('#sea a[href="#wilderness-n14-n15"]')
+            tab.click('#itinerary a[href="#outer-reef"]')
+            tab.wait_for_selector('.neighbors a[href="#basalt-dock"]')
+            tab.click('#info a[href="#wilderness-n14-n15"]')
             tab.click("#woods")
             tab.wait_for_selector(".pin.local")
             self.assertEqual(tab.locator(".pin.local").count(), 12)

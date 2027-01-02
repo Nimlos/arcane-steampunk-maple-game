@@ -9,6 +9,7 @@ from pathlib import Path
 import hunts
 import landmarks
 import scene
+import trails
 
 
 def outline(region, edges):
@@ -306,7 +307,9 @@ def build(root, site):
             routes = connect(root, regions, places, study_network(root, browser))
             graph = root / "data/world/routes.json"
             if graph.exists():
-                mark_connections(routes, json.loads(graph.read_text()))
+                network = json.loads(graph.read_text())
+                mark_connections(routes, network)
+                trails.attach(root, places, routes, network)
         for place in places:
             if "target" in place:
                 png = scene.png(root, "docs/art/targets/" + place["target"] + ".png")

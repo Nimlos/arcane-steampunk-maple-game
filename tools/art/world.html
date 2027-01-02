@@ -92,7 +92,7 @@ path.Cliff{stroke:#75f3e5}path.Optional{stroke:#fff4ea;stroke-dasharray:3 7}
 #map.forest .local.label-right span{left:122%;bottom:auto}
 #map.forest .local.label-top span{bottom:122%;top:auto}
 #map.forest .local.label-down span{top:122%;bottom:auto}
-#map.forest .local.feature span{left:0;color:#8edcff}
+#map.forest .local.feature span{color:#8edcff}
 }
 #map .pin.low span{top:115%;bottom:auto}
 #map .pin.east span{right:0}#map .pin.west span{left:0}
@@ -187,8 +187,6 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
 #atlas.planning .Land{stroke-width:3}
 #atlas.planning .Land.dim{opacity:.5}
 #atlas.planning .Land.selected{stroke:var(--mint);stroke-width:6}
-#atlas.planning path.pick{stroke:transparent;stroke-width:min(2.4cqw,18px);pointer-events:stroke;cursor:pointer}
-#atlas.planning path.pick:hover + path{stroke:white;stroke-width:5}
 #atlas.planning #map .endpoint{box-shadow:0 0 0 4px var(--mint)}
 #allocation{padding:16px;border:1px solid var(--line);border-radius:12px;background:#151c27}
 #allocation h2{margin:5px 0 12px}
@@ -210,6 +208,32 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
   .mix{gap:6px;font-size:12px}
   #atlas.planning #map a.pin.endpoint{width:24px;height:20px;font-size:10px}
 }
+#itinerary{container-type:inline-size;padding:18px;margin-bottom:20px;border:1px solid var(--line);border-radius:12px;background:#151c27}
+#itinerary h2{margin:8px 0;font-size:clamp(25px,4cqw,35px)}
+#itinerary .routekey{margin:12px 0 16px}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr));gap:16px}
+.branch{min-width:0}
+.branch h3,#sea h3{margin:0 0 9px;color:var(--gold);font:normal 20px Georgia,serif}
+.branch ol{list-style:none;padding:0;margin:0}
+.stop{display:flex;align-items:center;gap:10px;min-height:64px;padding:7px;background:#202b3d;color:var(--ink);border:1px solid #465570;border-radius:8px;font-size:14px;line-height:1.28}
+a.stop:hover{background:#293951;border-color:var(--mint)}
+.stop img,.symbol{flex:none;width:52px;height:46px;object-fit:cover;border-radius:5px}
+.symbol{display:grid;place-items:center;background:#14202c;color:var(--mint);font-size:15px}
+.stop small{display:block;font-size:12px;margin-top:3px}
+.stop .chevron{margin-left:auto;color:var(--mint);font-size:21px}
+.vacant{background:#161c28;border:1px dashed #626980}
+.vacant .symbol{background:#2b3040;color:#d2d6e0}
+.step{font-size:11px;line-height:21px;margin-left:33px;padding-left:12px;border-left:3px solid var(--mint);color:var(--mint)}
+.step.next{border-left:3px dashed var(--gold);color:var(--gold)}
+#sea{margin-top:16px}
+#sea a,#info .tripLink{display:block;padding:6px 0}
+#sea [aria-current]{color:var(--mint)}
+#atlas path.pick{stroke:transparent;stroke-width:min(2.4cqw,18px);pointer-events:stroke;cursor:pointer}
+#atlas path.pick:hover + path{stroke:white;stroke-width:5}
+@media(max-width:620px){
+  #itinerary{padding:12px}
+  #map.forest .local:is([href="#reedbank"],[href="#orchard"],[href="#sluice"]){width:29px;height:29px}
+}
 </style>
 <header><a href="../">← Review desk</a><span>Arcane Art Studio</span></header>
 <main id="atlas">
@@ -230,6 +254,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
   </nav>
   <div class="layout">
     <section>
+      <section id="itinerary" aria-label="Route connections" hidden></section>
       <div class="map" id="map">
         <img id="plate" alt="Continent with snowfields in the north and a reef in the southeast">
         <svg id="regions" viewBox="0 0 1536 1024" aria-hidden="true"><g id="borders"></g><g id="lines"></g></svg>
@@ -257,6 +282,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
         <option value="boss">With a field boss</option>
       </select>
       <div id="roads"></div>
+      <div id="sea"></div>
     </aside>
   </div>
 </main>
@@ -270,7 +296,7 @@ path.Trail{stroke:#90ffe4;stroke-dasharray:6 6}
 </main>
 <main id="detail" hidden>
   <div class="heading">
-    <div class="row"><a href="#">← World map</a><a href="#hunts" id="allStudies">Hunt concepts</a><a id="parent"></a></div>
+    <div class="row"><a href="#">← World map</a><a id="returnTrip" hidden></a><a href="#hunts" id="allStudies">Hunt concepts</a><a id="parent"></a></div>
   </div>
   <div class="heading">
     <div class="row"><span class="kicker" id="kind"></span><span class="badge" id="stage"></span></div>
@@ -321,6 +347,87 @@ const total=counts=>counts.reduce((sum,n)=>sum+n,0);
 const roadName=e=>[e.a,e.b].map(id=>atlas.get(id).title).join(' ↔ ');
 const roadHash=e=>'#wilderness-'+e.key.toLowerCase();
 let planning=false,selectedRoad;
+const trips=data.routes.filter(e=>e.trails);
+const sea=trips.filter(e=>!e.wilderness);
+const tripByEdge=new Map();
+const edgeKey=(a,b)=>[a,b].sort().join('/');
+for(const trip of trips){
+  for(const path of trip.trails){
+    for(let i=1;i<path.length;i++)tripByEdge.set(edgeKey(path[i-1],path[i]),trip);
+  }
+}
+function mappedHunts(trips){
+  const stops=new Set(trips.flatMap(e=>e.trails.flat()));
+  return [...stops].filter(id=>atlas.get(id)?.kind==='Hunting ground').length;
+}
+const kinds={H:'Hunt',D:'Danger area',S:'Hidden place',F:'Field boss'};
+function stopName(p){
+  return p.id==='fern-pools'?'Fern Pools':p.study?.label||p.title;
+}
+function stopCard(id){
+  const p=atlas.get(id),slot=/^[HDSF]\d+$/.test(id);
+  const title=p?stopName(p):slot?kinds[id[0]]+' '+id.slice(1):id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+  const card=p?link('#'+id,'','stop'):node('div','','stop vacant');
+  card.dataset.stop=id;
+  const code=p?.code||(slot?id:'8');
+  const icon=p?.thumbnail?picture(p.thumbnail,'',!!p.frames):node('b',code,'symbol');
+  const copy=node('span');
+  let detail=slot?'Open for design':'Set 8 · awaiting integration';
+  if(p){
+    detail=[p.kind,p.study?'Lv '+p.study.levels:p.stage].join(' · ');
+  }
+  copy.append(node('strong',title),node('small',detail));
+  card.append(icon,copy);
+  if(p)card.append(node('span','›','chevron'));
+  return card;
+}
+function itinerary(e){
+  const panel=$('itinerary');
+  panel.replaceChildren();
+  panel.hidden=!e?.trails;
+  if(panel.hidden)return;
+  const paths=e.trails,ids=[...new Set(paths.flat())];
+  const hunts=mappedHunts([e]);
+  const vacant=ids.filter(id=>/^H\d+$/.test(id));
+  const pending=ids.filter(id=>!atlas.has(id)&&!kinds[id[0]]);
+  const top=node('div','','row');
+  top.append(node('span',e.wilderness?'Route proposal · '+e.key:'Ferry route · '+e.key,'kicker'),
+    link('#wilderness','← All routes'));
+  panel.append(top,node('h2',roadName(e)),
+    node('p',hunts+(hunts===1?' mapped hunt':' mapped hunts')+
+      (pending.length?' · '+pending.length+' awaiting integration':'')+
+      (vacant.length?' · '+vacant.length+(vacant.length===1?' hunt':' hunts')+' to design':'')+
+      (e.via==='Road'?' · The current road still connects the settlements directly.':'')));
+  const legend=node('div','','routekey');
+  for(const [text,cls,color] of [['Connected in game','','var(--mint)'],['Proposed link','dash','var(--gold)']]){
+    const item=node('span',text,cls);item.style.setProperty('--stroke',color);legend.append(item);
+  }
+  panel.append(legend);
+  const tracks=node('div','','tracks'),seen=new Set();
+  for(const [i,path] of paths.entries()){
+    const branch=node('section','','branch');
+    const name=e.key==='09-10'&&i<2?['Mist crossing','Cliff crossing'][i]:
+      !i?(e.wilderness?'Main path':path.length===2?'Lake ferry':'Ferry & trail'):seen.has(path.at(-1))?'Alternate path':'Side trip';
+    branch.append(node('h3',name));
+    const list=node('ol');
+    for(const [j,id] of path.entries()){
+      seen.add(id);
+      const li=node('li');
+      if(j){
+        const prev=path[j-1];
+        const edge=data.routes.find(r=>r.a===prev&&r.b===id||r.b===prev&&r.a===id);
+        const koi=prev==='caelbridge'&&id==='landing';
+        const live=koi||edge?.connected||edge?.kind==='Exit'||edge?.via==='Ferry';
+        const text=koi?'Via Plaza & koi ferry':edge?.via==='Ferry'?'Ferry':live?'Connected':'Proposed';
+        const step=node('div',text,'step '+(live?'live':'next'));
+        li.append(step);
+      }
+      li.append(stopCard(id));list.append(li);
+    }
+    branch.append(list);tracks.append(branch);
+  }
+  panel.append(tracks);
+}
 function segments(counts){
   const bar=node('div','','segments');
   for(const n of counts){
@@ -336,14 +443,24 @@ function roadList(){
     if((mode==='plain'&&counts[2])||(mode==='secret'&&!counts[2])||(mode==='boss'&&!counts[3]))continue;
     const row=link(roadHash(e),''),title=node('div','','row');
     title.append(node('span',roadName(e)),node('b',total(counts)));
+    const progress=node('small',mappedHunts([e])+' of '+counts[0]+' hunts mapped');
     if(e===selectedRoad)row.setAttribute('aria-current','page');
-    row.append(title,segments(counts));$('roads').append(row);
+    row.append(title,segments(counts),progress);$('roads').append(row);
   }
 }
 function wildernessPlan(){
   const e=selectedRoad,box=$('allocation');
   const sums=roads[0].wilderness.map((_,i)=>roads.reduce((sum,r)=>sum+r.wilderness[i],0));
-  const counts=e?e.wilderness:sums;
+  const counts=e?.wilderness||sums;
+  itinerary(e);
+  const offshore=$('sea');
+  offshore.replaceChildren();
+  if(sea.length)offshore.append(node('h3','Ferry routes'));
+  for(const trip of sea){
+    const row=link(roadHash(trip),roadName(trip)+' →');
+    if(trip===e)row.setAttribute('aria-current','page');
+    offshore.append(row);
+  }
   $('count').textContent=roads.length+' land routes · '+total(sums)+' planned places · '+roads.filter(r=>!r.wilderness[2]).length+' routes without hidden paths';
   $('caption').textContent='Select a land route on the map or in the list. Each total includes optional branches. Settlements and ferries are excluded.';
   box.replaceChildren(node('span','Planning allocation · '+total(counts)+' places','kicker'),
@@ -352,13 +469,18 @@ function wildernessPlan(){
   ['Ordinary hunts','Danger areas','Hidden places','Boss grounds'].forEach((label,i)=>{
     const cell=node('div'),dot=node('i','','dot');
     dot.style.setProperty('--tone',['var(--mint)','#ff987e','#c9afff','var(--gold)'][i]);
-    cell.append(dot,node('b',counts[i]),label);mix.append(cell);
+    cell.append(dot,node('b',counts[i]),counts[i]===1?label.slice(0,-1):label);mix.append(cell);
   });
   box.append(mix);
   if(e){
     box.append(link('#wilderness','← All routes'));
     if(e.key==='09-10')box.append(' · ',link('#N08','See both crossings →'));
-  }else box.append(node('p','A journey can cross several hunting grounds. Some have no secrets. These counts describe the full-game plan, including places still to be built.'));
+  }else box.append(node('p','Choose a line or a route below for its paths and artwork. The counts include future places. Offshore hunts are listed separately.'));
+  if(e&&!e.wilderness){
+    box.replaceChildren(node('span','Ferry routes','kicker'),node('h2',roadName(e)),
+      node('p','Separate from the 320 land locations.'),link('#wilderness','← All routes'));
+  }
+  if(!e)box.append(node('p',mappedHunts(roads)+' of '+sums[0]+' ordinary hunts mapped on land · '+mappedHunts(sea)+' offshore.'));
   roadList();
   const current=$('roads').querySelector('[aria-current]');
   if(current&&!narrow.matches)$('roads').scrollTop+=current.getBoundingClientRect().top-$('roads').getBoundingClientRect().top-50;
@@ -399,9 +521,11 @@ function draw(a,b,bend,kind,road){
   const d='M'+a+' '+bend+' '+b;
   const line=svg('path',{d,class:'strand '+kind});
   $('lines').append(svg('path',{d}));
-  if(planning){
+  if(road&&!road.trails)road=tripByEdge.get(edgeKey(road.a,road.b));
+  if(road){
     const hit=svg('path',{d,class:'pick'}),title=svg('title',{});
-    title.textContent=roadName(road)+' · '+total(road.wilderness)+' places';
+    title.textContent=roadName(road)+(road.wilderness?' · '+total(road.wilderness)+' places':' · Ferry route');
+    hit.dataset.trip=road.key;
     hit.append(title);hit.onclick=()=>{
       if(!$('roads').querySelector('a[href="'+roadHash(road)+'"]'))$('roadFilter').value='all';
       location.hash=roadHash(road);
@@ -422,7 +546,7 @@ function pin(p,box,cls){
   if(left>.78)a.classList.add('east');
   if(left<.22&&!cls.includes('local'))a.classList.add('west');
   if(cls.includes('local')){
-    const positions={HS:'left',R5:'left',K2:'top',V2:'left',V3:'right',I1:'top',W1:'down',GL:'left',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
+    const positions={RT:'right',BO:'left',HS:'left',R5:'left',K2:'top',V2:'left',V3:'right',I1:'top',W1:'down',GL:'right',N02:'top','02':'down',R1:'right',R2:'right',R3:'left',R4:'right',K1:'right',V1:'right','01':'left','11':'left',H1:'left',H2:'left',H3:'down',H4:'right',H5:'down',D1:'left',D2:'right',S1:'left',S2:'right',F1:'right','09':'top','10':'left'};
     a.classList.add('label-'+(positions[p.code]||(top<.5?'top':'down')));
   }
   a.setAttribute('aria-label',label(p)+(p.stage?' · '+p.stage:''));
@@ -453,14 +577,18 @@ function mapView(){
   m.querySelectorAll('.pin').forEach(el=>el.remove());
   $('lines').replaceChildren();
   for(const e of data.routes){
-    if(!e.paths||(planning&&!e.wilderness))continue;
+    if(!e.paths||(planning&&!e.wilderness&&e!==selectedRoad))continue;
     const trail=localKinds.includes(e.kind)||e.kind==='Trail';
     if(trail!==local||(local&&atlas.get(e.a).region!==id))continue;
     for(const bend of e.paths)draw(atlas.get(e.a).point,atlas.get(e.b).point,bend,e.kind,e);
   }
-  if(!planning&&!local&&data.ferry)draw(...data.ferry.map(id=>region(id).anchor),'Q1360 780','Reef');
+  if(!planning&&!local&&data.ferry&&!sea.length)draw(...data.ferry.map(id=>region(id).anchor),'Q1360 780','Reef');
+  if(id==='N02')for(const e of data.routes){
+    if(e.kind==='Exit'&&atlas.get(e.a).point&&atlas.get(e.b).point&&atlas.get(e.a).region===id)
+      draw(atlas.get(e.a).point,atlas.get(e.b).point,'L','Exit',e);
+  }
   const key=$('routekey');key.replaceChildren();
-  const keys=local&&id!=='N08'?[['Proposed trail','#90ffe4',true]]:local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
+  const keys=local&&id!=='N08'?[['Hunting trail','#90ffe4',true],...(id==='N02'?[['Expedition','#ffdd97']]:[])]:local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
     [['Land','#ffdd97'],['Ferry','#b3eeff',true]];
   for(const [name,color,dash] of keys){
     const swatch=node('span',name,dash?'dash':'');swatch.style.setProperty('--stroke',color);key.append(swatch);
@@ -468,10 +596,10 @@ function mapView(){
   $('lines').style.display=planning||routesOn?'':'none';key.hidden=!routesOn;
   for(const p of data.places){
     if(!p.point||(local&&p.region!==id)||(!local&&p.id==='landing'))continue;
-    if(planning&&!roads.some(e=>e.a===p.id||e.b===p.id))continue;
+    if(planning&&![selectedRoad?.a,selectedRoad?.b].includes(p.id)&&!roads.some(e=>e.a===p.id||e.b===p.id))continue;
     if(p.settlement){
       pin(p,box,'town '+(p.kind==='City'?'city ':'')+(local?'local':''));
-    }else if(local||!narrow.matches||p.tour){
+    }else if(local||!narrow.matches||p.tour||planning){
       pin(p,box,'marker '+(local?'local':'spot')+(p.tour?' feature':''));
     }
   }
@@ -479,10 +607,10 @@ function mapView(){
     for(const r of data.regions)pin({point:r.anchor,id:r.id,code:r.id.slice(1),title:r.label},box,'town');
   }
   $('caption').textContent=local&&id!=='N08'?
-    'Local study · The dashed lines suggest approaches. See each location for current game exits.':local?
-    'Plan B · Two independent crossings. The ten wild places and their exact connections are proposed.':
-    'Regional loops · Proposed land and ferry links between settlements. The Reef ferry joins regions. Dock positions are open.';
-  if(planning)wildernessPlan();else list();
+    'Select a trail to see the route plan or a pin to check its current exits.':local?
+    'Select a trail to compare the mist crossing, cliff crossing and side trips.':
+    'Select a land route to see its hunting grounds and branches. Open Wilderness plan to browse every route.';
+  if(planning)wildernessPlan();else{itinerary(null);list()}
 }
 function init(){
   $('wilderness').hidden=!roads.length;
@@ -594,6 +722,14 @@ function details(p){
   document.querySelector('.pair').hidden=!(p.concept||p.tour||p.frames||p.review||p.scene);
   const links=node('section'),status=node('section');
   links.append(node('h2','Connections'));
+  const plans=trips.filter(e=>e.trails.some(path=>path.includes(p.id)));
+  const back=$('returnTrip');
+  back.hidden=plans.length!==1;
+  if(!back.hidden){
+    back.href=roadHash(plans[0]);
+    back.textContent='← '+roadName(plans[0]);
+  }
+  for(const e of plans)links.append(link(roadHash(e),'View route · '+roadName(e),'tripLink'));
   const all=neighbours(p);
   for(const kind of new Set(all.map(q=>q.kind))){
     const box=node('div','','neighbors');
@@ -613,7 +749,7 @@ function details(p){
     'Playable':'Connected to the current game through room exits.'
   };
   if(p.game&&p.playtest==='world-game'){
-    const label=p.study?.label??p.title;
+    const label=stopName(p);
     status.append(node('p','Choose Game playtest and open the downloaded file. Press H and choose '+label+' to start here in the connected world.'));
   }else{
     status.append(node('p',p.game?'A development build is available through Game playtest. Its temporary passage is separate from the planned routes.':text[p.stage]));
@@ -776,7 +912,7 @@ function gallery(batch){
 function show(){
   const wasDetail=!$('detail').hidden;
   const id=location.hash.slice(1);
-  selectedRoad=roads.find(e=>roadHash(e)===location.hash.toLowerCase());
+  selectedRoad=trips.find(e=>roadHash(e)===location.hash.toLowerCase());
   planning=!!roads.length&&(id==='wilderness'||!!selectedRoad);
   $('atlas').classList.toggle('planning',planning);
   $('locations').hidden=planning;
