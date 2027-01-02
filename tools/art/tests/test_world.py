@@ -148,7 +148,7 @@ class WorldTest(TempRepoCase):
                              {"#landing", "#kite-weir", "#lantern-fen"})
             tab.click("#allStudies")
             tab.wait_for_selector('#batches [aria-current][href="#hunts-1"]')
-            for batch in (7, 6, 3, 4, 5, 1, 2):
+            for batch in (8, 7, 6, 3, 4, 5, 1, 2):
                 tab.click(f'#batches [href="#hunts-{batch}"]')
                 tab.wait_for_selector(f'#batches [aria-current][href="#hunts-{batch}"]')
                 expected = {p["id"] for p in places if p.get("study", {}).get("batch") == batch}

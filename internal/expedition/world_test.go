@@ -35,7 +35,7 @@ func TestWorld(t *testing.T) {
 			}
 		}
 	}
-	if len(regions) != 15 || kinds["City"] != 8 || kinds["Town"] != 16 || kinds["Road"] != 31 || kinds["Ferry"] != 3 || kinds["Hunting ground"] != 71 || drawn < 71 {
+	if len(regions) != 15 || kinds["City"] != 8 || kinds["Town"] != 16 || kinds["Road"] != 31 || kinds["Ferry"] != 3 || kinds["Hunting ground"] != 81 || drawn < 81 {
 		t.Fatalf("%v %v %d", regions, kinds, drawn)
 	}
 	// Exercise the real Up edge and both directions, including ferry clocks.

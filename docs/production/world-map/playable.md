@@ -32,6 +32,7 @@ Return and take the next exit to the left for Snow Line.
 | `sluice` | Jump past the ram in Hollow Sluice. Use the plate before the wheel for Quiet Sluice. |
 | `storm-crowns` | Climb through Gale Ridge and Gust Gates to Storm Wall. |
 | `drying-canopy` | Cross Fog Teeth and Mirror Flight to reach Harbour Halo. |
+| `blue-nave` | Take the far right exit to [Night Skate](hunts-8.md#play-in-the-game). The left exit leads back to town. |
 | `violet-grove` | Take the middle gate to [Uphill Rain](hunts-6.md#play-in-the-game) or continue to the far right for Pollen Hollow. |
 | `basalt-dock` | Board the ferry to Outer Reef. Wait for the countdown, cross to the other door and tap Up to disembark. |
 | `outer-reef` | The middle plate leads to Lagoon Eye. The far right leads to Split Lagoon and on to Far Breaker. Take the left ferry back to Basalt Dock. |
@@ -39,7 +40,7 @@ Return and take the next exit to the left for Snow Line.
 In a browser, build a local playtest with
 `python3 tools/play/orchard.py /tmp/world.html --start world`. Open the
 file locally. Press **H** and choose **Keelward** to begin under the
-ship or **Veyra** to begin at the market. All 70 hunt shortcuts and
+ship or **Veyra** to begin at the market. All 80 hunt shortcuts and
 Fern Pools also start fresh connected runs in this build. The contract and combat practice
 shortcuts still open their individual exercises. The existing `make hunt`,
 `make ferns` and `make caelbridge` starts retain their isolated routes.
@@ -53,12 +54,16 @@ stand for one stretch of country. The remaining land link between towns
 [Reef ferry](levels.md#reef-ferry) is a third service in addition to those
 two settlement ferries. The local koi ferry remains part of Caelbridge.
 
-The game currently has 143 rooms. Eight belong to the original expedition.
-The other 135 comprise 24 settlements, 31 roads, three ferries, a dock,
-71 hunting grounds, two danger areas, two hidden places and one field
-boss location. All 71 hunting grounds, Keelward and Veyra have scenery.
+The game currently has 153 rooms. Eight belong to the original expedition.
+The other 145 comprise 24 settlements, 31 roads, three ferries, a dock,
+81 hunting grounds, two danger areas, two hidden places and one field
+boss location. All 81 hunting grounds, Keelward and Veyra have scenery.
 The other 62 rooms have a flat grey floor. Keelward keeps its three
 roads and hunting trail. Veyra keeps its six roads and two trails.
+
+The full atlas lists **84 hunting grounds**. The 81 above include Fern
+Pools and the eight sets of ten. Reedbank Trail, Bellfruit Orchard and
+Hollow Sluice belong to the eight original rooms.
 
 The world plan fixes the pattern of connections. Individual endpoints,
 lengths and the sites of the two reef stops are provisional. Basalt Dock
@@ -111,7 +116,7 @@ main="$(git rev-parse --path-format=absolute --git-common-dir)/.."
 go test ./internal/expedition ./internal/atlas ./cmd/game
 ```
 
-`TestWalkWorld` walks from the station to all 135 additions and back
+`TestWalkWorld` walks from the station to all 145 additions and back
 using movement, jumps and Up. `TestWorldTownReplacement` substitutes a
 different town layout and checks both the Snow Line and Ember Fold exits. The browser
 atlas test compares the embedded route file with the source studies.

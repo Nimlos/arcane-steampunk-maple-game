@@ -698,5 +698,105 @@
     ],
     "title": "Whale Stair",
     "label": "Whale Stair"
+  },
+  "foam-crown": {
+    "region": "N01",
+    "code": "K4",
+    "point": [
+      213,
+      362
+    ],
+    "title": "Foam Crown",
+    "label": "Foam Crown"
+  },
+  "satin-sleep": {
+    "region": "N09",
+    "code": "V5",
+    "point": [
+      779,
+      626
+    ],
+    "title": "Satin Sleep",
+    "label": "Satin Sleep"
+  },
+  "wind-score": {
+    "region": "N13",
+    "code": "C5",
+    "point": [
+      204,
+      867
+    ],
+    "title": "Wind Score",
+    "label": "Wind Score"
+  },
+  "blue-post": {
+    "region": "N03",
+    "code": "I5",
+    "point": [
+      264,
+      103
+    ],
+    "title": "Blue Post",
+    "label": "Blue Post"
+  },
+  "sky-anchor": {
+    "region": "N07",
+    "code": "U5",
+    "point": [
+      780,
+      303
+    ],
+    "title": "Sky Anchor",
+    "label": "Sky Anchor"
+  },
+  "honey-lock": {
+    "region": "N12",
+    "code": "W5",
+    "point": [
+      1184,
+      664
+    ],
+    "title": "Honey Lock",
+    "label": "Honey Lock"
+  },
+  "night-skate": {
+    "region": "N04",
+    "code": "T5",
+    "point": [
+      410,
+      62
+    ],
+    "title": "Night Skate",
+    "label": "Night Skate"
+  },
+  "last-grain": {
+    "region": "N06",
+    "code": "O6",
+    "point": [
+      1225,
+      217
+    ],
+    "title": "Last Grain",
+    "label": "Last Grain"
+  },
+  "still-launch": {
+    "region": "N10",
+    "code": "L6",
+    "point": [
+      1095,
+      416
+    ],
+    "title": "Still Launch",
+    "label": "Still Launch"
+  },
+  "pearl-gate": {
+    "region": "N15",
+    "code": "Q6",
+    "point": [
+      1460,
+      702
+    ],
+    "title": "Pearl Gate",
+    "label": "Pearl Gate"
   }
 }
