@@ -72,6 +72,26 @@ See the [working allocation](journeys.md#world-map-allocation) for all
 to update both the private atlas and trip planner. Review changes to
 the totals and the corresponding atlas tests together.
 
+### Regional connections
+
+Choose a region on the continent. **Connections** shows playable roads,
+ferries and trails together with the proposed wilderness walks. Grey
+pins reserve future stops. Select a line for its route diagram or a blue
+arrow for the neighbouring region. The cards under the map show the
+whole crossing, including unplaced stops that have no assigned side of
+the border. **Geographic pins** returns to the painting and local sites.
+
+For example, open `/#world/N07`. The solid road between Veyra and Kite
+School is usable today. Both dashed walks between Floating Stones and
+Sky Anchor need new grounds. Their grey pins are schematic.
+
+[Regional layouts](region-layouts.json) only place symbols. A dot leaves
+a cell empty and `>N07-05` illustrates the syntax for an exit keyed by
+its route. Use an exit only for a trip that leaves the region. The
+builder reads connections from the trip plans and the game. The atlas
+test compares each displayed neighbour with the room exits, treating
+each travel room as one connection between its endpoints.
+
 ### Review a route
 
 In the private atlas, click a land line or choose **Wilderness plan**.

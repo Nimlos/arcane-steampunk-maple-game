@@ -61,6 +61,49 @@ class WorldTest(TempRepoCase):
         world.mark_connections(routes, graph)
         self.assertEqual(routes[0]["via"], "Road")
 
+    def check_networks(self, tab, graph):
+        # A road or ferry is a room in the game and a single line in the atlas.
+        from collections import defaultdict
+
+        neighbours = defaultdict(set)
+        for a, b in graph["links"]:
+            neighbours[a].add(b)
+            neighbours[b].add(a)
+        opening = review.ROOT / "data/routes/caelbridge"
+        for room in json.loads((opening / "route.json").read_text())["rooms"]:
+            exits = json.loads((opening / (room + ".json")).read_text())["exits"]
+            neighbours[room].update(e["to"] for e in exits)
+        for r in graph["rooms"]:
+            if r["kind"] in {"Road", "Ferry"}:
+                a, b = neighbours.pop(r["id"])
+                neighbours[a].remove(r["id"])
+                neighbours[b].remove(r["id"])
+                neighbours[a].add(b)
+                neighbours[b].add(a)
+
+        seen = set()
+        for code in tab.evaluate("data.regions.map(r=>r.id)"):
+            current = tab.evaluate("""code=>{
+              document.querySelector('#region').value=code;
+              mapView();
+              const net=region(code).network, links={};
+              const drawn=[...document.querySelectorAll('#regional .tracksMap g g path:last-child')];
+              for(const id of Object.keys(net.grid)){
+                if(atlas.has(id))links[id]=[];
+              }
+              net.links.forEach(({a,b},i)=>{
+                if(drawn[i].classList.contains('proposal'))return;
+                links[a].push(net.exits[b]||b);
+                if(!net.exits[b])links[b].push(a);
+              });
+              return links;
+            }""", code)
+            for key, destinations in current.items():
+                self.assertNotIn(key, seen)
+                self.assertCountEqual(destinations, neighbours[key], f"{code} {key}")
+                seen.add(key)
+        self.assertEqual(seen, set(neighbours))
+
     @unittest.skipUnless(_chromium(), "needs Chromium")
     def test_planned_crossings_and_playable_exits(self):
         from playwright.sync_api import sync_playwright
@@ -109,6 +152,7 @@ class WorldTest(TempRepoCase):
             self.assertEqual(by_id["fern-pools"]["stage"], "Walkable")
             self.assertEqual(by_id["n08-h1"]["stage"], "Planned")
             world.trails.attach(review.ROOT, places, routes, graph)
+            world.trails.regional_maps(review.ROOT, regions, places, routes)
             outlines = {r["id"]: r["outline"] for r in regions}
             hunts = {p["id"] for p in places if p["kind"] == "Hunting ground"}
             for key in hunts:
@@ -127,6 +171,21 @@ class WorldTest(TempRepoCase):
             tab.on("pageerror", lambda e: errors.append(str(e)))
             tab.set_content(world.page(dict(regions=regions, places=places, routes=routes,
                                              painted="data:,", pixel="data:,")))
+            self.check_networks(tab, graph)
+            tab.evaluate("location.hash='N07'")
+            tab.wait_for_selector('#regional .waypoint[href="#city-n07"]')
+            self.assertEqual(tab.locator('#regional .borderExit').count(), 7)
+            self.assertEqual(tab.locator('#regional .empty[data-place^="H"]').count(), 5)
+            self.assertEqual(tab.locator('#regional .proposal').count(), 9 if 'sky-anchor' in hunts else 10)
+            # Follow the direct Veyra to Kite School road.
+            road = tab.locator('#regional g:has(> .hit[data-trip="N07-08"]) > .road')
+            road.scroll_into_view_if_needed()
+            x, y = road.evaluate("""p=>{
+                const mid=p.getPointAtLength(p.getTotalLength()/2).matrixTransform(p.getScreenCTM());
+                return [mid.x,mid.y];
+            }""")
+            tab.mouse.click(x, y)
+            tab.wait_for_selector('#itinerary .journey [data-place="floating-stones"]')
             tab.click("#wilderness")
             tab.wait_for_selector("#roads a")
             self.assertEqual(tab.locator("#roads a").count(), 32)
@@ -192,6 +251,7 @@ class WorldTest(TempRepoCase):
             tab.wait_for_selector('.neighbors a[href="#basalt-dock"]')
             tab.click('#info a[href="#wilderness-n14-n15"]')
             tab.click("#woods")
+            tab.click("#pinView")
             tab.wait_for_selector(".pin.local")
             self.assertEqual(tab.locator(".pin.local").count(), 12)
             self.assertEqual(tab.locator("path.Mist").count(), 4)

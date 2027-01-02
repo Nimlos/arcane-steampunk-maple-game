@@ -310,6 +310,7 @@ def build(root, site):
                 network = json.loads(graph.read_text())
                 mark_connections(routes, network)
                 trails.attach(root, places, routes, network)
+                trails.regional_maps(root, regions, places, routes)
         for place in places:
             if "target" in place:
                 png = scene.png(root, "docs/art/targets/" + place["target"] + ".png")

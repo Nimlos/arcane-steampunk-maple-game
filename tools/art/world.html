@@ -283,6 +283,47 @@ a.stop:hover{background:#293951;border-color:var(--mint)}
 }
 #itinerary{scroll-margin-top:12px}
 
+#regional{container-type:inline-size}
+#regionTools{margin-bottom:12px}
+#regionTools button{font-size:14px}
+#regional .journey{height:calc(var(--rows) * clamp(118px,15cqw,150px))}
+#regional .waypoint{--size:clamp(35px,5.6cqw,58px)}
+#regional .journey .empty{--tint:#d8deea;background:#4a5260;color:white}
+.journey .borderExit{--tint:#a7d6ff;background:#142b49;border-radius:12px}
+.borderExit .placeName{color:#c4e7ff}
+.borderExit .glyph{font-size:1em}
+#regional .tracksMap{z-index:0}
+#regional .tracksMap .road{stroke:#fff2b0;stroke-width:4}
+#regional .tracksMap .boat{stroke:#96d6ff;stroke-width:4}
+#regional .tracksMap .hit{stroke:transparent;stroke-width:17;pointer-events:stroke;cursor:pointer}
+#regional .tracksMap .hit:hover ~ path:last-child{stroke:white;stroke-width:5}
+#regional .tracksMap .lit path:last-child{stroke:white}
+#regional .waypoint.muted{opacity:.42}
+#regional.off .tracksMap,#regional.off .borderExit,#regional.off .empty{display:none}
+#atlas.expanded #locations{display:none}
+#regional .routekey{margin:0 0 12px}
+#regional .routekey button{margin-left:auto;font-size:13px;padding:5px 10px}
+#connections{margin:16px 0}
+#connections h2{margin-bottom:10px}
+#connections .tripRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:10px;margin-bottom:18px}
+.tripOverview{background:#192332;border:1px solid #39465d;border-radius:10px;overflow:hidden}
+.tripOverview>a{display:block;padding:12px;color:var(--ink)}
+.tripOverview>a:hover{background:#243248}
+.tripOverview b{display:block;color:var(--gold)}
+.tripOverview svg{display:block;width:100%;height:90px;margin:6px 0}
+.tripOverview path{stroke-width:2;stroke:var(--mint)}
+.tripOverview path.pending{stroke:var(--gold);stroke-dasharray:3 5}
+.tripOverview footer{margin:0;padding:7px 12px;border-top:1px solid #39465d}
+.tripOverview footer a{color:#a7d6ff}
+@media(max-width:880px){
+  #atlas.expanded #locations{display:block}
+  #regional .routekey button{display:none}
+}
+@container(max-width:680px){
+  #regional .journey{height:calc(var(--cols) * 112px)}
+  #regional .waypoint{--size:clamp(32px,9cqw,46px);font-size:clamp(10px,2.8cqw,13px)}
+  #regional .placeName{max-width:calc(97cqw / var(--rows));padding:2px;line-height:1.13}
+}
 </style>
 <header><a href="../">← Review desk</a><span>Arcane Art Studio</span></header>
 <main id="atlas">
@@ -304,14 +345,20 @@ a.stop:hover{background:#293951;border-color:var(--mint)}
   <div class="layout">
     <section>
       <section id="itinerary" aria-label="Route connections" hidden></section>
+      <div id="regionTools" class="switch" hidden aria-label="Regional map style">
+        <button id="networkView">Connections</button>
+        <button id="pinView">Geographic pins</button>
+      </div>
+      <section id="regional" hidden aria-label="Regional network"></section>
       <div class="map" id="map">
         <img id="plate" alt="Continent with snowfields in the north and a reef in the southeast">
         <svg id="regions" viewBox="0 0 1536 1024" aria-hidden="true"><g id="borders"></g><g id="lines"></g></svg>
       </div>
-      <div class="row legend"><div id="routekey" class="routekey"></div>
+      <div class="row legend" id="mapLegend"><div id="routekey" class="routekey"></div>
       <a id="original" target="_blank" rel="noopener">Open full map ↗</a></div>
       <p id="caption"></p>
       <div id="stages" class="stages" role="group" aria-label="Filter by production stage"></div>
+      <section id="connections"></section>
       <div id="plan"></div>
     </section>
     <aside id="locations" aria-label="Locations">
@@ -437,14 +484,19 @@ function stopCard(id){
 function routeStep(a,b){
   const edge=data.routes.find(r=>r.a===a&&r.b===b||r.b===a&&r.a===b);
   const koi=a==='caelbridge'&&b==='landing';
-  const live=koi||edge?.connected||edge?.kind==='Exit'||edge?.via==='Ferry';
-  return {live,text:koi?'Via Plaza & koi ferry':edge?.via==='Ferry'?'Ferry':live?'Connected':'Proposed'};
+  const ferry=edge?.via==='Ferry'||(edge?.kind==='Exit'&&[a,b].includes('cabin'));
+  if(ferry)return {live:true,text:'Ferry',style:'boat'};
+  if(edge?.via==='Road')return {live:true,text:'Road',style:'road'};
+  const live=koi||edge?.connected||edge?.kind==='Exit';
+  return {live,text:koi?'Via Plaza & koi ferry':live?'Connected':'Proposed'};
 }
 function routeDiagram(e,panel,legend){
   const map=node('div','','journey'),hint=node('div','','journeyHint');
   map.setAttribute('role','group');
   hint.setAttribute('aria-live','polite');
-  map.setAttribute('aria-label',roadName(e)+' route map');
+  const destination=id=>e.exits?.[id]||id;
+  const name=id=>placeTitle(destination(id));
+  map.setAttribute('aria-label',(e.label||roadName(e))+' route map');
   const expand=node('button','Expand map');
   expand.setAttribute('aria-pressed','false');
   expand.onclick=()=>{
@@ -472,13 +524,21 @@ function routeDiagram(e,panel,legend){
   map.style.setProperty('--rows',rows);
   const pins=new Map(),edges=[];
   const point=id=>e.grid[id].map((v,i)=>100*(v+.5)/(i?rows:cols));
-  for(const path of e.trails){
-    for(let i=1;i<path.length;i++){
-      const a=path[i-1],b=path[i],step=routeStep(a,b);
-      const line=svg('g',{}),d='M'+point(a)+' L'+point(b);
-      line.append(svg('path',{d}),svg('path',{d,class:step.live?'running':'proposal'}));
-      group.append(line);edges.push({a,b,line,step});
+  const links=e.links||e.trails.flatMap(path=>path.slice(1).map((b,i)=>({a:path[i],b})));
+  for(const {a,b,key} of links){
+    const step=routeStep(destination(a),destination(b));
+    const line=svg('g',{}),d='M'+point(a)+' L'+point(b);
+    if(key){
+      const trip=trips.find(t=>t.key===key);
+      const hit=svg('path',{d,class:'hit','data-trip':key});
+      const title=svg('title',{});
+      title.textContent=roadName(trip)+' · '+step.text;
+      hit.append(title);
+      hit.onclick=()=>location.hash=roadHash(trip);
+      line.append(hit);
     }
+    line.append(svg('path',{d}),svg('path',{d,class:step.style||(step.live?'running':'proposal')}));
+    group.append(line);edges.push({a,b,line,step});
   }
   function highlight(id){
     const near=new Set([id]),labels=[];
@@ -488,27 +548,29 @@ function routeDiagram(e,panel,legend){
       line.classList.toggle('lit',on);
       if(!on)continue;
       const other=id===a?b:a;
-      near.add(other);labels.push(placeTitle(other)+' ('+step.text.toLowerCase()+')');
+      near.add(other);labels.push(name(other)+' ('+step.text.toLowerCase()+')');
     }
     for(const [key,pin] of pins){
       pin.classList.toggle('faded',!!id&&!near.has(key));
       pin.classList.toggle('lit',id===key);
     }
-    if(id)hint.replaceChildren(node('b',placeTitle(id)), ' ↔ '+labels.join(' · '));
+    if(id)hint.replaceChildren(node('b',name(id)), ' ↔ '+labels.join(' · '));
+    else if(e.exits)hint.textContent='Arrows lead to other regions. Select a line for its route plan. Grey pins reserve future stops.';
     else hint.textContent='Route map · Select a place to see its artwork. Dashed pins mark reserved stops. Distances are schematic.';
   }
   for(const id of ids){
-    const p=atlas.get(id),title=placeTitle(id);
-    const pin=p?link('#'+id,'','waypoint'):node('button','','waypoint empty');
+    const p=atlas.get(destination(id)),title=name(id),exit=e.exits?.[id];
+    const pin=exit?link('#'+p.region,'','waypoint borderExit'):p?link('#'+id,'','waypoint'):node('button','','waypoint empty');
     const type=p?.kind||kinds[id[0]];
     const tone=({'Danger':'danger','Danger area':'danger','Hidden place':'secret','Field boss':'boss',
       'City':'port','Town':'port','Dock':'port','Return pier':'port'})[type];
-    if(tone)pin.classList.add(tone);
+    if(tone&&!exit)pin.classList.add(tone);
     const [left,top]=point(id);
     pin.style.setProperty('--x',left+'%');pin.style.setProperty('--y',top+'%');
-    const pic=p?.thumbnail?picture(p.thumbnail,'',!!p.frames):node('span',p?.code||(type?id:'8'),'glyph');
+    const pic=exit?node('span','↗','glyph'):p?.thumbnail?picture(p.thumbnail,'',!!p.frames):node('span',p?.code||(type?id:'8'),'glyph');
     pin.append(pic,node('span',title,'placeName'));
-    pin.setAttribute('aria-label',title+' · '+(p?.kind||'Reserved stop'));
+    pin.setAttribute('aria-label',exit?'Exit to '+title+' in '+region(p.region).label:title+' · '+(p?.kind||'Reserved stop'));
+    if(exit)pin.title=p.region+' · '+region(p.region).label;
     pin.dataset.place=id;
     pin.onpointerenter=pin.onfocus=()=>highlight(id);
     pin.onpointerleave=()=>highlight(document.activeElement?.dataset.place);
@@ -700,6 +762,87 @@ function localBox(id){
   const fit=(centre,size,max)=>Math.max(0,Math.min(centre-size/2,max-size));
   return [fit((l+r)/2,w,1536),fit((t+b)/2,h,1024),w,h];
 }
+let geography=false;
+function regionTrips(id){
+  return trips.filter(e=>[e.a,e.b].some(k=>atlas.get(k).region===id));
+}
+function localNetwork(id,local){
+  const r=region(id),panel=$('regional'),cards=$('connections');
+  const enabled=local&&!!r?.network,active=enabled&&!geography;
+  panel.replaceChildren();
+  cards.replaceChildren();
+  $('regionTools').hidden=!enabled;
+  $('networkView').setAttribute('aria-pressed',!geography);
+  $('pinView').setAttribute('aria-pressed',geography);
+  $('map').hidden=active;
+  $('mapLegend').hidden=active;
+  $('caption').hidden=active;
+  panel.hidden=!active;
+  if(!enabled)return;
+  if(active){
+    const legend=node('div','','routekey');
+    for(const [text,color,dash] of [['Road','#fff2b0'],['Ferry','#96d6ff'],['Trail','var(--mint)'],['Proposed','var(--gold)',true]]){
+      const key=node('span',text,dash?'dash':'');
+      key.style.setProperty('--stroke',color);legend.append(key);
+    }
+    panel.append(legend);
+    panel.classList.toggle('off',!routesOn);
+    routeDiagram({...r.network,label:r.label},panel,legend);
+  }
+  const reserved=Object.keys(r.network.grid).filter(k=>!atlas.has(k)&&!r.network.exits[k]).length;
+  const exits=Object.keys(r.network.exits).length;
+  $('count').textContent=id+' · '+entries(id).length+' locations · '+reserved+' reserved stops · '+exits+(exits===1?' exit':' exits');
+  const area=regionTrips(id);
+  for(const external of [false,true]){
+    const rows=node('div','','tripRows');
+    for(const e of area){
+      const from=atlas.get(e.a),to=atlas.get(e.b);
+      if((from.region!==to.region)!==external)continue;
+      const [home,far]=from.region===id?[from,to]:[to,from];
+      const card=node('article','','tripOverview');
+      const open=link(roadHash(e),'');
+      open.append(node('b',home.title+' ↔ '+far.title),
+        node('small',e.via==='Road'?'Direct road in game':e.via==='Ferry'?'Ferry in game':'Two forest crossings'));
+      open.append(routePreview(e,home.id));
+      const count=new Set(e.trails.flat().filter(k=>!atlas.has(k))).size;
+      open.append(node('small',count?count+(count===1?' reserved stop':' reserved stops')+' · View plan →':'View route →'));
+      card.append(open);
+      if(external){
+        const footer=node('footer');
+        footer.append('Exit to ',link('#'+far.region,far.region+' · '+region(far.region).label+' →'));
+        card.append(footer);
+      }
+      rows.append(card);
+    }
+    if(rows.childElementCount)cards.append(node('h2',external?'Neighbouring regions':'Across this region'),rows);
+  }
+}
+// Use the same grid as the full route. Unassigned border stops remain
+// visible here without inventing which side of a border they belong to.
+function routePreview(e,home){
+  const ids=Object.keys(e.grid),flip=home===e.b;
+  const max=i=>Math.max(...ids.map(id=>e.grid[id][i]));
+  const cols=max(0),rows=max(1);
+  const point=id=>{
+    const [x,y]=e.grid[id];
+    return [12+256*(flip?cols-x:x)/cols,rows?10+70*y/rows:45];
+  };
+  const sketch=svg('svg',{viewBox:'0 0 280 90','aria-hidden':true});
+  for(const path of e.trails){
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];
+      sketch.append(svg('path',{d:'M'+point(a)+' L'+point(b),class:routeStep(a,b).live?'':'pending'}));
+    }
+  }
+  for(const id of ids){
+    const [cx,cy]=point(id);
+    const end=id===e.a||id===e.b;
+    sketch.append(svg('circle',{cx,cy,r:end?7:5,stroke:'#111b2b','stroke-width':2,
+      fill:end?'#ffe0a2':atlas.has(id)?'#9df3dd':'#a1a8b8'}));
+  }
+  return sketch;
+}
+
 function mapView(){
   const id=$('region').value,crop=localBox(id),local=!!crop,m=$('map');
   m.classList.toggle('forest',local);
@@ -714,16 +857,21 @@ function mapView(){
   for(const e of data.routes){
     if(!e.paths||(planning&&!e.wilderness&&e!==selectedRoad))continue;
     const trail=localKinds.includes(e.kind)||e.kind==='Trail';
-    if(trail!==local||(local&&atlas.get(e.a).region!==id))continue;
+    if(local){
+      if(atlas.get(e.a).region!==id||atlas.get(e.b).region!==id||(!trail&&!e.via))continue;
+    }else if(trail)continue;
     for(const bend of e.paths)draw(atlas.get(e.a).point,atlas.get(e.b).point,bend,e.kind,e);
   }
   if(!planning&&!local&&data.ferry&&!sea.length)draw(...data.ferry.map(id=>region(id).anchor),'Q1360 780','Reef');
-  if(id==='N02')for(const e of data.routes){
+  if(local)for(const e of data.routes){
     if(e.kind==='Exit'&&atlas.get(e.a).point&&atlas.get(e.b).point&&atlas.get(e.a).region===id)
       draw(atlas.get(e.a).point,atlas.get(e.b).point,'L','Exit',e);
   }
+  if(id==='N02')draw(atlas.get('caelbridge').point,atlas.get('landing').point,'L','Ferry',trips.find(t=>t.key==='N02-02'));
+  localNetwork(id,local);
   const key=$('routekey');key.replaceChildren();
-  const keys=local&&id!=='N08'?[['Hunting trail','#90ffe4',true],...(id==='N02'?[['Expedition','#ffdd97']]:[])]:local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
+  const keys=local&&id!=='N08'?[['Hunting trail','#90ffe4',true],['Road or exit','#ffdd97'],['Ferry','#b3eeff',true]]:
+    local?[['Mist','#ffdd97'],['Cliff','#75f3e5'],['Optional','#fff4ea',true]]:
     [['Land','#ffdd97'],['Ferry','#b3eeff',true]];
   for(const [name,color,dash] of keys){
     const swatch=node('span',name,dash?'dash':'');swatch.style.setProperty('--stroke',color);key.append(swatch);
@@ -742,7 +890,7 @@ function mapView(){
     for(const r of data.regions)pin({point:r.anchor,id:r.id,code:r.id.slice(1),title:r.label},box,'town');
   }
   $('caption').textContent=local&&id!=='N08'?
-    'Select a trail to see the route plan or a pin to check its current exits.':local?
+    'Geographic pins show surveyed places. Choose Connections for reserved stops and exits to other regions.':local?
     'Select a trail to compare the mist crossing, cliff crossing and side trips.':
     'Select a land route to see its hunting grounds and branches. Open Wilderness plan to browse every route.';
   if(planning)wildernessPlan();else{itinerary(null);list()}
@@ -750,6 +898,11 @@ function mapView(){
 function init(){
   $('wilderness').hidden=!roads.length;
   $('roadFilter').onchange=roadList;
+  for(const mode of ['networkView','pinView'])$(mode).onclick=()=>{
+    geography=mode==='pinView';
+    $('atlas').classList.remove('expanded');
+    mapView();
+  };
   for(const k of ['pixel','painted'])$(k).onclick=()=>styleMap(k);
   styleMap('painted');
   for(const r of data.regions){
@@ -764,11 +917,12 @@ function init(){
   $('search').oninput=list;
   $('routes').onclick=()=>{
     routesOn=!routesOn;
+    $('regional').classList.toggle('off',!routesOn);
     $('routes').textContent=routesOn?'Routes on':'Routes off';
     $('routes').setAttribute('aria-pressed',routesOn);
     $('lines').style.display=routesOn?'':'none';$('routekey').hidden=!routesOn;
   };
-  narrow.addEventListener('change',()=>{if(!planning)mapView()});
+  narrow.addEventListener('change',()=>{if(!planning&&!$('atlas').hidden)mapView()});
 }
 function stageFilters(places){
   $('stages').replaceChildren();
@@ -790,7 +944,7 @@ function list(){
     return (!filter||p.stage===filter)&&words.every(w=>text.includes(w));
   });
   for(const el of $('stages').children)el.setAttribute('aria-pressed',filter===el.dataset.stage);
-  for(const el of $('map').querySelectorAll('.pin')){
+  for(const el of document.querySelectorAll('#map .pin,#regional a.waypoint:not(.borderExit)')){
     const p=atlas.get(el.hash.slice(1));
     el.classList.toggle('muted',!!p&&(!id||p.region===id)&&!hits.includes(p));
   }
