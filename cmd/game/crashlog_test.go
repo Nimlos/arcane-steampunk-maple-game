@@ -29,6 +29,8 @@ func TestCrashLog(t *testing.T) {
 		switch os.Getenv("ARCANE_TEST_EXIT") {
 		case "fatal":
 			log.Fatal("test startup failure")
+		case "abrupt":
+			os.Exit(23)
 		case "panic":
 			go func() { panic("test worker failure") }()
 			select {}
@@ -42,12 +44,13 @@ func TestCrashLog(t *testing.T) {
 	for _, tc := range []struct{ exit, want string }{
 		{"fatal", "test startup failure"},
 		{"panic", "panic: test worker failure"},
+		{"abrupt", "Graphics "},
 		{"clean", ""},
 	} {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestCrashLog$")
 		cmd.Env = append(os.Environ(), "ARCANE_TEST_CRASH_DIR="+root, "ARCANE_TEST_EXIT="+tc.exit)
 		output, err := cmd.CombinedOutput()
-		if (err != nil) != (tc.want != "") || !strings.Contains(string(output), tc.want) {
+		if (err != nil) != (tc.want != "") || (tc.exit != "abrupt" && !strings.Contains(string(output), tc.want)) {
 			t.Fatalf("%s exit: %v\n%s", tc.exit, err, output)
 		}
 		dir := filepath.Join(root, "beyond-the-aetherline", "crashes")

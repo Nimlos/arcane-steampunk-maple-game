@@ -15,7 +15,7 @@ import (
 	"arcanesteampunk/internal/playtest"
 )
 
-// The Windows packager builds from a Git archive with VCS stamping disabled.
+// The desktop packager builds from a Git archive with VCS stamping disabled.
 var playtestBuild string
 
 func buildLabel() string {
@@ -35,10 +35,20 @@ func buildLabel() string {
 type crashLog struct {
 	file     *os.File
 	previous io.Writer
+	events   *log.Logger
 	area     string
 }
 
-// Write directly to a unique file from launch. Even if Windows terminates the
+func desktopCrashLog() *crashLog {
+	switch runtime.GOOS {
+	case "windows", "darwin", "linux":
+		cache, _ := os.UserCacheDir()
+		return startCrashLog(cache, os.TempDir())
+	}
+	return nil
+}
+
+// Write directly to a unique file from launch. Even if the OS terminates the
 // process without a Go traceback, the last completed writes can still help.
 func startCrashLog(roots ...string) *crashLog {
 	now := time.Now()
@@ -54,9 +64,14 @@ func startCrashLog(roots ...string) *crashLog {
 		if err != nil {
 			continue
 		}
-		fmt.Fprintf(f, "Beyond the Aetherline  %s\nStarted %s  %s/%s  %s\n",
+		_, err = fmt.Fprintf(f, "Beyond the Aetherline  %s\nStarted %s  %s/%s  %s\n",
 			buildLabel(), now.Format(time.RFC3339), runtime.GOOS, runtime.GOARCH, runtime.Version())
-		c := &crashLog{file: f, previous: log.Writer()}
+		if err != nil || f.Sync() != nil {
+			f.Close()
+			os.Remove(f.Name())
+			continue
+		}
+		c := &crashLog{file: f, previous: log.Writer(), events: log.New(f, "", log.LstdFlags)}
 		// In a Windows GUI build stderr may be unavailable. Write the file
 		// first so log.Fatal reaches it before exiting the process.
 		log.SetOutput(io.MultiWriter(f, c.previous))
@@ -66,6 +81,13 @@ func startCrashLog(roots ...string) *crashLog {
 		return c
 	}
 	return nil
+}
+
+// Keep progress details in the report without adding noise to the console.
+func (c *crashLog) note(format string, args ...any) {
+	if c != nil {
+		c.events.Printf(format, args...)
+	}
 }
 
 // Call only after a normal return. A defer would remove the report while
@@ -103,10 +125,10 @@ func (g *game) recordArea() {
 	if c.area == "" {
 		var info ebiten.DebugInfo
 		ebiten.ReadDebugInfo(&info)
-		log.Printf("Graphics %s, audio enabled %t", info.GraphicsLibrary, g.sound != nil)
+		c.note("Graphics %s, audio enabled %t", info.GraphicsLibrary, g.sound != nil)
 	}
 	if c.area != area {
-		log.Printf("Area %s", area)
+		c.note("Area %s", area)
 		c.area = area
 	}
 }

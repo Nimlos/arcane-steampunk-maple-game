@@ -27,7 +27,6 @@ import (
 	"image/color"
 	"log"
 	"os"
-	"runtime"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -902,17 +901,15 @@ func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Imag
 }
 
 func runGame() {
-	var crash *crashLog
-	if runtime.GOOS == "windows" {
-		cache, _ := os.UserCacheDir()
-		crash = startCrashLog(cache, os.TempDir())
-	}
+	crash := desktopCrashLog()
+	crash.note("Loading tuning")
 
 	t, err := loadTuning(os.Getenv(tuningEnv))
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	crash.note("Setting up window and session")
 	ebiten.SetTPS(sim.TicksPerSecond)
 	if err := setGameWindow(""); err != nil {
 		log.Fatal(err)
@@ -931,6 +928,7 @@ func runGame() {
 		log.Fatal(err)
 	}
 	if g.route != nil {
+		crash.note("Loading art for %s", g.route.Map.ID)
 		mm.UseLiveJournal(g.route.Quests)
 		worldMap, err := continent.Load()
 		if err != nil {
@@ -955,6 +953,7 @@ func runGame() {
 			log.Fatal(err)
 		}
 	} else {
+		crash.note("Loading pumping station art")
 		mm.BeginExpedition()
 		mm.UseExpedition(g.session.Live)
 		if g.look, err = newTraveller(g.session); err != nil {
@@ -968,6 +967,7 @@ func runGame() {
 			g.look.mode = lookTraveller
 		}
 	}
+	crash.note("Setting up audio")
 	g.sound, err = newGameSound(g.route != nil, release || os.Getenv("ARCANE_NO_AUDIO") == "1")
 	if err != nil {
 		log.Fatal(err)
@@ -992,10 +992,9 @@ func runGame() {
 		ebiten.SetRunnableOnUnfocused(true)
 		app = &captureGame{game: g, dir: os.Args[2]}
 	}
-	if crash != nil {
-		log.Print("Starting game loop")
-	}
+	crash.note("Starting game loop")
 	err = ebiten.RunGame(app)
+	crash.note("Game loop returned")
 	if g.sound != nil {
 		if closeErr := g.sound.close(); closeErr != nil {
 			log.Printf("closing audio: %v", closeErr)

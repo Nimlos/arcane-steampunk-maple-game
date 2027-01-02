@@ -29,6 +29,8 @@ import (
 )
 
 func main() {
+	crash := desktopCrashLog()
+	crash.note("Starting combat study")
 	ebiten.SetTPS(sim.TicksPerSecond)
 	if err := setGameWindow(" · Combat study"); err != nil {
 		log.Fatal(err)
@@ -49,6 +51,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	crash.cleanExit()
 }
 
 type attackStudy struct {

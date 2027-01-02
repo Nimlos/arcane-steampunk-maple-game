@@ -46,10 +46,14 @@ Some gameplay elements still use placeholder geometry. The Windows build has no 
 
 Please report the version, room, platform, input device and steps for any unexpected behavior.
 
-## If Arcane.exe closes unexpectedly
+## If the game closes unexpectedly
 
-1. Press **Windows + R**, paste `%LOCALAPPDATA%\beyond-the-aetherline\crashes` and press **Enter**.
-2. Find the newest `crash-*.txt` from the failed run. If the folder is missing, try `%TEMP%\beyond-the-aetherline\crashes`.
-3. Review the file for personal information such as names in file paths. Send it privately to the playtest organizer with what you were doing just before the crash.
+Find the newest `crash-*.txt` from the failed run.
 
-Nothing is uploaded automatically. A normal exit removes that run's file. If the whole PC froze or restarted, the log may be incomplete or missing. Please mention that in your report.
+- **Windows** — Press **Windows + R**, paste `%LOCALAPPDATA%\beyond-the-aetherline\crashes` and press **Enter**.
+- **macOS** — In Finder, press **Shift + Command + G** and enter `~/Library/Caches/beyond-the-aetherline/crashes`.
+- **Linux** — Open `~/.cache/beyond-the-aetherline/crashes` or look under `$XDG_CACHE_HOME` if set.
+
+If the game couldn't write there, look for `beyond-the-aetherline/crashes` in your temporary folder (`%TEMP%` on Windows). Review the file for personal information such as names in file paths. Send it privately to the playtest organizer with what you were doing just before the crash.
+
+Nothing is uploaded automatically. A normal exit removes that run's file. A crash before logging starts, a system freeze or a restart can leave an incomplete report or no file. Please mention that in your report.
