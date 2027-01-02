@@ -350,7 +350,11 @@ func (p *painter) scene(pair int, rd Readout, live bool) {
 	p.part(Figures[pair], 0, 0, 192, 208, 57+15, 54+22)
 	p.part("character-surround/surround.png", 0, 0, 326, 270, 10, 38)
 	p.part("character-nameplate/nameplate.png", 0, 0, 138, 46, 112, 31)
-	p.centre("Liora", 181, 50, 100, 18)
+	name := "Liora"
+	if live {
+		name = "Traveller"
+	}
+	p.centre(name, 181, 50, 100, 18)
 	level := "Lv. 8   ·   Beginner"
 	if live {
 		level = fmt.Sprintf("Lv. %d   ·   Beginner", rd.Level)

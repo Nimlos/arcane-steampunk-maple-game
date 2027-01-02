@@ -73,7 +73,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <dt>↓</dt><dd>Open highlighted quest</dd><dt>1–3</dt><dd>Open tracked quest by slot</dd>
 <dt>Esc</dt><dd>Back</dd><dt>Hold R</dt><dd>Restart run</dd>
 </dl>
-<div class="tab"><strong>Character tab</strong> <kbd>C</kbd> starts a Machinist trial. In the trial, use <kbd>Tab</kbd> for controls, then <kbd>Esc</kbd> to return.</div>
+<div class="tab"><strong>Character tab</strong> <kbd>↓</kbd> Appearance · <kbd>C</kbd> Machinist · <kbd>Space</kbd> Vanguard. In either trial, press <kbd>Tab</kbd> for controls, then <kbd>Esc</kbd> to return.</div>
+<div class="tab"><strong>Appearance</strong> Use the arrows to edit and <kbd>Q / E</kbd> to preview outfits. <kbd>Enter</kbd> applies your look. <kbd>Esc</kbd> discards the draft.</div>
 <div class="tab"><strong>Skills tab</strong> Choose with <kbd>↑ ↓</kbd>, then press <kbd>Enter</kbd> and confirm to spend 1 point.</div>
 <dl aria-label="Skills">
 <dt>X</dt><dd>Bind a controller shortcut</dd><dt>Y</dt><dd>Pause preview or clear a slot</dd>
@@ -81,7 +82,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <div class="tab settings"><strong>Settings tab</strong> <kbd>C</kbd> minimap · <kbd>Enter</kbd> tracker · <kbd>Space</kbd> skill effects · <kbd>X</kbd> map motion</div>
 <strong>Start a new run</strong>
 <nav aria-label="Contracts"><a href="#station">1 · A Clean Cut</a><a href="#landing">2 · Under the Rind</a><a href="#current">3 · Against the Flow</a></nav>
-<nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#ferns">Fern pools</a><a href="#reedbank">Reedbank</a><a href="#machinist">Machinist</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
+<nav aria-label="Character"><span>Character</span><a href="#appearance">Appearance</a><a href="#machinist">Machinist</a><a href="#vanguard">Vanguard</a></nav>
+<nav aria-label="Practice"><span>Practice</span><a href="#terminal">Ferry</a><a href="#ferns">Fern pools</a><a href="#reedbank">Reedbank</a><a href="#orchard">Orchard</a><a href="#sluice">Sluice</a></nav>
 <nav id="towns" aria-label="Connected world" hidden></nav>
 <nav id="grounds" aria-label="Hunting grounds"><span>Hunting grounds</span></nav>
 <footer>In Settings, ← → change music, ↓ ↑ change sound effects and Y toggles station sound.<br>Restart clears progress. &nbsp; V shows the blockout.</footer>
@@ -89,7 +91,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #ffdb95;outline-offset:3p
 <script>/*GO_RUNTIME*/
 const grounds=HUNT_LABELS
 const towns=TOWN_LABELS
-const connected='START_ROOM'==='world'||Object.hasOwn(towns,'START_ROOM')
+const connected=['world','appearance','machinist','vanguard'].includes('START_ROOM')||Object.hasOwn(towns,'START_ROOM')
 function addLinks(id,places){
  const row=document.getElementById(id)
  for(const [slug,label] of Object.entries(places)){
@@ -102,7 +104,7 @@ function addLinks(id,places){
 }
 addLinks('grounds',grounds)
 if(connected)addLinks('towns',{world:'Connected world',...towns})
-const rooms={...towns,...grounds,world:"Connected world",ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',machinist:'Machinist trial',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
+const rooms={...towns,...grounds,world:"Connected world",ferns:'Pools in the ferns',station:'Central Station',terminal:'Koi Ferry Terminal',landing:'Glasswater Landing',current:'Against the Flow',reedbank:'Reedbank Trail',appearance:'Your traveller · Two job trials',machinist:'Machinist trial',vanguard:'Vanguard trial',orchard:'Bellfruit Orchard',sluice:'Hollow Sluice'}
 const hash=location.hash.slice(1)
 const start=Object.hasOwn(rooms,hash)?hash:'START_ROOM'
 const cover='DESK_COVER'
@@ -171,6 +173,10 @@ if(downloadPage){
  }
  page.querySelector('h1').textContent=rooms[start]
  page.querySelector('a').download=start+'-playtest.html'
+ if(start==='appearance'){
+  document.getElementById('directions').textContent='Use the arrow keys to change your appearance. Q and E show each outfit up close. Press Enter to apply, then Space for Vanguard or C for Machinist. Both trials lend you a kit on Reedbank Trail. Press Tab, then Esc to return to the same traveller.'
+  document.getElementById('keys').innerHTML='<span>↓ Edit again</span><span>Tab Return to the field</span><span>H All controls</span>'
+ }
  if(start==='city-n03'){
   const distance=document.getElementById('distance')
   distance.textContent='Five screens along the quay · 20 seconds between the outer gates'

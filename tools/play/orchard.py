@@ -19,10 +19,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--start", choices=("world", "station", "terminal", "landing", "current", "ferns",
-                                            "reedbank", "machinist", "orchard", "sluice", *settlements, *sites), default="orchard")
+                                            "reedbank", "appearance", "machinist", "vanguard",
+                                            "orchard", "sluice", *settlements, *sites), default="orchard")
     parser.add_argument("--desk-cover", type=Path, help="PNG for a download page when served on the private desk")
     parser.add_argument("--desk-shot", action="append", nargs=2, metavar=("LABEL", "PNG"),
-                        help="include a labelled frame in the download page, in street order")
+                        help="include a labelled frame in the download page, in the order supplied")
     parser.add_argument("--private-machinist-audio", action="store_true",
                         help="include the prepared game effects for a private studio review")
     args = parser.parse_args()
@@ -54,7 +55,7 @@ def main():
     for token, name in (("GAME_ICON", "compass.png"), ("GAME_LOGO", "leap.png")):
         template = template.replace(token, base64.b64encode((brand / name).read_bytes()).decode("ascii"))
     template = template.replace("START_ROOM", args.start)
-    if args.start == "world" or args.start in settlements:
+    if args.start in ("world", "appearance", "machinist", "vanguard") or args.start in settlements:
         # The forest uses stable atlas IDs for travel and art slugs for practice.
         labels = {room["id"]: room["label"] for room in rooms if room.get("scene") in sites}
     else:

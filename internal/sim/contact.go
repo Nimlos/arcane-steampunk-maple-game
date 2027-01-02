@@ -50,6 +50,13 @@ func (w *World) contactWithShield(b *Bubble) {
 	if !ok {
 		return
 	}
+	w.monsterHit(i, b)
+}
+
+// A reaching claw and direct contact share armour, protection and shove.
+// The caller has already checked protection and the attack shape.
+func (w *World) monsterHit(i int, b *Bubble) {
+	p := &w.Player
 	m := &w.Monsters[i]
 	w.Hits++
 	w.HitBy = i

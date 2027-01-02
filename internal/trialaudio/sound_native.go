@@ -1,6 +1,6 @@
 //go:build !js
 
-package machinist
+package trialaudio
 
 import (
 	"bytes"
@@ -14,13 +14,13 @@ import (
 )
 
 // Keep the native game's streaming score and one-time effect conversion.
-func newVoiceLoader() voiceLoader {
+func NewLoader() Loader {
 	const rate = 44100
 	ctx := audio.CurrentContext()
 	if ctx == nil {
 		ctx = audio.NewContext(rate)
 	}
-	return func(data []byte, gain float64, music bool) (trialVoice, error) {
+	return func(data []byte, gain float64, music bool) (Voice, error) {
 		if music {
 			track, err := vorbis.DecodeF32(bytes.NewReader(data))
 			if err != nil {

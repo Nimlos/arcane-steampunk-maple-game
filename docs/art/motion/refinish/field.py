@@ -14,17 +14,16 @@ STUDY = HERE.parents[1] / "studies/traveller-refinish"
 PLAY = HERE.parent / "play"
 BASE = ROOT / "internal/travellerframes"
 sys.path.insert(0, str(HERE.parent))
-from render import ArtContext, combat_rows, composite, layer_frames, output, run_sprite, strip
+from render import ArtContext, combat_rows, output, painter as composite, run_sprite, strip
 
 
-def render(ctx, source):
+def render(ctx, source, compose=composite):
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp) / "field.lua"
         script.write_text(source)
         data = run_sprite(ctx, script, seed=1)
-    layers = layer_frames(data)
-    frames = composite([layers], None, len(data["frames"]), (64, 64))
-    return frames, layers, data["tags"]
+    draw = compose(data)
+    return draw(), draw, data["tags"]
 
 
 def put(grid, start, cells):
@@ -41,7 +40,7 @@ def fragment(text, start, end=None):
     return text[text.index(start):text.index(end) if end else None]
 
 
-def transitions(ctx, painter, name, first, size):
+def transitions(ctx, painter, name, first, size, compose=composite):
     keys = fragment((PLAY / f"{name}.lua").read_text(), first)
     frames, _, _ = render(ctx, painter + """
 local count=0
@@ -50,13 +49,13 @@ local function draw(body,near,far,front,rear)
   paint("Transition",count,body,near,far,front,rear)
   s:duration(count,40)
 end
-""" + keys)
+""" + keys, compose)
     if len(frames) != size:
         raise ValueError(f"Unexpected {name} frame count")
     return frames
 
 
-def combat(ctx, painter, clips, legs):
+def combat(ctx, painter, clips, legs, compose=composite):
     source = (PLAY / "combat.lua").read_text()
     keys = fragment(source, "local gait={", "local function draw(")
     rows = fragment(source, "local index=ROW or 1")
@@ -74,7 +73,7 @@ local function draw(cell,walk,k,run,air,hit)
   end
   paint(name,n,body,hand(near),hand(far),front,rear,shift,nil,rise)
 end
-""" + rows)
+""" + rows, compose)
     # Column zero uses the reviewed standing gestures including their hand shapes.
     actions = clips["BasicAttack"] + clips["HeavyStrike"] + clips["PalmWave"] + clips["Hurt"]
     for row, cell in enumerate(actions):
@@ -94,18 +93,24 @@ def main():
     ctx = ArtContext.from_env(ROOT)
 
     def save(name, image):
+        target = BASE if name == "field" else HERE
         print(name, flush=True)
-        output(image, HERE / (name + ".png"), args.check)
+        output(image, target / (name + ".png"), args.check)
 
+    pack(ctx, save)
+
+
+def pack(ctx, save, prelude="", compose=composite):
     study = (STUDY / "traveller.lua").read_text()
-    painter = fragment(study, "local palette =", 'clip("Idle",24,100')
+    painter = prelude + fragment(study, "local palette =", 'clip("Idle",24,100')
     # The original interrupted jumps and aerial combat trail the toe one
     # pixel farther forward than the free leg on the Spring running cycle.
     painter += 'boots.trail = {".rhb...",".bhb...","..bhb..","...bhb.","....bh.",".....bb"}\n'
     source = study.rstrip().removesuffix("return s") + (HERE / "movement.lua").read_text()
-    frames, layers, tags = render(ctx, source + "\nreturn s\n")
-    output(strip(frames[:237]), STUDY / "traveller.png", True)
-    feet = composite([layers], ["far leg", "near leg"], len(frames), (64, 64))
+    frames, draw, tags = render(ctx, prelude + source + "\nreturn s\n", compose)
+    if not prelude:
+        output(strip(frames[:237]), STUDY / "traveller.png", True)
+    feet = draw(["far leg", "near leg"])
     clips = {t["name"]: frames[t["from"]-1:t["to"]] for t in tags}
     legs = {t["name"]: feet[t["from"]-1:t["to"]] for t in tags}
 
@@ -120,13 +125,15 @@ def main():
     if start != 908:
         raise ValueError("Unexpected Spring layout")
     save("study", motion)
-    air = transitions(ctx, painter, "air", "local vertical={", 59)
+    air = transitions(ctx, painter, "air", "local vertical={", 59, compose)
     save("air", strip(air))
-    save("stride", strip(transitions(ctx, painter, "stride", "local relaxedLegs={", 29)))
+    save("stride", strip(transitions(ctx, painter, "stride", "local relaxedLegs={", 29, compose)))
     save("walk", strip(clips["Walk"][::3]))
 
     # Preserve the shared flashes and unused archival tags pixel for pixel.
     atlas = Image.open(BASE / "atlas.png").convert("RGBA")
+    if prelude:
+        atlas = Image.new("RGBA", atlas.size)
     poses = {"Idle": clips["Idle"], "Walk": clips["Walk"][::3], "Run": clips["Run"][::6],
              "StartJump": air[:3], "Jump": air[3:9], "Fall": air[9:14],
              "Land": air[14:18] + clips["Idle"][:1]}
@@ -138,8 +145,8 @@ def main():
             if len(cells) != tag["to"] - tag["from"] + 1:
                 raise ValueError(f"Unexpected timing for {tag['name']}")
             put(atlas, tag["from"] - 1, cells)
-    output(atlas, BASE / "field.png", args.check)
-    attacks, parts = combat(ctx, painter, clips, legs)
+    save("field", atlas)
+    attacks, parts = combat(ctx, painter, clips, legs, compose)
     save("combat", attacks)
     save("combat-layers", parts)
 

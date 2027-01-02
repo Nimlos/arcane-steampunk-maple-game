@@ -242,6 +242,23 @@ local function draw(f,b,lean,lag,arm,other,action,flinch)
   'iiiiiiiiii....',
  })
 
+ if FITTING then
+  layer('broad')
+  grid(u-7,16,{
+   '..iiiiii.......ii.',
+   '.iefffrrsi....irri',
+   'iefffrrrflwmllmrhi',
+   'ifrrrfrrrllmlmrhhi',
+   'ihrhrrrArrllmmrhi.',
+   'ithhhrrrhrllmrhhi.',
+   '.ithhrrrrrllmrhi..',
+   '..ihrhrArrmmrhi...',
+   '..ihrhrghrnnrhi...',
+   '..ihrhrhrrhrhi....',
+   '..ihhrhrArrhi.....',
+   '..iiiiiiiiii......',
+  })
+ end
  layer('trailing arm')
  limb(u-3,20,other,false)
  grid(u-9,17,{
@@ -255,6 +272,11 @@ local function draw(f,b,lean,lag,arm,other,action,flinch)
  })
 
  layer('head')
+ if FITTING then
+  FITTING(c,u+4,12+b,-lag,flinch)
+  layer('visor')
+  grid(u-2,7,{'.iiRCiiAii','iCCGAwwqqi','iGggiiqggi','iH...iiii.'})
+ else
  -- The loop near the tie stays tight. Offset the two loose curls
  -- with the hair key so they lag behind the lean and lift on release.
  local lift=math.max(-3,math.min(3,lag))
@@ -292,6 +314,7 @@ local function draw(f,b,lean,lag,arm,other,action,flinch)
  if flinch then dot('ink',u+3,12) end
  -- Raised tinted lens leaves the eye and jaw clear.
  grid(u-1,8,{'.iRCiAAi','iCCGAwqi','iGgiiqgi','iH...ii.'})
+ end
  local x,y=arm[3],arm[4]
  if action==10 then
   layer('guard')

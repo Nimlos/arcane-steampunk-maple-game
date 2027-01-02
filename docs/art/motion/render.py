@@ -17,7 +17,12 @@ from artkit.lua import run_sprite
 from artkit.studies import render_study
 
 
-def combat_rows(ctx, script):
+def painter(data):
+    layers = layer_frames(data)
+    return lambda order=None: composite([layers], order, len(data["frames"]), (data["w"], data["h"]))
+
+
+def combat_rows(ctx, script, compose=painter):
     # Export in rows to bound peak Lua memory. No scaling or filtering.
     atlas = Image.new("RGBA", (55 * 64, 50 * 64))
     # For moving attacks, place running or walking legs between the far arm and
@@ -37,11 +42,11 @@ def combat_rows(ctx, script):
         row = Path(tmp) / 'combat.lua'
         for i in range(50):
             row.write_text(f"local ROW={i+1}\n" + script)
-            layers = layer_frames(run_sprite(ctx, row, seed=1))
-            frames = composite([layers], None, 55, (64, 64))
+            draw = compose(run_sprite(ctx, row, seed=1))
+            frames = draw()
             atlas.paste(strip(frames), (0, i * 64))
-            back = composite([layers], ["far arm", "mantle"], 55, (64, 64))
-            front = composite([layers], ["torso", "head", "bag and vial", "near arm", "collar"], 55, (64, 64))
+            back = draw(["far arm", "mantle"])
+            front = draw(["torso", "head", "bag and vial", "near arm", "collar"])
             # The front has only three belt heights, shared by both gaits.
             # Check every repeated pose before discarding duplicates.
             parts.paste(strip(back[13:19] + [back[j] for j in (1, 2, 5)] +

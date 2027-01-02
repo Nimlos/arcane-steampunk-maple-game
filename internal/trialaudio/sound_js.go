@@ -1,4 +1,4 @@
-package machinist
+package trialaudio
 
 import (
 	"fmt"
@@ -14,7 +14,7 @@ type webVoice struct {
 	music                     bool
 }
 
-func newVoiceLoader() voiceLoader {
+func NewLoader() Loader {
 	ctx := js.Global().Get("AudioContext").New(map[string]any{"sampleRate": 48000})
 	// Unlock on a real gesture, including a drill selection before the
 	// first cast. A suspended clock would queue the first sounds together.
@@ -22,7 +22,7 @@ func newVoiceLoader() voiceLoader {
 	for _, event := range []string{"keydown", "pointerdown"} {
 		js.Global().Call("addEventListener", event, resume, map[string]any{"once": true})
 	}
-	return func(data []byte, gain float64, music bool) (trialVoice, error) {
+	return func(data []byte, gain float64, music bool) (Voice, error) {
 		raw := js.Global().Get("Uint8Array").New(len(data))
 		js.CopyBytesToJS(raw, data)
 		var buffer js.Value

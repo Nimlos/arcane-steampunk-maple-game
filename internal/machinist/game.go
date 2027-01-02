@@ -5,12 +5,14 @@ package machinist
 import (
 	"slices"
 
+	"arcanesteampunk/internal/appearance"
 	"arcanesteampunk/internal/chord"
 	"arcanesteampunk/internal/creatureview"
 	"arcanesteampunk/internal/licpad"
 	"arcanesteampunk/internal/machinist/trial"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/travellerview"
+	"arcanesteampunk/internal/trialaudio"
 	"arcanesteampunk/internal/view"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -20,6 +22,7 @@ import (
 // Options selects the sound bank and how the player leaves the trial.
 // With nil Audio the trial never opens an audio device.
 type Options struct {
+	Look       *appearance.Look
 	Audio      func(name string) ([]byte, error)
 	Standalone bool
 }
@@ -61,11 +64,15 @@ func New(options Options) (*Game, error) {
 		return nil, err
 	}
 	g := &Game{Trial: r, standalone: options.Standalone}
+	if options.Look != nil {
+		look := *options.Look
+		g.operator.look = &look
+	}
 	if err := g.load(); err != nil {
 		return nil, err
 	}
 	if options.Audio != nil {
-		g.sound, err = loadSound(options, newVoiceLoader())
+		g.sound, err = loadSound(options, trialaudio.NewLoader())
 		if err != nil {
 			return nil, err
 		}

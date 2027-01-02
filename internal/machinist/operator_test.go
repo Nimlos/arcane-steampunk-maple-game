@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"arcanesteampunk/docs/art"
+	"arcanesteampunk/internal/appearance"
 	"arcanesteampunk/internal/machinist/trial"
 	"arcanesteampunk/internal/sim"
 	"arcanesteampunk/internal/travellerframes"
@@ -75,6 +76,29 @@ func TestReadyClearance(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+func TestFittedOperatorKeepsAllGloveAndHipAnchors(t *testing.T) {
+	var g Game
+	if err := g.operator.load(); err != nil {
+		t.Fatal(err)
+	}
+	base := g.operator
+	for _, look := range []appearance.Look{{1, 1, 1, 1, 2, 2}, {0, 2, 4, 0, 4, 1}, {}} {
+		if err := g.Dress(look); err != nil {
+			t.Fatal(err)
+		}
+		if g.operator.palm != base.palm || g.operator.hip != base.hip {
+			t.Fatal("the claw or airborne gesture moved with a cosmetic choice")
+		}
+		if g.operator.poses[0] == base.poses[0] {
+			t.Fatal("did not update operator")
+		}
+		fitted := g.operator.poses[0]
+		if err := g.Dress(look); err != nil || g.operator.poses[0] != fitted {
+			t.Fatal("an unchanged visit reloaded the actor")
 		}
 	}
 }

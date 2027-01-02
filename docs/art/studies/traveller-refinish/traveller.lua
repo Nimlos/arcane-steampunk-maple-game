@@ -10,6 +10,7 @@ for _, entry in ipairs({
   {"glass","#f9ccff"}, {"dusk","#383359"}, {"slate","#595783"},
   {"sky","#878ac0"}, {"chestnut","#90323c"}, {"amber","#da5840"},
 }) do palette[#palette+1] = entry end
+if FITTING then palette[#palette+1] = {"shadow","#834036"} end
 local s = px.sprite{w=64, h=64, palette=palette}
 local motion = require("arcane.motion")
 local function round(x) return math.floor(x+0.5) end
@@ -155,11 +156,14 @@ local function arm(c,near,sx,sy,key,clip,n)
   ey,hy = ey+sy-20,hy+sy-20
   local function tone(a,b) return near and a or b end
   planes(c,sx,sy,ex,ey,tone("fold","hide"),tone("hide","boot"),tone("boot","hair_d"))
-  local i,j = planes(c,ex,ey,hx,hy,tone("cream","skin_d"),tone("peach","hide"))
+  local i,j = planes(c,ex,ey,hx,hy,tone(FITTING and "skin_l" or "cream","skin_d"),
+    tone(FITTING and "skin" or "peach",FITTING and "shadow" or "hide"))
   c:line(mix(ex,hx,0.65),mix(ey,hy,0.65),hx,hy,"boot")
   local tx,ty = round(mix(ex,hx,0.64)),round(mix(ey,hy,0.64))
   c:line(tx-i,ty-j,tx,ty,tone("sun","brass"))
   c:outline("ink")
+  local pale,mid,dark,deep = "cream","peach","fold","hide"
+  if FITTING then pale,mid,dark,deep = "skin_l","skin","skin_d","shadow" end
   local shape = near and clip=="BasicAttack" and palm[n]
   local edge = 3
   if near and clip=="PalmWave" and n>=2 and n<=12 then
@@ -169,13 +173,13 @@ local function arm(c,near,sx,sy,key,clip,n)
     else shape={"..ii.","..ili",".iasi","igsi.",".ii.."} end
   end
   if shape then
-    c:grid(hx-1,hy-#shape+edge,shape,{i="ink",l="milk",s="peach",a="cream",g="brass_l"})
+    c:grid(hx-1,hy-#shape+edge,shape,{i="ink",l="milk",s=mid,a=pale,g="brass_l"})
   elseif near and clip=="HeavyStrike" and n>=3 and n<=12 then
     c:grid(hx-1,hy-2,{"iiiii","immai","iaapi","ippfi","iiiii"},
-      {i="ink",m="milk",a="cream",p="peach",f="fold"})
+      {i="ink",m="milk",a=pale,p=mid,f=dark})
   else
     c:grid(hx-1,hy-1,{"iiii","iapi","ipfi","iiii"},
-      {i="ink",a=tone("cream","peach"),p=tone("peach","skin_d"),f=tone("fold","hide")})
+      {i="ink",a=tone(pale,mid),p=tone(mid,"skin_d"),f=tone(dark,deep)})
   end
 end
 
@@ -227,7 +231,21 @@ local function paint(clip,n,body,near,far,front,rear,shift,run,rise)
   leg(layer("far leg"),false,hx-1,hy,rear,run)
   leg(layer("near leg"),true,hx+1,hy,front,run)
   torso(layer("torso"),sx,sy,hx,hy)
-  head(layer("head"),faceX,run and run.top or sy-12,lag,flinch)
+  local crown = run and run.top or sy-12
+  if FITTING then
+    -- Cut the shoulder and lapel around the same belt and elbow pivots.
+    local coat = layer("broad")
+    coat:poly({{sx-5,sy-2},{sx+5,sy-2},{sx+5,sy+1},{hx+3,hy-4},
+      {hx-3,hy-4},{sx-5,sy+1}},"indigo")
+    coat:line(sx-4,sy-1,hx-3,hy-4,"iris")
+    coat:line(sx+4,sy-1,hx+2,hy-4,"fold")
+    coat:line(sx+3,sy-1,hx+1,hy-4,"cream")
+    coat:line(sx-1,sy,hx+1,hy-4,"russet")
+    coat:outline("ink")
+    FITTING(layer("head"),faceX+4,crown+4,lag,flinch)
+  else
+    head(layer("head"),faceX,crown,lag,flinch)
+  end
   kit(layer("bag and vial"),sx,sy,hx-6,bagY-2)
   arm(layer("near arm"),true,sx-(run and 2+twist or 1),sy,near,clip,n)
   collar(layer("collar"),sx,sy)
