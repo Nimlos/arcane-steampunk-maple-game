@@ -72,6 +72,31 @@ See the [working allocation](journeys.md#world-map-allocation) for all
 to update both the private atlas and trip planner. Review changes to
 the totals and the corresponding atlas tests together.
 
+### Review a route
+
+In the private atlas, click a land line or choose **Wilderness plan**.
+Open `/#world/wilderness-n02-02` for the fork at Bobbin Bank.
+Read each path from top to bottom. A repeated stop is a junction.
+Select a named stop for the location, artwork and current exits. The link
+at the top of a hunting ground returns to its route. Solid green lines
+connect places in the game. Dashed gold lines propose a connection.
+A grey road can still connect the two settlements directly in the game.
+
+[Trail order](trails.json) is a proposal for review. Each row is one
+two-way path. The first path connects the route endpoints `A` and `B`.
+Each later path starts at a previous stop and can rejoin at another.
+Use the atlas ID for an existing place. An uppercase letter and number
+reserve a place on that route. Use H for a hunt, D for danger, S for a
+hidden place and F for a field boss. Reuse the same ID at a junction.
+Replace every reference to a reserved place on that route when naming it.
+
+The land plan counts each location once. Barrier islands and Reef
+shallows have separate ferry trips. The published review includes Set 8.
+A checkout without those ten grounds shows their reserved names until
+the corresponding game data is available. The [atlas builder](../../../tools/art/trails.py)
+checks the counts, region, branches and existing hunting trails. This
+review does not change game exits or commission new scenes.
+
 Pick **Avoid the lifts** and switch networks. **Plan a trip** accepts any
 two settlements. Reverse a trip, try **On foot only**, then compare the
 [forest crossings](journeys.html#b-trip-09-10). **First chart** shows
