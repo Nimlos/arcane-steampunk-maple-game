@@ -84,7 +84,7 @@ also has an H menu with all eight starts.
 
 In `make game`, tap Up at the fountain in Founders’ Plaza for the city
 gates. Follow the road signs to explore all 15 regions. The unfinished
-locations have flat grey floors. All 70 grounds and Fern Pools
+locations have flat grey floors. All 80 grounds and Fern Pools
 open from their planned neighbours. Use `make world START=town-05` and
 the rightmost exit for a short trip to Ember Fold. See the [walkthrough
 and room replacement guide](docs/production/world-map/playable.md).
@@ -114,8 +114,9 @@ Run `make hunt` for Old Waterline or `make hunt HUNT=storm-crowns` for
 Storm Crowns. See [Set 1](docs/production/world-map/hunts.md#play-in-the-game),
 [Set 2](docs/production/world-map/hunts-2.md#play-in-the-game),
 [Sets 3 to 5](docs/production/world-map/hunts-3-5.md),
-[Set 6](docs/production/world-map/hunts-6.md#play-in-the-game) and
-[Set 7](docs/production/world-map/hunts-7.md#play-in-the-game) for the other grounds.
+[Set 6](docs/production/world-map/hunts-6.md#play-in-the-game),
+[Set 7](docs/production/world-map/hunts-7.md#play-in-the-game) and
+[Set 8](docs/production/world-map/hunts-8.md#play-in-the-game) for the other grounds.
 Use the arrow keys to walk, Space to jump and Up at the left entrance to
 reach Glasswater Landing. The middle entrance there returns to your
 chosen ground. These development runs have no monsters or audio in the

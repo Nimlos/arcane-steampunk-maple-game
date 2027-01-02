@@ -27,12 +27,12 @@ revision links in the owner session. Publish only public evidence on GitHub.
    Record the merge commit and close the studio issue. The owner still
    decides when to release the programming card.
 
-## Set 8 · Walk 01 review
+## Set 8 · Connected routes
 
-The owner selected the [ten paintings](world-map/hunts-8.md) on 2 January
+The owner approved the [ten paintings](world-map/hunts-8.md) and walks on 2 January
 2027. Compare each [animated assembly](../art/plans/set-8.md) with its
-painting at `/#world/hunts-8`. Review the featured camera and the guided
-return before integrating the routes. Monsters and audio remain deferred.
+painting at `/#world/hunts-8`. Choose **Game playtest** to try their
+exits in the connected world. Monsters and audio remain deferred.
 
 ## Set 7 · Connected routes
 

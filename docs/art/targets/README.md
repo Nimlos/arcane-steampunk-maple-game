@@ -550,7 +550,8 @@ for [world integration](../../production/world-map/hunts-7.md#play-in-the-game).
 
 The owner selected these [studio paintings](../../production/world-map/hunts-8.md)
 on 2 January 2027 for Pixelaite environment studies. Preserve the visual
-cues at 640 × 360. The assembly and integration decisions remain separate.
+cues at 640 × 360. The owner approved all ten Walk 01 assemblies
+for [world integration](../../production/world-map/hunts-8.md#play-in-the-game).
 
 | Visual target | Featured view | Read at game scale |
 | --- | --- | --- |

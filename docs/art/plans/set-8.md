@@ -1,9 +1,10 @@
 # Hunting grounds · Set 8
 
 The owner selected the [ten studio paintings](../../production/world-map/hunts-8.md)
-on 2 January 2027. Walk 01 is ready for owner review on the private desk at
-`/#world/hunts-8`. The [proposed branches](../../production/world-map/hunt-proposals.json)
-stay out of the connected game until integration. Monsters and audio are deferred.
+and approved their Walk 01 assemblies on 2 January 2027. The
+[connected routes](../../production/world-map/hunts-8.md#play-in-the-game)
+use the platforms and animation from the walks at `/#world/hunts-8`.
+Monsters and audio are deferred.
 
 ## Environment inventory
 

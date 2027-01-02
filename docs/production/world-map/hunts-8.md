@@ -1,10 +1,9 @@
 # Hunting grounds · Set 8
 
-The owner approved all ten paintings on 2 January 2027. The
-[animated Walk 01 assemblies and inventory](../../art/plans/set-8.md)
-are ready for review at `/#world/hunts-8` on the private desk.
-Each route branches from an existing stop in the atlas. Integration,
-monsters and sound remain separate passes.
+The owner approved all ten paintings and their [animated Walk 01
+assemblies](../../art/plans/set-8.md) on 2 January 2027. Open
+`/#world/hunts-8` on the private desk to compare them.
+Monsters and sound are deferred.
 
 Choose **Walk the route** for the 48 px Traveller in the featured view.
 **Replay motion** returns to the start of the animation. **Ledges**
@@ -63,6 +62,24 @@ In Honey Lock, try the climb beside the vat and drop back onto the
 floor for the return. In Night Skate, compare the uninterrupted run
 below with the long shelves above. Both use the current movement rules.
 
-All ten trails branch from existing hunting grounds. The links appear
-only in the review atlas. Each brief lists an approach, a first inventory
-for the pictured view and an idea for varying the regional theme.
+## Play in the game
+
+Use `make world START=night-skate` or press **H** in the downloaded game
+and choose **Night Skate**. Walk left to the plate and tap Up to reach
+The Blue Nave. Walk right to the same plate and tap Up to return.
+For isolated practice use `make hunt HUNT=night-skate`.
+
+To enter each new ground, take the rightmost exit from its neighbour.
+
+| Ground | Start ID | Enter from |
+| --- | --- | --- |
+| Foam Crown | `foam-crown` | Tipping Tide |
+| Satin Sleep | `satin-sleep` | Dew Vault |
+| Wind Score | `wind-score` | Swallow Run |
+| Blue Post | `blue-post` | The Last Keel |
+| Sky Anchor | `sky-anchor` | Low Sky |
+| Honey Lock | `honey-lock` | Supper Bend |
+| Night Skate | `night-skate` | The Blue Nave |
+| Last Grain | `last-grain` | Dry Wash |
+| Still Launch | `still-launch` | Shell Meadow |
+| Pearl Gate | `pearl-gate` | Far Breaker |
