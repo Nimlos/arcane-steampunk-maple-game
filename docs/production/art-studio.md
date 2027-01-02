@@ -27,6 +27,13 @@ revision links in the owner session. Publish only public evidence on GitHub.
    Record the merge commit and close the studio issue. The owner still
    decides when to release the programming card.
 
+## Set 8 · Environment concepts
+
+Open `/#world/hunts-8` on the private desk. Compare the ten paintings
+with the [visual tests](world-map/hunts-8.md). Try each route sketch
+with the Traveller. The owner chooses which environments proceed to
+pixel production. Keep rosters and sound for separate passes.
+
 ## Set 7 · Connected routes
 
 Open `/#world/hunts-7` on the private desk to compare each of the
