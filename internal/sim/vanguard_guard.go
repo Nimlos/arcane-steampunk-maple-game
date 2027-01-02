@@ -33,7 +33,7 @@ func (v *Vanguard) intercept(w *World, i int) bool {
 			v.Weight = BallastTicks
 			v.Events.Caught = true
 			v.Events.Vented = false
-			if !v.Opening && v.RefundWait == 0 {
+			if !v.Opening && v.RefundWait == 0 && p.MP < w.Body.MaxMP {
 				v.Events.Refunded = min(2, w.Body.MaxMP-p.MP)
 				p.MP += v.Events.Refunded
 				v.RefundWait = 4 * TicksPerSecond

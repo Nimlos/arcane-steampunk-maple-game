@@ -46,6 +46,71 @@ func TestBallastGuardWindow(t *testing.T) {
 	}
 }
 
+func TestEqualPressureRefund(t *testing.T) {
+	for _, tt := range []struct {
+		mp, manaTicks int
+		opening       bool
+		refund, wait  int
+	}{
+		{60, 0, false, 0, 0},
+		{59, 14, false, 0, 0}, // natural recovery fills the bar before the catch
+		{59, 0, false, 1, 240},
+		{58, 0, false, 2, 240},
+		{45, 0, false, 2, 240},
+		{58, 0, true, 0, 0},
+	} {
+		w := ballastYard(t, 35)
+		w.Body.MaxMP, w.Player.MP, w.Player.ManaTicks = 60, tt.mp, tt.manaTicks
+		v := Vanguard{Opening: tt.opening}
+		want := w.mpNextTick() + tt.refund
+		v.Step(w, VanguardInput{Guard: true}, VanguardBlow{Monster: 0, Dir: -1, Range: 38})
+		if !v.Events.Caught || v.Weight != BallastTicks || v.Events.Refunded != tt.refund || w.Player.MP != want || v.RefundWait != tt.wait {
+			t.Errorf("%+v: events %+v, weight %d, MP %d, wait %d", tt, v.Events, v.Weight, w.Player.MP, v.RefundWait)
+		}
+	}
+}
+
+func TestEqualPressureAfterFullCatch(t *testing.T) {
+	w := ballastYard(t, 35)
+	w.Body.MaxMP, w.Player.MP = 60, 60
+	v := Vanguard{}
+	blow := VanguardBlow{Monster: 0, Dir: -1, Range: 80}
+	v.Step(w, VanguardInput{Guard: true}, blow)
+	// Spend the stored weight facing away so the same shell can strike again.
+	v.Step(w, VanguardInput{Skill: KeelCut, Down: true, Move: -1})
+	if !v.Heavy || v.Weight != 0 || w.Player.MP != 56 {
+		t.Fatal("catch at full MP did not supply the counter")
+	}
+	for range v.Recovery - 1 {
+		v.Step(w, VanguardInput{})
+	}
+	v.Step(w, VanguardInput{Guard: true, Move: 1}, blow)
+	if !v.Events.Caught || v.Events.Refunded != 2 || w.Player.MP != 60 || v.RefundWait != 240 {
+		t.Fatalf("next catch: events %+v, MP %d, wait %d", v.Events, w.Player.MP, v.RefundWait)
+	}
+}
+
+func TestEqualPressureCooldown(t *testing.T) {
+	for _, tick := range []int{239, 240, 241} {
+		w := ballastYard(t, 35)
+		v := Vanguard{}
+		blow := VanguardBlow{Monster: 0, Dir: -1, Range: 80}
+		v.Step(w, VanguardInput{Guard: true}, blow)
+		for range tick - 1 {
+			v.Step(w, VanguardInput{})
+		}
+		want, wait := 2, 240
+		if tick < 240 {
+			want, wait = 0, 1
+		}
+		mp := w.mpNextTick()
+		v.Step(w, VanguardInput{Guard: true}, blow)
+		if !v.Events.Caught || v.Weight != BallastTicks || v.Events.Refunded != want || w.Player.MP != mp+want || v.RefundWait != wait {
+			t.Errorf("tick %d: events %+v, MP %d, wait %d", tick, v.Events, w.Player.MP, v.RefundWait)
+		}
+	}
+}
+
 func TestBallastFacingAndOneBlow(t *testing.T) {
 	w := ballastYard(t, 38, -42)
 	v := Vanguard{}
