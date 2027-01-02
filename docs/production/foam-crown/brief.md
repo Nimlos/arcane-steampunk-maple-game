@@ -2,7 +2,7 @@
 
 ## Experience
 
-Run straight into the spray for the fun of it. Climb the rock lip for a dry look first or take the low path and get soaked. Try hunter levels 12–18. Set 8, environment proposal 01.
+Run straight into the spray for the fun of it. Climb the rock lip for a dry look first or take the low path and get soaked. Try hunter levels 12–18. Set 8, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,12 +10,11 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Tipping Tide. Try 4 screens across 2,560 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 9 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 9 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Buoy line at x0 — 2 ledges. The highest landing is 128 px wide at y192.
 - Rock lip at x640 — 3 ledges. The highest landing is 160 px wide at y160.
-- Rainbow at x1,280 — 2 ledges. The highest landing is 176 px wide at y208.
+- Rainbow at x1,280 — 2 ledges. The highest landing is 112 px wide at y192.
 - Runoff at x1,920 — 2 ledges. The highest landing is 160 px wide at y192.
 
 ## Landmarks
@@ -47,3 +46,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 Where would you wait for the next burst?
+
+## Environment commission
+
+Visual target: foam-crown-v1
+
+The owner approved [concept 01](../../art/targets/foam-crown-v1.png) on 2 January 2027.
+Compare the painting with Rainbow at x1280 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/foam-crown/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

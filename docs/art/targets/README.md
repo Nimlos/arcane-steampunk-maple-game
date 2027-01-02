@@ -545,3 +545,22 @@ for [world integration](../../production/world-map/hunts-7.md#play-in-the-game).
 | [seedfall-v1](seedfall-v1.png) | N07 U4 · 2 | The urge to catch something just before it lands. |
 | [kiln-mouth-v1](kiln-mouth-v1.png) | N14 B6 · 3 | A forbidden peek behind a workshop door. |
 | [whale-stair-v1](whale-stair-v1.png) | N03 I4 · 3 | A sense of tiny human scale in deep time. |
+
+## Set 8 · Ten hunting grounds
+
+The owner selected these [studio paintings](../../production/world-map/hunts-8.md)
+on 2 January 2027 for Pixelaite environment studies. Preserve the visual
+cues at 640 × 360. The assembly and integration decisions remain separate.
+
+| Visual target | Featured view | Read at game scale |
+| --- | --- | --- |
+| [foam-crown-v1](foam-crown-v1.png) | N01 K4 · 3 | The glee of getting splashed. |
+| [satin-sleep-v1](satin-sleep-v1.png) | N09 V5 · 3 | The urge to curl up somewhere soft. |
+| [wind-score-v1](wind-score-v1.png) | N13 C5 · 3 | Playful curiosity about making a sound. |
+| [blue-post-v1](blue-post-v1.png) | N03 I5 · 3 | Longing for a message from far away. |
+| [sky-anchor-v1](sky-anchor-v1.png) | N07 U5 · 4 | Vertigo from looking up at an impossible weight. |
+| [honey-lock-v1](honey-lock-v1.png) | N12 W5 · 3 | Greedy anticipation of a sweet spill. |
+| [night-skate-v1](night-skate-v1.png) | N04 T5 · 4 | Freedom to glide flat out. |
+| [last-grain-v1](last-grain-v1.png) | N06 O6 · 3 | Urgency as time runs out. |
+| [still-launch-v1](still-launch-v1.png) | N10 L6 · 3 | The loneliness of waiting for water to return. |
+| [pearl-gate-v1](pearl-gate-v1.png) | N15 Q6 · 4 | A sense of being offered treasure. |

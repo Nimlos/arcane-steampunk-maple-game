@@ -2,7 +2,7 @@
 
 ## Experience
 
-Try to play the pipes in order. Hop along the braces to follow their rising line, then race the flags home across the grass. Try hunter levels 20–30. Set 8, environment proposal 01.
+Try to play the pipes in order. Hop along the braces to follow their rising line, then race the flags home across the grass. Try hunter levels 20–30. Set 8, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,12 +10,11 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Swallow Run. Try 4 screens across 2,560 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 9 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 9 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - First breath at x0 — 2 ledges. The highest landing is 128 px wide at y192.
 - Low pipes at x640 — 2 ledges. The highest landing is 128 px wide at y192.
-- High pipes at x1,280 — 3 ledges. The highest landing is 144 px wide at y160.
+- High pipes at x1,280 — 3 ledges. The highest landing is 112 px wide at y176.
 - Wind break at x1,920 — 2 ledges. The highest landing is 160 px wide at y192.
 
 ## Landmarks
@@ -47,3 +46,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 Which flag would you aim for first?
+
+## Environment commission
+
+Visual target: wind-score-v1
+
+The owner approved [concept 01](../../art/targets/wind-score-v1.png) on 2 January 2027.
+Compare the painting with High pipes at x1280 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/wind-score/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

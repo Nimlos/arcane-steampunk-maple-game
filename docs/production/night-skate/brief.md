@@ -2,7 +2,7 @@
 
 ## Experience
 
-Enjoy a long uninterrupted glide. Stay low to follow the white scratches across the lake or hop up at either shore to turn and look back. Try hunter levels 72–85. Set 8, environment proposal 01.
+Enjoy a long uninterrupted glide. Stay low to follow the white scratches across the lake or hop up at either shore to turn and look back. Try hunter levels 72–85. Set 8, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,13 +10,12 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from The Blue Nave. Try 6 screens across 3,840 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 9 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 9 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Snow gate at x0 — 2 ledges. The highest landing is 128 px wide at y192.
 - Cold shore at x640 — 1 ledge. The highest landing is 352 px wide at y208.
 - First arc at x1,280 — 1 ledge. The highest landing is 352 px wide at y208.
-- Open ice at x1,920 — 1 ledge. The highest landing is 352 px wide at y208.
+- Open ice at x1,920 — 1 ledge. The highest landing is 144 px wide at y192.
 - Green wake at x2,560 — 2 ledges. The highest landing is 144 px wide at y208.
 - Home flag at x3,200 — 2 ledges. The highest landing is 160 px wide at y192.
 
@@ -49,3 +48,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 Where would you turn around for another run?
+
+## Environment commission
+
+Visual target: night-skate-v1
+
+The owner approved [concept 01](../../art/targets/night-skate-v1.png) on 2 January 2027.
+Compare the painting with Open ice at x1920 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/night-skate/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

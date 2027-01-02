@@ -2,7 +2,7 @@
 
 ## Experience
 
-Feel invited to take a prize. Follow the reflected light along the lower shell, climb to see the pearl and drop to the dark reef below for the return. Try hunter levels 185–200. Set 8, environment proposal 01.
+Feel invited to take a prize. Follow the reflected light along the lower shell, climb to see the pearl and drop to the dark reef below for the return. Try hunter levels 185–200. Set 8, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,8 +10,7 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from Far Breaker. Try 6 screens across 3,840 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 13 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 13 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Reef fringe at x0 — 2 ledges. The highest landing is 176 px wide at y208.
 - First gleam at x640 — 2 ledges. The highest landing is 144 px wide at y208.
@@ -49,3 +48,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 Where does the pearl first feel within reach?
+
+## Environment commission
+
+Visual target: pearl-gate-v1
+
+The owner approved [concept 01](../../art/targets/pearl-gate-v1.png) on 2 January 2027.
+Compare the painting with Pearl seat at x1920 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/pearl-gate/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

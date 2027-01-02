@@ -197,7 +197,7 @@ class HuntStudyTest(unittest.TestCase):
         actor = hunts.traveller(root)
         items = [i for i in hunts.studies(root) if "scene" in i]
         timelines = {}
-        for batch in range(1, 8):
+        for batch in range(1, 9):
             self.assertEqual(sum(i.get("batch", 1) == batch for i in items), 10)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -235,9 +235,9 @@ class HuntStudyTest(unittest.TestCase):
                         }
                         const result=[tour,player.x<=80,landed.size,visited.size,
                                       document.documentElement.scrollWidth<=innerWidth,!!data.walk.candidate];
-                        // Sets 3 through 7 allow a 6 px margin on either side
+                        // Sets 3 through 8 allow a 6 px margin on either side
                         // of the guided takeoff. Try the high route both ways.
-                        if(data.batch>=3 && data.batch<=7){
+                        if(data.batch>=3 && data.batch<=8){
                             for(const dir of [1,-1])for(const distance of [42,48,54]){
                                 place(dir>0?80:width-80);
                                 pressed.add(dir>0?'right':'left');

@@ -2,7 +2,7 @@
 
 ## Experience
 
-Wonder who sent the letter. Approach the bottle low to find the ribbon and double back above it to look for a way through the ice. Try hunter levels 24–32. Set 8, environment proposal 01.
+Wonder who sent the letter. Approach the bottle low to find the ribbon and double back above it to look for a way through the ice. Try hunter levels 24–32. Set 8, environment study 01.
 The painting explores a single camera view. Leave population for the library pass.
 
 ## Route
@@ -10,12 +10,11 @@ The painting explores a single camera view. Leave population for the library pas
 Approach from The Last Keel. Try 5 screens across 3,200 px.
 Keep the lower path continuous at y256. A miss returns the Traveller to
 the path or a lower ledge. Use the same entrance to leave.
-The proposed 10 platforms belong to the separate route sketch.
-Adjust the painted ledges to the tested jump when assembling the scene.
+The 10 platforms in the pixel walk follow the tested jump. The earlier concept retains the initial sketch.
 
 - Empty bench at x0 — 2 ledges. The highest landing is 176 px wide at y208.
 - Ice chips at x640 — 3 ledges. The highest landing is 144 px wide at y160.
-- Red knot at x1,280 — 2 ledges. The highest landing is 144 px wide at y208.
+- Red knot at x1,280 — 2 ledges. The highest landing is 112 px wide at y192.
 - Cork ledge at x1,920 — 1 ledge. The highest landing is 352 px wide at y208.
 - Outer shelf at x2,560 — 2 ledges. The highest landing is 160 px wide at y192.
 
@@ -48,3 +47,13 @@ Check reuse and split moving parts against the painting after approval.
 ## Review
 
 Where would you stand to read the letter?
+
+## Environment commission
+
+Visual target: blue-post-v1
+
+The owner approved [concept 01](../../art/targets/blue-post-v1.png) on 2 January 2027.
+Compare the painting with Red knot at x1280 in
+[Walk 01](walk.json). The [pixel scene](../../art/scenes/blue-post/scene.json)
+uses the [proposed route](../world-map/hunt-proposals.json).
+Review the assembled environment before integrating it. Defer monsters and sound.

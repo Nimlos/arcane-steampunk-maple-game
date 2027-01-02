@@ -28,9 +28,9 @@ published atlas. A link from History keeps its original artwork.
 
 Open **Hunt concepts** at `/#world/hunts` to browse the hunting grounds.
 Open [Set 8](world-map/hunts-8.md) at `/#world/hunts-8` for the ten
-proposed grounds. Check the first impression before expanding **Intended
-feeling and art review**. Choose **Open study & try route** for the
-Traveller and the platform sketch.
+new animated walks. Check the first impression before expanding **Intended
+feeling and art review**. Choose **Walk the route** for the animated pixel
+scene or **Concept & breakdown** for the original study.
 
 For the ten newest playable grounds, open [Set 7](world-map/hunts-7.md)
 at `/#world/hunts-7`. Choose **Walk the route** for the animated pixel
@@ -42,7 +42,7 @@ The set links are `/#world/hunts-1` for the [first ten](world-map/hunts.md),
 `/#world/hunts-3`, `/#world/hunts-4` and `/#world/hunts-5` for
 [the next thirty](world-map/hunts-3-5.md).
 
-In Sets 1–7, choose a card to compare its painting
+Choose a card to compare its painting
 with the matching pixel view. The arrows step through all the route's
 screens. **Walk the route** opens the playable assembly. Each route
 starts at the featured view. **Ledges** shows the collision

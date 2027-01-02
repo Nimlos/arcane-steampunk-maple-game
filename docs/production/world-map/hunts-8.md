@@ -1,6 +1,16 @@
 # Hunting grounds · Set 8
 
-Ten concept proposals for owner review. Each branches from an existing stop. The route drawings are studies. Monsters, recorded audio and game integration wait for separate passes.
+The owner approved all ten paintings on 2 January 2027. The
+[animated Walk 01 assemblies and inventory](../../art/plans/set-8.md)
+are ready for review at `/#world/hunts-8` on the private desk.
+Each route branches from an existing stop in the atlas. Integration,
+monsters and sound remain separate passes.
+
+Choose **Walk the route** for the 48 px Traveller in the featured view.
+**Replay motion** returns to the start of the animation. **Ledges**
+highlights the collision tops. **Guided walk** covers the entire route
+and returns along the floor. Use **Concept & breakdown** to compare
+the original painting and first platform sketch.
 
 ## Direction before painting
 
@@ -21,14 +31,10 @@ Judge the first impression at 640 × 360 before reading the description. Check t
 
 ## Review at game size
 
-Open `/#world/hunts-8` on the private desk. Look at the painting before
-expanding **Intended feeling and art review**. Use **Open study & try route**
-for the Traveller at game scale and a separate platform sketch.
-
 A second reviewer saw the ten first versions in a different order with
 titles, prompts and the Traveller hidden. These notes capture a first impression before playtesting.
 The studio also checked the selected paintings with the 48 px
-Traveller. The sketches test traversal only. The props suggest possible actions.
+Traveller. The props suggest possible actions. These walks test traversal only.
 Blue Post and Night Skate show the second painting in each case.
 
 | Ground | First impression | Studio decision |
@@ -46,11 +52,12 @@ Blue Post and Night Skate show the second painting in each case.
 
 ## Route checks
 
-The ten sketches cover 51 screens and 107 optional ledges. At running
+The ten assemblies cover 51 screens and 107 optional ledges. At running
 speed the Traveller reached every ledge with both feet supported in both
 directions at 42, 48 and 54 px of lead. Walking off each end without
-jumping returned the Traveller to the floor in all 214 trials. This
-checks the sketch. Painted ledges still need fitting to the jumps.
+jumping returned the Traveller to the floor in all 214 trials. The
+walks keep the 107 landings from the sketches, with positions adjusted
+around the landmarks. The tests use the revised positions.
 
 In Honey Lock, try the climb beside the vat and drop back onto the
 floor for the return. In Night Skate, compare the uninterrupted run
